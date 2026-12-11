@@ -3059,6 +3059,431 @@
    "measured": {
     "errors": []
    }
+  },
+  {
+   "kind": "cameras",
+   "id": "C1",
+   "what": "digit 1 shows camera 1, Lobby: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 0,
+    "wordsRead": "12:63 AN = s Camera 1 of 9: Lobby Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 86.8,
+     "shareBrighterThan16": 0.986,
+     "p95": 121
+    },
+    "nearestOther": {
+     "cam": 5,
+     "apart": 19.5
+    },
+    "roomLit": {
+     "switchAt": [
+      26.2,
+      36.5
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 0.997,
+     "mean": 171.5,
+     "shareBrighterThan16": 1,
+     "t": 11,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9.75,
+    "beforeAnyWakeOrFault": true,
+    "tries": 2
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C2",
+   "what": "digit 2 shows camera 2, Great Hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 1,
+    "wordsRead": "12:68 AM = Camera 2 of 9: Great Mall Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 83.1,
+     "shareBrighterThan16": 0.999,
+     "p95": 120
+    },
+    "nearestOther": {
+     "cam": 6,
+     "apart": 20.5
+    },
+    "roomLit": {
+     "switchAt": [
+      28.2,
+      29.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 0.905,
+     "mean": 136.6,
+     "shareBrighterThan16": 1,
+     "t": 14.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 20,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C3",
+   "what": "digit 3 shows camera 3, Armour hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 2,
+    "wordsRead": "12:63 AN = Camera 3 of 9: Armour hall Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 71.1,
+     "shareBrighterThan16": 0.98,
+     "p95": 119
+    },
+    "nearestOther": {
+     "cam": 5,
+     "apart": 15.8
+    },
+    "roomLit": {
+     "switchAt": [
+      16.8,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 1,
+     "mean": 148.1,
+     "shareBrighterThan16": 1,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9.75,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C4",
+   "what": "digit 4 shows camera 4, Sculpture court: not black, not another camera's picture, shows its room",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": false,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 3,
+    "wordsRead": "12:67 AN = Camera 4 of 9: Sculpture court Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 13.4,
+     "shareBrighterThan16": 0.268,
+     "p95": 31
+    },
+    "nearestOther": {
+     "cam": 8,
+     "apart": 50.3
+    },
+    "roomLit": {
+     "switchAt": [
+      19.8,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 1,
+     "mean": 138.8,
+     "shareBrighterThan16": 0.998,
+     "t": 14.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 17.75,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C5",
+   "what": "digit 5 shows camera 5, Antiquities: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 4,
+    "wordsRead": "12:63 AN = Camera 5 of 9: Antiquities Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 79.7,
+     "shareBrighterThan16": 0.997,
+     "p95": 119
+    },
+    "nearestOther": {
+     "cam": 3,
+     "apart": 15.8
+    },
+    "roomLit": {
+     "switchAt": [
+      43.2,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 1,
+     "mean": 157,
+     "shareBrighterThan16": 1,
+     "t": 13.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9,
+    "beforeAnyWakeOrFault": true,
+    "tries": 2
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C6",
+   "what": "digit 6 shows camera 6, Paintings: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 5,
+    "wordsRead": "12:67 AN Camera 6 of 9: Paintings Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 85,
+     "shareBrighterThan16": 0.997,
+     "p95": 124
+    },
+    "nearestOther": {
+     "cam": 1,
+     "apart": 20.2
+    },
+    "roomLit": {
+     "switchAt": [
+      40.2,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 0.964,
+     "mean": 142.1,
+     "shareBrighterThan16": 1,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 16.75,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C7",
+   "what": "digit 7 shows camera 7, Service corridor: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 6,
+    "wordsRead": "12:04 AM = Camera 7 of 9: Service corridor Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 111.4,
+     "shareBrighterThan16": 0.999,
+     "p95": 148
+    },
+    "nearestOther": {
+     "cam": 1,
+     "apart": 36.3
+    },
+    "roomLit": {
+     "switchAt": [
+      7.2,
+      12.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 1,
+     "mean": 193.2,
+     "shareBrighterThan16": 1,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 11,
+    "beforeAnyWakeOrFault": true,
+    "tries": 2
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C8",
+   "what": "digit 8 shows camera 8, Storage: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 7,
+    "wordsRead": "12:67 AM = Camera 8 of 9: Storage Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 61.5,
+     "shareBrighterThan16": 0.999,
+     "p95": 118
+    },
+    "nearestOther": {
+     "cam": 9,
+     "apart": 19.1
+    },
+    "roomLit": {
+     "switchAt": [
+      21.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 0.894,
+     "mean": 128.1,
+     "shareBrighterThan16": 1,
+     "t": 14.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 18,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C9",
+   "what": "digit 9 shows camera 9, Loading dock: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 8,
+    "wordsRead": "12:04 AM = Camera 9 of 9: Loading dock Methiag broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 72.9,
+     "shareBrighterThan16": 0.997,
+     "p95": 120
+    },
+    "nearestOther": {
+     "cam": 8,
+     "apart": 19.1
+    },
+    "roomLit": {
+     "switchAt": [
+      6.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "shareOfPictureChanged": 0.962,
+     "mean": 129.9,
+     "shareBrighterThan16": 1,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 10.75,
+    "beforeAnyWakeOrFault": true,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "J11",
+   "what": "with the fault that takes the cameras out (J11), the tablet says so",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodAt": [
+     59.05,
+     2.75
+    ],
+    "stand": "the Plant room breaker (J1)",
+    "put": true,
+    "saysBreaksAt": 52.75,
+    "brokeAt": 52.75,
+    "effect": true,
+    "wordsOnThePicture": "No picture. The camera server is down.",
+    "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
+    "saysNoPicture": true,
+    "jobSheetNamesIt": true,
+    "picture": {
+     "mean": 10.6,
+     "shareBrighterThan16": 0.109,
+     "p95": 19
+    },
+    "t": 67.75
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "errors",
+   "what": "no page errors in the nights of the cameras",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 15
+   }
   }
  ],
  "run": {
@@ -3083,6 +3508,20 @@
    "commit": "445ca65",
    "pass": 14,
    "fail": 0,
+   "notTested": 0
+  },
+  "cameras": {
+   "seed": 1,
+   "look": "full",
+   "nights": 15,
+   "measure": {
+    "notBlack": "half of the picture or more brighter than 16 of 255",
+    "itsOwn": "nearest other camera 4 of 255 or more apart",
+    "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
+   },
+   "commit": "f1ce47b",
+   "pass": 10,
+   "fail": 1,
    "notTested": 0
   }
  }

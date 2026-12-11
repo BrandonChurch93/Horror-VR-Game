@@ -86,6 +86,15 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
       if (ok) await P.screenIs(() => window.__play.steps.length >= 2);
       return ok;
     },
+    // one call that waits in the page, picture by picture: until fn(the night's state, arg) is true, and then `frames` more
+    // pictures have been drawn. Gives up after `most` pictures (a count of pictures, not of seconds).
+    settle: (fn, arg, frames = 2, most = 80) => G(({ src, arg, frames, most }) => new Promise((done) => {
+      const f = (0, eval)('(' + src + ')'); let n = 0, ok = -1;
+      const tick = () => { n++; if (ok < 0 && f(window.__game.night(), arg)) ok = n; if (ok >= 0 && n >= ok + frames) return done({ ok: true, pictures: n }); if (n >= most) return done({ ok: false, pictures: n }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }), { src: fn.toString(), arg: arg ?? null, frames, most }),
+    // the picture on the screen now, as a PNG in memory; with a name it is also kept in out/play/
+    async png(name) { const b = await page.screenshot({ type: 'png' }); if (name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + '.png'), b); } return b; },
     async shot(name) { fs.mkdirSync(OUT, { recursive: true }); const file = path.join(OUT, name + '.png'); await page.screenshot({ path: file, type: 'png' }); return file; },
     close: () => page.close(),
   };
@@ -169,3 +178,67 @@ export function openPlace() {
   }
   return best;
 }
+
+// ---- reading a picture (no picture library in the repo's packages: a blank page of the test browser reads the PNG) ----
+// read(ctx, png, { name: [x0, y0, x1, y1] }) with the corners as parts of the frame (0 to 1). For each part: its size, the mean
+// brightness (0 to 255, Rec. 709 weights on the picture's own values), the share of it brighter than 16 of 255 ("not black":
+// 16 is black in video levels), the brightness 95 in 100 points stay under, and a small 32 by 18 picture of brightness for telling
+// two pictures apart. grow: { name: [times bigger, times brighter] } also gives that part back as a PNG (for reading words).
+export async function read(ctx, png, parts, grow = {}) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ b64, parts, grow }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const out = { width: img.width, height: img.height, parts: {} };
+    for (const [name, [fx0, fy0, fx1, fy1]] of Object.entries(parts)) {
+      const x0 = Math.round(fx0 * img.width), y0 = Math.round(fy0 * img.height), w = Math.max(1, Math.round((fx1 - fx0) * img.width)), h = Math.max(1, Math.round((fy1 - fy0) * img.height));
+      const d = g.getImageData(x0, y0, w, h).data, n = w * h, hist = new Uint32Array(256), TW = 32, TH = 18, sum = new Float64Array(TW * TH), cnt = new Uint32Array(TW * TH);
+      let total = 0, over = 0, red = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        total += l; if (l > 16) over++; hist[Math.min(255, Math.round(l))]++;
+        const k = Math.min(TH - 1, Math.floor(y * TH / h)) * TW + Math.min(TW - 1, Math.floor(x * TW / w)); sum[k] += l; cnt[k]++;
+      }
+      let p95 = 0, acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.95) { p95 = v; break; } }
+      const part = { px: [x0, y0, w, h], mean: +(total / n).toFixed(1), notBlack: +(over / n).toFixed(3), p95, thumb: Array.from(sum, (v, k) => Math.round(v / Math.max(1, cnt[k]))) };
+      if (grow[name]) {
+        const [times, gain] = grow[name], c2 = document.createElement('canvas'); c2.width = w * times; c2.height = h * times;
+        const g2 = c2.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.filter = `brightness(${gain})`; g2.drawImage(c, x0, y0, w, h, 0, 0, w * times, h * times);
+        part.png = c2.toDataURL('image/png').split(',')[1];
+      }
+      out.parts[name] = part;
+    }
+    return out;
+  }, { b64: png.toString('base64'), parts, grow });
+}
+// how far apart two small pictures of brightness are: the mean difference, 0 to 255 (0: the same picture)
+export const apart = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(1);
+// the share of the small picture's squares that changed by more than `by`
+export const changed = (a, b, by = 12) => +(a.filter((v, i) => Math.abs(v - b[i]) > by).length / a.length).toFixed(3);
+
+// reads the words in a PNG with the machine's `tesseract`, if it has one (it is not one of the repo's packages; without it
+// the words are UNKNOWN and the caller says so). Returns the words on one line, or null.
+import { execFileSync as run0 } from 'node:child_process';
+import os from 'node:os';
+export function words(pngBase64) {
+  const file = path.join(os.tmpdir(), `play-words-${process.pid}.png`);
+  try { fs.writeFileSync(file, Buffer.from(pngBase64, 'base64')); return run0('tesseract', [file, '-', '--psm', '6'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().replace(/\s+/g, ' ').trim(); }
+  catch { return null; }
+  finally { try { fs.unlinkSync(file); } catch {} }
+}
+// does `text` hold `want` with at most `wrong` letters wrong (a reader of small words on a picture gets a letter wrong now and then)
+export function holds(text, want, wrong = 2) {
+  if (text == null) return null;
+  const t = text.toLowerCase(), w = want.toLowerCase(), n = w.length;
+  for (let i = 0; i + n - wrong <= t.length; i++) for (let len = n - wrong; len <= n + wrong; len++) {
+    const s = t.slice(i, i + len); if (s.length < len) continue;
+    const d = Array.from({ length: s.length + 1 }, (_, a) => [a]); for (let b = 1; b <= n; b++) d[0][b] = b;
+    for (let a = 1; a <= s.length; a++) for (let b = 1; b <= n; b++) d[a][b] = Math.min(d[a - 1][b] + 1, d[a][b - 1] + 1, d[a - 1][b - 1] + (s[a - 1] === w[b - 1] ? 0 : 1));
+    if (d[s.length][n] <= wrong) return true;
+  }
+  return false;
+}
+// where the tablet's picture and its two lines of words sit in the frame, as parts of the frame (measured on pictures of the
+// night at 960 by 540 and 1280 by 720, the tablet held up; a little inside the picture's edge)
+export const TABLET = { picture: [0.336, 0.365, 0.664, 0.690], words: [0.322, 0.700, 0.680, 0.775], whole: [0.318, 0.320, 0.682, 0.780] };
