@@ -45,9 +45,11 @@ export function wallSegments(M) {
 
 const openToSky = (m) => m.name === 'Skylight' || m.name.includes('roof');
 
+// built: ids of the furniture those files hold (data/rooms.json, `built`).
 // finished: ids of rooms that have a built file. For those the grey-box draws no floor, ceiling or sky, and only the
 // far half of each wall they share, so the built room's own wall faces and half reveals fit exactly.
-export function buildGreybox(M, { finished = [] } = {}) {
+export function buildGreybox(M, { finished = [], built = [] } = {}) {
+  const builtIds = new Set(built); // furniture a finished room's file holds, so it is not drawn here as a block
   const RID = Object.fromEntries(M.rooms.map((r) => [r.id, r]));
   const done = new Set(finished);
   const inDone = (x, z) => M.rooms.some((r) => done.has(r.id) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
@@ -151,6 +153,8 @@ export function buildGreybox(M, { finished = [] } = {}) {
   const roomThings = {};
   for (const f of M.furn) {
     const hex = KIND[f.kind] || '#888888';
+    const isStatue = !!f.id && f.id.startsWith('plinth');
+    if (builtIds.has(f.id) && !isStatue) continue; // (a statue's stand-in figure still stands on its built pedestal)
     const solid = done.has(f.room) ? (roomThings[f.room] ??= new Mesher()) : loose;
     if (f.shape === 'circle') {
       if (f.kind === 'sheet') {
@@ -167,10 +171,10 @@ export function buildGreybox(M, { finished = [] } = {}) {
       glass.box(x0 + 0.02, Math.min(0.9, h * 0.4), z0 + 0.02, x1 - 0.02, h, z1 - 0.02, hex);
     } else if (f.kind === 'rope') {
       for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) solid.cyl(px, pz, 0.03, 0.05, 0, h, '#b8923a', 8);
-    } else if (f.id && f.id.startsWith('plinth')) {
+    } else if (isStatue) {
       // a statue on a plinth: the plinth, then a still figure
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-      solid.box(x0, 0, z0, x1, 0.9, z1, hex);
+      if (!builtIds.has(f.id)) solid.box(x0, 0, z0, x1, 0.9, z1, hex);
       solid.box(cx - 0.2, 0.9, cz - 0.12, cx + 0.2, 1.75, cz + 0.12, '#b5ad9f');
       solid.box(cx - 0.27, 1.75, cz - 0.15, cx + 0.27, 2.2, cz + 0.15, '#b5ad9f');
       solid.ball(cx, 2.31, cz, 0.11, 0.13, 0.11, '#b5ad9f');

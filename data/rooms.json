@@ -1,7 +1,7 @@
 {
  "sculpture": {
   "air": {
-   "bytes": 41000,
+   "bytes": 40747,
    "cells": [
     20,
     7,
@@ -13,22 +13,32 @@
     30
    ],
    "one": "rooms/sculpture_air1.exr",
-   "room_sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23",
-   "sha256": "1b7277f1273e647c35340dd0a308ee3334c90504f782a87956f3e283b45f8ffe",
+   "room_sha256": "a5ee8e80c308cc049befa577da1e561476c208e02daefd96d4301642ee923b55",
+   "sha256": "ea995f320f946b44b0243763f4c5511dc8243a4b59be21cfc0de054a3ef48cb5",
    "size": [
     20,
     6.41667,
     10
    ]
   },
-  "bytes": 72696,
+  "built": [
+   "home_plinth",
+   "plinth0",
+   "plinth1",
+   "plinth2",
+   "plinth3",
+   "plinth4",
+   "plinth5",
+   "plinth6"
+  ],
+  "bytes": 297224,
   "file": "rooms/sculpture.glb",
   "light": {
-   "bytes": 2347227,
+   "bytes": 2642326,
    "one": "rooms/sculpture_light1.exr",
-   "room_sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23",
+   "room_sha256": "a5ee8e80c308cc049befa577da1e561476c208e02daefd96d4301642ee923b55",
    "samples": 64,
-   "sha256": "624ade6ea797d1c103e6be3513f2af9d54630d81bee02c7caf2a37cc013e754e",
+   "sha256": "512c23c1e1e7cb9c2a5abde800cb5f1cf0a23e773da6cdd6ca92ad8a7c1c5df1",
    "size": 1024
   },
   "parts": [
@@ -36,12 +46,13 @@
    "floor",
    "glass",
    "iron",
+   "plinth",
    "reveal",
    "sky",
    "trim",
    "wall",
    "well"
   ],
-  "sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23"
+  "sha256": "a5ee8e80c308cc049befa577da1e561476c208e02daefd96d4301642ee923b55"
  }
 }

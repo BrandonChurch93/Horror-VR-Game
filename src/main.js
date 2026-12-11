@@ -48,7 +48,7 @@ scene.add(camera);
 
 // ?rooms=0 shows the plain grey-box everywhere (a check; finished rooms are on by default)
 const finished = params.get('rooms') === '0' ? {} : ROOMS;
-const world = buildGreybox(MAP, { finished: Object.keys(finished) });
+const world = buildGreybox(MAP, { finished: Object.keys(finished), built: Object.values(finished).flatMap((r) => r.built ?? []) });
 scene.add(world.group);
 let built = null; // the finished rooms, loaded in boot()
 const standIns = buildStandIns(MAP);

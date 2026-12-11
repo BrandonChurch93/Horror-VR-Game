@@ -6,9 +6,10 @@
 # A finished room owns its floor, its ceiling, the inner face of each of its walls and its half of every door
 # reveal. The grey-box keeps the other half until the neighbour is finished too.
 #
-# State, Dec 11: shell only (floor, wall faces with openings and reveals, ceiling with skylight wells, skirting,
-# dado rail, cornice), first UV set in metres. Still to come: door surrounds, glazing bars and glass, smooth
-# shading on curved mouldings, scanned materials, the second UV set, the light bake, furniture.
+# State, Dec 11: the shell (floor, wall faces with openings and reveals, ceiling with skylight wells and glazing,
+# skirting, dado rail, cornice with a smooth cove), door surrounds, framed wall panels, the stone pedestals (furniture
+# that never moves is built here as a lit part of the room; its ids go to data/rooms.json as `built`), two UV sets,
+# the light bake. Still to come: the rest of the furniture, lamps, wear.
 import bpy, hashlib, json, math, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -64,7 +65,13 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well')   # the parts that carry baked light
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth')   # the parts that carry baked light
+BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
+
+
+def unit(v):
+    ln = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) or 1.0
+    return (v[0] / ln, v[1] / ln, v[2] / ln)
 
 
 class Shell:
@@ -85,15 +92,23 @@ class Shell:
     def done(self):
         self.open = None
 
-    def quad(self, mat, pts, uvs, want):
+    def quad(self, mat, pts, uvs, want, ns=None):
+        """ns: a normal for each corner, for a curved surface; left out, the quad is flat."""
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
         n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
         if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0:
             pts, uvs = pts[::-1], uvs[::-1]
-        p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': []})
+            n = (-n[0], -n[1], -n[2])
+            ns = ns[::-1] if ns else None
+        ln = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])
+        if ln < 1e-12:
+            n, ln = want, math.sqrt(want[0] ** 2 + want[1] ** 2 + want[2] ** 2) or 1.0
+        flat = (n[0] / ln, n[1] / ln, n[2] / ln)
+        p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': [], 'n': []})
         k = len(p['v'])
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
+        p['n'] += [unit(q) for q in ns] if ns else [flat] * 4
         if self.open is None:
             self.patches.append([mat, [k]])
         elif mat in self.open:
@@ -240,7 +255,9 @@ def openings(r):
             continue
         c = d['x'] if r['o'] == 'h' else d['y']
         if r['lo'] < c < r['hi']:
-            ops.append({'a': c - d['w'] / 2, 'b': c + d['w'] / 2, 'head': M['arch_h'] if d['kind'] == 'arch' else M['door_h'], 'd': d})
+            arch = d['kind'] == 'arch'
+            ops.append({'a': c - d['w'] / 2, 'b': c + d['w'] / 2, 'head': M['arch_h'] if arch else M['door_h'], 'd': d,
+                        'arch': arch, 'sur': SURROUND if arch else SURROUND_DOOR})
     return sorted(ops, key=lambda o: o['a'])
 
 
@@ -265,19 +282,27 @@ def wall_face(r, mat='wall'):
         S.quad('reveal', [P(r, o['a'], -T, o['head']), P(r, o['b'], -T, o['head']), P(r, o['b'], 0, o['head']), P(r, o['a'], 0, o['head'])], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, -1))
 
 
-def strip(r, mat, profile, s0=None, s1=None, cap0=False, cap1=False):
+def strip(r, mat, profile, s0=None, s1=None, cap0=False, cap1=False, smooth=()):
     """Runs a moulding along run r. profile: (out, height) points from the bottom up, the room on the +out side.
-    Ends left as None are mitred into the room's corners; given ends are cut square (and closed when capped)."""
+    Ends left as None are mitred into the room's corners; given ends are cut square (and closed when capped).
+    smooth: the profile points (by index) the surface bends round without an edge, as on a cove."""
     run = 0.0
+    face = [unit(N(r, h1 - h0, -(d1 - d0))) if math.hypot(d1 - d0, h1 - h0) > 1e-9 else None for (d0, h0), (d1, h1) in zip(profile, profile[1:])]
+    def at(i, k):      # the normal at profile point i as seen from segment k
+        if i in smooth and 0 < i < len(profile) - 1 and face[i - 1] and face[i]:
+            return unit(tuple(face[i - 1][m] + face[i][m] for m in range(3)))
+        return face[k]
     S.patch()      # the unrolled run is one patch of the baked light
-    for (d0, h0), (d1, h1) in zip(profile, profile[1:]):
+    for k, ((d0, h0), (d1, h1)) in enumerate(zip(profile, profile[1:])):
         a0, b0 = (s0, s0) if s0 is not None else (ends(r, d0)[0], ends(r, d1)[0])
         a1, b1 = (s1, s1) if s1 is not None else (ends(r, d0)[1], ends(r, d1)[1])
         ln = math.hypot(d1 - d0, h1 - h0)
         want = N(r, h1 - h0, -(d1 - d0))
         if ln < 1e-9 or a1 - a0 < 1e-6:
             continue
-        S.quad(mat, [P(r, a0, d0, h0), P(r, a1, d0, h0), P(r, b1, d1, h1), P(r, b0, d1, h1)], [(a0, run), (a1, run), (b1, run + ln), (b0, run + ln)], want)
+        n0, n1 = at(k, k), at(k + 1, k)
+        S.quad(mat, [P(r, a0, d0, h0), P(r, a1, d0, h0), P(r, b1, d1, h1), P(r, b0, d1, h1)], [(a0, run), (a1, run), (b1, run + ln), (b0, run + ln)], want,
+               [n0, n0, n1, n1] if smooth else None)
         run += ln
     S.done()
     for s, on, sign in ((s0, cap0, -1), (s1, cap1, 1)):
@@ -306,12 +331,95 @@ def cornice(top):
     return p + [(0.30, top - 0.12), (0.34, top - 0.10), (0.34, top - 0.05), (0.40, top - 0.03), (0.40, top)]
 
 
-SURROUND = 0.28   # width kept clear beside an opening for its surround
+SURROUND = 0.28        # width of the surround of an arch; skirting and dado stop against it
+SURROUND_DOOR = 0.20   # and of a door
+COVE = set(range(4, 11))   # the points of the cornice profile that lie inside its cove
+
+
+def ring(r, mat, s0, s1, h0, h1, profile, sides='lbrt'):
+    """A moulding laid on the wall of run r round the rectangle s0..s1, h0..h1: mitred where two sides meet, cut
+    square where a side has no neighbour. profile: (t, d) points across the moulding, t in from the rectangle's
+    edge, d out from the wall face. One patch of the baked light: the sides lie end to end in the first UV set."""
+    S.patch()
+    start = 0.0
+    for side in sides:
+        if side == 'b':
+            length, pt, nrm = s1 - s0, (lambda w, t, d: P(r, s0 + w, d, h0 + t)), (lambda nt, nd: N(r, nd, nt, 0))
+        elif side == 't':
+            length, pt, nrm = s1 - s0, (lambda w, t, d: P(r, s0 + w, d, h1 - t)), (lambda nt, nd: N(r, nd, -nt, 0))
+        elif side == 'l':
+            length, pt, nrm = h1 - h0, (lambda w, t, d: P(r, s0 + t, d, h0 + w)), (lambda nt, nd: N(r, nd, 0, nt))
+        else:
+            length, pt, nrm = h1 - h0, (lambda w, t, d: P(r, s1 - t, d, h0 + w)), (lambda nt, nd: N(r, nd, 0, -nt))
+        lo_n, hi_n = ('l', 'r') if side in 'bt' else ('b', 't')
+        m0, m1 = (1.0 if lo_n in sides else 0.0), (1.0 if hi_n in sides else 0.0)
+        run = 0.0
+        for (t0, d0), (t1, d1) in zip(profile, profile[1:]):
+            ln = math.hypot(t1 - t0, d1 - d0)
+            if ln < 1e-9:
+                continue
+            a0, a1, b0, b1 = m0 * t0, length - m1 * t0, m0 * t1, length - m1 * t1
+            S.quad(mat, [pt(a0, t0, d0), pt(a1, t0, d0), pt(b1, t1, d1), pt(b0, t1, d1)],
+                   [(start + a0, run), (start + a1, run), (start + b1, run + ln), (start + b0, run + ln)], nrm(-(d1 - d0), t1 - t0))
+            run += ln
+        start += length + 0.05
+    S.done()
+
+
+def block(r, mat, s0, s1, d, h0, h1):
+    """A plain block standing d out from the wall face of run r: its front, two sides and top."""
+    S.quad(mat, [P(r, s0, d, h0), P(r, s1, d, h0), P(r, s1, d, h1), P(r, s0, d, h1)], [(s0, h0), (s1, h0), (s1, h1), (s0, h1)], N(r))
+    for s, sign in ((s0, -1), (s1, 1)):
+        S.quad(mat, [P(r, s, 0, h0), P(r, s, d, h0), P(r, s, d, h1), P(r, s, 0, h1)], [(0, h0), (d, h0), (d, h1), (0, h1)], N(r, 0, 0, sign))
+    S.quad(mat, [P(r, s0, 0, h1), P(r, s1, 0, h1), P(r, s1, d, h1), P(r, s0, d, h1)], [(s0, 0), (s1, 0), (s1, d), (s0, d)], N(r, 0, 1))
+
+
+def architrave(w):
+    """The moulding round an opening, w wide: from its outer edge in to the opening."""
+    k = w / 0.28
+    return [(0.0, 0.0), (0.0, 0.058), (0.018 * k, 0.074), (0.046 * k, 0.074), (0.06 * k, 0.054), (0.125 * k, 0.054),
+            (0.135 * k, 0.042), (w - 0.014, 0.042), (w, 0.03), (w, 0.0)]
+
+
+def panel_mould():
+    """The small moulding that frames a wall panel: from its outer edge in."""
+    return [(0.0, 0.0), (0.006, 0.016), (0.022, 0.026), (0.04, 0.026), (0.055, 0.013), (0.075, 0.009), (0.075, 0.0)]
+
+
+def surround(r, o):
+    """An opening's surround: plinth blocks, the moulded architrave, and over it a plain frieze under a small cornice."""
+    w, top = o['sur'], o['head'] + o['sur']
+    foot = 0.38
+    block(r, 'trim', o['a'] - w, o['a'], 0.085, 0, foot)
+    block(r, 'trim', o['b'], o['b'] + w, 0.085, 0, foot)
+    ring(r, 'trim', o['a'] - w, o['b'] + w, foot, top, architrave(w), 'ltr')
+    k = 1.0 if o['arch'] else 0.72                    # a door's is smaller
+    y1 = top + 0.22 * k
+    strip(r, 'trim', [(0.042, top), (0.042, y1)], o['a'] - w, o['b'] + w, True, True)
+    cap = [(0.0, 0.0), (0.042, 0.0), (0.07, 0.03), (0.07, 0.06), (0.11, 0.10), (0.15, 0.12), (0.15, 0.17), (0.0, 0.20)]
+    strip(r, 'trim', [(d if d < 0.05 else 0.042 + (d - 0.042) * k, y1 + h * k) for d, h in cap], o['a'] - w - 0.07 * k, o['b'] + w + 0.07 * k, True, True)
+
+
+def panels(r, lo, hi):
+    """Framed panels on a plain stretch of wall, lo to hi along run r: tall ones between dado and cornice, low ones
+    between skirting and dado, in the same bays."""
+    edge, gap = 0.32, 0.34
+    room = hi - lo - 2 * edge
+    if room < 0.6:
+        return
+    n = max(1, round(room / 3.0))
+    w = (room - (n - 1) * gap) / n
+    for i in range(n):
+        a = lo + edge + i * (w + gap)
+        ring(r, 'trim', a, a + w, 1.11 + 0.24, CEIL - 0.58 - 0.26, panel_mould())
+        ring(r, 'trim', a, a + w, 0.34 + 0.12, 0.98 - 0.10, panel_mould())
+
 
 for r in runs():
     wall_face(r)
-    strip(r, 'trim', cornice(CEIL))
-    cuts = [(o['a'] - SURROUND, o['b'] + SURROUND) for o in openings(r)]
+    strip(r, 'trim', cornice(CEIL), smooth=COVE)
+    ops = openings(r)
+    cuts = [(o['a'] - o['sur'], o['b'] + o['sur']) for o in ops]
     for prof in (skirting(), dado()):
         if not cuts:
             strip(r, 'trim', prof)
@@ -320,6 +428,54 @@ for r in runs():
         for (a0, b0), (a1, b1) in zip(cuts, cuts[1:]):
             strip(r, 'trim', prof, b0, a1, True, True)
         strip(r, 'trim', prof, cuts[-1][1], None, True, False)
+    for o in ops:
+        surround(r, o)
+    lo, hi = ends(r)
+    stops = [lo] + [v for c in cuts for v in c] + [hi]
+    for a, b in zip(stops[0::2], stops[1::2]):
+        panels(r, a, b)
+
+def pedestal(mat, x0, z0, x1, z1, profile):
+    """A square pedestal on the footprint x0..x1, z0..z1. profile: (inset, height) points from the floor up, swept
+    round the four sides with mitred corners; the top is flat. Two patches of the baked light: the sides unrolled
+    end to end, and the top."""
+    S.patch()
+    start = 0.0
+    for (ox, oz), length, at in (((0, -1), x1 - x0, lambda w, i: (x0 + w, z0 + i)), ((1, 0), z1 - z0, lambda w, i: (x1 - i, z0 + w)),
+                                 ((0, 1), x1 - x0, lambda w, i: (x1 - w, z1 - i)), ((-1, 0), z1 - z0, lambda w, i: (x0 + i, z1 - w))):
+        run = 0.0
+        for (i0, h0), (i1, h1) in zip(profile, profile[1:]):
+            ln = math.hypot(i1 - i0, h1 - h0)
+            if ln < 1e-9:
+                continue
+            (ax, az), (bx, bz), (cx, cz), (dx, dz) = at(i0, i0), at(length - i0, i0), at(length - i1, i1), at(i1, i1)
+            S.quad(mat, [(ax, h0, az), (bx, h0, bz), (cx, h1, cz), (dx, h1, dz)],
+                   [(start + i0, run), (start + length - i0, run), (start + length - i1, run + ln), (start + i1, run + ln)],
+                   (ox * (h1 - h0), i1 - i0, oz * (h1 - h0)))
+            run += ln
+        start += length + 0.05
+    S.done()
+    i, top = profile[-1]
+    S.quad(mat, [(x0 + i, top, z0 + i), (x1 - i, top, z0 + i), (x1 - i, top, z1 - i), (x0 + i, top, z1 - i)],
+           [(x0 + i, z0 + i), (x1 - i, z0 + i), (x1 - i, z1 - i), (x0 + i, z1 - i)], (0, 1, 0))
+
+
+def pedestal_profile(h):
+    """A stone pedestal h high: a base course and moulding, a plain die set in, a moulded cap out to the footprint."""
+    k = min(1.0, h / 0.9)
+    base = [(0.0, 0.0), (0.0, 0.14 * k), (0.018, 0.158 * k), (0.018, 0.185 * k), (0.045, 0.225 * k), (0.065, 0.235 * k)]
+    cap = [(0.065, h - 0.155 * k), (0.045, h - 0.135 * k), (0.045, h - 0.105 * k), (0.018, h - 0.075 * k), (0.0, h - 0.06 * k), (0.0, h)]
+    return base + cap
+
+
+# the stone pedestals of the room: one under each statue (0.9 m, the height the stand-in figures stand at) and the
+# low one the new bronze was set on
+for f in M['furn']:
+    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'stone' and 'plinth' in f['id']:
+        h = 0.9 if f['id'].startswith('plinth') else f['h']
+        pedestal('plinth', f['x0'], f['y0'], f['x1'], f['y1'], pedestal_profile(h))
+        BUILT.append(f['id'])
+
 
 def roof_openings(rid):
     return [m for m in M['moon'] if m['room'] == rid and (m['name'] == 'Skylight' or 'roof' in m['name'])]
@@ -432,7 +588,7 @@ if opt.get('layout'):
     tint = {'floor': (0.35, 0.45, 0.75), 'wall': (0.85, 0.75, 0.5), 'trim': (0.9, 0.9, 0.85), 'reveal': (0.8, 0.5, 0.3), 'ceiling': (0.5, 0.5, 0.55), 'well': (0.4, 0.7, 0.6)}
     px = [0.04, 0.04, 0.05, 1.0] * (n * n)
     for mat, x, y, pw, ph in S.layout:
-        c = tint[mat]
+        c = tint.get(mat, (0.75, 0.6, 0.75))
         for yy in range(y + LAYOUT['pad'], y + ph - LAYOUT['pad']):
             row = yy * n
             for xx in range(x + LAYOUT['pad'], x + pw - LAYOUT['pad']):
@@ -462,6 +618,10 @@ for name, p in sorted(S.parts.items()):
             flat += p['lm'][lp.vertex_index]
         lm.data.foreach_set('uv', flat)
     me.validate(); me.update()
+    # every corner carries its own normal: flat faces stay flat, coves and other curved runs shade smoothly
+    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    me.normals_split_custom_set_from_vertices([(x, -z, y) for x, y, z in p['n']])
+    me.update()
     mat = bpy.data.materials.new(f'{RID}_{name}')
     mat.use_nodes = True
     mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = COLOUR.get(name, (0.5, 0.5, 0.5, 1))
@@ -481,7 +641,7 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     index_path = os.path.join(ROOT, 'data', 'rooms.json')
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
     was = index.get(RID, {})
-    index[RID] = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts)}
+    index[RID] = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts), 'built': sorted(BUILT)}
     for kept in ('light', 'air'):                                        # baked light that still fits this file
         if was.get(kept, {}).get('room_sha256') == report['sha256']:
             index[RID][kept] = was[kept]
@@ -640,6 +800,11 @@ if opt.get('bake'):
     block = Shell()
     for f in M['furn']:
         if f['room'] == RID and f['shape'] == 'rect':
+            if f['id'] in BUILT:
+                if f['id'].startswith('plinth'):      # the figure still stands on its built pedestal as a stand-in
+                    cx, cz = (f['x0'] + f['x1']) / 2, (f['y0'] + f['y1']) / 2
+                    block.box('block', cx - 0.25, 0.9, cz - 0.14, cx + 0.25, f['h'], cz + 0.14, 'y')
+                continue
             block.box('block', f['x0'], 0, f['y0'], f['x1'], f['h'], f['y1'], 'y')
     if block.parts:
         join('furniture', block, ['block'], False).data.materials.append(plain('furniture', (0.45, 0.43, 0.40))); blockers += 1

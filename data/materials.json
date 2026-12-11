@@ -65,6 +65,13 @@
         "rough": 1.0,
         "metal": 1.0,
         "normal": 1.0
+      },
+      "plinth": {
+        "tex": "marble_01",
+        "tint": "#c0d1ff",
+        "gain": 1.05,
+        "rough": 0.9,
+        "normal": 1.0
       }
     }
   }
