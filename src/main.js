@@ -19,7 +19,7 @@ import { makePlayer } from './game/player.js';
 import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
-import { installGrade, makeTorchCookie } from './core/look.js';
+import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -39,6 +39,7 @@ for (const [k, v] of params) if (k.startsWith('look.')) {
 const noAir = params.get('air') === '0';
 const firstTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : 'desktop';
 installGrade();
+installLampFalloff();
 const random = new Random(seed);
 const clock = new Clock();
 const renderer = makeRenderer(canvas, { capture, antialias: SHOW.tiers[firstTier].draw.path === 'direct' });
@@ -69,7 +70,7 @@ const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fil
 scene.add(hemi);
 
 // the flashlight: in the right hand, a little below and beside the eyes
-const torch = new THREE.SpotLight(LOOK.torch.color, LOOK.torch.candela, LOOK.torch.reach, LOOK.torch.angle, LOOK.torch.penumbra, 2);
+const torch = new THREE.SpotLight(LOOK.torch.color, LOOK.torch.candela, LOOK.torch.reach, LOOK.torch.angle, LOOK.torch.penumbra, lampDecay(LOOK.torch.soft));
 torch.castShadow = true;
 torch.map = makeTorchCookie(random.fresh('torch lens'));
 torch.shadow.bias = -0.0004;

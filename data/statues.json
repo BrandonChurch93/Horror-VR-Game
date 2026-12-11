@@ -1,4 +1,110 @@
 {
+ "francis": {
+  "tris": 79999,
+  "raw_tris": 849999,
+  "height": 1.62,
+  "box": [
+   [
+    -0.3028,
+    0.0,
+    -0.3026
+   ],
+   [
+    0.3027,
+    1.62,
+    0.3026
+   ]
+  ],
+  "file": "statues/francis.glb",
+  "bytes": 2875972,
+  "sha256": "3a84476e3f603004e02fec2c9397d2de888362dd9606705cfc37202a5e00d01f",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth1",
+    "room": "sculpture",
+    "x": 6.0,
+    "z": 32.6,
+    "y": 0.9,
+    "rot": 42.5
+   }
+  ],
+  "source": {
+   "what": "Francis of Assisi, standing robed man",
+   "smk": "KAS1959",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Frans_af_Assisi,_KAS1959,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids francis",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/francis.stl (sha1 b65ded7979993c6f5c45298b29a0d78cd7ddd899)",
+    "data/map.json"
+   ]
+  }
+ },
+ "gabriel": {
+  "tris": 80000,
+  "raw_tris": 2074022,
+  "height": 1.7,
+  "box": [
+   [
+    -0.32,
+    0.0,
+    -0.9371
+   ],
+   [
+    0.2637,
+    1.7,
+    0.2703
+   ]
+  ],
+  "file": "statues/gabriel.glb",
+  "bytes": 2809492,
+  "sha256": "01f33f5d55eae954f0108db02c8fa41608364d2b01e2814f5e1b63d61b6ad422",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth3",
+    "room": "sculpture",
+    "x": 12.6,
+    "z": 32.2,
+    "y": 0.9,
+    "rot": 35.5
+   }
+  ],
+  "source": {
+   "what": "Angel with a dove, thought to be the angel Gabriel",
+   "smk": "KAS1221",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Englen_Gabriel_med_due,_,_KAS1221,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids gabriel",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/gabriel.stl (sha1 65063cc8d7962707e7afa12ec81f0cf48d45df56)",
+    "data/map.json"
+   ]
+  }
+ },
  "john_baptist": {
   "tris": 80000,
   "raw_tris": 1999948,
@@ -48,6 +154,218 @@
     "pipeline/blender/statue.py",
     "pipeline/assets/statues.json",
     "assets/src/statues/john_baptist.stl (sha1 973c85bf0b1985f3f43fba18135f135fea62a6a3)",
+    "data/map.json"
+   ]
+  }
+ },
+ "niobid": {
+  "tris": 80000,
+  "raw_tris": 2000102,
+  "height": 1.5003,
+  "box": [
+   [
+    -0.3942,
+    0.0,
+    -0.2697
+   ],
+   [
+    0.504,
+    1.5003,
+    0.3147
+   ]
+  ],
+  "file": "statues/niobid.glb",
+  "bytes": 3914860,
+  "sha256": "a80326a0a0cc772f0854748eb11a781807a6167f2c8b603b36f80e0969dcd02e",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth6",
+    "room": "sculpture",
+    "x": 2.6,
+    "z": 38.6,
+    "y": 0.9,
+    "rot": 127.4
+   }
+  ],
+  "source": {
+   "what": "The Chiaramonti Niobid, running draped woman",
+   "smk": "KAS1604",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Niobide_Chiaramonti,_,_KAS1604,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids niobid",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/niobid.stl (sha1 47772926865f7eeb5e97515094c27b2e53327ebe)",
+    "data/map.json"
+   ]
+  }
+ },
+ "plaster_bust": {
+  "tris": 50000,
+  "raw_tris": 1999996,
+  "height": 0.58,
+  "box": [
+   [
+    -0.1873,
+    0.0,
+    -0.0963
+   ],
+   [
+    0.1953,
+    0.58,
+    0.0959
+   ]
+  ],
+  "file": "statues/plaster_bust.glb",
+  "bytes": 2074264,
+  "sha256": "df494588eaa842edb79349ce2871d30000ce537f459efe4354ac1e41868fb4a3",
+  "pieces": [
+   "bust"
+  ],
+  "parts": [
+   "bust__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "N19",
+    "room": "sculpture",
+    "x": 18.4,
+    "z": 34.8,
+    "y": 1.1,
+    "rot": -76.0
+   }
+  ],
+  "source": {
+   "what": "Portrait of a man, bust",
+   "smk": "KAS560",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Mandsportr%C3%A6t,_,_KAS560,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids bust_man",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/bust_man.stl (sha1 4f4f2cc7ee0460f120485d31e375eacdf44afdfe)",
+    "data/map.json"
+   ]
+  }
+ },
+ "polyhymnia": {
+  "tris": 79999,
+  "raw_tris": 2002607,
+  "height": 1.5998,
+  "box": [
+   [
+    -0.3969,
+    0.0,
+    -0.2287
+   ],
+   [
+    0.3965,
+    1.5998,
+    0.2288
+   ]
+  ],
+  "file": "statues/polyhymnia.glb",
+  "bytes": 3942492,
+  "sha256": "538d44235acc1c868fb228c27c99df0d091175f4f0e0cc90a94b6307bceae384",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth0",
+    "room": "sculpture",
+    "x": 3.4,
+    "z": 34.8,
+    "y": 0.9,
+    "rot": 90.0
+   }
+  ],
+  "source": {
+   "what": "Standing muse, Polyhymnia, wrapped in her cloak",
+   "smk": "KAS252",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_muse,_Polyhymnia,_,_KAS252,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids polyhymnia",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/polyhymnia.stl (sha1 e4444e059016d70e6ec66127aedab12de3bced12)",
+    "data/map.json"
+   ]
+  }
+ },
+ "runner": {
+  "tris": 80000,
+  "raw_tris": 1999740,
+  "height": 1.5,
+  "box": [
+   [
+    -0.3783,
+    0.0,
+    -0.2924
+   ],
+   [
+    0.3446,
+    1.5,
+    0.2738
+   ]
+  ],
+  "file": "statues/runner.glb",
+  "bytes": 2831312,
+  "sha256": "55f2ab4847dbed3935d2299d199da2b357683621e163a7bc9e1bad6322e33ab2",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth4",
+    "room": "sculpture",
+    "x": 13.0,
+    "z": 37.4,
+    "y": 0.9,
+    "rot": 146.3
+   }
+  ],
+  "source": {
+   "what": "Girl runner (the Vatican runner)",
+   "smk": "KAS423",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Kvindelig_v%C3%A6ddel%C3%B8ber,_,_KAS423,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids runner",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/runner.stl (sha1 23eb25caab9953dbd26f2142d52bb0b4c6d59396)",
     "data/map.json"
    ]
   }

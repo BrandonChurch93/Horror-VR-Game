@@ -54,6 +54,32 @@ export function makeTorchCookie(rand, size = 256) {
   return t;
 }
 
+// A flashlight is a lamp in a reflector, not a point: close to, its light gathers more slowly than one over the
+// distance squared, so a pale thing two metres off is not burnt white while the far wall stays lit. A spot light whose
+// decay is above 2 carries the square of its softening distance (metres) in the part above 2, and its strength is
+// candela / (d * d + soft * soft). A spot light with decay 2 is drawn exactly as three draws it.
+const LAMP_GLSL = /* glsl */ `
+float hvSpotFalloff( const in float d, const in float cutoff, const in float decay ) {
+	if ( decay <= 2.0 ) return getDistanceAttenuation( d, cutoff, decay );
+	float f = 1.0 / ( d * d + ( decay - 2.0 ) );
+	if ( cutoff > 0.0 ) f *= pow2( saturate( 1.0 - pow4( d / cutoff ) ) );
+	return f;
+}
+`;
+let lampPatched = false;
+export function installLampFalloff() {
+  if (lampPatched) return;
+  lampPatched = true;
+  const line = 'light.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );';
+  const before = 'float getSpotAttenuation(';
+  const src = THREE.ShaderChunk.lights_pars_begin;
+  if (!src.includes(line) || !src.includes(before)) throw new Error('lamp fall-off: the spot-light lines of three r187 were not found');
+  THREE.ShaderChunk.lights_pars_begin = src
+    .replace(before, LAMP_GLSL + before)
+    .replace(line, 'light.color *= hvSpotFalloff( lightDistance, spotLight.distance, spotLight.decay );');
+}
+export const lampDecay = (soft) => 2 + Math.max(0, soft ?? 0) ** 2;
+
 // The Quest draws straight to the screen, so the same grade is put inside every material there.
 let patched = false;
 export function installGrade() {

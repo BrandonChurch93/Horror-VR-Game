@@ -8,18 +8,16 @@
    ],
    [
     0.16,
-    1.44,
+    1.1,
     0.16
    ]
   ],
-  "bytes": 112308,
+  "bytes": 110488,
   "file": "props/bust_pedestal.glb",
   "parts": [
-   "bust__standin",
    "pedestal__turned"
   ],
   "pieces": [
-   "bust",
    "pedestal"
   ],
   "place": [
@@ -31,7 +29,7 @@
     "z": 34.8
    }
   ],
-  "quads": 786,
+  "quads": 780,
   "recipe": {
    "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture --props 1",
    "inputs": [
@@ -40,10 +38,8 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "c658b90c60f91a78d4182ab0a3fe78e9c216590959901d4668a6766839377332",
-  "stand_ins": [
-   "bust"
-  ]
+  "sha256": "2a8cf57dd58591fb858265a93cdd7a8f634d55d68b71873ba8dfb9c192163d90",
+  "stand_ins": []
  },
  "floor_sign": {
   "box": [

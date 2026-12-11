@@ -1411,8 +1411,8 @@ def prop_floor_sign():
 
 def prop_bust_pedestal():
     """Noise maker N19: a thin turned pedestal in dark wood, 1.10 m tall, that carries a plaster bust. The bust is
-    a sculpted head and comes with the scanned sculptures: until then a plain block stands in for it.
-    Pieces: pedestal, bust."""
+    a model of its own, a scanned cast made ready by pipeline/blender/statue.py (`plaster_bust`), and stands on the top.
+    Pieces: pedestal."""
     turned = [(0.0, 0.0), (0.158, 0.0), (0.160, 0.004), (0.160, 0.028), (0.152, 0.036), (0.128, 0.044), (0.098, 0.056), (0.078, 0.076),
               (0.070, 0.100), (0.070, 0.108), (0.084, 0.114), (0.088, 0.122), (0.084, 0.130), (0.070, 0.136), (0.062, 0.150),
               (0.066, 0.185), (0.074, 0.225), (0.076, 0.265), (0.072, 0.320), (0.062, 0.420), (0.050, 0.540), (0.040, 0.660),
@@ -1420,7 +1420,6 @@ def prop_bust_pedestal():
               (0.040, 0.900), (0.052, 0.960), (0.078, 1.010), (0.112, 1.040), (0.126, 1.050), (0.126, 1.058), (0.138, 1.062),
               (0.140, 1.066), (0.140, 1.094), (0.136, 1.100), (0.0, 1.100)]
     lathe('pedestal__turned', (0.0, 0.0, 0.0), AY, turned, 20, turn=True)
-    obox('bust__standin', (0.0, 1.100 + 0.17, 0.0), AX, AY, AZ, 0.10, 0.17, 0.085)
 
 
 # where each loose prop stands: x, z on the map and a turn about the upright (degrees, anticlockwise seen from above)
@@ -1428,7 +1427,7 @@ LOOSE = {
     'sculpture': [
         ('mop_bucket', prop_mop_bucket, [{'code': 'N18', 'x': 11.05, 'z': 30.95, 'rot': 35.0}], []),
         ('floor_sign', prop_floor_sign, [{'code': 'N18', 'x': 10.55, 'z': 31.50, 'rot': -12.0}], []),
-        ('bust_pedestal', prop_bust_pedestal, [{'code': 'N19', 'x': 18.4, 'z': 34.8, 'rot': -90.0}], ['bust']),
+        ('bust_pedestal', prop_bust_pedestal, [{'code': 'N19', 'x': 18.4, 'z': 34.8, 'rot': -90.0}], []),
     ],
 }
 

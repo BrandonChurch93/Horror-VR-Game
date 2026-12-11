@@ -2,6 +2,7 @@
 //   node tools/clock.cjs                 tick and print
 //   node tools/clock.cjs begin <unit>    quality work starts on a unit
 //   node tools/clock.cjs end             quality work stops
+//   node tools/clock.cjs count <minutes> <from ISO time> <unit>   quality work that was done before the tool was told (logged with its true start)
 //   node tools/clock.cjs status          a status was just delivered
 //   node tools/clock.cjs builddone       the build work is finished (frees the second half of the hours)
 const fs = require('fs'), path = require('path');
@@ -14,6 +15,10 @@ const accrue = () => { if (!q.segment) return 0; const from = new Date(q.segment
 const cmd = process.argv[2] || 'tick', arg = process.argv.slice(3).join(' ');
 if (cmd === 'begin') { accrue(); if (!q.startedAt) q.startedAt = iso; q.segment = { unit: arg || 'unnamed', startedAt: iso, lastTickAt: iso }; q.running = true; c.log.push({ at: iso, event: 'begin', unit: arg }); }
 else if (cmd === 'end') { const m = accrue(); c.log.push({ at: iso, event: 'end', unit: q.segment && q.segment.unit, minutes: +m.toFixed(1), usedHours: q.usedHours }); q.segment = null; q.running = false; }
+else if (cmd === 'count') { const [min, from, ...u] = process.argv.slice(3); const m = +min, t = Date.parse(from);
+  if (!(m > 0) || m > CAP_MIN || isNaN(t) || t > now) { console.error('count <minutes, at most ' + CAP_MIN + '> <from ISO time, not in the future> <unit>'); process.exit(1); }
+  const fromIso = new Date(t).toISOString(); if (!q.startedAt) q.startedAt = fromIso;
+  q.usedHours = +(q.usedHours + m / 60).toFixed(3); c.log.push({ at: iso, event: 'count', unit: u.join(' '), from: fromIso, minutes: m, usedHours: q.usedHours }); }
 else if (cmd === 'status') { accrue(); c.lastStatusAt = iso; }
 else if (cmd === 'builddone') { q.buildTeamDone = true; c.log.push({ at: iso, event: 'builddone' }); }
 else accrue();

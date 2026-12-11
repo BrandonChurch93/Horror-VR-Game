@@ -15,8 +15,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const a = Object.fromEntries(process.argv.slice(2).reduce((o, v, i, all) => (v.startsWith('--') ? [...o, [v.slice(2), all[i + 1]]] : o), []));
 const want = a.ids ? new Set(String(a.ids).split(',')) : null;
-const UA = { 'User-Agent': 'horror-vr-game-build (github.com/BrandonChurch93/Horror-VR-Game)' };
+// Wikimedia asks for: <client>/<version> (<contact>) <library>/<version>  (https://meta.wikimedia.org/wiki/User-Agent_policy)
+const UA = { 'User-Agent': `HorrorVRGameBuild/0.1 (https://github.com/BrandonChurch93/Horror-VR-Game) node/${process.versions.node}` };
 const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline/assets/statues.json'), 'utf8')).items;
+// an item marked "use": false was set aside; it is fetched only when named with --ids
 const dir = path.join(ROOT, 'assets/src/statues');
 const pause = Number(a.pause ?? 20);
 const SHORT = 120;   // seconds: a wait up to this long is sat out, a longer one ends the run
@@ -30,6 +32,7 @@ const sha1 = (file) => new Promise((ok, no) => {
 let bad = 0;
 for (const it of list) {
   if (want && !want.has(it.id)) continue;
+  if (!want && it.use === false) continue;
   const out = path.join(dir, `${it.id}.stl`);
   let fetched = false;
   if (!fs.existsSync(out) || fs.statSync(out).size !== it.bytes) {
@@ -39,7 +42,8 @@ for (const it of list) {
       res = await fetch(it.url, { headers: UA });
       if (res.status !== 429 && res.status !== 503) break;
       const asked = Number(res.headers.get('retry-after')) || 0;
-      await res.body?.cancel();
+      const said = (await res.text().catch(() => '')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400);
+      if (said) console.log(`${it.id}: the refusal reads: ${said}`);
       if (asked > SHORT || turn === 2) {
         const again = new Date(Date.now() + Math.max(asked, 600) * 1000).toLocaleTimeString('en-US', { timeZone: 'America/Boise', hour: 'numeric', minute: '2-digit' });
         console.log(`${it.id}: the address answered ${res.status} and asks for a wait of ${asked} s. Stopped; no further call made. Try again after ${again} MT`);

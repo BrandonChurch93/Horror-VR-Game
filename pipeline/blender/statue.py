@@ -34,9 +34,9 @@ STAND = {
     'niobid':           {'height': 1.50, 'tris': 80000, 'on': 'plinth6', 'faces': (6.0, 36.0), 'front': 0},
     'polyhymnia':       {'height': 1.60, 'tris': 80000, 'on': 'plinth0', 'faces': (10.0, 34.8), 'front': 0},
     'francis':          {'height': 1.62, 'tris': 80000, 'on': 'plinth1', 'faces': (8.2, 35.0), 'front': 0},
-    'antinous':         {'height': 1.72, 'tris': 80000, 'on': 'plinth3', 'faces': (14.6, 35.0), 'front': 0},
-    'venus_capitoline': {'height': 1.66, 'tris': 80000, 'on': 'plinth4', 'faces': (14.6, 35.0), 'front': 0},
-    'bust_man':         {'height': 0.50, 'tris': 50000, 'out': 'plaster_bust', 'piece': 'bust',
+    'gabriel':          {'height': 1.70, 'tris': 80000, 'on': 'plinth3', 'faces': (14.6, 35.0), 'front': 0},
+    'runner':           {'height': 1.50, 'tris': 80000, 'on': 'plinth4', 'faces': (14.6, 35.0), 'front': 0},
+    'bust_man':         {'height': 0.58, 'tris': 50000, 'out': 'plaster_bust', 'piece': 'bust',
                          'at': {'code': 'N19', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': BUST_TOP}, 'faces': (16.0, 35.4), 'front': 0},
 }
 FIT = 0.84              # the widest a figure's base may be on a 0.9 m pedestal top
@@ -75,9 +75,9 @@ def build(sid, st):
     co = np.empty(n * 3, dtype=np.float64); me.vertices.foreach_get('co', co); co = co.reshape(n, 3)
     lo, hi = co.min(0), co.max(0)
     s = st['height'] / (hi[2] - lo[2])
-    if 'on' in st:
-        s = min(s, FIT / max(hi[0] - lo[0], hi[1] - lo[1]))
     base = co[co[:, 2] < lo[2] + (hi[2] - lo[2]) / 30]
+    if 'on' in st:     # the base must fit the pedestal top; an arm, a wing or flying cloth may reach past it
+        s = min(s, FIT / max(base[:, 0].max() - base[:, 0].min(), base[:, 1].max() - base[:, 1].min()))
     cx, cy = (base[:, 0].min() + base[:, 0].max()) / 2, (base[:, 1].min() + base[:, 1].max()) / 2
     co = (co - np.array([cx, cy, lo[2]])) * s
     me.vertices.foreach_set('co', co.reshape(-1)); me.update()
