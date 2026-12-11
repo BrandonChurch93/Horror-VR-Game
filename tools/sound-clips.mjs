@@ -1,6 +1,7 @@
 // npm run sound:clips
 // Short offline renders of what matters most in the sound, for Brandon to judge by ear: the three warning musics from
-// far to near, the three creatures passing, a hunt from its sting to the catch, a shatter and the Listener's answer.
+// far to near, the three creatures passing, a hunt from its sting to the catch, a shatter and the Listener's answer,
+// the kit's six sounds (the hour, the heart, breath, cloth, the catch hit) and the title's music.
 // The scripts are in tools/sound-clip-scripts.js; they go through the real sound core (src/audio/offline.js) in the
 // test browser. Writes out/sound-clips/*.wav and out/sound-clips/clips.json. Not committed.
 // The clips are .wav (16 bits, 48 kHz, two channels) and nothing else: MEASURED Dec 11, 2026, ffmpeg's AAC at 192k turned
