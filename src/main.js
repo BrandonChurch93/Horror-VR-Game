@@ -12,6 +12,7 @@ import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms } from './world/rooms.js';
 import { loadAir } from './world/air.js';
 import { loadProps } from './world/props.js';
+import { makeMirror } from './world/mirror.js';
 import { buildDust } from './world/dust.js';
 import { makePlayer } from './game/player.js';
 import { TAKES, spotTake } from './film/takes.js';
@@ -57,6 +58,7 @@ const standIns = buildStandIns(MAP);
 scene.add(standIns);
 let air = null; // the baked light in the air of the finished rooms, loaded in boot()
 let props = null; // the loose props of the finished rooms, loaded in boot()
+let mirror = null; // the reflection picture of each finished room, drawn in boot()
 const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.level);
 scene.add(hemi);
 
@@ -187,6 +189,7 @@ const app = {
   info: () => ({
     name: SHOW.project.name, commit: typeof __COMMIT__ === 'string' ? __COMMIT__ : 'dev', three: THREE.REVISION, mode, tier: tierName, seed,
     format, take: take ? { name: take.name, frames: take.frames, fps: take.fps } : null, step: clock.step, gl: glFacts(renderer),
+    mirror: mirror ? mirror.facts : null,
   }),
   setTier, setFormat,
   loadTake(name) {
@@ -224,6 +227,16 @@ async function boot() {
     scene.add(props.group);
   }
   setTier(firstTier);
+  // Each finished room's reflection picture, drawn once now that the room stands complete in its own light:
+  // polished stone, brass, steel and worn oak take their mirror light from it. ?mirror=0 leaves it out.
+  if (params.get('mirror') !== '0' && built.ids.length) {
+    mirror = makeMirror(renderer, MAP, LOOK, { size: SHOW.tiers[firstTier].draw.mirror ?? 256 });
+    const inFinished = [...world.group.children, ...standIns.children].filter((o) => o.isMesh && finished[o.userData.room]);
+    mirror.draw(scene, built, { hide: [standIns, props?.group, dust, ...inFinished], torch, moon });
+    for (const room of built.group.children) for (const o of room.children) if (o.userData.part !== 'glass') mirror.lit(o.material, room.name);
+    for (const o of inFinished) mirror.lit(o.material, o.userData.room);
+    props?.group.traverse((o) => { if (o.isMesh) mirror.lit(o.material, o.userData.room); });
+  }
   if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;
   if (params.get('take') === 'spot') TAKES.spot = spotTake(params);
   if (params.get('take')) app.loadTake(params.get('take'));

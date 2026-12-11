@@ -34,7 +34,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4 }
       color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), map: s.plain ? null : diff,
       normalMap: nor, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
       roughnessMap: arm, roughness: s.rough ?? 1,
-      metalnessMap: arm, metalness: s.metal ?? 0,
+      metalnessMap: s.solid ? null : arm, metalness: s.metal ?? 0,   // solid: the metal number stands alone (a scan of paint or stone has no metal in it)
       aoMap: arm, aoMapIntensity: 1,
     });
     m.name = `${roomId}_${part}`;

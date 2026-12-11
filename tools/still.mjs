@@ -3,6 +3,7 @@
 // A look at one spot under a work light: --take spot --eye x,y,z --aim x,y,z --fov 70 --lift 0.8 --torch 0 --frame 0
 // --rooms 0 draws the plain grey-box everywhere.
 // --props 0 leaves the loose props out.
+// --mirror 0 leaves the rooms' reflection pictures out.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -16,7 +17,7 @@ const browser = await launch();
 try {
   const q = { mode: 'capture', tier: a.tier, take: a.take, w: a.w, h: a.h };
   if (Number(a.samples) > 0) q.samples = a.samples;
-  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms', 'surfaces', 'baked', 'props'].includes(k)) q[k] = a[k];
+  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms', 'surfaces', 'baked', 'props', 'mirror'].includes(k)) q[k] = a[k];
   const { page, info, errors } = await openGame(browser, site.url, q);
   const tOpen = Date.now() - T0;
   const t0 = Date.now();
@@ -27,6 +28,6 @@ try {
   const png = out.replace(/\.jpe?g$/i, '.png');
   fs.writeFileSync(png, Buffer.from(b64, 'base64'));
   if (png !== out) { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '2', out]); fs.unlinkSync(png); }
-  console.log(JSON.stringify({ out: path.relative(ROOT, out), frame: drawn.frame, tier: info.tier, size: `${a.w}x${a.h}`, calls: drawn.calls, triangles: drawn.triangles, ms: Date.now() - t0, startMs: [tServe, tOpen], card: info.gl.card, errors }));
+  console.log(JSON.stringify({ out: path.relative(ROOT, out), frame: drawn.frame, tier: info.tier, size: `${a.w}x${a.h}`, calls: drawn.calls, triangles: drawn.triangles, ms: Date.now() - t0, startMs: [tServe, tOpen], card: info.gl.card, mirror: info.mirror ?? null, errors }));
 } finally { await browser.close(); await site.close(); }
 process.exit(0);

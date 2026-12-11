@@ -32,7 +32,7 @@
         "tex": "large_floor_tiles_02",
         "tint": "#ffffff",
         "gain": 1.0,
-        "rough": 0.6,
+        "rough": 0.3,
         "normal": 1.0
       },
       "wall": {
@@ -89,7 +89,7 @@
         "tex": "wood_table_worn",
         "tint": "#89aaff",
         "gain": 2.0,
-        "rough": 0.65,
+        "rough": 0.45,
         "normal": 1.0
       },
       "boards": {
@@ -117,10 +117,11 @@
       "brass": {
         "tex": "green_metal_rust",
         "plain": true,
-        "tint": "#a8853c",
+        "tint": "#c4a665",
         "gain": 1.0,
-        "rough": 0.5,
-        "metal": 0.4,
+        "rough": 0.6,
+        "metal": 1.0,
+        "solid": true,
         "normal": 0.6
       }
     }
@@ -128,11 +129,11 @@
   "props": {
     "galv": {
       "tex": "concrete_wall_006",
-      "tint": "#a3adb7",
+      "tint": "#d0d8e0",
       "gain": 5.0,
       "wear": 0.5,
-      "rough": 0.5,
-      "metal": 0.2,
+      "rough": 0.45,
+      "metal": 1.0,
       "solid": true,
       "normal": 0.5
     },
@@ -174,7 +175,7 @@
       "tex": "wood_table_worn",
       "tint": "#89aaff",
       "gain": 2.0,
-      "rough": 0.6,
+      "rough": 0.45,
       "normal": 1.0
     },
     "standin": {
