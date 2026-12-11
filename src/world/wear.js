@@ -6,7 +6,9 @@ import * as THREE from 'three';
 // know the room: dirt gathers above the skirting, runs come down from under the cornice and the dado rail and down
 // the skylight wells, water stains with a tide line sit high on the walls and on the ceiling, the top coat flakes
 // where damp gets in, dust lies on what faces up and along the foot of the walls on the floor, and hands leave a
-// greasy band on the stone of a doorway. The pictures are laid at sizes that share no repeat with the scans.
+// greasy band on the stone of a doorway. Whatever stands on the floor is kicked and mopped: a dark ragged band at the
+// floor line with rub marks above it; dirty water has dripped down the faces of the pedestals. The pictures are laid
+// at sizes that share no repeat with the scans.
 // What the shader cannot work out from a point's place alone comes from the room's wear sheet, baked by the room
 // builder on the light sheet's layout (pipeline/blender/room.py, --wear): how shut in a place is at short range
 // (red), and the same spread over a hand's width (green). Dirt gathers there: a dark line in the crease itself
@@ -25,6 +27,7 @@ uniform vec4 wearC;            // how much: dust on what faces up, hands, dust a
 uniform vec3 wearDirt;         // what the colour is multiplied by where dirt lies thickest
 uniform sampler2D wearSheet;   // the room's wear sheet, on the light sheet's layout. red: how open a place is at short range; green: the same spread wide
 uniform vec4 wearD;            // dirt where a place is shut in: how much, where the line in the crease is full, where the band round it is full, how strong the band is
+uniform vec4 wearE;            // how much: kicked and mopped low down, drips down the faces, dust drifted round the foot of things on a floor, spare
 varying vec3 vWearPos;
 varying vec3 vWearNrm;
 `;
@@ -86,6 +89,25 @@ const BODY = /* glsl */`
 	float wallGap = min( min( wp.x - wearBox.x, wearBox.z - wp.x ), min( wp.z - wearBox.y, wearBox.w - wp.z ) );
 	float edge = faceUp * ( 1.0 - smoothstep( 0.03, 0.45 + 1.3 * gBroad.r, wallGap ) );
 
+	// kicked and mopped: the lowest hand's width of whatever stands on the floor (a skirting, a pedestal, the stone
+	// of a doorway). A dark, ragged band of old mop water at the floor line, the rub marks of the polisher and of
+	// shoes lying level above it, and splashes
+	// (read from a smaller, softer copy of the picture, or the band's top comes out as a fringe of spikes)
+	float mopN = texture2D( wearGrime, vec2( along / 0.83, 0.37 + h * 0.5 ), 4.0 ).r;
+	float mopTop = 0.012 + 0.16 * mopN * mopN;
+	float mop = 1.0 - smoothstep( mopTop * 0.3, mopTop, h );
+	float rub = texture2D( wearGrime, vec2( h / 0.55 + 0.21, along / 3.1 ) ).b;
+	float low = 1.0 - smoothstep( 0.10, 0.38, h );
+	float rubbed = max( smoothstep( 0.12, 0.6, rub ) * ( 0.35 + 0.65 * gMid.r ), min( 1.0, 4.0 * speck ) );
+	float kick = upright * max( mop, low * ( 0.4 + 0.6 * rubbed ) );
+	mop *= upright;
+
+	// drips: dirty water has run down the faces from the ledge above, in some places far more than in others
+	// (it comes down in bands from some stretches of the ledge and not from others; read softly, or it is wood grain)
+	float dripS = texture2D( wearGrime, vec2( q.x / 2.9, q.y / 5.2 ) + vec2( 0.13, 0.0 ), 2.0 ).b;
+	float dripBand = texture2D( wearGrime, vec2( along / 1.3 + 0.41, 0.71 ), 3.0 ).r;
+	float drip = upright * smoothstep( 0.14, 0.6, dripS ) * smoothstep( 0.38, 0.72, dripBand );
+
 	// hands: a greasy band at hand height
 	float hand = upright * smoothstep( 0.75, 1.0, h ) * ( 1.0 - smoothstep( 1.4, 1.75, h ) ) * ( 0.5 + 0.5 * gMid.r );
 
@@ -99,7 +121,7 @@ const BODY = /* glsl */`
 	float ragged = 0.45 + 0.9 * gMid.r + 0.5 * gBroad.r;
 	float crease = max( smoothstep( 0.04, wearD.y, shut.r * ragged ), wearD.w * smoothstep( 0.04, wearD.z, shut.g * ragged ) );
 
-	float dirt = 1.0 - ( 1.0 - foot * wearA.x ) * ( 1.0 - run * wearA.y ) * ( 1.0 - speck * wearA.w ) * ( 1.0 - scuff * wearB.z ) * ( 1.0 - hand * wearC.y ) * ( 1.0 - crease * wearD.x );
+	float dirt = 1.0 - ( 1.0 - foot * wearA.x ) * ( 1.0 - run * wearA.y ) * ( 1.0 - speck * wearA.w ) * ( 1.0 - scuff * wearB.z ) * ( 1.0 - hand * wearC.y ) * ( 1.0 - crease * wearD.x ) * ( 1.0 - kick * wearE.x ) * ( 1.0 - drip * wearE.y );
 	vec3 c = diffuseColor.rgb;
 	// the film of age: old paint yellowed and greyed all over, more in some stretches than others
 	c *= mix( vec3( 1.0 ), vec3( 0.62, 0.55, 0.45 ), wearC.w * ( 0.45 + 0.55 * gBroad.r ) );
@@ -108,9 +130,13 @@ const BODY = /* glsl */`
 	c = mix( c, c * vec3( 0.60, 0.61, 0.63 ), flake * wearB.y );
 	c *= 1.0 - 0.45 * flakeRim * wearB.y;
 	c *= mix( vec3( 1.0 ), wearDirt, dirt );
+	// old mop water at the floor line is darker and greyer than the dirt above it
+	c *= mix( vec3( 1.0 ), vec3( 0.42, 0.43, 0.45 ), mop * wearE.x );
 	c *= 1.0 - 0.8 * crack * wearB.x;
 	// dust is pale and grey: it lifts a dark surface and dulls a bright one
-	float lay = clamp( dust * wearC.x + edge * wearC.z, 0.0, 1.0 );
+	// and it drifts round the foot of whatever stands on a floor, where the mop does not reach (the wear sheet)
+	float drift = faceUp * smoothstep( 0.03, wearD.z, shut.g * ragged );
+	float lay = clamp( dust * wearC.x + edge * wearC.z + drift * wearE.z, 0.0, 1.0 );
 	c = mix( c, vec3( 0.36, 0.34, 0.31 ), lay * 0.6 );
 	diffuseColor.rgb = c;
 
@@ -174,6 +200,7 @@ export function worn(material, dirt, room, tint, level, [grime, marks], sheet = 
     wearDirt: { value: new THREE.Vector3(...tint) },
     wearSheet: { value: sheet ?? (blank ??= new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)) },
     wearD: { value: new THREE.Vector4(sheet ? k('crease') : 0, crease.line ?? 0.28, crease.band ?? 0.38, crease.bandLevel ?? 0.85) },
+    wearE: { value: new THREE.Vector4(k('kick'), k('drip'), sheet ? k('drift') : 0, 0) },
   };
   material.userData.wearing = u;
   const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;

@@ -27,7 +27,7 @@ const AIR = /* glsl */`
   uniform vec3 uCamPos;
   uniform float uSeed, uDensity, uMaxDist;
   uniform vec3 uAmbient;
-  uniform vec3 uTPos, uTDir, uTColor; uniform float uTConeCos, uTPenCos, uTTan, uTDist, uTOn; uniform mat4 uTShadowM; uniform sampler2DShadow tTShadow;
+  uniform vec3 uTPos, uTDir, uTColor; uniform float uTConeCos, uTPenCos, uTTan, uTDist, uTSoft2, uTOn; uniform mat4 uTShadowM; uniform sampler2DShadow tTShadow;
   uniform vec3 uMDir, uMColor; uniform float uMOn; uniform mat4 uMShadowM; uniform sampler2DShadow tMShadow;
   varying vec2 vUv;
   ${TORCH_PROFILE_GLSL}
@@ -73,7 +73,9 @@ const AIR = /* glsl */`
         float c = dot(ln, uTDir);
         float cone = smoothstep(uTConeCos, uTPenCos, c);
         if (cone <= 0.0) continue;
-        float fall = 1.0 / (ld * ld + 0.2); // the lamp has a face, not a point: no spike of light at the glass
+        // the lamp's own fall-off (look.torch.soft), so the air close to the lamp is lit no more strongly than a
+        // surface there; never less than 0.2: the lamp has a face, not a point, and there is no spike of light at the glass
+        float fall = 1.0 / (ld * ld + uTSoft2);
         fall *= pow(clamp(1.0 - pow(ld / uTDist, 4.0), 0.0, 1.0), 2.0);
         float r = sqrt(max(1.0 - c * c, 0.0)) / max(c, 1e-3) / uTTan;
         float sh = lit(tTShadow, uTShadowM, p);
@@ -196,7 +198,7 @@ export function makePipeline(renderer) {
     air = mat(AIR, {
       tDepth: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
       uSeed: { value: 0 }, uDensity: { value: 0.03 }, uMaxDist: { value: 60 }, uAmbient: { value: new THREE.Color() },
-      uTPos: { value: new THREE.Vector3() }, uTDir: { value: new THREE.Vector3() }, uTColor: { value: new THREE.Color() }, uTConeCos: { value: 0 }, uTPenCos: { value: 0 }, uTTan: { value: 1 }, uTDist: { value: 40 }, uTOn: { value: 0 }, uTShadowM: { value: new THREE.Matrix4() }, tTShadow: { value: null },
+      uTPos: { value: new THREE.Vector3() }, uTDir: { value: new THREE.Vector3() }, uTColor: { value: new THREE.Color() }, uTConeCos: { value: 0 }, uTPenCos: { value: 0 }, uTTan: { value: 1 }, uTDist: { value: 40 }, uTSoft2: { value: 0.2 }, uTOn: { value: 0 }, uTShadowM: { value: new THREE.Matrix4() }, tTShadow: { value: null },
       uMDir: { value: new THREE.Vector3() }, uMColor: { value: new THREE.Color() }, uMOn: { value: 0 }, uMShadowM: { value: new THREE.Matrix4() }, tMShadow: { value: null },
     }, { defines: { TORCH_STEPS: draw.airTorchSteps ?? 12, MOON_STEPS: draw.airMoonSteps ?? 12 } });
   }
@@ -218,7 +220,8 @@ export function makePipeline(renderer) {
     if (tOn) {
       u.uTPos.value.setFromMatrixPosition(torch.matrixWorld);
       u.uTDir.value.setFromMatrixPosition(torch.target.matrixWorld).sub(u.uTPos.value).normalize();
-      u.uTColor.value.copy(torch.color).multiplyScalar(torch.intensity);
+      u.uTColor.value.copy(torch.color).multiplyScalar(torch.intensity * (look.air.torchGain ?? 1));
+      u.uTSoft2.value = Math.max(0.2, (look.torch.soft ?? 0) ** 2);
       u.uTConeCos.value = Math.cos(torch.angle);
       u.uTPenCos.value = Math.cos(torch.angle * (1 - torch.penumbra));
       u.uTTan.value = Math.tan(torch.angle);
