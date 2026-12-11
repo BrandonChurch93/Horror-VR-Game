@@ -146,8 +146,12 @@ export function buildGreybox(M, { finished = [] } = {}) {
   }
 
   // furniture and exhibits: plain shapes at true size
+  const loose = solid;
+  // (the things of a finished room are a mesh of their own, so they can take that room's baked light)
+  const roomThings = {};
   for (const f of M.furn) {
     const hex = KIND[f.kind] || '#888888';
+    const solid = done.has(f.room) ? (roomThings[f.room] ??= new Mesher()) : loose;
     if (f.shape === 'circle') {
       if (f.kind === 'sheet') {
         solid.cyl(f.cx, f.cy, f.r * 0.5, f.r, 0, f.h * 0.86, hex, 14);
@@ -190,6 +194,10 @@ export function buildGreybox(M, { finished = [] } = {}) {
   put(ceils, lit({ shadowSide: THREE.DoubleSide }), 'ceilings', true, true);
   put(walls, lit(), 'walls');
   put(solid, lit({ roughness: 0.8 }), 'things');
+  for (const id of Object.keys(roomThings).sort()) {
+    const o = put(roomThings[id], lit({ roughness: 0.8 }), 'things');
+    if (o) o.userData.room = id;
+  }
   put(glass, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0, depthWrite: false }), 'glass', false, false);
   put(sky, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true, color: new THREE.Color(0.10, 0.12, 0.16) }), 'sky', false, false);
   put(moon, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending }), 'moonlight', false, false);
@@ -224,7 +232,6 @@ export function buildGreybox(M, { finished = [] } = {}) {
 export function buildStandIns(M) {
   const group = new THREE.Group();
   group.name = 'creature stand-ins';
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
   for (const c of M.creatures) {
     const m = new Mesher();
     if (c.id === 'statue') {
@@ -245,8 +252,10 @@ export function buildStandIns(M) {
       m.ball(-0.2, 0.98, -0.6, 0.05, 0.16, 0.1, '#d9a7a7');        // ears
       m.ball(0.2, 0.98, -0.6, 0.05, 0.16, 0.1, '#d9a7a7');
     }
-    const o = new THREE.Mesh(m.build(), mat);
+    // a material each: a creature takes its soft light from the room it stands in
+    const o = new THREE.Mesh(m.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
     o.name = c.id; o.castShadow = true; o.receiveShadow = true;
+    o.userData.room = c.wake.room;
     o.position.set(c.wake.x, c.id === 'statue' ? 0.5 : 0, c.wake.y);
     group.add(o);
   }

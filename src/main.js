@@ -9,6 +9,7 @@ import { Clock } from './core/time.js';
 import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms } from './world/rooms.js';
+import { loadAir } from './world/air.js';
 import { buildDust } from './world/dust.js';
 import { makePlayer } from './game/player.js';
 import { TAKES, spotTake } from './film/takes.js';
@@ -50,7 +51,9 @@ const finished = params.get('rooms') === '0' ? {} : ROOMS;
 const world = buildGreybox(MAP, { finished: Object.keys(finished) });
 scene.add(world.group);
 let built = null; // the finished rooms, loaded in boot()
-scene.add(buildStandIns(MAP));
+const standIns = buildStandIns(MAP);
+scene.add(standIns);
+let air = null; // the baked light in the air of the finished rooms, loaded in boot()
 const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.level);
 scene.add(hemi);
 
@@ -206,6 +209,11 @@ async function boot() {
     aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8),
   });
   scene.add(built.group);
+  // whatever stands in a finished room and has no place on its baked sheet takes its soft light from that room's air
+  air = await loadAir(finished, import.meta.env.BASE_URL, LOOK, { baked: params.get('baked') !== '0' });
+  for (const o of [...world.group.children, ...standIns.children]) {
+    if (o.isMesh && air.rooms.has(o.userData.room)) air.lit(o.material, o.userData.room);
+  }
   setTier(firstTier);
   if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;
   if (params.get('take') === 'spot') TAKES.spot = spotTake(params);

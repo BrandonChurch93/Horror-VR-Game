@@ -1,14 +1,35 @@
 {
  "sculpture": {
+  "air": {
+   "bytes": 41000,
+   "cells": [
+    20,
+    7,
+    10
+   ],
+   "min": [
+    0,
+    -0.20833,
+    30
+   ],
+   "one": "rooms/sculpture_air1.exr",
+   "room_sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23",
+   "sha256": "1b7277f1273e647c35340dd0a308ee3334c90504f782a87956f3e283b45f8ffe",
+   "size": [
+    20,
+    6.41667,
+    10
+   ]
+  },
   "bytes": 72696,
   "file": "rooms/sculpture.glb",
   "light": {
-   "bytes": 880707,
+   "bytes": 2347227,
    "one": "rooms/sculpture_light1.exr",
    "room_sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23",
    "samples": 64,
-   "sha256": "6cbced8f0ea93c2954add9aa7c97e6734b1cc2cff93093615c8f03f9d8c188e3",
-   "size": 512
+   "sha256": "624ade6ea797d1c103e6be3513f2af9d54630d81bee02c7caf2a37cc013e754e",
+   "size": 1024
   },
   "parts": [
    "ceiling",

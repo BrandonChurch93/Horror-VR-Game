@@ -357,16 +357,16 @@ def floor_and_ceiling(holes):
         return xs, zs
 
     def grid(mat, y, want, xs, zs, keep):
+        S.patch()       # one piece of the baked-light sheet for the whole room, so its smoothing has no seams
         for x0, z0, x1, z1 in ROOM['rects']:
             gx = sorted({x0, x1, *[v for v in xs if x0 < v < x1]})
             gz = sorted({z0, z1, *[v for v in zs if z0 < v < z1]})
-            S.patch()
             for i in range(len(gx) - 1):
                 for j in range(len(gz) - 1):
                     if keep((gx[i] + gx[i + 1]) / 2, (gz[j] + gz[j + 1]) / 2):
                         a, b, c, d = gx[i], gx[i + 1], gz[j], gz[j + 1]
                         S.quad(mat, [(a, y, c), (b, y, c), (b, y, d), (a, y, d)], [(a, c), (b, c), (b, d), (a, d)], want)
-            S.done()
+        S.done()
 
     xs, zs = lines(True)
     grid('floor', 0, (0, 1, 0), xs, zs,
@@ -482,8 +482,9 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
     was = index.get(RID, {})
     index[RID] = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts)}
-    if was.get('light', {}).get('room_sha256') == report['sha256']:     # the baked light still fits this file
-        index[RID]['light'] = was['light']
+    for kept in ('light', 'air'):                                        # baked light that still fits this file
+        if was.get(kept, {}).get('room_sha256') == report['sha256']:
+            index[RID][kept] = was[kept]
     json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
 report['runs'] = [{k: r[k] for k in ('o', 'at', 'lo', 'hi', 'side', 'lo_turn', 'hi_turn')} for r in runs()]
 print('ROOM ' + json.dumps(report))
@@ -603,7 +604,7 @@ if opt.get('bake'):
         bsdf.inputs['Specular IOR Level'].default_value = 0.0
         return mat
 
-    sheet = bpy.data.images.new('sheet', n, n, alpha=False, float_buffer=True)
+    sheet = bpy.data.images.new('sheet', n, n, alpha=True, float_buffer=True)
     lit_parts = [k for k in LIT if k in S.parts]
     target = join('target', S, lit_parts, True)
     for part in lit_parts:
@@ -657,11 +658,26 @@ if opt.get('bake'):
     dx, dy, dz = LOOK['moon']['dir']
     moon.rotation_euler = Vector((dx, -dz, dy)).to_track_quat('-Z', 'Y').to_euler()
     sc.collection.objects.link(moon)
+    # a portal at each of this room's roof openings tells the renderer where the sky comes in, so far fewer rays
+    # are wasted on the ceiling. A portal adds no light of its own.
+    portals = []
+    if opt.get('bake-portals', '1') != '0':
+        for h in roof_openings(RID):
+            pl = bpy.data.lights.new('portal', 'AREA')
+            pl.shape = 'RECTANGLE'; pl.size = h['x1'] - h['x0']; pl.size_y = h['y1'] - h['y0']
+            pl.cycles.is_portal = True
+            po = bpy.data.objects.new('portal', pl)
+            po.location = ((h['x0'] + h['x1']) / 2, -(h['y0'] + h['y1']) / 2, CEIL + WELL - 0.01)
+            sc.collection.objects.link(po)
+            portals.append(po)
 
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
-    sc.cycles.samples = int(opt.get('bake-samples', 64))
-    sc.cycles.use_denoising = True
+    sc.cycles.seed = int(opt.get('bake-seed', 0))
+    sc.cycles.use_denoising = False
+    sc.cycles.use_adaptive_sampling = False
+    # the night is dim: with the usual cut-off most light samples would be thrown away at random, which is grain
+    sc.cycles.light_sampling_threshold = float(opt.get('bake-threshold', 0.0))
     sc.cycles.max_bounces = 8
     sc.cycles.diffuse_bounces = 6
     sc.cycles.caustics_reflective = False
@@ -670,20 +686,160 @@ if opt.get('bake'):
         ob.select_set(False)
     target.select_set(True)
     bpy.context.view_layer.objects.active = target
-    margin = max(1, LAYOUT['pad'] * n // LAYOUT['size'])
+    samples = int(opt.get('bake-samples', 64))
 
-    def bake(passes, with_moon, sky_level):
+    def bake(passes, with_moon, sky_level, count, image=None):
+        image = image or sheet
         moon.hide_render = not with_moon
+        for po in portals:
+            po.hide_render = sky_level <= 0
         bg.inputs['Strength'].default_value = sky_level
+        sc.cycles.samples = count
         t = time.time()
-        bpy.ops.object.bake(type='DIFFUSE', pass_filter=passes, margin=margin, margin_type='EXTEND', use_clear=True)
-        px = np.empty(n * n * 4, dtype=np.float32)
-        sheet.pixels.foreach_get(px)
-        return px.reshape(n, n, 4)[..., :3].copy(), round(time.time() - t, 1)
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter=passes, margin=0, use_clear=True)
+        w, h = image.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        image.pixels.foreach_get(px)
+        px = px.reshape(h, w, 4)
+        return px[..., :3].copy(), px[..., 3] > 0, round(time.time() - t, 1)
 
-    bounce, t_bounce = bake({'INDIRECT'}, True, 0.0)
-    skylight, t_sky = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'])
-    one = bounce + skylight
+    def wear_inside(image):
+        """Every mesh wears the glow-on-the-back material, baking into `image`. Returns what they wore before."""
+        n_img.image = image
+        worn = {}
+        for ob in bpy.data.objects:
+            if ob.type == 'MESH':
+                worn[ob.name] = list(ob.data.materials)
+                for i in range(len(ob.data.materials)):
+                    ob.data.materials[i] = inner
+        return worn
+
+    def wear_again(worn):
+        for ob in bpy.data.objects:
+            if ob.type == 'MESH':
+                for i, mat in enumerate(worn[ob.name]):
+                    ob.data.materials[i] = mat
+
+    # Which texels are shut inside something (under a block, behind a moulding, inside a wall)? Every surface is
+    # made to glow on its back only: a texel that sees glow is looking at the inside of a solid.
+    inner = bpy.data.materials.new('inside')
+    inner.use_nodes = True
+    nt = inner.node_tree
+    for nd in list(nt.nodes):
+        nt.nodes.remove(nd)
+    n_out = nt.nodes.new('ShaderNodeOutputMaterial'); n_mix = nt.nodes.new('ShaderNodeMixShader')
+    n_geo = nt.nodes.new('ShaderNodeNewGeometry'); n_dif = nt.nodes.new('ShaderNodeBsdfDiffuse'); n_em = nt.nodes.new('ShaderNodeEmission')
+    n_dif.inputs['Color'].default_value = (1, 1, 1, 1)
+    n_em.inputs['Color'].default_value = (1, 1, 1, 1); n_em.inputs['Strength'].default_value = 1.0
+    nt.links.new(n_geo.outputs['Backfacing'], n_mix.inputs['Fac'])
+    nt.links.new(n_dif.outputs['BSDF'], n_mix.inputs[1]); nt.links.new(n_em.outputs['Emission'], n_mix.inputs[2])
+    nt.links.new(n_mix.outputs['Shader'], n_out.inputs['Surface'])
+    n_img = nt.nodes.new('ShaderNodeTexImage'); n_img.image = sheet
+    for other in nt.nodes:
+        other.select = False
+    n_img.select = True
+    nt.nodes.active = n_img
+    inner.cycles.emission_sampling = 'NONE'
+
+    bounce, wrote, t_bounce = bake({'INDIRECT'}, True, 0.0, samples)
+    skylight, _, t_sky = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'], samples)
+    worn = wear_inside(sheet)
+    shut, _, t_shut = bake({'DIRECT'}, False, 0.0, 32)
+    shut = shut[..., 0]
+    wear_again(worn)
+
+    # which piece of the sheet each texel belongs to (-1: none), by the texel's centre
+    label = np.full((n, n), -1, dtype=np.int32)
+    crops = []
+    for mat, ks in S.patches:
+        if mat not in LIT:
+            continue
+        lm = S.parts[mat]['lm']
+        pid = len(crops)
+        box = [n, 0, n, 0]
+        for k in ks:
+            q = np.array(lm[k:k + 4], dtype=np.float64) * n
+            x0, x1 = max(0, int(math.floor(q[:, 0].min()))), min(n, int(math.ceil(q[:, 0].max())))
+            y0, y1 = max(0, int(math.floor(q[:, 1].min()))), min(n, int(math.ceil(q[:, 1].max())))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            X, Y = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            left = np.ones(X.shape, dtype=bool); right = np.ones(X.shape, dtype=bool)
+            for i in range(4):
+                (ax, ay), (bx, by) = q[i], q[(i + 1) % 4]
+                cr = (bx - ax) * (Y - ay) - (by - ay) * (X - ax)
+                left &= cr >= -1e-7; right &= cr <= 1e-7
+            label[y0:y1, x0:x1][left | right] = pid
+            box = [min(box[0], y0), max(box[1], y1), min(box[2], x0), max(box[3], x1)]
+        crops.append(box)
+
+    # How much of each texel is out in the open. A texel partly under something is put right by dividing by
+    # the part that is open; one mostly shut in has no say and is filled from its neighbours.
+    open_part = np.where((label >= 0) & wrote, np.clip(1.0 - shut, 0.0, 1.0), 0.0).astype(np.float32)
+    open_part[open_part < 0.5] = 0.0
+    tpm = LAYOUT['texels_per_m'] * n / LAYOUT['size']
+
+    def blur(a, taps, axis):
+        r = len(taps) // 2
+        pad = [(0, 0)] * a.ndim
+        pad[axis] = (r, r)
+        wide = np.pad(a, pad)
+        out = np.zeros_like(a)
+        for i, t in enumerate(taps):
+            sl = [slice(None)] * a.ndim
+            sl[axis] = slice(i, i + a.shape[axis])
+            out += t * wide[tuple(sl)]
+        return out
+
+    def spread(val, have, want, rounds):
+        """Texels that are wanted and have no value take the mean of their neighbours that have, a ring at a time."""
+        for _ in range(rounds):
+            todo = want & ~have
+            if not todo.any():
+                break
+            acc = np.zeros_like(val); cnt = np.zeros(have.shape, dtype=np.float32)
+            hv = np.pad(have.astype(np.float32), 1); vv = np.pad(val * have[..., None], ((1, 1), (1, 1), (0, 0)))
+            h, w = have.shape
+            for dy in (0, 1, 2):
+                for dx in (0, 1, 2):
+                    if dy == 1 and dx == 1:
+                        continue
+                    cnt += hv[dy:dy + h, dx:dx + w]; acc += vv[dy:dy + h, dx:dx + w]
+            new = todo & (cnt > 0)
+            if not new.any():
+                break
+            val[new] = acc[new] / cnt[new][:, None]
+            have = have | new
+        return val, have
+
+    def soften(rgb, sigma_m):
+        """One pass of light, smoothed inside each piece of the sheet (never across two), counting only what is in
+        the open. Returns the smoothed pass and which texels now hold a value."""
+        sg = max(0.3, sigma_m * tpm)
+        r = max(1, int(math.ceil(sg * 2.5)))
+        taps = np.exp(-0.5 * (np.arange(-r, r + 1) / sg) ** 2).astype(np.float32)
+        out = np.zeros_like(rgb); have = np.zeros((n, n), dtype=bool)
+        for pid, (y0, y1, x0, x1) in enumerate(crops):
+            if y1 <= y0:
+                continue
+            mine = label[y0:y1, x0:x1] == pid
+            w = np.where(mine, open_part[y0:y1, x0:x1], 0.0)
+            v = rgb[y0:y1, x0:x1] * (w > 0)[..., None]         # a texel's light over its open part, times that part
+            sw = blur(blur(w, taps, 0), taps, 1)
+            sv = blur(blur(v, taps, 0), taps, 1)
+            got = mine & (sw > 1e-4)
+            val = np.zeros_like(v)
+            val[got] = sv[got] / sw[got][:, None]
+            val, got = spread(val, got, mine, max(y1 - y0, x1 - x0))
+            out[y0:y1, x0:x1][got] = val[got]
+            have[y0:y1, x0:x1] |= got
+        return out, have
+
+    soft_bounce, have = soften(bounce, float(opt.get('bake-soft-bounce', 0.15)))
+    soft_sky, _ = soften(skylight, float(opt.get('bake-soft-sky', 0.06)))
+    one = soft_bounce + soft_sky
+    # past the edge of each piece, so that a blend with the next texel never reaches into black
+    one, _ = spread(one, have, np.ones((n, n), dtype=bool), 4 * max(1, n // LAYOUT['size']) + 2)
 
     def save(name, rgb):
         img = bpy.data.images.new(name, n, n, alpha=False, float_buffer=True)
@@ -695,24 +851,132 @@ if opt.get('bake'):
         return out
 
     path1 = save('light1', one)
-    # which texels belong to a patch (for the report only)
-    inside_px = np.zeros((n, n), dtype=bool)
-    k = n / LAYOUT['size']
-    for _, x, y, pw, ph in S.layout:
-        inside_px[int((y + LAYOUT['pad']) * k):int((y + ph - LAYOUT['pad']) * k), int((x + LAYOUT['pad']) * k):int((x + pw - LAYOUT['pad']) * k)] = True
+    seen = open_part > 0
+
+    def lum(a):
+        return a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722
+
     def facts(a):
-        lum = (a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722)[inside_px]
-        return {'mean': round(float(lum.mean()), 5), 'p05': round(float(np.percentile(lum, 5)), 5), 'p50': round(float(np.percentile(lum, 50)), 5), 'p95': round(float(np.percentile(lum, 95)), 5), 'max': round(float(lum.max()), 5)}
+        v = lum(a)[seen]
+        return {'mean': round(float(v.mean()), 5), 'p05': round(float(np.percentile(v, 5)), 5), 'p50': round(float(np.percentile(v, 50)), 5), 'p95': round(float(np.percentile(v, 95)), 5), 'max': round(float(v.max()), 5)}
+
+    def grain(raw, soft):
+        """How far a raw texel sits from the smoothed light, as a share of it (the middle texel's figure)."""
+        a, b = lum(raw)[seen], lum(soft)[seen]
+        ok = b > 1e-6
+        return round(float(np.median(np.abs(a[ok] - b[ok]) / b[ok])), 3)
+
     light = {
-        'one': f'rooms/{RID}_light1.exr', 'size': n, 'samples': sc.cycles.samples, 'room_sha256': report['sha256'],
+        'one': f'rooms/{RID}_light1.exr', 'size': n, 'samples': samples, 'room_sha256': report['sha256'],
         'bytes': os.path.getsize(path1), 'sha256': hashlib.sha256(open(path1, 'rb').read()).hexdigest(),
     }
-    print('BAKE ' + json.dumps({'room': RID, 'size': n, 'samples': sc.cycles.samples, 'blockers': blockers, 'seconds': {'moon_bounce': t_bounce, 'sky': t_sky},
-                                'moon_bounce': facts(bounce), 'sky': facts(skylight), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes']}))
+
+    # The light in the room's air, for whatever has no place on the sheet: anything that moves, and stand-ins.
+    # A lattice of points about a metre apart, each holding the light that arrives from six sides (the same
+    # two passes as the sheet). Baked as tiny cubes, one texel a face. Row = (side * nz + k) * ny + j, column = i,
+    # so the file is the game's 3D texture as it stands: nx wide, ny high, six slabs of nz deep.
+    X0 = min(r[0] for r in ROOM['rects']); Z0 = min(r[1] for r in ROOM['rects'])
+    X1 = max(r[2] for r in ROOM['rects']); Z1 = max(r[3] for r in ROOM['rects'])
+    foot = 0.25
+    nx, nz = max(1, round((X1 - X0) / 1.0)), max(1, round((Z1 - Z0) / 1.0))
+    ny = max(2, round((CEIL - 2 * foot) / 0.9) + 1)
+    dy = (CEIL - 2 * foot) / (ny - 1)
+    SIDES = (((1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 0, 1), (0, 1, 0)),
+             ((0, 1, 0), (0, 0, 1), (1, 0, 0)), ((0, -1, 0), (1, 0, 0), (0, 0, 1)),
+             ((0, 0, 1), (1, 0, 0), (0, 1, 0)), ((0, 0, -1), (0, 1, 0), (1, 0, 0)))      # facing, and two edges
+    pw, ph = nx, 6 * nz * ny
+    e = 0.01
+    pv, pf, puv = [], [], []
+    for f, (N3, A3, B3) in enumerate(SIDES):
+        for k in range(nz):
+            for j in range(ny):
+                for i in range(nx):
+                    c = (X0 + (i + 0.5) * (X1 - X0) / nx, foot + j * dy, Z0 + (k + 0.5) * (Z1 - Z0) / nz)
+                    row = (f * nz + k) * ny + j
+                    k0 = len(pv)
+                    for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                        x, y, z = (c[m] + e * (N3[m] + sa * A3[m] + sb * B3[m]) for m in range(3))
+                        pv.append((x, -z, y))
+                        puv.append(((i + 0.5 + 0.4 * sa) / pw, (row + 0.5 + 0.4 * sb) / ph))
+                    pf.append((k0, k0 + 1, k0 + 2, k0 + 3))
+    pme = bpy.data.meshes.new('air')
+    pme.from_pydata(pv, [], pf)
+    layer = pme.uv_layers.new(name='UVMap')
+    layer.data.foreach_set('uv', [c for lp in pme.loops for c in puv[lp.vertex_index]])
+    pme.update()
+    for f, (N3, _, _) in enumerate(SIDES):          # each little face must look outward
+        got = pme.polygons[f * nz * ny * nx].normal
+        if got.x * N3[0] + got.y * -N3[2] + got.z * N3[1] < 0.99:
+            raise RuntimeError('a face of the air lattice looks the wrong way')
+    air_ob = bpy.data.objects.new('air', pme)
+    sc.collection.objects.link(air_ob)
+    air_img = bpy.data.images.new('air', pw, ph, alpha=True, float_buffer=True)
+    air_mat = plain('air', (1.0, 1.0, 1.0))
+    a_node = air_mat.node_tree.nodes.new('ShaderNodeTexImage')
+    a_node.image = air_img
+    for other in air_mat.node_tree.nodes:
+        other.select = False
+    a_node.select = True
+    air_mat.node_tree.nodes.active = a_node
+    pme.materials.append(air_mat)
+    target.select_set(False)
+    air_ob.select_set(True)
+    bpy.context.view_layer.objects.active = air_ob
+    a_bounce, a_wrote, ta1 = bake({'INDIRECT'}, True, 0.0, samples * 32, air_img)
+    a_sky, _, ta2 = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'], samples * 8, air_img)
+    worn = wear_inside(air_img)
+    a_shut, _, ta3 = bake({'DIRECT'}, False, 0.0, 64, air_img)
+    wear_again(worn)
+    air = (a_bounce + a_sky).reshape(6, nz, ny, nx, 3)
+    a_ok = (a_wrote & (a_shut[..., 0] < 0.5)).reshape(6, nz, ny, nx)
+    shut_in = int((~a_ok).sum())
+    for f in range(6):          # a point shut inside something takes the mean of its neighbours in the open
+        val, ok = air[f], a_ok[f].copy()
+        for _ in range(nx + ny + nz):
+            if ok.all():
+                break
+            acc = np.zeros_like(val); cnt = np.zeros(ok.shape, dtype=np.float32)
+            v = val * ok[..., None]; o = ok.astype(np.float32)
+            for ax in range(3):
+                for sh in (1, -1):
+                    vs, os_ = np.roll(v, sh, axis=ax), np.roll(o, sh, axis=ax)
+                    edge = [slice(None)] * 3
+                    edge[ax] = 0 if sh == 1 else -1
+                    vs[tuple(edge)] = 0; os_[tuple(edge)] = 0
+                    acc += vs; cnt += os_
+            new = ~ok & (cnt > 0)
+            if not new.any():
+                break
+            val[new] = acc[new] / cnt[new][:, None]
+            ok |= new
+    air_flat = air.reshape(ph, pw, 3)
+    img = bpy.data.images.new('air_out', pw, ph, alpha=False, float_buffer=True)
+    img.pixels.foreach_set(np.concatenate([air_flat, np.ones((ph, pw, 1), dtype=np.float32)], axis=2).ravel())
+    st = sc.render.image_settings
+    st.file_format = 'OPEN_EXR'; st.color_mode = 'RGB'; st.color_depth = '16'; st.exr_codec = 'ZIP'
+    path_air = os.path.join(opt['out'], f'{RID}_air1.exr')
+    img.save_render(path_air, scene=sc)
+    air_lum = lum(air)
+    air_facts = {
+        'one': f'rooms/{RID}_air1.exr', 'cells': [nx, ny, nz], 'min': [X0, round(foot - dy / 2, 5), Z0],
+        'size': [X1 - X0, round(ny * dy, 5), Z1 - Z0], 'room_sha256': report['sha256'],
+        'bytes': os.path.getsize(path_air), 'sha256': hashlib.sha256(open(path_air, 'rb').read()).hexdigest(),
+    }
+    print('AIR ' + json.dumps({'room': RID, 'cells': [nx, ny, nz], 'points': nx * ny * nz, 'shut_in_faces': shut_in,
+                               'seconds': {'moon_bounce': ta1, 'sky': ta2, 'shut': ta3},
+                               'by_side': {name: round(float(air_lum[f].mean()), 5) for f, name in enumerate(('east', 'west', 'up', 'down', 'south', 'north'))},
+                               'file': os.path.relpath(path_air, ROOT), 'bytes': air_facts['bytes']}))
+    print('BAKE ' + json.dumps({
+        'room': RID, 'size': n, 'samples': samples, 'blockers': blockers, 'portals': len(portals), 'texels_per_m': round(tpm, 2),
+        'seconds': {'moon_bounce': t_bounce, 'sky': t_sky, 'shut': t_shut},
+        'texels': {'in_pieces': int((label >= 0).sum()), 'written': int(wrote.sum()), 'both': int(((label >= 0) & wrote).sum()), 'in_the_open': int(seen.sum())},
+        'grain': {'moon_bounce': grain(bounce, soft_bounce), 'sky': grain(skylight, soft_sky)},
+        'moon_bounce': facts(soft_bounce), 'sky': facts(soft_sky), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes']}))
     if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
         index_path = os.path.join(ROOT, 'data', 'rooms.json')
         index = json.load(open(index_path))
         index[RID]['light'] = light
+        index[RID]['air'] = air_facts
         json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
     # --bake-look out.png: the sheet as a picture, brightened, to look over (a check, never used by the game)
     if opt.get('bake-look'):
@@ -724,4 +988,3 @@ if opt.get('bake'):
         img.filepath_raw = os.path.abspath(opt['bake-look'])
         img.file_format = 'PNG'
         img.save()
-
