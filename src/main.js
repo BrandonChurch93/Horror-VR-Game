@@ -2,14 +2,16 @@ import * as THREE from 'three';
 import SHOW from '../config/showcase.json';
 import RULES from '../config/rules.json';
 import MAP from '../data/map.json';
+import ROOMS from '../data/rooms.json';
 import freeUrl from '../data/free.u8?url';
 import { Random } from './core/random.js';
 import { Clock } from './core/time.js';
 import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
+import { loadRooms } from './world/rooms.js';
 import { buildDust } from './world/dust.js';
 import { makePlayer } from './game/player.js';
-import { TAKES } from './film/takes.js';
+import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, makeTorchCookie } from './core/look.js';
@@ -43,8 +45,11 @@ const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 140);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 
-const world = buildGreybox(MAP);
+// ?rooms=0 shows the plain grey-box everywhere (a check; finished rooms are on by default)
+const finished = params.get('rooms') === '0' ? {} : ROOMS;
+const world = buildGreybox(MAP, { finished: Object.keys(finished) });
 scene.add(world.group);
+let built = null; // the finished rooms, loaded in boot()
 scene.add(buildStandIns(MAP));
 const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.level);
 scene.add(hemi);
@@ -154,6 +159,7 @@ function applyView(v) {
 function setFlags(f) {
   const hide = f?.hide ?? [];
   for (const o of world.group.children) o.visible = !hide.includes(o.name);
+  if (built) for (const room of built.group.children) for (const o of room.children) o.visible = !hide.includes(o.userData.flag);
   if (dust) dust.visible = !hide.includes('dust');
   hemi.intensity = LOOK.fill.level + (f?.lift ?? 0);
   hemi.color.set(f?.lift ? 0xffffff : LOOK.fill.sky);
@@ -193,8 +199,11 @@ const ready = installInterface(app);
 
 async function boot() {
   const free = new Uint8Array(await (await fetch(freeUrl)).arrayBuffer());
+  built = await loadRooms(finished, import.meta.env.BASE_URL);
+  scene.add(built.group);
   setTier(firstTier);
   if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;
+  if (params.get('take') === 'spot') TAKES.spot = spotTake(params);
   if (params.get('take')) app.loadTake(params.get('take'));
 
   if (capture) {

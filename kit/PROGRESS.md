@@ -5,7 +5,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 ## Status
 
 - Build: running since Dec 10, 2026 (Brandon: "You may start build everything start to finish")
-- Phase: 1, The look sample (Phase 0 finished Dec 10, 11:51 PM MT). Step now: the Blender room builder for the Sculpture court (see "Phase 1 steps")
+- Phase: 1, The look sample (Phase 0 finished Dec 10, 11:51 PM MT). Step now: scanned materials on the built Sculpture court, then door surrounds and panelling, then the light bake (see "Phase 1 steps")
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -65,7 +65,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - [x] Look numbers in `config/showcase.json` under `look`; `?look.<path>=<n>` and `npm run still -- --look.<path> <n>` to try a value without editing
 - [x] Free scanned materials fetched (Poly Haven, 15 candidates at 2k) and listed in `ASSETS.md`; fetcher `pipeline/assets/polyhaven.mjs`
 - [ ] Blender room builder `pipeline/blender/room.py` (reads `data/map.json`, works for any room id). Done Dec 11, 1:02 AM: floor, wall faces with door openings and this room's half of each reveal, ceiling split around the skylights, skylight wells 0.9 m deep, skirting, dado rail and a coved cornice mitred into the corners, first UV set in metres, glb export, `--preview out.png` for a plain-lamp check of the shapes (looked at: corners, mouldings and openings are right). Done 1:04 AM: the skylight glazing (iron frame, a heavy rib every third bar, light bars, panes about 0.58 m, a glass sheet), looked at from below; 378 quads in all. Still to do: door surrounds, wall panelling and pilasters between dado and cornice, the night sky above the glass, smooth shading on curved mouldings, bevelled edges, the second UV set, the light bake, export to `public/rooms/`
-- [ ] Game loader: a finished room replaces its grey-box part (inner wall faces and half of each door reveal; the grey-box keeps the other half)
+- [x] Game loader: a finished room replaces its grey-box part (inner wall faces and half of each door reveal; the grey-box keeps the other half). Done Dec 11, 1:17 AM MT: `src/world/rooms.js` loads the files listed in `data/rooms.json`; `?rooms=0` shows the plain grey-box; checked with a work light at the wall joins and all four corners
 - [ ] Materials on the room: stone floor, plaster, oak, brass, old glass
 - [ ] Scanned sculptures on the plinths (Smithsonian Open Access or Poly Haven), listed in `ASSETS.md` first
 - [ ] Bounce light where the beam lands; polished-floor reflections; depth of field and motion blur by sample jitter
@@ -208,6 +208,11 @@ none
 - Dec 11: the moon's direct light stays live (so a creature crossing a moon patch casts a shadow and the shafts in the air line up). The bake holds what does not move: the moon's bounce and sky light and the small lamps in set one, the switchable room lights in set two.
 - Dec 11: an "arch" in the map is an open doorway with no door leaf. It is built square-headed at the map's height (3.5 m) with a stone surround, so the finished half and the grey-box half of a doorway always meet cleanly and the walkable shape never differs from the rules' map.
 - Dec 11: the room builder writes geometry as its own lists of quads per material (every quad with its own corners), then hands them to Blender for UVs, the bake and the export. One command rebuilds a room.
+- Dec 11: `data/rooms.json` is the list of finished rooms (file, size, sha256, parts), written by the room builder. The game reads it at build time; a room not in the list stays grey-box.
+- Dec 11: a wall between a finished room and a grey-box room is split down its middle: the finished room's file owns its own face and half of each door reveal, the grey-box draws the far half. A grey-box wall that runs into a finished room stops at that room's edge.
+- Dec 11: each finished room carries one sky sheet above its skylight wells (wider than the room by 14 m), so the sky shows from any angle below.
+- Dec 11: the grey-box stand-in lights (a plain light under each window and at each glowing thing) shine through walls. Any that would reach a finished room is left out; a finished room gets those lights from its bake. With the court built this drops the office monitors' glow and the lobby front-door light until those are baked.
+- Dec 11: `npm run still -- --take spot --eye x,y,z --aim x,y,z --lift 1.2 --torch 0 --air 0` draws any spot under a plain work light, for checking joins. Never used in the film.
 - Dec 10: creature descriptions in the kit were corrected against the approved pictures (the Statue wears a worn dark suit with a bronze head and hands; the Lamplighter is pale, not black, and has no eye in its mouth). Lesson: look at the pictures before writing or judging anything about a creature; never describe one from memory.
 
 ## Notes from Brandon
@@ -282,6 +287,9 @@ none
 - Determinism on the new film drawing path, Dec 11, 12:50 AM MT: frames 0, 45, 123, 240, 359 of `court-sweep` at 960x540, Film setting at 4 samples a frame, in order, reversed, and on a fresh page in a mixed order: all match byte for byte and all five differ. PASS (`out/determinism.json`). The full 16 samples are checked again when the look sample is delivered.
 - Smoke, Dec 11, 12:53 AM MT: live, autopilot and capture all start with no error; the player walks. PASS.
 - Gate, Dec 11, 12:54 AM MT: PASS (23 approved pictures match, no file over 50 MB, no keys, 8.4 GB free, on `build`).
+
+- Built court in the game, Dec 11, 1:17 AM MT: `court-sweep` and `court-wide` drawn with the built room in place, no errors. MEASURED: 960x540 at 8 samples 7.6 s (grey-box 6.4 to 6.9 s). Joins checked under a work light at the north-east, north and south-west corners and the east wall: no gaps, no flicker between doubled faces. One fault found and fixed: the office monitors' stand-in light shone through the east wall onto the court floor.
+- Determinism with the built room, Dec 11, 1:12 AM MT: five frames of `court-sweep`, 2 samples, three orders, all match byte for byte. PASS. Smoke PASS. Gate PASS (1:15 AM MT).
 
 ## Failed QA items
 

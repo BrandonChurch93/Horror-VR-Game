@@ -38,3 +38,18 @@ export const TAKES = {
     },
   },
 };
+
+// A look at one spot, for checking the build: ?take=spot&eye=x,y,z&aim=x,y,z&fov=70&torch=1&lift=0.8
+// lift adds a plain work light so shapes and joins can be seen; it is never used in the film.
+export function spotTake(q) {
+  const num = (k, d) => (q.get(k) ? q.get(k).split(',').map(Number) : d);
+  const eye = num('eye', [17.6, 1.62, 37.3]), aim = num('aim', [9.6, 1.8, 35.4]);
+  const dx = aim[0] - eye[0], dy = aim[1] - eye[1], dz = aim[2] - eye[2];
+  const lift = Number(q.get('lift') ?? 0);
+  const view = {
+    t: 0, pos: eye, yaw: yawTo(eye[0], eye[2], aim[0], aim[2]), pitch: Math.atan2(dy, Math.hypot(dx, dz)), fov: Number(q.get('fov') ?? 70),
+    torch: { on: q.get('torch') !== '0', yaw: 0, pitch: 0 },
+    flags: lift ? { lift, noFog: q.get('air') === '0' } : undefined,
+  };
+  return { name: 'spot', frames: 1, fps: 60, room: null, view: () => view };
+}

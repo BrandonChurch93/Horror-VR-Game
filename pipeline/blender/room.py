@@ -9,7 +9,7 @@
 # State, Dec 11: shell only (floor, wall faces with openings and reveals, ceiling with skylight wells, skirting,
 # dado rail, cornice), first UV set in metres. Still to come: door surrounds, glazing bars and glass, smooth
 # shading on curved mouldings, scanned materials, the second UV set, the light bake, furniture.
-import bpy, json, math, os, sys
+import bpy, hashlib, json, math, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -249,8 +249,16 @@ for h in holes:
             S.box('iron', v - 0.018, top - 0.06, c + 0.09, v + 0.018, top, d - 0.09, 'YzZ')
     S.quad('glass', [(a, top - 0.02, c), (b, top - 0.02, c), (b, top - 0.02, d), (a, top - 0.02, d)], [(a, c), (b, c), (b, d), (a, d)], (0, -1, 0))
 
+# the night sky seen through the glass: one plain sheet above the room, wide enough for the flattest view up a well.
+# It casts no shadow in the game and ends the air above the roof.
+if holes:
+    x0 = min(r[0] for r in ROOM['rects']) - 14; z0 = min(r[1] for r in ROOM['rects']) - 14
+    x1 = max(r[2] for r in ROOM['rects']) + 14; z1 = max(r[3] for r in ROOM['rects']) + 14
+    y = CEIL + WELL + 2.5
+    S.quad('sky', [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 0), (1, 0), (1, 1), (0, 1)], (0, -1, 0))
+
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
-COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1)}
+COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1)}
 report = {'room': RID, 'parts': {}}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
@@ -274,6 +282,13 @@ path = os.path.join(opt['out'], f'{RID}.glb')
 bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_texcoords=True, export_normals=True, export_materials='EXPORT')
 report['file'] = os.path.relpath(path, ROOT)
 report['bytes'] = os.path.getsize(path)
+report['sha256'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+# the game reads data/rooms.json to know which rooms are finished and where their files are
+if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
+    index_path = os.path.join(ROOT, 'data', 'rooms.json')
+    index = json.load(open(index_path)) if os.path.exists(index_path) else {}
+    index[RID] = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts)}
+    json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
 report['runs'] = [{k: r[k] for k in ('o', 'at', 'lo', 'hi', 'side', 'lo_turn', 'hi_turn')} for r in runs()]
 print('ROOM ' + json.dumps(report))
 
@@ -311,7 +326,7 @@ if opt.get('preview'):
     sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.35, 0.6, 1)
     sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
     for ob in bpy.data.objects:
-        if ob.name.endswith('_glass'):
+        if ob.name.endswith('_glass') or ob.name.endswith('_sky'):
             ob.hide_render = True
     sc.render.filepath = os.path.abspath(opt['preview'])
     bpy.ops.render.render(write_still=True)

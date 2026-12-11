@@ -1,0 +1,18 @@
+{
+ "sculpture": {
+  "bytes": 61612,
+  "file": "rooms/sculpture.glb",
+  "parts": [
+   "ceiling",
+   "floor",
+   "glass",
+   "iron",
+   "reveal",
+   "sky",
+   "trim",
+   "wall",
+   "well"
+  ],
+  "sha256": "67a35162b5a6035e14022cf8cb37eac6bfb0123da05a374b4cf3e02d401f9f6a"
+ }
+}

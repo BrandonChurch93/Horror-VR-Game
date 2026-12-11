@@ -1,5 +1,7 @@
 // npm run still -- --take court-sweep --frame 180 --tier film --w 1600 --h 900 --out out/still.png
 // One frame of a take, drawn alone in capture mode, saved as PNG (or JPG when --out ends in .jpg).
+// A look at one spot under a work light: --take spot --eye x,y,z --aim x,y,z --fov 70 --lift 0.8 --torch 0 --frame 0
+// --rooms 0 draws the plain grey-box everywhere.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +15,7 @@ const browser = await launch();
 try {
   const q = { mode: 'capture', tier: a.tier, take: a.take, w: a.w, h: a.h };
   if (Number(a.samples) > 0) q.samples = a.samples;
-  for (const k of Object.keys(a)) if (k.startsWith('look.') || k === 'air') q[k] = a[k];
+  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms'].includes(k)) q[k] = a[k];
   const { page, info, errors } = await openGame(browser, site.url, q);
   const tOpen = Date.now() - T0;
   const t0 = Date.now();
