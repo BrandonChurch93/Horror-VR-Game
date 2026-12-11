@@ -6,7 +6,8 @@ import * as THREE from 'three';
 //
 // Every one of them is a box, and all the boxes are drawn together (R22): one mesh of many copies of one box for the things that
 // cast no shadow, and one for the noise makers, which do. Each copy has its own place, size, colour and glow (how much of its
-// own colour it gives off: 0 for a dull thing, 1 for a tell-tale that shows in the dark). That is 2 draws where there were over 300.
+// own colour it gives off: 0 for a dull thing, 1 for a tell-tale that shows in the dark). That is 2 draws where there were over 300
+// (and one more while a thing is in the hand).
 function boxes(count, name, shadows) {
   const geo = new THREE.BoxGeometry(1, 1, 1), glow = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
   geo.setAttribute('glow', glow);
@@ -112,8 +113,14 @@ export function buildThings({ map, nav, rules, body }) {
     const base = topAt(m.x, m.z), size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     K.place(k, m.x, base + size[1] / 2, m.z);
-    return { k, shards, base, half: size[1] / 2, was: '' };
+    return { k, shards, base, half: size[1] / 2, size, color: tint[m.kind], was: '' };
   });
+  // the one thing in the hand is a mesh of its own, named 'held thing' (R26): it is drawn where the body holds it, and whoever
+  // draws a hand (a headset) can find it by name and move it there after the game's frame. It is shown only while a thing is held.
+  // It is one more copy of the same box in a mesh of its own, so that it looks as it did on its table and needs no shader of its own.
+  const H = boxes(1, 'held thing', true), held = H.mesh; H.add([1, 1, 1], '#ffffff', 0.06);
+  held.visible = false; group.add(held);
+  let heldWas = -1;
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
   const cams = map.cams.map((c) => {
@@ -157,12 +164,14 @@ export function buildThings({ map, nav, rules, body }) {
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1; if (h.open !== open) { h.open = open; h.set(open); } });
     body.makers.forEach((m, i) => {
-      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, was = `${m.broken ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, was = `${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      if (inHand) { held.position.set(m.x, y + v.half, m.z); if (heldWas !== i) { heldWas = i; H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       if (v.was === was) return; v.was = was;
-      K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken }); B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
+      K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand }); B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
     for (const c of cams) if (c.on !== led) { c.on = led; B.place(c.led, ...c.at, { shown: led }); }
+    held.visible = b.holding >= 0;
     hang(drop);
   }
   return { group, show, doors, boxes: { all: B.mesh, makers: K.mesh } };
