@@ -10,7 +10,7 @@ export function makeSession({ renderer, scene, camera }) {
   rig.name = 'xr rig';
   scene.add(rig);
   let session = null, wanted = false;
-  const listeners = { enter: [], leave: [] };
+  const listeners = { before: [], enter: [], leave: [] };
 
   const supported = async () => {
     try { return !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch { return false; }
@@ -29,6 +29,7 @@ export function makeSession({ renderer, scene, camera }) {
     try {
       // floor-level tracking: the headset's own height above the real floor is the player's eye height
       const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+      for (const f of listeners.before) f(s);   // the last moment the drawing size may still be changed
       renderer.xr.enabled = true;
       renderer.xr.setReferenceSpaceType('local-floor');
       await renderer.xr.setSession(s);
