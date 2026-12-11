@@ -45,6 +45,13 @@ export const XR = {
   hand: {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
   },
+  tablet: {            // the game's tablet in the left hand (hands.js)
+    up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
+    inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for
+                       // both eyes. The emulated headset's eye sees 45 each way; what a Quest 3's eye sees is UNKNOWN here
+    eyes: 0.075,       // m: the eyes are taken to be this far apart for that (the wide end, so that it holds for anyone)
+    near: 0.3,         // m: the tablet is never drawn nearer than this in front of the head
+  },
   tune: {              // the tuning panel on a board (tune.js)
     hold: 0.4,         // s: A and B held together this long bring the panel up, and take it away again
     width: 1.1, height: 0.825, far: 1.3, up: -0.1,   // m: the board; `far` in front of the head, `up` above the eyes

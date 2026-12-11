@@ -37,7 +37,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Fix a fault | Face it, reach to it with the left hand and hold the left trigger until the count is done. |
 | Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It stays in the hand while the grip is held. |
 | Throw | Look where it should go and let the grip go. It flies the way you look, not the way the hand swings (the swing is not used yet). |
-| Tablet up and down | X on the left controller. |
+| Tablet up and down | X on the left controller. The tablet stands over your left hand and faces you. Held up in front of you, as you would hold a phone, it is in your hand. With the hand down at your side or behind you it is still drawn where you can see the whole of it, at the edge of your view on the hand's side. |
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
 | Start the night | Either trigger, at the title. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
@@ -67,6 +67,7 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
 - In a hiding spot you see through a slit.
 - When a creature catches you, it is put on your head, so it fills your view wherever you look.
+- If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. (STATED from how a headset behaves; in the stand-in headset it is checked.) With the Meta menu up over the game, the night goes on.
 
 ## Options for one visit
 
@@ -83,4 +84,4 @@ With more than one, join them with `&`: `?xrturn=snap&xrsnap=45`.
 
 ## Tell the builder
 
-After the first try, these are the things nobody could measure without a headset: does turning or walking make you feel ill; do doors, cases and creatures look the right size; are the three speeds right; is the flashlight where your hand is; can you read the boards.
+After the first try, these are the things nobody could measure without a headset: does turning or walking make you feel ill; do doors, cases and creatures look the right size; are the three speeds right; is the flashlight where your hand is; can you read the boards; can you read the whole tablet, and both lines under its picture, with your hand held up where it is easy to hold.

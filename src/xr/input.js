@@ -16,6 +16,7 @@ import { XR } from './numbers.js';
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
+// What the source adds to the game's intent (src/game/input.js) for the rules to use when they are ready to: `flashlightAim`.
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -115,6 +116,15 @@ export function makeSource({ input, body, hands, onStart }) {
         use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: f.opened && b.holding >= 0,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
       };
+      // The flashlight's aim (R27): the light is in the right hand, so the beam goes where that hand points and not where
+      // the body faces. On the map: yaw as the body's own (0 looks along -z, left is positive), pitch up positive, and
+      // where the light is. Left out when there is no right hand: the beam then goes the way the body faces.
+      const R = wish.hands.right, s = body.state;
+      if (R) {
+        const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+        i.flashlightAim = { yaw: Math.atan2(Math.sin(s.yaw + Math.atan2(-R.aim[0], -R.aim[2])), Math.cos(s.yaw + Math.atan2(-R.aim[0], -R.aim[2]))), pitch: Math.asin(Math.max(-1, Math.min(1, R.aim[1]))),
+          from: [s.rx + c * R.pos[0] + n * R.pos[2], R.pos[1] + s.ry, s.rz - n * R.pos[0] + c * R.pos[2]] };
+      }
       f.use = f.closed = f.opened = f.cam = false;
       asked++; last = i;
       return i;
