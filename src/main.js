@@ -257,7 +257,7 @@ async function boot() {
   // the loose props (things that can be knocked over or broken) stand in finished rooms only; ?props=0 leaves them out
   if (params.get('props') !== '0') {
     const mine = { ...Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room]))), ...scans };
-    props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8) });
+    props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8), draw: SHOW.tiers[firstTier].draw });
     scene.add(props.group);
   }
   setTier(firstTier);
