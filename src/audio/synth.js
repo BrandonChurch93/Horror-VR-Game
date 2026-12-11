@@ -116,6 +116,27 @@ export function loopOf(x, seconds, cross = 0.25) {
   return y;
 }
 // a frequency that fits a whole number of turns into a loop of `seconds`, so a steady tone loops with no click
+// A loop held to its own average level: the slow swings of its level (measured over `window` seconds, round the loop)
+// are pressed toward the average, so that only the share `keep` of each swing, in dB, is left. The channels are pressed
+// together, by the same amount. Twice over, since the first pass leaves a little.
+export function steady(chs, keep = 0.3, window = 1, passes = 2) {
+  const n = chs[0].length, w = Math.min(n, len(window)), half = w >> 1;
+  for (let pass = 0; pass < passes; pass++) {
+    const sum = new Float64Array(n + 1);
+    for (let i = 0; i < n; i++) { let p = 0; for (const c of chs) p += c[i] * c[i]; sum[i + 1] = sum[i] + p; }
+    const total = sum[n], mean = total / n;
+    if (!(mean > 0)) return chs;
+    const g = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let a = i - half, b = a + w, e;                      // the window is centred on i and goes round the loop's end
+      if (a < 0) e = sum[b] + total - sum[a + n]; else if (b > n) e = total - sum[a] + sum[b - n]; else e = sum[b] - sum[a];
+      g[i] = Math.pow(mean / Math.max(e / w, mean * 1e-6), (1 - keep) / 2);
+    }
+    for (const c of chs) for (let i = 0; i < n; i++) c[i] *= g[i];
+  }
+  return chs;
+}
+
 export const fit = (f, seconds) => Math.max(1, Math.round(f * seconds)) / seconds;
 
 // short helpers the cue files share

@@ -8,9 +8,9 @@ import { makeBank } from './bank.js';
 import { N } from './numbers.js';
 
 // game: anything with onSounds(fn), fn(sounds, told, session) after every rules step (src/game/SOUNDS.md).
-// Returns { on, ready, facts(), level(v), stop() }; the same thing is window.__sound, for tests.
+// Returns { on, ready, facts(), level(v), rest(on), stop() }; the same thing is window.__sound, for tests and for the VR code.
 export function attachSound(game, { params = new URLSearchParams(globalThis.location?.search ?? ''), target = globalThis.window } = {}) {
-  const off = (why) => ({ on: false, why, ready: () => false, facts: () => ({ on: false, why }), level() {}, stop() {} });
+  const off = (why) => ({ on: false, why, ready: () => false, facts: () => ({ on: false, why }), level() {}, rest() {}, stop() {} });
   if (params.get('sound') === '0') return off('?sound=0');
   if (params.get('mode') === 'capture') return off('capture mode');                 // film frames are silent; the film's mix is rendered offline
   const AC = target?.AudioContext ?? target?.webkitAudioContext;
@@ -20,8 +20,15 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   let level = params.has('level') && Number.isFinite(asked) ? Math.min(1, Math.max(0, asked)) : 1;
   const bank = makeBank();
   let made = false; bank.inWorker(target.Worker).then(() => { made = true; });      // the stand-ins are made in code while the title is up, off the page's thread
-  let ctx = null, sound = null, session = null, last = -1, steps = 0, raf = 0, stopped = false;
+  let ctx = null, sound = null, session = null, steps = 0, raf = 0, timer = 0, stopped = false;
+  let head = -1;            // the context time the last step was played at
+  let held = false;         // loops may be sounding: steps have been played since they were last let go
+  let pictures = 0;         // pictures drawn since the last step
+  let ticked = -1, moves = 0;
+  const let_ = { state: 0, pictures: 0, hidden: 0, rest: 0 };   // how often the loops were let go, and why
+  let resting = false;      // rest(true) was called: the game has stopped in a way its state does not say (a headset taken off)
   const lead = N.live.lead;
+  const phaseOf = () => game.phase;                              // 'title', 'night', 'caught', 'dawn' (src/game/game.js); undefined if the game does not say
 
   function start() {
     if (stopped) return;
@@ -30,12 +37,13 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
       try { ctx = new AC({ latencyHint: 'interactive', sampleRate: bank.rate }); } catch { ctx = new AC({ latencyHint: 'interactive' }); }
       sound = makeSound(ctx, { map: MAP, rules: RULES, level, bank });
       raf = target.requestAnimationFrame(frame);
+      timer = target.setInterval(() => tick(false), 1000 / N.live.follow);      // in a headset the page's own pictures may stop: the ear is followed all the same
     }
-    if (ctx.state === 'suspended' && !target.document?.hidden) ctx.resume();
+    if (ctx.state === 'suspended' && !target.document?.hidden && !resting) ctx.resume();
   }
   const gestures = ['pointerdown', 'keydown', 'touchend'];
   for (const g of gestures) target.addEventListener(g, start, { capture: true, passive: true });
-  const hidden = () => { if (!ctx) return; if (target.document.hidden) { sound.end(ctx.currentTime, 0.05); ctx.suspend(); } else ctx.resume(); };
+  const hidden = () => { if (!ctx) return; if (target.document.hidden) { if (held) letGo('hidden', 0.05); ctx.suspend(); } else if (!resting) ctx.resume(); };
   target.document?.addEventListener('visibilitychange', hidden);
 
   // the state the list leaves out: the two things in the hand, the lit rooms, the standing effects of faults
@@ -44,33 +52,56 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     const n = typeof game.state === 'function' ? game.state() : null;
     return n && n.player ? { player: n.player, lit: n.lit, effects: n.effects, phase: n.phase } : undefined;
   }
-  const earOf = (s) => { const b = s?.body?.state; return b && Number.isFinite(b.x) && Number.isFinite(b.z) ? { x: b.x, z: b.z, yaw: b.yaw ?? 0 } : null; };
+  const earOf = (s) => { const b = s?.body?.state ?? game.body?.state; return b && Number.isFinite(b.x) && Number.isFinite(b.z) ? { x: b.x, z: b.z, yaw: b.yaw ?? 0 } : null; };
 
+  // A step of the game. A late picture brings its steps in a bunch (at most a second of the game, four steps): each is
+  // played a step after the one before, as the game went, and never on top of it. A step that comes in its own time
+  // is played at once.
   game.onSounds((sounds, told, sess) => {
     session = sess ?? session;
     if (!sound || ctx.state !== 'running') return;
-    const ear = earOf(session);
-    sound.step(sounds ?? [], { n: ++steps, when: ctx.currentTime + lead, listener: ear ?? undefined, state: stateOf() });
-    last = ctx.currentTime;
+    const now = ctx.currentTime + lead, next = head + sound.dt;
+    head = next - now > sound.dt / 2 ? Math.min(next, now + N.live.behind) : now;
+    pictures = 0; held = true;
+    sound.step(sounds ?? [], { n: ++steps, when: head, listener: earOf(session) ?? undefined, state: stateOf() });
   });
 
-  // 60 times a second: the ear follows the head; and if the steps have stopped (a pause, a night over), the loops are let go
+  // The loops are let go by the game, never by the clock on the wall: a late picture lets nothing go. They go when a
+  // step comes without them (the core), when the game leaves the night (its `phase`), when the page is hidden, and
+  // when the page has drawn N.live.pictures pictures without one step of the game (a game that draws and does not step
+  // has stopped: at one step in 15 pictures as shipped, that is never a late picture).
+  function letGo(why, release = N.live.release) { sound.end(Math.max(ctx.currentTime, head), release); held = false; pictures = 0; let_[why]++; }
+  // As often as the page allows: the ear follows the head, and the game's state is read
+  function tick(picture) {
+    if (stopped || !sound || ctx.state !== 'running') return;
+    const now = ctx.currentTime, ph = phaseOf();
+    if (held && ph !== undefined && ph !== 'night') letGo('state');
+    else if (held && picture && ++pictures > N.live.pictures) letGo('pictures');
+    if (now - ticked < 0.5 / N.live.follow) return;              // the picture and the timer both come here: once is enough
+    ticked = now;
+    const ear = earOf(session);
+    if (ear && head >= 0) { sound.listener(ear, Math.max(now + lead, head)); moves++; }
+  }
   function frame() {
     if (stopped) return;
     raf = target.requestAnimationFrame(frame);
-    if (!sound || ctx.state !== 'running') return;
-    const ear = earOf(session);
-    if (ear && last >= 0) sound.listener(ear, ctx.currentTime + lead);
-    if (last >= 0 && ctx.currentTime - last > N.live.quiet) { sound.end(ctx.currentTime, N.live.release); last = -1; }
+    tick(true);
   }
 
   return target.__sound = {
     on: true,
     ready: () => !!sound && ctx.state === 'running',
-    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), steps, level, ...(sound ? sound.facts() : {}) }),
+    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, letGo: { ...let_ }, earMoves: moves, ...(sound ? sound.facts() : {}) }),
     level(v) { level = Math.min(1, Math.max(0, v)); if (sound) sound.setLevel(level); },
+    // For whoever knows the game has stopped when its state does not say so (the VR code, when the headset is taken
+    // off): rest(true) lets every loop go and stops the sound's clock; rest(false) starts it again.
+    rest(on) {
+      resting = !!on;
+      if (!ctx) return;
+      if (resting) { if (held) letGo('rest', 0.05); ctx.suspend(); } else if (!target.document?.hidden) ctx.resume();
+    },
     stop() {
-      stopped = true; target.cancelAnimationFrame(raf);
+      stopped = true; target.cancelAnimationFrame(raf); target.clearInterval(timer);
       for (const g of gestures) target.removeEventListener(g, start, { capture: true });
       target.document?.removeEventListener('visibilitychange', hidden);
       if (ctx) { sound.end(ctx.currentTime, 0.05); ctx.close(); }
