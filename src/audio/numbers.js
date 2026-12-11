@@ -15,8 +15,10 @@ export const N = {
   bus: { music: 1, effects: 1, creatures: 1 },
   live: {
     lead: 0.03,            // s ahead of now that a live step is played at, so nothing is asked for in the past
-    quiet: 0.75,           // s without a step before every loop is let go (a pause, the end of a night)
-    release: 0.3,          // s for them to go
+    behind: 1,             // s: the steps a late picture brings in a bunch are played a step apart, at most this far ahead of now
+    pictures: 600,         // pictures drawn with no step of the game before every loop is let go: the game draws and does not step
+    follow: 60,            // times a second the ear is followed (by the picture, and by a timer where the page's pictures stop)
+    release: 0.3,          // s for the loops to go when the game leaves the night
   },
 
   loop: {
@@ -43,6 +45,10 @@ export const N = {
       lamp: { type: 'peaking', f: 650, q: 0.6, dB: -14 },
       listener: { type: 'highshelf', f: 1300, dB: -12 },
     },
+    keep: 0.25,            // the share of a layer's own slow swings of level (in dB) that is left in it: what grows is the distance, and nothing else
+    window: 0.5,           // s: the swings are measured over this long, round the loop
+    swing: 1,              // dB: the most a layer's level may differ between any two seconds round its loop (the check)
+    dip: 1,                // dB: the most a creature's music may fall from one second to the next while the creature comes nearer (the check)
     clearTau: 0.08,        // s for the effects to make that room (the music itself comes up over `attack`)
   },
 

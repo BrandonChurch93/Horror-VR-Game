@@ -154,6 +154,39 @@ async function music() {
   const part = { statue: 'low', lamp: 'mid', listener: 'high' }, words = { low: 'below 300 Hz', mid: 'from 300 to 1500 Hz', high: 'above 1500 Hz' };
   lines.push(line(new Set(own.map((o) => o.hash)).size === own.length && own.every((o) => o[part[o.who]] > 50), 'each creature has its own music: three different places in the range of pitch, from the edge of its reach to its feet',
     WHO.map((who) => `${NAME[who]}: ${own.filter((o) => o.who === who).map((o) => `${o[part[who]]}% of its power ${words[part[who]]} at ${o.far} m (weight centred at ${o.centre} Hz)`).join(', ')}`).join('; ')));
+  // nearer must read as more at every moment, not only on the average of a loop: (1) no layer swings by itself;
+  // (2) while a creature comes nearer its music does not fall from one second to the next, at any speed it or the player has
+  const layers = [];
+  for (const who of WHO) for (let k = 0; k < N.music.layers.length; k++) {
+    const c = A.bank().get(`music.${who}.${k}`), n = c.ch[0].length, q = A.RATE / 4; let lo = 1e9, hi = -1e9;
+    for (let s = 0; s < n / q; s++) {                       // every second of the loop, a quarter second apart, round its end
+      let e = 0; for (const ch of c.ch) for (let j = 0; j < A.RATE; j++) { const v = ch[(s * q + j) % n]; e += v * v; }
+      const d = 10 * Math.log10(e / (A.RATE * c.ch.length) + 1e-20); lo = Math.min(lo, d); hi = Math.max(hi, d);
+    }
+    layers.push({ name: `music.${who}.${k}`, swing: +(hi - lo).toFixed(2) });
+  }
+  data.layers = layers;
+  const most = worst(layers, 'swing', -1);
+  lines.push(line(layers.every((l) => l.swing <= N.music.swing), 'no layer of a warning music swings by itself: each holds its level round its loop',
+    `${layers.length} loops of 8 s, the level of every second of each (a quarter second apart, round the loop's end): the most any differs between two of its seconds is ${most.swing} dB (${most.name}); ${N.music.swing} dB is the number; `
+    + WHO.map((who) => `${NAME[who]} ${layers.filter((l) => l.name.includes(who)).map((l) => l.swing).join(', ')}`).join('; ')));
+  const comes = [];
+  for (const who of WHO) {
+    const R = RULES[who], ways = [['its patrol', R.patrol], ['its fastest', Math.max(R.chase ?? 0, R.charge ?? 0)], ['the player sneaking up to it', RULES.player.sneak], ['the clip for the ear, 12 s', RULES.music / 12]];
+    for (const [how, speed] of ways) {
+      const secs = Math.ceil(RULES.music / speed) + 2, far = (i) => Math.max(0, RULES.music - speed * i * dt);      // and 2 s at its feet
+      const r = await A.render(script({ n: secs * 4, tail: 0, base: () => [], add: (i) => [near(who, far(i))] }));
+      const lv = []; for (let t = 0; t + 1 <= secs + 1e-9; t += 0.25) lv.push(A.toDb(A.rms(r, 'music', t, t + 1)));
+      let dip = 0, at = 0; for (let j = 4; j < lv.length; j++) if (lv[j - 4] - lv[j] > dip) { dip = lv[j - 4] - lv[j]; at = (j - 4) / 4; }
+      comes.push({ who, how, speed: +speed.toFixed(2), secs, dip: +dip.toFixed(2), at, from: +lv[0].toFixed(1), to: +lv.at(-1).toFixed(1), each: lv.filter((_, j) => j % 4 === 0).map((v) => +v.toFixed(1)) });
+    }
+  }
+  data.comes = comes;
+  const dipped = worst(comes, 'dip', -1);
+  lines.push(line(comes.every((c) => c.dip <= N.music.dip && c.to > c.from + 6), 'second by second, a creature\'s music never falls while the creature comes nearer',
+    `each music from 16 m to 0 m and 2 s at the feet, at four speeds; every second against the second after it, a quarter second apart: the most any falls is ${dipped.dip} dB (${NAME[dipped.who]}, ${dipped.how}, ${dipped.at} s in); ${N.music.dip} dB is the number; `
+    + WHO.map((who) => `${NAME[who]}: ${comes.filter((c) => c.who === who).map((c) => `${c.how} (${c.speed} m a second) ${c.from} to ${c.to} dBFS, falls at most ${c.dip} dB`).join(', ')}`).join('; ')
+    + `; the Listener's in the clip, each second: ${comes.find((c) => c.who === 'listener' && c.how.startsWith('the clip')).each.join(' ')}`));
   const one = await A.render(script({ n: 38, tail: 0, base: () => [], add: () => [near('statue', 6)] })), two = await A.render(script({ n: 38, tail: 0, base: () => [], add: () => [{ what: 'music', near: [{ who: 'statue', far: 6, within: RULES.music }, { who: 'listener', far: 6, within: RULES.music }] }] }));
   const sp1 = A.spectrum(A.mono(one, 'music', 1.5, 9.5)), sp2 = A.spectrum(A.mono(two, 'music', 1.5, 9.5));
   data.two = { low: [A.band(sp1, 20, 300), A.band(sp2, 20, 300)], high: [A.band(sp1, 1500, 12000), A.band(sp2, 1500, 12000)] };

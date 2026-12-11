@@ -18,6 +18,7 @@ import { loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
 import { buildDust } from './world/dust.js';
 import { makeGame } from './game/game.js';
+import { installXR } from './xr/index.js'; // HOOK
 import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
@@ -353,12 +354,11 @@ async function boot() {
   // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: step, frame, onSounds,
   // setSource, body, state, screen, phase), `app` (window.__game), `renderer`, `scene`, `camera`, `canvas`, `clock`, `params`.
   //   sound (src/audio/):  attachSound(game)        game.onSounds(fn): see src/game/SOUNDS.md
-  //   VR (src/xr/, R9), live mode only; its lines wait here until src/xr/ is on `build`:
-  //     if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
-  //       player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
-  //     `player` is now the game's body (game.body.state: x, z, yaw, pitch, eye), not the old src/game/player.js, which is gone.
-  //     In a headset the night must still step: clock.feed(dt, () => game.step()), the view from game.frame(clock.alpha),
-  //     and the sticks reach the body through game.setSource(source) (src/game/input.js), never by moving the body.
+  //   VR (src/xr/, R9), live mode only. `player` is the game's body (game.body.state: x, z, yaw, pitch, eye).
+  //     In a headset the night still steps: src/xr/index.js runs clock.feed(dt, () => game.step()), takes the game's picture of
+  //     the instant from game.frame(clock.alpha), and the sticks reach the body through game.setSource(source), never by moving it.
+  if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
+    player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
   //   Play settings:       the probe and the loading step
   attachSound(game);                                         // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
   // ==== END OF HOOKS ====
