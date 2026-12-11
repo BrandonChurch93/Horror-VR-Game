@@ -511,7 +511,7 @@ try {
 
   // ---- the sound in a headset (R32, R34): the body faces the way the head faces after every body step, and the sound hears from the body ----
   // the sound's own facts are read in the same moment as the headset's state
-  const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
+  const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, at: performance.now(), f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
   await headTo(0, 1.7, 0); await place(run.x0 + 2, run.z, 270); await after(4);
   const earLooks = [];
   for (const yw of [0, 50, -70, 20]) { await headTo(0, 1.7, 0, yw, 0); await after(30); const q = await sndNow(); earLooks.push({ ...q, how: `head turned to ${yw}` }); }
@@ -522,14 +522,15 @@ try {
   const earOffOf = (e) => turnApart(degOf(e.f.ear.yaw), e.st.game.yaw), earStill = earHeard.filter((e) => e.how !== 'right stick turning'), earTurn = earHeard.find((e) => e.how === 'right stick turning');
   const earYawOff = earStill.length ? Math.max(...earStill.map(earOffOf)) : null;
   const earWent = { steps: earLooks.at(-1).st.step - earLooks[0].st.step, pictures: earLooks.at(-1).st.counts.pictures - earLooks[0].st.counts.pictures };
+  const earSecs = (earLooks.at(-1).at - earLooks[0].at) / 1000;
   const earMovesUp = sf0 && sf1 && Number.isFinite(sf0.earMoves) && Number.isFinite(sf1.earMoves) ? sf1.earMoves - sf0.earMoves : null;
   const earLetGo = sf1?.letGo ?? null, earLetGoZero = earLetGo == null ? null : JSON.stringify(earLetGo).replace(/[^0-9.]/g, ' ').trim().split(/\s+/).every((v) => Number(v) === 0);
-  out.sound = { ears: earLooks.map((e) => ({ how: e.how, step: e.st.step, head: e.st.head.yaw, body: e.st.game.yaw, look: e.st.body.look, facts: e.f })) };
+  out.sound = { seconds: earSecs, earMovesUp, ears: earLooks.map((e) => ({ how: e.how, step: e.st.step, head: e.st.head.yaw, body: e.st.game.yaw, look: e.st.body.look, facts: e.f })) };
   check('the body faces the way the head faces after every step, and the sound hears from there (R32, R34)', earBodyOff < 0.01 && (earYawOff === null || earYawOff < 0.1) && earLetGoZero !== false,
     `${earLooks.length} looks over ${earWent.steps} steps and ${earWent.pictures} pictures (head turned to 0, 50, -70 and 20 degrees, then the right stick turning): the game's body yaw was ${r(earBodyOff, 4)} degrees at worst from the head's facing on the map, and ${r(earDrawnOff, 4)} degrees at worst from the head as drawn with the head still; `
       + (sf1 ? `the sound: on ${sf1.on}${sf1.why ? ' (' + sf1.why + ')' : ''}, context ${sf1.context}, ${sf1.steps} steps heard; `
         + (earYawOff === null ? 'ear: not given by this sound (it is not running here, or its facts have no `ear`): NOT MEASURED; ' : `ear.yaw ${r(earYawOff, 3)} degrees at worst from the body's yaw at the ${earStill.length} looks with the head still${earTurn ? `, and ${r(earOffOf(earTurn), 2)} degrees behind it while the right stick turned the view at ${N.turn.smooth} degrees a second (one step turns ${r(N.turn.smooth / 60, 2)} degrees; not judged)` : ''}; `)
-        + (earMovesUp === null ? 'earMoves: not in this build\'s sound facts: NOT MEASURED here; ' : `earMoves rose by ${earMovesUp} in ${earWent.steps} steps and ${earWent.pictures} pictures (${r(earMovesUp / (earWent.steps / 60), 1)} a second of game time); `)
+        + (earMovesUp === null ? 'earMoves: not in this build\'s sound facts: NOT MEASURED here; ' : `earMoves rose by ${earMovesUp} in ${earWent.steps} steps of the game, ${earWent.pictures} pictures and ${r(earSecs, 1)} s by the clock on the wall (${r(earMovesUp / earSecs, 1)} a second, ${r(earMovesUp / Math.max(1, earWent.pictures), 2)} a picture; this machine draws ${r(earWent.pictures / earSecs, 1)} pictures a second and the page does nothing else while it draws one); `)
         + (earLetGo === null ? 'letGo: not in this build\'s sound facts: NOT MEASURED here' : `letGo ${JSON.stringify(earLetGo)}`)
         : 'the page has no window.__sound: the sound\'s part is NOT MEASURED'),
     'the body is turned through the intent at every body step, 60 a second, never written from outside; a picture that comes between two steps (a headset drawing more than 60 a second) finds the yaw of the last step');
