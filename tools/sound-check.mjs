@@ -3,10 +3,12 @@
 // steps (tools/sound-cases.js, written to the table of src/game/SOUNDS.md) through the real sound core into an
 // OfflineAudioContext, and measures what a listener would get. Prints PASS or FAIL per line; writes out/sound-check.json.
 //   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `live` and `night`)
-//   --seed 19 --skill average --speed 30  the night of the last part: which one the scripted player plays, and how fast
+//   --seed 19 --skill average --slow 4    the night of the last part: which one the scripted player plays, and how many times slower
+//                                          the page's processor is made (--speed 30: many body steps a picture instead)
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { N } from '../src/audio/numbers.js';
 
 const a = args({}), only = typeof a.only === 'string' ? a.only.split(',') : null;
 const site = await serve(), browser = await launch();
@@ -69,7 +71,7 @@ const SETUP = `
 `;
 const ATTACH = async () => {
   const { attachSound } = await import('/src/audio/index.js');
-  const game = { fn: null, onSounds(fn) { this.fn = fn; }, state: () => ({ phase: 'night', player: { flashlight: true, tablet: false }, lit: ['hall'], effects: {} }) };
+  const game = { phase: 'night', fn: null, onSounds(fn) { this.fn = fn; }, state: () => ({ phase: 'night', player: { flashlight: true, tablet: false }, lit: ['hall'], effects: {} }) };
   const session = { body: { state: { x: 30, z: 21.5, yaw: 0 } } };
   const t0 = performance.now();
   const sound = attachSound(game);
@@ -100,8 +102,23 @@ async function live() {
   const levels = [];
   for (let i = 0; i < 16; i++) { await p.evaluate(() => window.__step()); await wait(250); if (i >= 4) levels.push(await p.evaluate(() => window.__peak())); }
   const during = await p.evaluate(() => { window.__step(); return { made: window.__made, facts: window.__live.sound.facts(), state: window.__ctx.state }; });
-  await wait(2500);       // the steps have stopped: after 0.75 s the loops are let go
-  const after = await p.evaluate(() => ({ facts: window.__live.sound.facts(), peak: window.__peak() }));
+  // a late picture: no step for 3 s of the clock on the wall, the game still in its night. Nothing may be let go.
+  await p.evaluate(() => { window.__pics = 0; const f = () => { window.__pics++; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const lateLevels = [];
+  for (let i = 0; i < 6; i++) { await wait(500); lateLevels.push(await p.evaluate(() => window.__peak())); }
+  const late = await p.evaluate(() => ({ facts: window.__live.sound.facts(), pics: window.__pics }));
+  // then the steps of a late picture, four in a bunch
+  const bunch = await p.evaluate(() => { for (let i = 0; i < 4; i++) window.__step(); const f = window.__live.sound.facts(); return { ahead: f.ahead, loops: f.loops.length, started: f.played['music.statue.0'] }; });
+  await wait(1000);
+  // the game draws and does not step: after N.live.pictures pictures the loops go
+  await p.evaluate(() => { window.__pics = 0; });
+  await p.waitForFunction(() => window.__live.sound.facts().letGo.pictures > 0, null, { timeout: 120000 });
+  const drawn = await p.evaluate(() => ({ pics: window.__pics, facts: window.__live.sound.facts() }));
+  // the steps come back, and then the game leaves the night
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => window.__step()); await wait(250); }
+  const back = await p.evaluate(() => { const f = window.__live.sound.facts(); window.__live.game.phase = 'caught'; window.__left = window.__ctx.currentTime; return f; });
+  await p.waitForFunction(() => !window.__live.sound.facts().loops.length && window.__peak() < 1e-3, null, { timeout: 60000 });
+  const after = await p.evaluate(() => ({ facts: window.__live.sound.facts(), peak: window.__peak(), took: window.__ctx.currentTime - window.__left }));
   await p.evaluate(() => window.__live.sound.stop());
   const closed = await p.evaluate(() => window.__ctx.state);
   await p.close();
@@ -112,8 +129,16 @@ async function live() {
   say({ ok: during.made === 1 && during.state === 'running' && during.facts.loops.includes('music statue 0') && during.facts.loops.includes('fault J4') && during.facts.loops.includes('hum hall') && during.facts.groups.includes('creature statue') && !during.facts.missing.length && !during.facts.unknown.length && quiet > 1e-4,
     name: 'live: after one key the same lists sound, through the same core',
     detail: `1 context, "${during.state}" at ${during.facts.rate} Hz; after 17 steps: ${during.facts.loops.length} loops held (${during.facts.loops.join(', ')}), ${during.facts.dropped} dropped, ${during.facts.missing.length} cues missing; highest sample at the way out between ${quiet.toFixed(3)} and ${loud.toFixed(3)} in 12 looks` });
-  say({ ok: after.facts.loops.length === 0 && after.facts.groups.length === 0 && after.peak < 1e-3 && closed === 'closed', name: 'live: when the steps stop (a pause, a night over) every loop is let go',
-    detail: `2.5 s after the last step: ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, highest sample at the way out ${after.peak.toExponential(1)}; after stop() the context is "${closed}"` });
+  const n0 = during.facts.loops.length, lateLow = Math.min(...lateLevels), none = (g) => !g.state && !g.pictures && !g.hidden;
+  say({ ok: late.facts.loops.length === n0 && late.facts.groups.length === during.facts.groups.length && none(late.facts.letGo) && lateLow > 1e-3 && late.facts.played['music.statue.0'] === 1,
+    name: 'live: a late picture lets nothing go',
+    detail: `3 s of the clock on the wall with no step (${late.pics} pictures drawn), the game still in its night: ${late.facts.loops.length} of ${n0} loops still held, ${late.facts.groups.length} creature sounding, the loops were let go ${late.facts.letGo.state + late.facts.letGo.pictures + late.facts.letGo.hidden} times, the Statue's music was started ${late.facts.played['music.statue.0']} time; highest sample at the way out at least ${lateLow.toFixed(3)} in 6 looks` });
+  say({ ok: Math.abs(bunch.ahead - 0.78) < 0.06 && bunch.loops === n0 && bunch.started === 1, name: 'live: the steps a late picture brings in a bunch are played a step apart, in order',
+    detail: `4 steps given at once: the last is played ${bunch.ahead.toFixed(2)} s after now (3 steps of 0.25 s and the lead of ${N.live.lead} s); ${bunch.loops} loops held, none started again` });
+  say({ ok: drawn.facts.letGo.pictures === 1 && drawn.facts.loops.length === 0 && drawn.pics >= N.live.pictures - 70 && back.loops.length === n0, name: 'live: a game that draws and does not step has stopped: its loops are let go, and come back with its steps',
+    detail: `still in its night and no step: let go after ${drawn.pics} pictures counted by the page (${N.live.pictures} is the number; a picture that is late does not count twice); 4 steps later ${back.loops.length} loops are held again` });
+  say({ ok: after.facts.loops.length === 0 && after.facts.groups.length === 0 && after.peak < 2e-3 && after.facts.letGo.state === 1 && closed === 'closed', name: 'live: when the game leaves the night every loop is let go',
+    detail: `the game's phase turned to \"caught\" with no scream in the list: ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the way out below 0.001 within ${after.took.toFixed(2)} s of the sound's own clock; after stop() the context is \"${closed}\"` });
   {
     const q = await open('?rate=44100', SETUP); await q.evaluate(ATTACH); await q.keyboard.press('KeyW');
     await q.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 10000 }).catch(() => {});
@@ -127,10 +152,12 @@ async function live() {
 
 // ---- night: a whole night of the real game (?mode=bot), with the hook of src/main.js. Everything here waits on steps of
 // the game and never on seconds: a slow machine falls behind the clock on the wall, and the check must not mind.
-// (With software drawing a picture takes about a second, so the scripted player is run at many body steps a picture, as
-// `npm run bot` does; the lists then come in bunches with gaps longer than N.live.quiet, and every bunch starts its loops again.)
+// The night is played as a person plays it (speed 1: the game is fed the real time between two pictures, at most a second
+// of it), with the page slowed (`--slow 4`: the test browser's processor four times slower), so that pictures come late
+// and bring their steps in bunches. A late picture must let no loop go: each loop is started as often as the lists
+// begin it and no more, and there is no hole at the way out. (`--speed 30` plays the night at many steps a picture instead.)
 async function night() {
-  const seed = Number(a.seed) || 19, skill = typeof a.skill === 'string' ? a.skill : 'average', speed = Number(a.speed) || 30;
+  const seed = Number(a.seed) || 19, skill = typeof a.skill === 'string' ? a.skill : 'average', speed = Number(a.speed) || 1, slow = Number(a.slow) || 4;
   const long = { timeout: 20 * 60000 };
   const ctx = await browser.newContext({ viewport: { width: 480, height: 270 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(SETUP);
@@ -143,11 +170,24 @@ async function night() {
   await p.evaluate(() => window.__game.ready);
   // listen beside the sound: every list the game gives, and what the sound had going after each
   await p.evaluate(() => {
-    const T = window.__tally = { whats: {}, steps: 0, musicSteps: 0, loopsMost: 0, groupsMost: 0, screamAt: null, played: 0 };
+    const T = window.__tally = { whats: {}, steps: 0, musicSteps: 0, loopsMost: 0, groupsMost: 0, screamAt: null, firstAt: null, aheadMost: 0, runs: {}, on: new Set(), letGo: null, bunches: {}, lastPic: -1, inPic: 0 };
+    window.__pic = 0; window.__gaps = []; let last = 0;
+    const draw = (ms) => { window.__pic++; if (window.__timing && window.__game.screen().phase === 'night') { if (last) window.__gaps.push(ms - last); last = ms; } requestAnimationFrame(draw); };
+    requestAnimationFrame(draw);
     window.__game.onSounds((sounds) => {
-      const f = window.__sound.facts(); if (f.context !== 'running') return;
+      const f = window.__sound.facts(); if (f.context !== 'running') return;       // (the sound's own listener was there first: this step is already played)
       T.steps++;
-      for (const s of sounds) { T.whats[s.what] = (T.whats[s.what] ?? 0) + 1; if (s.what === 'scream') T.screamAt = +window.__ctx.currentTime.toFixed(2); }
+      const at = +(window.__ctx.currentTime + f.ahead).toFixed(3), asked = new Set();    // when this step sounds
+      T.firstAt ??= at; T.aheadMost = Math.max(T.aheadMost, f.ahead); T.letGo = f.letGo;
+      if (window.__pic !== T.lastPic) { if (T.inPic) T.bunches[T.inPic] = (T.bunches[T.inPic] ?? 0) + 1; T.lastPic = window.__pic; T.inPic = 0; }
+      T.inPic++;
+      for (const s of sounds) {
+        T.whats[s.what] = (T.whats[s.what] ?? 0) + 1; if (s.what === 'scream') T.screamAt = at;
+        if (s.what === 'music') for (const m of s.near) asked.add('music.' + m.who + '.0');
+        if (s.what === 'fault') asked.add('fault.' + s.job);
+      }
+      for (const k of asked) if (!T.on.has(k)) T.runs[k] = (T.runs[k] ?? 0) + 1;      // a loop the lists begin (again)
+      T.on = asked;
       if (sounds.some((s) => s.what === 'music' && s.near.length)) T.musicSteps++;
       T.loopsMost = Math.max(T.loopsMost, f.loops.length); T.groupsMost = Math.max(T.groupsMost, f.groups.length);
     });
@@ -158,10 +198,11 @@ async function night() {
   await p.keyboard.press('ShiftRight');                       // the player's first key: one the game does not use
   await p.waitForFunction(() => window.__sound.ready(), null, long);
   await p.evaluate(() => window.__meterOn());
-  const from = await p.evaluate(() => window.__game.night().step);
-  await p.evaluate((k) => window.__game.speed(k), speed);
+  const from = await p.evaluate(() => { window.__timing = true; return window.__game.night().step; });
+  if (slow > 1) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: slow });
+  if (speed > 1) await p.evaluate((k) => window.__game.speed(k), speed);
   await p.waitForFunction(() => window.__game.screen().phase !== 'night', null, long);
-  const end = await p.evaluate(() => ({ phase: window.__game.screen().phase, nights: window.__game.screen().nights, facts: window.__sound.facts(), tally: window.__tally, made: window.__made, state: window.__ctx.state }));
+  const end = await p.evaluate(() => { const T = window.__tally; if (T.inPic) T.bunches[T.inPic] = (T.bunches[T.inPic] ?? 0) + 1; return { phase: window.__game.screen().phase, nights: window.__game.screen().nights, facts: window.__sound.facts(), tally: { ...T, on: [...T.on] }, gaps: window.__gaps, made: window.__made, state: window.__ctx.state }; });
   await p.waitForFunction(() => window.__game.screen().phase === 'title', null, long);
   await p.waitForFunction(() => !window.__sound.facts().loops.length && !window.__sound.facts().groups.length, null, long);
   const after = await p.evaluate(() => ({ facts: window.__sound.facts(), line: window.__game.screen().nights.at(-1)?.line ?? '', meter: window.__meter, now: window.__ctx.currentTime }));
@@ -170,14 +211,25 @@ async function night() {
   const kinds = Object.keys(T.whats), cues = Object.keys(f.played), screams = cues.filter((c) => c.endsWith('.scream')), musics = cues.filter((c) => c.startsWith('music.')), feet = cues.filter((c) => c.startsWith('step.'));
   const afterScream = T.screamAt == null ? 0 : Math.max(0, ...M.list.filter(([t]) => t >= T.screamAt).map(([, v]) => v));
   const quietEnd = M.list.length ? M.list.at(-1)[1] : 0;
-  results.night = { seed, skill, speed, before, from, end, after: { ...after, meter: { ...M, list: undefined } }, afterScream, errors: errs };
+  // the late pictures, and what they did to the sound
+  const gaps = end.gaps.map((g) => g / 1000).sort((x, y) => x - y), mid = gaps.length ? gaps[gaps.length >> 1] : 0, longest = gaps.length ? gaps.at(-1) : 0, late = gaps.filter((g) => g > 0.75).length;
+  const lastAt = T.screamAt ?? Infinity, inNight = M.list.filter(([t]) => t >= T.firstAt + 0.5 && t <= lastAt), holes = inNight.filter(([, v]) => v < 1e-4).length, lowest = inNight.length ? Math.min(...inNight.map(([, v]) => v)) : 0;
+  const runs = Object.entries(T.runs).map(([cue, begun]) => ({ cue, begun, started: f.played[cue] ?? 0 })), again = runs.filter((r) => r.started !== r.begun);
+  const let0 = T.letGo ?? {}, letInNight = (let0.state ?? 0) + (let0.pictures ?? 0) + (let0.hidden ?? 0);
+  results.night = { seed, skill, speed, slow, before, from, end: { ...end, gaps: undefined }, gaps: { count: gaps.length, mid, longest, late }, runs, holes, lowest, after: { ...after, meter: { ...M, list: undefined } }, afterScream, errors: errs };
   say({ ok: before.made === 0 && before.facts.context === 'not started', name: 'night: the real game with the hook makes no sound and no sound context before the first key',
     detail: `?mode=bot, the ${skill} scripted player, seed ${seed}: at rules step ${before.step} with no key pressed ${before.made} contexts were made, state "${before.facts.context}"` });
   say({ ok: end.made === 1 && T.steps > 8 && M.heard > 0 && !f.missing.length && !f.unknown.length && kinds.includes('music') && kinds.includes('steps') && feet.length > 0 && (!T.musicSteps || musics.length > 0) && (!caught || (screams.length === 1 && afterScream > 1e-3)),
     name: 'night: after one key the night sounds to its end: steps, the warning music, and the catch',
-    detail: `key pressed at rules step ${from}, then ${speed} body steps a picture; the night ended "${n.reason}"${caught ? ' by ' + n.caughtBy : ''} at ${n.clock}; ${T.steps} lists played, of ${kinds.length} kinds (${kinds.map((k) => `${k} ${T.whats[k]}`).join(', ')}); ${cues.length} different cues started (${feet.length} of footsteps), ${f.dropped} dropped, ${f.missing.length} missing, ${f.unknown.length} kinds not known; most at once: ${T.loopsMost} loops, ${T.groupsMost} creatures; `
+    detail: `key pressed at rules step ${from}${speed > 1 ? `, then ${speed} body steps a picture` : ''}; the night ended "${n.reason}"${caught ? ' by ' + n.caughtBy : ''} at ${n.clock}; ${T.steps} lists played, of ${kinds.length} kinds (${kinds.map((k) => `${k} ${T.whats[k]}`).join(', ')}); ${cues.length} different cues started (${feet.length} of footsteps), ${f.dropped} dropped, ${f.missing.length} missing, ${f.unknown.length} kinds not known; most at once: ${T.loopsMost} loops, ${T.groupsMost} creatures; `
       + `warning music asked in ${T.musicSteps} lists, started: ${musics.join(', ') || 'none'}; scream: ${screams.join(', ') || 'none'}, highest sample at the way out after it ${afterScream.toFixed(3)}; the way out was above 0.0001 in ${M.heard} of ${M.blocks} tenths of a second, highest sample ${M.top.toFixed(3)}; context "${end.state}" at ${f.rate} Hz` });
-  say({ ok: !after.facts.loops.length && !after.facts.groups.length && quietEnd < 1e-2, name: 'night: back at the title nothing is left sounding', detail: `${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the last tenth of a second at the way out ${quietEnd.toExponential(1)}; the title's line: "${after.line}"` });
+  say({ ok: (speed > 1 || late > 3) && letInNight === 0 && !again.length && runs.length > 0 && holes === 0 && inNight.length > 20,
+    name: 'night: a late picture lets no loop go',
+    detail: `${speed > 1 ? `${speed} body steps a picture` : `played as a person plays, the page's processor slowed ${slow} times`}: ${gaps.length} pictures in the night, ${mid.toFixed(2)} s apart in the middle of them and ${longest.toFixed(2)} s at the longest, ${late} of them more than 0.75 s after the one before; `
+      + `steps to a picture: ${Object.entries(T.bunches).map(([k, v]) => `${k} in ${v} pictures`).join(', ')}; the last step of a bunch was played up to ${T.aheadMost.toFixed(2)} s after it came; `
+      + `the loops were let go ${letInNight} times before the night's last step; each loop the lists begin was started as often as they begin it: ${runs.map((r) => `${r.cue} begun ${r.begun}, started ${r.started}`).join('; ')}; `
+      + `at the way out, from half a second after the first step to the night's last: ${holes} of ${inNight.length} tenths of a second below 0.0001, the lowest ${lowest.toFixed(4)}` });
+  say({ ok: !after.facts.loops.length && !after.facts.groups.length && quietEnd < 1e-2 && after.facts.letGo.state >= 1, name: 'night: back at the title nothing is left sounding', detail: `the loops were let go by the game's state ${after.facts.letGo.state} time, by pictures without a step ${after.facts.letGo.pictures} times; ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the last tenth of a second at the way out ${quietEnd.toExponential(1)}; the title's line: "${after.line}"` });
   say({ ok: !errs.length, name: 'night: no page error in the night', detail: errs.length ? errs.slice(0, 5).join(' | ') : 'none' });
 }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }

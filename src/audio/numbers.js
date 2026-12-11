@@ -15,8 +15,10 @@ export const N = {
   bus: { music: 1, effects: 1, creatures: 1 },
   live: {
     lead: 0.03,            // s ahead of now that a live step is played at, so nothing is asked for in the past
-    quiet: 0.75,           // s without a step before every loop is let go (a pause, the end of a night)
-    release: 0.3,          // s for them to go
+    behind: 1,             // s: the steps a late picture brings in a bunch are played a step apart, at most this far ahead of now
+    pictures: 600,         // pictures drawn with no step of the game before every loop is let go: the game draws and does not step
+    follow: 60,            // times a second the ear is followed (by the picture, and by a timer where the page's pictures stop)
+    release: 0.3,          // s for the loops to go when the game leaves the night
   },
 
   loop: {
