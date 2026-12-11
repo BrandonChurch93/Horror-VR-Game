@@ -18,6 +18,9 @@
     },
     "old_planks_02": {
       "size": 1.3
+    },
+    "terlenka": {
+      "size": 0.6
     }
   },
   "rooms": {
@@ -90,6 +93,21 @@
         "tex": "old_planks_02",
         "tint": "#ffffff",
         "gain": 2.0,
+        "rough": 1.0,
+        "normal": 1.0
+      },
+      "steel": {
+        "tex": "green_metal_rust",
+        "tint": "#dbb8ff",
+        "gain": 3.5,
+        "rough": 0.8,
+        "metal": 1.0,
+        "normal": 1.0
+      },
+      "cloth": {
+        "tex": "terlenka",
+        "tint": "#def0ff",
+        "gain": 1.25,
         "rough": 1.0,
         "normal": 1.0
       }

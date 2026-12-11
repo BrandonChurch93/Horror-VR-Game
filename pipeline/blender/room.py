@@ -65,7 +65,7 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards')   # the parts that carry baked light
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards', 'steel', 'cloth')   # the parts that carry baked light
 BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
 
 
@@ -769,6 +769,211 @@ for f in M['furn']:
         BUILT.append(f['id'])
 
 
+tubes = 0
+
+
+def tube(mat, a, b, r=0.024, sides=8, caps='ab'):
+    """A round steel tube from a to b, shaded round. Texture and baked light: the tube unrolled (round the girth,
+    along the length), one patch a tube; a closed end takes the light at the rim it closes."""
+    global tubes
+    tubes += 1
+    d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    L = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+    w = unit(d)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = unit((w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]))
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    girth = 2 * math.pi * r
+    ring = []
+    for i in range(sides + 1):
+        t = 2 * math.pi * (i % sides) / sides
+        c, sn = math.cos(t), math.sin(t)
+        ring.append((u[0] * c + v[0] * sn, u[1] * c + v[1] * sn, u[2] * c + v[2] * sn))
+    at = (3.0 * mix(tubes, 11), 3.0 * mix(tubes, 12))      # every tube starts at its own place on the scan
+    S.patch()
+    for i in range(sides):
+        n0, n1 = ring[i], ring[i + 1]
+        g0, g1 = girth * i / sides, girth * (i + 1) / sides
+        pts = [tuple(a[k] + r * n0[k] for k in range(3)), tuple(a[k] + r * n1[k] for k in range(3)),
+               tuple(b[k] + r * n1[k] for k in range(3)), tuple(b[k] + r * n0[k] for k in range(3))]
+        lay = [(g0, 0.0), (g1, 0.0), (g1, L), (g0, L)]
+        S.quad(mat, pts, [(g + at[0], h + at[1]) for g, h in lay], (n0[0] + n1[0], n0[1] + n1[1], n0[2] + n1[2]),
+               ns=[n0, n1, n1, n0], lay=lay)
+    for end, pt, out, h in (('a', a, (-w[0], -w[1], -w[2]), 0.0), ('b', b, w, L)):
+        if end in caps and sides == 8:
+            rim = [tuple(pt[k] + r * ring[i][k] for k in range(3)) for i in range(sides)]
+            flat = [(r * math.cos(2 * math.pi * i / sides) + at[0], r * math.sin(2 * math.pi * i / sides) + at[1]) for i in range(sides)]
+            for q in ((0, 1, 2, 3), (0, 3, 4, 7), (4, 5, 6, 7)):
+                S.quad(mat, [rim[j] for j in q], [flat[j] for j in q], out, lay=[(0.0, h), (girth, h), (girth, h), (0.0, h)])
+    S.done()
+
+
+def sheets(mat, x0, z0, x1, z1, top, seam_z, rip_z, rip=(1.26, 1.86, 0.10), R=0.05):
+    """Dust sheets wrapped once round a frame whose outer faces are the rectangle x0..x1, z0..z1 of the plan: hung
+    from `top`, falling in folds that deepen toward an uneven hem just clear of the floor. The wrap starts and ends
+    on the east face at seam_z, where its two edges part toward the floor (the way in), and has one upright tear on
+    the east face at rip_z (rip: its foot, its head, its width at the middle).
+    The cloth is two skins a few millimetres apart, an outside and an inside, because a surface is drawn from its
+    front only. Baked light: each skin is one patch, the sheet unrolled."""
+    q = math.pi * R / 2
+    e1, e2, nx, nz = seam_z - (z0 + R), (z1 - R) - seam_z, x1 - x0 - 2 * R, z1 - z0 - 2 * R
+    total = e1 + q + nx + q + nz + q + nx + q + e2
+
+    def path(s):
+        """The place on the plan s metres along the wrap, and the way out from the frame there."""
+        s = min(max(s, 0.0), total)
+        if s <= e1:
+            return (x1, seam_z - s), (1.0, 0.0)
+        s -= e1
+        if s <= q:
+            t = s / R
+            return (x1 - R + R * math.cos(t), z0 + R - R * math.sin(t)), (math.cos(t), -math.sin(t))
+        s -= q
+        if s <= nx:
+            return (x1 - R - s, z0), (0.0, -1.0)
+        s -= nx
+        if s <= q:
+            t = s / R
+            return (x0 + R - R * math.sin(t), z0 + R - R * math.cos(t)), (-math.sin(t), -math.cos(t))
+        s -= q
+        if s <= nz:
+            return (x0, z0 + R + s), (-1.0, 0.0)
+        s -= nz
+        if s <= q:
+            t = s / R
+            return (x0 + R - R * math.cos(t), z1 - R + R * math.sin(t)), (-math.cos(t), math.sin(t))
+        s -= q
+        if s <= nx:
+            return (x0 + R + s, z1), (0.0, 1.0)
+        s -= nx
+        if s <= q:
+            t = s / R
+            return (x1 - R + R * math.sin(t), z1 - R + R * math.cos(t)), (math.sin(t), math.cos(t))
+        s -= q
+        return (x1, z1 - R - s), (1.0, 0.0)
+
+    cols, rows = max(8, round(total / 0.06)), 22
+    ds = total / cols
+    jr = round((total - (rip_z - seam_z)) / ds)
+    s_rip = jr * ds
+    rip_lo, rip_hi, rip_w = rip
+    folds = ((0.95, 1.0, 0.3), (0.43, 0.6, 2.1), (0.236, 0.35, 4.4), (0.151, 0.25, 1.2))      # each: its width in metres, its share, where it starts
+    deep, share = 0.04, sum(f[1] for f in folds)
+
+    def hem(s):
+        return 0.13 + 0.05 * math.sin(2 * math.pi * s / 2.9 + 1.0) + 0.035 * math.sin(2 * math.pi * s / 1.07 + 4.0)
+
+    def at(s, t, side=0):
+        """A point of the sheet: s metres along the wrap, t from 0 at the rail to 1 at the hem. side: which of the
+        two quads at a tear is asking (-1 the one before it, 1 the one after)."""
+        hang = top - 0.035 * math.sin(math.pi * s / 0.78) ** 2      # tied to the rail every 0.78 m, sagging between
+        y = hang - t * (hang - hem(s))
+        part = 0.012 + 0.05 * t * t                          # the seam's two edges part toward the floor
+        sh = 0.0
+        if s < 0.4:
+            sh += part * (1 - s / 0.4)
+        if s > total - 0.4:
+            sh -= part * (1 - (total - s) / 0.4)
+        if rip_lo < y < rip_hi and abs(s - s_rip) < 0.3:
+            w = 0.5 * rip_w * math.sin(math.pi * (y - rip_lo) / (rip_hi - rip_lo)) ** 0.8
+            after = s > s_rip + 1e-9 or (abs(s - s_rip) <= 1e-9 and side > 0)
+            sh += (w if after else -w) * (1 - abs(s - s_rip) / 0.3)
+        (px, pz), (ox, oz) = path(s + sh)
+        e = min(1.0, t / 0.45)
+        depth = deep * (0.18 + 0.82 * e * e * (3 - 2 * e))
+        d = share
+        for width, part_of, start in folds:
+            d += part_of * math.sin(2 * math.pi * s / width + start + 0.8 * math.sin(1.7 * y + start))
+        d = 0.006 + depth * d                                # never inside the frame
+        return (px + ox * d, y, pz + oz * d), (ox, oz)
+
+    def normal(s, t, side):
+        e = 0.004
+        if abs(s - s_rip) <= 1e-9 and side:
+            a0, a1 = (at(s, t, side)[0], at(s + e, t)[0]) if side > 0 else (at(s - e, t)[0], at(s, t, side)[0])
+        else:
+            a0, a1 = at(max(s - e, 0.0), t)[0], at(min(s + e, total), t)[0]
+        b0 = at(s, max(t - 0.01, 0.0), side)[0]
+        b1, (ox, oz) = at(s, min(t + 0.01, 1.0), side)
+        du = (a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]); dv = (b1[0] - b0[0], b1[1] - b0[1], b1[2] - b0[2])
+        n = unit((du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]))
+        return n if n[0] * ox + n[2] * oz > 0 else (-n[0], -n[1], -n[2])
+
+    grid = {}
+
+    def corner(j, i, side):
+        k = (j, i, side)
+        if k not in grid:
+            s, t = j * ds, i / rows
+            grid[k] = (at(s, t, side)[0], normal(s, t, side), s, t)
+        return grid[k]
+
+    drop = top - 0.13
+    for skin, thick, face in ((0, 0.0, 1.0), (1, 0.004, -1.0)):
+        S.patch()
+        for j in range(cols):
+            sa, sb = (1 if j == jr else 0), (-1 if j + 1 == jr else 0)
+            for i in range(rows):
+                pts, ns, uvs, lay = [], [], [], []
+                for jj, ii, sd in ((j, i, sa), (j + 1, i, sb), (j + 1, i + 1, sb), (j, i + 1, sa)):
+                    p, n, s, t = corner(jj, ii, sd)
+                    pts.append((p[0] - n[0] * thick, p[1] - n[1] * thick, p[2] - n[2] * thick))
+                    ns.append((n[0] * face, n[1] * face, n[2] * face))
+                    uvs.append((s + 1.7 * skin, p[1]))
+                    lay.append((s, (1 - t) * drop))
+                want = (sum(n[0] for n in ns), sum(n[1] for n in ns), sum(n[2] for n in ns))
+                S.quad(mat, pts, uvs, want, ns=ns, lay=lay)
+        S.done()
+    return {'metres_round': round(total, 3), 'columns': cols, 'rows': rows, 'tear_at': round(s_rip, 3)}
+
+
+def scaffold(f):
+    """A tube scaffold wrapped in dust sheets: four standards on base plates, rails at three heights (the ones
+    along x clamped outside the standards, the ones along z resting on them), braces inside three faces, a deck of
+    boards on the middle rails, a coupler block at every joint. The sheets hang from the top rails; the standards
+    stand clear above them."""
+    x0, z0, x1, z1, top = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    r, off, inset, over = 0.024, 0.048, 0.172, 0.05
+    sx, sz = (x0 + inset, x1 - inset), (z0 + inset, z1 - inset)
+    levels = (0.95, 1.90, 2.78)
+    for x in sx:
+        for z in sz:
+            S.box('steel', x - 0.075, 0.0, z - 0.075, x + 0.075, 0.008, z + 0.075, 'y')
+            tube('steel', (x, 0.008, z), (x, top, z), caps='b')
+    for y in levels:
+        for z, o in ((sz[0], -off), (sz[1], off)):           # along x, outside the standards
+            tube('steel', (sx[0] - over, y, z + o), (sx[1] + over, y, z + o))
+            for x in sx:
+                S.box('steel', x - 0.034, y - 0.034, min(z, z + o) - 0.012, x + 0.034, y + 0.034, max(z, z + o) + 0.012)
+        for x, o in ((sx[0], -off), (sx[1], off)):           # along z, resting on those
+            tube('steel', (x + o, y + off, sz[0] - over), (x + o, y + off, sz[1] + over))
+            for z in sz:
+                S.box('steel', min(x, x + o) - 0.012, y + off - 0.034, z - 0.034, max(x, x + o) + 0.012, y + off + 0.034, z + 0.034)
+    lo, hi = 0.12, levels[1] - 0.06                          # braces, inside the south, north and west faces
+    tube('steel', (sx[0] + 0.15, lo, sz[1] - off), (sx[1] - 0.15, hi, sz[1] - off))
+    tube('steel', (sx[1] - 0.15, lo, sz[0] + off), (sx[0] + 0.15, hi, sz[0] + off))
+    tube('steel', (sx[0] + off, lo, sz[0] + 0.15), (sx[0] + off, hi, sz[1] - 0.15))
+    mid = (x0 + x1) / 2                                      # a third bearer under the middle of the deck
+    tube('steel', (mid, levels[1] + off, sz[0] - 0.07), (mid, levels[1] + off, sz[1] + 0.07))
+    deck = levels[1] + off + r                               # the boards lie on the bearers, between the standards
+    n, gap = 13, 0.009
+    za, zb = sz[0] + 0.03, sz[1] - 0.03
+    bw = (zb - za - (n - 1) * gap) / n
+    for i in range(n):
+        a = za + i * (bw + gap)
+        plank('boards', sx[0] - 0.066, deck, a, sx[1] + 0.066, deck + 0.038, a + bw, 0.003, '', turn=True, show='y')
+    edge = off + r + 0.006                                   # the sheets lie just outside the outermost tubes
+    return sheets('cloth', sx[0] - edge, sz[0] - edge, sx[1] + edge, sz[1] + edge, levels[2] + r + 0.006,
+                  seam_z=(z0 + z1) / 2, rip_z=(z0 + z1) / 2 + 0.58)
+
+
+SCAFFOLD = None
+for f in M['furn']:
+    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'sheet':
+        SCAFFOLD = scaffold(f)
+        BUILT.append(f['id'])
+
+
 def roof_openings(rid):
     return [m for m in M['moon'] if m['room'] == rid and (m['name'] == 'Skylight' or 'roof' in m['name'])]
 
@@ -894,7 +1099,7 @@ if opt.get('layout'):
 
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
 COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1),
-          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1)}
+          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1), 'steel': (0.20, 0.20, 0.19, 1), 'cloth': (0.60, 0.57, 0.50, 1)}
 report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')

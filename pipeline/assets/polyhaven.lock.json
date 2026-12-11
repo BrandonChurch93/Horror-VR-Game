@@ -388,5 +388,31 @@
   },
   "page": "https://polyhaven.com/a/beige_wall_001",
   "licence": "CC0"
+ },
+ "terlenka": {
+  "2k": {
+   "diff": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terlenka/terlenka_diff_2k.jpg",
+    "bytes": 3431365,
+    "sha256": "9528ce33df474c01f938b3afafe895b79a7b66f5706e4c735e8362e61b5bfb84"
+   },
+   "nor": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terlenka/terlenka_nor_gl_2k.jpg",
+    "bytes": 4113359,
+    "sha256": "7fd916e6d897dfe003dac3400c81dd919e11e3441558bac04c26e07be380e6a0"
+   },
+   "arm": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terlenka/terlenka_arm_2k.jpg",
+    "bytes": 4590754,
+    "sha256": "556c19abf01056998760016e56a0b32c68568cb39244cc426e3112ece440034b"
+   },
+   "disp": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terlenka/terlenka_disp_2k.jpg",
+    "bytes": 3668819,
+    "sha256": "e9166676b4f32bb08be5f7d7b59f28e1ba23c15e7704398ca9b45690c0a42205"
+   }
+  },
+  "page": "https://polyhaven.com/a/terlenka",
+  "licence": "CC0"
  }
 }
