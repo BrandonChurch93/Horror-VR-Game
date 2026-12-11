@@ -13,8 +13,9 @@ export async function loadRulesWorld(navUrl, sightUrl) {
 }
 
 // "2:14 AM": two minutes of the night are one hour on the clocks
+export const HOURS = 6;                                        // the night's clock runs from 12 AM to 6 AM
 export function clockText(t, nightSeconds) {
-  const hours = (t / nightSeconds) * 6, h = Math.floor(hours), m = Math.floor((hours - h) * 60);
+  const hours = (t / nightSeconds) * HOURS, h = Math.floor(hours), m = Math.floor((hours - h) * 60);
   return `${h === 0 ? 12 : h}:${String(m).padStart(2, '0')} AM`;
 }
 
@@ -30,7 +31,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const places = night.C.map((c) => { const [x, z] = night.posOf(c); return { x0: x, z0: z, x1: x, z1: z, b0: 0, b1: 0 }; });
   const wakeAt = night.C.map((c) => map.creatures.find((m) => m.id === c.id).wake);
   const listeners = [], inputs = [], story = [];
-  let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1];
+  let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
   body.start(); source.start?.(seed);
 
   // The sounds of one step of the rules, as plain things a sound maker can play. The list is described in src/game/SOUNDS.md.
@@ -39,6 +40,14 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     const near = [];
     for (const c of night.C) if (c.awake) { const r = night.musicR(c); if (c.dP <= r) near.push({ who: c.id, far: +c.dP.toFixed(2), within: r }); }
     out.push({ what: 'music', near });
+    // the guard's own body (kit/11): the heart and the breath by how near a hunt is and while hiding, the clothes on a crouch
+    const hunters = night.C.filter((c) => c.awake && c.ep && c.ep.player), hiding = P.hidden >= 0;
+    if (near.length || hunters.length || hiding) out.push({ what: 'heartbeat', near: +near.reduce((m, q) => Math.max(m, 1 - q.far / q.within), 0).toFixed(2),
+      hunted: hunters.length > 0, hunter: hunters.length ? +Math.min(...hunters.map((c) => c.dP)).toFixed(2) : null, hiding });
+    if (hunters.length || hiding) out.push({ what: 'breath', how: hiding ? 'held' : 'fast' });
+    if (b.crouch !== crouched) { crouched = b.crouch; out.push({ what: 'cloth', why: crouched ? 'crouch' : 'stand' }); }
+    // the clock strikes at 1, 2, 3, 4 and 5 AM (6 AM is `dawn`)
+    const hour = Math.floor(t / (cfg.night / HOURS)); if (hour > hourSeen && hour < HOURS) { hourSeen = hour; out.push({ what: 'hour', hour }); }
     night.C.forEach((c, i) => { const u = night.stingUntil[i]; if (u > t && u !== stingSeen[i]) { stingSeen[i] = u; out.push({ what: 'sting', who: c.id }); } });
     for (const c of night.C) if (c.awake) { const [x, z] = night.posOf(c); out.push({ what: 'creature', who: c.id, mode: c.mode, still: c.i === 0 && c.lit, x: +x.toFixed(2), z: +z.toFixed(2), far: +c.eP.toFixed(2) }); }
     for (const e of night.sounds) {
@@ -60,11 +69,15 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
       else if (e.type === 'thrown') { const m = noiseAt[e.what]; out.push({ what: 'landed', thing: m.code, kind: m.kind, name: m.name, x: e.x, z: e.y }); }
       else if (e.type === 'lure') { const m = noiseAt[e.what]; out.push({ what: 'lure starts', thing: m.code, name: m.name, seconds: e.secs, x: m.x, z: m.y }); }
       else if (e.type === 'bang') out.push({ what: 'fire door bangs', door: e.door, x: doorAt[e.door].x, z: doorAt[e.door].y });
-      else if (e.type === 'hide') out.push({ what: 'in hiding', spot: e.hide, noisy: nav.hides.find((h) => h.code === e.hide).entry === 'noisy' });
-      else if (e.type === 'unhide') out.push({ what: 'out of hiding' });
+      else if (e.type === 'hide') out.push({ what: 'in hiding', spot: e.hide, noisy: nav.hides.find((h) => h.code === e.hide).entry === 'noisy' }, { what: 'cloth', why: 'hide' });
+      else if (e.type === 'unhide') out.push({ what: 'out of hiding' }, { what: 'cloth', why: 'out' });
       else if (e.type === 'hunt') out.push({ what: 'hunt starts', who: e.who });
       else if (e.type === 'giveup') out.push({ what: 'hunt ends', who: e.who });
-      else if (e.type === 'caught') out.push({ what: 'scream', who: e.who });
+      else if (e.type === 'caught') {
+        // the hit lands when it reaches the face: the same seconds as the lunge in game.js (stage.catch)
+        const k = cfg.stage.catch;
+        out.push({ what: 'scream', who: e.who }, { what: 'catch hit', who: e.who, after: +(k.turn * 0.5 + k.face * (e.who === 'statue' ? k.gutter : k.lunge)).toFixed(3) });
+      }
       else if (e.type === 'doors') out.push({ what: 'doors unchain' });
     }
     if (night.done && night.result.reason === 'dawn') out.push({ what: 'dawn', chain: true });
@@ -127,6 +140,9 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
       effects: { dark: night.F.dark, haze: night.F.haze, camerasOut: night.F.nocam, pa: night.F.pa, mask: night.F.mask, strobe: night.F.strobe, fireDoors: night.F.fire, water: (night.F.water ?? []).map((r) => roomIds[r]) },
       lit: roomIds.filter((_, r) => night.roomLitEff(r)), resting: roomIds.filter((_, r) => !night.roomLit[r] && night.t < night.coolUntil[r]),
       hides: { open: nav.hides.filter((_, i) => night.hideOpen[i]).map((h) => h.code), shut: nav.hides.filter((_, i) => !night.hideOpen[i]).map((h) => h.code) },
+      // the doors that are shut now. The rules have no door a hand opens or shuts: every door stands open, but the corridor's
+      // fire doors, which are shut for as long as the fire panel fault (J10) lasts
+      doors: { shut: night.F.fire ? nav.doors.filter((d) => d.a === 'corridor' || d.b === 'corridor').map((d) => d.code) : [] },
       sounds, told,
     };
   }

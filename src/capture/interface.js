@@ -33,6 +33,7 @@ export function installInterface(app) {
     things: () => app.game?.places() ?? null,          // where every switch, hiding spot, fault and noise maker is
     put: (x, z, faceX, faceZ) => app.game?.put(x, z, faceX, faceZ) ?? false,   // for tests only: stands the player at a place, facing a point
     set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
+    onScreen: (fn) => app.game?.onScreen(fn),          // fn(phase) at every change of screen, and once at once
     onSounds: (fn) => app.game?.onSounds(fn),          // fn(sounds, told, session) after every step of the rules (src/game/SOUNDS.md)
     clock: () => app.clock(),                          // { steps, pictures }: body steps since the page opened (60 to a second of game time) and pictures drawn in live and bot mode
     speed: (k) => app.speed(k),                        // bot mode: body steps to a picture

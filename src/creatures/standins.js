@@ -35,7 +35,7 @@ function statue(H) {
   return { root, body, neck, head, arms, legs, stride: 1.5 };
 }
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
-function lamplighter(H, lampR) {
+function lamplighter(H, lampR, L) {
   const root = new THREE.Group(), pale = '#c9c6c0', hip = H * 0.5;
   const body = new THREE.Group(); body.position.y = hip; root.add(body);
   const torso = part(0.36, H * 0.3, 0.24, pale, 0.07); torso.position.set(0, H * 0.13, -0.06); torso.rotation.x = -0.35; body.add(torso);
@@ -50,7 +50,9 @@ function lamplighter(H, lampR) {
   const stalk = new THREE.Group(); stalk.position.set(0, 0.15, -0.1); n3.add(stalk);
   const rod = part(0.025, 0.3, 0.025, pale, 0.07); rod.position.set(0, 0.1, -0.1); rod.rotation.x = -0.9; stalk.add(rod);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffb54a' })); bulb.position.set(0, 0.13, -0.27); stalk.add(bulb);
-  const glow = new THREE.PointLight('#ffb54a', 2.2, lampR * 2, 2); glow.position.copy(bulb.position); stalk.add(glow);
+  // its lamp is hooded: it lights what is in front of it and not the body that carries it (a creature is seen, it does not shine)
+  const glow = new THREE.SpotLight('#ffb54a', L.candela, lampR * 2, L.hood, L.soft, 2); glow.position.copy(bulb.position); stalk.add(glow);
+  glow.target.position.set(0, 0, -L.ahead); root.add(glow.target);          // aimed at the floor ahead of its feet, wherever the neck swings
   const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
   return { root, body, neck: n1, n2, n3, head, stalk, arms, legs, glow, stride: 0.95 };
@@ -76,12 +78,16 @@ const turnTo = (from, to, most) => { let d = (to - from) % TAU; if (d > Math.PI)
 export function buildCreatures(map, rules) {
   const group = new THREE.Group(); group.name = 'night creatures';
   const tall = Object.fromEntries(map.creatures.map((c) => [c.id, c.tall]));
-  const rigs = [statue(tall.statue), lamplighter(tall.lamplighter ?? tall.lamp, rules.lamp.lampR), listener(tall.listener)];
+  const rigs = [statue(tall.statue), lamplighter(tall.lamplighter ?? tall.lamp, rules.lamp.lampR, rules.stage.lantern), listener(tall.listener)];
   // the Statue stands on its plinth until it wakes: the height of whatever it was set on
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+  // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
+  // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
+  const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
+  const glow = () => rigs.forEach((r, i) => { const k = rules.stage.glow[r.root.name]; for (const [m, share] of shares[i]) m.emissiveIntensity = share * k; });
 
   // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
   function step(at, hear) {
@@ -107,7 +113,7 @@ export function buildCreatures(map, rules) {
         r.neck.rotation.x = -0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1; r.neck.rotation.y = Math.sin(t * 0.55) * (0.45 - 0.2 * hunting);
         r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3;
         r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
-        r.glow.intensity = 2.2 + Math.sin(t * 5.3) * 0.25 + Math.sin(t * 13.1) * 0.12;
+        r.glow.intensity = rules.stage.lantern.candela * (1 + Math.sin(t * 5.3) * 0.11 + Math.sin(t * 13.1) * 0.055);
       } else {
         const a = 0.7 * m;
         r.legs[0].rotation.x = w * a; r.legs[3].rotation.x = w * a; r.legs[1].rotation.x = -w * a; r.legs[2].rotation.x = -w * a;
@@ -125,6 +131,7 @@ export function buildCreatures(map, rules) {
   }
   // puts each one where it is for this picture
   function place(at) {
+    glow();
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i];
       r.root.visible = c.awake || i === 0;                 // the other two wait in their crates until they wake

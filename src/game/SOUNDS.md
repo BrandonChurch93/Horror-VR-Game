@@ -4,7 +4,8 @@ For whoever makes the sound (`src/audio/`). Four times a second the rules take o
 everything that step sounded like. The sound code plays the list; it never reads the rules itself and never decides anything.
 
 State of this page: the list was fixed Dec 11, 2026, and the code that gives it (`src/game/session.js`, function `soundsOf`)
-came with bundle `night-03`. MEASURED there in a real night in the browser: music, steps, creature, wake, fault, fault starts,
+came with bundle `night-03`. Bundle `night-05` added `hour`, `heartbeat`, `breath`, `cloth` and `catch hit` (R17), the screen
+hook `game.onScreen` for the title music (R17), and `doors.shut` in the state (R18). MEASURED there in a real night in the browser: music, steps, creature, wake, fault, fault starts,
 sting, fixing, hunt starts and scream were all given. The sound code hooks in at the marked place in `src/main.js`
 (`==== HOOKS ====`): one import and `attachSound(game)`.
 
@@ -12,6 +13,10 @@ sting, fixing, hunt starts and scream were all given. The sound code hooks in at
 
 - `game.onSounds(fn)`: `fn(sounds, told, session)` is called after every step of the rules, in every night. This is the way in.
   `game` is made in `src/main.js` in live and bot mode only; capture frames have no game and no sound.
+- `game.onScreen(fn)`: `fn(phase)` is called at every change of screen (`title`, `night`, `caught`, `dawn`), and once when it is
+  added, with the screen that is up then. The title music starts at `title` and stops at `night`. It is a hook of its own and
+  not an entry in the list because no step of the rules is taken at the title, and a list given between steps would be played
+  as a step. `window.__game.onScreen(fn)` is the same hook from a test.
 - `window.__game.night().sounds`: the same list for the last step, for tests. `window.__game.onSounds(fn)` is the same hook from a test.
 - The listener (the player's head), 60 times a second: `session.body.state` gives `x`, `z` (map metres), `eye` (height, m),
   `yaw` and `pitch` (radians; yaw 0 looks along -z, left is positive). Forward on the floor is `(-sin yaw, -cos yaw)`.
@@ -32,6 +37,11 @@ Each entry is `{ what, ... }`.
 | `wake` | once | `who`, `x`, `z` | At `x`, `z`. |
 | `hunt starts`, `hunt ends` | once | `who` | At that creature's place (its `creature` entry in the same step). |
 | `scream` | once, the last step of a night that ends in a catch | `who` | In the face. The picture then goes black. |
+| `catch hit` | once, in the same step as `scream` | `who`, `after` (seconds) | In the face. Play it `after` seconds after the step: that is when the creature reaches the face (0.4 s for the Lamplighter and the Listener, 0.82 s for the Statue, which comes in the dark between flickers, as shipped). No step of the rules is taken after a catch, so it is given ahead of its time. |
+| `hour` | once, at 1, 2, 3, 4 and 5 AM on the night's clock | `hour` (1 to 5) | Not placed: the hour chime. 6 AM is `dawn`. An hour is 120 s as shipped. |
+| `heartbeat` | every step a creature is within the warning music's distance, or a hunt of you is on, or you are in a hiding spot | `near` (0 to 1), `hunted`, `hunter`, `hiding` | At the listener. `near` is how near the nearest creature inside the music's distance is (1 is on you, 0 is none inside). `hunted` is true from `hunt starts` to `hunt ends` of any creature; `hunter` is then the walking distance (m) to the nearest one hunting you, and null otherwise. `hiding` is true in a hiding spot. |
+| `breath` | every step a hunt of you is on or you are in a hiding spot | `how` (`held`: in a hiding spot; `fast`: hunted and not hidden) | At the listener. |
+| `cloth` | once | `why` (`crouch`, `stand`, `hide`, `out`) | At the listener. `hide` and `out` come in the same step as `in hiding` and `out of hiding`. |
 | `steps` | every step the player's feet moved | `pace` (`sneak`, `walk`, `run`), `x`, `z`, `wet` | At the listener's feet. `wet` is true on a flooded floor. |
 | `fixing` | every step a fault is worked on | `job` (`J1` to `J12`), `loud`, `x`, `z` | At the hands. `loud` jobs are the ones the Listener hears from far off. |
 | `fault` | every step, one for each fault broken now | `job`, `x`, `z` | At `x`, `z`: the fault's own sound (what each is, is `what` in `data/map.json`, `jobs`). |
@@ -56,4 +66,8 @@ Each entry is `{ what, ... }`.
 - The flashlight's and the tablet's clicks: read `night().player.flashlight` and `night().player.tablet` and sound the change.
 - Room tone, and the building's standing effects while a fault lasts: `night().effects` (`dark`, `haze`, `camerasOut`, `pa`,
   `mask`, `strobe`, `fireDoors`, `water`: the flooded rooms).
+- Which doors are shut: `night().doors.shut`, a list of door codes (`data/map.json`, `doors`). The rules have no door a hand
+  opens or shuts: every door stands open all night, but the corridor's eight fire doors (D1 to D5, D10 to D12), which are shut
+  for as long as the fire panel fault (J10) lasts. So the list is those eight while `effects.fireDoors` is true and empty
+  otherwise. A hiding spot's own door (a locker, a cupboard) is in `night().hides.shut`, and is not a door of the building.
 - The title screen and the black after a catch: `window.__game.night().phase` is `title`, `night`, `caught` or `dawn`.
