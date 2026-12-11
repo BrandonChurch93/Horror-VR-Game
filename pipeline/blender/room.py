@@ -65,7 +65,7 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth')   # the parts that carry baked light
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak')   # the parts that carry baked light
 BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
 
 
@@ -77,9 +77,10 @@ def unit(v):
 class Shell:
     """Collects quads by material. Every quad has its own four corners, so a hard edge stays hard.
 
-    For the baked light each quad also belongs to a patch: a flat or unrolled piece whose first UVs (metres) do not
-    overlap. A quad is its own patch unless it is added between patch() and done(), which makes one patch of a
-    whole wall face, the ceiling, or a moulding run. pack() lays the patches out as the second UV set."""
+    For the baked light each quad also belongs to a patch: a flat or unrolled piece whose layout coordinates (metres;
+    the first UVs unless a quad names its own) do not overlap. A quad is its own patch unless it is added between
+    patch() and done(), which makes one patch of a whole wall face, the ceiling, or a moulding run. pack() lays
+    the patches out as the second UV set."""
 
     def __init__(self):
         self.parts = {}
@@ -92,8 +93,10 @@ class Shell:
     def done(self):
         self.open = None
 
-    def quad(self, mat, pts, uvs, want, ns=None):
-        """ns: a normal for each corner, for a curved surface; left out, the quad is flat."""
+    def quad(self, mat, pts, uvs, want, ns=None, lay=None):
+        """ns: a normal for each corner, for a curved surface; left out, the quad is flat.
+        lay: where the quad lies in its patch of the light sheet (metres), when that is not its first UVs. A quad
+        whose lay has no area (an eased edge) takes the light at that line of its patch."""
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
         n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
@@ -101,14 +104,16 @@ class Shell:
             pts, uvs = pts[::-1], uvs[::-1]
             n = (-n[0], -n[1], -n[2])
             ns = ns[::-1] if ns else None
+            lay = lay[::-1] if lay else None
         ln = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])
         if ln < 1e-12:
             n, ln = want, math.sqrt(want[0] ** 2 + want[1] ** 2 + want[2] ** 2) or 1.0
         flat = (n[0] / ln, n[1] / ln, n[2] / ln)
-        p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': [], 'n': []})
+        p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': [], 'n': [], 'lay': []})
         k = len(p['v'])
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
         p['n'] += [unit(q) for q in ns] if ns else [flat] * 4
+        p['lay'] += lay if lay else uvs
         if self.open is None:
             self.patches.append([mat, [k]])
         elif mat in self.open:
@@ -125,7 +130,7 @@ class Shell:
         for mat, ks in self.patches:
             if mat not in LIT:
                 continue
-            uv = self.parts[mat]['uv']
+            uv = self.parts[mat]['lay']
             us = [uv[k + i][0] for k in ks for i in range(4)]; vs = [uv[k + i][1] for k in ks for i in range(4)]
             w, h = max(us) - min(us), max(vs) - min(vs)
             boxes.append({'mat': mat, 'ks': ks, 'u0': min(us), 'v0': min(vs), 'w': w, 'h': h, 'turn': h > w})
@@ -204,7 +209,7 @@ class Shell:
             turned = b['turn'] != b['stand']
             for k in b['ks']:
                 for i in range(4):
-                    u, v = part['uv'][k + i][0] - b['u0'], part['uv'][k + i][1] - b['v0']
+                    u, v = part['lay'][k + i][0] - b['u0'], part['lay'][k + i][1] - b['v0']
                     fu, fv = (u / b['w'] if b['w'] > 0 else 0), (v / b['h'] if b['h'] > 0 else 0)
                     a, c = (fv, fu) if turned else (fu, fv)
                     part['lm'][k + i] = ((x + pad + a * iw) / size, (y + pad + c * ih) / size)
@@ -477,6 +482,185 @@ for f in M['furn']:
         BUILT.append(f['id'])
 
 
+def mix(*k):
+    """A number from 0 to 1 that is always the same for the same whole numbers: every board starts at its own place
+    on a scan, and the file still comes out the same on every build."""
+    h = 2166136261
+    for v in k:
+        h = ((h ^ (int(v) & 0xffffffff)) * 16777619) & 0xffffffff
+    h ^= h >> 15; h = (h * 2246822519) & 0xffffffff; h ^= h >> 13
+    return h / 4294967296.0
+
+
+FACES = {'x': (0, 0), 'X': (0, 1), 'y': (1, 0), 'Y': (1, 1), 'z': (2, 0), 'Z': (2, 1)}
+FACE_AT = {v: k for k, v in FACES.items()}
+planks = 0
+
+
+def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None):
+    """A piece of timber: a block along the axes whose edges are eased (a chamfer c wide, shaded round), the grain
+    along its longest side unless `along` names an axis (0, 1 or 2). skip: faces left out, as for Shell.box(); an
+    edge is eased only where both its faces are built, so a rail runs square into the leg it meets.
+    Texture: the four long faces unrolled round the length, the eased edges carrying the grain round the corner;
+    every plank starts at its own place on the scan.
+    Baked light: one patch a face; an eased edge takes the light at the rim of the larger face beside it."""
+    global planks
+    planks += 1
+    lo, hi = (x0, y0, z0), (x1, y1, z1)
+    size = [hi[i] - lo[i] for i in range(3)]
+    L = along if along is not None else max(range(3), key=lambda i: (size[i], -i))
+    pa, qa = [i for i in range(3) if i != L]
+    dp, dq = size[pa], size[qa]
+    girth = 2 * (dp + dq)
+    at = (4.0 * mix(planks, 1), 4.0 * mix(planks, 2))
+    built = {FACES[k]: k not in skip for k in FACES}
+    order = 'YxXzZy'
+
+    def rank(face):                      # the face an eased edge takes its light from: the larger, then the upper
+        b, d = [i for i in range(3) if i != face[0]]
+        return (-size[b] * size[d], order.index(FACE_AT[face]))
+
+    def end(axis, side, inset=False):    # the block's end on an axis, or the line an eased edge leaves it at
+        e = hi[axis] if side else lo[axis]
+        if not inset:
+            return e
+        return e - c if side else e + c
+
+    def span(axis):                      # where a face stops short of the two ends of an axis
+        return (lo[axis] + (c if built[(axis, 0)] else 0.0), hi[axis] - (c if built[(axis, 1)] else 0.0))
+
+    def normal(face):
+        n = [0.0, 0.0, 0.0]
+        n[face[0]] = 1.0 if face[1] else -1.0
+        return tuple(n)
+
+    def point(**at_axis):
+        return tuple(at_axis['a%d' % i] for i in range(3))
+
+    def wrap(face, pt):                  # texture place of a point on a long face: along the grain, round the girth
+        a, s = face
+        if a == qa:
+            v = (pt[pa] - lo[pa]) if s else dp + dq + (hi[pa] - pt[pa])
+        else:
+            v = dp + (hi[qa] - pt[qa]) if s else 2 * dp + dq + (pt[qa] - lo[qa])
+        return (pt[L] - lo[L] + at[0], v + at[1])
+
+    def cap(pt):                         # texture place of a point on an end: the lines of the scan along its longer side
+        u, v = pt[pa] - lo[pa], pt[qa] - lo[qa]
+        return ((u if dp >= dq else v) + at[0] + 0.37, (v if dp >= dq else u) + at[1] + 0.61)
+
+    def lay(face, pt):                   # place of a point in a face's own patch of the light sheet
+        b, d = [i for i in range(3) if i != face[0]]
+        return (pt[b] - lo[b], pt[d] - lo[d])
+
+    def near(v, ref):                    # the same place round the girth, taken on the turn nearest to ref
+        while v - ref > girth / 2:
+            v -= girth
+        while ref - v > girth / 2:
+            v += girth
+        return v
+
+    mine = {face: [] for face in built if built[face]}      # face -> its quads: (points, uvs, want, normals, lay)
+
+    for face in mine:
+        a, s = face
+        b, d = [i for i in range(3) if i != a]
+        (b0, b1), (d0, d1) = span(b), span(d)
+        e = end(a, s)
+        pts = [point(**{'a%d' % a: e, 'a%d' % b: bb, 'a%d' % d: dd}) for bb, dd in ((b0, d0), (b1, d0), (b1, d1), (b0, d1))]
+        uvs = [cap(q) if a == L else wrap(face, q) for q in pts]
+        mine[face].append((pts, uvs, normal(face), None, [lay(face, q) for q in pts]))
+
+    faces = sorted(mine)
+    for i, F in enumerate(faces):                           # the eased edge between each two faces that meet
+        for G in faces[i + 1:]:
+            if F[0] == G[0]:
+                continue
+            a, b = F[0], G[0]
+            d = 3 - a - b
+            d0, d1 = span(d)
+            A = [point(**{'a%d' % a: end(a, F[1]), 'a%d' % b: end(b, G[1], True), 'a%d' % d: dd}) for dd in (d0, d1)]
+            B = [point(**{'a%d' % a: end(a, F[1], True), 'a%d' % b: end(b, G[1]), 'a%d' % d: dd}) for dd in (d0, d1)]
+            if d == L:
+                ua, ub = [wrap(F, q) for q in A], [wrap(G, q) for q in B]
+                ub = [(u, near(v, ua[0][1])) for u, v in ub]
+            elif a == L:                                    # F is an end: the grain of G carries on round the edge
+                ub = [wrap(G, q) for q in B]
+                ua = [(q[L] - lo[L] + at[0], t[1]) for q, t in zip(A, ub)]
+            else:
+                ua = [wrap(F, q) for q in A]
+                ub = [(q[L] - lo[L] + at[0], t[1]) for q, t in zip(B, ua)]
+            own = min((F, G), key=rank)
+            edge = A if own == F else B
+            flat = [lay(own, q) for q in edge]
+            mine[own].append(([A[0], A[1], B[1], B[0]], [ua[0], ua[1], ub[1], ub[0]],
+                              tuple(x + y for x, y in zip(normal(F), normal(G))),
+                              [normal(F), normal(F), normal(G), normal(G)], [flat[0], flat[1], flat[1], flat[0]]))
+
+    for sx in (0, 1):                                       # the small three-sided face where three eased edges meet
+        for sy in (0, 1):
+            for sz in (0, 1):
+                three = [(0, sx), (1, sy), (2, sz)]
+                if not all(built[f] for f in three):
+                    continue
+                pts = []
+                for f in three:
+                    pts.append(tuple(end(i, three[i][1], i != f[0]) for i in range(3)))
+                uvs = [None, None, None]
+                long_ones = [i for i in range(3) if i != L]
+                first = wrap(three[long_ones[0]], pts[long_ones[0]])
+                second = wrap(three[long_ones[1]], pts[long_ones[1]])
+                second = (second[0], near(second[1], first[1]))
+                uvs[long_ones[0]], uvs[long_ones[1]] = first, second
+                uvs[L] = (pts[L][L] - lo[L] + at[0], (first[1] + second[1]) / 2)
+                own = min(three, key=rank)
+                spot = lay(own, pts[own[0]])
+                mine[own].append((pts + [pts[2]], uvs + [uvs[2]], tuple(1.0 if side else -1.0 for _, side in three),
+                                  [normal(f) for f in three] + [normal(three[2])], [spot] * 4))
+
+    for face in faces:
+        S.patch()
+        for pts, uvs, want, ns, flat in mine[face]:
+            S.quad(mat, pts, uvs, want, ns, flat)
+        S.done()
+
+
+def bench(mat, f):
+    """A long gallery bench: a seat of three boards on six square legs, a rail under the seat between the legs, and
+    low stretchers in an H. Joiner's work, so the rails run square into the legs and every free edge is eased."""
+    x0, z0, x1, z1, top = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    thick, leg, rail = 0.045, 0.07, 0.026
+    under = top - thick
+    gap = 0.009
+    board = (z1 - z0 - 2 * gap) / 3
+    for i in range(3):
+        a = z0 + i * (board + gap)
+        plank(mat, x0, under, a, x1, top, a + board, 0.004)
+    xs = [x0 + 0.05, (x0 + x1) / 2 - leg / 2, x1 - 0.05 - leg]
+    zs = [z0 + 0.045, z1 - 0.045 - leg]
+    for x in xs:
+        for z in zs:
+            plank(mat, x, 0.0, z, x + leg, under, z + leg, 0.004, 'yY')
+    lo, hi = under - 0.105, under                                  # the rails under the seat
+    for z in zs:
+        zc = z + leg / 2
+        for xa, xb in zip(xs, xs[1:]):
+            plank(mat, xa + leg, lo, zc - rail / 2, xb, hi, zc + rail / 2, 0.0025, 'xXY')
+    for x in xs:
+        xc = x + leg / 2
+        plank(mat, xc - rail / 2, lo, zs[0] + leg, xc + rail / 2, hi, zs[1], 0.0025, 'zZY')
+        plank(mat, xc - rail / 2, 0.12, zs[0] + leg, xc + rail / 2, 0.165, zs[1], 0.0025, 'zZ')      # low stretcher
+    zc = (z0 + z1) / 2
+    for xa, xb in zip(xs, xs[1:]):                                 # the long stretcher down the middle
+        plank(mat, xa + leg / 2 + rail / 2, 0.125, zc - rail / 2, xb + leg / 2 - rail / 2, 0.16, zc + rail / 2, 0.0025, 'xX')
+
+
+for f in M['furn']:
+    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'oak' and f['id'].startswith('bench'):
+        bench('oak', f)
+        BUILT.append(f['id'])
+
+
 def roof_openings(rid):
     return [m for m in M['moon'] if m['room'] == rid and (m['name'] == 'Skylight' or 'roof' in m['name'])]
 
@@ -601,7 +785,8 @@ if opt.get('layout'):
     img.save()
 
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
-COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1)}
+COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1),
+          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1)}
 report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
@@ -618,6 +803,8 @@ for name, p in sorted(S.parts.items()):
             flat += p['lm'][lp.vertex_index]
         lm.data.foreach_set('uv', flat)
     me.validate(); me.update()
+    if len(me.polygons) != len(p['f']):
+        raise RuntimeError(f'Blender dropped faces of the part {name}')
     # every corner carries its own normal: flat faces stay flat, coves and other curved runs shade smoothly
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     me.normals_split_custom_set_from_vertices([(x, -z, y) for x, y, z in p['n']])

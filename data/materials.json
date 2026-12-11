@@ -12,6 +12,9 @@
     },
     "green_metal_rust": {
       "size": 1.0
+    },
+    "wood_table_worn": {
+      "size": 1.6
     }
   },
   "rooms": {
@@ -71,6 +74,13 @@
         "tint": "#c0d1ff",
         "gain": 1.05,
         "rough": 0.9,
+        "normal": 1.0
+      },
+      "oak": {
+        "tex": "wood_table_worn",
+        "tint": "#89aaff",
+        "gain": 2.0,
+        "rough": 0.65,
         "normal": 1.0
       }
     }
