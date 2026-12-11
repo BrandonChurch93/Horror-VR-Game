@@ -114,7 +114,18 @@ async function live() {
   await p.evaluate(() => { window.__pics = 0; });
   await p.waitForFunction(() => window.__live.sound.facts().letGo.pictures > 0, null, { timeout: 120000 });
   const drawn = await p.evaluate(() => ({ pics: window.__pics, facts: window.__live.sound.facts() }));
-  // the steps come back, and then the game leaves the night
+  // the steps come back
+  for (let i = 0; i < 4; i++) { await p.evaluate(() => window.__step()); await wait(250); }
+  const back1 = await p.evaluate(() => window.__live.sound.facts().loops.length);
+  // the VR code says the headset is off, and then on again: rest(true), rest(false)
+  const rested = await p.evaluate(async () => {
+    const s = window.__live.sound, nap = (ms) => new Promise((r) => setTimeout(r, ms));
+    s.rest(true); await nap(300); window.__step();
+    const a = { state: window.__ctx.state, loops: s.facts().loops.length, let: s.facts().letGo.rest, steps: s.facts().steps };
+    s.rest(false); await nap(300);
+    return { ...a, back: window.__ctx.state };
+  });
+  // the steps come back again, and then the game leaves the night
   for (let i = 0; i < 4; i++) { await p.evaluate(() => window.__step()); await wait(250); }
   const back = await p.evaluate(() => { const f = window.__live.sound.facts(); window.__live.game.phase = 'caught'; window.__left = window.__ctx.currentTime; return f; });
   await p.waitForFunction(() => !window.__live.sound.facts().loops.length && window.__peak() < 1e-3, null, { timeout: 60000 });
@@ -122,7 +133,7 @@ async function live() {
   await p.evaluate(() => window.__live.sound.stop());
   const closed = await p.evaluate(() => window.__ctx.state);
   await p.close();
-  out.live = { first, before, built, during, levels, after, closed };
+  out.live = { first, before, built, during, levels, late, bunch, drawn, rested, after, closed };
   say({ ok: first.on && before.made === 0 && before.facts.context === 'not started', name: 'live: no sound and no sound context before the player\'s first key or click',
     detail: `attached and given 4 steps with no key pressed: ${before.made} contexts made, state "${before.facts.context}"; all the stand-ins were made ${built} ms after attaching` });
   const loud = Math.max(...levels), quiet = Math.min(...levels);
@@ -135,8 +146,10 @@ async function live() {
     detail: `3 s of the clock on the wall with no step (${late.pics} pictures drawn), the game still in its night: ${late.facts.loops.length} of ${n0} loops still held, ${late.facts.groups.length} creature sounding, the loops were let go ${late.facts.letGo.state + late.facts.letGo.pictures + late.facts.letGo.hidden} times, the Statue's music was started ${late.facts.played['music.statue.0']} time; highest sample at the way out at least ${lateLow.toFixed(3)} in 6 looks` });
   say({ ok: Math.abs(bunch.ahead - 0.78) < 0.06 && bunch.loops === n0 && bunch.started === 1, name: 'live: the steps a late picture brings in a bunch are played a step apart, in order',
     detail: `4 steps given at once: the last is played ${bunch.ahead.toFixed(2)} s after now (3 steps of 0.25 s and the lead of ${N.live.lead} s); ${bunch.loops} loops held, none started again` });
-  say({ ok: drawn.facts.letGo.pictures === 1 && drawn.facts.loops.length === 0 && drawn.pics >= N.live.pictures - 70 && back.loops.length === n0, name: 'live: a game that draws and does not step has stopped: its loops are let go, and come back with its steps',
-    detail: `still in its night and no step: let go after ${drawn.pics} pictures counted by the page (${N.live.pictures} is the number; a picture that is late does not count twice); 4 steps later ${back.loops.length} loops are held again` });
+  say({ ok: drawn.facts.letGo.pictures === 1 && drawn.facts.loops.length === 0 && drawn.pics >= N.live.pictures - 70 && back1 === n0, name: 'live: a game that draws and does not step has stopped: its loops are let go, and come back with its steps',
+    detail: `still in its night and no step: let go after ${drawn.pics} pictures counted by the page (${N.live.pictures} is the number; a picture that is late does not count twice); 4 steps later ${back1} loops are held again` });
+  say({ ok: rested.state === 'suspended' && rested.loops === 0 && rested.let === 1 && rested.back === 'running' && back.loops.length === n0, name: 'live: rest(true) from the VR code (the headset is off) lets every loop go and stops the sound; rest(false) brings it back',
+    detail: `after rest(true): the context is \"${rested.state}\", ${rested.loops} loops, a step given then is not played; after rest(false): \"${rested.back}\", and 4 steps later ${back.loops.length} loops are held again` });
   say({ ok: after.facts.loops.length === 0 && after.facts.groups.length === 0 && after.peak < 2e-3 && after.facts.letGo.state === 1 && closed === 'closed', name: 'live: when the game leaves the night every loop is let go',
     detail: `the game's phase turned to \"caught\" with no scream in the list: ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the way out below 0.001 within ${after.took.toFixed(2)} s of the sound's own clock; after stop() the context is \"${closed}\"` });
   {
