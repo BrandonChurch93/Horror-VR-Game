@@ -24,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), process.
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const M = read('data/map.json'), PROPS = read('data/props.json'), STATUES = read('data/statues.json');
 const NX = 600, NZ = 400, RES = 0.1, CELL = 0.5, CX = M.W / CELL, CZ = M.H / CELL;
-const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0.3;
+const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0.3, GROUND = 0.5;
 const block = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/sight.u8')));
 if (block.length !== NX * NZ) throw new Error('data/sight.u8 is not 600 x 400');
 const cells = (x0, z0, x1, z1, fn) => {
@@ -114,6 +114,17 @@ for (let cz = 0; cz < CZ; cz++) for (let cx = 0; cx < CX; cx++) {
   table[cz * CX + cx] = n ? v >>> 0 : ALL;   // no standing point in or beside the cell: everything is drawn
 }
 
+// what ground each eye-sized cell stands on or beside: the rooms within GROUND metres of it. A small thing that is not in
+// the list of units (a switch on a wall, a lamp's fitting, a hiding spot's frame) is left out only when none of the rooms
+// its box stands on or beside is seen; a thing on a wall between two rooms so belongs to both.
+const ROOMS = ((1 << M.rooms.length) >>> 0) - 1;
+if (M.rooms.length > 16) throw new Error('more than 16 rooms: `ground` holds 16 bits a cell');
+const ground = new Uint16Array(CX * CZ);
+for (let cz = 0; cz < CZ; cz++) for (let cx = 0; cx < CX; cx++) {
+  let v = 0;
+  cells(cx * CELL - GROUND, cz * CELL - GROUND, (cx + 1) * CELL + GROUND, (cz + 1) * CELL + GROUND, (k) => { v |= mask[k] & ROOMS; });
+  ground[cz * CX + cx] = v;
+}
 const bytes = Buffer.from(table.buffer, table.byteOffset, table.byteLength);   // little-endian words, row by row from z = 0
 const countOf = (v) => { let c = 0; for (let i = 0; i < units.length; i++) if (v & (1 << i)) c++; return c; };
 const roomOf = (x, z) => M.rooms.find((r) => inRoom(r, x, z))?.id;
@@ -132,8 +143,10 @@ const out = {
   // over walls from a room with a higher glass roof, and no floor plan says so: it is never left out
   ceil: Object.fromEntries(M.rooms.map((r) => [r.id, r.ceil])),
   table: bytes.toString('base64'),
+  // 16 bits a cell, little-endian, row by row from z = 0: the rooms within `made.ground` metres of the cell
+  ground: Buffer.from(ground.buffer, ground.byteOffset, ground.byteLength).toString('base64'),
   made: {
-    lattice: LATTICE, degrees: DEGREES, step: STEP, doorMargin: DOOR_MARGIN,
+    lattice: LATTICE, degrees: DEGREES, step: STEP, doorMargin: DOOR_MARGIN, ground: GROUND,
     furnitureCellsOpened: cleared, windowCellsOpened: opened,
     meanUnitsSeen: +(Array.from(table).reduce((s, v) => s + countOf(v), 0) / table.length).toFixed(2),
     rooms: Object.fromEntries(Object.entries(hidden).map(([r, h]) => [r, { cells: h.cells, courtNotSeenFrom: h.court, bodiesSeenMean: +(h.bodies / h.cells).toFixed(2) }])),
