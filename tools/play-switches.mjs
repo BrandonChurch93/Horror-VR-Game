@@ -15,7 +15,7 @@
 // stood at the start desk when the fault's time comes, so the fault is the same every time. A round cut short by a creature or
 // by a fault that puts the lights out is run again in a new night, and the line says so.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, say } from './play-lib.mjs';
 
 export const kind = 'switches';
 export async function run(ctx, opt = {}) {
@@ -47,12 +47,14 @@ export async function run(ctx, opt = {}) {
       const on = await P.until((e, room) => e.lit.includes(room), r.room, 12 * m, s0);
       r.on = on ? { step: on.step, t: on.t, sound: (await P.heard('light on', s0, on.step + 1)).find((q) => q.room === r.room) ?? null } : null;
     }
+    say('switches', list.map((i) => i + 1).join(','), 'lit; night at', (await P.last()).t, 's');
     // the first fault's time comes with the player at the desk
     await P.put(map.start.x, map.start.y, map.start.x + 1, map.start.y);
     const now0 = await P.last();
     note.lightingDoneAt = now0.t; note.atDeskBeforeTheFault = now0.t < faultAt;
     const broke = await P.until((e) => e.faults.some((f) => f.brokeAt >= 0), null, stepsFor(Math.max(0, faultAt - now0.t)) + 20, 0);
     note.fault = broke ? { code: broke.faults.find((f) => f.brokeAt >= 0).code, t: broke.t } : null;
+    say('fault', JSON.stringify(note.fault));
     // 2 and 3. each goes dark by itself; then E while it rests
     for (const i of list) {
       const r = res[i]; if (!r.on) continue;
@@ -70,6 +72,7 @@ export async function run(ctx, opt = {}) {
       await P.steps(2);
       r.dead = { prompt, t: dead?.t ?? null, sound: (await P.heard('dead switch', s1)).find((q) => q.room === r.room) ?? null, lit: (await P.last()).lit.includes(r.room) };
     }
+    say('dead presses done; night at', (await P.last()).t, 's');
     // 4. each cools; then E lights it again
     for (const i of list) {
       const r = res[i]; if (!r.off) continue;
@@ -92,7 +95,7 @@ export async function run(ctx, opt = {}) {
     const rec = await P.G(() => window.__play.steps.filter((e) => e.over || e.effects.dark || e.sounds['light put out']).map((e) => ({ t: e.t, over: e.over, dark: e.effects.dark, putOut: e.sounds['light put out'] ?? null })).slice(0, 3));
     note.cut = rec;
     errors.push(...P.errors); await P.close();
-    nightsRun.push(note);
+    nightsRun.push(note); say('night done', JSON.stringify(note).slice(0, 400));
     return note;
   }
 

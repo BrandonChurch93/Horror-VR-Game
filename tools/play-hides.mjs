@@ -12,11 +12,12 @@
 //   shut   stood at the way in; what the prompt says; E; the player is not hidden and not getting in; then S walks: not held
 // Pass 2, the view (drawn as a player gets it), each spot once: a picture from inside with the room dark, and one with the
 // room's light on (its switch pressed with E first).
-//   not black        a twentieth of the view or more is brighter than 16 of 255, in either picture (my measure; the kit gives none:
-//                    a spot seen out of through a gap shows little, so the bar is low, and the share is given)
+//   not black        a twentieth of the view or more is brighter than 16 of 255 with the room dark, as a player hiding gets it
+//                    (my measure; the kit gives none: a spot seen out of through a gap shows little, so the bar is low; the
+//                    share is given for the dark room and for the lit one)
 //   shows the room   a twentieth of the view or more changes by more than 12 of 255 when the room's light comes on
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, say } from './play-lib.mjs';
 
 export const kind = 'hides';
 export async function run(ctx, opt = {}) {
@@ -71,6 +72,7 @@ export async function run(ctx, opt = {}) {
         }
         r.over = (await P.last()).over;
         res[h.code].open = r;
+        say(h.code, 'open: in', r.enterSeconds, 'out', r.exitSeconds, 'sound', JSON.stringify(r.sound));
       }
     }
     const end = await P.last(); note.endedAt = end.t; note.over = end.over;
@@ -118,7 +120,7 @@ export async function run(ctx, opt = {}) {
           v.lit = { png: pngLit, t: sb.t, roomLit: !!on && sb.lit.includes(h.room) };
           await getOut();
         }
-        res[h.code].view = v; note.views.push(h.code);
+        res[h.code].view = v; note.views.push(h.code); say(h.code, 'view', !!v.dark, !!v.lit);
       }
       errors.push(...P.errors); await P.close(); nights.push(note);
     }
@@ -139,7 +141,7 @@ export async function run(ctx, opt = {}) {
       getsIn: !!r.open && r.open.hidden && r.open.enterSeconds !== null && r.open.enterSeconds <= ENTER + DT,
       sound: !!r.open && r.open.sound?.spot === h.code && !!r.open.sound?.noisy === (h.entry === 'noisy'),
       getsOut: !!r.open && !!r.open.out && r.open.exitSeconds !== null && r.open.exitSeconds <= EXIT + DT && !!r.open.walksAway,
-      ...(opt.noviews ? {} : { notBlack: !!v && Math.max(v.dark?.shareBrighterThan16 ?? 0, v.lit?.shareBrighterThan16 ?? 0) >= 0.05, showsTheRoom: !!v && v.lit?.roomLit === true && v.shareChangedByTheRoomLight >= 0.05 }),
+      ...(opt.noviews ? {} : { notBlack: !!v && (v.dark?.shareBrighterThan16 ?? 0) >= 0.05, showsTheRoom: !!v && v.lit?.roomLit === true && v.shareChangedByTheRoomLight >= 0.05 }),
       shutNeverTraps: shutOk(h),
     };
     const pass = Object.values(ok).every(Boolean);
@@ -150,5 +152,5 @@ export async function run(ctx, opt = {}) {
     });
   }
   line('errors', 'no page errors in the nights of the hiding spots', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { seeds, nights, measure: { notBlack: 'a twentieth of the view or more brighter than 16 of 255, room dark or lit', showsTheRoom: 'a twentieth of the view or more changes by more than 12 of 255 when the room light comes on' } } };
+  return { lines: L.lines, run: { seeds, nights, measure: { notBlack: 'mine, not the kit\'s: a twentieth of the view or more brighter than 16 of 255 with the room dark', showsTheRoom: 'mine, not the kit\'s: a twentieth of the view or more changes by more than 12 of 255 when the room light comes on' } } };
 }

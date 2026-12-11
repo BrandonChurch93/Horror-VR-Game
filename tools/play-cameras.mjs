@@ -12,7 +12,7 @@
 //                                 camera's picture changes: a twentieth of it or more by more than 12 of 255
 // Every picture is taken before the first creature wakes and before any fault, so the night is the same every time.
 // The pictures are drawn as a player gets them (look `full`); only the wait for J11 uses the lighter drawing.
-import { openPage, makeLines, round, rules, map, read, apart, changed, words, holds, TABLET, stepsFor } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, read, apart, changed, words, holds, TABLET, stepsFor, differ, say } from './play-lib.mjs';
 
 export const kind = 'cameras';
 export async function run(ctx, opt = {}) {
@@ -124,6 +124,40 @@ export async function run(ctx, opt = {}) {
       line('J11', 'with the fault that takes the cameras out (J11), the tablet says so', ok, m);
       errors.push(...Q.errors); await Q.close();
     }
+  }
+  // ---- an extra line, asked by the lead: can a creature in camera 4's view be told from the room? ----
+  // The map has the Statue waiting on its plinth in the Sculpture court, in camera 4's view, until it wakes. One picture of
+  // camera 4 is taken with it there and one after it has walked out of the court (the night's state says which room it is in);
+  // nothing else in that room moves, so what differs between the two pictures is the Statue. No test-only setting is used.
+  // The player stands at the start desk all the while, the tablet up.
+  {
+    const all = JSON.parse((await import('node:fs')).readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
+    const st = map.creatures.find((c) => c.id === 'statue'), cam = CAMS.findIndex((c) => c.room === st.wake.room);
+    const first = Object.entries(all.seeds.wakeOrder ?? {}).find(([, o]) => o[0] === 'statue')?.[0], sd = first !== undefined ? Number(first) : 5;
+    const far = { x: HOME[0], z: HOME[1] };                              // the start desk: on this seed the first fault for a player there is one that leaves the cameras alone
+    const Q = await openPage(ctx, sd, look);
+    await Q.start();
+    await Q.put(...HOME);
+    await Q.tap('Tab'); await Q.settle((s) => s.player.tablet === true, null, 1, 24);
+    await Q.tap('Digit' + (cam + 1));
+    await Q.settle((s, c) => s.player.tablet === true && s.player.cam === c, cam, 3, 24);
+    const pngA = await Q.png('camera-4-statue-there'), a = await Q.now(), ca = a.creatures.find((c) => c.id === 'statue');
+    // wait, with small pictures (they draw faster), until the Statue is awake and out of the court and no other creature is in it
+    await Q.page.setViewportSize({ width: 320, height: 180 });
+    say('camera 4: the Statue there at', a.t, 's; waiting for it to leave the court');
+    const gone = await Q.until((e, room) => e.creatures.every((c) => c.room !== room) && e.creatures.some((c) => c.id === 'statue' && c.awake), st.wake.room, stepsFor(rules.wakes[0] + 90), 0);
+    await Q.page.setViewportSize(Q.size);
+    await Q.settle((s, c) => s.player.tablet === true && s.player.cam === c, cam, 4, 40);
+    const pngB = await Q.png('camera-4-statue-gone'), b = await Q.now(), cb = b.creatures.find((c) => c.id === 'statue');
+    const d = await differ(ctx, pngA, pngB, TABLET.picture, 4, 12);
+    const same = b.lit.length === a.lit.length && !b.effects.dark && !b.effects.haze && !b.effects.camerasOut && !b.effects.strobe && !b.over;
+    // my measure (the kit gives none): told from the room = where the Statue stood, the picture differs from the empty room by 16 of 255 or more on average
+    line('C4-statue', `extra, asked by the lead: in camera ${cam + 1}'s picture, room dark, the Statue on its plinth can be told from the room`, !!gone && same && cb.room !== st.wake.room && d.changed > 0 && d.meanDifference >= 16, {
+      seed: sd, look, statueThere: { t: a.t, room: ca.room, at: [round(ca.x), round(ca.z)], awake: ca.awake }, statueGone: gone ? { t: b.t, room: cb.room, at: [round(cb.x), round(cb.z)], awake: cb.awake } : null,
+      nothingElseChanged: same, faultsBroken: b.faults.filter((f) => f.brokeAt >= 0).map((f) => f.code), over: b.over, playerStoodAt: [round(far.x), round(far.z)],
+      whatDiffers: d, measure: 'mine, not the kit\'s: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means those squares differ by 16 of 255 or more on average',
+    });
+    errors.push(...Q.errors); await Q.close();
   }
   // ---- an extra line, from a finding: is the tablet whole wherever a player stands to use a thing? ----
   // Stood with `put` at each light switch and at each fault's place, facing it, the tablet up: the tablet's own dark edge is

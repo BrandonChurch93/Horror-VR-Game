@@ -15,7 +15,7 @@
 // prompt; a click; the state has it in the hand; a click; a step's list has `landed` with this thing and a place.
 // A night that a creature ends is started again for the things not yet tried, and the line says so.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
 
 // where to start the walk into a thing at (mx, mz): the nearest places a body can stand, and from each a straight clear run of d metres
 function approaches(mx, mz, far, ds = [1.2, 1.0, 0.8, 1.6, 0.6]) {
@@ -59,7 +59,7 @@ export async function run(ctx, opt = {}) {
     for (const n of LIST) {
       if (!codes.includes(n.code)) continue;
       if ((await P.last()).over) await fresh();
-      const [mx, mz] = n.at, s0 = await P.stepNow();
+      const [mx, mz] = n.at, s0 = await P.stepNow(); say(n.code, doThrows ? 'throw' : n.kind, 'night at', (await P.last()).t, 's');
       if (doThrows) {
         const A = approaches(mx, mz, H.bump + 0.15, NEAR)[0];
         const r = (thrown[n.code] = { seed, wait: m, stoodAt: A ? [A.x, A.z] : null, from: A?.from ?? null });

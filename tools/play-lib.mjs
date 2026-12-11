@@ -224,6 +224,36 @@ export async function read(ctx, png, parts, grow = {}) {
     return out;
   }, { b64: png.toString('base64'), parts, grow });
 }
+// What differs between two pictures of the same view, in one part of the frame: both are reduced to squares of `cell` pixels
+// (the tablet's picture has grain, which a square's mean smooths away) and a square counts as changed when its brightness
+// differs by more than `by` of 255. Gives the share of the part that changed, the box round the changed squares (parts of the
+// part, 0 to 1), and over the changed squares only: the mean and the greatest difference and the mean brightness in each picture.
+export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ a, b, part, cell, by }) => {
+    const grid = async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const x0 = Math.round(part[0] * img.width), y0 = Math.round(part[1] * img.height), w = Math.round((part[2] - part[0]) * img.width), h = Math.round((part[3] - part[1]) * img.height);
+      const d = g.getImageData(x0, y0, w, h).data, W = Math.floor(w / cell), H = Math.floor(h / cell), out = new Float64Array(W * H);
+      for (let y = 0; y < H * cell; y++) for (let x = 0; x < W * cell; x++) { const i = (y * w + x) * 4; out[Math.floor(y / cell) * W + Math.floor(x / cell)] += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / (cell * cell); }
+      return { W, H, v: out };
+    };
+    const A = await grid(a), B = await grid(b);
+    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0;
+    for (let k = 0; k < A.v.length; k++) {
+      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif;
+      if (dif > by) { n++; sum += dif; most = Math.max(most, dif); la += A.v[k]; lb += B.v[k]; const x = k % A.W, y = Math.floor(k / A.W); bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
+    }
+    const r = (v) => +v.toFixed(1);
+    return { squares: A.v.length, squarePixels: cell, changed: n, share: +(n / A.v.length).toFixed(4), meanDifferenceOfAll: r(noise / A.v.length),
+      box: n ? [bx0 / A.W, by0 / A.H, (bx1 + 1) / A.W, (by1 + 1) / A.H].map((v) => +v.toFixed(3)) : null,
+      meanDifference: n ? r(sum / n) : 0, greatestDifference: r(most), brightnessInFirst: n ? r(la / n) : null, brightnessInSecond: n ? r(lb / n) : null };
+  }, { a: pngA.toString('base64'), b: pngB.toString('base64'), part, cell, by });
+}
+// a word on how far a long kind has got, to the terminal only (never part of a line)
+export const say = (...a) => process.stderr.write(`   . ${a.join(' ')}\n`);
 // how far apart two small pictures of brightness are: the mean difference, 0 to 255 (0: the same picture)
 export const apart = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(1);
 // the share of the small picture's squares that changed by more than `by`

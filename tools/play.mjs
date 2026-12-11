@@ -2,6 +2,7 @@
 // npm run play -- --only flow,cameras       some kinds only (flow, cameras, switches, hides, makers, faults, catch, dawn)
 // npm run play -- --only flow --look full   the same lines drawn as a player gets it (slow in a test browser with no graphics card)
 // npm run play -- --shots                   also keeps the pictures of each kind in out/play/ (not committed)
+// npm run play -- --only hides --noviews  the hiding spots without the pictures from inside (the keys and the rules only)
 // npm run play -- --dev                     from the dev server, not from dist/ (default: `npm run build` first, then dist/)
 //
 // The hand-play check. The tests' own `window.__game.put` stands the player in front of a thing; everything after that is the
@@ -28,7 +29,7 @@ try {
     if (!fs.existsSync(file)) { console.log(`-- ${k}: not written yet`); continue; }
     console.log(`-- ${k}`);
     const mod = await import(file);
-    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, seed: a.seed !== undefined ? Number(a.seed) : undefined });
+    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined });
     for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
     saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length });
   }
