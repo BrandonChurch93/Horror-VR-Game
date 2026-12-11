@@ -509,7 +509,8 @@ none
 - Dec 11: `build` at 867ce83 (record of the push above, the eleventh status time and the plan for the room's reflection picture; committed 5:27 AM MT).
 - Dec 11: `build` at 3464a20 (the room's reflection picture, polished floor, waxed oak, brass and galvanised steel as true metals, pictures 35 to 38; committed 6:03 AM MT).
 - Dec 11: `build` at a928ade (record of the push above and the twelfth status time; committed 6:03 AM MT).
-- Dec 11: the commit after a928ade (the first two scanned statues, the scan fetcher and the statue builder, pictures 39 to 41; committed 6:41 AM MT).
+- Dec 11: `build` at 786b3bd (the first two scanned statues, the scan fetcher and the statue builder, pictures 39 to 41; committed 6:41 AM MT).
+- Dec 11: the commit after 786b3bd (record of the push above and the thirteenth status time; committed 6:41 AM MT).
 
 ## Session log
 
