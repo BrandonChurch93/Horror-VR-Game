@@ -1,26 +1,37 @@
 // npm run xrtest
-// The game in an emulated Meta Quest 3, in the test browser. The emulator is `iwer` (MIT, a test tool only): it is put
-// into the page here, before the page's own scripts run, and is never part of the game's build.
-// One line a check, PASS or FAIL, with the number measured. The whole result is written to out/xrtest.json.
+// The game in an emulated Meta Quest 3, in the test browser, through a short night: the title, a trigger to start, the
+// sticks, a turn, a crouch, the flashlight, the tablet, a light switch, a hiding spot, a throw, a fault fixed, out of VR
+// and back in, a catch, the title again, and a dawn.
+// The emulator is `iwer` (MIT, a test tool only): it is put into the page here, before the page's own scripts run, and is
+// never part of the game's build.
+// One line a check, PASS or FAIL, with the number measured, and how many headset pictures and game steps went by since
+// the line before. Nothing here waits on seconds: every wait is a number of the game's own steps (1/60 s each), so a
+// machine that needs seconds for one picture gets the same answers. The whole result is written to out/xrtest.json.
 // This proves the path works. It does not prove comfort, scale or speed: nobody has worn a headset for this.
+//   --shot file.jpg   also writes pictures as the headset is given them (both eyes side by side; .jpg at quality 88)
+//   --width 1600 --height 800   the emulator's window (each eye half of it)
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
-const a = args({ width: 1280, height: 640 });
+const a = args({ width: 1280, height: 640, seed: 1 });
 const size = { width: +a.width, height: +a.height };
 const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
 const emulatorVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/iwer/package.json'), 'utf8')).version;
 
 const checks = [];
 let pass = true;
+let seen = { pictures: 0, step: 0 }, mark = { pictures: 0, step: 0 };      // the counts last read from the page, and at the line before
+const track = (st) => { if (st && st.counts) seen = { pictures: st.counts.pictures, step: st.step }; return st; };
 const check = (name, ok, measured, note = '') => {
   if (!ok) pass = false;
-  checks.push({ check: name, pass: !!ok, measured, ...(note ? { note } : {}) });
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${typeof measured === 'string' ? measured : JSON.stringify(measured)}${note ? '  (' + note + ')' : ''}`);
+  const went = { pictures: seen.pictures - mark.pictures, steps: seen.step - mark.step }; mark = seen;
+  checks.push({ check: name, pass: !!ok, measured, ...went, ...(note ? { note } : {}) });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${typeof measured === 'string' ? measured : JSON.stringify(measured)}${note ? '  (' + note + ')' : ''}  [${went.pictures} pictures, ${went.steps} steps]`);
 };
 const r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
 const turnApart = (p, q) => Math.abs(((p - q + 540) % 360) - 180);
+const rad = (d) => (d * Math.PI) / 180, degOf = (v) => (v * 180) / Math.PI;
 
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
@@ -38,77 +49,115 @@ const withHeadset = {
     return page;
   },
 };
-const out = { when: new Date().toISOString(), emulator: `iwer ${emulatorVersion}, Meta Quest 3`, window: size, checks };
+const out = { when: new Date().toISOString(), emulator: `iwer ${emulatorVersion}, Meta Quest 3`, window: size, seed: +a.seed, checks };
 try {
-  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live' }, size);
+  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed, tune: 0 }, size);
   out.commit = info.commit; out.three = info.three;
   const xr = (f, arg) => page.evaluate(f, arg);
+  const state = async () => track(await xr(() => window.__gameXR.state()));
+  // waits `steps` steps of the game and one picture more, and answers with the state then
+  const after = async (steps) => track(await xr((n) => window.__gameXR.after(n), steps));
+  // waits until `good(state)`, looking every `every` steps, for `most` steps of the game at the longest
+  const until = async (good, most = 1200, every = 2) => { let st = await state(); const end = st.step + most; while (!good(st) && st.step < end) st = await after(every); return st; };
+  const probe = () => xr(() => window.__gameXR.probe());
+  const G = (f, arg) => page.evaluate(f, arg);
+  const shot = (tag) => (a.shot ? page.screenshot({ path: path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, `-${tag}$1`)), ...(/\.jpe?g$/i.test(String(a.shot)) ? { type: 'jpeg', quality: 88 } : {}) }) : null);
+
+  // the emulated headset and controllers
+  const headTo = (x, y, z, yawDeg = 0, pitchDeg = 0) => xr(([x, y, z, yw, pt]) => {
+    const d = window.__headset, h = (yw * Math.PI) / 360, p = (pt * Math.PI) / 360;
+    d.position.set(x, y, z);
+    // yaw about the up axis, then pitch about the head's own side axis
+    d.quaternion.set(Math.cos(h) * Math.sin(p), Math.sin(h) * Math.cos(p), -Math.sin(h) * Math.sin(p), Math.cos(h) * Math.cos(p));
+  }, [x, y, z, yawDeg, pitchDeg]);
+  const stick = (hand, x, y) => xr(([hand, x, y]) => window.__headset.controllers[hand].updateAxes('thumbstick', x, y), [hand, x, y]);
+  // the emulator eases a trigger or a grip toward its value over some frames unless it is set at once
+  const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [hand, id, v]);
+  const press = async (hand, id) => { await button(hand, id, 1); await after(1); await button(hand, id, 0); return after(1); };
+  const place = async (x, z, lookDeg) => track(await xr(([x, z, l]) => window.__gameXR.place(x, z, l), [x, z, lookDeg]));
+  // a point of the map, in the headset's own floor space (where a controller must be put to be there)
+  const local = (st, x, z) => { const ry = rad(st.rig.yaw), c = Math.cos(ry), s = Math.sin(ry), dx = x - st.rig.x, dz = z - st.rig.z; return [c * dx - s * dz, s * dx + c * dz]; };
+  const leftAt = async (x, z, y = 1.0) => { const st = await state(), [lx, lz] = local(st, x, z); await xr(([x, y, z]) => window.__headset.controllers.left.position.set(x, y, z), [lx, y, lz]); };
+  const lookAt = (x, z, tx, tz) => degOf(Math.atan2(-(tx - x), -(tz - z)));
 
   // 1 the page sees a headset
-  const seen = await xr(async () => ({ device: window.__headset.name, version: window.__headset.version, vr: await navigator.xr.isSessionSupported('immersive-vr'), agent: navigator.userAgent.includes('Quest 3') }));
-  check('the page sees the emulated headset', seen.vr === true && seen.device === 'Meta Quest 3', `${seen.device}, iwer ${seen.version}, immersive-vr offered: ${seen.vr}`);
+  const got = await xr(async () => ({ device: window.__headset.name, version: window.__headset.version, vr: await navigator.xr.isSessionSupported('immersive-vr') }));
+  check('the page sees the emulated headset', got.vr === true && got.device === 'Meta Quest 3', `${got.device}, iwer ${got.version}, immersive-vr offered: ${got.vr}`);
 
-  // 2 the session starts from the button on the page
-  const flat = await xr(() => ({ ...window.__gameXR.state(), button: getComputedStyle(document.getElementById('enter-vr')).display }));
+  // 2 the session starts from the button on the page, at the title
+  const flat = await xr(() => ({ ...window.__gameXR.state(), button: getComputedStyle(document.getElementById('enter-vr')).display, page: window.__game.screen() }));
+  track(flat); mark = seen;
   await page.click('#enter-vr');
-  await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 60000 }).catch(() => {});
-  const t0 = Date.now();
-  let first = await xr(() => window.__gameXR.probe());
-  const ms = Date.now() - t0;
-  let st = await xr(() => window.__gameXR.state());
-  // --shot <file>: the page as the headset is given it, both eyes side by side (.jpg is written at quality 88)
-  const shot = (file) => page.screenshot(/\.jpe?g$/i.test(file) ? { path: path.resolve(ROOT, file), type: 'jpeg', quality: 88 } : { path: path.resolve(ROOT, file) });
-  if (a.shot) await shot(String(a.shot));
-  check('an immersive session starts from the Enter VR button', st.presenting === true && flat.button !== 'none', `presenting ${st.presenting}, setting ${flat.tier} -> ${st.tier}, first headset frame read ${ms} ms after asking`);
+  await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 120000 }).catch(() => {});
+  const first = await probe();
+  let st = await state();
+  check('an immersive session starts from the Enter VR button', st.presenting === true && flat.button !== 'none', `presenting ${st.presenting}, setting ${flat.tier} -> ${st.tier}, the game is at: ${st.phase}`);
 
   // 3 both eyes are drawn
   const eyes = first.eyes;
   check('two views are drawn', st.views === 2 && eyes.length === 2, `${st.views} views; ${eyes.map((e) => `${e.eye} ${e.width}x${e.height} at ${e.x},${e.y}`).join('; ')}`);
   check('neither eye is empty', eyes.length === 2 && eyes.every((e) => e.lit > 0.02 && e.mean > 1), eyes.map((e) => `${e.eye}: ${r(e.lit * 100, 1)} % of pixels lit, mean level ${r(e.mean, 2)} of 255`).join('; '), 'lit = brighter than 8 of 255; passes above 2 % and mean 1');
-  check('the two eyes differ', first.unlike > 0.05 && eyes[0]?.hash !== eyes[1]?.hash, `mean difference ${r(first.unlike, 3)} of 255 between the same pixel of each eye; picture marks ${eyes.map((e) => e.hash).join(' and ')}`, 'passes above 0.05');
+  check('the two eyes differ', first.unlike > 0.05 && eyes[0]?.hash !== eyes[1]?.hash, `mean difference ${r(first.unlike, 3)} of 255 between the same pixel of each eye`, 'passes above 0.05');
 
   // 4 the head's place and turn reach the camera
-  const moves = [
-    { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 },
-    { x: 0.3, y: 1.1, z: -0.25, yaw: 40, pitch: 0 },
-    { x: -0.2, y: 1.55, z: 0.1, yaw: -75, pitch: -20 },
-  ];
+  const moves = [{ x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }, { x: 0.3, y: 1.1, z: -0.25, yaw: 40, pitch: 0 }, { x: -0.2, y: 1.55, z: 0.1, yaw: -75, pitch: -20 }];
   let worstM = 0, worstDeg = 0; const marks = [];
   for (const m of moves) {
-    await xr((m) => {
-      const d = window.__headset, h = (m.yaw * Math.PI) / 360, p = (m.pitch * Math.PI) / 360;
-      d.position.set(m.x, m.y, m.z);
-      // yaw about the up axis, then pitch about the head's own side axis
-      d.quaternion.set(Math.cos(h) * Math.sin(p), Math.sin(h) * Math.cos(p), -Math.sin(h) * Math.sin(p), Math.cos(h) * Math.cos(p));
-    }, m);
-    await xr(() => window.__gameXR.probe());            // one frame for the new pose to arrive
-    const pr = await xr(() => window.__gameXR.probe());
-    st = await xr(() => window.__gameXR.state());
-    const ry = (st.rig.yaw * Math.PI) / 180, c = Math.cos(ry), s = Math.sin(ry);
+    await headTo(m.x, m.y, m.z, m.yaw, m.pitch);
+    await probe();                                         // one picture for the new pose to arrive
+    const pr = await probe();
+    st = await state();
+    const ry = rad(st.rig.yaw), c = Math.cos(ry), s = Math.sin(ry);
     const want = { x: st.rig.x + c * m.x + s * m.z, y: st.rig.y + m.y, z: st.rig.z - s * m.x + c * m.z, yaw: st.rig.yaw + m.yaw, pitch: m.pitch };
-    const dm = Math.hypot(st.head.x - want.x, st.head.y - want.y, st.head.z - want.z);
-    const dd = Math.max(turnApart(st.head.yaw, want.yaw), Math.abs(st.head.pitch - want.pitch), Math.abs(st.head.roll));
-    worstM = Math.max(worstM, dm); worstDeg = Math.max(worstDeg, dd);
+    worstM = Math.max(worstM, Math.hypot(st.head.x - want.x, st.head.y - want.y, st.head.z - want.z));
+    worstDeg = Math.max(worstDeg, turnApart(st.head.yaw, want.yaw), Math.abs(st.head.pitch - want.pitch), Math.abs(st.head.roll));
     marks.push(pr.eyes.map((e) => e.hash).join('/'));
     m.got = { x: r(st.head.x), y: r(st.head.y), z: r(st.head.z), yaw: r(st.head.yaw, 2), pitch: r(st.head.pitch, 2), roll: r(st.head.roll, 2) };
   }
   out.headMoves = moves;
   check('the eyes stand apart', Math.abs(st.head.eyesApart - 0.063) < 0.012, `${r(st.head.eyesApart * 1000, 2)} mm between the two eye cameras`, 'the emulated headset is set to 63 mm; passes within 12 mm of it');
-  check("the head's place reaches the camera", worstM < 0.001, `worst error ${r(worstM * 1000, 3)} mm over ${moves.length} head places (eye height ${moves.map((m) => m.got.y).join(', ')} m asked ${moves.map((m) => m.y).join(', ')})`, 'read half way between the two eye cameras; passes under 1 mm');
+  check("the head's place reaches the camera", worstM < 0.001, `worst error ${r(worstM * 1000, 3)} mm over ${moves.length} head places (eye height ${moves.map((m) => m.got.y).join(', ')} m, asked ${moves.map((m) => m.y).join(', ')})`, 'read half way between the two eye cameras; passes under 1 mm');
   check("the head's turn reaches the camera", worstDeg < 0.05, `worst error ${r(worstDeg, 4)} degrees over ${moves.length} head turns (yaw, pitch; roll stays 0)`, 'passes under 0.05 degrees');
   check('the picture changes when the head moves', new Set(marks).size === moves.length, `${new Set(marks).size} different pictures from ${moves.length} head places`);
 
-  // ---- the body, the sticks, the flashlight ----
+  // ---- the title in the headset, and the way to start ----
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
-  // the emulator eases a trigger or a grip toward its value over some frames unless it is set at once
-  const pad = (hand, f, ...v) => xr(([hand, f, v]) => { window.__headset.controllers[hand][f === 'updateButtonValue' ? 'setButtonValueImmediate' : f](...v); }, [hand, f, v]);
-  const headTo = (x, y, z, yawDeg = 0) => xr(([x, y, z, yawDeg]) => { const d = window.__headset, h = (yawDeg * Math.PI) / 360; d.position.set(x, y, z); d.quaternion.set(0, Math.sin(h), 0, Math.cos(h)); }, [x, y, z, yawDeg]);
-  const after = (steps) => xr((n) => window.__gameXR.after(n), steps);
-  const place = (x, z, look) => xr(([x, z, look]) => window.__gameXR.place(x, z, look), [x, z, look]);
-  const press = async (hand, id) => { await pad(hand, 'updateButtonValue', id, 1); await after(2); await pad(hand, 'updateButtonValue', id, 0); return after(2); };
+  const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+  // how far off the middle of the view a point of the world is, in degrees, and how far away
+  const inView = (s, p) => {
+    const d = [p[0] - s.head.x, p[1] - s.head.y, p[2] - s.head.z], far = Math.hypot(...d), yw = rad(s.head.yaw), pt = rad(s.head.pitch);
+    const f = [-Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
+    return { off: degOf(Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / far)))), far };
+  };
+  await headTo(0, 1.7, 0); st = await after(2);
+  const pageNow = await G(() => window.__game.screen());
+  const tb = st.words.at.screen, tv = tb ? inView(st, [tb.x, tb.y, tb.z]) : { off: 999, far: 0 };
+  const titlePic = await probe();
+  await shot('title');
+  check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2,
+    `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${st.words.screenLines.length - 3} lines of help; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
+    'the words are the page\'s own: they still speak of a click and of keys (a REQUEST to the night builder)');
+  // the check's night: nothing wakes until the check asks, and the first fault comes 2 s in. These are the numbers in force
+  // (the ones the tuning panel changes), set for this page only; config/rules.json is not touched.
+  await xr(() => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; });
+  out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', note: 'the numbers in force for this page only; config/rules.json is not touched' };
+  st = await until((s) => s.counts.titleSteps >= 60 * N.words.startAfter + 2, 600);
+  await button('right', 'trigger', 1); st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
+  // the state and the rules' own count, read at the same instant (the page does not stand still between two questions)
+  const both = async (steps) => { const b = await xr(async (n) => { const s = await window.__gameXR.after(n); return { s, night: window.__game.night() }; }, steps); track(b.s); return b; };
+  const { s: n0, night: rules0 } = await both(1);
+  const headOn = Math.hypot(n0.head.x - n0.game.shownX, n0.head.z - n0.game.shownZ);
+  check('a trigger at the title starts the night', n0.phase === 'night' && n0.source === 'VR sticks and hands' && headOn < 0.001 && turnApart(n0.head.yaw, n0.game.yaw) < 0.01 && n0.game.torch === true && n0.words.screen === null,
+    `the game is at: ${n0.phase}; the body is driven by: ${n0.source}; the head stands ${r(headOn * 1000, 3)} mm from over the game's body and looks ${r(turnApart(n0.head.yaw, n0.game.yaw), 3)} degrees from the way the body faces; flashlight on: ${n0.game.torch}; the title board is ${n0.words.screen === null ? 'gone' : 'still up'}`);
+  const { s: n1, night: rules1 } = await both(60);
+  const dSteps = n1.step - n0.step, dNight = n1.counts.nightSteps - n0.counts.nightSteps, dAsked = n1.asked - n0.asked, dRules = rules1.step - rules0.step;
+  check('the night steps in the headset', dNight === dSteps && dAsked === dSteps && dRules >= Math.floor(dSteps / 15) - 1 && dRules <= Math.ceil(dSteps / 15) + 1 && rules1.t > rules0.t,
+    `${dSteps} steps of the clock: the night stepped ${dNight} times, the VR source was asked for the player's wish ${dAsked} times, the rules stepped ${dRules} times (4 a second), the night's clock went from ${r(rules0.t, 2)} s to ${r(rules1.t, 2)} s`);
+
+  // ---- the body, the sticks ----
   // the map, read here as the game reads it: a long free run to walk along, and a wall to lean into
   const free = fs.readFileSync(path.join(ROOT, 'data/free.u8')), sight = fs.readFileSync(path.join(ROOT, 'data/sight.u8'));
-  const NX = 600, NY = 400, RES = 0.1, R = N.body.radius;
+  const NX = 600, NY = 400, RES = 0.1, R = RULES.hand.body;
   const isFree = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
   const ok = (x, z) => isFree(x - R, z - R) && isFree(x + R, z - R) && isFree(x - R, z + R) && isFree(x + R, z + R);
   const solid = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return !(i >= 0 && j >= 0 && i < NX && j < NY) || sight[j * NX + i] !== 0; };
@@ -119,7 +168,7 @@ try {
     if (!good && from >= 0) { if (i - from > run.len) run = { len: i - from, x0: (from + 0.5) * RES, x1: (i - 0.5) * RES, z }; from = -1; }
   }
   out.walkRun = { from: [r(run.x0, 2), r(run.z, 2)], to: [r(run.x1, 2), r(run.z, 2)], metres: r(run.len * RES, 1) };
-  // a place to stand as near a wall on its +x side as the body can get (the free grid keeps the body's middle about half a metre off a wall)
+  // a place to stand as near a wall on its +x side as the body can get
   let wall = null;
   for (let j = 10; j < NY - 10 && !wall; j++) for (let i = 10; i < NX - 10 && !wall; i++) {
     const x = (i + 0.5) * RES, z = (j + 0.5) * RES;
@@ -129,100 +178,114 @@ try {
   }
   out.wallPlace = wall;
 
-  // the three paces, measured against the game's own time (steps of 1/60 s)
-  await headTo(0, 1.7, 0); await after(2);
-  const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8')).player;
+  // the three paces, measured on the game's own body against the game's own time (steps of 1/60 s)
   const speedOf = async (label, tilt, click) => {
     await place(run.x0 + 0.5, run.z, 270);                      // looking along +x
-    await pad('left', 'updateAxes', 'thumbstick', 0, -tilt);    // the stick pushed away from the player
-    if (click) await press('left', 'thumbstick');
-    const p = await after(3), q = await after(60);
-    await pad('left', 'updateAxes', 'thumbstick', 0, 0); await after(2);
-    const secs = (q.step - p.step) / 60, v = Math.hypot(q.body.x - p.body.x, q.body.z - p.body.z) / secs;
-    const side = Math.abs(q.body.z - p.body.z), headWith = Math.hypot(q.head.x - q.body.shownX, q.head.z - q.body.shownZ);
-    check(`${label}: ${rules[label]} m/s`, Math.abs(v - rules[label]) < 0.02 && q.body.pace === label && side < 0.001 && headWith < 0.001, `${r(v, 3)} m/s over ${r(secs, 2)} s of game time (${r(Math.hypot(q.body.x - p.body.x, q.body.z - p.body.z), 3)} m), pace read as ${q.body.pace}, drift to the side ${r(side * 1000, 2)} mm, head over the body within ${r(headWith * 1000, 2)} mm`, label === 'sneak' ? `left stick tilted ${tilt}` : label === 'walk' ? `left stick tilted ${tilt}` : `left stick tilted ${tilt} and clicked`);
+    await stick('left', 0, -tilt);                              // the stick pushed away from the player
+    if (click) await button('left', 'thumbstick', 1);
+    const p = await after(2); if (click) await button('left', 'thumbstick', 0);
+    const q = await after(30);
+    await stick('left', 0, 0); await after(1);
+    const secs = (q.step - p.step) / 60, far = Math.hypot(q.game.x - p.game.x, q.game.z - p.game.z), v = far / secs;
+    const side = Math.abs(q.game.z - p.game.z), headWith = Math.hypot(q.head.x - q.game.shownX, q.head.z - q.game.shownZ);
+    check(`${label}: ${RULES.player[label]} m/s`, Math.abs(v - RULES.player[label]) < 0.02 && q.game.pace === label && side < 0.001 && headWith < 0.001,
+      `${r(v, 3)} m/s: the game's body went ${r(far, 3)} m in ${q.step - p.step} steps (${r(secs, 2)} s of game time); the game reads the pace as ${q.game.pace}; drift to the side ${r(side * 1000, 2)} mm; the head stayed over the body within ${r(headWith * 1000, 2)} mm`,
+      `left stick tilted ${tilt}${click ? ' and clicked' : ''}; the speed is the rules' own (config/rules.json)`);
     return v;
   };
+  await headTo(0, 1.7, 0); await after(1);
   out.speeds = { sneak: await speedOf('sneak', 0.4, false), walk: await speedOf('walk', 1, false), run: await speedOf('run', 1, true) };
   // letting the stick go ends the run
-  await pad('left', 'updateAxes', 'thumbstick', 0, -1); const again = await after(4);
-  await pad('left', 'updateAxes', 'thumbstick', 0, 0); const stopped = await after(4);
-  check('the run ends when the stick is let go', again.body.pace === 'walk' && stopped.body.pace === 'still' && stopped.body.moving === 0, `pushed again without a click: ${again.body.pace}; let go: ${stopped.body.pace}, ${stopped.body.moving} m/s`);
+  await place(run.x0 + 0.5, run.z, 270);
+  await stick('left', 0, -1); const again = await after(2);
+  await stick('left', 0, 0); const stopped = await after(2);
+  check('the run ends when the stick is let go', again.game.pace === 'walk' && stopped.game.pace === 'still' && stopped.game.speed === 0, `pushed again without a click: ${again.game.pace}; let go: ${stopped.game.pace}, ${stopped.game.speed} m/s`);
 
-  // smooth turn, with the head off the middle of the play space: the head must stay where it is
-  await headTo(0.3, 1.7, 0.2); await after(2);
+  // smooth turn, with the head off the middle of the play space: the head must stay where it is, and the body must face with it
+  await headTo(0.3, 1.7, 0.2); await after(1);
   await place(run.x0 + 2, run.z, 270);
-  await pad('right', 'updateAxes', 'thumbstick', 1, 0);
-  const t0s = await after(3), t1s = await after(60);
-  await pad('right', 'updateAxes', 'thumbstick', 0, 0); await after(2);
+  await stick('right', 1, 0);
+  const t0s = await after(2), t1s = await after(30);
+  await stick('right', 0, 0); await after(1);
   const tsecs = (t1s.step - t0s.step) / 60, rate = (t0s.body.turned - t1s.body.turned) / tsecs, slid = Math.hypot(t1s.head.x - t0s.head.x, t1s.head.z - t0s.head.z);
-  check(`smooth turn: ${N.turn.smooth} degrees a second`, Math.abs(rate - N.turn.smooth) < 0.5 && slid < 0.002, `${r(rate, 2)} degrees a second to the right over ${r(tsecs, 2)} s of game time; the head slid ${r(slid * 1000, 3)} mm while turning (head 0.36 m off the middle of the play space)`, 'right stick full right; passes if the head slides under 2 mm');
+  check(`smooth turn: ${N.turn.smooth} degrees a second`, Math.abs(rate - N.turn.smooth) < 0.5 && slid < 0.002 && turnApart(t1s.body.look, t1s.game.yaw) < 0.01 && turnApart(t1s.head.yaw, t1s.game.yaw) <= N.turn.smooth / 60 + 0.01,
+    `${r(rate, 2)} degrees a second to the right over ${t1s.step - t0s.step} steps (${r(tsecs, 2)} s of game time); the head slid ${r(slid * 1000, 3)} mm while turning (it was 0.36 m off the middle of the play space); at the last step the game's body faced ${r(turnApart(t1s.body.look, t1s.game.yaw), 3)} degrees from the head; the picture, drawn between two steps as the flat game's is, was ${r(turnApart(t1s.head.yaw, t1s.game.yaw), 3)} degrees behind it`, `right stick full right; passes if the head slides under 2 mm and the picture is no more than one step of turn (${r(N.turn.smooth / 60, 2)} degrees) behind`);
   out.turn = { smooth: rate };
-  check('the horizon stays level', Math.abs(t1s.head.roll) < 0.01 && Math.abs(t1s.head.pitch) < 0.01, `roll ${r(t1s.head.roll, 3)} degrees, pitch ${r(t1s.head.pitch, 3)} degrees after walking, running and turning with a level head`);
+  check('the horizon stays level', Math.abs(t1s.head.roll) < 0.01 && Math.abs(t1s.head.pitch) < 0.01, `roll ${r(t1s.head.roll, 3)} degrees, pitch ${r(t1s.head.pitch, 3)} degrees after sneaking, walking, running and turning with a level head`);
 
   // snap turn, the option
   await xr(() => { window.__gameXR.numbers.turn.mode = 'snap'; });
-  const s0 = await after(2);
-  await pad('right', 'updateAxes', 'thumbstick', -1, 0); const s1 = await after(20);       // held: one snap only
-  await pad('right', 'updateAxes', 'thumbstick', 0, 0); await after(2);
-  await pad('right', 'updateAxes', 'thumbstick', -1, 0); const s2 = await after(4);
-  await pad('right', 'updateAxes', 'thumbstick', 0, 0); await after(2);
+  const s0 = await after(1);
+  await stick('right', -1, 0); const s1 = await after(20);       // held: one snap only
+  await stick('right', 0, 0); await after(1);
+  await stick('right', -1, 0); const s2 = await after(2);
+  await stick('right', 0, 0); await after(1);
   await xr(() => { window.__gameXR.numbers.turn.mode = 'smooth'; });
   const snap1 = s1.body.turned - s0.body.turned, snap2 = s2.body.turned - s1.body.turned;
-  check(`snap turn (option): ${N.turn.snap} degrees a snap`, Math.abs(snap1 - N.turn.snap) < 0.01 && Math.abs(snap2 - N.turn.snap) < 0.01, `stick held left for 20 steps: ${r(snap1, 3)} degrees (one snap); let go and pushed again: ${r(snap2, 3)} degrees more`);
+  check(`snap turn (option): ${N.turn.snap} degrees a snap`, Math.abs(snap1 - N.turn.snap) < 0.01 && Math.abs(snap2 - N.turn.snap) < 0.01, `stick held left for ${s1.step - s0.step} steps: ${r(snap1, 3)} degrees (one snap); let go and pushed again: ${r(snap2, 3)} degrees more`);
   out.turn.snap = snap1;
 
   // crouch: the stick click, and a real crouch
-  await headTo(0, 1.7, 0); await after(2);
+  await headTo(0, 1.7, 0); await after(1);
   await place(run.x0 + 2, run.z, 270);
-  const up = await after(2);
+  const up = await after(1);
   await press('right', 'thumbstick'); const down = await after(20);
+  await stick('left', 0, -1); await after(2); const creep = await after(10); await stick('left', 0, 0); await after(1);
   await press('right', 'thumbstick'); const upAgain = await after(20);
-  check('crouch on a right-stick click', !up.body.crouched && down.body.crouched && !upAgain.body.crouched && Math.abs(down.head.y - N.crouch.stickTo * 1.7) < 0.002 && Math.abs(upAgain.head.y - 1.7) < 0.002,
-    `eye height standing ${r(up.head.y, 3)} m, after a click ${r(down.head.y, 3)} m (crouched: ${down.body.crouched}), after a second click ${r(upAgain.head.y, 3)} m`, `the click lowers the view to ${N.crouch.stickTo} of the standing eye height`);
+  const share = RULES.hand.crouch / RULES.hand.eye;
+  check('crouch on a right-stick click', !up.game.crouch && down.game.crouch && !upAgain.game.crouch && Math.abs(down.head.y - share * 1.7) < 0.002 && Math.abs(upAgain.head.y - 1.7) < 0.002 && creep.game.pace === 'sneak' && Math.abs(creep.game.speed - RULES.player.sneak) < 0.01,
+    `eye height standing ${r(up.head.y, 3)} m, after a click ${r(down.head.y, 3)} m (the game's body crouched: ${down.game.crouch}), after a second click ${r(upAgain.head.y, 3)} m; crouched with the stick pushed all the way: ${creep.game.pace}, ${r(creep.game.speed, 3)} m/s`,
+    `the click lowers the view to the rules' share, crouched eye over standing eye: ${RULES.hand.crouch} / ${RULES.hand.eye} of the player's own height`);
   await headTo(0, 1.2, 0); const real = await after(4);
   await headTo(0, 1.4, 0); const half = await after(4);
   await headTo(0, 1.7, 0); const stood = await after(4);
-  check('a real crouch crouches', real.body.crouched && !half.body.crouched && !stood.body.crouched && Math.abs(real.head.y - 1.2) < 0.001, `head lowered to ${r(real.head.y, 3)} m: crouched ${real.body.crouched}; to ${r(half.head.y, 3)} m: ${half.body.crouched}; back at ${r(stood.head.y, 3)} m: ${stood.body.crouched}`, `crouched under ${N.crouch.share} of the standing eye height 1.7 m = ${r(N.crouch.share * 1.7, 3)} m`);
+  check('a real crouch crouches', real.game.crouch && !half.game.crouch && !stood.game.crouch && Math.abs(real.head.y - 1.2) < 0.001,
+    `head lowered to ${r(real.head.y, 3)} m: the game's body crouched ${real.game.crouch}; to ${r(half.head.y, 3)} m: ${half.game.crouch}; back at ${r(stood.head.y, 3)} m: ${stood.game.crouch}`, `crouched under ${N.crouch.share} of the standing eye height 1.7 m = ${r(N.crouch.share * 1.7, 3)} m`);
   out.eye = { standing: up.head.y, crouchedByStick: down.head.y, crouchedForReal: real.head.y };
 
-  // real steps move the body
-  await headTo(0, 1.7, 0); await after(2);
-  const b0 = await place(run.x0 + 2, run.z, 0);
-  await headTo(0.4, 1.7, -0.3); const b1 = await after(4);
-  const gap = Math.hypot(b1.body.x - b1.head.x, b1.body.z - b1.head.z), went = Math.hypot(b1.body.x - b0.body.x, b1.body.z - b0.body.z), rigMoved = Math.hypot(b1.rig.x - b0.rig.x, b1.rig.z - b0.rig.z);
-  check('a real step moves the body', gap < 0.001 && Math.abs(went - 0.5) < 0.001 && rigMoved < 1e-6, `the head stepped 0.5 m; the body went ${r(went, 4)} m and stands ${r(gap * 1000, 3)} mm from under the head; the play space moved ${r(rigMoved * 1000, 3)} mm`);
+  // real steps: the game's body walks after the head, the play space does not move
+  await headTo(0, 1.7, 0); await after(1);
+  await place(run.x0 + 2, run.z, 0); const b0 = await after(1);
+  await headTo(0.4, 1.7, -0.3);
+  let b1 = await after(1);
+  for (let i = 0; i < 60 && (b1.body.following || Math.hypot(b1.game.x - b1.head.x, b1.game.z - b1.head.z) > N.follow.from); i++) b1 = await after(1);
+  const paces = ['sneak', 'walk', 'run'].map((k) => [k, b1.body.followed[k] - b0.body.followed[k]]).filter((p) => p[1] > 0);
+  const gap = Math.hypot(b1.game.x - b1.head.x, b1.game.z - b1.head.z), went = Math.hypot(b1.game.x - b0.game.x, b1.game.z - b0.game.z), rigMoved = Math.hypot(b1.rig.x - b0.rig.x, b1.rig.z - b0.rig.z);
+  check('a real step moves the game\'s body', gap <= N.follow.to + 1e-6 && went > 0.5 - N.follow.to - 1e-6 && rigMoved < 1e-6,
+    `the head stepped 0.5 m; the game's body walked ${r(went, 4)} m after it and stands ${r(gap * 1000, 2)} mm from under the head; the play space moved ${r(rigMoved * 1000, 3)} mm; the rules were asked for: ${paces.map((p) => `${p[0]} for ${p[1]} steps`).join(', then ') || 'no pace'}`,
+    `the body follows from ${N.follow.from} m and stops within ${N.follow.to} m`);
 
   // the wall: walking into it, stepping into it, leaning through it
   if (!wall) check('a wall to test against was found on the map', false, 'none found');
   else {
-    await headTo(0, 1.7, 0); await after(2);
+    await headTo(0, 1.7, 0); await after(1);
     await place(wall.x - 1, wall.z, 270);
-    await pad('left', 'updateAxes', 'thumbstick', 0, -1); const w1 = await after(90);
-    await pad('left', 'updateAxes', 'thumbstick', 0, 0); await after(2);
+    const wFrom = seen.step;
+    await stick('left', 0, -1); const w1 = await after(90);
+    await stick('left', 0, 0); await after(1);
     const faceX = wall.x + wall.away;
-    check('the sticks do not walk through a wall', w1.body.free && w1.body.x <= wall.x + 0.1 + 1e-6 && w1.body.moving === 0 && w1.body.dark === 0, `walked at the wall for 1.5 s from 1 m away: the body stopped at x ${r(w1.body.x, 3)} (wall face at x ${r(faceX, 2)}, ${r(faceX - w1.body.x, 2)} m from the body's middle), standing on free ground: ${w1.body.free}, speed ${w1.body.moving} m/s, darkness ${w1.body.dark}`);
+    check('the sticks do not walk through a wall', ok(w1.game.x, w1.game.z) && w1.game.x <= wall.x + 0.1 + 1e-6 && w1.game.x > wall.x - 0.2 && w1.body.dark === 0 && Math.abs(w1.head.x - w1.game.shownX) < 0.001,
+      `walked at the wall for ${w1.step - wFrom} steps (${r((w1.step - wFrom) / 60, 1)} s of game time) from 1 m away: the game's body stopped at x ${r(w1.game.x, 3)} (wall face at x ${r(faceX, 2)}, ${r(faceX - w1.game.x, 2)} m from the body's middle), on free ground: ${ok(w1.game.x, w1.game.z)}; the view stopped with it (${r(Math.abs(w1.head.x - w1.game.shownX) * 1000, 2)} mm apart); darkness ${w1.body.dark}`);
     await place(wall.x, wall.z, 0);                               // play space square to the map: the head's x is the map's x
-    const l0 = await after(2);
-    const leans = [];
-    const D = wall.away;
-    for (const d of [0.2, r(D - 0.11, 3), r(D + 0.05, 3), r(D + 0.3, 3), r(D + 0.8, 3)]) {
-      await headTo(d, 1.7, 0); const st2 = await after(12); const pr = await xr(() => window.__gameXR.probe());
-      leans.push({ lean: d, bodyX: st2.body.x, free: st2.body.free, dark: st2.body.dark, headX: st2.head.x, mean: Math.max(...pr.eyes.map((e) => e.mean)), viewMoved: Math.abs(st2.head.x - (wall.x + d)) });
+    await after(1);
+    const leans = [], D = wall.away;
+    for (const d of [0.1, r(D - 0.11, 3), r(D + 0.05, 3), r(D + 0.3, 3), r(D + 0.8, 3)]) {
+      await headTo(d, 1.7, 0); const st2 = await after(30); const pr = await probe();
+      leans.push({ lean: d, bodyX: st2.game.x, bodyZ: st2.game.z, free: ok(st2.game.x, st2.game.z), dark: st2.veil.dark, headX: st2.head.x, mean: Math.max(...pr.eyes.map((e) => e.mean)), viewMoved: Math.abs(st2.head.x - (wall.x + d)) });
     }
-    await headTo(0, 1.7, 0); const back = await after(12); const prBack = await xr(() => window.__gameXR.probe());
+    await shot('wall');
+    await headTo(0, 1.7, 0); const back = await after(30); const prBack = await probe();
     out.leans = leans;
     const never = leans.every((l) => l.free && l.bodyX <= wall.x + 0.1 + 1e-6), unpushed = Math.max(...leans.map((l) => l.viewMoved));
     const through = leans.slice(2);
-    check('real steps never take the body through a wall', never, `head moved ${leans.map((l) => l.lean).join(', ')} m toward and through a wall ${r(D, 2)} m away: the body stayed at x ${leans.map((l) => r(l.bodyX - wall.x, 2)).join(', ')} m from where it stood, on free ground every time`);
+    check('real steps never take the body through a wall', never, `head moved ${leans.map((l) => l.lean).join(', ')} m toward and through a wall ${r(D, 2)} m away: the game's body stood at x ${leans.map((l) => r(l.bodyX - wall.x, 2)).join(', ')} m from where it began, on free ground every time`);
     check('the view is never pushed back by a wall', unpushed < 0.001, `the head in the game was where the real head was within ${r(unpushed * 1000, 3)} mm at every lean`);
-    check('past a wall the picture is black', through.every((l) => l.dark === 1 && l.mean < 0.5) && leans[0].dark === 0 && leans[1].dark > 0 && leans[1].dark < 1 && back.body.dark === 0 && Math.max(...prBack.eyes.map((e) => e.mean)) > 1,
-      `darkness at each lean: ${leans.map((l) => `${l.lean} m ${r(l.dark, 2)}`).join(', ')}; brightest eye's mean level there: ${leans.map((l) => r(l.mean, 2)).join(', ')} of 255; stepping back: darkness ${back.body.dark}, mean level ${r(Math.max(...prBack.eyes.map((e) => e.mean)), 2)}`, 'before the lean the mean level was ' + r(first.eyes[0].mean, 2));
-    if (a.shot) await shot(String(a.shot).replace(/(\.\w+)$/, '-wall$1'));
+    check('past a wall the picture is black', through.every((l) => l.dark === 1 && l.mean < 0.5) && leans[0].dark === 0 && leans[1].dark > 0 && leans[1].dark < 1 && back.veil.dark === 0 && Math.max(...prBack.eyes.map((e) => e.mean)) > 1,
+      `darkness at each lean: ${leans.map((l) => `${l.lean} m ${r(l.dark, 2)}`).join(', ')}; brightest eye's mean level there: ${leans.map((l) => r(l.mean, 2)).join(', ')} of 255; stepping back: darkness ${back.veil.dark}, mean level ${r(Math.max(...prBack.eyes.map((e) => e.mean)), 2)}`);
   }
 
-  // the flashlight is where the right hand is and points where it points
-  await headTo(0, 1.7, 0); await after(2);
+  // ---- the right hand: the flashlight ----
+  await headTo(0, 1.7, 0); await after(1);
   await place(run.x0 + 3, run.z, 270);
   const hands = [{ p: [0.25, 1.2, -0.3], yaw: 0, pitch: 0 }, { p: [0.1, 1.5, -0.45], yaw: 35, pitch: -25 }, { p: [0.3, 0.9, -0.2], yaw: -60, pitch: 20 }];
   let worstHand = 0, worstAim = 0;
@@ -231,138 +294,268 @@ try {
       const c = window.__headset.controllers.right, y = (h.yaw * Math.PI) / 360, p = (h.pitch * Math.PI) / 360;
       c.position.set(...h.p); c.quaternion.set(Math.cos(y) * Math.sin(p), Math.sin(y) * Math.cos(p), -Math.sin(y) * Math.sin(p), Math.cos(y) * Math.cos(p));
     }, h);
-    const stf = await after(3);
-    const ry = (stf.rig.yaw * Math.PI) / 180, c = Math.cos(ry), sn = Math.sin(ry);
+    const stf = await after(2);
+    const ry = rad(stf.rig.yaw), c = Math.cos(ry), sn = Math.sin(ry);
     const toMap = ([x, y, z]) => [stf.rig.x + c * x + sn * z, stf.rig.y + y, stf.rig.z - sn * x + c * z];
-    const yw = (h.yaw * Math.PI) / 180, pt = (h.pitch * Math.PI) / 180;
+    const yw = rad(h.yaw), pt = rad(h.pitch);
     const aimLocal = [-Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
-    const wantPos = toMap(h.p), wantAim = toMap([aimLocal[0], aimLocal[1], aimLocal[2]]).map((v, i) => v - toMap([0, 0, 0])[i]);
+    const wantPos = toMap(h.p), wantAim = toMap(aimLocal).map((v, i) => v - toMap([0, 0, 0])[i]);
     const gotAim = stf.torch.aim.map((v, i) => v - stf.torch.pos[i]), gl = Math.hypot(...gotAim);
     const dot = Math.min(1, gotAim.reduce((t, v, i) => t + (v / gl) * wantAim[i], 0));
-    h.gotPos = stf.torch.pos.map((v) => r(v, 4)); h.aimOff = (Math.acos(dot) * 180) / Math.PI;
-    // the emulator may hold the pointing ray a little off the grip: the place is checked against the ray it reports
+    h.gotPos = stf.torch.pos.map((v) => r(v, 4)); h.aimOff = degOf(Math.acos(dot));
     worstHand = Math.max(worstHand, Math.hypot(...stf.torch.pos.map((v, i) => v - wantPos[i])));
     worstAim = Math.max(worstAim, h.aimOff);
   }
   out.flashlight = hands;
-  check('the flashlight is in the right hand', worstHand < 0.08, `worst distance from the right controller to the flashlight ${r(worstHand * 1000, 2)} mm over ${hands.length} hand places`, 'passes under 80 mm: the light sits on the controller\'s pointing ray, which starts a little off the grip');
+  check('the flashlight is in the right hand', worstHand < 0.08, `worst distance from the right controller to the game's flashlight ${r(worstHand * 1000, 2)} mm over ${hands.length} hand places`, 'passes under 80 mm: the light sits on the controller\'s pointing ray, which may start a little off the grip');
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
-  const on0 = await after(2); await press('right', 'trigger'); const off1 = await after(2); await press('right', 'trigger'); const on2 = await after(2);
-  check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && on2.torch.on === true, `${on0.torch.on} -> ${off1.torch.on} -> ${on2.torch.on}`);
+  const on0 = await after(1); await press('right', 'trigger'); const off1 = await after(1); const rOff = await G(() => window.__game.night().player.flashlight);
+  await press('right', 'trigger'); const on2 = await after(16); const rOn = await G(() => window.__game.night().player.flashlight);
+  check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && off1.game.torch === false && on2.torch.on === true && on2.game.torch === true,
+    `the light: ${on0.torch.on} -> ${off1.torch.on} -> ${on2.torch.on}; the game's body: ${on0.game.torch} -> ${off1.game.torch} -> ${on2.game.torch}; the rules, as last told: ${rOff} then ${rOn}`);
 
-  // ---- the left hand: take and throw, use, hold for a job; the tablet ----
-  // The game will hand VR its own list of things; here the list is read from the map file the rules read.
-  const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
-  const things = [
-    ...nav.noise.map((n, i) => ({ kind: n.throw ? 'throw' : n.kind === 'lure' ? 'lure' : null, i, x: n.x, z: n.y, name: n.name })).filter((t) => t.kind),
-    ...nav.switches.map((n, i) => ({ kind: 'switch', i, x: n.x, z: n.y, name: 'light switch, ' + n.room })),
-    ...nav.doors.map((n, i) => ({ kind: n.kind === 'door' ? 'door' : null, i, x: n.x, z: n.y, name: n.code })).filter((t) => t.kind),
-    ...nav.hides.map((n, i) => ({ kind: 'hide', i, x: n.ex ?? n.x, z: n.ey ?? n.y, name: n.name })),
-    ...nav.jobs.map((n, i) => ({ kind: 'job', i, x: n.x, z: n.y, name: n.what })),
-  ];
-  await xr((t) => window.__gameXR.things(t), things);
-  out.things = things.reduce((c, t) => ({ ...c, [t.kind]: (c[t.kind] ?? 0) + 1 }), {});
-  const frames = async (n) => { let st3; for (let i = 0; i < n; i++) st3 = await after(1); return st3; };
-  // the nearest place the body can stand to a thing
-  const standBy = (t) => { let best = null; for (let dj = -15; dj <= 15; dj++) for (let di = -15; di <= 15; di++) { const x = (Math.floor(t.x / RES) + di + 0.5) * RES, z = (Math.floor(t.z / RES) + dj + 0.5) * RES, d = Math.hypot(x - t.x, z - t.z); if (ok(x, z) && (!best || d < best.d)) best = { x, z, d }; } return best; };
-  const leftTo = (x, y, z) => xr(([x, y, z]) => { window.__headset.controllers.left.position.set(x, y, z); }, [x, y, z]);
-  // stand by a thing with the play space square to the map; the answer places the left hand at a map point
-  const goTo = async (t) => { const sp = standBy(t); await headTo(0, 1.7, 0); await frames(1); await place(sp.x, sp.z, 0); return { sp, hand: (x, z, y = 1.0) => leftTo(x - sp.x, y, z - sp.z) }; };
-  const pick = (kind) => things.filter((t) => t.kind === kind).map((t) => ({ t, sp: standBy(t) })).filter((o) => o.sp).sort((p, q) => p.sp.d - q.sp.d)[0]?.t;
-
-  const shapes = await frames(1);
-  await press('left', 'x-button'); const tabUp = await frames(2); await press('left', 'x-button'); const tabDown = await frames(2);
-  check('the hands are drawn, and X raises the tablet', shapes.hands.leftShown && shapes.hands.rightShown && tabUp.wish.tablet && tabUp.hands.tabletShown && !tabDown.wish.tablet && !tabDown.hands.tabletShown, `left hand shape ${shapes.hands.leftShown}, flashlight shape ${shapes.hands.rightShown}; tablet after X: ${tabUp.hands.tabletShown}; after X again: ${tabDown.hands.tabletShown}`, 'plain shapes for now');
-
-  const th = pick('throw');
-  if (!th) check('a thing to throw was found on the map', false, 'none');
-  else {
-    const g = await goTo(th), away = g.sp.d > 0.05 ? [(g.sp.x - th.x) / g.sp.d, (g.sp.z - th.z) / g.sp.d] : [1, 0];     // from the thing toward the body: open floor
-    // out of reach
-    await g.hand(th.x + away[0] * (N.hand.reach + 0.25), th.z + away[1] * (N.hand.reach + 0.25)); await frames(2);
-    await pad('left', 'updateButtonValue', 'squeeze', 1); const far = await frames(2); await pad('left', 'updateButtonValue', 'squeeze', 0); await frames(2);
-    // within reach
-    await g.hand(th.x + away[0] * 0.1, th.z + away[1] * 0.1); const nearIt = await frames(2);
-    await pad('left', 'updateButtonValue', 'squeeze', 1); const got = await frames(2);
-    check('the left hand takes a thing only within reach', !far.hands.held && nearIt.hands.near?.i === th.i && got.hands.held?.i === th.i, `${th.name}: hand ${r(N.hand.reach + 0.25, 2)} m away, grip: holds ${far.hands.held ? 'it' : 'nothing'}; hand 0.1 m away, grip: holds ${got.hands.held ? got.hands.held.name : 'nothing'} (body ${r(g.sp.d, 2)} m from it)`, `reach ${N.hand.reach} m, measured on the map`);
-    // the throw: the hand swings 0.4 m toward the open floor and up, and lets go
-    await g.hand(th.x + away[0] * 0.3, th.z + away[1] * 0.3, 1.1); await frames(2);
-    await g.hand(th.x + away[0] * 0.7, th.z + away[1] * 0.7, 1.3); await frames(1);
-    await pad('left', 'updateButtonValue', 'squeeze', 0);
-    let fl = await frames(1); for (let i = 0; i < 40 && !(fl.hands.last && fl.hands.last.landed); i++) fl = await frames(1);
-    const L = fl.hands.last;
-    if (!L || !L.landed) check('a thing let go with a moving hand is thrown', false, 'it never landed');
-    else {
-      const hs = Math.hypot(L.v[0], L.v[2]), dir = hs ? (L.v[0] * away[0] + L.v[2] * away[1]) / hs : 0;
-      const tf = (L.v[1] + Math.sqrt(L.v[1] ** 2 + 2 * 9.81 * (L.from[1] - 0.04))) / 9.81, want = [L.from[0] + L.v[0] * tf, L.from[2] + L.v[2] * tf];
-      const off = Math.hypot(L.landed.x - want[0], L.landed.z - want[1]), far2 = Math.hypot(L.landed.x - L.from[0], L.landed.z - L.from[2]);
-      const told = fl.acts.throws.find((t) => t.i === th.i);
-      check('a thing let go with a moving hand is thrown', L.speed > 0.5 && dir > 0.99 && (L.wall || off < 0.1) && !solid(L.landed.x, L.landed.z) && !!told && Math.abs(told.x - L.landed.x) < 1e-9,
-        `let go at ${r(L.speed, 2)} m/s (the hand's own speed), ${r(L.from[1], 2)} m up; it flew ${r(far2, 2)} m the way the hand moved and landed ${r(off * 100, 1)} cm from where a free fall puts it${L.wall ? ' (it met a wall and dropped)' : ''}; the rules are told: thing ${told ? nav.noise[told.i].code : '?'} at ${told ? r(told.x, 2) + ', ' + r(told.y, 2) : '?'}`, 'passes if it lands within 10 cm of the free-fall point, or at the foot of a wall it met');
-      out.throw = { speed: L.speed, flew: far2, offFreeFall: off, wall: L.wall };
+  // ---- the left hand: the tablet, a switch, a hiding spot, a throw, a fault ----
+  const things = await G(() => window.__game.things());
+  const prompts = [];                                           // what the page said and what the board in the headset said, each time
+  const sayPrompt = async (what) => { const s = await state(), pg = await G(() => window.__game.screen()); prompts.push({ what, page: pg.prompt, headset: s.words.promptLines.at(-1) ?? '', said: pg.said, board: s.words.at.prompt, off: s.words.at.prompt ? inView(s, [s.words.at.prompt.x, s.words.at.prompt.y, s.words.at.prompt.z]) : null }); return s; };
+  // stand where the game takes a thing as the one in front: the thing's own standing point first, then a ring about it
+  const standFor = async (kind, i, node, x, z) => {
+    const tries = [node, ...[0.6, 0.9, 1.2].flatMap((d) => [...Array(8)].map((_, k) => [x + Math.cos((k * Math.PI) / 4) * d, z + Math.sin((k * Math.PI) / 4) * d]))];
+    for (const [px, pz] of tries) {
+      if (!ok(px, pz)) continue;
+      await headTo(0, 1.7, 0);
+      if (!(await place(px, pz, lookAt(px, pz, x, z)))) continue;
+      const s = await after(2);
+      if (s.game.focus && s.game.focus.kind === kind && s.game.focus.i === i) return s;
     }
-    // a still hand drops it
-    await xr(() => window.__gameXR.take());
-    await g.hand(th.x + away[0] * 0.1, th.z + away[1] * 0.1); await frames(2);
-    await pad('left', 'updateButtonValue', 'squeeze', 1); await frames(2);
-    await g.hand(th.x + away[0] * 0.5, th.z + away[1] * 0.5, 1.2); await frames(4);
-    await pad('left', 'updateButtonValue', 'squeeze', 0);
-    let dr = await frames(1); for (let i = 0; i < 40 && !(dr.hands.last && dr.hands.last.landed); i++) dr = await frames(1);
-    const dOff = dr.hands.last?.landed ? Math.hypot(dr.hands.last.landed.x - dr.hands.last.from[0], dr.hands.last.landed.z - dr.hands.last.from[2]) : 9;
-    check('a thing let go with a still hand drops', dOff < 0.01 && dr.hands.last.speed < 0.01, `let go at ${r(dr.hands.last?.speed ?? -1, 3)} m/s; it landed ${r(dOff * 100, 2)} cm from under the hand`);
-  }
+    return null;
+  };
+  // the far side of a thing from the body, and the near side: a hand out of reach and a hand within it
+  const handOut = (s, x, z) => { const d = Math.hypot(s.game.x - x, s.game.z - z) || 1, u = [(s.game.x - x) / d, (s.game.z - z) / d]; return leftAt(x + u[0] * (N.hand.reach + 0.3), z + u[1] * (N.hand.reach + 0.3)); };
+  const handOn = (s, x, z) => { const d = Math.hypot(s.game.x - x, s.game.z - z) || 1, u = [(s.game.x - x) / d, (s.game.z - z) / d]; return leftAt(x + u[0] * 0.1, z + u[1] * 0.1); };
 
-  // use: a switch, a door, a hiding spot, a lure; and nothing from out of reach
-  await xr(() => window.__gameXR.take());
-  const used = {};
-  for (const kind of ['switch', 'door', 'hide', 'lure']) {
-    const t = pick(kind); if (!t) { used[kind] = 'none on the map'; continue; }
-    const g = await goTo(t), away = g.sp.d > 0.05 ? [(g.sp.x - t.x) / g.sp.d, (g.sp.z - t.z) / g.sp.d] : [1, 0];
-    await g.hand(t.x + away[0] * (N.hand.reach + 0.25), t.z + away[1] * (N.hand.reach + 0.25)); await frames(2);
-    await press('left', 'trigger'); const farUse = await xr(() => window.__gameXR.take());
-    await g.hand(t.x + away[0] * 0.1, t.z + away[1] * 0.1); await frames(2);
-    await press('left', 'trigger'); const nearUse = await xr(() => window.__gameXR.take());
-    const key = { switch: 'sw', door: 'door', hide: 'hide' }[kind];
-    const farHit = key ? farUse[key] : farUse.lures.length ? farUse.lures[0] : -1, nearHit = key ? nearUse[key] : nearUse.lures.length ? nearUse.lures[0] : -1;
-    used[kind] = { name: t.name, i: t.i, far: farHit, near: nearHit, ok: farHit === -1 && nearHit === t.i };
-  }
-  out.used = used;
-  check('the left trigger uses what the hand is near, and only that', Object.values(used).every((u) => u.ok), Object.entries(used).map(([k, u]) => typeof u === 'string' ? `${k}: ${u}` : `${k} (${u.name}): out of reach told ${u.far}, within reach told ${u.near} (it is number ${u.i})`).join('; '), 'the rules are told the thing\'s number; -1 is nothing');
-  const job = pick('job');
-  if (!job) check('a job was found on the map', false, 'none');
-  else {
-    const g = await goTo(job), away = g.sp.d > 0.05 ? [(g.sp.x - job.x) / g.sp.d, (g.sp.z - job.z) / g.sp.d] : [1, 0];
-    await g.hand(job.x + away[0] * 0.1, job.z + away[1] * 0.1); await frames(2);
-    await pad('left', 'updateButtonValue', 'trigger', 1); await frames(2); const j0 = await after(1), j1 = await after(60);
-    await pad('left', 'updateButtonValue', 'trigger', 0); const j2 = await frames(2);
-    const held = j1.hands.fixFor - j0.hands.fixFor, secs = (j1.step - j0.step) / 60;
-    check('holding the left trigger at a job works on it', j1.acts.fix === job.i && Math.abs(held - secs) < 0.02 && j2.acts.fix === -1 && j2.hands.fixFor === 0, `${job.name}: held for ${r(secs, 2)} s of game time, the hand was on the job for ${r(held, 2)} s (the rules are told job ${j1.acts.fix}); let go: ${j2.acts.fix}, ${j2.hands.fixFor} s`);
-  }
+  // the tablet: on the left hand, X raises it, Y shows the next camera
+  const shapes = await after(1);
+  await press('left', 'x-button'); const tabUp = await after(20);
+  await press('left', 'y-button'); const tabCam = await after(8);
+  const tabFar = tabUp.hands.left ? Math.hypot(...tabUp.hands.tabletAt.map((v, i) => v - tabUp.hands.left[i])) : 99;
+  const tabPic = await probe(); await shot('tablet');
+  await press('left', 'x-button'); const tabDown = await after(30);
+  check('the tablet is on the left hand: X raises it, Y shows the next camera', shapes.hands.leftShown && shapes.hands.rightShown && tabUp.game.tablet && tabUp.hands.tabletShown && tabUp.hands.tabletOnHand && tabFar < 0.3 && tabUp.game.cam === 0 && tabCam.game.cam === 1 && tabCam.tablet.shown === 1 && !tabDown.game.tablet && !tabDown.hands.tabletShown,
+    `hand shapes drawn: left ${shapes.hands.leftShown}, flashlight ${shapes.hands.rightShown}; after X the game's tablet is up: ${tabUp.game.tablet}, drawn: ${tabUp.hands.tabletShown}, held by the left hand: ${tabUp.hands.tabletOnHand}, ${r(tabFar * 100, 1)} cm from the controller; camera ${tabUp.game.cam + 1} of 9, after Y camera ${tabCam.game.cam + 1}, its picture drawn: camera ${tabCam.tablet.shown + 1}; after X again up: ${tabDown.game.tablet}, drawn: ${tabDown.hands.tabletShown}; mean level with it up ${r(Math.max(...tabPic.eyes.map((e) => e.mean)), 2)}`,
+    'plain shapes for now; the tablet is the game\'s own');
 
-  // no teleport: nothing but the sticks, the head and (later) the catch moves the body. Left alone, it does not move.
-  const rest0 = await after(2), rest1 = await after(60);
-  check('left alone, nothing moves the view', Math.hypot(rest1.head.x - rest0.head.x, rest1.head.y - rest0.head.y, rest1.head.z - rest0.head.z) < 1e-6 && rest1.head.yaw === rest0.head.yaw, `the head moved ${r(Math.hypot(rest1.head.x - rest0.head.x, rest1.head.y - rest0.head.y, rest1.head.z - rest0.head.z) * 1000, 4)} mm and turned ${r(rest1.head.yaw - rest0.head.yaw, 4)} degrees in 1 s with the sticks at rest`);
+  // a light switch
+  let done = null;
+  for (const sw of things.switches.slice(0, 6)) {
+    const s = await standFor('switch', sw.i, sw.node, sw.x, sw.z); if (!s) continue;
+    await handOut(s, sw.x, sw.z); const far = await after(1);
+    await press('left', 'trigger'); await after(20); const litFar = (await G(() => window.__game.night())).lit.includes(sw.room);
+    await handOn(s, sw.x, sw.z); const near = await after(1); const pr = await sayPrompt('at a light switch');
+    await shot('switch');
+    await press('left', 'trigger');
+    let lit = false; for (let k = 0; k < 20 && !lit; k++) { await after(8); lit = (await G(() => window.__game.night())).lit.includes(sw.room); }
+    done = { room: sw.room, farNear: !!far.hands.near, litFar, near: near.hands.near, lit, prompt: pr.words.promptLines.at(-1) };
+    break;
+  }
+  out.switch = done;
+  check('the left trigger at a light switch lights the room, only with the hand at it', !!done && !done.farNear && !done.litFar && done.near?.kind === 'switch' && done.lit,
+    done ? `${done.room}: the hand ${r(N.hand.reach + 0.3, 2)} m from the switch, trigger: lit ${done.litFar}; the hand ${r(done.near?.far ?? -1, 2)} m from it, trigger: the rules light the room: ${done.lit}; the board said "${done.prompt}"` : 'no switch could be stood at',
+    `the game picks the thing in front of the body; the hand must be within ${N.hand.reach} m of it on the map`);
 
-  // 5 the way out, back to the flat game
-  const before = await xr(() => window.__gameXR.state());
+  // a hiding spot: in by hand, the slit, out by the trigger
+  const open = (await G(() => window.__game.night())).hides.open; let hid = null;
+  for (const h of things.hides.filter((q) => open.includes(q.code)).slice(0, 6)) {
+    const s = await standFor('hide', h.i, h.node, h.x, h.z); if (!s) continue;
+    await handOut(s, h.x, h.z); await after(1); await press('left', 'trigger'); const notIn = await after(30);
+    await handOn(s, h.x, h.z); await after(1); const pr = await sayPrompt('at a hiding spot');
+    await press('left', 'trigger');
+    let sawBlack = 0;
+    const inside = await until((q) => { if (q.game.phase === 'entering') sawBlack = Math.max(sawBlack, q.veil.dark); return q.game.phase === 'hidden'; }, 900, 1);
+    const in2 = await after(30), rIn = (await G(() => window.__game.night())).player.hidden, prIn = await sayPrompt('in a hiding spot'), pic = await probe();
+    await shot('hidden');
+    await press('left', 'trigger');
+    const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
+    hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, slit: in2.veil.slit, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
+      prompt: pr.words.promptLines.at(-1), promptIn: prIn.words.promptLines.at(-1), mean: Math.max(...pic.eyes.map((e) => e.mean)), outPhase: outSt.game.phase, rOut, headOut: Math.hypot(out2.head.x - out2.game.x, out2.head.z - out2.game.z), darkOut: out2.veil.dark };
+    break;
+  }
+  out.hide = hid;
+  check('a hiding spot: in by the left hand, out by the trigger', !!hid && hid.notIn === 'free' && hid.inside === 'hidden' && hid.rIn === hid.code && hid.slit === 1 && hid.headOn < 0.002 && hid.outPhase === 'free' && hid.rOut === null && hid.headOut < 0.002 && hid.darkOut === 0,
+    hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; with the hand at it: ${hid.inside}, the rules say hidden in ${hid.rIn}; the view is the slit (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; trigger again: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
+    'the game moves the body in and out; the picture is black while it does (a cut, not a glide)');
+
+  // a thing taken and thrown
+  let thr = null;
+  for (const m of things.makers.filter((q) => q.canThrow)) {
+    let s = null;
+    for (let k = 0; k < 8 && !s; k++) {
+      const px = m.x + Math.cos((k * Math.PI) / 4) * 0.7, pz = m.z + Math.sin((k * Math.PI) / 4) * 0.7;
+      if (!ok(px, pz)) continue;
+      await headTo(0, 1.7, 0);
+      if (!(await place(px, pz, lookAt(px, pz, m.x, m.z)))) continue;
+      const q = await after(2); if (q.game.prompt.startsWith('Click: pick up') && q.game.prompt.includes(m.name)) s = q;
+    }
+    if (!s) continue;
+    await handOut(s, m.x, m.z); const far = await after(1);
+    await press('left', 'squeeze'); const notHeld = await after(2);
+    await handOn(s, m.x, m.z); const near = await after(1); const pr = await sayPrompt('at a thing that can be thrown');
+    await button('left', 'squeeze', 1); const held = await after(4); const prHeld = await sayPrompt('holding a thing');
+    await shot('holding');
+    const handFar = held.hands.heldAt && held.hands.left ? Math.hypot(...held.hands.heldAt.map((v, i) => v - held.hands.left[i])) : 99;
+    // turn to the open floor behind and let go
+    await headTo(0, 1.7, 0, 180, 10); const aim = await after(4);
+    await button('left', 'squeeze', 0);
+    const let1 = await after(2);
+    let land = null, was = null;
+    for (let k = 0; k < 40 && !land; k++) { const q = (await G(() => window.__game.things())).makers[m.i]; if (was && q.x === was.x && q.z === was.z) land = q; was = q; await after(15); }
+    const yw = rad(aim.head.yaw), f = [-Math.sin(yw), -Math.cos(yw)], d = land ? [land.x - aim.game.x, land.z - aim.game.z] : [0, 0], flew = Math.hypot(...d);
+    thr = { name: m.name, i: m.i, farCan: far.hands.canTake, notHeld: notHeld.game.holding, nearCan: near.hands.canTake, held: held.game.holding, handFar, prompt: pr.words.promptLines.at(-1), promptHeld: prHeld.words.promptLines.at(-1),
+      after: let1.game.holding, flew, along: flew ? degOf(Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1]) / flew)))) : 999, landed: land };
+    break;
+  }
+  out.throw = thr;
+  check('the left grip takes a thing within reach, and letting go throws it', !!thr && !thr.farCan && thr.notHeld === -1 && thr.nearCan && thr.held === thr.i && thr.handFar < 0.01 && thr.after === -1 && thr.flew > 1 && thr.along < 25,
+    thr ? `${thr.name}: grip with the hand ${r(N.hand.reach + 0.3, 2)} m from it: holds ${thr.notHeld === -1 ? 'nothing' : 'it'}; with the hand at it: holds ${thr.held === thr.i ? 'it' : 'nothing'}, drawn ${r(thr.handFar * 1000, 1)} mm from the left controller; the board said "${thr.prompt}" then "${thr.promptHeld}"; let go: it landed ${r(thr.flew, 2)} m from the body, ${r(thr.along, 1)} degrees off the way the head looked` : 'no thing that can be thrown could be stood at',
+    `the throw is the rules' own: it leaves at ${RULES.hand.throw} m/s the way the player looks (the hand's own swing is not used yet)`);
+
+  // a fault: hold the left trigger at it, with still feet, until it is fixed
+  let job = null;
+  const fault = (await G(() => window.__game.night())).faults.find((f) => f.fixedAt < 0);
+  if (fault) {
+    const at = things.faults.find((f) => f.code === fault.code), i = (await G(() => window.__game.night())).faults.findIndex((f) => f.code === fault.code);
+    let s = null;
+    {
+      const tries = [at.node, ...[0.6, 0.9, 1.2].flatMap((d) => [...Array(8)].map((_, k) => [at.x + Math.cos((k * Math.PI) / 4) * d, at.z + Math.sin((k * Math.PI) / 4) * d]))];
+      for (const [px, pz] of tries) {
+        if (s || !ok(px, pz)) continue;
+        await headTo(0, 1.7, 0);
+        if (!(await place(px, pz, lookAt(px, pz, at.x, at.z)))) continue;
+        const q = await after(2); if (q.game.focus?.kind === 'job') s = q;
+      }
+    }
+    if (s) {
+      const worked = async () => (await G(() => window.__game.night())).faults.find((f) => f.code === fault.code);
+      await handOut(s, at.x, at.z); await after(1); await button('left', 'trigger', 1); await after(45); const farW = (await worked()).worked; await button('left', 'trigger', 0); await after(1);
+      await handOn(s, at.x, at.z); await after(1); const pr = await sayPrompt('at a fault');
+      await button('left', 'trigger', 1); const j0 = await after(1); const w0 = (await worked()).worked;
+      await shot('fixing');
+      const j1 = await after(60); const w1 = (await worked()).worked;
+      let fixed = (await worked()).fixedAt >= 0; const most = j1.step + (fault.secs + 20) * 60;
+      while (!fixed && seen.step < most) { await after(30); fixed = (await worked()).fixedAt >= 0; }
+      await button('left', 'trigger', 0); const j2 = await after(1);
+      job = { code: fault.code, what: at.what, secs: fault.secs, farW, w0, w1, held: (j1.step - j0.step) / 60, fixed, prompt: pr.words.promptLines.at(-1), moved: Math.hypot(j2.game.x - s.game.x, j2.game.z - s.game.z), idx: i };
+    }
+  }
+  out.job = job;
+  check('holding the left trigger at a fault fixes it', !!job && job.farW === 0 && job.w1 - job.w0 > job.held - 0.6 && job.fixed && job.moved < 1e-6,
+    job ? `${job.what} (${job.code}, ${job.secs} s of work): trigger held with the hand out of reach: ${job.farW} s worked; with the hand at it, held ${r(job.held, 2)} s of game time: ${r(job.w1 - job.w0, 2)} s worked; held on: fixed ${job.fixed}; the body moved ${r(job.moved * 1000, 2)} mm; the board said "${job.prompt}"` : fault ? 'the fault could not be stood at' : 'no fault had broken',
+    'the rules count the work, four times a second');
+
+  // what the page said in words was on the board in the headset, each time
+  out.prompts = prompts;
+  const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40);
+  check('the prompts are seen in the headset', prompts.length >= 5 && same, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' : 'not drawn'}`).join('; '),
+    'the words are the page\'s own: E and Click are keys (a REQUEST to the night builder)');
+
+  // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
+  await headTo(0, 1.7, 0); await after(2);
+  const rest0 = await after(1), rest1 = await after(60);
+  const restM = Math.hypot(rest1.head.x - rest0.head.x, rest1.head.y - rest0.head.y, rest1.head.z - rest0.head.z);
+  check('left alone, nothing moves the view', restM < 1e-6 && rest1.head.yaw === rest0.head.yaw && rest1.head.pitch === rest0.head.pitch && rest1.head.roll === 0, `the head moved ${r(restM * 1000, 4)} mm and turned ${r(rest1.head.yaw - rest0.head.yaw, 4)} degrees in ${rest1.step - rest0.step} steps with the sticks at rest; roll ${rest1.head.roll}`);
+
+  // ---- out of VR in the middle of the night, and back in ----
+  const before = await state();
   await xr(() => window.__gameXR.leave());
-  await page.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: 30000 }).catch(() => {});
-  const after0 = await xr(() => window.__gameXR.state());
-  await page.waitForFunction((n) => window.__gameXR.state().step > n + 5, after0.step, { timeout: 30000 }).catch(() => {});
-  const later = await xr(() => window.__gameXR.state());
-  const carried = Math.hypot(later.flat.x - before.body.x, later.flat.z - before.body.z);
-  check('leaving VR gives the flat game back', after0.presenting === false && later.step > after0.step && later.tier === flat.tier && later.canvas.width === flat.canvas.width && later.canvas.height === flat.canvas.height && carried < 0.001,
-    `presenting ${after0.presenting}; the flat game steps again (${after0.step} -> ${later.step}); setting ${before.tier} -> ${later.tier}; canvas ${before.canvas.width}x${before.canvas.height} -> ${later.canvas.width}x${later.canvas.height} (was ${flat.canvas.width}x${flat.canvas.height}); the flat player stands ${r(carried * 1000, 2)} mm from where the VR body stood`);
+  await page.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: 120000 }).catch(() => {});
+  const after0 = await state(), later = await after(30), pg = await G(() => window.__game.screen());
+  const carried = Math.hypot(later.game.x - before.game.x, later.game.z - before.game.z);
+  check('leaving VR gives the flat game back', after0.presenting === false && later.step > after0.step && later.phase === 'night' && later.source === 'keyboard and mouse' && later.tier === flat.tier && later.canvas.width === flat.canvas.width && later.canvas.height === flat.canvas.height && carried < 0.001 && pg.phase === 'night' && !later.hands.tabletOnHand,
+    `presenting ${after0.presenting}; the night goes on flat (step ${after0.step} -> ${later.step}, the game is at: ${later.phase}); the body is driven by: ${later.source}; setting ${before.tier} -> ${later.tier}; canvas ${before.canvas.width}x${before.canvas.height} -> ${later.canvas.width}x${later.canvas.height} (was ${flat.canvas.width}x${flat.canvas.height}); the body stands ${r(carried * 1000, 2)} mm from where it stood in VR; the tablet is back before the eyes: ${!later.hands.tabletOnHand}`);
+  // the flat night holds the mouse, as it does in any flat night (src/game/input.js): Esc lets it go, and so does the check
+  const held = await xr(() => { const h = !!document.pointerLockElement; document.exitPointerLock?.(); return h; });
+  await page.waitForFunction(() => !document.pointerLockElement, null, { timeout: 120000 }).catch(() => {});
+  await page.click('#enter-vr', { timeout: 120000 }).catch(() => {});
+  await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 120000 }).catch(() => {});
+  const back = await after(30), backOn = Math.hypot(back.head.x - back.game.shownX, back.head.z - back.game.shownZ);
+  check('back into VR in the middle of the night', back.presenting && back.phase === 'night' && back.source === 'VR sticks and hands' && backOn < 0.001 && turnApart(back.head.yaw, back.game.yaw) < 0.01 && Math.hypot(back.game.x - before.game.x, back.game.z - before.game.z) < 0.001,
+    `presenting ${back.presenting}; the game is at: ${back.phase}; the body is driven by: ${back.source}; the head stands ${r(backOn * 1000, 3)} mm from over the body, which has not moved (${r(Math.hypot(back.game.x - before.game.x, back.game.z - before.game.z) * 1000, 2)} mm)`, held ? 'the flat night held the mouse, as any flat night does; the check let it go as Esc does, then clicked Enter VR' : 'by a click on Enter VR');
 
-  // 6 nothing went wrong on the page
+  // ---- the catch ----
+  // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
+  // It also holds the creature in the face for 10 s instead of 1.2 s, so that a slow machine draws it more than once.
+  const FACE = 10;
+  await xr((f) => { window.__gameXR.rules.stage.catch.face = f; return window.__gameXR.wake(); }, FACE);
+  await press('right', 'trigger');                               // flashlight off
+  await headTo(0, 1.6, 0, 100, -15);
+  let cst = await after(30), tries = 0;
+  while (cst.phase === 'night' && tries < 60) {
+    const cs = (await G(() => window.__game.night())).creatures.filter((c) => c.awake);
+    if (cs.length) {
+      const c = cs.sort((p, q) => Math.hypot(p.x - cst.game.x, p.z - cst.game.z) - Math.hypot(q.x - cst.game.x, q.z - cst.game.z))[0];
+      if (Math.hypot(c.x - cst.game.x, c.z - cst.game.z) > 1.5) {
+        let stoodBy = false;
+        for (const d of [0.9, 1.2, 1.5]) for (let k = 0; k < 8 && !stoodBy; k++) { const px = c.x + Math.cos((k * Math.PI) / 4) * d, pz = c.z + Math.sin((k * Math.PI) / 4) * d; if (ok(px, pz)) stoodBy = !!(await place(px, pz, lookAt(px, pz, c.x, c.z) + 100)); }
+      }
+    }
+    cst = await after(20); tries++;
+  }
+  const C = RULES.stage.catch, faceSteps = Math.round((C.turn + FACE) * 60), comeSteps = Math.round((C.turn / 2 + FACE * Math.max(C.lunge, C.gutter)) * 60) + 6;
+  const faces = []; let turnedHead = false;
+  while (cst.phase === 'caught' && cst.catch && cst.catch.steps < faceSteps - 4) {
+    if (cst.catch.steps >= comeSteps && cst.catch.shown) {
+      const v = inView(cst, cst.catch.head);
+      faces.push({ steps: cst.catch.steps, off: v.off, far: v.far, headYaw: cst.head.yaw, headPitch: cst.head.pitch, dark: cst.veil.dark, turned: turnedHead });
+      if (faces.length === 1) { await shot('catch'); }
+      if (!turnedHead) { await headTo(0.1, 1.5, 0.1, -40, 20); turnedHead = true; cst = await after(1); if (cst.phase !== 'caught') break; continue; }
+    }
+    cst = await after(2);
+  }
+  const who = (await G(() => window.__game.nights()))?.at(-1);
+  out.catch = { by: who?.caughtBy, faces };
+  const facesOk = faces.length >= 1 && faces.every((f) => f.off < 12 && Math.abs(f.far - C.reach) < 0.12 && f.dark === 0);
+  check('the catch: the creature is in the face wherever the player looks', !!who && who.reason === 'caught' && facesOk,
+    who ? `caught by: ${who.caughtBy}; ${faces.length} pictures read after it had come: ${faces.map((f) => `step ${f.steps} of the catch, head turned ${r(f.headYaw, 0)} and tipped ${r(f.headPitch, 0)} degrees: its head ${r(f.far, 2)} m from the eyes, ${r(f.off, 1)} degrees off the middle of the view`).join('; ')}${faces.some((f) => f.turned) ? '' : '; no picture fell after the head was turned again'}` : `no catch came in ${tries} tries`,
+    `the rules end it ${C.reach} m from the eyes; for the check it stays ${FACE} s, not ${C.face} s`);
+  // black, then the title with the one line on how the night ended
+  const blackSt = await until((s) => s.phase !== 'caught' || s.veil.dark >= 1, 900, 1);
+  const blackPic = blackSt.phase === 'caught' ? await probe() : null;
+  const title2 = await until((s) => s.phase === 'title' && s.words.screen === 'title' && s.veil.dark < 0.01, 900, 2);
+  const pg2 = await G(() => window.__game.screen());
+  await shot('ended');
+  const offOf = (t) => (t.words.at.screen ? inView(t, [t.words.at.screen.x, t.words.at.screen.y, t.words.at.screen.z]) : { off: 999, far: 0 });
+  const tvTipped = offOf(title2);
+  // the head is still tipped up as it was in the catch; the board stands level in the world, so it is that much under the middle. Level the head.
+  await headTo(0.1, 1.5, 0.1, -40, 0);
+  const tv2 = offOf(await after(2));
+  check('after the catch: black, then the title with the line on how the night ended', (blackSt.phase !== 'caught' || (blackSt.veil.dark >= 1 && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5)) && title2.phase === 'title' && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
+    `${blackPic ? `black: darkness ${blackSt.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255` : 'the black fell between two pictures'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
+
+  // ---- a second night, short, to 6 AM: the closing words ----
+  await xr(() => { const R = window.__gameXR.rules; R.night = 12; R.stage.catch.face = 1.2; });
+  await headTo(0, 1.7, 0);
+  await until((s) => s.counts.titleSteps >= 60 * N.words.startAfter + 2, 600);
+  await button('left', 'trigger', 1); const night2 = await until((s) => s.phase === 'night', 600, 1); await button('left', 'trigger', 0);
+  const dawn = await until((s) => s.phase === 'dawn' && s.words.screen === 'words', 12 * 60 + 1200, 4);
+  const pg3 = await G(() => window.__game.screen());
+  await shot('dawn');
+  const dawnOn = dawn.view ? Math.hypot(dawn.head.x - dawn.view.x, dawn.head.z - dawn.view.z) : 99;
+  const title3 = await until((s) => s.phase === 'title' && s.words.screen === 'title', 1200, 4), pg4 = await G(() => window.__game.screen());
+  check('a night to 6 AM: the closing words, then the title with its line', night2.phase === 'night' && dawn.phase === 'dawn' && pg3.words.startsWith('6 AM') && dawn.words.screenLines[0] === pg3.words && dawnOn < 0.001 && title3.phase === 'title' && pg4.last.startsWith('Night 2:') && title3.words.screenLines.includes(pg4.last),
+    `a night of 12 s for the check, started with the left trigger; at its end the game is at: ${dawn.phase}; the board said "${dawn.words.screenLines[0] ?? ''}"; the head stood ${r(dawnOn * 1000, 2)} mm from the place the game looks at the front doors from; then the title with the line "${title3.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`,
+    'the length of the night is changed for this page only');
+
+  // nothing went wrong on the page
   check('no page error', errors.length === 0, errors.length ? errors.join(' | ') : '0 errors');
   await page.close();
 } catch (e) {
-  check('the check ran to its end', false, String(e.message ?? e).split('\n')[0]);
+  check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));
 } finally { await browser.close(); await site.close(); }
 
 out.pass = pass;
+out.passed = checks.filter((c) => c.pass).length; out.failed = checks.length - out.passed;
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'out/xrtest.json'), JSON.stringify(out, null, 2) + '\n');
+console.log(`${out.passed} of ${checks.length} checks passed`);
 console.log(pass ? 'XRTEST PASS' : 'XRTEST FAIL');
 process.exit(pass ? 0 : 1);

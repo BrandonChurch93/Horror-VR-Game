@@ -1,6 +1,6 @@
 // Every number VR adds, in one table.
-// The three paces (sneak 1.0, walk 2.0, run 4.0 m/s) are NOT here: they are the rules' (config/rules.json, `player`).
-// The body's width is the walker's (0.22 m, src/game/player.js), repeated here so both use the same collision.
+// The three paces (sneak 1.0, walk 2.0, run 4.0 m/s) are NOT here: they are the rules' (config/rules.json, `player`),
+// and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
 // ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1
@@ -18,13 +18,15 @@ export const XR = {
   },
   crouch: {
     share: 0.75,       // the eyes under this share of the player's standing eye height count as a crouch
-    stickTo: 0.6,      // a right-stick click lowers the view to this share of the standing eye height (and a second click raises it)
-    time: 0.12,        // seconds that lowering takes
+    time: 0.12,        // seconds a right-stick click takes to lower the view (and a second click to raise it).
+                       // How far it lowers is the rules' own: their crouched eye over their standing eye (1.0 / 1.62 of the player's height)
     standingFloor: 1.0, // m: a standing eye height under this is not believed (the headset was put on sitting or lying down)
   },
-  body: {
-    radius: 0.22,      // m, half the body's width on the free grid (the walker's own number)
-    stepMax: 0.05,     // m: a real step is followed in pieces no longer than this, so the body never jumps a thin wall
+  follow: {            // real steps: the game's body is asked to walk after the head (body.js)
+    from: 0.12,        // m from the body to the head: the body starts after it (under this a sway of the head moves nothing)
+    to: 0.02,          // m: near enough, the body stops
+    walkAt: 0.2,       // m behind: it follows at a walk (nearer than this at a sneak)
+    runAt: 0.35,       // m behind: it follows at a run
   },
   dark: {              // the picture goes black when the head goes where the body cannot follow (see body.js)
     wallFrom: 0.16,    // m from the head to a wall: the darkening starts
@@ -32,14 +34,23 @@ export const XR = {
     leanFrom: 0.45,    // m from the body to the head, over low furniture: the darkening starts
     leanTo: 0.6,       // m from the body to the head: black
     time: 0.1,         // seconds from clear to black when the head passes behind a wall at one go
+    cut: 0.3,          // seconds the picture takes to come up from black after a cut. A cut is whenever the game, not the player,
+                       // moves the body: a night starts, into and out of a hiding spot, dawn at the front doors, back to the title
   },
   edge: {              // a darkened edge of the view while the sticks move it: an option, OFF unless Brandon asks
     on: false,
-    open: 0.55,        // share of the view left clear when on
+    open: 0.55,        // share of the view (up and down) left clear when on
+    time: 0.15,        // seconds the edge takes to darken and to clear
   },
   hand: {
-    reach: 0.35,       // m: a hand this near a thing can take or use it
-    throwOver: 0.1,    // s: a throw's speed is the hand's speed over this long before letting go
+    reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
+  },
+  words: {             // the game's screens and prompts, drawn on a board in the world (words.js)
+    screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
+    prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
+    startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
+    // far: metres in front of the head; up: metres above the eyes (negative is below);
+    // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
   },
 };
 

@@ -1,16 +1,21 @@
 import { XR } from './numbers.js';
 
-// The one small object between the controllers and the game. Everything else in src/xr reads `wish` and nothing else,
-// so when the game's own input interface arrives (src/game/input.js: move, turn, pace, crouch, flashlight, use, grab,
-// throw, tablet) only this file changes.
+// The one file between the controllers and the game.
+//
+// makeInput() reads the sticks, the buttons and the hands once a picture into `wish`.
+// makeSource() is VR's source for the game's input interface (src/game/input.js): once every body step the game asks
+// read(body) and gets an intent. index.js hands it over with game.setSource() when a headset session starts, and gives
+// the keyboard and mouse back when it ends. VR decides nothing here: the body walks, the game picks the thing in front.
 //
 // Meta Quest Touch controllers, the WebXR standard layout:
 //   buttons 0 trigger, 1 grip, 3 stick click, 4 X (left) or A (right), 5 Y (left) or B (right); axes 2 and 3 the stick.
 //   left stick   move: light tilt sneaks, full tilt walks, a click runs until the stick is let go
 //   right stick  turn (smooth, or snap as the option); a click crouches and a second click stands
 //   right trigger  flashlight on and off
-//   left grip    grab while held, let go to throw       left trigger  use, open, hold for a job
-//   X            tablet up and down                     A and B held together  the tuning panel (later)
+//   left trigger use, and hold it to fix a fault      left grip    take a thing; let go to throw it
+//   X            tablet up and down                     Y            the next camera, while the tablet is up
+//   A and B held together  the tuning panel (later)
+//   either trigger at the title starts the night (index.js)
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -22,9 +27,11 @@ export function makeInput() {
     grab: false, use: false,   // held
     tablet: false,
     tune: false,               // the held pair of buttons
+    trigger: false,            // either trigger, held (the title's way to start)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), grip, rot (the grip's turn, x y z w) } in the headset's floor space
-    // what the hands did, for the rules to take (hands.js fills these; take() hands them over and empties them):
-    acts: { sw: -1, hide: -1, door: -1, fix: -1, lures: [], throws: [] },
+    // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
+    fresh: { use: false, closed: false, opened: false, cam: false },
+    pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
   let running = false, snapArmed = true;
@@ -64,19 +71,50 @@ export function makeInput() {
     } else wish.turn = tx;
     if (edge('crouch', pressed(R, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
-    wish.grab = pressed(L, 1);
-    wish.use = pressed(L, 0);
+    const grab = pressed(L, 1), use = pressed(L, 0);
+    if (grab && !wish.grab) wish.fresh.closed = true;
+    if (!grab && wish.grab) wish.fresh.opened = true;
+    if (use) wish.fresh.use = true;
+    wish.grab = grab; wish.use = use;
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
+    if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
+    wish.trigger = pressed(L, 0) || pressed(R, 0);
+    wish.pictures++;
     return wish;
   }
-  function reset() { running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0; wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = false; take(); for (const k in was) delete was[k]; }
-  // the rules' side takes what the hands did since it last asked: a switch pressed, a hiding spot or a door opened,
-  // lures set going, things thrown that have landed ({ i, x, y } on the map). `fix` is the job the hand is on now, or -1.
-  function take() {
-    const a = wish.acts, got = { sw: a.sw, hide: a.hide, door: a.door, fix: a.fix, lures: a.lures, throws: a.throws };
-    a.sw = a.hide = a.door = -1; a.lures = []; a.throws = [];
-    return got;
+  function reset() {
+    running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
+    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false });
+    for (const k in was) delete was[k];
   }
-  return { wish, read, reset, take };
+  return { wish, read, reset };
+}
+
+// VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
+export function makeSource({ input, body, hands, onStart }) {
+  const wish = input.wish;
+  let asked = 0, last = null;
+  return {
+    name: 'VR sticks and hands',
+    // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
+    start(seed) { wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false }); onStart?.(seed); },
+    stop() {},
+    // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
+    read(b) {
+      const f = wish.fresh, a = body.ask(wish, b);
+      // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
+      const use = (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b));
+      const i = {
+        move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: f.opened && b.holding >= 0,
+        tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
+      };
+      f.use = f.closed = f.opened = f.cam = false;
+      asked++; last = i;
+      return i;
+    },
+    get asked() { return asked; }, get last() { return last; },
+  };
 }
