@@ -1,6 +1,7 @@
 // Stand-ins, group "Music": the three creatures' warning layers (each three loops: far, nearer, nearest), the three
 // hunt stings and dawn. Every one is a stand-in made of tones and filtered noise and is replaced by a take in Phase 6.
-import { SR, zeros, len, white, brown, lp, hp, bp, shape, gain, tone, modes, add, addWrap, mix, fade, drive, loopOf, fit, cents, swell, pluck, noiseHit, between } from '../synth.js';
+import { SR, zeros, len, white, brown, lp, hp, bp, shape, gain, tone, modes, add, addWrap, mix, fade, drive, loopOf, fit, cents, swell, pluck, noiseHit, between, steady } from '../synth.js';
+import { N } from '../numbers.js';
 
 const L = 8;                                   // every warning loop is 8 s
 const TAU = Math.PI * 2;
@@ -67,11 +68,19 @@ function box(rnd, side, { octave = 1, each = 0.5, off = 30, wow = 0, level = 1, 
 }
 
 // ---- the Listener: high scraped strings and breath
+// The breath is in its colour and not in its level: breathing in is the high band, breathing out the low one, and
+// the two cross so that the level holds (a level that fell with every breath out read as the creature going away).
 function breath(rnd, side) {
   const n = white(L + 0.5, rnd);
-  const x = loopOf(mix(L + 0.5, [[bp(n, 2100, 2.5), 0, 1], [bp(n, 3800, 3.5), 0, 0.7], [hp(n, 6500), 0, 0.12]]), L, 0.5);
+  const inn = loopOf(mix(L + 0.5, [[bp(n, 3800, 3.5), 0, 1], [hp(n, 6500), 0, 0.2]]), L, 0.5), out = loopOf(bp(white(L + 0.5, rnd), 2100, 2.5), L, 0.5);
+  const a = Math.sqrt(1e-12 + inn.reduce((s, v) => s + v * v, 0) / inn.length), b = Math.sqrt(1e-12 + out.reduce((s, v) => s + v * v, 0) / out.length);
   // in for 1.5 s, out for 2.5 s, twice a loop; the two sides breathe a little apart
-  return shape(x, (t) => { const u = ((t + side * 0.15) % 4) / 4; return u < 0.375 ? 0.25 + 0.75 * Math.sin(Math.PI * u / 0.375) ** 2 * 0.6 : 0.25 + 0.75 * Math.sin(Math.PI * (u - 0.375) / 0.625) ** 1.5; });
+  const x = zeros(L);
+  for (let i = 0; i < x.length; i++) {
+    const u = (((i / SR + side * 0.15) % 4) / 4), k = u < 0.375 ? Math.sin(Math.PI * u / 0.375) ** 2 : 0;       // how far into the breath in
+    x[i] = inn[i] / a * Math.sqrt(k) + out[i] / b * Math.sqrt(1 - k);
+  }
+  return x;
 }
 function scraped(rnd, side, pitches, { trem = 0, band = 3000, glide = 0 }) {
   const x = zeros(L + 0.5);
@@ -124,7 +133,8 @@ function dawn(rnd, side, lost) {
   return x;
 }
 
-const loop = (make) => ({ loop: true, make: (rnd) => two((s) => make(rnd, s)) });
+// every warning loop is held to its own level round the loop: what grows is the distance, and nothing else (N.music.keep)
+const loop = (make) => ({ loop: true, make: (rnd) => steady(two((s) => make(rnd, s)), N.music.keep, N.music.window, 3) });
 const hit = (make) => ({ make: (rnd) => two((s) => make(rnd, s)) });
 
 export default {
