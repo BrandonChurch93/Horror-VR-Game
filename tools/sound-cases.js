@@ -75,10 +75,13 @@ function table() {
   T.push(['out of hiding', [{ what: 'out of hiding' }]], ['dawn, the chain drops', [{ what: 'dawn', chain: true }], { ear: { x: 30, z: 33, yaw: Math.PI } }], ['dawn, a fault left', [{ what: 'dawn', chain: false }], { ear: { x: 30, z: 33, yaw: Math.PI } }],
     ['doors unchain', [{ what: 'doors unchain' }], { ear: { x: 30, z: 33, yaw: Math.PI } }]);
   // the six the kit lists that the list of sounds does not name yet (R17): played the day their `what` comes
-  T.push(['hour chime', [{ what: 'hour chime', hour: 1 }]], ['heartbeat', [{ what: 'heartbeat' }]], ['heartbeat, hard', [{ what: 'heartbeat', fear: 1 }]],
-    ['breath, calm', [{ what: 'breath', pace: 'calm' }]], ['breath, hard', [{ what: 'breath', pace: 'hard' }]],
+  // (the first of each pair is the entry as the night builder's `night-05` gives it, STATED Dec 11, 3:46 PM MT; the others are this table's own)
+  T.push(['hour', [{ what: 'hour', hour: 1 }]], ['hour chime', [{ what: 'hour chime', hour: 1 }]],
+    ['heartbeat, calm', [{ what: 'heartbeat', near: 0, hunted: false, hunter: null, hiding: false }]], ['heartbeat, hunted', [{ what: 'heartbeat', near: 0.3, hunted: true, hunter: 11, hiding: false }]], ['heartbeat, nearest', [{ what: 'heartbeat', near: 1, hunted: true, hunter: 0.5, hiding: true }]], ['heartbeat, by the music', [{ what: 'heartbeat' }]],
+    ['breath, fast', [{ what: 'breath', how: 'fast' }]], ['breath, held', [{ what: 'breath', how: 'held' }]], ['breath, calm', [{ what: 'breath', pace: 'calm' }]],
+    ['cloth, crouch', [{ what: 'cloth', why: 'crouch' }]], ['cloth, stand', [{ what: 'cloth', why: 'stand' }]], ['cloth, hide', [{ what: 'cloth', why: 'hide' }]], ['cloth, out', [{ what: 'cloth', why: 'out' }]],
     ['cloth, sneak', [{ what: 'cloth', pace: 'sneak' }]], ['cloth, walk', [{ what: 'cloth', pace: 'walk' }]], ['cloth, run', [{ what: 'cloth', pace: 'run' }]],
-    ['title', [{ what: 'title' }]], ['catch', [{ what: 'catch', who: 'statue' }]]);
+    ['title', [{ what: 'title' }]], ['catch hit', [{ what: 'catch hit', who: 'statue', after: 0 }]], ['catch', [{ what: 'catch', who: 'statue' }]]);
   return T;
 }
 
@@ -515,24 +518,25 @@ async function six() {
   const lines = [], data = {}, one = (what, o = {}) => [{ what, ...o }];
   // the heart: how often it beats in 8 s, by what the entry says, and by the warning music when it says nothing
   const beatsIn = async (label, add, base = quietStep) => { const d = await added({ n: 32, tail: 0.5, base, baseKey: label, add }); return { what: label, beats: d.facts.played['heart.beat'] ?? 0, level: dB(A.rms(d, 'effects', 0, 8)) }; };
-  const H = N.heart, hearts = [
-    await beatsIn('nothing near', () => one('heartbeat')), await beatsIn('the Listener at 8 m', () => one('heartbeat'), () => [near('listener', 8)]), await beatsIn('the Listener at the feet', () => one('heartbeat'), () => [near('listener', 0)]),
-    await beatsIn('fear 1', () => one('heartbeat', { fear: 1 })), await beatsIn('rate 100', () => one('heartbeat', { rate: 100 })), await beatsIn('the Statue at the feet', () => one('heartbeat'), () => [near('statue', 0)]),
+  const H = N.heart, rateOf = (k) => H.rate[0] + (H.rate[1] - H.rate[0]) * k, hearts = [
+    await beatsIn('`near` 0', () => one('heartbeat', { near: 0, hunted: false })), await beatsIn('`near` 0.5', () => one('heartbeat', { near: 0.5, hunted: false })), await beatsIn('`near` 1', () => one('heartbeat', { near: 1, hunted: true })),
+    await beatsIn('`near` 0.2 and `hunted`', () => one('heartbeat', { near: 0.2, hunted: true })), await beatsIn('`rate` 100', () => one('heartbeat', { rate: 100 })),
+    await beatsIn('no field, the Listener at the feet', () => one('heartbeat'), () => [near('listener', 0)]), await beatsIn('no field, the Statue at the feet', () => one('heartbeat'), () => [near('statue', 0)]),
   ];
   data.hearts = hearts;
-  const want = [H.rate[0], (H.rate[0] + H.rate[1]) / 2, H.rate[1], H.rate[1], 100, H.rate[1]].map((r) => r / 60 * 8);
-  lines.push(line(hearts.every((h, i) => Math.abs(h.beats - want[i]) <= 1.5) && hearts[2].level > hearts[1].level && hearts[1].level > hearts[0].level, 'the heart beats by what its entry says, and by how near a creature is when it says nothing',
+  const want = [rateOf(0), rateOf(0.5), rateOf(1), rateOf(Math.max(0.2, H.hunted)), 100, rateOf(1), rateOf(1)].map((r) => r / 60 * 8);
+  lines.push(line(hearts.every((h, i) => Math.abs(h.beats - want[i]) <= 1.5) && hearts[2].level > hearts[1].level && hearts[1].level > hearts[0].level && hearts[5].level > hearts[0].level, 'the heart beats by what its entry says, and by how near a creature is when it says nothing',
     `beats in 8 s: ${hearts.map((h, i) => `${h.what} ${h.beats} (${want[i].toFixed(1)} asked)`).join(', ')}; the effects stem holds ${hearts.map((h) => h.level).join(', ')} dBFS in the same order (under the Statue's music the effects give up the low part of the range, where the heart is, so that the music is not covered: the heart is quieter there than under the other two)`));
   // breath and cloth: how many in 8 s, and that they stop
-  const count = async (what, o, start) => { const d = await added({ n: 48, tail: 0.5, add: (i) => (i < 32 ? one(what, o) : []) }); let c = 0; for (const [k, v] of Object.entries(d.facts.played)) if (k.startsWith(start)) c += v; return { count: c, level: dB(A.rms(d, 'mix', 0, 8)), after: dB(A.rms(d, 'mix', 11.5, 12.5)) }; };
-  const br = { calm: await count('breath', { pace: 'calm' }, 'breath.calm'), hard: await count('breath', { pace: 'hard' }, 'breath.hard'), run: await count('breath', { pace: 'run' }, 'breath.hard') };
-  const cl = { sneak: await count('cloth', { pace: 'sneak' }, 'cloth.'), walk: await count('cloth', { pace: 'walk' }, 'cloth.'), run: await count('cloth', { pace: 'run' }, 'cloth.') };
+  const count = async (what, o, start, steps = 32) => { const d = await added({ n: 48, tail: 0.5, add: (i) => (i < steps ? one(what, o) : []) }); let c = 0; for (const [k, v] of Object.entries(d.facts.played)) if (k.startsWith(start)) c += v; return { count: c, level: dB(A.rms(d, 'mix', 0, 8)), after: dB(A.rms(d, 'mix', 11.5, 12.5)) }; };
+  const br = { calm: await count('breath', { pace: 'calm' }, 'breath.calm'), fast: await count('breath', { how: 'fast' }, 'breath.hard'), run: await count('breath', { pace: 'run' }, 'breath.hard'), held: await count('breath', { how: 'held' }, 'breath.') };
+  const cl = { sneak: await count('cloth', { pace: 'sneak' }, 'cloth.'), walk: await count('cloth', { pace: 'walk' }, 'cloth.'), run: await count('cloth', { pace: 'run' }, 'cloth.'), crouch: await count('cloth', { why: 'crouch' }, 'cloth.', 1), hide: await count('cloth', { why: 'hide' }, 'cloth.', 1) };
   data.breath = br; data.cloth = cl;
-  lines.push(line(Math.abs(br.calm.count - N.breath.calm.rate * 16) <= 1 && Math.abs(br.hard.count - N.breath.hard.rate * 16) <= 1 && br.run.count === br.hard.count && br.hard.level > br.calm.level && br.calm.after < -90
-    && cl.sneak.count < cl.walk.count && cl.walk.count < cl.run.count && cl.run.after < -90, 'breath comes in and out by its pace, and cloth with the body; both stop with their entries',
-    `in 8 s: calm breath ${br.calm.count} halves (in or out) at ${br.calm.level} dBFS, hard ${br.hard.count} at ${br.hard.level} dBFS (the pace \`run\` gives the same ${br.run.count}); cloth: sneak ${cl.sneak.count} rustles at ${cl.sneak.level} dBFS, walk ${cl.walk.count} at ${cl.walk.level}, run ${cl.run.count} at ${cl.run.level}; 4 s after the last entry (a breath begun is let out): ${br.calm.after} and ${cl.run.after} dBFS`));
+  lines.push(line(Math.abs(br.calm.count - N.breath.calm.rate * 16) <= 1 && Math.abs(br.fast.count - N.breath.hard.rate * 16) <= 1 && br.run.count === br.fast.count && br.fast.level > br.calm.level && br.calm.after < -90 && br.held.count === 1
+    && cl.sneak.count < cl.walk.count && cl.walk.count < cl.run.count && cl.run.after < -90 && cl.crouch.count === 1 && cl.hide.count === 1, 'breath comes in and out by how it is breathed, and cloth with the body; both stop with their entries',
+    `in 8 s: \`how\` \`fast\`: ${br.fast.count} halves (in or out) at ${br.fast.level} dBFS (the pace \`run\` gives the same ${br.run.count}); \`how\` \`held\` for 8 s: ${br.held.count} breath in and nothing after it; calm (no entry of the list asks for it yet): ${br.calm.count} halves at ${br.calm.level} dBFS; cloth: one entry with \`why\` \`crouch\`: ${cl.crouch.count} rustle, \`hide\`: ${cl.hide.count}; every step with a pace: sneak ${cl.sneak.count} rustles at ${cl.sneak.level} dBFS, walk ${cl.walk.count} at ${cl.walk.level}, run ${cl.run.count} at ${cl.run.level}; 4 s after the last entry (a breath begun is let out): ${br.calm.after} and ${cl.run.after} dBFS`));
   // the hour chime: once, not placed (the same in both ears wherever the ear is)
-  const chime = await added({ n: 20, tail: 0, add: (i) => (i === 2 ? one('hour chime', { hour: 1 }) : []) }), chimeFar = await added({ n: 20, tail: 0, ear: { x: 6, z: 5, yaw: 1 }, add: (i) => (i === 2 ? one('hour chime', { hour: 1 }) : []) });
+  const chime = await added({ n: 20, tail: 0, add: (i) => (i === 2 ? one('hour', { hour: 1 }) : []) }), chimeFar = await added({ n: 20, tail: 0, ear: { x: 6, z: 5, yaw: 1 }, add: (i) => (i === 2 ? one('hour', { hour: 1 }) : []) });
   data.chime = { level: dB(A.rms(chime, 'mix', 0.5, 1.5)), left: dB(A.rms(chime, 'mix', 0.5, 1.5, 0)), right: dB(A.rms(chime, 'mix', 0.5, 1.5, 1)), dock: dB(A.rms(chimeFar, 'mix', 0.5, 1.5)), played: chime.facts.played['hour.chime'] };
   lines.push(line(data.chime.played === 1 && data.chime.level > -50 && Math.abs(data.chime.left - data.chime.right) < 0.1 && Math.abs(data.chime.level - data.chime.dock) < 0.1, 'the hour chime sounds once, the same wherever the guard stands',
     `started ${data.chime.played} time; its first second in the Great Hall ${data.chime.level} dBFS (left ${data.chime.left}, right ${data.chime.right}), in the loading dock ${data.chime.dock} dBFS`));
@@ -540,20 +544,22 @@ async function six() {
   // A chase to the catch: the creature 1 m off with its music at its fullest, the guard running; nothing after the scream's step
   const chase = (who, entries) => script({ n: 7, tail: 3, base: () => [], add: (i) => [near(who, 1), cr(who, 30, 20.5, { mode: 'chase' }), { what: 'steps', pace: 'run', x: HALL.x, z: HALL.z }, ...(i === 6 ? entries : [])] });
   const T0 = 6 * dt, when = (r) => { let p = 0, at = 0; for (const x of [r.ch[0], r.ch[1]]) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > p) { p = v; at = i / r.rate; } } return at; };
-  const hitOf = async (who, label, entries) => {
+  const AFTER = { statue: 0.82, lamp: 0.4, listener: 0.4 };     // s into the step, as the list gives it (STATED by the night builder, Dec 11, 3:46 PM MT)
+  const hitOf = async (who, label, entries, after) => {
     const d = await A.render(chase(who, entries)), only = await A.render(chase(who, one('scream', { who })));
     const x = A.minus(d, only), t0 = A.firstOver(x, 'mix', 1e-4, 0), pk = A.peak(x, 'mix', t0, t0 + 0.3); let half = t0; while (half < t0 + 0.3 && A.peak(x, 'mix', t0, half + 1 / 48000) < pk / 2) half += 1 / 4800;
-    return { who, what: label, first: +(t0 - T0).toFixed(4), half: +((half - t0) * 1000).toFixed(1), peak: dB(pk), left: dB(A.peak(x, 'mix', T0 + N.scream.clear + 0.02, T0 + 0.3)), level: dB(A.rms(x, 'mix', t0, t0 + 0.5)), played: d.facts.played['catch.hit'],
+    return { who, what: label, after, first: +(t0 - T0).toFixed(4), half: +((half - t0) * 1000).toFixed(1), peak: dB(pk), level: dB(A.rms(x, 'mix', t0, t0 + 0.5)), played: d.facts.played['catch.hit'],
       full: +d.top.toFixed(3), raw: +rawPeak(d).toFixed(3), at: +(when(d) - T0).toFixed(3), alone: +only.top.toFixed(3), before: +A.peak(d, 'mix', 0, T0).toFixed(3), hash: await A.hash(d) };
   };
-  const both = (who) => [...one('catch', { who }), ...one('scream', { who })];
-  const hits = []; for (const who of WHO) hits.push(await hitOf(who, 'the hit before the scream in the list', both(who)));
-  hits.push(await hitOf('statue', 'the hit after the scream in the list', both('statue').reverse()));
+  const both = (who, after) => [...one('catch hit', { who, after }), ...one('scream', { who })];
+  const hits = []; for (const who of WHO) hits.push(await hitOf(who, 'as the list gives it', both(who, AFTER[who]), AFTER[who]));
+  hits.push(await hitOf('statue', 'the hit after the scream in the list', both('statue', AFTER.statue).reverse(), AFTER.statue));
+  for (const who of WHO) hits.push(await hitOf(who, 'with the step', both(who, 0), 0));
   data.hits = hits;
-  lines.push(line(hits.every((h) => h.played === 1 && h.first >= 0 && h.first < 0.01 && h.half < 5 && h.peak > -20 && h.full < N.master.knee && h.raw < N.master.knee && h.at >= N.scream.clear && h.alone > h.before && dB(h.alone) > h.peak + 3) && hits[0].hash === hits[3].hash,
-    'the catch hit lands with the scream, at once, wherever it stands in the list; the scream stays the loudest thing and is not bent',
-    `a chase to the catch, the creature 1 m off with its music at its fullest: ` + hits.slice(0, 3).map((h) => `${NAME[h.who]}: the hit's first sound ${Math.round(h.first * 1000)} ms into the step, at half its peak ${h.half} ms later, its peak ${h.peak} dBFS, and ${h.left} dBFS left of it once the scream is going; the highest sample before the catch ${h.before}, of the scream without the hit ${h.alone} (${dB(h.alone)} dBFS), with it ${h.full} (${dB(h.full)} dBFS), ${Math.round(h.at * 1000)} ms into the step`).join('; ')
-    + `; the sum before the master never passes ${Math.max(...hits.map((h) => h.raw))}, under the ${N.master.knee} where it starts to bend. With the hit after the scream in the list the samples are the same (SHA-256 ${hits[3].hash.slice(0, 16)})`));
+  lines.push(line(hits.every((h) => h.played === 1 && h.first >= h.after && h.first < h.after + 0.01 && h.half < 5 && h.peak > -20 && h.full < N.master.knee && h.raw < N.master.knee && h.alone > h.before && dB(h.alone) > h.peak + 3) && hits[0].hash === hits[3].hash,
+    'the catch hit lands when the list says, wherever it stands in the list; the scream stays the loudest thing and is not bent',
+    `a chase to the catch, the creature 1 m off with its music at its fullest: ` + hits.slice(0, 3).map((h) => `${NAME[h.who]}, the hit asked ${h.after} s into the step: its first sound ${Math.round(h.first * 1000)} ms in, at half its peak ${h.half} ms later, its peak ${h.peak} dBFS; the highest sample before the catch ${h.before}, of the scream without the hit ${h.alone} (${dB(h.alone)} dBFS), with it ${h.full} (${dB(h.full)} dBFS)`).join('; ')
+    + `. With the hit at the step itself (the scream starts ${N.scream.clear} s later): ${hits.slice(4).map((h) => `${NAME[h.who]} ${h.full}`).join(', ')}. The sum before the master never passes ${Math.max(...hits.map((h) => h.raw))}, under the ${N.master.knee} where it starts to bend. With the hit after the scream in the list the samples are the same (SHA-256 ${hits[3].hash.slice(0, 16)})`));
   // the title's music: a loop while its entries last; it comes up, holds, and goes
   const ti = await added({ n: 48, tail: 0, add: (i) => (i < 32 ? one('title') : []) }), secs = []; for (let t = 0; t < 12; t++) secs.push(dB(A.rms(ti, 'music', t, t + 1)));
   data.title = { secs, effects: dB(A.rms(ti, 'effects', 0, 12)), played: ti.facts.played['music.title'] };

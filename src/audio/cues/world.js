@@ -263,9 +263,9 @@ const others = {
   'dawn.chime': (r) => { const x = zeros(5.5); for (const t of [0, 1.6]) add(x, modes(4, [[220, 1, 1.8], [261, 0.5, 1.4], [440, 0.7, 1.1], [554, 0.3, 0.8], [660, 0.35, 0.6], [880, 0.2, 0.45]]), t, 1); add(x, noiseHit(r, 0.02, 1500, 1, 0.004), 0, 0.4); return x; },
   // the night's clock turning an hour: one stroke of a small bell, wherever the guard is (dawn has the big clock at the doors)
   'hour.chime': (r) => mix(3.2, [[modes(3.2, [[392, 1, 1.1], [466, 0.45, 0.8], [784, 0.6, 0.6], [1175, 0.3, 0.35], [1568, 0.15, 0.2]]), 0, 1], [noiseHit(r, 0.015, 2200, 1, 0.003), 0, 0.3]]),
-  // the catch hit, apart from the scream: a blow with nothing before it. A crack and a boom falling in pitch that are all but over when the
-  // scream starts 0.04 s later, and a low clang dying under it
-  'catch.hit': (r) => mix(1.6, [[shape(tone(0.4, (t) => 42 + 110 * Math.exp(-t / 0.03), 'sin'), pluck(0.001, 0.035)), 0, 1.6], [shape(hp(white(0.12, r), 700), pluck(0.0003, 0.012)), 0, 1], [noiseHit(r, 0.5, 240, 0.7, 0.12), 0, 0.12], [metal(r, 1.4, 96, 0.5, 0.8, 6), 0.002, 0.1]]),
+  // the catch hit, apart from the scream: a blow with nothing before it: a boom falling in pitch, a crack, a low clang dying.
+  // The list has it land inside the scream (0.4 to 0.82 s in), so its level (numbers.js) is what keeps the two from bending the master
+  'catch.hit': (r) => mix(1.6, [[shape(tone(1.2, (t) => 42 + 110 * Math.exp(-t / 0.05), 'sin'), pluck(0.001, 0.32)), 0, 1.6], [shape(hp(white(0.12, r), 700), pluck(0.0003, 0.015)), 0, 1], [noiseHit(r, 0.5, 240, 0.7, 0.12), 0, 0.8], [metal(r, 1.4, 96, 0.5, 0.8, 6), 0.002, 0.5]]),
   'dawn.chain': (r) => chain(r, 1.3, true),
   'doors.unchain': (r) => chain(r, 0.8, false),
 };

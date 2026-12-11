@@ -26,7 +26,9 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   let pictures = 0;         // pictures drawn since the last step
   let ticked = -1, moves = 0;
   const let_ = { state: 0, pictures: 0, hidden: 0, rest: 0 };   // how often the loops were let go, and why
-  let titled = false;       // the title's music was asked for (N.title.byPhase)
+  let titled = false;       // the title's music was asked for (N.title.on)
+  let screen;               // what the game shows, where it says so: 'title', 'night', 'caught' or 'dawn' (game.onScreen)
+  if (typeof game.onScreen === 'function') game.onScreen((s) => { screen = s; });
   let resting = false;      // rest(true) was called: the game has stopped in a way its state does not say (a headset taken off)
   const lead = N.live.lead;
   const phaseOf = () => game.phase;                              // 'title', 'night', 'caught', 'dawn' (src/game/game.js); undefined if the game does not say
@@ -78,8 +80,8 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     const now = ctx.currentTime, ph = phaseOf();
     if (held && ph !== undefined && ph !== 'night') letGo('state');
     else if (held && picture && ++pictures > N.live.pictures) letGo('pictures');
-    // the title's music, by the game's phase (off as shipped: N.title.byPhase)
-    const title = N.title.byPhase && ph === 'title';
+    // the title's music, while the game shows its title (off as shipped: N.title.on)
+    const title = N.title.on && (screen ?? ph) === 'title';
     if (title !== titled) { sound.title(title, Math.max(now + lead, head)); titled = title; }
     if (now - ticked < 0.5 / N.live.follow) return;              // the picture and the timer both come here: once is enough
     ticked = now;

@@ -111,15 +111,20 @@ export const N = {
   // the guard's own body and the screens: the six cues the kit lists that the list of sounds does not name yet (R17)
   heart: {
     rate: [64, 150],       // beats a minute: calm, and at its hardest
-    level: [0.5, 1],       // the same two ends. How hard is the entry's `fear` (0 to 1) or its `rate`; with neither, how near the warning music says a creature is
+    level: [0.5, 1],       // the same two ends. How hard is the entry's `near` or `fear` (0 to 1) or its `rate`; with none, how near the warning music says a creature is
+    hunted: 0.6,           // a hunted heart (the entry's `hunted`) is never calmer than this, 0 to 1
   },
   breath: {
     calm: { rate: 0.25, level: 0.6 }, hard: { rate: 0.75, level: 1 },   // breaths a second (one in and one out), and level
-    of: { calm: 'calm', hard: 'hard', sneak: 'calm', walk: 'calm', run: 'hard' },   // the entry's `pace`, by either set of names
+    held: { rate: 0, level: 0.7 },                                      // a breath taken in once and held: nothing after it
+    of: { fast: 'hard', held: 'held', calm: 'calm', hard: 'hard', sneak: 'calm', walk: 'calm', run: 'hard' },   // the entry's `how` (the list's words: `fast`, `held`) or `pace`
   },
-  cloth: { sneak: { rate: 1, level: 0.5 }, walk: { rate: 1.35, level: 0.8 }, run: { rate: 1.8, level: 1 } },   // rustles a second by pace: one for two footfalls
+  cloth: {
+    sneak: { rate: 1, level: 0.5 }, walk: { rate: 1.35, level: 0.8 }, run: { rate: 1.8, level: 1 },   // rustles a second by `pace`: one for two footfalls
+    crouch: { rate: 1, level: 0.8 }, stand: { rate: 1, level: 0.8 }, hide: { rate: 1, level: 1 }, out: { rate: 1, level: 1 },   // one rustle for a move, by the entry's `why`
+  },
   title: {
-    byPhase: false,        // true: the title's music also starts when the game's phase is 'title' (no rules step happens there, so no list can ask for it). Off until the lead says
+    on: false,             // true: the title's music plays while the game shows its title (`game.onScreen`, or `game.phase` in a game without it; no rules step happens there, so no list can ask for it). Off until the lead says
     attack: 2, release: 1.5,   // s for it to come up, and to go under a night's first step
   },
   // the check "can be read": every entry of the list of sounds, measured where it is meant to be heard from
@@ -133,7 +138,7 @@ export const N = {
     // `creature`: see above
     from: {
       music: 'ear', sting: 'ear', steps: 'ear', 'in hiding': 'ear', 'out of hiding': 'ear', 'hunt starts': 'ear', 'hunt ends': 'ear', scream: 'ear', dawn: 'ear', 'doors unchain': 'ear',
-      'hour chime': 'ear', heartbeat: 'ear', breath: 'ear', cloth: 'ear', title: 'ear', catch: 'ear',
+      hour: 'ear', 'hour chime': 'ear', heartbeat: 'ear', breath: 'ear', cloth: 'ear', title: 'ear', 'catch hit': 'ear', catch: 'ear',
       fixing: 'hands', 'fault fixed': 'hands', 'light on': 'hands', 'light off': 'hands', 'dead switch': 'hands', knocked: 'hands', 'lure starts': 'hands',
       landed: 'thrown',
       fault: 'room', 'fault starts': 'room', lure: 'room', 'breaker pops': 'room', 'light put out': 'room', 'fire door bangs': 'room', wake: 'room',
@@ -158,7 +163,7 @@ export const N = {
     'music.': -3, 'music.statue.0': -1, 'music.statue.1': -3, 'music.statue.2': -6,
     'music.lamp.0': -4, 'music.lamp.1': -1, 'music.lamp.2': -5,
     'music.listener.0': -3, 'music.listener.1': -3, 'music.listener.2': -6,
-    'music.dawn': -10, 'music.title': -9, 'sting.': -7, 'hour.': -12, 'catch.': -8,
+    'music.dawn': -10, 'music.title': -9, 'sting.': -7, 'hour.': -12, 'catch.': -16,
     'creature.': -12, 'creature.statue.footfall': -9, 'creature.statue.grind': -6,
     'creature.lamp.whine': -7, 'creature.lamp.breath': -12, 'creature.lamp.foot': -16, 'creature.lamp.neck': -14,
     'creature.listener.click': -11, 'creature.listener.claw': -18, 'creature.listener.ear': -16,

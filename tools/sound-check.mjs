@@ -71,7 +71,7 @@ const SETUP = `
 `;
 const ATTACH = async () => {
   const { attachSound } = await import('/src/audio/index.js');
-  const game = { phase: 'night', fn: null, onSounds(fn) { this.fn = fn; }, state: () => ({ phase: 'night', player: { flashlight: true, tablet: false }, lit: ['hall'], effects: {} }) };
+  const game = { phase: 'night', fn: null, onSounds(fn) { this.fn = fn; }, ...(window.__withScreen ? { onScreen(fn) { window.__screen = fn; fn('title'); } } : {}), state: () => ({ phase: 'night', player: { flashlight: true, tablet: false }, lit: ['hall'], effects: {} }) };
   const session = { body: { state: { x: 30, z: 21.5, yaw: 0 } } };
   const t0 = performance.now();
   const sound = attachSound(game);
@@ -160,29 +160,33 @@ async function live() {
     say({ ok: out.otherRate.rate === 44100 && top > 1e-3 && !out.otherRate.facts.missing.length, name: 'live: a browser that gives another rate than the one asked for still sounds',
       detail: `a context forced to ${out.otherRate.rate} Hz: ${out.otherRate.facts.loops.length} loops held after 8 steps, highest sample at the way out ${top.toFixed(3)}` });
   }
-  // the title's music by the game's phase: off as shipped; with N.title.byPhase it plays at the title and goes with the night's first step
+  // the title's music: off as shipped; with N.title.on it plays while the game shows its title and goes with the night's first step.
+  // `how`: 'phase' (a game that only has `phase`) or 'screen' (a game with `onScreen`, which calls back at each change and once at the start)
   {
-    const run = async (byPhase) => {
+    const run = async (on, how) => {
       const q = await open('', SETUP);
-      if (byPhase) await q.evaluate(async () => { (await import('/src/audio/numbers.js')).N.title.byPhase = true; });
-      await q.evaluate(ATTACH); await q.evaluate(() => { window.__live.game.phase = 'title'; });
+      if (on) await q.evaluate(async () => { (await import('/src/audio/numbers.js')).N.title.on = true; });
+      await q.evaluate((h) => { window.__withScreen = h === 'screen'; }, how);
+      await q.evaluate(ATTACH);
+      await q.evaluate(() => { window.__live.game.phase = 'title'; });
       await q.keyboard.press('KeyW');
       await q.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 60000 }).catch(() => {});
       const has = () => window.__live.sound.facts().loops.includes('title');
-      if (byPhase) { await q.waitForFunction(has, null, { timeout: 20000 }).catch(() => {}); await q.waitForFunction(() => window.__peak() > 1e-3, null, { timeout: 20000 }).catch(() => {}); }
+      if (on) { await q.waitForFunction(has, null, { timeout: 20000 }).catch(() => {}); await q.waitForFunction(() => window.__peak() > 1e-3, null, { timeout: 20000 }).catch(() => {}); }
       else await q.waitForFunction(() => window.__ctx.currentTime > 1, null, { timeout: 20000 }).catch(() => {});
       const at = await q.evaluate(() => ({ loops: window.__live.sound.facts().loops, peak: window.__peak(), played: window.__live.sound.facts().played['music.title'] ?? 0 }));
-      await q.evaluate(() => { window.__live.game.phase = 'night'; window.__step(); });
+      await q.evaluate(() => { window.__live.game.phase = 'night'; window.__screen?.('night'); window.__step(); });
       await q.waitForFunction(() => { const l = window.__live.sound.facts().loops; return l.length > 0 && !l.includes('title'); }, null, { timeout: 20000 }).catch(() => {});
       const night = await q.evaluate(() => ({ loops: window.__live.sound.facts().loops, played: window.__live.sound.facts().played['music.title'] ?? 0 }));
       await q.close();
       return { at, night };
     };
-    const shipped = await run(false), on = await run(true);
-    out.title = { shipped, on };
-    say({ ok: shipped.at.loops.length === 0 && shipped.at.played === 0 && on.at.loops.join() === 'title' && on.at.peak > 1e-3 && on.at.played === 1 && on.night.loops.length > 0 && !on.night.loops.includes('title') && on.night.played === 1,
+    const shipped = await run(false, 'screen'), byPhase = await run(true, 'phase'), byScreen = await run(true, 'screen');
+    out.title = { shipped, byPhase, byScreen };
+    const good = (r) => r.at.loops.join() === 'title' && r.at.peak > 1e-3 && r.at.played === 1 && r.night.loops.length > 0 && !r.night.loops.includes('title') && r.night.played === 1;
+    say({ ok: shipped.at.loops.length === 0 && shipped.at.played === 0 && good(byPhase) && good(byScreen),
       name: 'live: the title\'s music is ready and off; switched on, it plays at the title and goes with the night\'s first step',
-      detail: `as shipped (N.title.byPhase false), the game at its title, a key pressed: ${shipped.at.loops.length} loops, the title's music started ${shipped.at.played} times; with it true: loops held at the title: ${on.at.loops.join(', ') || 'none'}, highest sample at the way out ${on.at.peak.toFixed(3)}; after the night's first step: ${on.night.loops.length} loops held, the title's among them: ${on.night.loops.includes('title') ? 'yes' : 'no'}` });
+      detail: `as shipped (N.title.on false), the game at its title, a key pressed: ${shipped.at.loops.length} loops, the title's music started ${shipped.at.played} times; with it true, told by \`game.onScreen\`: loops held at the title: ${byScreen.at.loops.join(', ') || 'none'}, highest sample at the way out ${byScreen.at.peak.toFixed(3)}; after the night's first step: ${byScreen.night.loops.length} loops held, the title's among them: ${byScreen.night.loops.includes('title') ? 'yes' : 'no'}; in a game with only \`game.phase\`: ${byPhase.at.loops.join(', ') || 'none'} at the title, ${byPhase.night.loops.length} loops after, the title's among them: ${byPhase.night.loops.includes('title') ? 'yes' : 'no'}` });
   }
   results.live = out;
 }

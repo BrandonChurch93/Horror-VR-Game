@@ -159,34 +159,42 @@ export const PLAY = {
   'hour chime'(c) { c.e.shot('hour.chime', { when: c.when }); },
   // every step the heart is heard. `rate` (beats a minute) or `fear` (0 to 1) says how hard; with neither, it follows
   // how near the warning music said a creature was in the step before
+  // The list gives `near` (0 to 1) and `hunted`: `near` is taken as how hard, and a hunted heart is never calmer than N.heart.hunted
   heartbeat(c, s) {
-    const H = N.heart, k = clamp(s.fear ?? (s.rate != null ? (s.rate - H.rate[0]) / (H.rate[1] - H.rate[0]) : c.mem.near ?? 0));
+    const H = N.heart, k0 = clamp(s.fear ?? s.near ?? (s.rate != null ? (s.rate - H.rate[0]) / (H.rate[1] - H.rate[0]) : c.mem.near ?? 0)), k = s.hunted ? Math.max(k0, H.hunted) : k0;
     const m = c.mem.heart ??= { acc: 1, n: -9 }; if (m.n !== c.n - 1) m.acc = 1;
     m.n = c.n;
     for (const f of beats(m, (s.rate ?? lerp(H.rate[0], H.rate[1], k)) / 60 * c.dt)) c.e.shot('heart.beat', { when: c.when + f * c.dt, level: lerp(H.level[0], H.level[1], k) / (c.mem.under ?? 1) });   // the effects fall back under the music; the heart must not fall as a creature nears
   },
-  // every step the guard's breath is heard: in and out in turn. `pace`: `calm` or `hard` (or the feet's `sneak`, `walk`, `run`)
+  // every step the guard's breath is heard: in and out in turn. `how` (the list's word): `fast`, or `held`: one breath taken
+  // in and then nothing for as long as it is held. Also `pace`: `calm` or `hard` (or the feet's `sneak`, `walk`, `run`)
   breath(c, s) {
-    const kind = N.breath.of[s.pace] ?? 'calm', B = N.breath[kind];
-    const m = c.mem.breath ??= { acc: 1, n: -9, out: true }; if (m.n !== c.n - 1) { m.acc = 1; m.out = true; }
-    m.n = c.n;
+    const kind = N.breath.of[s.how ?? s.pace] ?? 'calm', B = N.breath[kind];
+    const m = c.mem.breath ??= { acc: 1, n: -9, out: true, kind: null }, fresh = m.n !== c.n - 1 || m.kind !== kind;
+    if (fresh) { m.acc = 1; m.out = true; }
+    m.n = c.n; m.kind = kind;
+    if (kind === 'held') { if (fresh) c.e.shot(take(c, 'breath.hard.in', 2, 0), { at: 'self', when: c.when, level: B.level }); return; }
     for (const f of beats(m, B.rate * 2 * c.dt)) {
       m.out = !m.out;
       c.e.shot(take(c, `breath.${kind}.${m.out ? 'out' : 'in'}`, 2, f * 97), { at: 'self', when: c.when + f * c.dt, level: B.level });
     }
   },
-  // every step the guard's clothes move with the body. `pace` as for the feet
+  // the guard's clothes moving with the body: once for a move (`why`, the list's word: `crouch`, `stand`, `hide`, `out`), or
+  // every step with `pace` as for the feet
   cloth(c, s) {
-    const P = N.cloth[s.pace] ?? N.cloth.walk;
+    const P = N.cloth[s.why ?? s.pace] ?? N.cloth.walk;
     const m = c.mem.cloth ??= { acc: 1, n: -9 }; if (m.n !== c.n - 1) m.acc = 1;
     m.n = c.n;
     for (const f of beats(m, P.rate * c.dt)) c.e.shot(take(c, 'cloth.move', 4, f * 97), { at: 'self', when: c.when + f * c.dt, level: P.level });
   },
-  // every step the title's music plays (the title has no rules step today: see N.title.byPhase and index.js)
+  // every step the title's music plays (the title has no rules step today: see N.title.on and index.js)
   title(c) { c.e.loop('title', 'music.title', { bus: 'music', when: c.when, attack: N.title.attack, release: N.title.release }); },
   // once, the catch hit, apart from the scream. On the creatures' bus, which a scream leaves open; in the face
-  catch(c) { c.e.shot('catch.hit', { bus: 'creatures', when: c.when }); },
+  // `after`: how many seconds into the step it lands (the list gives it with the scream of the same step)
+  'catch hit'(c, s) { c.e.shot('catch.hit', { bus: 'creatures', when: c.when + Math.max(0, s.after ?? 0) }); },
 };
+PLAY.catch = PLAY['catch hit'];       // the names this table listened for before the list gave its own
+PLAY.hour = PLAY['hour chime'];
 const P_SIDE = N.steps.side;
 
 // a creature's voice at its own place (its `creature` entry of the same step), or at the ear if it has none
