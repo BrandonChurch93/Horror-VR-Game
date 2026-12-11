@@ -19,7 +19,7 @@ const size = { width: +a.width, height: +a.height };
 const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
 const emulatorVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/iwer/package.json'), 'utf8')).version;
 
-const checks = [];
+const checks = [], shots = [];
 let pass = true;
 let seen = { pictures: 0, step: 0 }, mark = { pictures: 0, step: 0 };      // the counts last read from the page, and at the line before
 const track = (st) => { if (st && st.counts) seen = { pictures: st.counts.pictures, step: st.step }; return st; };
@@ -61,7 +61,18 @@ try {
   const until = async (good, most = 1200, every = 2) => { let st = await state(); const end = st.step + most; while (!good(st) && st.step < end) st = await after(every); return st; };
   const probe = () => xr(() => window.__gameXR.probe());
   const G = (f, arg) => page.evaluate(f, arg);
-  const shot = (tag) => (a.shot ? page.screenshot({ path: path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, `-${tag}$1`)), ...(/\.jpe?g$/i.test(String(a.shot)) ? { type: 'jpeg', quality: 88 } : {}) }) : null);
+  // a picture as the headset is given it: read inside the page in the very frame that drew it (the test browser's own
+  // screenshot takes seconds here, and the game goes on meanwhile). Answers the state of that frame.
+  const shot = async (tag) => {
+    if (!a.shot) return null;
+    const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, `-${tag}$1`)), jpg = /\.jpe?g$/i.test(file);
+    const p = await xr(([type, q]) => (window.__gameXR.state().presenting ? window.__gameXR.picture(type, q) : null), [jpg ? 'image/jpeg' : 'image/png', 0.88]);
+    if (!p) { await page.screenshot({ path: file, ...(jpg ? { type: 'jpeg', quality: 88 } : {}) }); return null; }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, Buffer.from(p.url.split(',')[1], 'base64'));
+    shots.push({ tag, file: path.relative(ROOT, file), step: p.state.step, phase: p.state.phase, catchStep: p.state.catch?.steps ?? null });
+    return track(p.state);
+  };
 
   // the emulated headset and controllers
   const headTo = (x, y, z, yawDeg = 0, pitchDeg = 0) => xr(([x, y, z, yw, pt]) => {
@@ -134,7 +145,7 @@ try {
   const tb = st.words.at.screen, tv = tb ? inView(st, [tb.x, tb.y, tb.z]) : { off: 999, far: 0 };
   const titlePic = await probe();
   await shot('title');
-  check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2,
+  check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && st.words.at.screen.fits && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2,
     `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${st.words.screenLines.length - 3} lines of help; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
     'the words are the page\'s own: they still speak of a click and of keys (a REQUEST to the night builder)');
   // the check's night: nothing wakes until the check asks, and the first fault comes 2 s in. These are the numbers in force
@@ -454,8 +465,8 @@ try {
 
   // what the page said in words was on the board in the headset, each time
   out.prompts = prompts;
-  const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40);
-  check('the prompts are seen in the headset', prompts.length >= 5 && same, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' : 'not drawn'}`).join('; '),
+  const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40 && p.board.fits);
+  check('the prompts are seen in the headset', prompts.length >= 5 && same, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
     'the words are the page\'s own: E and Click are keys (a REQUEST to the night builder)');
 
   // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
@@ -506,7 +517,7 @@ try {
     if (cst.catch.steps >= comeSteps && cst.catch.shown) {
       const v = inView(cst, cst.catch.head);
       faces.push({ steps: cst.catch.steps, off: v.off, far: v.far, headYaw: cst.head.yaw, headPitch: cst.head.pitch, dark: cst.veil.dark, turned: turnedHead });
-      if (faces.length === 1) { await shot('catch'); }
+      if (faces.length === 1) { const ps = await shot('catch'); if (ps && ps.phase !== 'caught') break; }
       if (!turnedHead) { await headTo(0.1, 1.5, 0.1, -40, 20); turnedHead = true; cst = await after(1); if (cst.phase !== 'caught') break; continue; }
     }
     cst = await after(2);
@@ -528,7 +539,7 @@ try {
   // the head is still tipped up as it was in the catch; the board stands level in the world, so it is that much under the middle. Level the head.
   await headTo(0.1, 1.5, 0.1, -40, 0);
   const tv2 = offOf(await after(2));
-  check('after the catch: black, then the title with the line on how the night ended', (blackSt.phase !== 'caught' || (blackSt.veil.dark >= 1 && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5)) && title2.phase === 'title' && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
+  check('after the catch: black, then the title with the line on how the night ended', (blackSt.phase !== 'caught' || (blackSt.veil.dark >= 1 && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5)) && title2.phase === 'title' && title2.words.at.screen?.fits && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
     `${blackPic ? `black: darkness ${blackSt.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255` : 'the black fell between two pictures'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
 
   // ---- a second night, short, to 6 AM: the closing words ----
@@ -552,7 +563,7 @@ try {
   check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));
 } finally { await browser.close(); await site.close(); }
 
-out.pass = pass;
+out.pass = pass; if (shots.length) out.pictures = shots;
 out.passed = checks.filter((c) => c.pass).length; out.failed = checks.length - out.passed;
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'out/xrtest.json'), JSON.stringify(out, null, 2) + '\n');

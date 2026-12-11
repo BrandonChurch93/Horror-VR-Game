@@ -193,6 +193,7 @@ export function installXR(o) {
     renderer.clear();
     renderer.render(scene, camera);
     if (probeWanted) { const done = probeWanted; probeWanted = null; done(readEyes()); }
+    if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
     return true;
   }
 
@@ -214,7 +215,7 @@ export function installXR(o) {
   }
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
-  let probeWanted = null;
+  let probeWanted = null, pictureWanted = null;
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
     const gl = renderer.getContext(), s = session.session;
@@ -285,6 +286,8 @@ export function installXR(o) {
   window.__gameXR = {
     enter: () => session.enter(), leave: () => session.leave(), state,
     probe: () => new Promise((res, rej) => { probeWanted = res; setTimeout(() => rej(new Error('no headset frame was drawn in 120 s')), 120000); }),
+    // the next picture as the headset is given it (both eyes side by side), read in the frame that drew it, with the state of that frame
+    picture: (type = 'image/jpeg', quality = 0.88) => new Promise((done) => { pictureWanted = { done, type, quality }; }),
     // resolves once the game has gone on `steps` steps of 1/60 s and a picture has been drawn after them
     // (the check measures against the game's own steps, never against seconds)
     after: (steps) => new Promise((res) => {

@@ -21,7 +21,7 @@ function makeBoard(scene, { width, height, name }) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
   mesh.name = name; mesh.visible = false; mesh.renderOrder = 1000; mesh.frustumCulled = false;
   scene.add(mesh);
-  return { canvas, g, tex, mesh, key: null, placed: false, yaw: 0, at: [0, 0] };
+  return { canvas, g, tex, mesh, key: null, placed: false, yaw: 0, at: [0, 0], fits: true, small: 1 };
 }
 
 // lines: [{ text, size (a share of the board's height), bold, dim }]
@@ -39,16 +39,24 @@ function draw(board, lines, { back }) {
   const { canvas, g } = board, W = canvas.width, H = canvas.height, pad = W * 0.06;
   g.clearRect(0, 0, W, H);
   if (back) { g.fillStyle = 'rgba(8, 9, 11, 0.86)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12); }
-  // first measure, then draw centred top to bottom
-  const rows = [];
-  for (const l of lines) {
-    if (!l || !l.text) continue;
-    const px = Math.round(H * (l.size ?? 0.08));
-    g.font = `${l.bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
-    for (const t of wrap(g, l.text, W - 2 * pad)) rows.push({ t, px, font: g.font, dim: !!l.dim, gap: l.gap ?? 0.45 });
+  // first measure, then draw centred top to bottom. Words that do not fit are written smaller until they do:
+  // a line is never cut off at the board's edge.
+  const room = H - pad * 0.8;
+  let rows = [], total = 0, k = 1;
+  for (;;) {
+    rows = []; total = 0;
+    for (const l of lines) {
+      if (!l || !l.text) continue;
+      const px = Math.max(8, Math.round(H * (l.size ?? 0.08) * k));
+      g.font = `${l.bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+      for (const t of wrap(g, l.text, W - 2 * pad)) rows.push({ t, px, font: g.font, dim: !!l.dim, gap: l.gap ?? 0.45 });
+    }
+    for (const r of rows) total += r.px * (1 + r.gap);
+    if (rows.length) total -= rows.at(-1).px * rows.at(-1).gap;      // no gap under the last line
+    if (total <= room || k < 0.4) break;
+    k *= 0.92;
   }
-  let total = 0; for (const r of rows) total += r.px * (1 + r.gap);
-  let y = Math.max(pad * 0.6, (H - total) / 2);
+  let y = Math.max(pad * 0.4, (H - total) / 2);
   g.textAlign = 'center'; g.textBaseline = 'top';
   for (const r of rows) {
     g.font = r.font;
@@ -58,6 +66,7 @@ function draw(board, lines, { back }) {
     y += r.px * (1 + r.gap);
   }
   board.tex.needsUpdate = true;
+  board.fits = total <= room; board.small = k;
   return rows.length;
 }
 
@@ -108,7 +117,8 @@ export function makeWords({ scene }) {
   function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }
   // for the check: where a board is and how much of it is in front of the head
   function where() {
-    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw } : null);
+    // fits: every line is inside the board; small: how much smaller than its set size the writing had to be (1 = not at all)
+    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small } : null);
     return { screen: one(big), prompt: one(small) };
   }
   return { frame, hide, state, where, boards: { big, small } };
