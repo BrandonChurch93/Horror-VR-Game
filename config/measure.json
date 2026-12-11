@@ -1,0 +1,20 @@
+{
+  "_about": "The standing points npm run measure counts a frame from (tools/measure.mjs). eye and aim are map metres [x, height, z]; fov is the live game's (src/game/player.js, 75); the flashlight is on at every point because its shadow map is part of the heaviest frame. size is the window the live page is opened in. Points are chosen by what the brief names: the court at its heaviest, the Great Hall, a corridor, the dock, the longest sight lines. Nothing in the drawing hides one room behind another yet, so the court is at its heaviest from start: every cast is inside the view and inside the flashlight's shadow map, through the wall. npm run measure -- --search looks for a heavier one.",
+  "size": [1280, 720],
+  "fov": 75,
+  "tiers": ["quest", "desktop"],
+  "points": [
+    { "id": "start", "what": "where a night starts: the office, looking at the door into the court", "eye": [23, 1.62, 37.4], "aim": [20, 1.5, 37.5] },
+    { "id": "court-arch", "what": "the court from the lobby arch, looking west across it", "eye": [19.2, 1.62, 32.5], "aim": [0, 1.8, 36] },
+    { "id": "court-nw", "what": "the court from its north-west corner, corner to corner", "eye": [1, 1.62, 31], "aim": [20, 1.5, 40] },
+    { "id": "court-se", "what": "the court from its south-east corner, corner to corner", "eye": [19, 1.62, 39], "aim": [0, 1.5, 30] },
+    { "id": "court-west", "what": "the court from the middle of its west wall, looking east", "eye": [0.8, 1.62, 35], "aim": [20, 1.6, 35] },
+    { "id": "hall-arch", "what": "the Great Hall from the lobby arch, looking north down its length", "eye": [30, 1.62, 29.4], "aim": [30, 3, 13] },
+    { "id": "hall-corner", "what": "the Great Hall from its north-west corner, corner to corner", "eye": [17.8, 1.62, 13.8], "aim": [43, 2, 30] },
+    { "id": "corridor", "what": "the service corridor from its west end: 60 m, the longest straight sight line", "eye": [0.8, 1.62, 11.5], "aim": [60, 1.5, 11.5] },
+    { "id": "dock", "what": "the loading dock from its south-east corner, corner to corner", "eye": [11.2, 1.62, 9.2], "aim": [0, 1.5, 0] },
+    { "id": "line-galleries", "what": "armour, Great Hall and antiquities in one line through both arches (59 m)", "eye": [0.8, 1.62, 21.5], "aim": [60, 1.6, 21.5] },
+    { "id": "line-court", "what": "paintings, lobby and the court in one line through both arches (59 m), the court's casts at the far end", "eye": [59.2, 1.62, 32.5], "aim": [0, 1.6, 32.5] },
+    { "id": "line-north", "what": "the lobby's south end, north through the arch, the Great Hall and the corridor door (27 m)", "eye": [30, 1.62, 39.2], "aim": [30, 1.6, 10] }
+  ]
+}

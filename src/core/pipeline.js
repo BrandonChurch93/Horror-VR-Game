@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { at } from './random.js';
 import { GRADE_GLSL, TORCH_PROFILE_GLSL } from './look.js';
+import { installCounts } from './counts.js';
 
 // The drawing path. Three settings share it:
 //   direct  the scene straight to the screen, graded inside each material (Quest)
@@ -187,7 +188,12 @@ export function makePipeline(renderer) {
   const up = mat(UP, { tLow: { value: null }, tHigh: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const fin = mat(FINAL, { tPic: { value: null }, tGlow: { value: null }, uRes: { value: new THREE.Vector2() }, uGlow: { value: 0.05 }, uGlowNorm: { value: 1 }, uExposure: { value: 1 }, uVignette: { value: 0.3 }, uGrain: { value: 0.03 }, uFrame: { value: 0 }, uFringe: { value: 0 } });
 
-  function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(quad, cam); }
+  // what a frame costs, in counts (counts.js): read through renderer.counts(), drawn by nothing
+  const counts = installCounts(renderer);
+  let last = null;
+  renderer.counts = () => counts.read(last?.scene, { targets: [sceneRT, airRT, accRT, ...glow.flat()], lights: Object.values(last?.lights ?? {}) });
+
+  function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(quad, cam); counts.screenPass(); }
   function free() { for (const t of [sceneRT, airRT, accRT, ...glow.flat()]) t?.dispose(); sceneRT = airRT = accRT = null; glow = []; }
 
   function build() {
@@ -263,10 +269,12 @@ export function makePipeline(renderer) {
     // frame: the frame number (seeds the grain and the sample pattern); lights: { torch, moon }
     render(scene, camera, lights, frame = 0, opts = {}) {
       renderer.info.reset();
+      counts.begin(); last = { scene, lights };
       if (!draw || draw.path === 'direct') {
         renderer.setRenderTarget(null);
         renderer.clear();
         renderer.render(scene, camera);
+        counts.scenePass();
         return;
       }
       const S = Math.max(1, opts.samples ?? draw.samples ?? 1);
@@ -292,6 +300,7 @@ export function makePipeline(renderer) {
         renderer.setClearColor(0x000000, 1);
         renderer.clear();
         renderer.render(scene, camera);
+        counts.scenePass();
         const airOn = !opts.plain && look.air.density > 0 && (draw.airTorchSteps > 0 || draw.airMoonSteps > 0);
         if (airOn) {
           setAir(camera, lights, key * 13 + s);
