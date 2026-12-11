@@ -349,7 +349,7 @@ none
 - Dec 11: `build` at e7cab75 (game loader for finished rooms; committed 1:17 AM MT).
 - Dec 11: `build` at 04b1552 (scanned surfaces on the built court, texture command, pictures 06 to 08; committed 1:24 AM MT).
 - Dec 11: `build` at ba4489b (second UV set, light bake, baked light in the game, picture 09; committed 1:40 AM MT).
-- Dec 11: clean baked light at 1,024, the air lattice, props and stand-ins lit from it, pictures 10 and 11 (committed about 2:18 AM MT; the commit after ba4489b).
+- Dec 11: `build` at 993ef0f (clean baked light at 1,024, the air lattice, props and stand-ins lit from it, pictures 10 and 11; committed 2:13 AM MT).
 
 ## Session log
 
