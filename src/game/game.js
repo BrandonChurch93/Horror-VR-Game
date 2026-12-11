@@ -140,6 +140,16 @@ export async function makeGame(o) {
     return v;
   }
 
+  function walkUp(m) {
+    for (const add of [0.4, 0.7, 1.0]) for (let k = 0; k < 48; k++) {
+      const a = k * Math.PI / 24, cx = Math.cos(a), cz = Math.sin(a), r0 = m.knock + add;
+      if (!body.ok(m.x + cx * r0, m.z + cz * r0)) continue;
+      let r = r0; while (r > 0.02 && body.ok(m.x + cx * (r - 0.02), m.z + cz * (r - 0.02))) r -= 0.02;
+      if (r <= m.knock - 0.04) return [+(m.x + cx * r0).toFixed(3), +(m.z + cz * r0).toFixed(3)];
+    }
+    return null;
+  }
+
   screens.title('', startNight);
   if (o.tune !== false) tuning = buildTuning({ live, base: o.rules, show: !!o.tune, project: o.project, commit: o.commit, get session() { return session; }, get night() { return nightNo; }, seed });
   if (brain) startNight();
@@ -157,8 +167,11 @@ export async function makeGame(o) {
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
       hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock })),
+      // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, from: walkUp(o) })),
     }),
+    // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
+    set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
     put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
