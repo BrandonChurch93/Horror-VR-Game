@@ -26,6 +26,7 @@ export function glFacts(renderer) {
     maxSamples: gl.getParameter(gl.MAX_SAMPLES ?? 0x8D57),
     floatTargets: !!gl.getExtension('EXT_color_buffer_float'),
     halfFloatTargets: !!gl.getExtension('EXT_color_buffer_half_float') || !!gl.getExtension('EXT_color_buffer_float'),
+    frame: renderer.counts?.() ?? null,   // what the last frame cost, in counts (counts.js)
     anisotropy: (() => { const e = gl.getExtension('EXT_texture_filter_anisotropic'); return e ? gl.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 0; })(),
   };
 }
