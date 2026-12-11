@@ -20,7 +20,8 @@
     "smoke": "node tools/smoke.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
-    "textures": "node pipeline/assets/textures.mjs"
+    "textures": "node pipeline/assets/textures.mjs",
+    "sound:check": "node tools/sound-check.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
