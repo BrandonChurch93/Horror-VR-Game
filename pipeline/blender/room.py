@@ -65,7 +65,7 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards', 'steel', 'cloth')   # the parts that carry baked light
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards', 'steel', 'cloth', 'brass')   # the parts that carry baked light
 BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
 
 
@@ -974,6 +974,199 @@ for f in M['furn']:
         BUILT.append(f['id'])
 
 
+lathes = 0
+blocks = 0
+
+
+def lathe(mat, o, w, profile, sides=12, smooth=True):
+    """A turned piece: the profile [(r, h), ...] swept round the axis w through the point o (r out from the axis, h
+    along it). With r drawn across and h up, the outside lies to the right of the profile as it is walked: up the
+    side of a knob, then in over its top. A point on the axis closes the piece with a cap.
+    smooth: the shading runs round a bend of the profile gentler than about 40 degrees; a sharper bend stays an edge.
+    Texture and baked light: the piece unrolled (round the girth, along the profile), one patch a piece."""
+    global lathes
+    lathes += 1
+    w = unit(w)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = unit((w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]))
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    ring = []
+    for i in range(sides + 1):
+        t = 2 * math.pi * (i % sides) / sides
+        c, sn = math.cos(t), math.sin(t)
+        ring.append((u[0] * c + v[0] * sn, u[1] * c + v[1] * sn, u[2] * c + v[2] * sn))
+    segs = []
+    for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
+        ln = math.hypot(r1 - r0, h1 - h0)
+        segs.append(((h1 - h0) / ln, -(r1 - r0) / ln, ln) if ln > 1e-9 else None)
+
+    def bend(i, k):
+        """The normal (out from the axis, along it) at profile point i, for the segment k that ends or starts there."""
+        own = segs[k]
+        j = i - 1 if k == i else i
+        if smooth and 0 <= j < len(segs) and segs[j] and own[0] * segs[j][0] + own[1] * segs[j][1] > 0.766:
+            a, b = own[0] + segs[j][0], own[1] + segs[j][1]
+            ln = math.hypot(a, b)
+            return (a / ln, b / ln)
+        return (own[0], own[1])
+
+    at = (3.0 * mix(lathes, 21), 3.0 * mix(lathes, 22))      # every piece starts at its own place on the scan
+    g = 2 * math.pi / sides
+    run = 0.0
+    S.patch()
+    for k, ((r0, h0), (r1, h1)) in enumerate(zip(profile, profile[1:])):
+        if segs[k] is None:
+            continue
+        ln = segs[k][2]
+        na, nb = bend(k, k), bend(k + 1, k)
+        for i in range(sides):
+            d0, d1 = ring[i], ring[i + 1]
+            pt = lambda r, h, d: tuple(o[q] + w[q] * h + d[q] * r for q in range(3))
+            nv = lambda n, d: (d[0] * n[0] + w[0] * n[1], d[1] * n[0] + w[1] * n[1], d[2] * n[0] + w[2] * n[1])
+            pts = [pt(r0, h0, d0), pt(r0, h0, d1), pt(r1, h1, d1), pt(r1, h1, d0)]
+            ns = [nv(na, d0), nv(na, d1), nv(nb, d1), nv(nb, d0)]
+            lay = [(g * r0 * i, run), (g * r0 * (i + 1), run), (g * r1 * (i + 1), run + ln), (g * r1 * i, run + ln)]
+            uvs = [(a + at[0], b + at[1]) for a, b in lay]
+            want = nv((segs[k][0], segs[k][1]), unit((d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2])))
+            if r0 < 1e-9:      # a cap from the axis: the quad starts at a corner off the axis, so its facing can be told
+                pts, ns, lay, uvs = (x[3:] + x[:3] for x in (pts, ns, lay, uvs))
+            S.quad(mat, pts, uvs, want, ns=ns, lay=lay)
+        run += ln
+    S.done()
+
+
+def ball(mat, c, r, sides=8, rows=4):
+    lathe(mat, (c[0], c[1], c[2]), (0.0, 1.0, 0.0),
+          [(r * math.sin(math.pi * i / rows), -r * math.cos(math.pi * i / rows)) for i in range(rows + 1)], sides)
+
+
+def obox(mat, c, ax, ay, az, hx, hy, hz, skip=''):
+    """A block at any angle: its middle c, its three axes (at right angles) and half its size along each.
+    skip: faces left out, named on the block's own axes as for Shell.box(). One patch of the baked light a face."""
+    global blocks
+    blocks += 1
+    axes, half = (unit(ax), unit(ay), unit(az)), (hx, hy, hz)
+    at = (3.0 * mix(blocks, 31), 3.0 * mix(blocks, 32))
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for sign, name in ((-1, 'xyz'[a]), (1, 'XYZ'[a])):
+            if name in skip:
+                continue
+            s = [0, 0, 0]
+            s[a] = sign
+            pts = []
+            for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                s[b], s[d] = sb, sd
+                pts.append(tuple(c[q] + sum(axes[m][q] * s[m] * half[m] for m in range(3)) for q in range(3)))
+            lay = [(0.0, 0.0), (2 * half[b], 0.0), (2 * half[b], 2 * half[d]), (0.0, 2 * half[d])]
+            S.quad(mat, pts, [(p + at[0], q + at[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay)
+
+
+AX, AY, AZ = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+
+
+def amp_cupboard(x0, zc, y0=1.16, w=0.60, h=0.78, d=0.26):
+    """The amplifier cupboard on the west wall (its back on the wall face x0, its middle at zc): a dark oak carcass
+    under a cap board, a frame-and-panel door laid over its front, a brass knob and keyhole on the lock side and two
+    brass hinge knuckles on the other. Built shut: the door becomes a moving piece when the jobs are built.
+    From its top a steel conduit climbs the wall to the horn loudspeaker of the public address."""
+    za, zb, y1, xf = zc - w / 2, zc + w / 2, y0 + h, x0 + d
+    side, t, gap = 0.022, 0.020, 0.003
+    plank('oak', x0, y0, za, xf, y1, za + side, 0.003, 'xY')
+    plank('oak', x0, y0, zb - side, xf, y1, zb, 0.003, 'xY')
+    plank('oak', x0, y0, za + side, xf, y0 + side, zb - side, 0.003, 'xzZ')                 # the bottom board
+    plank('oak', x0, y1, za - 0.015, xf + t + 0.025, y1 + 0.025, zb + 0.015, 0.004, 'x')    # the cap board
+    da, db, dy0, dy1 = za + gap, zb - gap, y0 + gap, y1 - gap                               # the door
+    stile, rail = 0.06, 0.07
+    plank('oak', xf, dy0, da, xf + t, dy1, da + stile, 0.003, 'x')
+    plank('oak', xf, dy0, db - stile, xf + t, dy1, db, 0.003, 'x')
+    plank('oak', xf, dy0, da + stile, xf + t, dy0 + rail, db - stile, 0.003, 'x')
+    plank('oak', xf, dy1 - rail, da + stile, xf + t, dy1, db - stile, 0.003, 'x')
+    bw = (db - da - 2 * stile) / 3
+    for i in range(3):                                                                      # the panel: three boards set back
+        plank('oak', xf, dy0 + rail, da + stile + i * bw, xf + 0.011, dy1 - rail, da + stile + (i + 1) * bw, 0.002, 'x')
+    zk, yk = da + stile / 2, (y0 + y1) / 2
+    lathe('brass', (xf + t, yk, zk), AX, [(0.017, 0.0), (0.017, 0.003), (0.008, 0.007), (0.007, 0.020), (0.015, 0.027), (0.019, 0.034), (0.017, 0.041), (0.009, 0.046), (0.0, 0.047)])
+    lathe('brass', (xf + t, yk - 0.085, zk), AX, [(0.012, 0.0), (0.012, 0.0015), (0.0105, 0.0026), (0.0, 0.0026)], 10)
+    obox('dark', (xf + t + 0.0029, yk - 0.087, zk), AX, AY, AZ, 0.0004, 0.006, 0.0018, 'x')
+    for ya in (dy0 + 0.09, dy1 - 0.09 - 0.065):
+        lathe('brass', (xf + t + 0.002, ya, db + 0.0015), AY, [(0.0, 0.0), (0.0055, 0.0), (0.0055, 0.065), (0.0, 0.065)], 8)
+    # the conduit up the plain strip between the wall panels, held by saddle clips, to a junction box
+    xc, zt, top = x0 + 0.0155, za + 0.06, 3.60
+    tube('steel', (xc, y1 + 0.025, zt), (xc, top - 0.07, zt), 0.0125, 8, '')
+    for ya in (2.30, 2.90, 3.42):
+        obox('steel', (x0 + 0.016, ya, zt), AX, AY, AZ, 0.016, 0.009, 0.021, 'x')
+    obox('steel', (x0 + 0.0225, top, zt), AX, AY, AZ, 0.0225, 0.07, 0.045, 'x')
+    # the horn: a short arm and a swivel, the driver can, the neck, and the bell flaring out and down the room
+    tube('steel', (x0 + 0.045, top, zt), (x0 + 0.105, top, zt), 0.011, 8, '')
+    obox('steel', (x0 + 0.112, top, zt), AX, AY, AZ, 0.016, 0.022, 0.022)
+    tilt = math.radians(20)
+    lathe('steel', (x0 + 0.122, top, zt), (math.cos(tilt), -math.sin(tilt), 0.0),
+          [(0.0, 0.0), (0.040, 0.0), (0.046, 0.006), (0.046, 0.058), (0.036, 0.068), (0.024, 0.082), (0.026, 0.100), (0.036, 0.125),
+           (0.055, 0.155), (0.085, 0.185), (0.120, 0.208), (0.140, 0.220), (0.144, 0.226), (0.140, 0.224), (0.100, 0.200),
+           (0.060, 0.170), (0.030, 0.140), (0.0, 0.130)], 16)
+
+
+def light_switch(xw, z, y=1.38, top=5.45):
+    """An old round switch on the east wall (face xw): an oak pattress, a brass dome with its small lever, and the
+    steel conduit that feeds it from the cornice."""
+    out = (-1.0, 0.0, 0.0)
+    lathe('oak', (xw, y, z), out, [(0.052, 0.0), (0.052, 0.013), (0.047, 0.018), (0.0, 0.018)], 14)
+    lathe('brass', (xw - 0.018, y, z), out, [(0.036, 0.0), (0.036, 0.003), (0.033, 0.011), (0.026, 0.018), (0.015, 0.023), (0.0, 0.025)], 14)
+    lathe('brass', (xw - 0.041, y, z), (-0.8, -0.6, 0.0), [(0.0032, 0.0), (0.0032, 0.014), (0.0058, 0.018), (0.0058, 0.022), (0.0, 0.025)], 8)
+    tube('steel', (xw - 0.0135, y + 0.05, z), (xw - 0.0135, top, z), 0.010, 8, '')
+    for ya in (2.0, 2.9, 3.8, 4.7):
+        obox('steel', (xw - 0.013, ya, z), AX, AY, AZ, 0.013, 0.008, 0.017, 'X')
+
+
+def security_camera(cam, wall_z, pitch=25.0):
+    """A box camera on a bracket from the north wall (face wall_z): its lens at the map's camera point, looking
+    along the map's direction and down. Steel housing and sunshield, a dark lens barrel, a red lamp on the front
+    and the cable back to the wall."""
+    a, b = math.radians(cam['dir']), math.radians(pitch)
+    f = (math.cos(a) * math.cos(b), -math.sin(b), math.sin(a) * math.cos(b))
+    rt = unit((-f[2], 0.0, f[0]))
+    up = (rt[1] * f[2] - rt[2] * f[1], rt[2] * f[0] - rt[0] * f[2], rt[0] * f[1] - rt[1] * f[0])
+    at = lambda p, df=0.0, du=0.0, dr=0.0: tuple(p[q] + f[q] * df + up[q] * du + rt[q] * dr for q in range(3))
+    lens = (cam['x'], cam['h'], cam['y'])
+    front = at(lens, -0.05)
+    mid = at(front, -0.13)
+    obox('steel', mid, f, up, rt, 0.13, 0.0375, 0.0425)
+    obox('steel', at(mid, 0.03, 0.0375 + 0.0035), f, up, rt, 0.155, 0.0035, 0.048)
+    lathe('dark', at(front, -0.002), f, [(0.027, 0.0), (0.027, 0.036), (0.031, 0.039), (0.031, 0.052), (0.025, 0.052), (0.023, 0.044), (0.0, 0.044)])
+    obox('led', at(front, 0.0008, -0.022, 0.028), f, up, rt, 0.0008, 0.0045, 0.0045, 'x')
+    top = at(mid, -0.02, 0.0375)
+    elbow = (top[0], 5.25, top[2])
+    ball('steel', top, 0.017)
+    tube('steel', top, elbow, 0.010, 8, '')
+    ball('steel', elbow, 0.014)
+    tube('steel', elbow, (top[0], 5.25, wall_z), 0.010, 8, '')
+    obox('steel', (top[0], 5.25, wall_z + 0.004), AX, AY, AZ, 0.05, 0.05, 0.004, 'z')
+    rear = at(mid, -0.13)
+    sag = (rear[0] + 0.012, rear[1] + 0.02, rear[2] - 0.07)
+    wall = (rear[0] + 0.02, 5.33, wall_z + 0.005)
+    tube('dark', rear, sag, 0.004, 6, '')
+    tube('dark', sag, wall, 0.004, 6, '')
+    tube('dark', wall, (wall[0], 5.44, wall[2]), 0.004, 6, '')
+
+
+PROPS = []      # the fixed fittings this file holds, for the report
+if RID == 'sculpture':
+    job = next(j for j in M['jobs'] if j['room'] == RID)
+    amp_cupboard(job['wx'], job['wy'])
+    PROPS.append('amp cupboard, conduit and horn (' + job['code'] + ')')
+    for sw in M['switches']:
+        if sw['room'] == RID:
+            # the map's point lies on the edge of the arch's surround: the switch is drawn 14 cm along, in the
+            # middle of the plain strip between the surround and the first wall panel
+            light_switch(ROOM['rects'][0][2] - T, 34.44)
+            PROPS.append('light switch')
+    for cam in M['cams']:
+        if cam['room'] == RID:
+            security_camera(cam, ROOM['rects'][0][1] + T)
+            PROPS.append('security camera ' + cam['code'])
+
+
 def roof_openings(rid):
     return [m for m in M['moon'] if m['room'] == rid and (m['name'] == 'Skylight' or 'roof' in m['name'])]
 
@@ -1099,8 +1292,9 @@ if opt.get('layout'):
 
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
 COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1),
-          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1), 'steel': (0.20, 0.20, 0.19, 1), 'cloth': (0.60, 0.57, 0.50, 1)}
-report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT}
+          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1), 'steel': (0.20, 0.20, 0.19, 1), 'cloth': (0.60, 0.57, 0.50, 1),
+          'brass': (0.39, 0.25, 0.07, 1), 'dark': (0.01, 0.01, 0.01, 1), 'led': (0.9, 0.04, 0.02, 1)}
+report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT, 'props': PROPS}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
     me.from_pydata([(x, -z, y) for x, y, z in p['v']], [], p['f'])
@@ -1271,7 +1465,9 @@ if opt.get('bake'):
         spec = MATS['rooms'].get(RID, {}).get(part)
         mat = plain(f'lit_{part}', (0.5, 0.5, 0.5))
         nt = mat.node_tree
-        if spec:        # the scanned colour, so the bounce carries the surface's own tint
+        if spec and spec.get('plain'):      # no scanned colour: the tint alone
+            nt.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*colour(spec.get('tint', '#ffffff'), spec.get('gain', 1.0)), 1)
+        elif spec:      # the scanned colour, so the bounce carries the surface's own tint
             tex = nt.nodes.new('ShaderNodeTexImage')
             tex.image = bpy.data.images.load(os.path.join(ROOT, 'public', 'tex', spec['tex'], 'diff_1k.jpg'))
             uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'

@@ -16,12 +16,14 @@ const SURFACE = {
   ceiling: { color: '#a8a092', roughness: 0.95 },
   well: { color: '#9a9488', roughness: 0.95 },
   iron: { color: '#1c1c1d', roughness: 0.55, metalness: 0.6 },
+  dark: { color: '#070708', roughness: 0.3, metalness: 0 },      // lens barrels, cables, keyholes
 };
 // which test switch hides a part (takes can hide 'ceilings' and 'sky')
 const FLAG = { ceiling: 'ceilings', well: 'ceilings', iron: 'ceilings', glass: 'ceilings', sky: 'sky' };
 
 function materialFor(part, sky) {
   if (part === 'sky') return new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(sky[0], sky[1], sky[2]) });
+  if (part === 'led') return new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(5.0, 0.22, 0.08) });   // a small red lamp: brighter than white, so it glows
   if (part === 'glass') return new THREE.MeshStandardMaterial({ color: '#9fb4c4', transparent: true, opacity: 0.12, roughness: 0.15, metalness: 0, depthWrite: false });
   const s = SURFACE[part] ?? { color: '#888888', roughness: 0.9 };
   return new THREE.MeshStandardMaterial({ color: s.color, roughness: s.roughness, metalness: s.metalness ?? 0 });
@@ -81,7 +83,7 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
       m.name = src.name;
       m.userData.part = part;
       m.userData.flag = FLAG[part] ?? part;
-      const flat = part === 'glass' || part === 'sky';
+      const flat = part === 'glass' || part === 'sky' || part === 'led';
       m.castShadow = !flat && part !== 'floor';
       m.receiveShadow = !flat;
       m.renderOrder = part === 'glass' ? 2 : 0;

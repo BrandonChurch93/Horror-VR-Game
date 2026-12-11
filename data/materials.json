@@ -1,5 +1,5 @@
 {
-  "note": "Which scanned surface each part of each finished room wears. size is the real width of one texture repeat in metres (room UVs are in metres). tint times gain multiplies the scanned colour (gain above 1 lightens a dark scan); rough and metal multiply the scanned maps; normal scales the relief.",
+  "note": "Which scanned surface each part of each finished room wears. size is the real width of one texture repeat in metres (room UVs are in metres). tint times gain multiplies the scanned colour (gain above 1 lightens a dark scan); rough and metal multiply the scanned maps; normal scales the relief. plain: true leaves the scanned colour out, so the part's colour is tint times gain alone and the scan gives only its relief and roughness.",
   "textures": {
     "large_floor_tiles_02": {
       "size": 3.0
@@ -110,6 +110,15 @@
         "gain": 1.25,
         "rough": 1.0,
         "normal": 1.0
+      },
+      "brass": {
+        "tex": "green_metal_rust",
+        "plain": true,
+        "tint": "#a8853c",
+        "gain": 1.0,
+        "rough": 0.5,
+        "metal": 0.4,
+        "normal": 0.6
       }
     }
   }

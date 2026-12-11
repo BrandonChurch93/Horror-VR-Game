@@ -31,7 +31,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4 }
     const s = spec[part];
     const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, s.tex, m, res, aniso)));
     const m = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), map: diff,
+      color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), map: s.plain ? null : diff,
       normalMap: nor, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
       roughnessMap: arm, roughness: s.rough ?? 1,
       metalnessMap: arm, metalness: s.metal ?? 0,
