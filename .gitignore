@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/work/
+deliver/*.mp4
+deliver/*.mov
+data/dist.u16
+references/cache/
+tools/vendor/
+*.log
+.DS_Store
+references/drafts/planning/_*

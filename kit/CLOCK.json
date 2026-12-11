@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "quality": {
+    "hours": null,
+    "pickedOn": null,
+    "note": "Waiting for Brandon's pick of 12, 24 or 36. The clock cannot start before it.",
+    "added": [],
+    "usedHours": 0,
+    "startedAt": null,
+    "running": false,
+    "buildTeamDone": false,
+    "check": "not reached"
+  },
+  "lastTickAt": null,
+  "lastStatusAt": null,
+  "log": []
+}

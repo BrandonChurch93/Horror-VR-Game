@@ -1,0 +1,3844 @@
+{
+ "W": 60.0,
+ "H": 40.0,
+ "wall": 0.15,
+ "rooms": [
+  {
+   "id": "dock",
+   "name": "Loading dock",
+   "rects": [
+    [
+     0,
+     0,
+     12,
+     10
+    ]
+   ],
+   "wing": "back",
+   "ceil": 4.5,
+   "floor": "concrete"
+  },
+  {
+   "id": "storage",
+   "name": "Storage",
+   "rects": [
+    [
+     12,
+     0,
+     30,
+     10
+    ]
+   ],
+   "wing": "back",
+   "ceil": 3.6,
+   "floor": "concrete"
+  },
+  {
+   "id": "workshop",
+   "name": "Workshop",
+   "rects": [
+    [
+     30,
+     0,
+     42,
+     10
+    ]
+   ],
+   "wing": "back",
+   "ceil": 3.6,
+   "floor": "concrete"
+  },
+  {
+   "id": "staff",
+   "name": "Staff room",
+   "rects": [
+    [
+     42,
+     0,
+     50,
+     10
+    ]
+   ],
+   "wing": "back",
+   "ceil": 3.0,
+   "floor": "lino"
+  },
+  {
+   "id": "plant",
+   "name": "Plant room",
+   "rects": [
+    [
+     50,
+     0,
+     60,
+     10
+    ]
+   ],
+   "wing": "back",
+   "ceil": 3.6,
+   "floor": "concrete"
+  },
+  {
+   "id": "corridor",
+   "name": "Service corridor",
+   "rects": [
+    [
+     0,
+     10,
+     60,
+     13
+    ]
+   ],
+   "wing": "back",
+   "ceil": 3.0,
+   "floor": "lino"
+  },
+  {
+   "id": "armour",
+   "name": "Armour hall",
+   "rects": [
+    [
+     0,
+     13,
+     17,
+     30
+    ]
+   ],
+   "wing": "west",
+   "ceil": 6.0,
+   "floor": "stone"
+  },
+  {
+   "id": "hall",
+   "name": "Great Hall",
+   "rects": [
+    [
+     17,
+     13,
+     43,
+     30
+    ]
+   ],
+   "wing": "centre",
+   "ceil": 12.0,
+   "floor": "stone"
+  },
+  {
+   "id": "antiq",
+   "name": "Antiquities",
+   "rects": [
+    [
+     43,
+     13,
+     60,
+     30
+    ]
+   ],
+   "wing": "east",
+   "ceil": 6.0,
+   "floor": "stone"
+  },
+  {
+   "id": "sculpture",
+   "name": "Sculpture court",
+   "rects": [
+    [
+     0,
+     30,
+     20,
+     40
+    ]
+   ],
+   "wing": "west",
+   "ceil": 6.0,
+   "floor": "stone"
+  },
+  {
+   "id": "lobby",
+   "name": "Lobby",
+   "rects": [
+    [
+     20,
+     30,
+     40,
+     35
+    ],
+    [
+     26,
+     35,
+     34,
+     40
+    ]
+   ],
+   "wing": "front",
+   "ceil": 6.0,
+   "floor": "stone"
+  },
+  {
+   "id": "office",
+   "name": "Security office",
+   "rects": [
+    [
+     20,
+     35,
+     26,
+     40
+    ]
+   ],
+   "wing": "front",
+   "ceil": 3.0,
+   "floor": "wood"
+  },
+  {
+   "id": "rest",
+   "name": "Restrooms",
+   "rects": [
+    [
+     34,
+     35,
+     40,
+     40
+    ]
+   ],
+   "wing": "front",
+   "ceil": 3.0,
+   "floor": "tile"
+  },
+  {
+   "id": "paintings",
+   "name": "Paintings",
+   "rects": [
+    [
+     40,
+     30,
+     60,
+     40
+    ]
+   ],
+   "wing": "east",
+   "ceil": 6.0,
+   "floor": "wood"
+  }
+ ],
+ "wings": {
+  "back": "Back rooms",
+  "west": "West wing",
+  "centre": "Centre",
+  "east": "East wing",
+  "front": "Front"
+ },
+ "doors": [
+  {
+   "code": "D1",
+   "x": 6,
+   "y": 10,
+   "a": "corridor",
+   "b": "dock",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D2",
+   "x": 21,
+   "y": 10,
+   "a": "corridor",
+   "b": "storage",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D3",
+   "x": 36,
+   "y": 10,
+   "a": "corridor",
+   "b": "workshop",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D4",
+   "x": 46,
+   "y": 10,
+   "a": "corridor",
+   "b": "staff",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D5",
+   "x": 55,
+   "y": 10,
+   "a": "corridor",
+   "b": "plant",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D6",
+   "x": 12,
+   "y": 5,
+   "a": "dock",
+   "b": "storage",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D7",
+   "x": 30,
+   "y": 5,
+   "a": "storage",
+   "b": "workshop",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D8",
+   "x": 42,
+   "y": 5,
+   "a": "workshop",
+   "b": "staff",
+   "kind": "door",
+   "w": 1.4,
+   "new": true,
+   "wall": "v"
+  },
+  {
+   "code": "D9",
+   "x": 50,
+   "y": 5,
+   "a": "staff",
+   "b": "plant",
+   "kind": "door",
+   "w": 1.4,
+   "new": true,
+   "wall": "v"
+  },
+  {
+   "code": "D10",
+   "x": 8.5,
+   "y": 13,
+   "a": "armour",
+   "b": "corridor",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D11",
+   "x": 30,
+   "y": 13,
+   "a": "hall",
+   "b": "corridor",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D12",
+   "x": 51.5,
+   "y": 13,
+   "a": "antiq",
+   "b": "corridor",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D13",
+   "x": 17,
+   "y": 21.5,
+   "a": "armour",
+   "b": "hall",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D14",
+   "x": 43,
+   "y": 21.5,
+   "a": "antiq",
+   "b": "hall",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D15",
+   "x": 8.5,
+   "y": 30,
+   "a": "sculpture",
+   "b": "armour",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D16",
+   "x": 30,
+   "y": 30,
+   "a": "lobby",
+   "b": "hall",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D17",
+   "x": 51.5,
+   "y": 30,
+   "a": "paintings",
+   "b": "antiq",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "h"
+  },
+  {
+   "code": "D18",
+   "x": 20,
+   "y": 32.5,
+   "a": "lobby",
+   "b": "sculpture",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D19",
+   "x": 40,
+   "y": 32.5,
+   "a": "lobby",
+   "b": "paintings",
+   "kind": "arch",
+   "w": 3.0,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D20",
+   "x": 20,
+   "y": 37.5,
+   "a": "office",
+   "b": "sculpture",
+   "kind": "door",
+   "w": 1.4,
+   "new": true,
+   "wall": "v"
+  },
+  {
+   "code": "D21",
+   "x": 26,
+   "y": 37.5,
+   "a": "lobby",
+   "b": "office",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D22",
+   "x": 34,
+   "y": 37.5,
+   "a": "lobby",
+   "b": "rest",
+   "kind": "door",
+   "w": 1.4,
+   "new": false,
+   "wall": "v"
+  },
+  {
+   "code": "D23",
+   "x": 40,
+   "y": 37.5,
+   "a": "rest",
+   "b": "paintings",
+   "kind": "door",
+   "w": 1.4,
+   "new": true,
+   "wall": "v"
+  }
+ ],
+ "start": {
+  "x": 23.0,
+  "y": 37.4,
+  "room": "office"
+ },
+ "furn": [
+  {
+   "id": "van",
+   "room": "dock",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 1.2,
+   "y0": 3.9,
+   "x1": 6.4,
+   "y1": 6.0,
+   "h": 2.3,
+   "name": "Delivery van"
+  },
+  {
+   "id": "crate_tall",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 2.6,
+   "y0": 0.6,
+   "x1": 4.4,
+   "y1": 2.4,
+   "h": 3.2,
+   "name": "Tallest crate, open and empty"
+  },
+  {
+   "id": "crate_a",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 5.2,
+   "y0": 0.5,
+   "x1": 6.8,
+   "y1": 1.9,
+   "h": 1.5,
+   "name": "Crate"
+  },
+  {
+   "id": "crate_b",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 7.4,
+   "y0": 0.5,
+   "x1": 9.2,
+   "y1": 2.1,
+   "h": 2.0,
+   "name": "Crate"
+  },
+  {
+   "id": "crate_c",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 0.5,
+   "y0": 0.5,
+   "x1": 1.9,
+   "y1": 1.7,
+   "h": 1.2,
+   "name": "Crate"
+  },
+  {
+   "id": "crate_hide",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 10.2,
+   "y0": 0.4,
+   "x1": 11.6,
+   "y1": 1.8,
+   "h": 2.1,
+   "name": "Crate with a loose side"
+  },
+  {
+   "id": "pallets",
+   "room": "dock",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 7.4,
+   "y0": 8.4,
+   "x1": 8.8,
+   "y1": 9.6,
+   "h": 0.9,
+   "name": "Pallet stack"
+  },
+  {
+   "id": "dock_bench",
+   "room": "dock",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 9.6,
+   "y0": 9.2,
+   "x1": 11.7,
+   "y1": 9.85,
+   "h": 0.9,
+   "name": "Packing bench"
+  },
+  {
+   "id": "wardrobe",
+   "room": "storage",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 12.2,
+   "y0": 6.8,
+   "x1": 13.2,
+   "y1": 8.4,
+   "h": 2.2,
+   "name": "Wardrobe"
+  },
+  {
+   "id": "rack_n0",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 14.6,
+   "y0": 1.4,
+   "x1": 15.4,
+   "y1": 3.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_n1",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 17.4,
+   "y0": 1.4,
+   "x1": 18.2,
+   "y1": 3.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_n2",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 22.6,
+   "y0": 1.4,
+   "x1": 23.400000000000002,
+   "y1": 3.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_n3",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 25.4,
+   "y0": 1.4,
+   "x1": 26.2,
+   "y1": 3.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_s0",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 14.6,
+   "y0": 6.4,
+   "x1": 15.4,
+   "y1": 8.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_s1",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 17.4,
+   "y0": 6.4,
+   "x1": 18.2,
+   "y1": 8.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_s2",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 22.6,
+   "y0": 6.4,
+   "x1": 23.400000000000002,
+   "y1": 8.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_s3",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 25.4,
+   "y0": 6.4,
+   "x1": 26.2,
+   "y1": 8.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "rack_s4",
+   "room": "storage",
+   "kind": "rack",
+   "shape": "rect",
+   "x0": 28.0,
+   "y0": 6.4,
+   "x1": 28.8,
+   "y1": 8.6,
+   "h": 2.4,
+   "name": "Shelving"
+  },
+  {
+   "id": "crate_pile",
+   "room": "storage",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 19.6,
+   "y0": 4.2,
+   "x1": 21.4,
+   "y1": 5.8,
+   "h": 1.9,
+   "name": "Crate pile"
+  },
+  {
+   "id": "sheeted0",
+   "room": "storage",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 27.3,
+   "cy": 0.6,
+   "r": 0.36,
+   "h": 1.9,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "sheeted1",
+   "room": "storage",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 28.3,
+   "cy": 0.55,
+   "r": 0.36,
+   "h": 1.9,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "sheeted2",
+   "room": "storage",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 29.3,
+   "cy": 0.6,
+   "r": 0.36,
+   "h": 1.9,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "sheeted3",
+   "room": "storage",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 27.5,
+   "cy": 1.6,
+   "r": 0.36,
+   "h": 1.9,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "sheeted4",
+   "room": "storage",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 29.25,
+   "cy": 1.65,
+   "r": 0.36,
+   "h": 1.9,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "crate_listener",
+   "room": "storage",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 23.4,
+   "y0": 1.6,
+   "x1": 24.2,
+   "y1": 2.4,
+   "h": 0.8,
+   "name": "Small crate, broken open from inside"
+  },
+  {
+   "id": "work_table",
+   "room": "workshop",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 34.0,
+   "y0": 3.9,
+   "x1": 38.0,
+   "y1": 5.9,
+   "h": 0.9,
+   "name": "Work table"
+  },
+  {
+   "id": "work_sheeted",
+   "room": "workshop",
+   "kind": "sheet",
+   "shape": "rect",
+   "x0": 35.0,
+   "y0": 4.3,
+   "x1": 37.0,
+   "y1": 5.5,
+   "h": 2.2,
+   "name": "Altarpiece under a sheet, on the table"
+  },
+  {
+   "id": "work_bench",
+   "room": "workshop",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 30.6,
+   "y0": 0.2,
+   "x1": 39.0,
+   "y1": 0.9,
+   "h": 0.9,
+   "name": "Tool bench"
+  },
+  {
+   "id": "chem_cab",
+   "room": "workshop",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 41.2,
+   "y0": 0.5,
+   "x1": 41.85,
+   "y1": 3.4,
+   "h": 2.0,
+   "name": "Chemical cabinets"
+  },
+  {
+   "id": "spray_booth",
+   "room": "workshop",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 30.2,
+   "y0": 7.9,
+   "x1": 32.4,
+   "y1": 9.85,
+   "h": 2.4,
+   "name": "Spray booth with a strip curtain"
+  },
+  {
+   "id": "kiln",
+   "room": "workshop",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 39.4,
+   "y0": 8.7,
+   "x1": 41.7,
+   "y1": 9.8,
+   "h": 1.3,
+   "name": "Sink and kiln"
+  },
+  {
+   "id": "work_figure",
+   "room": "workshop",
+   "kind": "sheet",
+   "shape": "circle",
+   "cx": 40.6,
+   "cy": 6.9,
+   "r": 0.4,
+   "h": 2.0,
+   "name": "Figure under a dust sheet"
+  },
+  {
+   "id": "staff_table",
+   "room": "staff",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 44.6,
+   "y0": 4.1,
+   "x1": 47.4,
+   "y1": 5.9,
+   "h": 0.75,
+   "name": "Table and chairs"
+  },
+  {
+   "id": "kitchenette",
+   "room": "staff",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 42.6,
+   "y0": 0.2,
+   "x1": 46.2,
+   "y1": 0.85,
+   "h": 0.9,
+   "name": "Kitchenette"
+  },
+  {
+   "id": "staff_lockers",
+   "room": "staff",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 46.8,
+   "y0": 0.2,
+   "x1": 49.6,
+   "y1": 0.9,
+   "h": 1.9,
+   "name": "Staff lockers"
+  },
+  {
+   "id": "sofa",
+   "room": "staff",
+   "kind": "fabric",
+   "shape": "rect",
+   "x0": 47.0,
+   "y0": 9.0,
+   "x1": 49.6,
+   "y1": 9.8,
+   "h": 0.8,
+   "name": "Sofa"
+  },
+  {
+   "id": "vending",
+   "room": "staff",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 42.2,
+   "y0": 7.2,
+   "x1": 43.0,
+   "y1": 8.6,
+   "h": 1.9,
+   "name": "Vending machine, lit",
+   "glow": true
+  },
+  {
+   "id": "boiler_a",
+   "room": "plant",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 51.4,
+   "y0": 0.5,
+   "x1": 53.2,
+   "y1": 3.0,
+   "h": 2.4,
+   "name": "Boiler"
+  },
+  {
+   "id": "boiler_b",
+   "room": "plant",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 54.0,
+   "y0": 0.5,
+   "x1": 55.8,
+   "y1": 3.0,
+   "h": 2.4,
+   "name": "Boiler"
+  },
+  {
+   "id": "chiller",
+   "room": "plant",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 56.4,
+   "y0": 4.6,
+   "x1": 58.6,
+   "y1": 6.8,
+   "h": 1.9,
+   "name": "Chiller"
+  },
+  {
+   "id": "tank",
+   "room": "plant",
+   "kind": "metal",
+   "shape": "circle",
+   "cx": 58.5,
+   "cy": 8.6,
+   "r": 0.95,
+   "h": 2.2,
+   "name": "Water tank"
+  },
+  {
+   "id": "plant_bench",
+   "room": "plant",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 50.2,
+   "y0": 7.6,
+   "x1": 50.9,
+   "y1": 9.6,
+   "h": 0.9,
+   "name": "Bench"
+  },
+  {
+   "id": "grating",
+   "room": "plant",
+   "kind": "grate",
+   "shape": "rect",
+   "x0": 52.0,
+   "y0": 7.0,
+   "x1": 53.2,
+   "y1": 8.0,
+   "h": 0.02,
+   "name": "Loose floor grating",
+   "walk": true
+  },
+  {
+   "id": "cupboard_w",
+   "room": "corridor",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 10.0,
+   "y0": 10.15,
+   "x1": 10.9,
+   "y1": 10.85,
+   "h": 2.1,
+   "name": "Cleaner's cupboard"
+  },
+  {
+   "id": "cart",
+   "room": "corridor",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 15.0,
+   "y0": 10.2,
+   "x1": 16.2,
+   "y1": 10.9,
+   "h": 1.0,
+   "name": "Cleaning cart"
+  },
+  {
+   "id": "chairs",
+   "room": "corridor",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 25.4,
+   "y0": 10.2,
+   "x1": 26.2,
+   "y1": 10.9,
+   "h": 1.2,
+   "name": "Stacked chairs"
+  },
+  {
+   "id": "trolley",
+   "room": "corridor",
+   "kind": "sheet",
+   "shape": "rect",
+   "x0": 31.6,
+   "y0": 10.2,
+   "x1": 33.0,
+   "y1": 10.9,
+   "h": 1.4,
+   "name": "Trolley under a dust sheet"
+  },
+  {
+   "id": "corr_crates",
+   "room": "corridor",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 41.0,
+   "y0": 10.2,
+   "x1": 42.2,
+   "y1": 11.0,
+   "h": 1.8,
+   "name": "Crates"
+  },
+  {
+   "id": "cupboard_e",
+   "room": "corridor",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 48.5,
+   "y0": 12.2,
+   "x1": 49.4,
+   "y1": 12.85,
+   "h": 2.1,
+   "name": "Riser cupboard"
+  },
+  {
+   "id": "horse",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 7.0,
+   "y0": 20.4,
+   "x1": 10.0,
+   "y1": 22.6,
+   "h": 2.8,
+   "name": "Knight on horseback"
+  },
+  {
+   "id": "suit0",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 11.25,
+   "y0": 19.25,
+   "x1": 11.95,
+   "y1": 19.950000000000003,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "suit1",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 12.950000000000001,
+   "y0": 19.25,
+   "x1": 13.65,
+   "y1": 19.950000000000003,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "suit2",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 14.65,
+   "y0": 19.25,
+   "x1": 15.35,
+   "y1": 19.950000000000003,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "suit3",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 11.25,
+   "y0": 23.049999999999997,
+   "x1": 11.95,
+   "y1": 23.75,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "suit4",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 12.950000000000001,
+   "y0": 23.049999999999997,
+   "x1": 13.65,
+   "y1": 23.75,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "suit5",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 14.65,
+   "y0": 23.049999999999997,
+   "x1": 15.35,
+   "y1": 23.75,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "wsuit0",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 0.25,
+   "y0": 15.85,
+   "x1": 0.95,
+   "y1": 16.55,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "wsuit1",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 0.25,
+   "y0": 18.25,
+   "x1": 0.95,
+   "y1": 18.950000000000003,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "wsuit2",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 0.25,
+   "y0": 20.65,
+   "x1": 0.95,
+   "y1": 21.35,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "wsuit3",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 0.25,
+   "y0": 25.25,
+   "x1": 0.95,
+   "y1": 25.950000000000003,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "wsuit4",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 0.25,
+   "y0": 27.65,
+   "x1": 0.95,
+   "y1": 28.35,
+   "h": 2.0,
+   "name": "Suit of armour"
+  },
+  {
+   "id": "sentry",
+   "room": "armour",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 0.3,
+   "y0": 13.3,
+   "x1": 1.5,
+   "y1": 14.5,
+   "h": 2.4,
+   "name": "Sentry box"
+  },
+  {
+   "id": "tent",
+   "room": "armour",
+   "kind": "fabric",
+   "shape": "rect",
+   "x0": 13.0,
+   "y0": 26.4,
+   "x1": 16.2,
+   "y1": 29.6,
+   "h": 2.6,
+   "name": "Campaign tent"
+  },
+  {
+   "id": "case_a1",
+   "room": "armour",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 3.2,
+   "y0": 16.4,
+   "x1": 6.0,
+   "y1": 17.3,
+   "h": 1.0,
+   "name": "Sword case"
+  },
+  {
+   "id": "case_a2",
+   "room": "armour",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 11.0,
+   "y0": 15.6,
+   "x1": 13.8,
+   "y1": 16.5,
+   "h": 1.0,
+   "name": "Sword case"
+  },
+  {
+   "id": "case_a3",
+   "room": "armour",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 3.2,
+   "y0": 25.8,
+   "x1": 6.0,
+   "y1": 26.7,
+   "h": 1.0,
+   "name": "Helmet case"
+  },
+  {
+   "id": "cannon",
+   "room": "armour",
+   "kind": "armour",
+   "shape": "rect",
+   "x0": 2.8,
+   "y0": 20.6,
+   "x1": 5.0,
+   "y1": 21.5,
+   "h": 1.0,
+   "name": "Cannon"
+  },
+  {
+   "id": "plinth0",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 2.9499999999999997,
+   "y0": 34.349999999999994,
+   "x1": 3.85,
+   "y1": 35.25,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth1",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 5.55,
+   "y0": 32.15,
+   "x1": 6.45,
+   "y1": 33.050000000000004,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth2",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 5.95,
+   "y0": 37.15,
+   "x1": 6.8500000000000005,
+   "y1": 38.050000000000004,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth3",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 12.15,
+   "y0": 31.750000000000004,
+   "x1": 13.049999999999999,
+   "y1": 32.650000000000006,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth4",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 12.55,
+   "y0": 36.949999999999996,
+   "x1": 13.45,
+   "y1": 37.85,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth5",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 15.350000000000001,
+   "y0": 34.349999999999994,
+   "x1": 16.25,
+   "y1": 35.25,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "plinth6",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 2.15,
+   "y0": 38.15,
+   "x1": 3.0500000000000003,
+   "y1": 39.050000000000004,
+   "h": 2.4,
+   "name": "Statue on a plinth"
+  },
+  {
+   "id": "home_plinth",
+   "room": "sculpture",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 9.1,
+   "y0": 34.9,
+   "x1": 10.1,
+   "y1": 35.9,
+   "h": 0.5,
+   "name": "The plinth the new bronze was put on"
+  },
+  {
+   "id": "scaffold",
+   "room": "sculpture",
+   "kind": "sheet",
+   "shape": "rect",
+   "x0": 0.3,
+   "y0": 30.3,
+   "x1": 2.7,
+   "y1": 32.7,
+   "h": 3.0,
+   "name": "Scaffold wrapped in dust sheets"
+  },
+  {
+   "id": "crate_statue",
+   "room": "sculpture",
+   "kind": "crate",
+   "shape": "rect",
+   "x0": 15.4,
+   "y0": 38.2,
+   "x1": 17.0,
+   "y1": 39.8,
+   "h": 3.3,
+   "name": "Tall crate the bronze came in"
+  },
+  {
+   "id": "bench_s",
+   "room": "sculpture",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 9.0,
+   "y0": 39.2,
+   "x1": 12.0,
+   "y1": 39.8,
+   "h": 0.5,
+   "name": "Bench"
+  },
+  {
+   "id": "pier0",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 20.05,
+   "y0": 16.55,
+   "x1": 20.95,
+   "y1": 17.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier1",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 24.55,
+   "y0": 16.55,
+   "x1": 25.45,
+   "y1": 17.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier2",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 34.55,
+   "y0": 16.55,
+   "x1": 35.45,
+   "y1": 17.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier3",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 39.05,
+   "y0": 16.55,
+   "x1": 39.95,
+   "y1": 17.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier4",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 20.05,
+   "y0": 25.55,
+   "x1": 20.95,
+   "y1": 26.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier5",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 24.55,
+   "y0": 25.55,
+   "x1": 25.45,
+   "y1": 26.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier6",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 34.55,
+   "y0": 25.55,
+   "x1": 35.45,
+   "y1": 26.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "pier7",
+   "room": "hall",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 39.05,
+   "y0": 25.55,
+   "x1": 39.95,
+   "y1": 26.45,
+   "h": 12.0,
+   "name": "Stone pier"
+  },
+  {
+   "id": "dais",
+   "room": "hall",
+   "kind": "bone",
+   "shape": "rect",
+   "x0": 26.6,
+   "y0": 19.6,
+   "x1": 33.4,
+   "y1": 23.4,
+   "h": 0.5,
+   "name": "Mammoth skeleton on a roped dais",
+   "see": true,
+   "tall": 3.6
+  },
+  {
+   "id": "diorama_w",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 19.4,
+   "y0": 13.15,
+   "x1": 27.4,
+   "y1": 14.8,
+   "h": 2.8,
+   "name": "Diorama: stags",
+   "solid": true
+  },
+  {
+   "id": "diorama_e",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 32.6,
+   "y0": 13.15,
+   "x1": 40.6,
+   "y1": 14.8,
+   "h": 2.8,
+   "name": "Diorama: wolves",
+   "solid": true
+  },
+  {
+   "id": "trunk",
+   "room": "hall",
+   "kind": "oak",
+   "shape": "circle",
+   "cx": 19.2,
+   "cy": 28.4,
+   "r": 1.15,
+   "h": 3.0,
+   "name": "Hollow tree trunk"
+  },
+  {
+   "id": "case_h0",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 21.5,
+   "y0": 18.6,
+   "x1": 24.5,
+   "y1": 19.400000000000002,
+   "h": 1.0,
+   "name": "Specimen case"
+  },
+  {
+   "id": "case_h1",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 21.5,
+   "y0": 23.6,
+   "x1": 24.5,
+   "y1": 24.400000000000002,
+   "h": 1.0,
+   "name": "Specimen case"
+  },
+  {
+   "id": "case_h2",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 35.5,
+   "y0": 18.6,
+   "x1": 38.5,
+   "y1": 19.400000000000002,
+   "h": 1.0,
+   "name": "Specimen case"
+  },
+  {
+   "id": "case_h3",
+   "room": "hall",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 35.5,
+   "y0": 23.6,
+   "x1": 38.5,
+   "y1": 24.400000000000002,
+   "h": 1.0,
+   "name": "Specimen case"
+  },
+  {
+   "id": "globe",
+   "room": "hall",
+   "kind": "oak",
+   "shape": "circle",
+   "cx": 40.8,
+   "cy": 28.2,
+   "r": 0.7,
+   "h": 1.6,
+   "name": "Globe"
+  },
+  {
+   "id": "jar_table",
+   "room": "hall",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 33.0,
+   "y0": 28.5,
+   "x1": 34.6,
+   "y1": 29.3,
+   "h": 0.9,
+   "name": "Table of specimen jars"
+  },
+  {
+   "id": "colossus",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "circle",
+   "cx": 51.5,
+   "cy": 21.5,
+   "r": 1.3,
+   "h": 3.5,
+   "name": "Colossal stone head"
+  },
+  {
+   "id": "tomb0",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 53.6,
+   "y0": 16.0,
+   "x1": 58.6,
+   "y1": 16.3,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb1",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 58.3,
+   "y0": 16.0,
+   "x1": 58.6,
+   "y1": 20.8,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb2",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 53.6,
+   "y0": 20.5,
+   "x1": 55.3,
+   "y1": 20.8,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb3",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 56.7,
+   "y0": 20.5,
+   "x1": 58.6,
+   "y1": 20.8,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb4",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 53.6,
+   "y0": 16.0,
+   "x1": 53.9,
+   "y1": 17.4,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb5",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 53.6,
+   "y0": 18.8,
+   "x1": 53.9,
+   "y1": 20.8,
+   "h": 2.6,
+   "name": "Tomb chamber wall"
+  },
+  {
+   "id": "tomb_roof",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 53.6,
+   "y0": 16.0,
+   "x1": 58.6,
+   "y1": 20.8,
+   "h": 2.6,
+   "name": "Tomb chamber roof slab",
+   "walk": true,
+   "roof": true
+  },
+  {
+   "id": "shrine",
+   "room": "antiq",
+   "kind": "gold",
+   "shape": "rect",
+   "x0": 57.0,
+   "y0": 16.4,
+   "x1": 58.2,
+   "y1": 17.6,
+   "h": 2.0,
+   "name": "Gilded shrine"
+  },
+  {
+   "id": "sarcophagus",
+   "room": "antiq",
+   "kind": "gold",
+   "shape": "rect",
+   "x0": 46.2,
+   "y0": 28.8,
+   "x1": 47.4,
+   "y1": 29.85,
+   "h": 2.1,
+   "name": "Upright sarcophagus"
+  },
+  {
+   "id": "relief",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 45.2,
+   "y0": 24.0,
+   "x1": 49.2,
+   "y1": 24.3,
+   "h": 2.6,
+   "name": "Carved relief wall"
+  },
+  {
+   "id": "case_q1",
+   "room": "antiq",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 45.5,
+   "y0": 15.6,
+   "x1": 48.5,
+   "y1": 16.5,
+   "h": 1.0,
+   "name": "Table case"
+  },
+  {
+   "id": "case_q2",
+   "room": "antiq",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 45.5,
+   "y0": 18.2,
+   "x1": 48.5,
+   "y1": 19.1,
+   "h": 1.0,
+   "name": "Table case"
+  },
+  {
+   "id": "case_q3",
+   "room": "antiq",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 45.6,
+   "y0": 26.0,
+   "x1": 48.2,
+   "y1": 27.0,
+   "h": 1.0,
+   "name": "Mummy in a case"
+  },
+  {
+   "id": "wall_cases",
+   "room": "antiq",
+   "kind": "glass",
+   "shape": "rect",
+   "x0": 59.2,
+   "y0": 21.6,
+   "x1": 59.85,
+   "y1": 27.6,
+   "h": 2.2,
+   "name": "Wall cases",
+   "solid": true
+  },
+  {
+   "id": "jackal_w",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 49.8,
+   "y0": 13.3,
+   "x1": 50.4,
+   "y1": 14.5,
+   "h": 1.5,
+   "name": "Stone jackal"
+  },
+  {
+   "id": "jackal_e",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 52.6,
+   "y0": 13.3,
+   "x1": 53.2,
+   "y1": 14.5,
+   "h": 1.5,
+   "name": "Stone jackal"
+  },
+  {
+   "id": "lamassu",
+   "room": "antiq",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 54.8,
+   "y0": 25.4,
+   "x1": 57.4,
+   "y1": 26.6,
+   "h": 3.0,
+   "name": "Winged bull"
+  },
+  {
+   "id": "part1",
+   "room": "paintings",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 45.35,
+   "y0": 32.0,
+   "x1": 45.65,
+   "y1": 36.5,
+   "h": 3.0,
+   "name": "Gallery partition"
+  },
+  {
+   "id": "part2",
+   "room": "paintings",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 49.0,
+   "y0": 34.35,
+   "x1": 53.5,
+   "y1": 34.65,
+   "h": 3.0,
+   "name": "Gallery partition"
+  },
+  {
+   "id": "part3",
+   "room": "paintings",
+   "kind": "wall",
+   "shape": "rect",
+   "x0": 56.35,
+   "y0": 31.5,
+   "x1": 56.65,
+   "y1": 36.0,
+   "h": 3.0,
+   "name": "Gallery partition"
+  },
+  {
+   "id": "alcove",
+   "room": "paintings",
+   "kind": "fabric",
+   "shape": "rect",
+   "x0": 46.4,
+   "y0": 38.8,
+   "x1": 48.8,
+   "y1": 39.85,
+   "h": 2.6,
+   "name": "Curtained drawings alcove"
+  },
+  {
+   "id": "confessional",
+   "room": "paintings",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 58.6,
+   "y0": 31.2,
+   "x1": 59.85,
+   "y1": 33.2,
+   "h": 2.5,
+   "name": "Confessional"
+  },
+  {
+   "id": "bench_p1",
+   "room": "paintings",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 41.9,
+   "y0": 35.2,
+   "x1": 43.7,
+   "y1": 35.8,
+   "h": 0.5,
+   "name": "Bench"
+  },
+  {
+   "id": "bench_p2",
+   "room": "paintings",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 50.2,
+   "y0": 37.2,
+   "x1": 52.4,
+   "y1": 37.8,
+   "h": 0.5,
+   "name": "Bench"
+  },
+  {
+   "id": "drinks",
+   "room": "paintings",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 42.6,
+   "y0": 38.9,
+   "x1": 44.2,
+   "y1": 39.6,
+   "h": 0.9,
+   "name": "Drinks table from tonight's reception"
+  },
+  {
+   "id": "ropes",
+   "room": "paintings",
+   "kind": "rope",
+   "shape": "rect",
+   "x0": 49.4,
+   "y0": 33.5,
+   "x1": 53.1,
+   "y1": 33.7,
+   "h": 0.9,
+   "name": "Rope posts",
+   "see": true
+  },
+  {
+   "id": "settee",
+   "room": "lobby",
+   "kind": "fabric",
+   "shape": "circle",
+   "cx": 30.0,
+   "cy": 32.6,
+   "r": 1.1,
+   "h": 1.0,
+   "name": "Round settee"
+  },
+  {
+   "id": "settee_post",
+   "room": "lobby",
+   "kind": "stone",
+   "shape": "circle",
+   "cx": 30.0,
+   "cy": 32.6,
+   "r": 0.35,
+   "h": 2.4,
+   "name": "Urn on a pedestal"
+  },
+  {
+   "id": "ticket_desk",
+   "room": "lobby",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 22.6,
+   "y0": 31.0,
+   "x1": 26.4,
+   "y1": 31.8,
+   "h": 1.1,
+   "name": "Ticket desk"
+  },
+  {
+   "id": "bench_l",
+   "room": "lobby",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 36.2,
+   "y0": 34.3,
+   "x1": 39.0,
+   "y1": 34.85,
+   "h": 0.5,
+   "name": "Bench"
+  },
+  {
+   "id": "coats",
+   "room": "lobby",
+   "kind": "fabric",
+   "shape": "rect",
+   "x0": 32.9,
+   "y0": 35.2,
+   "x1": 33.85,
+   "y1": 36.5,
+   "h": 1.8,
+   "name": "Cloakroom rail, coats left behind"
+  },
+  {
+   "id": "desk",
+   "room": "office",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 21.2,
+   "y0": 35.2,
+   "x1": 24.8,
+   "y1": 36.0,
+   "h": 0.75,
+   "name": "Desk and monitors",
+   "glow": true
+  },
+  {
+   "id": "recorder",
+   "room": "office",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 25.0,
+   "y0": 35.2,
+   "x1": 25.8,
+   "y1": 36.2,
+   "h": 2.0,
+   "name": "Camera recorder rack"
+  },
+  {
+   "id": "office_lockers",
+   "room": "office",
+   "kind": "metal",
+   "shape": "rect",
+   "x0": 20.3,
+   "y0": 39.15,
+   "x1": 22.1,
+   "y1": 39.85,
+   "h": 1.9,
+   "name": "Lockers"
+  },
+  {
+   "id": "kettle",
+   "room": "office",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 24.4,
+   "y0": 39.2,
+   "x1": 25.8,
+   "y1": 39.85,
+   "h": 0.9,
+   "name": "Shelf, kettle and mugs"
+  },
+  {
+   "id": "stalls",
+   "room": "rest",
+   "kind": "oak",
+   "shape": "rect",
+   "x0": 34.6,
+   "y0": 38.4,
+   "x1": 38.4,
+   "y1": 39.85,
+   "h": 2.1,
+   "name": "Three stalls"
+  },
+  {
+   "id": "sinks",
+   "room": "rest",
+   "kind": "stone",
+   "shape": "rect",
+   "x0": 35.4,
+   "y0": 35.15,
+   "x1": 38.6,
+   "y1": 35.7,
+   "h": 0.85,
+   "name": "Sinks and mirrors"
+  }
+ ],
+ "wallmarks": [
+  {
+   "kind": "roller",
+   "x0": 0,
+   "y0": 3.0,
+   "x1": 0,
+   "y1": 7.0,
+   "name": "Roller door"
+  },
+  {
+   "kind": "exit",
+   "x0": 28.5,
+   "y0": 40,
+   "x1": 31.5,
+   "y1": 40,
+   "name": "Front doors, chained until 6 AM"
+  },
+  {
+   "kind": "window",
+   "x0": 21.5,
+   "y0": 35,
+   "x1": 24.5,
+   "y1": 35,
+   "name": "Office window onto the lobby"
+  },
+  {
+   "kind": "window",
+   "x0": 57.2,
+   "y0": 40,
+   "x1": 58.8,
+   "y1": 40,
+   "name": "Window that bangs"
+  },
+  {
+   "kind": "window",
+   "x0": 0,
+   "y0": 10.6,
+   "x1": 0,
+   "y1": 12.4,
+   "name": "Corridor window"
+  },
+  {
+   "kind": "window",
+   "x0": 60,
+   "y0": 10.6,
+   "x1": 60,
+   "y1": 12.4,
+   "name": "Corridor window"
+  },
+  {
+   "kind": "firedoor",
+   "x0": 20,
+   "y0": 10,
+   "x1": 20,
+   "y1": 13,
+   "name": "Fire doors, held open"
+  },
+  {
+   "kind": "firedoor",
+   "x0": 40,
+   "y0": 10,
+   "x1": 40,
+   "y1": 13,
+   "name": "Fire doors, held open"
+  }
+ ],
+ "hides": [
+  {
+   "id": "dockA",
+   "room": "dock",
+   "x": 10.9,
+   "y": 1.1,
+   "ex": 10.9,
+   "ey": 2.35,
+   "obj": "crate_hide",
+   "name": "Crate with a loose side",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "gaps between the boards",
+   "group": "p6",
+   "blocked": "nailed shut",
+   "code": "H1",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "dockB",
+   "room": "dock",
+   "x": 3.8,
+   "y": 4.95,
+   "ex": 3.8,
+   "ey": 6.45,
+   "obj": "van",
+   "name": "Under the delivery van",
+   "kind": "under",
+   "posture": "crouch",
+   "entry": "quiet",
+   "view": "feet, between the wheels",
+   "group": "p6",
+   "blocked": "the van is out",
+   "code": "H2",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it bends down to look"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "stoA",
+   "room": "storage",
+   "x": 12.7,
+   "y": 7.6,
+   "ex": 13.75,
+   "ey": 7.6,
+   "obj": "wardrobe",
+   "name": "Wardrobe",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "noisy",
+   "view": "the crack between the doors",
+   "group": "p1",
+   "blocked": "locked",
+   "code": "H3",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     1,
+     "Loud to get into: risky if it is close"
+    ]
+   }
+  },
+  {
+   "id": "stoB",
+   "room": "storage",
+   "x": 28.4,
+   "y": 1.5,
+   "ex": 28.4,
+   "ey": 2.75,
+   "obj": "sheeted3",
+   "name": "Among the sheeted figures",
+   "kind": "among",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "dim shapes through the sheet",
+   "group": "p1",
+   "blocked": "figures moved out",
+   "code": "H4",
+   "vs": {
+    "statue": [
+     2,
+     "Works while you hold still"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "work",
+   "room": "workshop",
+   "x": 31.3,
+   "y": 8.9,
+   "ex": 31.3,
+   "ey": 7.4,
+   "obj": "spray_booth",
+   "name": "Spray booth",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "blurred shapes through the plastic strips",
+   "group": "opt",
+   "blocked": "shutter down",
+   "code": "H5",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "staff",
+   "room": "staff",
+   "x": 49.2,
+   "y": 0.55,
+   "ex": 49.2,
+   "ey": 1.45,
+   "obj": "staff_lockers",
+   "name": "Staff locker",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "noisy",
+   "view": "slats",
+   "group": "keep",
+   "code": "H6",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     1,
+     "Loud to get into: risky if it is close"
+    ]
+   }
+  },
+  {
+   "id": "plant",
+   "room": "plant",
+   "x": 53.6,
+   "y": 1.5,
+   "ex": 53.6,
+   "ey": 3.5,
+   "obj": "boiler_a",
+   "name": "Gap between the boilers",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "between the pipes",
+   "group": "keep",
+   "code": "H7",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "corrW",
+   "room": "corridor",
+   "x": 10.45,
+   "y": 10.5,
+   "ex": 10.45,
+   "ey": 11.4,
+   "obj": "cupboard_w",
+   "name": "Cleaner's cupboard",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "louvred door",
+   "group": "keep",
+   "code": "H8",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "corrM",
+   "room": "corridor",
+   "x": 32.3,
+   "y": 10.55,
+   "ex": 32.3,
+   "ey": 11.4,
+   "obj": "trolley",
+   "name": "Trolley under a dust sheet",
+   "kind": "under",
+   "posture": "crouch",
+   "entry": "quiet",
+   "view": "under the hem of the sheet",
+   "group": "opt",
+   "blocked": "trolley gone",
+   "code": "H9",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it bends down to look"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "corrE",
+   "room": "corridor",
+   "x": 48.95,
+   "y": 12.5,
+   "ex": 48.95,
+   "ey": 11.65,
+   "obj": "cupboard_e",
+   "name": "Riser cupboard",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "vent grille",
+   "group": "keep",
+   "code": "H10",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "armA",
+   "room": "armour",
+   "x": 0.9,
+   "y": 13.9,
+   "ex": 0.9,
+   "ey": 15.05,
+   "obj": "sentry",
+   "name": "Sentry box",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "slit window",
+   "group": "p2",
+   "blocked": "roped off and padlocked",
+   "code": "H11",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "armB",
+   "room": "armour",
+   "x": 14.6,
+   "y": 28.0,
+   "ex": 12.5,
+   "ey": 28.0,
+   "obj": "tent",
+   "name": "Campaign tent",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the gap in the flap",
+   "group": "p2",
+   "blocked": "laced shut",
+   "code": "H12",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "scuA",
+   "room": "sculpture",
+   "x": 1.5,
+   "y": 31.5,
+   "ex": 3.25,
+   "ey": 31.5,
+   "obj": "scaffold",
+   "name": "Sheeted scaffold",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "a tear in the sheet",
+   "group": "p4",
+   "blocked": "sheets taken down",
+   "code": "H13",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "scuB",
+   "room": "sculpture",
+   "x": 16.2,
+   "y": 39.0,
+   "ex": 16.2,
+   "ey": 37.65,
+   "obj": "crate_statue",
+   "name": "The crate the bronze came in",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "noisy",
+   "view": "gaps between the boards",
+   "group": "p4",
+   "blocked": "lid screwed down",
+   "code": "H14",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     1,
+     "Loud to get into: risky if it is close"
+    ]
+   }
+  },
+  {
+   "id": "hall",
+   "room": "hall",
+   "x": 19.2,
+   "y": 28.4,
+   "ex": 20.9,
+   "ey": 28.4,
+   "obj": "trunk",
+   "name": "Hollow tree trunk",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the opening only",
+   "group": "keep",
+   "code": "H15",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "hallB",
+   "room": "hall",
+   "x": 38.6,
+   "y": 14.0,
+   "ex": 41.2,
+   "ey": 14.0,
+   "obj": "diorama_e",
+   "name": "Inside the wolf diorama",
+   "kind": "among",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the whole hall, through the glass",
+   "group": "keep",
+   "code": "H16",
+   "vs": {
+    "statue": [
+     2,
+     "Works while you hold still"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "antA",
+   "room": "antiq",
+   "x": 46.8,
+   "y": 29.3,
+   "ex": 46.8,
+   "ey": 28.3,
+   "obj": "sarcophagus",
+   "name": "Upright sarcophagus",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "noisy",
+   "view": "the eye slits of the painted face",
+   "group": "p3",
+   "blocked": "lid sealed",
+   "code": "H17",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     1,
+     "Loud to get into: risky if it is close"
+    ]
+   }
+  },
+  {
+   "id": "antB",
+   "room": "antiq",
+   "x": 57.6,
+   "y": 17.0,
+   "ex": 57.6,
+   "ey": 18.1,
+   "obj": "shrine",
+   "name": "Gilded shrine in the tomb",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the crack between the doors",
+   "group": "p3",
+   "blocked": "doors wired shut",
+   "code": "H18",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "paiA",
+   "room": "paintings",
+   "x": 47.6,
+   "y": 39.3,
+   "ex": 47.6,
+   "ey": 38.3,
+   "obj": "alcove",
+   "name": "Curtained drawings alcove",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the gap in the curtain",
+   "group": "p5",
+   "blocked": "curtain taken down",
+   "code": "H19",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "paiB",
+   "room": "paintings",
+   "x": 59.2,
+   "y": 32.2,
+   "ex": 58.1,
+   "ey": 32.2,
+   "obj": "confessional",
+   "name": "Confessional",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the lattice",
+   "group": "p5",
+   "blocked": "door locked",
+   "code": "H20",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "lobby",
+   "room": "lobby",
+   "x": 33.4,
+   "y": 35.85,
+   "ex": 32.4,
+   "ey": 35.85,
+   "obj": "coats",
+   "name": "Cloakroom rail",
+   "kind": "soft",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "between the coats",
+   "group": "opt",
+   "blocked": "rail empty",
+   "code": "H21",
+   "vs": {
+    "statue": [
+     1,
+     "Only until it walks round and looks"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  },
+  {
+   "id": "office",
+   "room": "office",
+   "x": 21.2,
+   "y": 39.5,
+   "ex": 21.2,
+   "ey": 38.7,
+   "obj": "office_lockers",
+   "name": "Office locker",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "noisy",
+   "view": "slats",
+   "group": "keep",
+   "code": "H22",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     1,
+     "Loud to get into: risky if it is close"
+    ]
+   }
+  },
+  {
+   "id": "rest",
+   "room": "rest",
+   "x": 36.5,
+   "y": 39.1,
+   "ex": 36.5,
+   "ey": 37.95,
+   "obj": "stalls",
+   "name": "Middle stall",
+   "kind": "shut",
+   "posture": "stand",
+   "entry": "quiet",
+   "view": "the gap under the door",
+   "group": "keep",
+   "code": "H23",
+   "vs": {
+    "statue": [
+     2,
+     "Works, unless it saw you get in"
+    ],
+    "lamp": [
+     2,
+     "Works with your flashlight and tablet off"
+    ],
+    "listener": [
+     2,
+     "Works while you hold still"
+    ]
+   }
+  }
+ ],
+ "kind_name": {
+  "shut": "Shut in",
+  "soft": "Soft cover",
+  "among": "Among the exhibits",
+  "under": "Crouch under"
+ },
+ "cams": [
+  {
+   "room": "lobby",
+   "x": 25.5,
+   "y": 30.5,
+   "dir": 45,
+   "code": "C1",
+   "name": "Lobby",
+   "h": 5.0
+  },
+  {
+   "room": "hall",
+   "x": 40.5,
+   "y": 29.5,
+   "dir": -130,
+   "code": "C2",
+   "name": "Great Hall",
+   "h": 8.0
+  },
+  {
+   "room": "armour",
+   "x": 0.5,
+   "y": 27.5,
+   "dir": -35,
+   "code": "C3",
+   "name": "Armour hall",
+   "h": 5.0
+  },
+  {
+   "room": "sculpture",
+   "x": 19.5,
+   "y": 30.5,
+   "dir": 135,
+   "code": "C4",
+   "name": "Sculpture court",
+   "h": 5.0
+  },
+  {
+   "room": "antiq",
+   "x": 43.5,
+   "y": 28.5,
+   "dir": -45,
+   "code": "C5",
+   "name": "Antiquities",
+   "h": 5.0
+  },
+  {
+   "room": "paintings",
+   "x": 59.5,
+   "y": 39.5,
+   "dir": -135,
+   "code": "C6",
+   "name": "Paintings",
+   "h": 5.0
+  },
+  {
+   "room": "corridor",
+   "x": 59.5,
+   "y": 11.5,
+   "dir": 180,
+   "code": "C7",
+   "name": "Service corridor",
+   "h": 2.7
+  },
+  {
+   "room": "storage",
+   "x": 13.5,
+   "y": 9.5,
+   "dir": -45,
+   "code": "C8",
+   "name": "Storage",
+   "h": 3.3
+  },
+  {
+   "room": "dock",
+   "x": 11.5,
+   "y": 9.5,
+   "dir": -135,
+   "code": "C9",
+   "name": "Loading dock",
+   "h": 4.0
+  }
+ ],
+ "cam_fov": 100,
+ "cam_target": 1.0,
+ "arch_h": 3.5,
+ "door_h": 2.1,
+ "jobs": [
+  {
+   "id": "plant",
+   "room": "plant",
+   "x": 59.1,
+   "y": 2.6,
+   "wx": 59.85,
+   "wy": 2.6,
+   "what": "The breaker trips",
+   "fix": "Open the panel and throw the big lever back up",
+   "secs": 3,
+   "loud": false,
+   "until": "No room lights anywhere. Only your flashlight and the moonlight are left, so the Statue is free to move in every room.",
+   "makes": "dark",
+   "code": "J1",
+   "place": "Plant room",
+   "wing": "back"
+  },
+  {
+   "id": "staff",
+   "room": "staff",
+   "x": 42.9,
+   "y": 2.2,
+   "wx": 42.15,
+   "wy": 2.2,
+   "what": "The phone keeps ringing",
+   "fix": "Lift the handset, listen, hang up",
+   "secs": 4,
+   "loud": false,
+   "until": "The ringing pulls the Listener into the back rooms and covers the sounds it makes there.",
+   "makes": "sound",
+   "code": "J2",
+   "place": "Staff room",
+   "wing": "back"
+  },
+  {
+   "id": "workshop",
+   "room": "workshop",
+   "x": 40.2,
+   "y": 0.95,
+   "wx": 40.2,
+   "wy": 0.15,
+   "what": "The climate alarm goes off",
+   "fix": "Hold the reset, then turn the dial back",
+   "secs": 5,
+   "loud": false,
+   "until": "Cold mist creeps along the gallery floors and the camera pictures fog over.",
+   "makes": "haze",
+   "code": "J3",
+   "place": "Workshop",
+   "wing": "back"
+  },
+  {
+   "id": "storage",
+   "room": "storage",
+   "x": 16.4,
+   "y": 0.9,
+   "wx": 16.4,
+   "wy": 0.15,
+   "what": "A pipe bursts",
+   "fix": "Turn the wheel valve shut with both hands",
+   "secs": 6,
+   "loud": true,
+   "until": "Water spreads across Storage and along the corridor. Every step in it splashes.",
+   "makes": "water",
+   "code": "J4",
+   "place": "Storage",
+   "wing": "back"
+  },
+  {
+   "id": "dock",
+   "room": "dock",
+   "x": 0.9,
+   "y": 7.7,
+   "wx": 0.15,
+   "wy": 7.7,
+   "what": "The roller door alarm goes off",
+   "fix": "Hold the hoist button until the door is down",
+   "secs": 6,
+   "loud": true,
+   "until": "A siren and an amber beacon. They pull the Listener and the Lamplighter to the dock.",
+   "makes": "sound and light",
+   "code": "J5",
+   "place": "Loading dock",
+   "wing": "back"
+  },
+  {
+   "id": "armour",
+   "room": "armour",
+   "x": 0.9,
+   "y": 23.3,
+   "wx": 0.15,
+   "wy": 23.3,
+   "what": "The motion sensor keeps tripping",
+   "fix": "Key in the reset on the wall panel",
+   "secs": 4,
+   "loud": false,
+   "until": "A strobe flashes in the Armour hall. The Statue moves between flashes, and the flashes pull the Lamplighter.",
+   "makes": "light",
+   "code": "J6",
+   "place": "Armour hall",
+   "wing": "west"
+  },
+  {
+   "id": "antiq",
+   "room": "antiq",
+   "x": 58.5,
+   "y": 23.2,
+   "wx": 59.2,
+   "wy": 23.2,
+   "what": "A case stands open, alarm chirping",
+   "fix": "Swing the case door shut and turn the key",
+   "secs": 3,
+   "loud": false,
+   "until": "The chirping pulls the Listener into the east wing.",
+   "makes": "sound",
+   "code": "J7",
+   "place": "Antiquities",
+   "wing": "east"
+  },
+  {
+   "id": "paintings",
+   "room": "paintings",
+   "x": 58.0,
+   "y": 39.2,
+   "wx": 58.0,
+   "wy": 39.85,
+   "what": "A window bangs in the wind",
+   "fix": "Reach up, pull it shut, drop the latch",
+   "secs": 3,
+   "loud": false,
+   "until": "It bangs at random. Each bang pulls the Listener and hides the sounds it makes.",
+   "makes": "sound",
+   "code": "J8",
+   "place": "Paintings",
+   "wing": "east"
+  },
+  {
+   "id": "sculpture",
+   "room": "sculpture",
+   "x": 0.9,
+   "y": 36.9,
+   "wx": 0.15,
+   "wy": 36.9,
+   "what": "The PA loops the closing announcement",
+   "fix": "Open the amp cupboard and pull the plug",
+   "secs": 2,
+   "loud": false,
+   "until": "The announcement plays from every speaker. You cannot hear anything coming, anywhere.",
+   "makes": "sound",
+   "code": "J9",
+   "place": "Sculpture court",
+   "wing": "west"
+  },
+  {
+   "id": "lobby",
+   "room": "lobby",
+   "x": 26.9,
+   "y": 39.0,
+   "wx": 26.15,
+   "wy": 39.0,
+   "what": "The fire panel faults",
+   "fix": "Hold silence, then reset",
+   "secs": 5,
+   "loud": false,
+   "until": "The fire bell rings in the lobby and the corridor fire doors swing shut. You can push through them, but they bang.",
+   "makes": "sound",
+   "code": "J10",
+   "place": "Lobby",
+   "wing": "front"
+  },
+  {
+   "id": "office",
+   "room": "office",
+   "x": 25.4,
+   "y": 36.75,
+   "wx": 25.4,
+   "wy": 36.2,
+   "what": "The cameras drop out",
+   "fix": "Restart the recorder and wait for it to boot",
+   "secs": 8,
+   "loud": false,
+   "until": "The tablet shows no cameras.",
+   "makes": "blind",
+   "code": "J11",
+   "place": "Security office",
+   "wing": "front"
+  },
+  {
+   "id": "rest",
+   "room": "rest",
+   "x": 37.9,
+   "y": 36.3,
+   "wx": 37.9,
+   "wy": 35.7,
+   "what": "A tap is left running",
+   "fix": "Turn the tap off",
+   "secs": 2,
+   "loud": false,
+   "until": "Water spreads across the restroom floor and into the lobby. Every step in it splashes.",
+   "makes": "water",
+   "code": "J12",
+   "place": "Restrooms",
+   "wing": "front"
+  }
+ ],
+ "job_rule": {
+  "count": 3,
+  "min_walk": 25
+ },
+ "noise": [
+  {
+   "room": "dock",
+   "x": 9.3,
+   "y": 7.0,
+   "name": "Pallet jack",
+   "kind": "clang",
+   "reach": "next",
+   "code": "N1"
+  },
+  {
+   "room": "dock",
+   "x": 0.85,
+   "y": 9.2,
+   "name": "Oil drum",
+   "kind": "clang",
+   "reach": "next",
+   "code": "N2"
+  },
+  {
+   "room": "dock",
+   "x": 11.3,
+   "y": 8.5,
+   "name": "Crate of empty bottles",
+   "kind": "shatter",
+   "reach": "next",
+   "throw": "bottles",
+   "code": "N3"
+  },
+  {
+   "room": "storage",
+   "x": 22.1,
+   "y": 3.85,
+   "name": "Tea chest of crockery",
+   "kind": "shatter",
+   "reach": "next",
+   "code": "N4"
+  },
+  {
+   "room": "storage",
+   "x": 18.8,
+   "y": 6.2,
+   "name": "Picture frames leaning on a shelf",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N5"
+  },
+  {
+   "room": "workshop",
+   "x": 33.2,
+   "y": 7.1,
+   "name": "Tool trolley",
+   "kind": "clang",
+   "reach": "next",
+   "code": "N6"
+  },
+  {
+   "room": "workshop",
+   "x": 38.7,
+   "y": 7.7,
+   "name": "Stack of paint tins",
+   "kind": "clatter",
+   "reach": "room",
+   "throw": "tins",
+   "code": "N7"
+  },
+  {
+   "room": "workshop",
+   "x": 32.0,
+   "y": 0.55,
+   "name": "Radio on the bench",
+   "kind": "lure",
+   "reach": "next",
+   "code": "N8"
+  },
+  {
+   "room": "staff",
+   "x": 44.2,
+   "y": 5.0,
+   "name": "Chair",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N9"
+  },
+  {
+   "room": "staff",
+   "x": 46.0,
+   "y": 5.0,
+   "name": "Mugs on the table",
+   "kind": "shatter",
+   "reach": "room",
+   "throw": "mugs",
+   "code": "N10"
+  },
+  {
+   "room": "plant",
+   "x": 52.6,
+   "y": 7.5,
+   "name": "Loose floor grating",
+   "kind": "auto",
+   "reach": "next",
+   "code": "N11"
+  },
+  {
+   "room": "corridor",
+   "x": 15.6,
+   "y": 10.55,
+   "name": "Cleaning cart",
+   "kind": "clatter",
+   "reach": "next",
+   "throw": "spray bottles",
+   "code": "N12"
+  },
+  {
+   "room": "corridor",
+   "x": 25.8,
+   "y": 10.55,
+   "name": "Stacked chairs",
+   "kind": "clatter",
+   "reach": "next",
+   "code": "N13"
+  },
+  {
+   "room": "corridor",
+   "x": 57.2,
+   "y": 10.6,
+   "name": "Bucket under a drip",
+   "kind": "clang",
+   "reach": "next",
+   "code": "N14"
+  },
+  {
+   "room": "armour",
+   "x": 10.7,
+   "y": 24.3,
+   "name": "Rack of halberds",
+   "kind": "clang",
+   "reach": "wing",
+   "code": "N15"
+  },
+  {
+   "room": "armour",
+   "x": 10.9,
+   "y": 28.7,
+   "name": "Table of helmets",
+   "kind": "clang",
+   "reach": "next",
+   "throw": "a gauntlet",
+   "code": "N16"
+  },
+  {
+   "room": "armour",
+   "x": 6.7,
+   "y": 14.1,
+   "name": "Shield leaning on the wall",
+   "kind": "clang",
+   "reach": "next",
+   "code": "N17"
+  },
+  {
+   "room": "sculpture",
+   "x": 10.9,
+   "y": 31.1,
+   "name": "Mop bucket and wet-floor sign",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N18"
+  },
+  {
+   "room": "sculpture",
+   "x": 18.4,
+   "y": 34.8,
+   "name": "Plaster bust on a thin pedestal",
+   "kind": "shatter",
+   "reach": "next",
+   "code": "N19"
+  },
+  {
+   "room": "hall",
+   "x": 33.8,
+   "y": 28.9,
+   "name": "Table of specimen jars",
+   "kind": "shatter",
+   "reach": "next",
+   "code": "N20"
+  },
+  {
+   "room": "hall",
+   "x": 26.9,
+   "y": 28.6,
+   "name": "Drinks trolley from the reception",
+   "kind": "shatter",
+   "reach": "next",
+   "throw": "bottles and glasses",
+   "code": "N21"
+  },
+  {
+   "room": "antiq",
+   "x": 44.2,
+   "y": 19.3,
+   "name": "Amphora on a stand",
+   "kind": "shatter",
+   "reach": "wing",
+   "code": "N22"
+  },
+  {
+   "room": "antiq",
+   "x": 49.0,
+   "y": 28.9,
+   "name": "Table of clay pots",
+   "kind": "shatter",
+   "reach": "next",
+   "code": "N23"
+  },
+  {
+   "room": "paintings",
+   "x": 43.8,
+   "y": 30.9,
+   "name": "Painting on an easel",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N24"
+  },
+  {
+   "room": "paintings",
+   "x": 51.2,
+   "y": 33.6,
+   "name": "Rope posts",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N25"
+  },
+  {
+   "room": "paintings",
+   "x": 43.4,
+   "y": 39.25,
+   "name": "Drinks table from the reception",
+   "kind": "shatter",
+   "reach": "next",
+   "throw": "glasses",
+   "code": "N26"
+  },
+  {
+   "room": "lobby",
+   "x": 24.5,
+   "y": 31.4,
+   "name": "Bell on the ticket desk",
+   "kind": "lure",
+   "reach": "next",
+   "code": "N27"
+  },
+  {
+   "room": "lobby",
+   "x": 34.55,
+   "y": 34.5,
+   "name": "Brochure stand",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N28"
+  },
+  {
+   "room": "lobby",
+   "x": 25.5,
+   "y": 34.5,
+   "name": "Donation box full of coins",
+   "kind": "clatter",
+   "reach": "next",
+   "throw": "coins",
+   "code": "N29"
+  },
+  {
+   "room": "office",
+   "x": 23.0,
+   "y": 36.55,
+   "name": "Office chair on wheels",
+   "kind": "clatter",
+   "reach": "room",
+   "code": "N30"
+  },
+  {
+   "room": "office",
+   "x": 25.1,
+   "y": 39.5,
+   "name": "Mugs on the shelf",
+   "kind": "shatter",
+   "reach": "room",
+   "throw": "mugs",
+   "code": "N31"
+  },
+  {
+   "room": "rest",
+   "x": 39.8,
+   "y": 36.2,
+   "name": "Hand dryer",
+   "kind": "auto",
+   "reach": "next",
+   "code": "N32"
+  },
+  {
+   "room": "rest",
+   "x": 34.5,
+   "y": 36.2,
+   "name": "Bin",
+   "kind": "clang",
+   "reach": "room",
+   "code": "N33"
+  }
+ ],
+ "moon": [
+  {
+   "room": "hall",
+   "x0": 20.95,
+   "y0": 17.45,
+   "x1": 39.05,
+   "y1": 25.55,
+   "name": "Glass roof over the Great Hall"
+  },
+  {
+   "room": "sculpture",
+   "x0": 2.0,
+   "y0": 32.6,
+   "x1": 5.4,
+   "y1": 37.4,
+   "name": "Skylight"
+  },
+  {
+   "room": "sculpture",
+   "x0": 8.2,
+   "y0": 32.6,
+   "x1": 11.6,
+   "y1": 37.4,
+   "name": "Skylight"
+  },
+  {
+   "room": "sculpture",
+   "x0": 14.2,
+   "y0": 32.6,
+   "x1": 17.6,
+   "y1": 37.4,
+   "name": "Skylight"
+  },
+  {
+   "room": "lobby",
+   "x0": 28.3,
+   "y0": 37.0,
+   "x1": 31.7,
+   "y1": 39.85,
+   "name": "Glass in the front doors"
+  },
+  {
+   "room": "paintings",
+   "x0": 56.8,
+   "y0": 36.9,
+   "x1": 59.3,
+   "y1": 39.85,
+   "name": "The window that bangs"
+  },
+  {
+   "room": "corridor",
+   "x0": 0.15,
+   "y0": 10.4,
+   "x1": 2.4,
+   "y1": 12.6,
+   "name": "Corridor window"
+  },
+  {
+   "room": "corridor",
+   "x0": 57.6,
+   "y0": 10.4,
+   "x1": 59.85,
+   "y1": 12.6,
+   "name": "Corridor window"
+  }
+ ],
+ "switches": [
+  {
+   "room": "dock",
+   "x": 6.9,
+   "y": 9.8
+  },
+  {
+   "room": "storage",
+   "x": 21.9,
+   "y": 9.8
+  },
+  {
+   "room": "workshop",
+   "x": 36.9,
+   "y": 9.8
+  },
+  {
+   "room": "staff",
+   "x": 46.9,
+   "y": 9.8
+  },
+  {
+   "room": "plant",
+   "x": 55.9,
+   "y": 9.8
+  },
+  {
+   "room": "corridor",
+   "x": 7.2,
+   "y": 12.8
+  },
+  {
+   "room": "corridor",
+   "x": 31.0,
+   "y": 12.8
+  },
+  {
+   "room": "corridor",
+   "x": 52.6,
+   "y": 12.8
+  },
+  {
+   "room": "armour",
+   "x": 16.8,
+   "y": 19.7
+  },
+  {
+   "room": "hall",
+   "x": 28.2,
+   "y": 29.8
+  },
+  {
+   "room": "antiq",
+   "x": 43.2,
+   "y": 19.7
+  },
+  {
+   "room": "sculpture",
+   "x": 19.8,
+   "y": 34.3
+  },
+  {
+   "room": "lobby",
+   "x": 26.2,
+   "y": 36.5
+  },
+  {
+   "room": "office",
+   "x": 25.8,
+   "y": 38.5
+  },
+  {
+   "room": "rest",
+   "x": 34.2,
+   "y": 38.5
+  },
+  {
+   "room": "paintings",
+   "x": 40.2,
+   "y": 34.3
+  }
+ ],
+ "glows": [
+  {
+   "x": 42.6,
+   "y": 7.9,
+   "name": "Vending machine"
+  },
+  {
+   "x": 23.0,
+   "y": 35.6,
+   "name": "Office monitors"
+  }
+ ],
+ "creatures": [
+  {
+   "id": "statue",
+   "name": "The Statue",
+   "code": "S22",
+   "tall": 3.0,
+   "sense": "Sees you. Moves only while no light is on it.",
+   "wake": {
+    "x": 9.6,
+    "y": 35.4,
+    "room": "sculpture",
+    "text": "On the plinth it was set on this afternoon"
+   },
+   "ring": [
+    "sculpture",
+    "armour",
+    "hall",
+    "antiq",
+    "paintings",
+    "lobby"
+   ],
+   "ring_text": "Walks the ring of galleries",
+   "poses": [
+    {
+     "x": 13.3,
+     "y": 21.5,
+     "room": "armour",
+     "text": "In the avenue of armour"
+    },
+    {
+     "x": 30.0,
+     "y": 15.9,
+     "room": "hall",
+     "text": "Between the dioramas, facing the door"
+    },
+    {
+     "x": 54.0,
+     "y": 27.6,
+     "room": "antiq",
+     "text": "Beside the winged bull"
+    },
+    {
+     "x": 58.2,
+     "y": 35.0,
+     "room": "paintings",
+     "text": "In the end bay, facing the wall"
+    },
+    {
+     "x": 31.6,
+     "y": 38.6,
+     "room": "lobby",
+     "text": "By the front doors"
+    }
+   ]
+  },
+  {
+   "id": "lamp",
+   "name": "The Lamplighter",
+   "code": "M47",
+   "tall": 1.7,
+   "sense": "Hunts light: your flashlight, the tablet, a lit room. Lose it by going dark.",
+   "wake": {
+    "x": 3.5,
+    "y": 3.1,
+    "room": "dock",
+    "text": "Out of the tallest crate"
+   },
+   "ring": [
+    "dock",
+    "storage",
+    "workshop",
+    "staff",
+    "plant",
+    "corridor"
+   ],
+   "ring_text": "Works the back rooms, and leaves them for any light it sees",
+   "poses": []
+  },
+  {
+   "id": "listener",
+   "name": "The Listener",
+   "code": "L7",
+   "tall": 1.0,
+   "sense": "Blind. Hunts sound. Runs on floors, walls and ceilings.",
+   "wake": {
+    "x": 24.8,
+    "y": 2.6,
+    "room": "storage",
+    "text": "Out of the small crate with the broken lid"
+   },
+   "ring": [
+    "storage",
+    "corridor",
+    "hall",
+    "lobby"
+   ],
+   "ring_text": "Runs the corridor ceiling and drops into the halls",
+   "poses": []
+  }
+ ],
+ "moments": [
+  {
+   "room": "office",
+   "x": 23.0,
+   "y": 36.4,
+   "who": "statue",
+   "title": "First sighting",
+   "text": "From the desk, through the office window: a tall figure in the lobby that was not there a minute ago.",
+   "code": "T1"
+  },
+  {
+   "room": "armour",
+   "x": 13.3,
+   "y": 21.5,
+   "who": "statue",
+   "title": "The strobe",
+   "text": "The sensor fault flashes the Armour hall. Every flash, the Statue is closer down the avenue of armour.",
+   "code": "T2"
+  },
+  {
+   "room": "hall",
+   "x": 38.6,
+   "y": 15.4,
+   "who": "statue",
+   "title": "Hold still",
+   "text": "You stand among the stuffed wolves. It comes right up to the glass and looks along the row.",
+   "code": "T3"
+  },
+  {
+   "room": "staff",
+   "x": 47.0,
+   "y": 3.0,
+   "who": "lamp",
+   "title": "Head first",
+   "text": "From inside the locker you watch the lamp come through the doorway on its long neck, well ahead of the body.",
+   "code": "T4"
+  },
+  {
+   "room": "dock",
+   "x": 7.4,
+   "y": 4.0,
+   "who": "lamp",
+   "title": "The empty crate",
+   "text": "The tallest crate stands open. An amber glow moves behind the van.",
+   "code": "T5"
+  },
+  {
+   "room": "corridor",
+   "x": 30.0,
+   "y": 11.6,
+   "who": "listener",
+   "title": "Overhead",
+   "text": "It runs the corridor ceiling above you. You stand still and it passes.",
+   "code": "T6"
+  },
+  {
+   "room": "antiq",
+   "x": 45.2,
+   "y": 20.4,
+   "who": "listener",
+   "title": "The shatter",
+   "text": "You clip the amphora. It breaks on the stone, and two huge ears turn toward the sound.",
+   "code": "T7"
+  },
+  {
+   "room": "paintings",
+   "x": 57.6,
+   "y": 32.2,
+   "who": "lamp",
+   "title": "The lattice",
+   "text": "In the confessional you watch the lamp sweep past the lattice, then stop and come back.",
+   "code": "T8"
+  },
+  {
+   "room": "corridor",
+   "x": 44.0,
+   "y": 11.6,
+   "who": "lamp",
+   "title": "Between two",
+   "text": "You run from one straight toward another: the Listener behind you, the lamp coming round the corner ahead.",
+   "code": "T9"
+  },
+  {
+   "room": "rest",
+   "x": 37.0,
+   "y": 36.4,
+   "who": "statue",
+   "title": "The mirror",
+   "text": "You turn off the tap. In the mirror, something is standing in the doorway behind you.",
+   "code": "T10"
+  },
+  {
+   "room": "lobby",
+   "x": 30.0,
+   "y": 38.4,
+   "who": "",
+   "title": "Six o'clock",
+   "text": "The chain drops from the front doors and grey light comes in. You made it.",
+   "code": "T11"
+  }
+ ]
+}

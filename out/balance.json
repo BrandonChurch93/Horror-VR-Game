@@ -1,0 +1,41 @@
+{
+ "nights": 1500,
+ "seed0": 0,
+ "players": {
+  "careless": {
+   "winPct": 4.7,
+   "round15": 4.7,
+   "diff": 0,
+   "caughtBy": {
+    "statue": 426,
+    "lamp": 398,
+    "listener": 594
+   },
+   "dawnWithFaultBroken": 12
+  },
+  "average": {
+   "winPct": 54.7,
+   "round15": 54.7,
+   "diff": 0,
+   "caughtBy": {
+    "statue": 253,
+    "lamp": 97,
+    "listener": 267
+   },
+   "dawnWithFaultBroken": 62
+  },
+  "careful": {
+   "winPct": 71.2,
+   "round15": 71.2,
+   "diff": 0,
+   "caughtBy": {
+    "statue": 78,
+    "lamp": 74,
+    "listener": 222
+   },
+   "dawnWithFaultBroken": 58
+  }
+ },
+ "seconds": 41,
+ "pass": true
+}

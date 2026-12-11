@@ -1,0 +1,33 @@
+{
+  "_note": "Every number and name the kit sets. Kit files name the key, not the value. Night rules are in config/rules.json.",
+  "project": { "name": "Horror VR Game", "slug": "horror-vr-game", "kind": "game that also gets a film", "title": null, "titleNote": "The game's own title is Brandon's to pick; until then the title screen says Horror VR Game." },
+  "seed": 1912,
+  "repo": { "url": "https://github.com/BrandonChurch93/Horror-VR-Game", "branch": "build", "maxFileMb": 50, "visibility": "public while the build runs (Brandon, Nov 27, 2026)" },
+  "quality": { "aim": 9, "minimum": 7, "hours": null, "hoursNote": "waiting for Brandon's pick of 12, 24 or 36", "bandPoints": 5 },
+  "sound": { "elevenLabsCap": 0, "capNote": "0 until Brandon gives a number in his own words", "proposedCap": 45000, "leanCap": 33000, "firstTakeEstimate": 32700 },
+  "tiers": {
+    "quest":   { "use": "Play on Quest 3", "targetFps": 72, "shadows": "baked plus one flashlight shadow", "cameraFeeds": 1 },
+    "desktop": { "use": "Play with keyboard and mouse", "targetFps": 60, "cameraFeeds": 9 },
+    "film":    { "use": "frame-by-frame recording only", "targetFps": null, "cameraFeeds": 9 }
+  },
+  "film": { "fps": 60, "fpsNote": "confirmed with the resolution at the Phase 7 review", "targetSeconds": 90, "resolution": null, "resolutionNote": "asked before the final render; 4K preferred", "renderHost": "Brandon's gaming PC", "previewWidth": 960 },
+  "status": { "minMinutes": 30, "maxMinutes": 45, "timezone": "America/Boise", "pictureWidth": [1200, 1600], "pictureMaxHeight": 2100, "jpgQuality": 88, "attachments": [2, 4] },
+  "limits": { "retries": 3, "repeatTries": 3, "jobOverrunFactor": 2, "agentsAtOnce": 0, "agentsNote": "0 until Brandon allows helpers", "renderProcesses": 1 },
+  "units": {
+    "rooms": ["sculpture", "hall", "armour", "antiq", "paintings", "lobby", "corridor", "office", "rest", "staff", "dock", "storage", "workshop", "plant"],
+    "creatures": ["statue", "lamplighter", "listener"],
+    "catches": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
+    "other": ["hands", "tablet", "title", "film"]
+  },
+  "keys": { "manifest": "references/approved/MANIFEST.sha256", "creatures": "references/approved/creatures/", "catches": "references/approved/catches/", "rooms": "references/rooms/" },
+  "export": {
+    "pattern": "Horror VR Game - <what> - <width>x<height>",
+    "statusPicture": "Horror VR Game - NN - <what it shows> - <width>x<height>.jpg",
+    "filmWithPrompt": "Horror VR Game - With Prompt - <width>x<height>.mp4",
+    "filmWithoutPrompt": "Horror VR Game - Without Prompt - <width>x<height>.mp4",
+    "preview": "Horror VR Game - Preview NN - <width>x<height>.mp4",
+    "cardLoop": "Horror VR Game - Card Loop - <width>x<height>.mp4",
+    "cardStill": "Horror VR Game - Card Still - <width>x<height>.jpg",
+    "plan": "Horror VR Game - Master Build Plan.md"
+  }
+}

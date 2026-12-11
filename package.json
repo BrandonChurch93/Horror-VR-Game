@@ -1,0 +1,10 @@
+{
+  "name": "horror-vr-game",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Horror VR Game: a night-guard horror game for the web and its showcase film.",
+  "type": "module",
+  "scripts": {
+    "balance": "node tools/balance.cjs"
+  }
+}

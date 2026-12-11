@@ -1,0 +1,103 @@
+{
+ "_from": "Round 15: BASE merged with RULES and KNOBS.balanced (src/sim/*.round15.cjs). Do not hand-edit; change the source and rerun tools.",
+ "night": 720,
+ "dt": 0.25,
+ "exit": false,
+ "wakes": [
+  30,
+  270,
+  510
+ ],
+ "player": {
+  "walk": 2,
+  "run": 4,
+  "sneak": 1,
+  "hideEnter": 1.2,
+  "hideExit": 0.8
+ },
+ "jobs": {
+  "count": 3,
+  "first": 40,
+  "tail": 200,
+  "jitter": 15,
+  "minWalk": 25,
+  "mustFix": true
+ },
+ "music": 16,
+ "sting": 30,
+ "catchR": 1,
+ "pressure": 0.25,
+ "relief": 25,
+ "wakeClear": 20,
+ "wakeWait": 20,
+ "wakeTell": 5,
+ "solo": 0.75,
+ "soloR": 30,
+ "flash": {
+  "range": 14,
+  "half": 25
+ },
+ "lights": {
+  "hold": 25,
+  "cool": 45
+ },
+ "statue": {
+  "chase": 3.2,
+  "patrol": 1.2,
+  "seeLit": 30,
+  "seeDark": 8,
+  "search": 12,
+  "softFind": 5,
+  "softRange": 9,
+  "linger": [
+   4,
+   12
+  ]
+ },
+ "lamp": {
+  "chase": 2.8,
+  "patrol": 1.4,
+  "lampR": 4.5,
+  "seeFlash": 30,
+  "seeTablet": 14,
+  "glow": 8,
+  "search": 10,
+  "snuff": 2,
+  "linger": [
+   1,
+   5
+  ]
+ },
+ "listener": {
+  "charge": 5,
+  "investigate": 2.6,
+  "patrol": 1.8,
+  "searchSpeed": 1.5,
+  "hearRun": 20,
+  "hearWalk": 9,
+  "hearSneak": 2.5,
+  "search": 10,
+  "sweep": 4,
+  "touch": 0.8,
+  "memory": 2.5,
+  "linger": [
+   0,
+   3
+  ]
+ },
+ "noise": {
+  "room": 12,
+  "next": 25,
+  "wing": 40,
+  "hideEntry": 12,
+  "fixLoud": 40,
+  "sw": 5,
+  "fireDoor": 25,
+  "water": 1.5,
+  "maskMusic": 1,
+  "maskHear": 0.5,
+  "paHear": 0.5,
+  "paMusic": 1
+ },
+ "faults": true
+}
