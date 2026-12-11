@@ -111,9 +111,10 @@ try {
   check('the two eyes differ', first.unlike > 0.05 && eyes[0]?.hash !== eyes[1]?.hash, `mean difference ${r(first.unlike, 3)} of 255 between the same pixel of each eye`, 'passes above 0.05');
   // the headset's own drawing numbers: from the Play setting `quest` when it has them (tiers.quest.draw.xr), else three.js's own
   const hs = st.headset, hsAsked = hs.asked;
-  out.headset = hs;
+  const unseen = await xr(() => window.__play?.unseen?.last?.() ?? null), sayAsked = (a) => ['foveation', 'framebufferScale', 'rate'].filter((k) => a[k] !== undefined).map((k) => `${k} ${a[k]}`).join(', ');
+  out.headset = { ...hs, unseen };
   check('the headset is drawn with the numbers of the Play setting quest, when they are written', hsAsked ? (!Number.isFinite(hsAsked.foveation) || hs.foveation === hsAsked.foveation) : hs.foveation === 1,
-    `from: ${hs.from}; ${hsAsked ? `asked: ${JSON.stringify(hsAsked)}; ` : ''}in force: foveation ${hs.foveation}, picture rate ${hs.rate ?? 'the headset\'s own (not told)'}, each eye's picture ${eyes[0]?.width}x${eyes[0]?.height} in this window`,
+    `from: ${hs.from}; ${hsAsked ? `asked: ${sayAsked(hsAsked)}; ` : ''}in force: foveation ${hs.foveation}, picture rate ${hs.rate ?? 'the headset\'s own (not told)'}, each eye's picture ${eyes[0]?.width}x${eyes[0]?.height} in this window; what stands behind walls: ${unseen ? `${unseen.hidden} parts left out of the last picture drawn (from cell ${unseen.cell.join(', ')} of the Play settings' table)` : 'all drawn (the Play settings\' table was not asked in a picture yet, or is not in this build)'}`,
     'the eye picture\'s size here is the emulator window\'s, not a Quest 3\'s');
 
   // 4 the head's place and turn reach the camera
