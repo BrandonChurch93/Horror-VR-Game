@@ -65,7 +65,7 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak')   # the parts that carry baked light
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards')   # the parts that carry baked light
 BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
 
 
@@ -86,6 +86,7 @@ class Shell:
         self.parts = {}
         self.patches = []      # [material, [first corner index of each quad]]
         self.open = None
+        self.named = {}        # (name, material) -> a patch that quads from anywhere may join
 
     def patch(self):
         self.open = {}
@@ -93,10 +94,11 @@ class Shell:
     def done(self):
         self.open = None
 
-    def quad(self, mat, pts, uvs, want, ns=None, lay=None):
+    def quad(self, mat, pts, uvs, want, ns=None, lay=None, patch=None):
         """ns: a normal for each corner, for a curved surface; left out, the quad is flat.
         lay: where the quad lies in its patch of the light sheet (metres), when that is not its first UVs. A quad
-        whose lay has no area (an eased edge) takes the light at that line of its patch."""
+        whose lay has no area (an eased edge) takes the light at that line of its patch.
+        patch: the name of a patch to join, whatever is open: every board of a boarded wall lies in one patch."""
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
         n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
@@ -114,7 +116,13 @@ class Shell:
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
         p['n'] += [unit(q) for q in ns] if ns else [flat] * 4
         p['lay'] += lay if lay else uvs
-        if self.open is None:
+        if patch is not None:
+            slot = self.named.get((patch, mat))
+            if slot is None:
+                slot = self.named[(patch, mat)] = [mat, []]
+                self.patches.append(slot)
+            slot[1].append(k)
+        elif self.open is None:
             self.patches.append([mat, [k]])
         elif mat in self.open:
             self.open[mat][1].append(k)
@@ -497,13 +505,24 @@ FACE_AT = {v: k for k, v in FACES.items()}
 planks = 0
 
 
-def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None):
+# a scan of boards laid side by side (old_planks_02: boards along v): the clean width of each scanned board, as
+# fractions of the scan's width, between its tongue-and-groove lines (read off the picture's dark columns)
+SCAN_BOARDS = [(0.027, 0.145), (0.169, 0.296), (0.318, 0.437), (0.461, 0.579), (0.602, 0.722), (0.745, 0.873), (0.896, 1.003)]
+SCAN_SIZE = json.load(open(os.path.join(ROOT, 'data', 'materials.json')))['textures'].get('old_planks_02', {}).get('size', 1.3)
+
+
+def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None, turn=False, show=None, sheet=None):
     """A piece of timber: a block along the axes whose edges are eased (a chamfer c wide, shaded round), the grain
     along its longest side unless `along` names an axis (0, 1 or 2). skip: faces left out, as for Shell.box(); an
     edge is eased only where both its faces are built, so a rail runs square into the leg it meets.
     Texture: the four long faces unrolled round the length, the eased edges carrying the grain round the corner;
     every plank starts at its own place on the scan.
-    Baked light: one patch a face; an eased edge takes the light at the rim of the larger face beside it."""
+    Baked light: one patch a face; an eased edge takes the light at the rim of the larger face beside it.
+    turn: the scan's grain runs along v (a scan of boards side by side), so the two texture axes change places.
+    show: a long face (letter) that must lie inside one scanned board of such a scan, clear of its joint lines.
+    sheet: a function (face letter, point) -> (patch name, place in that patch), for timber that shares patches
+    of the light sheet with its neighbours (the boards of a boarded wall); a face it lays on a line takes the
+    light along that line."""
     global planks
     planks += 1
     lo, hi = (x0, y0, z0), (x1, y1, z1)
@@ -550,6 +569,8 @@ def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None):
         return ((u if dp >= dq else v) + at[0] + 0.37, (v if dp >= dq else u) + at[1] + 0.61)
 
     def lay(face, pt):                   # place of a point in a face's own patch of the light sheet
+        if sheet:
+            return sheet(FACE_AT[face], pt)[1]
         b, d = [i for i in range(3) if i != face[0]]
         return (pt[b] - lo[b], pt[d] - lo[d])
 
@@ -559,6 +580,24 @@ def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None):
         while ref - v > girth / 2:
             v += girth
         return v
+
+    if show:                             # lay the shown face inside one scanned board
+        face = FACES[show]
+        across = next(i for i in range(3) if i != face[0] and i != L)
+        at = (at[0], 0.0)
+        g = []
+        for e in (lo[across], hi[across]):
+            q = [lo[0], lo[1], lo[2]]
+            q[face[0]] = hi[face[0]] if face[1] else lo[face[0]]
+            q[across] = e
+            g.append(wrap(face, tuple(q))[1])
+        g0, width = min(g), abs(g[1] - g[0])
+        fits = [(a * SCAN_SIZE, b * SCAN_SIZE) for a, b in SCAN_BOARDS if (b - a) * SCAN_SIZE >= width + 0.004]
+        if fits:
+            a, b = fits[int(mix(planks, 3) * len(fits)) % len(fits)]
+            at = (at[0], a + 0.002 + (b - a - width - 0.004) * mix(planks, 4) - g0)
+        else:
+            at = (at[0], 4.0 * mix(planks, 2))
 
     mine = {face: [] for face in built if built[face]}      # face -> its quads: (points, uvs, want, normals, lay)
 
@@ -619,10 +658,15 @@ def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None):
                                   [normal(f) for f in three] + [normal(three[2])], [spot] * 4))
 
     for face in faces:
-        S.patch()
+        name = sheet(FACE_AT[face], lo)[0] if sheet else None
+        if not sheet:
+            S.patch()
         for pts, uvs, want, ns, flat in mine[face]:
-            S.quad(mat, pts, uvs, want, ns, flat)
-        S.done()
+            if turn:
+                uvs = [(v, u) for u, v in uvs]
+            S.quad(mat, pts, uvs, want, ns, flat, name)
+        if not sheet:
+            S.done()
 
 
 def bench(mat, f):
@@ -658,6 +702,70 @@ def bench(mat, f):
 for f in M['furn']:
     if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'oak' and f['id'].startswith('bench'):
         bench('oak', f)
+        BUILT.append(f['id'])
+
+
+def crate(mat, f):
+    """A tall shipping crate of rough boards: slatted walls with a finger's gap between the boards, a frame of cleats
+    nailed on outside, a boarded lid with three cleats, a boarded floor on three skids, a post in each inside corner.
+    Baked light: the boards of a wall share two patches, its outside and its inside (a board's thin edges take the
+    inside's light along their own line); the cleats, skids and posts have a patch a face."""
+    x0, z0, x1, z1, top = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    name = f['id']
+    cl, cw, t, skid, post = 0.022, 0.09, 0.02, 0.09, 0.06
+    ax, bx, az, bz = x0 + cl, x1 - cl, z0 + cl, z1 - cl      # the outer faces of the boards: the cleats reach the footprint
+    lo, hi = skid, top - cl - t                              # the wall boards run from the skids to under the lid
+    n, gap = 19, 0.023
+    bh = (hi - lo - (n - 1) * gap) / n
+
+    def xy(wall, out):
+        return lambda face, pt: ((name, wall, face == out), (pt[0] - ax, pt[1] - lo))
+
+    def zy(wall, out):
+        return lambda face, pt: ((name, wall, face == out), (pt[2] - az, pt[1] - lo))
+
+    def xz(part, out):
+        return lambda face, pt: ((name, part, face == out), (pt[0] - ax, pt[2] - az))
+
+    for i in range(n):
+        a = lo + i * (bh + gap)
+        plank(mat, ax, a, az, bx, a + bh, az + t, 0.003, 'xX', turn=True, show='z', sheet=xy('north', 'z'))
+        plank(mat, ax, a, bz - t, bx, a + bh, bz, 0.003, 'xX', turn=True, show='Z', sheet=xy('south', 'Z'))
+        plank(mat, ax, a, az + t, ax + t, a + bh, bz - t, 0.003, 'zZ', turn=True, show='x', sheet=zy('west', 'x'))
+        plank(mat, bx - t, a, az + t, bx, a + bh, bz - t, 0.003, 'zZ', turn=True, show='X', sheet=zy('east', 'X'))
+    m, g = 10, 0.012                                         # the lid: boards along x
+    bw = (bz - az - (m - 1) * g) / m
+    for i in range(m):
+        a = az + i * (bw + g)
+        plank(mat, ax, hi, a, bx, hi + t, a + bw, 0.003, '', turn=True, show='Y', sheet=xz('lid', 'Y'))
+    g = 0.006                                                # the floor inside, on the skids: only its top shows
+    bw = (bz - az - 2 * t - (m - 1) * g) / m
+    for i in range(m):
+        a = az + t + i * (bw + g)
+        plank(mat, ax + t, skid, a, bx - t, skid + 0.025, a + bw, 0.003, 'xXyzZ', turn=True, show='Y', sheet=xz('floor', 'Y'))
+    for x in (ax + 0.03, (x0 + x1) / 2 - skid / 2, bx - 0.03 - skid):
+        plank(mat, x, 0.0, az, x + skid, skid, bz, 0.005, 'yYZ', turn=True)
+    up = top - cl                                            # the cleats stop under the lid's own
+    rows = (lo, (lo + up - cw) / 2, up - cw)
+    for x in (x0, x1 - cw):                                  # north face: the front panel
+        plank(mat, x, lo, z0, x + cw, up, az, 0.003, 'Zy', turn=True, show='z')
+    for y in rows:
+        plank(mat, x0 + cw, y, z0, x1 - cw, y + cw, az, 0.003, 'ZxX', turn=True, show='z')
+    for xa, xb, back, front in ((x0, ax, 'X', 'x'), (bx, x1, 'x', 'X')):      # west and east faces
+        plank(mat, xa, lo, az, xb, up, az + cw, 0.003, back + 'yz', turn=True, show=front)
+        plank(mat, xa, lo, bz - cw, xb, up, bz, 0.003, back + 'y', turn=True, show=front)
+        for y in rows:
+            plank(mat, xa, y, az + cw, xb, y + cw, bz - cw, 0.003, back + 'zZ', turn=True, show=front)
+    for x in (ax, (x0 + x1) / 2 - cw / 2, bx - cw):          # the lid's cleats, across its boards
+        plank(mat, x, up, az, x + cw, top, bz, 0.003, 'y', turn=True, show='Y')
+    for x, sx in ((ax + t, 'x'), (bx - t - post, 'X')):      # a post in each inside corner
+        for z, sz in ((az + t, 'z'), (bz - t - post, 'Z')):
+            plank(mat, x, skid + 0.025, z, x + post, hi, z + post, 0.003, sx + sz + 'yY', turn=True)
+
+
+for f in M['furn']:
+    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'crate':
+        crate('boards', f)
         BUILT.append(f['id'])
 
 
@@ -786,7 +894,7 @@ if opt.get('layout'):
 
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
 COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1),
-          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1)}
+          'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1)}
 report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
