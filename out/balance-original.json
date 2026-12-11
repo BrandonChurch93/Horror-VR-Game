@@ -1,7 +1,7 @@
 {
- "nights": 180,
- "identical": 180,
+ "nights": 600,
+ "identical": 600,
  "firstDifferences": [],
- "seconds": 43,
+ "seconds": 131,
  "pass": true
 }
