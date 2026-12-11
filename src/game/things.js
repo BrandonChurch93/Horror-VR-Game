@@ -3,23 +3,47 @@ import * as THREE from 'three';
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
 // front doors. Drawn in a night only; never in capture frames.
-const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-const flat = (color) => new THREE.MeshBasicMaterial({ color });
-const solid = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, emissive: color, emissiveIntensity: glow });
+//
+// Every one of them is a box, and all the boxes are drawn together (R22): one mesh of many copies of one box for the things that
+// cast no shadow, and one for the noise makers, which do. Each copy has its own place, size, colour and glow (how much of its
+// own colour it gives off: 0 for a dull thing, 1 for a tell-tale that shows in the dark). That is 2 draws where there were over 300.
+function boxes(count, name, shadows) {
+  const geo = new THREE.BoxGeometry(1, 1, 1), glow = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
+  geo.setAttribute('glow', glow);
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, emissive: '#ffffff' });
+  // what a copy gives off is its own colour times its own glow
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb * vGlow;');
+  };
+  mat.customProgramCacheKey = () => 'night things';
+  const mesh = new THREE.InstancedMesh(geo, mat, count); mesh.name = name; mesh.castShadow = !!shadows; mesh.frustumCulled = false;
+  const M = new THREE.Matrix4(), L = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
+  const NONE = new THREE.Matrix4().makeScale(0, 0, 0);
+  let n = 0;
+  const api = {
+    mesh,
+    // a new copy: its size, colour and glow; where it is comes with place()
+    add(size, color, g = 0) { const k = n++; if (k >= count) throw new Error('too many boxes in ' + name); api.size[k] = size; api.tint(k, color); api.glow(k, g); mesh.setMatrixAt(k, NONE); return k; },
+    size: [],
+    // where copy k is: at (x, y, z), turned by (rx, ry, rz), inside `frame` (a Matrix4: the group it belongs to), or nowhere (shown false)
+    place(k, x, y, z, { frame = null, rx = 0, ry = 0, rz = 0, shown = true } = {}) {
+      if (!shown) { mesh.setMatrixAt(k, NONE); mesh.instanceMatrix.needsUpdate = true; return; }
+      const s = api.size[k]; L.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S.set(s[0], s[1], s[2]));
+      mesh.setMatrixAt(k, frame ? M.multiplyMatrices(frame, L) : L); mesh.instanceMatrix.needsUpdate = true;
+    },
+    tint(k, color) { mesh.setColorAt(k, C.set(color)); mesh.instanceColor.needsUpdate = true; },
+    glow(k, g) { if (glow.array[k] !== g) { glow.array[k] = g; glow.needsUpdate = true; } },
+    get used() { return n; },
+  };
+  return api;
+}
+const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
 export function buildThings({ map, nav, rules, body }) {
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
   const topAt = (x, z) => map.furn.reduce((h, f) => (f.shape === 'rect' ? x >= f.x0 && x <= f.x1 && z >= f.y0 && z <= f.y1 : Math.hypot(x - f.cx, z - f.cy) <= f.r) ? Math.max(h, f.h) : h, 0);
-
-  // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark
-  const switches = nav.switches.map((s) => {
-    const g = new THREE.Group(); g.position.set(s.x, 1.25, s.y);
-    g.add(box(0.14, 0.2, 0.14, solid('#8d8a82', 0.04)));
-    const dot = box(0.045, 0.045, 0.16, flat('#3dff7a')); dot.position.y = 0.05; g.add(dot);
-    group.add(g);
-    return { g, dot, room: s.room };
-  });
 
   // ---- room lights: a pool of plain lamps, moved to the rooms that are lit (a fixed number, so the picture's shaders never change)
   const lampSpots = {};
@@ -32,17 +56,30 @@ export function buildThings({ map, nav, rules, body }) {
   }
   const pool = [];
   for (let i = 0; i < st.lamp.pool; i++) { const p = new THREE.PointLight(st.lamp.color, 0, st.lamp.reach, 2); p.position.set(0, -50, 0); group.add(p); pool.push(p); }
-  const fittings = [];      // a glowing fitting under every lamp spot, so a lit room shows as lit from far off
-  const fittingOn = flat('#ffe9c4'), fittingOff = solid('#3a3835');
-  for (const id of Object.keys(lampSpots)) for (const [x, y, z] of lampSpots[id]) { const f = box(0.9, 0.06, 0.25, fittingOff); f.position.set(x, Math.min(roomOf[id].ceil - 0.05, y + 0.45), z); group.add(f); fittings.push({ f, room: id }); }
+
+  // ---- the boxes: how many there are is known before any is made
+  const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
+  const K = boxes(body.makers.length, 'night things: noise makers', true);
+  group.add(B.mesh, K.mesh);
+
+  // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark
+  const switches = nav.switches.map((s) => {
+    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add([0.045, 0.045, 0.16], '#3dff7a', 1);
+    B.place(plate, s.x, 1.25, s.y); B.place(dot, s.x, 1.3, s.y);
+    return { dot, room: s.room, was: '#3dff7a' };
+  });
+
+  // ---- a fitting under every lamp spot: it glows while its room is lit, so a lit room shows as lit from far off
+  const fittings = [];
+  for (const id of Object.keys(lampSpots)) for (const [x, y, z] of lampSpots[id]) { const k = B.add([0.9, 0.06, 0.25], '#3a3835', 0); B.place(k, x, Math.min(roomOf[id].ceil - 0.05, y + 0.45), z); fittings.push({ k, room: id, on: false }); }
 
   // ---- faults: a box where the hand works; red and blinking while broken. Two faults are lights of their own.
   const faults = nav.jobs.map((j) => {
-    const q = map.jobs.find((m) => m.code === j.code), g = new THREE.Group(); g.position.set(q.wx ?? j.x, 1.25, q.wy ?? j.y);
-    const mat = solid('#4a4640', 0.03), b = box(0.34, 0.44, 0.34, mat); g.add(b);
-    const tell = box(0.1, 0.1, 0.36, flat('#200000')); tell.position.y = 0.12; g.add(tell);
-    group.add(g);
-    return { code: j.code, g, tell };
+    const q = map.jobs.find((m) => m.code === j.code), x = q.wx ?? j.x, z = q.wy ?? j.y;
+    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add([0.1, 0.1, 0.36], '#200000', 1);
+    B.place(b, x, 1.25, z); B.place(tell, x, 1.37, z);
+    return { code: j.code, tell, was: '#200000' };
   });
   const beacon = new THREE.PointLight('#ff9a1f', 0, 16, 2), strobe = new THREE.PointLight('#e8f0ff', 0, 24, 2);
   { const d = nav.jobs.find((j) => j.code === 'J5'); beacon.position.set(d.x, 2.6, d.y); const a = roomOf.armour.rects[0]; strobe.position.set((a[0] + a[2]) / 2, roomOf.armour.ceil - 0.6, (a[1] + a[3]) / 2); }
@@ -57,70 +94,76 @@ export function buildThings({ map, nav, rules, body }) {
 
   // ---- hiding spots: a frame at the way in. Open: a dull green mark. Shut tonight: boards nailed across.
   const hides = body.hides.map((h) => {
-    const g = new THREE.Group(), dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
-    g.position.set(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5)); g.rotation.y = Math.atan2(dx, dz);
-    const tall = h.posture === 'crouch' ? 0.9 : 1.9;
-    const open = new THREE.Group(), shut = new THREE.Group();
-    const frame = solid('#2f5a3a', 0.25);
-    for (const sx of [-0.4, 0.4]) { const p = box(0.06, tall, 0.06, frame); p.position.set(sx, tall / 2, 0); open.add(p); }
-    { const p = box(0.86, 0.06, 0.06, frame); p.position.set(0, tall, 0); open.add(p); }
-    const wood = solid('#7a5a36', 0.06);
-    for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) { const p = box(1.0, 0.14, 0.05, wood); p.position.set(0, y, 0); p.rotation.z = tilt; shut.add(p); }
-    for (const sx of [-0.4, 0.4]) { const p = box(0.06, tall, 0.06, wood); p.position.set(sx, tall / 2, 0); shut.add(p); }
-    shut.visible = false; g.add(open, shut); group.add(g);
-    return { g, open, shut };
+    const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
+    const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
+    const tall = h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];
+    for (const sx of [-0.4, 0.4]) open.push({ k: B.add([0.06, tall, 0.06], '#2f5a3a', 0.25), at: [sx, tall / 2, 0], rz: 0 });
+    open.push({ k: B.add([0.86, 0.06, 0.06], '#2f5a3a', 0.25), at: [0, tall, 0], rz: 0 });
+    for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
+    for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
+    const set = (isOpen) => { for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen }); };
+    set(true);
+    return { set, open: true };
   });
 
   // ---- noise makers: a small block where the thing stands (on its furniture, or on the floor)
   const tint = { shatter: '#b9d4e6', clang: '#8c949c', clatter: '#8a6a48', lure: '#d8c040', auto: '#5a6068' };
   const makers = body.makers.map((m) => {
     const base = topAt(m.x, m.z), size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
-    const mesh = box(...size, solid(tint[m.kind], 0.06)); mesh.castShadow = true;
-    const shards = box(0.5, 0.03, 0.5, solid(tint[m.kind], 0.04)); shards.visible = false;
-    mesh.position.set(m.x, base + size[1] / 2, m.z); group.add(mesh, shards);
-    return { mesh, shards, base, half: size[1] / 2 };
+    const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
+    K.place(k, m.x, base + size[1] / 2, m.z);
+    return { k, shards, base, half: size[1] / 2, was: '' };
   });
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
   const cams = map.cams.map((c) => {
-    const g = new THREE.Group(); g.position.set(c.x, c.h, c.y);
-    g.add(box(0.2, 0.14, 0.2, solid('#2c2c30', 0.03)));
-    const led = box(0.05, 0.05, 0.22, flat('#ff2020')); led.position.y = -0.03; g.add(led);
-    group.add(g);
-    return { g, led };
+    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), led = B.add([0.05, 0.05, 0.22], '#ff2020', 1);
+    B.place(b, c.x, c.h, c.y); B.place(led, c.x, c.h - 0.03, c.y);
+    return { led, at: [c.x, c.h - 0.03, c.y], on: true };
   });
 
-  // ---- the chain on the front doors
+  // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
   const chain = new THREE.Group(); chain.name = 'front door chain';
-  { const l = map.rooms.find((r) => r.id === 'lobby').rects.reduce((a, b) => (b[3] > a[3] ? b : a)); chain.userData.at = [(l[0] + l[2]) / 2, l[3] - map.wall - 0.06];
-    for (let i = 0; i < 9; i++) { const link = box(0.16, 0.07, 0.07, solid('#9a9aa0', 0.12)); link.position.set((i - 4) * 0.17, Math.sin(i / 8 * Math.PI) * -0.18, 0); link.rotation.z = (i % 2) * 0.6; chain.add(link); }
-    const lock = box(0.16, 0.2, 0.09, solid('#b08d3c', 0.15)); lock.position.set(0, -0.3, 0); chain.add(lock);
-    chain.position.set(chain.userData.at[0], 1.15, chain.userData.at[1]); group.add(chain); }
+  const lobby = map.rooms.find((r) => r.id === 'lobby').rects.reduce((a, b) => (b[3] > a[3] ? b : a)), doors = { x: (lobby[0] + lobby[2]) / 2, z: lobby[3] - map.wall - 0.06 };
+  chain.userData.at = [doors.x, doors.z]; chain.position.set(doors.x, 1.15, doors.z); group.add(chain);
+  const links = [];
+  for (let i = 0; i < LINKS; i++) links.push({ k: B.add([0.16, 0.07, 0.07], '#9a9aa0', 0.12), at: [(i - 4) * 0.17, Math.sin(i / 8 * Math.PI) * -0.18, 0], rz: (i % 2) * 0.6 });
+  links.push({ k: B.add([0.16, 0.2, 0.09], '#b08d3c', 0.15), at: [0, -0.3, 0], rz: 0 });
+  let dropWas = -1;
+  function hang(drop) {
+    if (drop === dropWas) return; dropWas = drop;
+    const e = drop * drop, frame = frameAt(doors.x, 1.15 - 1.1 * e, doors.z, 0, e * 1.3);
+    chain.position.y = 1.15 - 1.1 * e; chain.rotation.x = e * 1.3;
+    for (const l of links) B.place(l.k, ...l.at, { frame, rz: l.rz });
+  }
+  hang(0);
 
-  // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen
+  // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen.
+  // A box is written again only when what it shows has changed.
   function show(s, t, drop = 0) {
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
-    switches.forEach((w) => { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r]; w.dot.material.color.set(on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'); });
+    for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
     // lamps to the lit rooms nearest the player first
     const b = body.state, lit = [];
     for (const r of map.rooms) if (night.roomLitEff(R[r.id])) for (const p of lampSpots[r.id]) lit.push([Math.hypot(p[0] - b.x, p[2] - b.z), p]);
     lit.sort((a, c) => a[0] - c[0]);
     pool.forEach((p, i) => { if (i < lit.length) { p.position.set(...lit[i][1]); p.intensity = st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
-    for (const f of fittings) f.f.material = night.roomLitEff(R[f.room]) ? fittingOn : fittingOff;
+    for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
-    for (const f of faults) f.tell.material.color.set(broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000');
+    for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
     beacon.intensity = broken.has('J5') ? 10 * (0.55 + 0.45 * Math.sin(t * 6.3)) : 0;
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
-    hides.forEach((h, i) => { h.open.visible = night.hideOpen[i] === 1; h.shut.visible = !h.open.visible; });
+    hides.forEach((h, i) => { const open = night.hideOpen[i] === 1; if (h.open !== open) { h.open = open; h.set(open); } });
     body.makers.forEach((m, i) => {
-      const v = makers[i], home = !m.moved;
-      v.mesh.visible = !m.broken; v.shards.visible = m.broken;
-      v.mesh.position.set(m.x, (home ? v.base : m.y) + v.half, m.z); v.shards.position.set(m.x, (home ? v.base : 0) + 0.02, m.z);
+      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, was = `${m.broken ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      if (v.was === was) return; v.was = was;
+      K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken }); B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
     });
-    for (const c of cams) c.led.visible = !F.nocam && (t % 2) < 1.6;
-    const e = drop * drop; chain.position.y = 1.15 - 1.1 * e; chain.rotation.x = e * 1.3;
+    const led = !F.nocam && (t % 2) < 1.6;
+    for (const c of cams) if (c.on !== led) { c.on = led; B.place(c.led, ...c.at, { shown: led }); }
+    hang(drop);
   }
-  return { group, show };
+  return { group, show, doors, boxes: { all: B.mesh, makers: K.mesh } };
 }
