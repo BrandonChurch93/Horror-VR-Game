@@ -2845,14 +2845,14 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.1,
+    "metres": 1.7,
     "alongWanted": 1,
     "from": [
      30.05,
      26.85
     ],
     "to": [
-     31.15,
+     31.75,
      26.85
     ],
     "tries": 1
@@ -2865,14 +2865,14 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.63,
+    "metres": 1.6,
     "alongWanted": 1,
     "from": [
      30.05,
      26.85
     ],
     "to": [
-     28.42,
+     28.45,
      26.85
     ],
     "tries": 1
@@ -2885,7 +2885,7 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.3,
+    "metres": 1.27,
     "alongWanted": 1,
     "from": [
      30.05,
@@ -2893,7 +2893,7 @@
     ],
     "to": [
      30.05,
-     25.55
+     25.58
     ],
     "tries": 1
    }
@@ -2905,7 +2905,7 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.2,
+    "metres": 1.37,
     "alongWanted": 1,
     "from": [
      30.05,
@@ -2913,7 +2913,7 @@
     ],
     "to": [
      30.05,
-     28.05
+     28.22
     ],
     "tries": 1
    }
@@ -2949,11 +2949,11 @@
      "lowest": 2,
      "highest": 2
     },
-    "wholeSteps": 10,
+    "wholeSteps": 11,
     "paceInState": [
      "walk"
     ],
-    "stepsNamingThePaceInSounds": 12,
+    "stepsNamingThePaceInSounds": 13,
     "run": "corridor",
     "z": 11.75,
     "tries": 1
@@ -2972,11 +2972,11 @@
      "lowest": 4,
      "highest": 4
     },
-    "wholeSteps": 11,
+    "wholeSteps": 10,
     "paceInState": [
      "run"
     ],
-    "stepsNamingThePaceInSounds": 13,
+    "stepsNamingThePaceInSounds": 12,
     "run": "corridor",
     "z": 11.75,
     "tries": 1
@@ -3013,8 +3013,8 @@
    "measured": {
     "ok": true,
     "eyeStanding": 1.62,
-    "eyeCrouched": 1.003,
-    "eyeStandingAgain": 1.62,
+    "eyeCrouched": 1.008,
+    "eyeStandingAgain": 1.605,
     "wanted": {
      "standing": 1.62,
      "crouched": 1
@@ -3073,12 +3073,12 @@
      "itsRoom": true
     },
     "camInState": 0,
-    "wordsRead": "12:62 AN = Camera 1 of 9: Lobby Mething broken yet.",
+    "wordsRead": "12:63 AN = Camera 1 of 9: Lobby Methiag broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 87.4,
-     "shareBrighterThan16": 0.988,
+     "shareBrighterThan16": 0.987,
      "p95": 137
     },
     "nearestOther": {
@@ -3096,10 +3096,10 @@
      "shareOfPictureChanged": 0.988,
      "mean": 170.8,
      "shareBrighterThan16": 1,
-     "t": 10.5,
+     "t": 10,
      "beforeAnyWakeOrFault": true
     },
-    "t": 7.5,
+    "t": 9.25,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3117,7 +3117,7 @@
      "itsRoom": true
     },
     "camInState": 1,
-    "wordsRead": "12:05 AM = Camera 2 of 9: Great Mall Mething broken yet.",
+    "wordsRead": "12:05 AN Camera 2 of 9: Great Mall Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3140,10 +3140,10 @@
      "shareOfPictureChanged": 0.894,
      "mean": 134,
      "shareBrighterThan16": 1,
-     "t": 11.25,
+     "t": 11.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 12.5,
+    "t": 14.25,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3161,7 +3161,7 @@
      "itsRoom": true
     },
     "camInState": 2,
-    "wordsRead": "12:67 AM = Camera 3 of 9: Araour hall Mething broken yet.",
+    "wordsRead": "12:68 AM = Camera 3 of 9: Arsour hell Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3184,10 +3184,10 @@
      "shareOfPictureChanged": 0.997,
      "mean": 141.9,
      "shareBrighterThan16": 1,
-     "t": 11,
+     "t": 10.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 17,
+    "t": 19,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3205,7 +3205,7 @@
      "itsRoom": true
     },
     "camInState": 3,
-    "wordsRead": "12:62 AM = Camera 4 of 9: Sculpture court Mething broken yet.",
+    "wordsRead": "12:62 AN Camera 4 of 9: Sculpture court Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3215,7 +3215,7 @@
     },
     "nearestOther": {
      "cam": 8,
-     "apart": 51
+     "apart": 50.9
     },
     "roomLit": {
      "switchAt": [
@@ -3228,7 +3228,7 @@
      "shareOfPictureChanged": 0.986,
      "mean": 107.1,
      "shareBrighterThan16": 0.982,
-     "t": 9,
+     "t": 9.75,
      "beforeAnyWakeOrFault": true
     },
     "t": 8.5,
@@ -3249,7 +3249,7 @@
      "itsRoom": true
     },
     "camInState": 4,
-    "wordsRead": "12:65 AM = Camera 5 of 9: Antiquities Nothing broken yet.",
+    "wordsRead": "12:65 AN Camera 5 of 9: Antiquities Methiag broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3272,10 +3272,10 @@
      "shareOfPictureChanged": 1,
      "mean": 153.9,
      "shareBrighterThan16": 1,
-     "t": 9.75,
+     "t": 11,
      "beforeAnyWakeOrFault": true
     },
-    "t": 13.75,
+    "t": 12.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3293,7 +3293,7 @@
      "itsRoom": true
     },
     "camInState": 5,
-    "wordsRead": "12:68 AM Camera 6 of 9: Paintings Methiag broken yet.",
+    "wordsRead": "12:67 AM = Camera 6 of 9: Paintings Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3313,13 +3313,13 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": null,
-     "shareOfPictureChanged": 0.958,
+     "shareOfPictureChanged": 0.96,
      "mean": 138.7,
      "shareBrighterThan16": 1,
-     "t": 10.25,
+     "t": 11,
      "beforeAnyWakeOrFault": true
     },
-    "t": 18.75,
+    "t": 17.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3337,7 +3337,7 @@
      "itsRoom": true
     },
     "camInState": 6,
-    "wordsRead": "12:63 AN = Camera 7 of 9: Service corridor Mething broken yet.",
+    "wordsRead": "12:63 AM © Camera 7 of 9: Service corridor Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3360,10 +3360,10 @@
      "shareOfPictureChanged": 1,
      "mean": 185.8,
      "shareBrighterThan16": 1,
-     "t": 9.75,
+     "t": 11.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 9.75,
+    "t": 9.5,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3381,7 +3381,7 @@
      "itsRoom": true
     },
     "camInState": 7,
-    "wordsRead": "12:06 AM Camera 8 of 9: Storage Mething broken yet.",
+    "wordsRead": "12:65 AN Camera 8 of 9: Storage Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3404,10 +3404,10 @@
      "shareOfPictureChanged": 0.892,
      "mean": 126.4,
      "shareBrighterThan16": 1,
-     "t": 9.75,
+     "t": 9.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 15,
+    "t": 13.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3425,7 +3425,7 @@
      "itsRoom": true
     },
     "camInState": 8,
-    "wordsRead": "12:68 AM = Camera ® of 9: Loading dock Mething broken yet.",
+    "wordsRead": "12:08 AM = Camera 9 of 9: Loading dock Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3445,13 +3445,13 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": null,
-     "shareOfPictureChanged": 0.962,
+     "shareOfPictureChanged": 0.964,
      "mean": 128.6,
      "shareBrighterThan16": 1,
-     "t": 9.5,
+     "t": 10.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 20,
+    "t": 18.5,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    }
@@ -3478,10 +3478,159 @@
     "jobSheetNamesIt": true,
     "picture": {
      "mean": 10.7,
-     "shareBrighterThan16": 0.11,
+     "shareBrighterThan16": 0.108,
      "p95": 19
     },
-    "t": 67
+    "t": 66.5
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "C4-statue",
+   "what": "extra, asked by the lead: in camera 4's picture, room dark, the Statue on its plinth can be told from the room",
+   "result": "FAIL",
+   "measured": {
+    "seed": 5,
+    "look": "full",
+    "statueThere": {
+     "t": 9,
+     "room": "sculpture",
+     "at": [
+      8.55,
+      34.55
+     ],
+     "awake": false
+    },
+    "statueGone": {
+     "t": 65.25,
+     "room": "armour",
+     "at": [
+      9.25,
+      24.45
+     ],
+     "awake": true
+    },
+    "nothingElseChanged": true,
+    "faultsBroken": [
+     "J7"
+    ],
+    "over": false,
+    "playerStoodAt": [
+     23,
+     37.4
+    ],
+    "whatDiffers": {
+     "squares": 3354,
+     "squarePixels": 4,
+     "changed": 3,
+     "share": 0.0009,
+     "meanDifferenceOfAll": 1.6,
+     "box": [
+      0.641,
+      0.186,
+      0.667,
+      0.372
+     ],
+     "meanDifference": 25.3,
+     "greatestDifference": 34.8,
+     "brightnessInFirst": 33.2,
+     "brightnessInSecond": 7.9
+    },
+    "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
+   }
+  },
+  {
+   "kind": "cameras",
+   "id": "tablet-whole",
+   "what": "extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault",
+   "result": "FAIL",
+   "measured": {
+    "places": 28,
+    "whole": 23,
+    "cut": [
+     {
+      "at": "switch 9 (armour)",
+      "stoodAt": [
+       16.55,
+       19.75
+      ],
+      "shareOfTheTabletThatDiffers": 0.1135,
+      "where": [
+       0.103,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "at": "switch 10 (hall)",
+      "stoodAt": [
+       28.25,
+       29.55
+      ],
+      "shareOfTheTabletThatDiffers": 0.1114,
+      "where": [
+       0,
+       0,
+       0.983,
+       1
+      ]
+     },
+     {
+      "at": "switch 11 (antiq)",
+      "stoodAt": [
+       43.45,
+       19.75
+      ],
+      "shareOfTheTabletThatDiffers": 0.1127,
+      "where": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "at": "switch 12 (sculpture)",
+      "stoodAt": [
+       19.55,
+       34.25
+      ],
+      "shareOfTheTabletThatDiffers": 0.1102,
+      "where": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "at": "switch 16 (paintings)",
+      "stoodAt": [
+       40.45,
+       34.25
+      ],
+      "shareOfTheTabletThatDiffers": 0.1123,
+      "where": [
+       0.103,
+       0,
+       1,
+       1
+      ]
+     }
+    ],
+    "theRest": {
+     "greatestShareThatDiffers": 0.0126
+    },
+    "notBeforeAWakeOrFault": [],
+    "nights": 5,
+    "picture": {
+     "file": "out/play/tablet-cut.png",
+     "at": "switch 9 (armour)",
+     "t": 7.25
+    },
+    "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
+    "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
    }
   },
   {
@@ -3514,7 +3663,7 @@
      "room": "corridor"
     }
    },
-   "commit": "c55ca57",
+   "commit": "91f59ca",
    "pass": 14,
    "fail": 0,
    "notTested": 0
@@ -3528,9 +3677,9 @@
     "itsOwn": "nearest other camera 4 of 255 or more apart",
     "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
    },
-   "commit": "c55ca57",
+   "commit": "91f59ca",
    "pass": 10,
-   "fail": 1,
+   "fail": 3,
    "notTested": 0
   }
  }

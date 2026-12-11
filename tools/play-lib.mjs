@@ -37,7 +37,7 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
   const { page, errors, info } = await openGame(ctx.browser, ctx.site.url, { mode: 'live', seed, tune: 0, ...L.q, ...extra }, L.size);
   // the record: one entry for every step of the rules, written by the game's own hook for tests (window.__game.onSounds)
   await page.evaluate(() => {
-    const rec = (window.__play = { steps: [], nights: 0 });
+    const rec = (window.__hand = { steps: [], nights: 0 });
     window.__game.onSounds((sounds, told, session) => {
       const s = session.state(), b = session.body.state;
       rec.steps.push({
@@ -58,22 +58,22 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
     night: () => G(() => window.__game.night()),
     things: () => G(() => window.__game.things()),
     // the last step of the rules on record (null before the first)
-    last: () => G(() => { const s = window.__play.steps; return s.length ? s[s.length - 1] : null; }),
-    stepNow: () => G(() => { const s = window.__play.steps; return s.length ? s[s.length - 1].step : 0; }),
+    last: () => G(() => { const s = window.__hand.steps; return s.length ? s[s.length - 1] : null; }),
+    stepNow: () => G(() => { const s = window.__hand.steps; return s.length ? s[s.length - 1].step : 0; }),
     // the last step on record and what is on the screen in words, in one call
-    now: () => G(() => { const s = window.__play.steps; return { ...(s.length ? s[s.length - 1] : {}), screen: window.__game.screen(), clock: window.__game.clock() }; }),
+    now: () => G(() => { const s = window.__hand.steps; return { ...(s.length ? s[s.length - 1] : {}), screen: window.__game.screen(), clock: window.__game.clock() }; }),
     // the sounds called `name` in the steps' lists from step `a` to step `b` (inclusive): [{ step, t, ...the sound's own fields }]
-    heard: (name, a = 0, b = 1e9) => G(([name, a, b]) => window.__play.steps.filter((e) => e.step >= a && e.step <= b && e.sounds[name]).flatMap((e) => [].concat(e.sounds[name]).map((s) => ({ step: e.step, t: e.t, ...(typeof s === 'object' ? s : { value: s }) }))), [name, a, b]),
+    heard: (name, a = 0, b = 1e9) => G(([name, a, b]) => window.__hand.steps.filter((e) => e.step >= a && e.step <= b && e.sounds[name]).flatMap((e) => [].concat(e.sounds[name]).map((s) => ({ step: e.step, t: e.t, ...(typeof s === 'object' ? s : { value: s }) }))), [name, a, b]),
     // the record from step `from` on (inclusive)
-    record: (from = 0) => G((f) => window.__play.steps.filter((s) => s.step >= f), from),
+    record: (from = 0) => G((f) => window.__hand.steps.filter((s) => s.step >= f), from),
     // waits until fn(record entry, arg) is true for a step of the rules at or after `from` (default: the step now), or until
     // `steps` more steps of the rules have gone by. Returns that entry, or null. P.took says what the last wait took.
     async until(fn, arg, steps = 40, from = null) {
       const f = from ?? (await P.stepNow());
-      const src = `(a) => { const fn = ${fn.toString()}; for (const e of window.__play.steps) { if (e.step < a.from) continue; if (fn(e, a.arg)) { window.__play.hit = e; return true; } } return false; }`;
-      await G(() => { window.__play.hit = null; });
+      const src = `(a) => { const fn = ${fn.toString()}; for (const e of window.__hand.steps) { if (e.step < a.from) continue; if (fn(e, a.arg)) { window.__hand.hit = e; return true; } } return false; }`;
+      await G(() => { window.__hand.hit = null; });
       P.took = await K.within({ toString: () => src }, { from: f, arg: arg ?? null }, steps * DT);
-      return P.took.ok ? G(() => window.__play.hit) : null;
+      return P.took.ok ? G(() => window.__hand.hit) : null;
     },
     // waits for `steps` more steps of the rules
     async steps(steps) { P.took = await K.pass(steps * DT); return P.stepNow(); },
@@ -95,7 +95,7 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
     async start() {
       await P.click();
       const ok = await P.screenIs(() => window.__game.screen().phase === 'night', null, 40);
-      if (ok) await P.screenIs(() => window.__play.steps.length >= 2, null, 8);
+      if (ok) await P.screenIs(() => window.__hand.steps.length >= 2, null, 8);
       return ok;
     },
     // one call that waits in the page, picture by picture: until fn(the night's state, arg) is true, and then `frames` more

@@ -1,5 +1,5 @@
 // npm run play                              every kind, one line a thing, PASS or FAIL, with what was measured
-// npm run play -- --only flow,cameras       some kinds only (flow, cameras, switches, hides, makers, faults, catch, dawn)
+// npm run play -- --only flow,cameras       some kinds only (flow, cameras, seen, switches, hides, makers, faults, catch, dawn)
 // npm run play -- --only flow --look full   the same lines drawn as a player gets it (slow in a test browser with no graphics card)
 // npm run play -- --shots                   also keeps the pictures of each kind in out/play/ (not committed)
 // npm run play -- --only hides --noviews  the hiding spots without the pictures from inside (the keys and the rules only)
@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { args, ROOT } from './lib/harness.mjs';
 import { openSite, saveLines } from './play-lib.mjs';
 
-const KINDS = ['flow', 'cameras', 'switches', 'hides', 'makers', 'faults', 'catch', 'dawn'];
+const KINDS = ['flow', 'cameras', 'seen', 'switches', 'hides', 'makers', 'faults', 'catch', 'dawn'];
 const a = args({});
 const only = typeof a.only === 'string' ? a.only.split(',') : KINDS;
 if (!fs.existsSync(path.join(ROOT, 'out/play.json'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/play-list.mjs')], { stdio: 'inherit' });

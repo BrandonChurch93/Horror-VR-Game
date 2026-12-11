@@ -79,7 +79,7 @@ export async function run(ctx, opt = {}) {
       const cool = await P.until((e, room) => !e.resting.includes(room), r.room, stepsFor(COOL) + 20 * m, r.off.step + 1);
       if (!cool) { r.cool = null; continue; }
       // no light between dark and cooled, whatever was pressed
-      const between = await P.G(([a, b, room]) => window.__play.steps.filter((e) => e.step > a && e.step < b && e.lit.includes(room)).length, [r.off.step, cool.step, r.room]);
+      const between = await P.G(([a, b, room]) => window.__hand.steps.filter((e) => e.step > a && e.step < b && e.lit.includes(room)).length, [r.off.step, cool.step, r.room]);
       r.cool = { step: cool.step, t: cool.t, cooledSeconds: round(cool.t - r.off.t), stepsLitWhileResting: between };
       await stand(i);
       await P.screenIs(() => /light on/.test(window.__game.screen().prompt), null, 8 * m);
@@ -92,7 +92,7 @@ export async function run(ctx, opt = {}) {
     note.endedAt = end.t; note.over = end.over; note.result = end.result;
     note.creaturesAwake = end.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, mode: c.mode, room: c.room, far: c.far }));
     // what cut a round short, if anything did: the night ending, or the lights put out by something other than the hold
-    const rec = await P.G(() => window.__play.steps.filter((e) => e.over || e.effects.dark || e.sounds['light put out']).map((e) => ({ t: e.t, over: e.over, dark: e.effects.dark, putOut: e.sounds['light put out'] ?? null })).slice(0, 3));
+    const rec = await P.G(() => window.__hand.steps.filter((e) => e.over || e.effects.dark || e.sounds['light put out']).map((e) => ({ t: e.t, over: e.over, dark: e.effects.dark, putOut: e.sounds['light put out'] ?? null })).slice(0, 3));
     note.cut = rec;
     errors.push(...P.errors); await P.close();
     nightsRun.push(note); say('night done', JSON.stringify(note).slice(0, 400));

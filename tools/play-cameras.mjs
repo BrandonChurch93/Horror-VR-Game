@@ -151,37 +151,65 @@ export async function run(ctx, opt = {}) {
     const pngB = await Q.png('camera-4-statue-gone'), b = await Q.now(), cb = b.creatures.find((c) => c.id === 'statue');
     const d = await differ(ctx, pngA, pngB, TABLET.picture, 4, 12);
     const same = b.lit.length === a.lit.length && !b.effects.dark && !b.effects.haze && !b.effects.camerasOut && !b.effects.strobe && !b.over;
-    // my measure (the kit gives none): told from the room = where the Statue stood, the picture differs from the empty room by 16 of 255 or more on average
-    line('C4-statue', `extra, asked by the lead: in camera ${cam + 1}'s picture, room dark, the Statue on its plinth can be told from the room`, !!gone && same && cb.room !== st.wake.room && d.changed > 0 && d.meanDifference >= 16, {
+    // my measure (the kit gives none): told from the room = where the Statue stood, twelve squares or more differ from the empty room, by 16 of 255 or more on average.
+    // (First run, Dec 11: with no least size the line passed on 3 squares, the bronze head alone; a rule that three squares pass says nothing, so a least size was added.)
+    line('C4-statue', `extra, asked by the lead: in camera ${cam + 1}'s picture, room dark, the Statue on its plinth can be told from the room`, !!gone && same && cb.room !== st.wake.room && d.changed >= 12 && d.meanDifference >= 16, {
       seed: sd, look, statueThere: { t: a.t, room: ca.room, at: [round(ca.x), round(ca.z)], awake: ca.awake }, statueGone: gone ? { t: b.t, room: cb.room, at: [round(cb.x), round(cb.z)], awake: cb.awake } : null,
       nothingElseChanged: same, faultsBroken: b.faults.filter((f) => f.brokeAt >= 0).map((f) => f.code), over: b.over, playerStoodAt: [round(far.x), round(far.z)],
-      whatDiffers: d, measure: 'mine, not the kit\'s: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means those squares differ by 16 of 255 or more on average',
+      whatDiffers: d, measure: 'mine, not the kit\'s: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average',
     });
     errors.push(...Q.errors); await Q.close();
   }
   // ---- an extra line, from a finding: is the tablet whole wherever a player stands to use a thing? ----
-  // Stood with `put` at each light switch and at each fault's place, facing it, the tablet up: the tablet's own dark edge is
-  // read from the picture. A part of the edge brighter than 16 of 255 has something in front of it (a wall). The walls stand
-  // where the map has them in either drawing, so this is read in the lighter drawing; the pictures for the lead are drawn in full.
+  // Stood with `put` at each light switch and at each fault's place, facing it, the tablet up on camera 1: the tablet in the
+  // picture is compared with the tablet as it is at the start desk in the same night (same camera, nothing awake, nothing
+  // broken, so the tablet itself shows the same). Where a wall stands in front of a part of the tablet, that part differs.
+  // The walls stand where the map has them in either drawing, so this is read in the lighter drawing; the one picture kept
+  // for the lead is drawn in full.
   {
-    const Q = await openPage(ctx, seed, 'quick');
-    await Q.start();
-    const T = await Q.things(), places = [{ name: 'the start desk', node: [map.start.x, map.start.y], x: map.start.x + 1, z: map.start.y },
-      ...T.switches.map((s, i) => ({ name: `switch ${i + 1} (${s.room})`, node: s.node, x: s.x, z: s.z })), ...T.faults.map((f) => ({ name: `${f.code} (${f.room})`, node: f.node, x: f.x, z: f.z }))];
-    await Q.tap('Tab'); await Q.settle((s) => s.player.tablet === true, null, 2, 40);
+    const T0 = { name: 'the start desk', node: [HOME[0], HOME[1]], x: HOME[2], z: HOME[3] };
+    let Q = null, ref = null, places = null, cost = 3, nightsHere = 0;
+    const open = async () => {
+      if (Q) { errors.push(...Q.errors); await Q.close(); }
+      Q = await openPage(ctx, seed, 'quick'); await Q.start(); nightsHere++;
+      if (!places) { const T = await Q.things(); places = [...T.switches.map((s, i) => ({ name: `switch ${i + 1} (${s.room})`, node: s.node, x: s.x, z: s.z })), ...T.faults.map((f) => ({ name: `${f.code} (${f.room})`, node: f.node, x: f.x, z: f.z }))]; }
+      await Q.put(...HOME);
+      await Q.tap('Tab'); await Q.settle((s) => s.player.tablet === true && s.player.pace === 'still', null, 4, 40);
+      ref = await Q.png();
+    };
+    await open();
     const seen = [];
     for (const p of places) {
-      if ((await Q.last()).over) break;
-      await Q.put(p.node[0], p.node[1], p.x, p.z);
-      await Q.settle((s) => s.player.tablet === true && s.player.pace === 'still', null, 3, 40);
-      const png = await Q.png(opt.shots ? `tablet-at-${p.name.replace(/[^A-Za-z0-9]+/g, '-')}` : null);
-      const r = (await read(ctx, png, { top: TABLET.edgeTop, left: TABLET.edgeLeft, right: TABLET.edgeRight })).parts;
-      seen.push({ at: p.name, stoodAt: p.node.map((v) => round(v)), edgeCovered: { top: r.top.notBlack, left: r.left.notBlack, right: r.right.notBlack } });
+      let got = null;
+      for (let k = 0; k < 3 && !got?.quiet; k++) {
+        const n = await Q.last();
+        if (n.t + cost + 1 > QUIET || k > 0) await open();
+        const t0 = (await Q.last()).t;
+        await Q.put(p.node[0], p.node[1], p.x, p.z);
+        await Q.settle((s) => s.player.tablet === true && s.player.pace === 'still', null, 4, 40);
+        const png = await Q.png(opt.shots ? `tablet-at-${p.name.replace(/[^A-Za-z0-9]+/g, '-')}` : null), e = await Q.now();
+        cost = Math.max(cost, e.t - t0);
+        const d = await differ(ctx, ref, png, TABLET.whole, 4, 12);
+        got = { at: p.name, stoodAt: p.node.map((v) => round(v)), shareOfTheTabletThatDiffers: d.share, where: d.box, quiet: isQuiet(e) && e.player.tablet === true, t: e.t };
+      }
+      seen.push(got);
     }
-    const cut = seen.filter((p) => Math.max(p.edgeCovered.top, p.edgeCovered.left, p.edgeCovered.right) > 0.02);
-    line('tablet-whole', 'extra, from a finding: the tablet is whole (nothing in front of it) when held up at each light switch and each fault', seen.length === places.length && cut.length === 0,
-      { places: seen.length, wanted: places.length, whole: seen.length - cut.length, cut: cut.map((p) => ({ at: p.at, stoodAt: p.stoodAt, shareOfTheEdgeCovered: p.edgeCovered })), atTheDesk: seen[0]?.edgeCovered, measure: 'a place counts as cut when more than 2% of the tablet\'s dark edge (top, left or right) is brighter than 16 of 255', drawing: 'the lighter drawing (walls as the map has them)' });
     errors.push(...Q.errors); await Q.close();
+    const cut = seen.filter((p) => p.shareOfTheTabletThatDiffers > 0.05), unsure = seen.filter((p) => !p.quiet);
+    // one picture of the worst place, drawn as a player gets it
+    let kept = null;
+    if (cut.length) {
+      const worst = [...cut].sort((a, b) => b.shareOfTheTabletThatDiffers - a.shareOfTheTabletThatDiffers)[0], p = places.find((q) => q.name === worst.at);
+      const F = await openPage(ctx, seed, look); await F.start();
+      await F.put(p.node[0], p.node[1], p.x, p.z);
+      await F.tap('Tab'); await F.settle((s) => s.player.tablet === true && s.player.pace === 'still', null, 3, 40);
+      await F.png('tablet-cut'); kept = { file: 'out/play/tablet-cut.png', at: worst.at, t: (await F.last()).t };
+      errors.push(...F.errors); await F.close();
+    }
+    line('tablet-whole', 'extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault', seen.length === places.length && cut.length === 0 && unsure.length === 0,
+      { places: seen.length, whole: seen.length - cut.length, cut: cut.map(({ at, stoodAt, shareOfTheTabletThatDiffers, where }) => ({ at, stoodAt, shareOfTheTabletThatDiffers, where })), theRest: { greatestShareThatDiffers: Math.max(0, ...seen.filter((p) => !cut.includes(p)).map((p) => p.shareOfTheTabletThatDiffers)) },
+        notBeforeAWakeOrFault: unsure.map((p) => p.at), nights: nightsHere, picture: kept,
+        measure: 'mine, not the kit\'s: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs', drawing: 'the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing' });
   }
   line('errors', 'no page errors in the nights of the cameras', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length + 1 });
   return { lines: L.lines, run: { seed, look, nights: nights.length + 1, measure: { notBlack: 'half of the picture or more brighter than 16 of 255', itsOwn: 'nearest other camera 4 of 255 or more apart', itsRoom: 'a twentieth of the picture or more changes by more than 12 of 255 when the room light is on' } } };
