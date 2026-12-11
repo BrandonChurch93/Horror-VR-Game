@@ -7,12 +7,16 @@
     "added": [],
     "usedHours": 0.2,
     "startedAt": "2026-12-11T14:06:00.000Z",
-    "running": false,
+    "running": true,
     "buildTeamDone": false,
     "check": "not reached",
-    "segment": null
+    "segment": {
+      "unit": "Room: Sculpture court",
+      "startedAt": "2026-12-11T14:38:45.549Z",
+      "lastTickAt": "2026-12-11T14:38:45.549Z"
+    }
   },
-  "lastTickAt": "2026-12-11T14:23:58.612Z",
+  "lastTickAt": "2026-12-11T14:38:45.549Z",
   "lastStatusAt": "2026-12-11T14:23:58.612Z",
   "log": [
     {
@@ -22,6 +26,11 @@
       "from": "2026-12-11T14:06:00.000Z",
       "minutes": 12,
       "usedHours": 0.2
+    },
+    {
+      "at": "2026-12-11T14:38:45.549Z",
+      "event": "begin",
+      "unit": "Room: Sculpture court"
     }
   ]
 }

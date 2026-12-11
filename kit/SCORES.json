@@ -3,8 +3,8 @@
  "units": {
   "room:sculpture": {
    "score": null,
-   "state": "not started",
-   "rounds": 0
+   "state": "built",
+   "rounds": 1
   },
   "room:hall": {
    "score": null,

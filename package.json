@@ -12,6 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "still": "node tools/still.mjs",
+    "judge": "node tools/judge.mjs",
+    "clip": "node tools/clip.mjs",
     "determinism": "node tools/determinism.mjs",
     "measure": "node tools/measure.mjs",
     "nav": "node tools/nav.mjs",

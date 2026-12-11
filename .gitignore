@@ -11,3 +11,5 @@ tools/vendor/
 references/drafts/planning/_*
 assets/src/
 public/tex/*/*_2k.jpg
+out/judge/**/*.png
+out/clip/

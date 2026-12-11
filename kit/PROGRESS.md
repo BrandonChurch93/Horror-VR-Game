@@ -413,6 +413,7 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 ## Running jobs
 
 - Wake-up automation "Horror VR Game - build wake-up", id `0bb89307-7e4d-4b10-95b7-d33c53d4671d`, every 15 minutes (America/Boise), ends Jan 1, 2027, delivers into the planning chat. Pause it at a quality check, the Phase 7 review, BUILD COMPLETE, or when everything left waits on Brandon.
+- Clip for round 1 of the Sculpture court (`bash out/work/clip15.sh`: take `court-sweep`, every fourth frame, 960x540, 6 samples, drawn from the built copy in `dist/` so the sources stay free): started Dec 11, 7:46 AM MT; expected 18 minutes (90 frames at about 12 s each, MEASURED on three frames), so about 8:05 AM; stop it after 8:23 AM (twice the expected time). Output `out/clip/room-sculpture-r01.mp4`, log `out/work/clip15.txt`, done-file `out/work/clip15.done`. No other heavy job (Blender, stills) while it runs.
 
 ## Running agents
 
@@ -420,7 +421,7 @@ none
 
 ## Rounds
 
-none
+- Round 1, Room: Sculpture court: started Dec 11, 7:38 AM MT. The first score: the four fixed stills of `config/judge.json` (`npm run judge`), then a reduced clip of the flashlight sweep (`npm run clip`). Judged by the builder alone beside the room picture and `kit/04-LOOK.md`; no fresh reviewers (see "Review items not done").
 
 ## Final scores
 
