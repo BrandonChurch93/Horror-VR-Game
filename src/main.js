@@ -63,6 +63,27 @@ scene.add(world.group);
 let built = null; // the finished rooms, loaded in boot()
 const standIns = buildStandIns(MAP);
 scene.add(standIns);
+// For judged pictures (kit/REQUESTS.md R2). creatures=0 leaves every creature stand-in out of the scene.
+// stand=<kind>@x,z (several, split by ;) stands the named stand-in on the floor at that map point and nowhere else: the ones
+// not named are left out too. A third number turns it (degrees, 0 faces north). Kinds: statue, lamplighter, listener.
+// Without these words nothing here changes.
+let standError = null;
+{
+  const kindOf = (name) => (name === 'lamp' ? 'lamplighter' : name);
+  const all = Object.fromEntries(standIns.children.map((o) => [kindOf(o.name), o])), used = new Set();
+  const roomAt = (x, z) => MAP.rooms.find((r) => r.rects.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1))?.id;
+  if (params.get('creatures') === '0' || params.has('stand')) standIns.clear();
+  for (const part of (params.get('stand') ?? '').split(';').filter(Boolean)) {
+    const [kind, at] = part.split('@'), [x, z, turn] = (at ?? '').split(',').map(Number), first = all[kindOf(kind)];
+    if (!first || !Number.isFinite(x) || !Number.isFinite(z)) { standError = `stand=${part} is not <kind>@x,z with a kind of ${Object.keys(all).join(', ')}`; continue; }
+    let o = first;
+    if (used.has(first)) { o = first.clone(); o.material = first.material.clone(); }   // the same kind a second time: one more of it
+    used.add(first);
+    o.position.set(x, 0, z); o.rotation.y = ((turn || 0) * Math.PI) / 180;
+    o.userData.room = roomAt(x, z) ?? o.userData.room;                                  // it takes its soft light from the room it stands in
+    if (!o.parent) standIns.add(o);
+  }
+}
 let air = null; // the baked light in the air of the finished rooms, loaded in boot()
 let props = null; // the loose props of the finished rooms, loaded in boot()
 let mirror = null; // the reflection picture of each finished room, drawn in boot()
@@ -197,6 +218,7 @@ const app = {
     name: SHOW.project.name, commit: typeof __COMMIT__ === 'string' ? __COMMIT__ : 'dev', three: THREE.REVISION, mode, tier: tierName, seed,
     format, take: take ? { name: take.name, frames: take.frames, fps: take.fps } : null, step: clock.step, gl: glFacts(renderer),
     mirror: mirror ? mirror.facts : null,
+    standIns: standIns.children.map((o) => ({ kind: o.name === 'lamp' ? 'lamplighter' : o.name, x: o.position.x, z: o.position.z, room: o.userData.room })),
   }),
   setTier, setFormat,
   loadTake(name) {
@@ -214,6 +236,7 @@ const app = {
 const ready = installInterface(app);
 
 async function boot() {
+  if (standError) throw new Error(standError);
   const free = new Uint8Array(await (await fetch(freeUrl)).arrayBuffer());
   // texture size and sharpness follow the setting the page starts in
   const film = firstTier === 'film';
