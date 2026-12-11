@@ -30,17 +30,19 @@ export async function makeGame(o) {
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
-  const soundListeners = [], nights = [];
+  const soundListeners = [], screenListeners = [], nights = [];
   let phase = 'title', session = null, nightNo = 0, T = 0, steps = 0, end = null, at = wakeAt, lastLine = '', drop = 0, tuning = null;
 
   const secs = (n) => n * BODY_DT;
+  // every change of screen is told (the title music starts and stops by it)
+  const show = (p) => { phase = p; for (const fn of screenListeners) fn(p); };
   function startNight() {
     if (phase !== 'title') return;
     nightNo++;
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
     creatures.reset(); tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
-    phase = 'night'; T = 0; end = null; drop = 0;
+    T = 0; end = null; drop = 0; show('night');
   }
   // the one line on how the night went
   function lineFor(M) {
@@ -57,10 +59,10 @@ export async function makeGame(o) {
     nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: clockText(M.endT, session.cfg.night), jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
     tuning?.closed(session, nightNo, lastLine);
     source.stop?.();
-    phase = end.caught ? 'caught' : 'dawn'; T = 0; screens.dot(0);
+    T = 0; screens.dot(0); show(end.caught ? 'caught' : 'dawn');
     if (end.caught) { const c = at[end.who]; end.from = [c.x, c.z]; }
   }
-  function toTitle() { phase = 'title'; T = 0; at = wakeAt; creatures.reset(); tablet.reset(); screens.black(0); screens.hidden(0); screens.words('', 0); screens.title(lastLine, startNight); if (brain && nightNo < (o.nights ?? 1)) startNight(); }
+  function toTitle() { T = 0; show('title'); at = wakeAt; creatures.reset(); tablet.reset(); screens.black(0); screens.hidden(0); screens.words('', 0); screens.title(lastLine, startNight); if (brain && nightNo < (o.nights ?? 1)) startNight(); }
 
   // one body step
   function step() {
@@ -175,6 +177,8 @@ export async function makeGame(o) {
     put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
+    // fn(phase) at every change of screen ('title', 'night', 'caught', 'dawn'), and once now with the screen that is up
+    onScreen(fn) { screenListeners.push(fn); fn(phase); },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
   };
 }

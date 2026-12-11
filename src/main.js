@@ -350,7 +350,7 @@ async function boot() {
   };
 
   // ==== HOOKS ==== (R6) The other helpers' lines go here and nowhere else in this file: each is one import at the top,
-  // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: step, frame, onSounds,
+  // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: step, frame, onSounds, onScreen,
   // setSource, body, state, screen, phase), `app` (window.__game), `renderer`, `scene`, `camera`, `canvas`, `clock`, `params`.
   //   sound (src/audio/):  attachSound(game)        game.onSounds(fn): see src/game/SOUNDS.md
   //   VR (src/xr/, R9), live mode only; its lines wait here until src/xr/ is on `build`:
