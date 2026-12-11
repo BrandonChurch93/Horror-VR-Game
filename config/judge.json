@@ -6,13 +6,15 @@
   "units": {
     "room:sculpture": {
       "roomPicture": "references/rooms/room_sculpture.jpg",
+      "words": { "creatures": 0 },
+      "wordsNote": "passed to every still and to the clip. creatures 0: no creature stand-in is in a judged picture, so the Statue's plinth is empty (fault F6).",
       "stills": {
         "match": { "what": "the room picture's own camera (Round 14: x 18.7, z 30.7, eye 1.6 m, looking south-west, 3 degrees down, 64 degree lens), flashlight on", "take": "spot", "eye": [18.7, 1.6, 30.7], "aim": [11.64, 1.08, 37.76], "fov": 64, "torch": 1 },
         "wide": { "what": "the wide view from high in the north-east corner, a guard's flashlight crossing the floor", "take": "court-wide", "frame": 200 },
         "dark": { "what": "eye height from the east end, flashlight off", "take": "spot", "eye": [18.5, 1.6, 35.0], "aim": [9.6, 0.9, 35.4], "fov": 60, "torch": 0 },
         "close": { "what": "John the Baptist on his pedestal from 2.5 m, flashlight on", "take": "spot", "eye": [8.2, 1.6, 35.9], "aim": [6.4, 2.0, 37.6], "fov": 42, "torch": 1 }
       },
-      "clip": { "what": "the flashlight sweep of the court, six seconds", "take": "court-sweep", "frames": [0, 359], "fps": 60 }
+      "clip": { "what": "the flashlight sweep of the court, six seconds", "take": "court-sweep", "frames": [0, 359], "fps": 60, "draw": { "size": [960, 540], "step": 4, "samples": 6 } }
     }
   }
 }

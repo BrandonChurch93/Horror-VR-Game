@@ -18,10 +18,11 @@
     "measure": "node tools/measure.mjs",
     "nav": "node tools/nav.mjs",
     "smoke": "node tools/smoke.mjs",
+    "sound:check": "node tools/sound-check.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
-    "textures": "node pipeline/assets/textures.mjs",
-    "sound:check": "node tools/sound-check.mjs"
+    "standcheck": "node tools/standcheck.mjs",
+    "textures": "node pipeline/assets/textures.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
