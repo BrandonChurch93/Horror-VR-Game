@@ -139,7 +139,7 @@ Measured Dec 10, 2026 and recorded under "Workspace record" in `kit/PROGRESS.md`
 
 ## The creatures
 
-- Each creature's features are fixed by its approved set and stay the same in every picture, mesh and frame. The Statue: 3.0 m, a slender bronze figure. The Lamplighter: 1.7 m, all black, a long neck, an amber bulb on a stalk from its forehead, its mouth hanging open at rest with an eyeball inside. The Listener: 1.0 m, a pale crawler, blind, with huge ears. `kit/02-SUBJECT.md` has the full lists.
+- Each creature's features are fixed by its approved set and stay the same in every picture, mesh and frame. The Statue: 3.0 m, impossibly thin, a worn dark suit, a bronze head with hollow sockets and needle teeth running black, long bronze hands. The Lamplighter: 1.7 m, pale and wet, a long ridged neck, an amber bulb on a stalk from its forehead, a mouth that hangs open at rest. The Listener: 1.0 m, pale and wet, on all fours, no eyes, huge ears, a long tongue, black claws. `kit/02-SUBJECT.md`, "Fixed features", has the full lists. Look at the pictures themselves before building or judging a creature.
 - They never stop moving. The one exception is the Statue while any light is on it.
 - A creature in view can always be seen.
 - A catch is in the face, screaming, then black, then the title screen.

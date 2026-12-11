@@ -17,7 +17,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 
 ## Latest pictures
 
-none
+- `deliver/Horror VR Game - 01 - Approved creatures and catches the build is held to - 1600x1540.jpg` (sent with the first status, Dec 10)
 
 ## Clock
 
@@ -43,8 +43,8 @@ Not started. Waiting for Brandon's pick of 12, 24 or 36 hours.
 - [x] Kit written: `kit/00` to `kit/13`, `AGENTS.md`, configs
 - [x] `config/rules.json` made from the Round 15 sources; `npm run balance` matches Round 15
 - [x] Master plan assembled and shared
-- [ ] Repo created and `build` pushed
-- [ ] Wake-up set
+- [x] Repo created and `build` pushed (public, `https://github.com/BrandonChurch93/Horror-VR-Game`)
+- [x] Wake-up set: "Horror VR Game - build wake-up", every 15 minutes, until Jan 1, 2027
 - [ ] `npm run clock`, `npm run gate` (approved-picture hashes, staged file sizes, free disk)
 - [ ] Vite and three r187 scaffold; settings quest, desktop, film; seeded random; fixed steps
 - [ ] The frame interface `window.__game` and `capture` mode; `npm run still`
@@ -149,6 +149,7 @@ none
 - Dec 10: sound cap recommended at 45,000 from the cue list in `kit/11-SOUND.md` (an earlier working figure of 50,000 was replaced by the list's own sum).
 - Dec 10: wake-up every 15 minutes, the shortest allowed, so gaps between runs stay short.
 - Dec 10: working alone until Brandon allows helpers.
+- Dec 10: creature descriptions in the kit were corrected against the approved pictures (the Statue wears a worn dark suit with a bronze head and hands; the Lamplighter is pale, not black, and has no eye in its mouth). Lesson: look at the pictures before writing or judging anything about a creature; never describe one from memory.
 
 ## Notes from Brandon
 
@@ -185,7 +186,7 @@ Later: a public address for the Quest test, his headset walk test, the game's ti
 
 ## Running jobs
 
-none
+- Wake-up automation "Horror VR Game - build wake-up", id `0bb89307-7e4d-4b10-95b7-d33c53d4671d`, every 15 minutes (America/Boise), ends Jan 1, 2027, delivers into the planning chat. Pause it at a quality check, the Phase 7 review, BUILD COMPLETE, or when everything left waits on Brandon.
 
 ## Running agents
 
@@ -211,11 +212,11 @@ none
 
 ## Last report block
 
-none
+- Dec 10, about 11:30 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers). Next status picture number: 02.
 
 ## Push log
 
-none
+- Dec 10, 11:12 PM MT: first push, `build` at 98177f0.
 
 ## Session log
 

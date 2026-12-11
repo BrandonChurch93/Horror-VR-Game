@@ -117,7 +117,7 @@ One floor, 60 by 40 m, with a look-only balcony round the Great Hall for film an
 
 | | The Statue (S22) | The Lamplighter (M47) | The Listener (L7) |
 |---|---|---|---|
-| Size | 3.0 m, slender bronze figure | 1.7 m, all black, long neck, amber bulb on a forehead stalk | 1.0 m pale crawler, huge ears |
+| Size and shape | 3.0 m, impossibly thin, in a worn dark suit; bronze head and hands | 1.7 m, pale and wet, long ridged neck, amber bulb on a forehead stalk | 1.0 m, pale and wet, on all fours, huge ears, no eyes |
 | Hunts by | Sight | Light: flashlight, tablet, a lit room | Sound. It is blind |
 | Its rule | Moves only while no light is on it | The head enters a room well before the body | Takes you only within 2.5 s of your last sound |
 | You beat it by | Keeping light on it | Going dark | Standing still |
@@ -127,12 +127,20 @@ One floor, 60 by 40 m, with a look-only balcony round the Great Hall for film an
 
 Each one teaches its own answer, and the three answers fight each other: light for the Statue draws the Lamplighter, running from either wakes the Listener. That conflict is the game.
 
+#### Fixed features, read from the approved pictures
+
+Checked against the pictures on Dec 10, 2026. Where these words and a picture differ, the picture wins.
+
+- The Statue (S22): 3.0 m tall and far too thin; an ordinary chair beside it reaches its knees. A worn, dusty dark wool suit, a yellowed shirt, a black tie, scuffed leather shoes. The head is a smooth bronze egg with a crack across the crown, a slight bump for a nose, two round hollow sockets with raised rims, and a wide open mouth of long needle teeth. Black fluid runs from the sockets and the mouth down the neck and the shirt. The hands are bronze, with very long fingers, and hang to the knees.
+- The Lamplighter (M47): pale grey-white, wet, hairless and starved. It stands hunched on two legs with long thin arms and long fingers. The neck is as long as the body, thick and ribbed, arching up and over, with a row of knobs along the top. The head is small: two round pale lidless eyes with pin pupils in dark sockets, slit nostrils, and a long jaw. The mouth is a tall oval ringed with needle teeth, longest at the top, ribbed inside, and it drools. A stalk rises from the forehead, curves forward and down, and ends in a teardrop bulb, veined and glowing amber.
+- The Listener (L7): pale, wet and hairless, on four long limbs, with a knobbed spine. A smooth domed head with no eyes at all. Huge bat ears, pink inside. A mouth that opens very wide, with fangs above, rows of small teeth on the lower jaw, and a long tongue that hangs and drips. Long black hooked claws on the front limbs, smaller black claws behind.
+
 What every creature needs built:
 
 - A body that matches its approved pictures from every side.
 - A movement set that never holds still (the Statue excepted while lit): idle, patrol, turn, search, hunt, chase, reach, wake-up, three catches, and small life (breathing, twitches, ears, the swaying bulb).
 - The Statue: seen moving only by silhouette, by strobe flash, or as a jump between slow camera frames. Lit, it is perfectly still.
-- The Lamplighter: the neck leads. The mouth hangs open at rest with the eyeball inside, and opens to the full scream only at the catch.
+- The Lamplighter: the neck leads. The mouth hangs open at rest (as in M47-A), and opens to the full scream only at the catch (as in C6).
 - The Listener: floors, walls and ceilings, feet placed on the real surface. The ears turn toward a sound before the body does.
 
 ### The player
