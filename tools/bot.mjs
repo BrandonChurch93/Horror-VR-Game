@@ -96,8 +96,8 @@ try {
       if (n.phase === 'title') await shot(`title after night ${n.night}`, n.screen.last);
     }
     if (n.phase === 'caught' || n.phase === 'dawn') {
-      const key = n.phase + (n.screen.black >= 1 ? ' black' : n.screen.words ? ' words' : ' ' + Math.floor(quiet / 2));
-      if (!seen[key] && quiet < 12) { seen[key] = true; await shot(`night ${n.night} ${n.phase === 'caught' ? (n.screen.black >= 1 ? 'the black after the catch' : 'caught, in the face') : (n.screen.words ? 'dawn, the words' : 'dawn, the front doors')}`, n.phase); }
+      const key = `${n.night} ${n.phase}` + (n.phase === 'caught' && n.screen.black >= 1 ? ' black' : ' ' + Math.floor(quiet / (n.phase === 'dawn' ? 4 : 2)));
+      if (!seen[key] && quiet < (n.phase === 'dawn' ? 28 : 12)) { seen[key] = true; await shot(`night ${n.night} ${n.phase === 'caught' ? (n.screen.black >= 1 ? 'the black after the catch' : 'caught, in the face') : (n.screen.words ? 'dawn, the words' : 'dawn, the front doors')}`, n.phase); }
       quiet++;
     } else quiet = 0;
     if (n.phase === 'night' && moments < want) {

@@ -35,6 +35,6 @@ export function buildScreens(projectName) {
     prompt(text) { set(prompt, text); }, say(text) { set(said, text); },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k) { hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
-    text() { return { title: title.style.display !== 'none', last: last.textContent, prompt: prompt.textContent, said: said.textContent, words: words.textContent, black: Number(black.style.opacity) }; },
+    text() { return { title: title.style.display !== 'none', last: last.textContent, prompt: prompt.textContent, said: said.textContent, words: Number(words.style.opacity) > 0 ? words.textContent : '', black: Number(black.style.opacity) }; },
   };
 }

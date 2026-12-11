@@ -23,7 +23,7 @@ export function buildTuning(c) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const panel = el('div', 'position:fixed;right:10px;top:10px;bottom:10px;width:360px;overflow:auto;padding:10px 12px;background:rgba(8,8,10,.92);border:1px solid #444;color:#d8d2c4;font:12px/1.4 system-ui,sans-serif;z-index:5');
   panel.id = 'tuning'; panel.style.display = c.show ? 'block' : 'none';
-  panel.append(el('div', 'font-weight:600;font-size:14px;margin-bottom:6px', 'Tuning (press ` to hide)'));
+  panel.append(el('div', 'font-weight:600;font-size:14px;margin-bottom:6px', 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)'));
   const fields = {}, changes = [], late = c.live.stage.firstNight;
   let preset = 'balanced', firstNight = false, record = null;
   const presetOf = (k) => merge(BASE, PRE[k]);
@@ -67,7 +67,8 @@ export function buildTuning(c) {
   const note = el('div', 'margin-top:6px;color:#9a958a', 'The log holds the seed, the settings, every change made here, what happened and what you did, step by step.');
   panel.append(save, note);
   document.body.append(panel); mark();
-  addEventListener('keydown', (e) => { if (e.code === 'Backquote') panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; });
+  // ` shows and hides it. Showing it gives the mouse back to the page so the panel can be clicked; a click on the view takes it again.
+  addEventListener('keydown', (e) => { if (e.code !== 'Backquote') return; const show = panel.style.display === 'none'; panel.style.display = show ? 'block' : 'none'; if (show && document.pointerLockElement) document.exitPointerLock?.(); });
 
   // the log of the night in play, or of the last one finished
   function log() {
