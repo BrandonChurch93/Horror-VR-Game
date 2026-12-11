@@ -2,9 +2,18 @@
  "_note": "One entry per unit. state: not started | stand-in | built | final. A stand-in holds a unit at 4 or less; an open severe fault at 6 or less (quality-bar rule 35). scoredBy: builder | reviewer | Brandon.",
  "units": {
   "room:sculpture": {
-   "score": null,
+   "score": 5,
    "state": "built",
-   "rounds": 1
+   "rounds": 1,
+   "scoredBy": "builder",
+   "parts": {
+    "detail": 5,
+    "materials": 5,
+    "light": 6,
+    "whole": 6,
+    "motion": 6
+   },
+   "note": "Round 1, Dec 11, 2026: the builder's own score beside the room picture and kit/04-LOOK.md (no comparison sets, no fresh reviewers). Motion was judged from frames in a row of a reduced clip (every fourth frame, 960x540, 6 samples), not watched. Two severe faults open (F1, F2 in kit/FAULTS.md)."
   },
   "room:hall": {
    "score": null,

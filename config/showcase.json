@@ -36,7 +36,7 @@
     "statusPicture": "Horror VR Game - NN - <what it shows> - <width>x<height>.jpg",
     "filmWithPrompt": "Horror VR Game - With Prompt - <width>x<height>.mp4",
     "filmWithoutPrompt": "Horror VR Game - Without Prompt - <width>x<height>.mp4",
-    "preview": "Horror VR Game - Preview NN - <width>x<height>.mp4",
+    "preview": "Horror VR Game - Preview NN - <what it shows> - <width>x<height>.mp4",
     "cardLoop": "Horror VR Game - Card Loop - <width>x<height>.mp4",
     "cardStill": "Horror VR Game - Card Still - <width>x<height>.jpg",
     "plan": "Horror VR Game - Master Build Plan.md"
