@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
+import { floorLit } from '../core/play.js';
 
 // The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
 // Map x runs across the building, map y runs back to front and becomes world z. Up is world y.
@@ -196,12 +197,13 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     group.add(o);
     return o;
   };
-  put(floors, lit({ roughness: 0.55 }), 'floors', false, true);
-  put(ceils, lit({ shadowSide: THREE.DoubleSide }), 'ceilings', true, true);
-  put(walls, lit(), 'walls');
-  put(solid, lit({ roughness: 0.8 }), 'things');
+  // the grey-box rooms' own surfaces take the Play settings' floor light (core/play.js): they have no baked light
+  put(floors, floorLit(lit({ roughness: 0.55 })), 'floors', false, true);
+  put(ceils, floorLit(lit({ shadowSide: THREE.DoubleSide })), 'ceilings', true, true);
+  put(walls, floorLit(lit()), 'walls');
+  put(solid, floorLit(lit({ roughness: 0.8 })), 'things');
   for (const id of Object.keys(roomThings).sort()) {
-    const o = put(roomThings[id], lit({ roughness: 0.8 }), 'things');
+    const o = put(roomThings[id], lit({ roughness: 0.8 }), 'things');   // furniture of a finished room: lit by that room's air
     if (o) o.userData.room = id;
   }
   put(glass, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0, depthWrite: false }), 'glass', false, false);

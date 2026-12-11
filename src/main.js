@@ -22,6 +22,7 @@ import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
+import { attachSound } from './audio/index.js'; // HOOK
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -359,6 +360,7 @@ async function boot() {
   //     In a headset the night must still step: clock.feed(dt, () => game.step()), the view from game.frame(clock.alpha),
   //     and the sticks reach the body through game.setSource(source) (src/game/input.js), never by moving the body.
   //   Play settings:       the probe and the loading step
+  attachSound(game);                                         // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset
