@@ -24,6 +24,7 @@
     "bot": "node tools/bot.mjs",
     "flow": "node tools/flow.mjs",
     "things": "node tools/things.mjs",
+    "tablet": "node tools/tablet.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },
