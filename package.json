@@ -5,6 +5,8 @@
   "description": "Horror VR Game: a night-guard horror game for the web and its showcase film.",
   "type": "module",
   "scripts": {
-    "balance": "node tools/balance.cjs"
+    "balance": "node tools/balance.cjs",
+    "clock": "node tools/clock.cjs",
+    "gate": "node tools/gate.cjs"
   }
 }

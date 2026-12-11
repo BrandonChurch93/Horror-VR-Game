@@ -3,7 +3,7 @@
   "project": { "name": "Horror VR Game", "slug": "horror-vr-game", "kind": "game that also gets a film", "title": null, "titleNote": "The game's own title is Brandon's to pick; until then the title screen says Horror VR Game." },
   "seed": 1912,
   "repo": { "url": "https://github.com/BrandonChurch93/Horror-VR-Game", "branch": "build", "maxFileMb": 50, "visibility": "public while the build runs (Brandon, Nov 27, 2026)" },
-  "quality": { "aim": 9, "minimum": 7, "hours": null, "hoursNote": "waiting for Brandon's pick of 12, 24 or 36", "bandPoints": 5 },
+  "quality": { "aim": 9, "minimum": 7, "hours": 36, "hoursNote": "Brandon, Dec 10, 2026, 11:27 PM MT: \"Set the quality clock to 36 hours\"", "bandPoints": 5 },
   "sound": { "elevenLabsCap": 0, "capNote": "0 until Brandon gives a number in his own words", "proposedCap": 45000, "leanCap": 33000, "firstTakeEstimate": 32700 },
   "tiers": {
     "quest":   { "use": "Play on Quest 3", "targetFps": 72, "shadows": "baked plus one flashlight shadow", "cameraFeeds": 1 },

@@ -1,0 +1,155 @@
+{
+ "_note": "One entry per unit. state: not started | stand-in | built | final. A stand-in holds a unit at 4 or less; an open severe fault at 6 or less (quality-bar rule 35). scoredBy: builder | reviewer | Brandon.",
+ "units": {
+  "room:sculpture": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:hall": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:armour": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:antiq": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:paintings": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:lobby": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:corridor": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:office": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:rest": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:staff": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:dock": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:storage": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:workshop": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "room:plant": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "creature:statue": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "creature:lamplighter": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "creature:listener": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C1": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C2": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C3": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C4": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C5": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C6": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C7": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C8": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "catch:C9": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "hands": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "tablet": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "title": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  },
+  "film": {
+   "score": null,
+   "state": "not started",
+   "rounds": 0
+  }
+ }
+}

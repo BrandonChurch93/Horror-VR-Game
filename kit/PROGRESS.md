@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 
 ## Clock
 
-Not started. Waiting for Brandon's pick of 12, 24 or 36 hours.
+36 hours, picked by Brandon on Dec 10, 2026 at 11:27 PM MT ("Set the quality clock to 36 hours"). Not started: it starts when the first unit has no stand-in left. Used 0, left 36.
 
 ## Phases
 
@@ -45,7 +45,7 @@ Not started. Waiting for Brandon's pick of 12, 24 or 36 hours.
 - [x] Master plan assembled and shared
 - [x] Repo created and `build` pushed (public, `https://github.com/BrandonChurch93/Horror-VR-Game`)
 - [x] Wake-up set: "Horror VR Game - build wake-up", every 15 minutes, until Jan 1, 2027
-- [ ] `npm run clock`, `npm run gate` (approved-picture hashes, staged file sizes, free disk)
+- [x] `npm run clock`, `npm run gate` (approved-picture hashes, file sizes, keys, free disk, branch). Scores live in `kit/SCORES.json`
 - [ ] Vite and three r187 scaffold; settings quest, desktop, film; seeded random; fixed steps
 - [ ] The frame interface `window.__game` and `capture` mode; `npm run still`
 - [ ] `npm run determinism` on a test room
@@ -154,6 +154,7 @@ none
 ## Notes from Brandon
 
 - Dec 10, 10:38 PM MT: "This looks great, I say let's go ahead and write the master build plan. Make sure you do plenty of auditing and really consider the planet itself. We wanna make sure this is a fun, and balance experience for the user, and it will make an incredibly cinematic and horrifying showcase at the end. Once you finish the bill plan, make sure there's nothing that's gonna make you work really really slow or cause blockers or anything. Everything looks good. You may start build everything start to finish." Heard as: "plan itself", "build plan".
+- Dec 10, 11:27 PM MT: "Set the quality clock to 36 hours". Applied: `quality.hours` is 36 in `config/showcase.json` and `kit/CLOCK.json`.
 
 ## Probe results
 
@@ -177,10 +178,11 @@ none
 
 Asked Dec 10, 2026, 11:07 PM MT:
 
-1. Quality hours: 12, 24 or 36 (recommended 36).
-2. ElevenLabs credit cap (recommended 45,000; lean 33,000).
-3. Creature meshes: connect Tripo Studio (recommended), or use the fallback.
-4. Helper agents: allow or not.
+1. ElevenLabs credit cap (recommended 45,000; lean 33,000).
+2. Creature meshes: connect Tripo Studio (recommended), or use the fallback.
+3. Helper agents: allow or not.
+
+Answered: quality hours, 36 (Dec 10, 11:27 PM MT).
 
 Later: a public address for the Quest test, his headset walk test, the game's title, trailer music, final resolution, the render on his gaming PC.
 

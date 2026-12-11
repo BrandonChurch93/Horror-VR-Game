@@ -8,7 +8,7 @@ You approved the design on Dec 10, 2026 and said to build it start to finish. Th
 
 | | Decision | Recommendation | What happens until you answer |
 |---|---|---|---|
-| 1 | Quality hours: 12, 24 or 36 | 36 | Building goes on; the quality clock does not start |
+| 1 | Quality hours | Picked: 36 (Dec 10, 2026) | Answered. The clock starts when the first unit has no stand-in left |
 | 2 | ElevenLabs credit cap for this project | 45,000 (lean: 33,000) | Stand-in sound made in code; zero credits spent |
 | 3 | Creature meshes | Add Tripo Studio as a connector (address `https://msapi.tripo3d.ai/mcp`, one sign-in) | Stand-in creatures; needed by Phase 4 |
 | 4 | Helper agents | Allow them | The build works alone, one track at a time |

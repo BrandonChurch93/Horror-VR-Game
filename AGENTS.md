@@ -64,7 +64,7 @@ Everything else is yours. When two readings are possible, take the one that make
 
 ### The clock
 
-- The only clock is the quality clock, `quality.hours`. Brandon has not picked 12, 24 or 36 yet. Until he does, it does not start, and that is said in every status.
+- The only clock is the quality clock, `quality.hours`: 36 hours, picked by Brandon on Dec 10, 2026 ("Set the quality clock to 36 hours"). It starts when the first unit has no stand-in left. No more than half is used before the build work is finished.
 - Its rules are `kit/shared/quality-bar.md`, rules 6 to 10.
 - `npm run clock` keeps `kit/CLOCK.json` and prints hours used and left, the project's score and the lowest unit. Tick it at every status.
 

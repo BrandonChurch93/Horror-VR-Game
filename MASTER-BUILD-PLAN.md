@@ -14,7 +14,7 @@ Labels used throughout: MEASURED means tested in this workspace on the date give
 
 | | Decision | Recommendation | Until you answer |
 |---|---|---|---|
-| 1 | Quality hours: 12, 24 or 36 | 36 | Building goes on; the quality clock does not start |
+| 1 | Quality hours | Picked: 36 (Dec 10, 2026) | Answered. The clock starts when the first unit has no stand-in left |
 | 2 | ElevenLabs credit cap for this project | 45,000 (lean: 33,000) | Stand-in sound made in code; zero credits spent |
 | 3 | Creature meshes | Add Tripo Studio as a connector (`https://msapi.tripo3d.ai/mcp`, one sign-in, no key) | Stand-in creatures; needed by Phase 4 |
 | 4 | Helper agents working in parallel | Allow them | The build works alone, one track at a time |
@@ -676,6 +676,6 @@ What the audit changed:
 | Memory cuts and long gaps | `kit/PROGRESS.md` is the memory, pushed with every step. A wake-up restarts the work every 15 minutes | Nothing |
 | Small disk and memory | One heavy job at a time, free disk checked before each, large files kept out of git | Nothing |
 | Scores without the house comparison sets | `studio-workflow` has no `anchors/` folder, so scores are the builder's beside the approved pictures, and Brandon's eye decides | Nothing |
-| The quality clock | It cannot start without his pick of 12, 24 or 36 hours. Build work is not limited by it | Brandon: the pick |
+| The quality clock | Picked: 36 hours (Brandon, Dec 10, 2026). It starts when the first unit has no stand-in left. Build work is not limited by it | Nothing |
 
 Nothing in this list stops Phases 0 to 3.
