@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { propSurface } from './materials.js';
+import { castSurface } from './casts.js';
 
 // Loose props: the things that can be knocked over, carried or broken (the noise makers, the throwables).
 // Each is a model file of its own, built by `pipeline/blender/room.py --props 1` about its own foot point and
@@ -8,7 +9,8 @@ import { propSurface } from './materials.js';
 // soft light from the air lattice of the room it stands in, and casts live shadows in the flashlight and the moon.
 // A mesh is named <prop>__<piece>__<surface>: a piece is what will move as one body once things can fall.
 // The scanned sculptures (data/statues.json, built by pipeline/blender/statue.py) come the same way: a statue on
-// its pedestal and the plaster bust are models of their own, with the wear of an old cast in their vertex colours.
+// its pedestal and the plaster bust are models of their own. A cast that lists maps of its own has its own material
+// (casts.js); one that does not yet still wears the shared `cast` surface with its wear in its vertex colours.
 
 // surfaces that are too thin or too flat to cast a shadow of their own
 const NO_SHADOW = new Set(['print', 'water']);
@@ -44,9 +46,10 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
       body.rotation.y = THREE.MathUtils.degToRad(place.rot ?? 0);
       body.userData = { prop: id, code: place.code, room: place.room };
       for (const p of parts) {
-        const key = `${p.surface}@${place.room}`;
+        const own = p.surface === 'cast' && index[id].maps;
+        const key = own ? `${id}:${p.surface}@${place.room}` : `${p.surface}@${place.room}`;
         if (!surfaces.has(key)) {
-          const m = await propSurface(p.surface, { base, res, aniso });
+          const m = own ? await castSurface(id, index[id], { base, res, aniso }) : await propSurface(p.surface, { base, res, aniso });
           if (air) air.lit(m, place.room);
           surfaces.set(key, m);
         }

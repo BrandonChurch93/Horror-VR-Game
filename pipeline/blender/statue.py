@@ -1,20 +1,25 @@
-# The scanned sculptures: the statues on the Sculpture court's pedestals and the plaster bust (noise maker N19).
+# The scanned sculptures: the plaster casts on the Sculpture court's pedestals and the plaster bust (noise maker N19).
 #
-#   blender --background --factory-startup --python pipeline/blender/statue.py -- [--ids venus_milo,niobid] [--index-only 1]
+#   blender --background --factory-startup --python pipeline/blender/statue.py -- [--ids john_baptist,gabriel] [--index-only 1]
+#           [--size 2048] [--paint 0] [--python python3]
 #
 # Reads the scans listed in pipeline/assets/statues.json (fetched into assets/src/statues/ by pipeline/assets/commons.mjs;
 # plaster casts scanned by SMK, public domain, see ASSETS.md) and makes each into a model the game can stand in a room:
 #   - upright as scanned, scaled to its height here, its foot point at the middle of its base
-#   - thinned to a number of triangles the film can draw, shaded smooth
-#   - a first UV set in thirds of a metre, laid on from the side each face looks toward (the scans have none)
-#   - the wear of an old cast in its vertex colours: grime in the folds, dust on what faces up, stains, a darker foot
-# Writes public/statues/<id>.glb and lists them in data/statues.json, in the same form as data/props.json, with the
-# place each one stands. A statue is a model of its own, lit from the air of its room like a loose prop.
+#   - the game model: the scan thinned to a number of triangles the film can draw, shaded smooth, unwrapped (one UV set,
+#     every part of the surface with its own place on one sheet: pipeline/casts/unwrap.py, xatlas)
+#   - baked from the FULL scan onto that sheet (Cycles, on the processor): the relief as an object-space normal map,
+#     how shut in each point is at arm's length (occlusion, for the room's soft light) and at a finger's width
+#     (the creases), how sharply the surface turns (edges and hollows), and where each point is
+#   - then pipeline/casts/paint.py (system Python: numpy, scipy, pillow) paints the old cast from those sheets and
+#     writes the three maps the game loads beside the model (see that file)
+# Writes public/statues/<id>.glb, its maps, and lists them in data/statues.json, in the same form as data/props.json,
+# with the place each one stands. A statue is a model of its own, lit from the air of its room like a loose prop.
+# The baked sheets are intermediates: out/work/bake/<id>/ (not committed).
 # --index-only 1 writes the index again from the files that exist (for a change of place or turn alone).
-import bpy, sys, os, json, math, hashlib, time
+# --paint 0 stops after the bakes. --python names the Python that has numpy, scipy, pillow and xatlas (default python3).
+import bpy, sys, os, json, math, hashlib, time, subprocess
 import numpy as np
-from mathutils import Vector, noise
-from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -40,8 +45,11 @@ STAND = {
                          'at': {'code': 'N19', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': BUST_TOP}, 'faces': (16.0, 35.4), 'front': 0},
 }
 FIT = 0.84              # the widest a figure's base may be on a 0.9 m pedestal top
-RAYS, REACH = 24, 0.16  # the grime in the folds: rays cast from each point, and how far they look (metres)
-GRAIN = 3.0             # the plaster scan is laid on this many times finer than on a wall, so its grain suits a cast seen close
+SIZE = int(opt.get('size', 2048))   # the baked sheet, pixels a side (the film's size; paint.py makes the half size from it)
+CAGE, RAY = 0.006, 0.02  # baking from the full scan: how far outside the game model a ray starts, and how far it may look (metres)
+REACH_WIDE, REACH_TIGHT = 0.5, 0.025   # occlusion: how far the rays look, for the room's soft light and for the creases (metres)
+AO_SAMPLES = 96
+PYTHON = opt.get('python', 'python3')   # the Python with numpy, scipy, pillow and xatlas
 
 
 def place_of(sid, st):
@@ -56,6 +64,84 @@ def place_of(sid, st):
     return at
 
 
+def sheet(name):
+    img = bpy.data.images.new(name, SIZE, SIZE, alpha=True, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    img.generated_color = (0, 0, 0, 0)
+    return img
+
+
+def pixels(img):
+    a = np.empty(SIZE * SIZE * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(SIZE, SIZE, 4)[::-1]      # top row first, as a picture file has it
+
+
+def emit_material(name, attr=None, lo=None, hi=None):
+    """A material that gives off a value to be baked: a vertex attribute, or the point's own place within lo..hi."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for nd in list(nt.nodes):
+        nt.nodes.remove(nd)
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    nt.links.new(em.outputs[0], out.inputs[0])
+    if attr:
+        a = nt.nodes.new('ShaderNodeAttribute'); a.attribute_name = attr
+        nt.links.new(a.outputs['Color'], em.inputs['Color'])
+    elif lo is not None:
+        g = nt.nodes.new('ShaderNodeNewGeometry')
+        sub = nt.nodes.new('ShaderNodeVectorMath'); sub.operation = 'SUBTRACT'; sub.inputs[1].default_value = tuple(lo)
+        div = nt.nodes.new('ShaderNodeVectorMath'); div.operation = 'DIVIDE'; div.inputs[1].default_value = tuple(hi - lo)
+        nt.links.new(g.outputs['Position'], sub.inputs[0]); nt.links.new(sub.outputs[0], div.inputs[0])
+        nt.links.new(div.outputs[0], em.inputs['Color'])
+    return mat
+
+
+def target(mat, img):
+    """Points a material at the sheet a bake writes to."""
+    nt = mat.node_tree
+    nd = nt.nodes.get('BakeTo') or nt.nodes.new('ShaderNodeTexImage')
+    nd.name = 'BakeTo'; nd.image = img
+    for q in nt.nodes:
+        q.select = False
+    nd.select = True; nt.nodes.active = nd
+
+
+def turning(me, rounds):
+    """How sharply the surface turns at each vertex: under 0 on an edge or a point, over 0 in a hollow. It is the mean,
+    over a vertex's edges, of how far each neighbour stands above the vertex's own flat, as a slope; then evened out
+    along the edges `rounds` times, which sets the size of the edges and hollows it answers to."""
+    n = len(me.vertices)
+    co = np.empty(n * 3, dtype=np.float32); me.vertices.foreach_get('co', co); co = co.reshape(n, 3)
+    nr = np.empty(n * 3, dtype=np.float32); me.vertices.foreach_get('normal', nr); nr = nr.reshape(n, 3)
+    ne = len(me.edges)
+    ev = np.empty(ne * 2, dtype=np.int32); me.edges.foreach_get('vertices', ev); ev = ev.reshape(ne, 2)
+    a, b = ev[:, 0], ev[:, 1]
+    d = co[b] - co[a]
+    ln = np.maximum(np.linalg.norm(d, axis=1), 1e-9)
+    ca = (d * nr[a]).sum(1) / ln
+    cb = -(d * nr[b]).sum(1) / ln
+    cnt = np.maximum(np.bincount(a, minlength=n) + np.bincount(b, minlength=n), 1)
+    c = (np.bincount(a, ca, n) + np.bincount(b, cb, n)) / cnt
+    out = []
+    done = 0
+    for r in rounds:
+        for _ in range(r - done):
+            c = 0.5 * c + 0.5 * (np.bincount(a, c[b], n) + np.bincount(b, c[a], n)) / cnt
+        done = r
+        out.append(c.copy())
+    return out
+
+
+def attribute(me, name, r, g):
+    n = len(me.vertices)
+    col = me.color_attributes.new(name, 'FLOAT_COLOR', 'POINT')
+    z = np.zeros(n, dtype=np.float32)
+    col.data.foreach_set('color', np.stack([0.5 + r, 0.5 + g, z, z + 1], 1).astype(np.float32).reshape(-1))
+
+
 def build(sid, st):
     t0 = time.time()
     src = os.path.join(ROOT, 'assets', 'src', 'statues', sid + '.stl')
@@ -63,116 +149,167 @@ def build(sid, st):
     piece = st.get('piece', 'figure')
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
-    for me in list(bpy.data.meshes):
-        bpy.data.meshes.remove(me)
+    for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.images):
+        for it in list(coll):
+            coll.remove(it)
     bpy.ops.wm.stl_import(filepath=src)
-    ob = bpy.context.selected_objects[0]
-    bpy.context.view_layer.objects.active = ob
-    me = ob.data
+    hi = bpy.context.selected_objects[0]
+    bpy.context.view_layer.objects.active = hi
+    me = hi.data
     raw = len(me.polygons)
     # scale to the wanted height, the foot point under the middle of the base (the lowest thirtieth of the figure)
     n = len(me.vertices)
     co = np.empty(n * 3, dtype=np.float64); me.vertices.foreach_get('co', co); co = co.reshape(n, 3)
-    lo, hi = co.min(0), co.max(0)
-    s = st['height'] / (hi[2] - lo[2])
-    base = co[co[:, 2] < lo[2] + (hi[2] - lo[2]) / 30]
+    lo, top = co.min(0), co.max(0)
+    s = st['height'] / (top[2] - lo[2])
+    base = co[co[:, 2] < lo[2] + (top[2] - lo[2]) / 30]
     if 'on' in st:     # the base must fit the pedestal top; an arm, a wing or flying cloth may reach past it
         s = min(s, FIT / max(base[:, 0].max() - base[:, 0].min(), base[:, 1].max() - base[:, 1].min()))
     cx, cy = (base[:, 0].min() + base[:, 0].max()) / 2, (base[:, 1].min() + base[:, 1].max()) / 2
     co = (co - np.array([cx, cy, lo[2]])) * s
     me.vertices.foreach_set('co', co.reshape(-1)); me.update()
-    # thin it
-    if raw > st['tris']:
-        mod = ob.modifiers.new('thin', 'DECIMATE')
-        mod.ratio = st['tris'] / raw
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-    me = ob.data
     fixed = me.validate()          # a scan can carry a few faces with no area: drop them before anything is counted
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
-    n = len(me.vertices)
-    co = np.empty(n * 3, dtype=np.float64); me.vertices.foreach_get('co', co); co = co.reshape(n, 3)
-    nr = np.empty(n * 3, dtype=np.float64); me.vertices.foreach_get('normal', nr); nr = nr.reshape(n, 3)
-    nl = len(me.loops)
-    lv = np.empty(nl, dtype=np.int32); me.loops.foreach_get('vertex_index', lv)
-    npoly = len(me.polygons)
-    pn = np.empty(npoly * 3, dtype=np.float64); me.polygons.foreach_get('normal', pn); pn = pn.reshape(npoly, 3)
-    ptot = np.empty(npoly, dtype=np.int32); me.polygons.foreach_get('loop_total', ptot)
-    # first UV set, in metres: each face takes the side view it looks toward most
-    ln = np.repeat(pn, ptot, axis=0)
-    lc = co[lv]
-    ax = np.abs(ln).argmax(1)
-    u = np.where(ax == 0, lc[:, 1], lc[:, 0])
-    v = np.where(ax == 2, lc[:, 1], lc[:, 2])
-    uv = me.uv_layers.new(name='UVMap')
-    uv.data.foreach_set('uv', (np.stack([u, v], 1) * GRAIN).reshape(-1))
-    # grime in the folds: how much of the half-space over each point is shut in by the figure itself
-    tree = BVHTree.FromPolygons([tuple(p) for p in co], [tuple(p.vertices) for p in me.polygons])
-    k = np.arange(RAYS) + 0.5
-    r = np.sqrt(k / RAYS); ph = k * 2.399963229728653            # an even spread over the half-space, the same every run
-    dx, dy, dz = r * np.cos(ph), r * np.sin(ph), np.sqrt(1 - r * r)
-    up = np.where(np.abs(nr[:, 2:3]) < 0.9, np.array([[0.0, 0.0, 1.0]]), np.array([[1.0, 0.0, 0.0]]))
-    t1 = np.cross(up, nr); t1 /= np.maximum(np.linalg.norm(t1, axis=1, keepdims=True), 1e-9)
-    t2 = np.cross(nr, t1)
-    shut = np.zeros(n)
-    start = co + nr * 0.0015
-    for j in range(RAYS):
-        d = t1 * dx[j] + t2 * dy[j] + nr * dz[j]
-        for i in range(n):
-            hit = tree.ray_cast(start[i], d[i], REACH)
-            if hit[0] is not None:
-                shut[i] += 1.0 - hit[3] / REACH
-    shut /= RAYS
-    # one pass of smoothing along the edges takes the speckle of so few rays away
-    ne = len(me.edges)
-    ev = np.empty(ne * 2, dtype=np.int32); me.edges.foreach_get('vertices', ev); ev = ev.reshape(ne, 2)
-    acc = shut.copy(); cnt = np.ones(n)
-    np.add.at(acc, ev[:, 0], shut[ev[:, 1]]); np.add.at(acc, ev[:, 1], shut[ev[:, 0]])
-    np.add.at(cnt, ev[:, 0], 1); np.add.at(cnt, ev[:, 1], 1)
-    shut = acc / cnt
-    grime = np.clip((shut - 0.06) / 0.36, 0, 1)
-    dust = np.clip((nr[:, 2] - 0.45) / 0.5, 0, 1) ** 1.5
-    top = co[:, 2].max()
-    foot = np.clip(1 - co[:, 2] / (0.3 * top), 0, 1)
-    stain = np.empty(n)
-    for i in range(n):
-        p = Vector(co[i])
-        stain[i] = noise.noise(p * 2.6 + Vector((7.3, 1.9, 4.1))) * 0.65 + noise.noise(p * 9.0 + Vector((2.2, 8.4, 5.7))) * 0.35
-    stain = np.clip((stain + 0.10) / 0.45, 0, 1)
-    fleck = np.empty(n)
-    for i in range(n):
-        fleck[i] = noise.noise(Vector(co[i]) * 34.0 + Vector((3.1, 6.6, 9.2)))
-    fleck = np.clip(fleck * 1.6 + 0.2, 0, 1)
-    one = np.ones((n, 3))
-    c = one + (np.array([0.30, 0.245, 0.185]) - one) * (grime * 0.92)[:, None]            # brown grime shut in the folds
-    c *= one + (np.array([0.78, 0.69, 0.54]) - one) * (stain * 0.7)[:, None]              # yellowed stains
-    c *= one + (np.array([0.78, 0.75, 0.70]) - one) * (fleck * 0.45)[:, None]             # small flecks of dirt, so no patch is clean
-    c *= one + (np.array([0.62, 0.60, 0.57]) - one) * (dust * 0.8)[:, None]               # grey dust on what faces up
-    c *= one + (np.array([0.72, 0.68, 0.62]) - one) * (foot * 0.5)[:, None]               # a darker, handled foot
-    col = me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
-    col.data.foreach_set('color', np.concatenate([c, np.ones((n, 1))], 1).reshape(-1))
-    me.color_attributes.active_color = col
-    me.color_attributes.render_color_index = 0
-    mat = bpy.data.materials.new(f'{out_id}__{piece}__cast')
-    mat.use_nodes = True
-    nt = mat.node_tree
-    vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Color'
-    nt.links.new(vc.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
-    me.materials.clear(); me.materials.append(mat)
-    ob.name = me.name = f'{out_id}__{piece}__cast'
-    out_dir = os.path.join(ROOT, 'public', 'statues')
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, out_id + '.glb')
-    kw = dict(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_texcoords=True, export_normals=True, export_materials='EXPORT')
-    try:
-        bpy.ops.export_scene.gltf(export_vertex_color='ACTIVE', **kw)
-    except TypeError:
-        bpy.ops.export_scene.gltf(**kw)
+    hi.name = 'scan'
     blo, bhi = co.min(0), co.max(0)
+    del co
+    print(f'CAST {out_id}: scan in, {raw} triangles, {time.time() - t0:.0f} s', flush=True)
+
+    # the game model: a thinned copy
+    low = hi.copy(); low.data = hi.data.copy()
+    bpy.context.collection.objects.link(low)
+    bpy.ops.object.select_all(action='DESELECT')
+    low.select_set(True); bpy.context.view_layer.objects.active = low
+    if raw > st['tris']:
+        mod = low.modifiers.new('thin', 'DECIMATE')
+        mod.ratio = st['tris'] / raw
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    lme = low.data
+    lme.validate()
+    lme.polygons.foreach_set('use_smooth', [True] * len(lme.polygons)); lme.update()
+    print(f'CAST {out_id}: thinned to {len(lme.polygons)}, {time.time() - t0:.0f} s', flush=True)
+    # unwrapped: every part of the surface gets its own place on one sheet (pipeline/casts/unwrap.py, xatlas)
+    lme.calc_loop_triangles()
+    assert all(len(p.vertices) == 3 for p in lme.polygons), 'the thinned model has a face that is not a triangle'
+    nv, nf = len(lme.vertices), len(lme.polygons)
+    lco = np.empty(nv * 3, dtype=np.float32); lme.vertices.foreach_get('co', lco)
+    lv = np.empty(nf * 3, dtype=np.int32); lme.loops.foreach_get('vertex_index', lv)
+    work = os.path.join(ROOT, 'out', 'work', 'bake', out_id)
+    os.makedirs(work, exist_ok=True)
+    np.savez(os.path.join(work, 'low.npz'), co=lco.reshape(nv, 3), tri=lv.reshape(nf, 3))
+    subprocess.run([PYTHON, os.path.join(ROOT, 'pipeline', 'casts', 'unwrap.py'), os.path.join(work, 'low.npz'), os.path.join(work, 'uv.npz'), str(SIZE)], check=True)
+    got = np.load(os.path.join(work, 'uv.npz'))
+    uvl = lme.uv_layers.new(name='UVMap')
+    uvl.data.foreach_set('uv', got['uv'].reshape(-1))
+    charts = int(got['charts'])
+    print(f'CAST {out_id}: unwrapped into {charts} pieces, {time.time() - t0:.0f} s', flush=True)
+
+    # how sharply the surface turns: fine on the full scan (millimetres), broad on the game model (a centimetre or two)
+    fine = turning(me, [2, 10])
+    attribute(me, 'Turn', np.clip(fine[0], -0.5, 0.5), np.clip(fine[1], -0.5, 0.5))
+    broad = turning(lme, [2, 8])
+    attribute(lme, 'Turn', np.clip(broad[0], -0.5, 0.5), np.clip(broad[1], -0.5, 0.5))
+
+    # the pedestal top under the foot shuts light out too
+    bpy.ops.mesh.primitive_plane_add(size=1.2, location=(0, 0, -0.0005))
+    ground = bpy.context.active_object; ground.name = 'ground'
+
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.use_adaptive_sampling = False
+    sc.cycles.use_denoising = False
+    sc.cycles.seed = 0
+    sc.render.threads_mode = 'AUTO'
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new('World')
+    bk = sc.render.bake
+    bk.margin = 0; bk.use_clear = True
+    bk.cage_extrusion = CAGE; bk.max_ray_distance = RAY
+    bk.normal_space = 'OBJECT'; bk.normal_r, bk.normal_g, bk.normal_b = 'POS_X', 'POS_Y', 'POS_Z'
+
+    m_hi = bpy.data.materials.new('scan'); m_hi.use_nodes = True
+    m_hi_turn = emit_material('scan_turn', attr='Turn')
+    m_low = bpy.data.materials.new(f'{out_id}__{piece}__cast'); m_low.use_nodes = True
+    m_low_place = emit_material('low_place', lo=blo - 0.01, hi=bhi + 0.01)
+    m_low_turn = emit_material('low_turn', attr='Turn')
+    me.materials.clear(); me.materials.append(m_hi)
+    lme.materials.clear(); lme.materials.append(m_low)
+
+    out_dir = os.path.join(ROOT, 'out', 'work', 'bake', out_id)
+    os.makedirs(out_dir, exist_ok=True)
+
+    def bake(name, kind, from_scan, samples, low_mat=m_low, hi_mat=m_hi, reach=None):
+        tb = time.time()
+        img = sheet(name)
+        lme.materials[0] = low_mat
+        me.materials[0] = hi_mat
+        target(low_mat, img)
+        sc.cycles.samples = samples
+        if reach:
+            sc.world.light_settings.distance = reach
+        bpy.ops.object.select_all(action='DESELECT')
+        if from_scan:
+            hi.select_set(True)
+        low.select_set(True); bpy.context.view_layer.objects.active = low
+        bk.use_selected_to_active = from_scan
+        bpy.ops.object.bake(type=kind, use_selected_to_active=from_scan, cage_extrusion=CAGE, max_ray_distance=RAY, margin=0, use_clear=True,
+                            normal_space='OBJECT', normal_r='POS_X', normal_g='POS_Y', normal_b='POS_Z')
+        px = pixels(img)
+        bpy.data.images.remove(img)
+        print(f'CAST {out_id}: baked {name} in {time.time() - tb:.0f} s', flush=True)
+        return px
+
+    # the game model's own sheets: where each point is (and so which pixels are in use), and its broad turning
+    hi.hide_render = True
+    place = bake('place', 'EMIT', False, 1, low_mat=m_low_place)
+    turn_low = bake('turn_low', 'EMIT', False, 1, low_mat=m_low_turn)
+    hi.hide_render = False
+    # from the full scan
+    normal = bake('normal', 'NORMAL', True, 4)
+    turn_hi = bake('turn_hi', 'EMIT', True, 1, hi_mat=m_hi_turn)
+    ao_wide = bake('ao_wide', 'AO', True, AO_SAMPLES, reach=REACH_WIDE)
+    ao_tight = bake('ao_tight', 'AO', True, AO_SAMPLES, reach=REACH_TIGHT)
+    lme.materials[0] = m_low
+    used = (place[..., :3] > 1e-4).all(2)          # a pixel no face covers stays at nought
+    np.savez(os.path.join(out_dir, 'bake.npz'),
+             used=used, place=place[..., :3].astype(np.float32), normal=normal[..., :3].astype(np.float16), got=(np.abs(normal[..., :3]).sum(2) > 1e-3),
+             turn_low=turn_low[..., :2].astype(np.float16), turn_hi=turn_hi[..., :2].astype(np.float16),
+             ao_wide=ao_wide[..., 0].astype(np.float16), ao_tight=ao_tight[..., 0].astype(np.float16),
+             lo=(blo - 0.01).astype(np.float32), hi=(bhi + 0.01).astype(np.float32))
+    print(f'CAST {out_id}: sheets saved, {int(used.sum())} of {SIZE * SIZE} pixels in use, {time.time() - t0:.0f} s', flush=True)
+
+    # the model file: the game model with its normals and its one UV set, no colours (the maps carry the surface)
+    for o in (hi, ground):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for a in list(lme.color_attributes):
+        lme.color_attributes.remove(a)
+    nt = m_low.node_tree
+    if nt.nodes.get('BakeTo'):
+        nt.nodes.remove(nt.nodes['BakeTo'])
+    low.name = lme.name = f'{out_id}__{piece}__cast'
+    out_models = os.path.join(ROOT, 'public', 'statues')
+    os.makedirs(out_models, exist_ok=True)
+    path = os.path.join(out_models, out_id + '.glb')
+    bpy.ops.object.select_all(action='DESELECT')
+    low.select_set(True); bpy.context.view_layer.objects.active = low
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_texcoords=True, export_normals=True,
+                              export_materials='EXPORT', export_vertex_color='NONE', use_selection=True)
+    npoly = len(lme.polygons)
+    ptot = np.empty(npoly, dtype=np.int32); lme.polygons.foreach_get('loop_total', ptot)
     fact = {'tris': int(sum(t - 2 for t in ptot)), 'raw_tris': raw, 'height': round(float(bhi[2]), 4),
             'box': [[round(float(blo[0]), 4), 0.0, round(float(-bhi[1]), 4)], [round(float(bhi[0]), 4), round(float(bhi[2]), 4), round(float(-blo[1]), 4)]],
-            'grime_mean': round(float(grime.mean()), 4), 'colour_mean': [round(float(q), 3) for q in c.mean(0)], 'mended': bool(fixed), 'seconds': round(time.time() - t0, 1)}
-    print('STATUE ' + json.dumps(dict(fact, id=out_id, bytes=os.path.getsize(path))))
+            'sheet': SIZE, 'sheet_pieces': charts, 'sheet_used': round(float(used.mean()), 4), 'mended': bool(fixed), 'seconds': round(time.time() - t0, 1)}
+    print('STATUE ' + json.dumps(dict(fact, id=out_id, bytes=os.path.getsize(path))), flush=True)
+    if opt.get('paint', '1') != '0':
+        subprocess.run([PYTHON, os.path.join(ROOT, 'pipeline', 'casts', 'paint.py'), '--id', out_id, '--seed', str(list(STAND).index(sid) + 1)], check=True)
     return fact
+
+
+def maps_of(out_id):
+    """The maps paint.py wrote for a cast, as the index lists them."""
+    p = os.path.join(ROOT, 'public', 'statues', out_id + '_maps.json')
+    return json.load(open(p)) if os.path.exists(p) else None
 
 
 index_path = os.path.join(ROOT, 'data', 'statues.json')

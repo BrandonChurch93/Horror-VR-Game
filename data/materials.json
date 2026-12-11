@@ -272,7 +272,22 @@
       "wear": 0.55,
       "rough": 0.8,
       "normal": 0.7,
-      "vcol": true
+      "vcol": true,
+      "own": {
+        "note": "a cast with maps of its own (data/statues.json, src/world/casts.js) reads these and none of the above; the lines above serve the casts not yet rebuilt and go when the last one is",
+        "tint": "#ffffff",
+        "chalk": 1.0,
+        "chalkNote": "0 a smooth surface, 1 a powdery one that does not darken toward its edge when the lamp is beside the eye",
+        "specular": 0.5,
+        "occlusion": 1.0,
+        "cavity": 0.35,
+        "cavityNote": "how much a lamp's light is dimmed in creases too fine for its shadow map (the blue channel of the cast's orm map)",
+        "bounce": 0.12,
+        "bounceWrap": 0.5,
+        "bounceNote": "the share of the flashlight's light at a point, before its shadow, that comes back as soft light from the lit plaster round it; bounceWrap is how far round from the lamp a face still gets it",
+        "shadowBias": 0.15,
+        "shadowBiasNote": "scales the flashlight's shadow offset along the normal (2 cm in main.js) for the cast alone"
+      }
     }
   }
 }
