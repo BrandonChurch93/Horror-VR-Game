@@ -2,8 +2,8 @@
  "_note": "One entry per unit. state: not started | stand-in | built | final. A stand-in holds a unit at 4 or less; an open severe fault at 6 or less (quality-bar rule 35). scoredBy: builder | reviewer | Brandon.",
  "units": {
   "room:sculpture": {
-   "score": 5,
-   "state": "built",
+   "score": 4,
+   "state": "built; a creature stand-in stands in its judged pictures",
    "rounds": 2,
    "scoredBy": "builder",
    "parts": {
@@ -13,7 +13,7 @@
     "whole": 6,
     "motion": 6
    },
-   "note": "Round 2, Dec 11, 2026 (ended 10:13 AM MT on the four fixed stills): the builder's own score beside the room picture and kit/04-LOOK.md (no comparison sets, no fresh reviewers): 5, the same as round 1; no gain. Motion is carried from round 1 (frames in a row of a reduced clip, not watched); round 2's clip was stopped. Three severe faults open (F1, F2, F3 in kit/FAULTS.md; F3 is Brandon's note of Dec 11, 10:14 AM on the room's darkness)."
+   "note": "Dec 11, 2026, 12:10 PM MT: held at 4 by quality-bar rule 35. Two fresh reviewers (set 03) wrote that the post with a ball on the Statue's home plinth looks like a stand-in, and it is one (fault F6); a stand-in anywhere in a scene holds it at 4 or less. Without that hold the builder's own score stands at 5 (round 2, ended 10:13 AM MT on the four fixed stills beside the room picture and kit/04-LOOK.md; no comparison sets; detail 5, materials 5, light 6, whole 6, motion 6 carried from round 1's frames in a row, not watched). 14 severe faults open (F1 to F14 in kit/FAULTS.md; F3 is Brandon's note of Dec 11, 10:14 AM on the room's darkness; F4 to F14 are the reviewers'). The hold ends when the room's fixed views and clip are drawn with the plinth empty; the Statue is its own unit."
   },
   "room:hall": {
    "score": null,

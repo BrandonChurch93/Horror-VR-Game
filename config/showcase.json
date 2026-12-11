@@ -24,7 +24,7 @@
   },
   "film": { "fps": 60, "fpsNote": "confirmed with the resolution at the Phase 7 review", "targetSeconds": 90, "resolution": null, "resolutionNote": "asked before the final render; 4K preferred", "renderHost": "Brandon's gaming PC", "previewWidth": 960 },
   "status": { "minMinutes": 30, "maxMinutes": 45, "timezone": "America/Boise", "pictureWidth": [1200, 1600], "pictureMaxHeight": 2100, "jpgQuality": 88, "attachments": [2, 4] },
-  "limits": { "retries": 3, "repeatTries": 3, "jobOverrunFactor": 2, "agentsAtOnce": 6, "agentsNote": "0 until Dec 11, 2026. Helpers allowed by Brandon through Partner: his words of Dec 11, 10:38 AM MT in the Partner chat, relayed under house rule 23 (kit/PROGRESS.md, Notes from Brandon). 6 at once at most since Dec 11, 11:20 AM MT: three build helpers, each with its own files, one quality helper, and two fresh reviewers at a time (kit/TEAMS.md)", "renderProcesses": 1 },
+  "limits": { "retries": 3, "repeatTries": 3, "jobOverrunFactor": 2, "agentsAtOnce": 6, "agentsNote": "0 until Dec 11, 2026. Helpers allowed by Brandon through Partner: his words of Dec 11, 10:38 AM MT in the Partner chat, relayed under house rule 23 (kit/PROGRESS.md, Notes from Brandon). 6 at once at most since Dec 11, 11:20 AM MT, whoever they are (kit/TEAMS.md); since Dec 11, 12:15 PM MT the quality team is two helpers, so fresh reviewers are started when a place is free", "renderProcesses": 1 },
   "units": {
     "rooms": ["sculpture", "hall", "armour", "antiq", "paintings", "lobby", "corridor", "office", "rest", "staff", "dock", "storage", "workshop", "plant"],
     "creatures": ["statue", "lamplighter", "listener"],
