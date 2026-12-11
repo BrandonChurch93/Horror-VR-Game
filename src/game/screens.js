@@ -1,6 +1,8 @@
 // The words and plain screens of the game, built here so the page itself stays as it is: the title, the line under the view that
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
+import { WORDS } from './input.js';
+
 export function buildScreens(projectName) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const root = el('div', 'position:fixed;inset:0;pointer-events:none;font:16px/1.5 system-ui,sans-serif;color:#d8d2c4;user-select:none');
@@ -14,12 +16,11 @@ export function buildScreens(projectName) {
   const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center');
   const name = el('div', 'font:600 56px/1.1 Georgia,serif;letter-spacing:.04em;margin-bottom:18px', projectName);
   const last = el('div', 'max-width:70ch;min-height:1.5em;color:#e6c79a;margin-bottom:26px');
-  const start = el('div', 'font-size:20px;margin-bottom:26px', 'Click to start the night');
-  const help = el('div', 'max-width:76ch;color:#9a958a;font-size:14px;white-space:pre-line',
-    'You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.\n' +
-    'Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.\n' +
-    'E: use, and hold E to fix.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.\n' +
-    'Grey-box stand-ins: nothing here is final.');
+  const start = el('div', 'font-size:20px;margin-bottom:26px');
+  const help = el('div', 'max-width:76ch;color:#9a958a;font-size:14px;white-space:pre-line');
+  // the start line and the help name the keys or buttons of whatever the player holds (input.js, WORDS)
+  const source = (w) => { start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
+  source(WORDS.keys);
   title.append(name, last, start, help);
   root.append(hide, dot, said, prompt, words, black, title);
   document.body.append(root);
@@ -28,13 +29,20 @@ export function buildScreens(projectName) {
   addEventListener('keydown', (e) => { if (title.style.display !== 'none' && (e.code === 'Enter' || e.code === 'Space')) onStart?.(); });
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
-    root,
+    root, source,
     title(line, fn) { onStart = fn; set(last, line ?? ''); title.style.display = 'flex'; set(prompt, ''); set(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { set(prompt, text); }, say(text) { set(said, text); },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k) { hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
-    text() { return { title: title.style.display !== 'none', last: last.textContent, prompt: prompt.textContent, said: said.textContent, words: Number(words.style.opacity) > 0 ? words.textContent : '', black: Number(black.style.opacity) }; },
+    // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
+    // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when
+    // they are not showing) and closing: are they showing; black: 0 to 1; hidden: 0 to 1, how dark the hiding slit is; dot: 0 to 1
+    text() {
+      const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
+      return { title: up, name: name.textContent, last: last.textContent, start: start.textContent, help: help.textContent.split('\n'), prompt: prompt.textContent, said: said.textContent,
+        words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity) };
+    },
   };
 }

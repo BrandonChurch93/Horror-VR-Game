@@ -196,6 +196,10 @@ function createSim(W) {
       if (e > cfg.flash.range || !los(c.node, P.node)) return false;
       if (P.aim === c.i) return true;
       if (e < 0.01) return true;
+      if (P.fup != null) {      // a beam held in a hand (a headset): its rise counts too. It is on a creature if some height of the creature's body is in the cone.
+        const along = dx * P.fx + dy * P.fy, up = Math.min(P.ftall?.[c.i] ?? 0, Math.max(0, P.fh + P.fup * along)) - P.fh;
+        return (along + up * P.fup) / (Math.hypot(e, up) * Math.hypot(1, P.fup)) >= Math.cos(cfg.flash.half * Math.PI / 180);
+      }
       return (dx * P.fx + dy * P.fy) / e >= Math.cos(cfg.flash.half * Math.PI / 180);
     }
     function startEp(c, byPlayer) { c.ep = { t0: st.t, min: c.dP, player: !!byPlayer }; if (byPlayer) { M.chases[c.i]++; log('hunt', { who: c.id });
@@ -354,6 +358,9 @@ function createSim(W) {
                               to, how far it has got along the link]. The caller then answers for reach, and the fire doors bang as they do
                               for a scripted body. Left out, the nearest point is found and the body is simply where it is
              fx, fy,          which way the flashlight points on the map (any length)
+             fup, fh, ftall,  only for a flashlight held in a hand and not carried with the view: its rise for each metre along the map,
+                              the height it is held at (m), and how tall each creature is (m, in the order statue, lamp, listener).
+                              Left out, the beam is tested on the map alone, as the balanced rules do
              pace,            'still', 'sneak', 'walk' or 'run': the loudest way the feet moved since the last step
              flash, tablet,   on or off
              hide,            the hiding spot to get into (its place in nav.hides), or -1
@@ -386,6 +393,7 @@ function createSim(W) {
       P.human = true; P.moved = false; P.aim = -1; P.wantHide = -1; P.wantFix = -1;
       P.flash = !!h.flash; P.tablet = !!h.tablet;
       const fl = Math.hypot(h.fx || 0, h.fy || 0); if (fl > 1e-6) { P.fx = h.fx / fl; P.fy = h.fy / fl; }
+      P.fup = h.fup ?? null; P.fh = h.fh ?? 0; P.ftall = h.ftall ?? null;
       // things set going earlier keep sounding whatever the body is doing
       for (let i = 0; i < noises.length; i++) if (lureUntil[i] > st.t) ev.push({ node: noises[i].node, r: cfg.noise[noises[i].reach], loud: true, steady: true, byPlayer: false, hide: -1, what: 'lure' });
       if (P.entering > 0) { P.mode = 'still'; bs.act = 'hide'; P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }

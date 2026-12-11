@@ -99,7 +99,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
     hide.forEach((o) => { if (o) o.visible = false; }); group.visible = false;
     sight.intensity = rules.stage.nightSight; renderer.shadowMap.autoUpdate = false;     // the shadows of the last picture serve: no second shadow pass
     const info = renderer.info, c0 = info.autoReset ? 0 : info.render.calls, t0 = info.autoReset ? 0 : info.render.triangles;
+    const eyes = renderer.xr.enabled; renderer.xr.enabled = false;                          // a camera's picture is one flat picture, never the headset's two eyes (R29)
     renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, lens);
+    renderer.xr.enabled = eyes;
     cost.drawn++; cost.calls = info.render.calls - c0; cost.triangles = info.render.triangles - t0;
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto; sight.intensity = 0; scene.background = back;
     hide.forEach((o, i) => { if (o) o.visible = was[i]; }); group.visible = true;

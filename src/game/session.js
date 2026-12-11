@@ -137,7 +137,9 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
       order: night.order.map((i) => night.C[i].id),
       faults: night.jobs.map((j) => ({ code: j.code, room: jobAt[j.code].room, brokeAt: j.brokeAt, fixedAt: j.fixedAt, worked: +j.prog.toFixed(2), secs: j.secs, loud: j.loud })),
       faultsToCome: night.jobTimes.length - night.jobs.length,
-      effects: { dark: night.F.dark, haze: night.F.haze, camerasOut: night.F.nocam, pa: night.F.pa, mask: night.F.mask, strobe: night.F.strobe, fireDoors: night.F.fire, water: (night.F.water ?? []).map((r) => roomIds[r]) },
+      effects: { dark: night.F.dark, haze: night.F.haze, camerasOut: night.F.nocam, pa: night.F.pa, mask: night.F.mask, strobe: night.F.strobe, fireDoors: night.F.fire, water: (night.F.water ?? []).map((r) => roomIds[r]),
+        // a fault's pull: the creatures whose round is, while it lasts, the rooms about the fault and not their own (J2, J5, J6, J7, J8)
+        pull: night.F.lure.map((rooms, i) => rooms && { who: night.C[i].id, rooms: rooms.map((r) => roomIds[r]) }).filter(Boolean) },
       lit: roomIds.filter((_, r) => night.roomLitEff(r)), resting: roomIds.filter((_, r) => !night.roomLit[r] && night.t < night.coolUntil[r]),
       hides: { open: nav.hides.filter((_, i) => night.hideOpen[i]).map((h) => h.code), shut: nav.hides.filter((_, i) => !night.hideOpen[i]).map((h) => h.code) },
       // the doors that are shut now. The rules have no door a hand opens or shuts: every door stands open, but the corridor's
