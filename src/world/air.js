@@ -87,7 +87,11 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
         roomAirDeep: { value: 1 }, roomAirLevel: { value: 1 },
       };
       material.userData.air = u;
-      material.onBeforeCompile = (shader) => {
+      // a material may already carry a change of its own (a prop's wear): keep it, and keep its programs apart
+      const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;
+      const ownKey = own && Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '';
+      material.onBeforeCompile = (shader, renderer) => {
+        if (own) own(shader, renderer);
         Object.assign(shader.uniforms, u);
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec3 vAirPos;')
@@ -110,7 +114,7 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
             '#include <lights_fragment_maps>',
           ].join('\n'));
       };
-      material.customProgramCacheKey = () => 'room-air';
+      material.customProgramCacheKey = () => (ownKey ? `room-air+${ownKey}` : 'room-air');
       material.needsUpdate = true;
     }
     move(material, roomId);

@@ -1,6 +1,8 @@
 # Builds one finished room from data/map.json and exports it for the game.
 #
 #   blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture
+#   blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture --props 1
+#       (the second builds only the room's loose props: one model file each in public/props/, listed in data/props.json)
 #
 # Working space is the game's: x across the building, y up, z = the map's y. Lengths are metres.
 # A finished room owns its floor, its ceiling, the inner face of each of its walls and its half of every door
@@ -9,7 +11,7 @@
 # State, Dec 11: the shell (floor, wall faces with openings and reveals, ceiling with skylight wells and glazing,
 # skirting, dado rail, cornice with a smooth cove), door surrounds, framed wall panels, the stone pedestals (furniture
 # that never moves is built here as a lit part of the room; its ids go to data/rooms.json as `built`), two UV sets,
-# the light bake. Still to come: the rest of the furniture, lamps, wear.
+# the light bake, the fixed furniture and wall fittings, the loose props. Still to come: lamps, wear, bevels.
 import bpy, hashlib, json, math, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -23,6 +25,15 @@ for ob in list(bpy.data.objects):   # the start-up scene's cube, lamp and camera
 
 M = json.load(open(os.path.join(ROOT, 'data', 'map.json')))
 RID = opt['room']
+
+
+def recipe(extra=''):
+    """How a file of this builder is made again: written beside its hash in data/rooms.json and data/props.json."""
+    return {'tool': 'Blender ' + bpy.app.version_string,
+            'command': 'blender --background --factory-startup --python pipeline/blender/room.py -- --room ' + RID + extra,
+            'inputs': ['pipeline/blender/room.py', 'data/map.json']}
+
+
 ROOM = next(r for r in M['rooms'] if r['id'] == RID)
 T = M['wall']            # half the thickness of a wall
 CEIL = ROOM['ceil']
@@ -978,12 +989,13 @@ lathes = 0
 blocks = 0
 
 
-def lathe(mat, o, w, profile, sides=12, smooth=True):
+def lathe(mat, o, w, profile, sides=12, smooth=True, turn=False):
     """A turned piece: the profile [(r, h), ...] swept round the axis w through the point o (r out from the axis, h
     along it). With r drawn across and h up, the outside lies to the right of the profile as it is walked: up the
     side of a knob, then in over its top. A point on the axis closes the piece with a cap.
     smooth: the shading runs round a bend of the profile gentler than about 40 degrees; a sharper bend stays an edge.
-    Texture and baked light: the piece unrolled (round the girth, along the profile), one patch a piece."""
+    Texture and baked light: the piece unrolled (round the girth, along the profile), one patch a piece.
+    turn: the scan's grain runs along the profile instead of round the girth (a turned wooden post)."""
     global lathes
     lathes += 1
     w = unit(w)
@@ -1026,7 +1038,7 @@ def lathe(mat, o, w, profile, sides=12, smooth=True):
             pts = [pt(r0, h0, d0), pt(r0, h0, d1), pt(r1, h1, d1), pt(r1, h1, d0)]
             ns = [nv(na, d0), nv(na, d1), nv(nb, d1), nv(nb, d0)]
             lay = [(g * r0 * i, run), (g * r0 * (i + 1), run), (g * r1 * (i + 1), run + ln), (g * r1 * i, run + ln)]
-            uvs = [(a + at[0], b + at[1]) for a, b in lay]
+            uvs = [(b + at[0], a + at[1]) if turn else (a + at[0], b + at[1]) for a, b in lay]
             want = nv((segs[k][0], segs[k][1]), unit((d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2])))
             if r0 < 1e-9:      # a cap from the axis: the quad starts at a corner off the axis, so its facing can be told
                 pts, ns, lay, uvs = (x[3:] + x[:3] for x in (pts, ns, lay, uvs))
@@ -1165,6 +1177,352 @@ if RID == 'sculpture':
         if cam['room'] == RID:
             security_camera(cam, ROOM['rects'][0][1] + T)
             PROPS.append('security camera ' + cam['code'])
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# --props 1 [--props-out public/props] [--props-look DIR]: the room's loose props, the things that can be knocked
+# over, carried or broken. Each is a model file of its own, built about its own foot point on the floor (x and z
+# across, y up) from the same primitives as the room. The game stands it at its map point (data/props.json) and
+# lights it from the room's air lattice. A part is named <piece>__<surface>: a piece is what moves as one body.
+# The room's own file is not written in this mode.
+
+def clear_tube(mat, a, b, r, sides=8, caps='ab'):
+    """A wooden pole on a scan of boards laid side by side: the tube is started at a place on the scan where its
+    whole girth lies inside one scanned board, clear of the joint lines."""
+    global tubes
+    girth = 2 * math.pi * r
+    while True:
+        u = (3.0 * mix(tubes + 1, 11)) % SCAN_SIZE / SCAN_SIZE
+        if any(lo + 0.01 <= u and u + girth / SCAN_SIZE <= hi - 0.01 for lo, hi in SCAN_BOARDS):
+            break
+        tubes += 1
+    tube(mat, a, b, r, sides, caps)
+
+
+def slab(mat, at, outline, t, k=1.0, shift=(0.0, 0.0)):
+    """A flat plate t thick. outline: four (u, v) corners, anticlockwise seen from the front; at(u, v, w) gives
+    the point u across, v up the plate and w out from its back. k: how many metres of the scan lie on a metre."""
+    f = [at(u, v, t) for u, v in outline]
+    b = [at(u, v, 0.0) for u, v in outline]
+    o, p = at(0.0, 0.0, 0.0), at(0.0, 0.0, 1.0)
+    n = unit((p[0] - o[0], p[1] - o[1], p[2] - o[2]))
+    uv = [((u + shift[0]) * k, (v + shift[1]) * k) for u, v in outline]
+    S.quad(mat, f, uv, n)
+    S.quad(mat, b, [(-(u + shift[0]) * k + 0.61, (v + shift[1]) * k + 0.37) for u, v in outline], (-n[0], -n[1], -n[2]))
+    for i in range(4):
+        j = (i + 1) % 4
+        e = (f[j][0] - f[i][0], f[j][1] - f[i][1], f[j][2] - f[i][2])
+        ln = math.sqrt(e[0] ** 2 + e[1] ** 2 + e[2] ** 2)
+        out = (e[1] * n[2] - e[2] * n[1], e[2] * n[0] - e[0] * n[2], e[0] * n[1] - e[1] * n[0])
+        S.quad(mat, [b[i], b[j], f[j], f[i]], [(uv[i][0], uv[i][1]), (uv[i][0] + ln * k, uv[i][1]), (uv[i][0] + ln * k, uv[i][1] + t * k), (uv[i][0], uv[i][1] + t * k)], out)
+
+
+def stroke(mat, at, a, b, wide, w):
+    """A printed line from a to b (u, v on a plate), `wide` across, lying w out from the plate's back."""
+    d = (b[0] - a[0], b[1] - a[1])
+    ln = math.hypot(d[0], d[1])
+    px, py = -d[1] / ln * wide / 2, d[0] / ln * wide / 2
+    o, p = at(0.0, 0.0, 0.0), at(0.0, 0.0, 1.0)
+    pts = [(a[0] - px, a[1] - py), (b[0] - px, b[1] - py), (b[0] + px, b[1] + py), (a[0] + px, a[1] + py)]
+    S.quad(mat, [at(u, v, w) for u, v in pts], pts, (p[0] - o[0], p[1] - o[1], p[2] - o[2]))
+
+
+def printed(mat, at, pts, w):
+    o, p = at(0.0, 0.0, 0.0), at(0.0, 0.0, 1.0)
+    S.quad(mat, [at(u, v, w) for u, v in pts], pts, (p[0] - o[0], p[1] - o[1], p[2] - o[2]))
+
+
+def cord(mat, pts, r, sides=6):
+    """A limp round cord through the points pts, shaded round. One ring stands at every point, turned to the bend
+    there, and the frame is carried along without twisting, so the cord has no gap at a bend. Its far end is closed.
+    Texture: the cord unrolled (round the girth, along the length), each cord at its own place on the scan."""
+    global tubes
+    tubes += 1
+    n = len(pts)
+    w = unit(tuple(pts[1][k] - pts[0][k] for k in range(3)))
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = unit((w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]))
+    rings, run, L = [], [], 0.0
+    for i in range(n):
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        w = unit(tuple(b[k] - a[k] for k in range(3)))
+        dot = u[0] * w[0] + u[1] * w[1] + u[2] * w[2]
+        u = unit((u[0] - dot * w[0], u[1] - dot * w[1], u[2] - dot * w[2]))
+        v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+        if i:
+            L += math.sqrt(sum((pts[i][k] - pts[i - 1][k]) ** 2 for k in range(3)))
+        run.append(L)
+        ring = []
+        for j in range(sides + 1):
+            t = 2 * math.pi * (j % sides) / sides
+            c, sn = math.cos(t), math.sin(t)
+            ring.append((u[0] * c + v[0] * sn, u[1] * c + v[1] * sn, u[2] * c + v[2] * sn))
+        rings.append(ring)
+    girth = 2 * math.pi * r
+    at = (3.0 * mix(tubes, 11), 3.0 * mix(tubes, 12))
+    S.patch()
+    for i in range(n - 1):
+        for j in range(sides):
+            m0, m1, m2, m3 = rings[i][j], rings[i][j + 1], rings[i + 1][j + 1], rings[i + 1][j]
+            g0, g1 = girth * j / sides, girth * (j + 1) / sides
+            q = [tuple(pts[i][k] + r * m0[k] for k in range(3)), tuple(pts[i][k] + r * m1[k] for k in range(3)),
+                 tuple(pts[i + 1][k] + r * m2[k] for k in range(3)), tuple(pts[i + 1][k] + r * m3[k] for k in range(3))]
+            lay = [(g0, run[i]), (g1, run[i]), (g1, run[i + 1]), (g0, run[i + 1])]
+            S.quad(mat, q, [(g + at[0], h + at[1]) for g, h in lay], (m0[0] + m1[0], m0[1] + m1[1], m0[2] + m1[2]),
+                   ns=[m0, m1, m2, m3], lay=lay)
+    # the far end: a blunt tip, drawn in to a third of the girth
+    tip = tuple(pts[-1][k] + 0.6 * r * w[k] for k in range(3))
+    for j in range(sides):
+        m0, m1 = rings[-1][j], rings[-1][j + 1]
+        g0, g1 = girth * j / sides, girth * (j + 1) / sides
+        q = [tuple(pts[-1][k] + r * m0[k] for k in range(3)), tuple(pts[-1][k] + r * m1[k] for k in range(3)),
+             tuple(tip[k] + 0.3 * r * m1[k] for k in range(3)), tuple(tip[k] + 0.3 * r * m0[k] for k in range(3))]
+        lay = [(g0, L), (g1, L), (g1, L + r), (g0, L + r)]
+        e0 = unit((m0[0] + w[0], m0[1] + w[1], m0[2] + w[2])); e1 = unit((m1[0] + w[0], m1[1] + w[1], m1[2] + w[2]))
+        S.quad(mat, q, [(g + at[0], h + at[1]) for g, h in lay], (m0[0] + m1[0] + w[0], m0[1] + m1[1] + w[1], m0[2] + m1[2] + w[2]),
+               ns=[m0, m1, e1, e0], lay=lay)
+    S.done()
+
+
+def smooth_path(pts, cuts=2):
+    """The points pts joined by a smooth curve (Catmull-Rom), with `cuts` pieces to every span."""
+    out = []
+    n = len(pts)
+    for i in range(n - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+        for c in range(cuts):
+            t = c / cuts
+            out.append(tuple(0.5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t
+                                    + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t) for k in range(3)))
+    out.append(pts[-1])
+    return out
+
+
+def prop_mop_bucket():
+    """Noise maker N18, first half: a galvanised mop bucket, its wire handle fallen against its side, a cone
+    wringer hooked inside its rim, grey water in the bottom, and a string mop standing in the wringer.
+    Pieces: bucket, mop."""
+    g = 'bucket__galv'
+    rb, rt, h = 0.115, 0.155, 0.300
+    rad = lambda y: rb + (rt - rb) * y / h
+    wall = [(0.0, 0.010), (rb - 0.016, 0.010), (rb - 0.008, 0.0), (rb, 0.0), (rb + 0.002, 0.006)]
+    for y in (0.105, 0.195):                                   # two pressed ribs
+        wall += [(rad(y - 0.009), y - 0.009), (rad(y) + 0.0035, y - 0.003), (rad(y) + 0.0035, y + 0.003), (rad(y + 0.009), y + 0.009)]
+    wall += [(rad(0.292), 0.292), (rt + 0.006, 0.296), (rt + 0.007, 0.302), (rt + 0.004, 0.307), (rt - 0.001, 0.307),    # the rolled rim
+             (rt - 0.0035, 0.300), (rb + 0.0005, 0.014), (0.0, 0.014)]                                                    # and down the inside
+    lathe(g, (0.0, 0.0, 0.0), AY, wall, 24)
+    lathe('bucket__water', (0.0, 0.0, 0.0), AY, [(rad(0.085) - 0.002, 0.085), (0.0, 0.085)], 24)
+    # the ears and the wire handle, fallen toward -z until its wooden grip rests on the wall
+    ye, R, fall = 0.276, 0.168, math.radians(112)
+    for sx in (-1, 1):
+        obox(g, (sx * (rad(ye) + 0.004), ye - 0.004, 0.0), AX, AY, AZ, 0.004, 0.022, 0.013)
+    arc = lambda phi: (R * math.cos(phi), ye + R * math.sin(phi) * math.cos(fall), -R * math.sin(phi) * math.sin(fall))
+    n = 16
+    for i in range(n):
+        tube(g, arc(math.pi * i / n), arc(math.pi * (i + 1) / n), 0.0032, 6, '')
+    half = 0.046 / R
+    clear_tube('bucket__mopwood', arc(math.pi / 2 - half), arc(math.pi / 2 + half), 0.011, 8, 'ab')
+    # the cone wringer, hung inside the rim on the +z side by two straps
+    zc = 0.075
+    lathe(g, (0.0, 0.0, zc), AY, [(0.040, 0.185), (0.070, 0.322), (0.074, 0.326), (0.074, 0.330), (0.069, 0.330), (0.0685, 0.322), (0.0385, 0.185)], 20)
+    for sx in (-1, 1):       # the bucket is round: at x = 0.052 its rim lies at z = 0.153
+        obox(g, (sx * 0.052, 0.3095, 0.1385), AX, AY, AZ, 0.009, 0.0015, 0.0215)
+        obox(g, (sx * 0.052, 0.296, 0.1585), AX, AY, AZ, 0.009, 0.015, 0.0015)
+    # the mop: its head pressed into the cone, the handle leaning a little
+    H0 = (0.0, 0.300, zc)
+    d = unit((math.sin(math.radians(3)), math.cos(math.radians(11)), math.sin(math.radians(11))))
+    on = lambda s: (H0[0] + d[0] * s, H0[1] + d[1] * s, H0[2] + d[2] * s)
+    lathe('mop__mophead', on(-0.100), d, [(0.0, 0.0), (0.030, 0.004), (0.048, 0.030), (0.060, 0.075), (0.064, 0.105), (0.058, 0.128), (0.040, 0.140), (0.0, 0.143)], 12)
+    lathe('mop__galv', on(0.036), d, [(0.0, 0.0), (0.030, 0.0), (0.030, 0.012), (0.018, 0.030), (0.016, 0.075), (0.0125, 0.078)], 10)
+    clear_tube('mop__mopwood', on(0.105), on(1.25), 0.0125, 8, 'b')
+    # the head's cords: a heap from the socket out over the cone's lip. Those toward the near wall go on over the
+    # bucket's rim and hang down its outside; the rest hang into the bucket along the cone, clear of the water
+    C = (0.0, 0.330, zc)
+    T = on(0.034)
+    rim_out = lambda b: -zc * math.cos(b) + math.sqrt(0.170 ** 2 - (zc * math.sin(b)) ** 2)
+    N = 46
+    for k in range(N):
+        a = 2 * math.pi * (k + 0.8 * (mix(k, 71) - 0.5)) / N
+        if a > math.pi:
+            a -= 2 * math.pi
+        outside = abs(a) < math.radians(50)
+        rs = 0.0050 + 0.0017 * mix(k, 74)
+        sway = math.radians(12.0) * (mix(k, 75) - 0.5)
+        lift = 0.005 * mix(k, 76)
+        drop = 0.045 + 0.125 * mix(k, 72) ** 1.5
+
+        def at(rho, y, t, o=C):
+            b = a + sway * t
+            return (o[0] + rho * math.sin(b), y, o[2] + rho * math.cos(b))
+
+        pts = [at(0.020, T[1] + 0.002, 0.0, T), at(0.046, T[1] + 0.014 + lift, 0.1, T), at(0.0745, C[1] + rs + 0.001 + 0.4 * lift, 0.25)]
+        if outside:
+            ro = lambda t: rim_out(a + sway * t) + rs
+            pts += [at(ro(0.45) - 0.003, 0.309 + rs, 0.45), at(ro(0.6) + 0.002, 0.286, 0.6),
+                    at(ro(0.8) + 0.003, 0.286 - 0.5 * drop, 0.8), at(ro(1.0) + 0.002, 0.286 - drop, 1.0)]
+        else:
+            lean = lambda y: 0.0835 - 0.27 * (0.318 - y)
+            y1 = max(0.286 - drop, 0.112)
+            pts += [at(0.0835, 0.318, 0.45), at(lean(0.286), 0.286, 0.6), at(lean(0.5 * (0.286 + y1)), 0.5 * (0.286 + y1), 0.8),
+                    at(lean(y1), y1, 1.0)]
+        cord('mop__mophead', smooth_path(pts, 2), rs, 6)
+
+
+def prop_floor_sign():
+    """Noise maker N18, second half: a yellow folding floor sign, two leaves hinged along the top, with the
+    slipping-figure warning printed on both outer faces and no words. One piece."""
+    y, pr = 'sign__signyellow', 'sign__print'
+    L, lean, t = 0.64, math.radians(13), 0.006
+    hw = lambda v: 0.150 - 0.030 * v / L
+    for s in (1, -1):
+        ev = (0.0, math.cos(lean), -s * math.sin(lean))
+        nn = (0.0, math.sin(lean), s * math.cos(lean))
+        foot = (0.0, 0.0, s * L * math.sin(lean))
+        at = lambda u, v, w, ev=ev, nn=nn, foot=foot, s=s: (foot[0] + s * u, foot[1] + v * ev[1] + w * nn[1], foot[2] + v * ev[2] + w * nn[2])
+        sh = (0.4 + 0.9 * s, 0.2)
+        slab(y, at, [(-hw(0.0), 0.0), (-0.085, 0.0), (-0.085, 0.09), (-hw(0.09), 0.09)], t, 3.0, sh)       # two feet
+        slab(y, at, [(0.085, 0.0), (hw(0.0), 0.0), (hw(0.09), 0.09), (0.085, 0.09)], t, 3.0, sh)
+        slab(y, at, [(-hw(0.09), 0.09), (hw(0.09), 0.09), (hw(L), L), (-hw(L), L)], t, 3.0, sh)             # the panel
+        # the warning triangle and the slipping figure, printed 0.8 mm proud of the face
+        w = t + 0.0008
+        vc, side, band = 0.365, 0.21, 0.016
+        ht = side * math.sqrt(3) / 2
+        G = (0.0, vc + 0.125 - ht * 2 / 3)
+        outer = [(0.0, vc + 0.125), (-side / 2, vc + 0.125 - ht), (side / 2, vc + 0.125 - ht)]
+        k = 1 - band / (side / (2 * math.sqrt(3)))
+        inner = [(G[0] + (p[0] - G[0]) * k, G[1] + (p[1] - G[1]) * k) for p in outer]
+        for i in range(3):
+            j = (i + 1) % 3
+            printed(pr, at, [outer[i], outer[j], inner[j], inner[i]], w)
+        o = (0.0, vc - 0.012)
+        mm = lambda a, b: (o[0] + a / 1000.0, o[1] + b / 1000.0)
+        ring = [mm(-16 + 7.5 * math.cos(math.pi * i / 6), 27 + 7.5 * math.sin(math.pi * i / 6)) for i in range(12)]   # the head
+        for q in ((0, 1, 2, 3), (0, 3, 4, 11), (11, 4, 5, 10), (10, 5, 6, 9), (9, 6, 7, 8)):
+            printed(pr, at, [ring[i] for i in q], w)
+        stroke(pr, at, mm(-12, 18), mm(4, -4), 0.0085, w)      # the body, falling back
+        stroke(pr, at, mm(4, -4), mm(27, -13), 0.0062, w)      # one leg kicked out
+        stroke(pr, at, mm(27, -13), mm(33, -6), 0.0055, w)
+        stroke(pr, at, mm(4, -4), mm(21, -24), 0.0062, w)      # the other sliding away
+        stroke(pr, at, mm(-9, 13), mm(-27, 5), 0.0052, w)      # arms thrown out
+        stroke(pr, at, mm(-9, 13), mm(9, 21), 0.0052, w)
+    top = L * math.cos(lean)
+    tube(y, (-0.118, top + 0.001, 0.0), (0.118, top + 0.001, 0.0), 0.0085, 8, 'ab')
+
+
+def prop_bust_pedestal():
+    """Noise maker N19: a thin turned pedestal in dark wood, 1.10 m tall, that carries a plaster bust. The bust is
+    a sculpted head and comes with the scanned sculptures: until then a plain block stands in for it.
+    Pieces: pedestal, bust."""
+    turned = [(0.0, 0.0), (0.158, 0.0), (0.160, 0.004), (0.160, 0.028), (0.152, 0.036), (0.128, 0.044), (0.098, 0.056), (0.078, 0.076),
+              (0.070, 0.100), (0.070, 0.108), (0.084, 0.114), (0.088, 0.122), (0.084, 0.130), (0.070, 0.136), (0.062, 0.150),
+              (0.066, 0.185), (0.074, 0.225), (0.076, 0.265), (0.072, 0.320), (0.062, 0.420), (0.050, 0.540), (0.040, 0.660),
+              (0.036, 0.750), (0.036, 0.770), (0.048, 0.776), (0.052, 0.786), (0.048, 0.796), (0.038, 0.802), (0.036, 0.830),
+              (0.040, 0.900), (0.052, 0.960), (0.078, 1.010), (0.112, 1.040), (0.126, 1.050), (0.126, 1.058), (0.138, 1.062),
+              (0.140, 1.066), (0.140, 1.094), (0.136, 1.100), (0.0, 1.100)]
+    lathe('pedestal__turned', (0.0, 0.0, 0.0), AY, turned, 20, turn=True)
+    obox('bust__standin', (0.0, 1.100 + 0.17, 0.0), AX, AY, AZ, 0.10, 0.17, 0.085)
+
+
+# where each loose prop stands: x, z on the map and a turn about the upright (degrees, anticlockwise seen from above)
+LOOSE = {
+    'sculpture': [
+        ('mop_bucket', prop_mop_bucket, [{'code': 'N18', 'x': 11.05, 'z': 30.95, 'rot': 35.0}], []),
+        ('floor_sign', prop_floor_sign, [{'code': 'N18', 'x': 10.55, 'z': 31.50, 'rot': -12.0}], []),
+        ('bust_pedestal', prop_bust_pedestal, [{'code': 'N19', 'x': 18.4, 'z': 34.8, 'rot': -90.0}], ['bust']),
+    ],
+}
+
+if opt.get('props'):
+    PROP_COLOUR = {'galv': (0.42, 0.44, 0.45, 1), 'water': (0.03, 0.03, 0.03, 1), 'mopwood': (0.45, 0.36, 0.25, 1), 'mophead': (0.42, 0.40, 0.36, 1),
+                   'signyellow': (0.75, 0.55, 0.04, 1), 'print': (0.01, 0.01, 0.01, 1), 'turned': (0.16, 0.09, 0.05, 1), 'standin': (0.5, 0.5, 0.5, 1)}
+    out_dir = os.path.abspath(opt.get('props-out', os.path.join(ROOT, 'public', 'props')))
+    os.makedirs(out_dir, exist_ok=True)
+    index_path = os.path.join(ROOT, 'data', 'props.json')
+    index = json.load(open(index_path)) if os.path.exists(index_path) else {}
+    ROOM_SHELL = S
+    for n, (pid, make, places, stand_ins) in enumerate(LOOSE.get(RID, [])):
+        S = Shell()
+        planks = tubes = lathes = blocks = 5000 + 1000 * n      # a prop's file does not depend on what the room holds
+        make()
+        made = []
+        for name, p in sorted(S.parts.items()):
+            me = bpy.data.meshes.new(f'{pid}__{name}')
+            me.from_pydata([(x, -z, y) for x, y, z in p['v']], [], p['f'])
+            uv = me.uv_layers.new(name='UVMap')
+            flat = []
+            for lp in me.loops:
+                flat += p['uv'][lp.vertex_index]
+            uv.data.foreach_set('uv', flat)
+            me.validate(); me.update()
+            if len(me.polygons) != len(p['f']):
+                raise RuntimeError(f'Blender dropped faces of the prop part {pid} {name}')
+            me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+            me.normals_split_custom_set_from_vertices([(x, -z, y) for x, y, z in p['n']])
+            me.update()
+            mat = bpy.data.materials.new(f'{pid}__{name}')
+            mat.use_nodes = True
+            mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = PROP_COLOUR.get(name.split('__')[1], (0.5, 0.5, 0.5, 1))
+            me.materials.append(mat)
+            ob = bpy.data.objects.new(f'{pid}__{name}', me)
+            bpy.context.scene.collection.objects.link(ob)
+            made.append(ob)
+        path = os.path.join(out_dir, f'{pid}.glb')
+        bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_texcoords=True, export_normals=True, export_materials='EXPORT')
+        every = [q for p in S.parts.values() for q in p['v']]
+        lo = [round(min(q[i] for q in every), 4) for i in range(3)]
+        hi = [round(max(q[i] for q in every), 4) for i in range(3)]
+        fact = {'file': f'props/{pid}.glb', 'bytes': os.path.getsize(path), 'sha256': hashlib.sha256(open(path, 'rb').read()).hexdigest(),
+                'pieces': sorted({k.split('__')[0] for k in S.parts}), 'parts': sorted(S.parts), 'quads': sum(len(p['f']) for p in S.parts.values()),
+                'box': [lo, hi], 'stand_ins': stand_ins, 'place': [dict(pl, room=RID) for pl in places], 'recipe': recipe(' --props 1')}
+        if out_dir == os.path.join(ROOT, 'public', 'props'):
+            index[pid] = fact
+        print('PROP ' + json.dumps(dict(fact, id=pid)))
+        # --props-look DIR: the prop alone under a plain lamp (a check of the shapes, never a look)
+        if opt.get('props-look'):
+            from mathutils import Vector
+            sc = bpy.context.scene
+            sc.render.engine = 'CYCLES'
+            sc.cycles.device = 'CPU'
+            sc.cycles.samples = int(opt.get('samples', 24))
+            sc.cycles.use_denoising = True
+            sc.render.resolution_x, sc.render.resolution_y = int(opt.get('w', 720)), int(opt.get('h', 900))
+            sc.render.image_settings.file_format = 'PNG'
+            sc.view_settings.view_transform = 'Standard'
+            mid = [(lo[i] + hi[i]) / 2 for i in range(3)]
+            span = max(hi[i] - lo[i] for i in range(3))
+            turnv = math.radians(float(opt.get('look-turn', 35)))
+            eye = (mid[0] + math.sin(turnv) * span * 1.7, mid[1] + span * float(opt.get('look-up', 0.55)), mid[2] + math.cos(turnv) * span * 1.7)
+            cam = bpy.data.cameras.new('cam'); cam.lens_unit = 'FOV'; cam.angle = math.radians(40)
+            co = bpy.data.objects.new('cam', cam)
+            co.location = (eye[0], -eye[2], eye[1])
+            co.rotation_euler = (Vector((mid[0] - eye[0], -(mid[2] - eye[2]), mid[1] - eye[1]))).to_track_quat('-Z', 'Y').to_euler()
+            sc.collection.objects.link(co); sc.camera = co
+            extra = [co]
+            for i, (px, py, pz, watts) in enumerate(((1.2, 2.0, 1.6, 260), (-1.5, 1.2, 0.4, 90))):
+                lamp = bpy.data.lights.new(f'lamp{i}', 'POINT'); lamp.energy = watts; lamp.shadow_soft_size = 0.15
+                lo_ = bpy.data.objects.new(f'lamp{i}', lamp); lo_.location = (px, -pz, py)
+                sc.collection.objects.link(lo_); extra.append(lo_)
+            gm = bpy.data.meshes.new('ground'); gm.from_pydata([(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)], [], [(0, 1, 2, 3)])
+            go = bpy.data.objects.new('ground', gm); sc.collection.objects.link(go); extra.append(go)
+            if sc.world is None:
+                sc.world = bpy.data.worlds.new('w')
+            sc.world.use_nodes = True
+            sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.3, 0.4, 1)
+            sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.5
+            os.makedirs(os.path.abspath(opt['props-look']), exist_ok=True)
+            sc.render.filepath = os.path.join(os.path.abspath(opt['props-look']), f'{pid}.png')
+            bpy.ops.render.render(write_still=True)
+            for ob in extra:
+                bpy.data.objects.remove(ob, do_unlink=True)
+        for ob in made:
+            me = ob.data
+            bpy.data.objects.remove(ob, do_unlink=True)
+            bpy.data.meshes.remove(me)
+    if out_dir == os.path.join(ROOT, 'public', 'props'):
+        json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
+    S = ROOM_SHELL
+    sys.stdout.flush()
+    sys.exit(0)
 
 
 def roof_openings(rid):
@@ -1339,6 +1697,9 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     for kept in ('light', 'air'):                                        # baked light that still fits this file
         if was.get(kept, {}).get('room_sha256') == report['sha256']:
             index[RID][kept] = was[kept]
+    # the command that makes the room file again, and with it the baked light and air when they are kept
+    lit = index[RID].get('light')
+    index[RID]['recipe'] = recipe(f" --bake {lit['size']} --bake-samples {lit['samples']}" if lit and 'air' in index[RID] else '')
     json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
 report['runs'] = [{k: r[k] for k in ('o', 'at', 'lo', 'hi', 'side', 'lo_turn', 'hi_turn')} for r in runs()]
 print('ROOM ' + json.dumps(report))
@@ -1838,6 +2199,7 @@ if opt.get('bake'):
         index = json.load(open(index_path))
         index[RID]['light'] = light
         index[RID]['air'] = air_facts
+        index[RID]['recipe'] = recipe(f' --bake {n} --bake-samples {samples}')
         json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
     # --bake-look out.png: the sheet as a picture, brightened, to look over (a check, never used by the game)
     if opt.get('bake-look'):

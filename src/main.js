@@ -3,6 +3,7 @@ import SHOW from '../config/showcase.json';
 import RULES from '../config/rules.json';
 import MAP from '../data/map.json';
 import ROOMS from '../data/rooms.json';
+import PROPS from '../data/props.json';
 import freeUrl from '../data/free.u8?url';
 import { Random } from './core/random.js';
 import { Clock } from './core/time.js';
@@ -10,6 +11,7 @@ import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms } from './world/rooms.js';
 import { loadAir } from './world/air.js';
+import { loadProps } from './world/props.js';
 import { buildDust } from './world/dust.js';
 import { makePlayer } from './game/player.js';
 import { TAKES, spotTake } from './film/takes.js';
@@ -54,6 +56,7 @@ let built = null; // the finished rooms, loaded in boot()
 const standIns = buildStandIns(MAP);
 scene.add(standIns);
 let air = null; // the baked light in the air of the finished rooms, loaded in boot()
+let props = null; // the loose props of the finished rooms, loaded in boot()
 const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.level);
 scene.add(hemi);
 
@@ -213,6 +216,12 @@ async function boot() {
   air = await loadAir(finished, import.meta.env.BASE_URL, LOOK, { baked: params.get('baked') !== '0' });
   for (const o of [...world.group.children, ...standIns.children]) {
     if (o.isMesh && air.rooms.has(o.userData.room)) air.lit(o.material, o.userData.room);
+  }
+  // the loose props (things that can be knocked over or broken) stand in finished rooms only; ?props=0 leaves them out
+  if (params.get('props') !== '0') {
+    const mine = Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room])));
+    props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8) });
+    scene.add(props.group);
   }
   setTier(firstTier);
   if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;

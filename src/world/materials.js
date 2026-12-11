@@ -42,3 +42,41 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4 }
   }));
   return out;
 }
+
+// One surface of a loose prop (data/materials.json, "props"). A surface with no `tex` is a plain colour.
+// solid: the metal number stands alone (the scan's own metal channel is left out: it is zero for stone and wood).
+// Each call gives a new material, because a prop's material is pointed at the air of the room it stands in.
+export async function propSurface(name, { base = './', res = '1k', aniso = 4 } = {}) {
+  const s = MATS.props?.[name];
+  if (!s) throw new Error(`data/materials.json has no surface for the prop part "${name}"`);
+  const m = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), roughness: s.rough ?? 1, metalness: s.metal ?? 0,
+  });
+  if (s.tex) {
+    const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((k) => load(base, s.tex, k, res, aniso)));
+    if (!s.plain) m.map = diff;
+    m.normalMap = nor;
+    m.normalScale.set(s.normal ?? 1, s.normal ?? 1);
+    m.roughnessMap = arm;
+    if (!s.solid) m.metalnessMap = arm;
+    m.aoMap = arm;
+  }
+  if (s.tex && !s.plain && s.wear !== undefined) {
+    // wear: how much of the scan shows through the paint. 0 is the plain tint, 1 the scan at full strength
+    const u = { propWear: { value: s.wear }, propPlain: { value: 1 / (s.gain ?? 1) } };
+    m.userData.wear = u;
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float propWear;\nuniform float propPlain;')
+        .replace('#include <map_fragment>', [
+          '#ifdef USE_MAP',
+          '\tdiffuseColor.rgb *= mix( vec3( propPlain ), texture2D( map, vMapUv ).rgb, propWear );',
+          '#endif',
+        ].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'prop-wear';
+  }
+  m.name = `prop_${name}`;
+  return m;
+}

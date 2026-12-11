@@ -63,6 +63,14 @@
    "wall",
    "well"
   ],
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture --bake 1024 --bake-samples 64",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
   "sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be"
  }
 }
