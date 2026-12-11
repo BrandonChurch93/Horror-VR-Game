@@ -1,0 +1,33 @@
+// Fixed steps. Bodies and physics step 60 times a second, the rules 4 times a second (every 15th body step).
+// Time is a whole number of steps, never a running float, so step n is the same on every machine.
+export const BODY_HZ = 60;
+export const RULES_HZ = 4;
+export const BODY_PER_RULE = BODY_HZ / RULES_HZ;
+export const BODY_DT = 1 / BODY_HZ;
+export const RULES_DT = 1 / RULES_HZ;
+
+export class Clock {
+  constructor() { this.reset(); }
+  reset() { this.step = 0; this.alpha = 0; this.carry = 0; }
+  get seconds() { return this.step / BODY_HZ; }
+
+  advance(body, rules) {
+    if (rules && this.step % BODY_PER_RULE === 0) rules(this.step / BODY_PER_RULE);
+    if (body) body(this.step);
+    this.step++;
+  }
+
+  // Live play: feed the real seconds since the last draw. Returns how many steps ran.
+  // `alpha` is how far the picture is between the last two steps (for blending).
+  feed(realSeconds, body, rules) {
+    this.carry += Math.min(Math.max(realSeconds, 0), 0.25);
+    let n = 0;
+    while (this.carry >= BODY_DT && n < 15) { this.advance(body, rules); this.carry -= BODY_DT; n++; }
+    if (n === 15) this.carry = 0; // too far behind: drop the debt rather than spiral
+    this.alpha = this.carry / BODY_DT;
+    return n;
+  }
+
+  // Capture: run forward to an exact step.
+  runTo(step, body, rules) { while (this.step < step) this.advance(body, rules); this.alpha = 0; }
+}

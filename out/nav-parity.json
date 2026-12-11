@@ -1,0 +1,11 @@
+{
+  "nodes": 8069,
+  "entries": 65108761,
+  "differ": 0,
+  "rowsWithADifference": 0,
+  "worstCm": 0,
+  "msPerSearch": 1.264,
+  "slowestMs": 11.3,
+  "weightGap": 0.0000494936611705743,
+  "pass": true
+}

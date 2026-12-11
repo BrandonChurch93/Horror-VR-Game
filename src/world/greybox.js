@@ -1,0 +1,213 @@
+import * as THREE from 'three';
+import { Mesher } from './mesher.js';
+
+// The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
+// Map x runs across the building, map y runs back to front and becomes world z. Up is world y.
+
+const FLOOR = { stone: '#6a625a', wood: '#6c543b', concrete: '#5b5856', lino: '#585d63', tile: '#55656b' };
+const WALLC = '#c9c0ad';
+const KIND = {
+  oak: '#6b4c2f', stone: '#a39a8b', metal: '#7c8288', armour: '#8a8f96', glass: '#9cc4d4', wall: '#c9c0ad', crate: '#8a6a44',
+  rack: '#5c6064', sheet: '#d8d2c4', fabric: '#7a2f2f', gold: '#b8923a', grate: '#3c3f42', bone: '#d9cdb4', rope: '#8c2b2b',
+};
+const T = 0.15; // half the thickness of a wall
+
+// every edge between two different rooms (or a room and outside)
+export function wallSegments(M) {
+  const xs = new Set([0, M.W]), ys = new Set([0, M.H]);
+  M.rooms.forEach((r) => r.rects.forEach(([x0, y0, x1, y1]) => (xs.add(x0), xs.add(x1), ys.add(y0), ys.add(y1))));
+  const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b);
+  const at = (x, y) => {
+    for (let i = 0; i < M.rooms.length; i++) for (const [x0, y0, x1, y1] of M.rooms[i].rects) if (x > x0 && x < x1 && y > y0 && y < y1) return i;
+    return -1;
+  };
+  const segs = [];
+  for (const y of Y) {
+    let cur = null;
+    for (let i = 0; i < X.length - 1; i++) {
+      const xm = (X[i] + X[i + 1]) / 2, a = at(xm, y - 0.01), b = at(xm, y + 0.01);
+      if (a === b) { cur = null; continue; }
+      if (cur && cur.a === a && cur.b === b && cur.hi === X[i]) cur.hi = X[i + 1];
+      else segs.push((cur = { o: 'h', at: y, lo: X[i], hi: X[i + 1], a, b }));
+    }
+  }
+  for (const x of X) {
+    let cur = null;
+    for (let i = 0; i < Y.length - 1; i++) {
+      const ym = (Y[i] + Y[i + 1]) / 2, a = at(x - 0.01, ym), b = at(x + 0.01, ym);
+      if (a === b) { cur = null; continue; }
+      if (cur && cur.a === a && cur.b === b && cur.hi === Y[i]) cur.hi = Y[i + 1];
+      else segs.push((cur = { o: 'v', at: x, lo: Y[i], hi: Y[i + 1], a, b }));
+    }
+  }
+  return segs;
+}
+
+export function buildGreybox(M) {
+  const RID = Object.fromEntries(M.rooms.map((r) => [r.id, r]));
+  const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
+  const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
+
+  for (const r of M.rooms) for (const [x0, y0, x1, y1] of r.rects) {
+    floors.flat(x0, y0, x1, y1, 0, FLOOR[r.floor], true);
+    ceils.flat(x0, y0, x1, y1, r.ceil, '#8d857a', false);
+  }
+  for (const m of M.moon) {
+    moon.flat(m.x0, m.y0, m.x1, m.y1, 0.012, '#9db8ff', true);
+    if (m.name.includes('roof') || m.name === 'Skylight') sky.flat(m.x0, m.y0, m.x1, m.y1, RID[m.room].ceil - 0.03, '#b9ceff', false);
+  }
+
+  const wallBox = (s, u0, u1, y0, y1, hex, grow = 0) => {
+    if (u1 - u0 < 1e-6 || y1 - y0 < 1e-6) return;
+    if (s.o === 'h') walls.box(u0, y0, s.at - T - grow, u1, y1, s.at + T + grow, hex);
+    else walls.box(s.at - T - grow, y0, u0, s.at + T + grow, y1, u1, hex);
+  };
+  for (const s of wallSegments(M)) {
+    const top = Math.max(s.a >= 0 ? M.rooms[s.a].ceil : 0, s.b >= 0 ? M.rooms[s.b].ceil : 0);
+    const ops = [];
+    for (const d of M.doors) {
+      if (d.wall !== s.o || Math.abs((s.o === 'h' ? d.y : d.x) - s.at) > 1e-6) continue;
+      const c = s.o === 'h' ? d.x : d.y;
+      if (c > s.lo && c < s.hi) ops.push({ a: c - d.w / 2, b: c + d.w / 2, sill: 0, head: d.kind === 'arch' ? M.arch_h : M.door_h, d });
+    }
+    for (const w of M.wallmarks) {
+      if (w.name !== 'Office window onto the lobby' || s.o !== 'h' || Math.abs(w.y0 - s.at) > 1e-6 || !(w.x0 > s.lo && w.x1 < s.hi)) continue;
+      ops.push({ a: w.x0, b: w.x1, sill: 1.0, head: 2.2, win: true });
+    }
+    ops.sort((p, q) => p.a - q.a);
+    let cur = s.lo - T;
+    for (const o of ops) {
+      wallBox(s, cur, o.a, 0, top, WALLC);
+      wallBox(s, o.a, o.b, 0, o.sill, WALLC);
+      wallBox(s, o.a, o.b, o.head, top, WALLC);
+      if (o.win) {
+        if (s.o === 'h') glass.box(o.a, o.sill, s.at - 0.02, o.b, o.head, s.at + 0.02, '#a9d3e6');
+        wallBox(s, o.a - 0.06, o.b + 0.06, o.sill - 0.06, o.sill + 0.02, '#4a3a2b', 0.03);
+        wallBox(s, o.a - 0.06, o.b + 0.06, o.head - 0.02, o.head + 0.06, '#4a3a2b', 0.03);
+      } else {
+        const fc = o.d.kind === 'arch' ? '#efe8d8' : '#4a3a2b';
+        const fw = o.d.kind === 'arch' ? 0.2 : 0.1;
+        wallBox(s, o.a - fw, o.a + 0.02, 0, o.head, fc, 0.035);
+        wallBox(s, o.b - 0.02, o.b + fw, 0, o.head, fc, 0.035);
+        wallBox(s, o.a - fw, o.b + fw, o.head - 0.02, o.head + fw, fc, 0.035);
+      }
+      cur = o.b;
+    }
+    wallBox(s, cur, s.hi + T, 0, top, WALLC);
+  }
+
+  for (const w of M.wallmarks) {
+    if (w.kind === 'roller') solid.box(0.15, 0, w.y0, 0.21, 3.6, w.y1, '#aeb6bd');
+    else if (w.kind === 'exit') {
+      solid.box(w.x0, 0, M.H - 0.21, w.x1, 3.3, M.H - 0.15, '#3a2c20');
+      sky.box(w.x0 + 0.2, 0.9, M.H - 0.23, (w.x0 + w.x1) / 2 - 0.1, 2.9, M.H - 0.2, '#b9ceff');
+      sky.box((w.x0 + w.x1) / 2 + 0.1, 0.9, M.H - 0.23, w.x1 - 0.2, 2.9, M.H - 0.2, '#b9ceff');
+    } else if (w.kind === 'window' && w.name !== 'Office window onto the lobby') {
+      if (w.x0 === w.x1) sky.box(w.x0 === 0 ? 0.15 : M.W - 0.18, 1.0, w.y0, w.x0 === 0 ? 0.18 : M.W - 0.15, 2.4, w.y1, '#b9ceff');
+      else sky.box(w.x0, 1.2, M.H - 0.18, w.x1, 2.6, M.H - 0.15, '#b9ceff');
+    } else if (w.kind === 'firedoor') {
+      solid.box(w.x0, 0, w.y0 + 0.15, w.x0 + 1.4, 2.1, w.y0 + 0.21, '#6b3b33');
+      solid.box(w.x0, 0, w.y1 - 0.21, w.x0 + 1.4, 2.1, w.y1 - 0.15, '#6b3b33');
+    }
+  }
+
+  // furniture and exhibits: plain shapes at true size
+  for (const f of M.furn) {
+    const hex = KIND[f.kind] || '#888888';
+    if (f.shape === 'circle') {
+      if (f.kind === 'sheet') {
+        solid.cyl(f.cx, f.cy, f.r * 0.5, f.r, 0, f.h * 0.86, hex, 14);
+        solid.ball(f.cx, f.h * 0.88, f.cy, f.r * 0.52, f.h * 0.12, f.r * 0.52, hex);
+      } else solid.cyl(f.cx, f.cy, f.r, f.r, 0, f.h, hex, 22);
+      continue;
+    }
+    const { x0, y0: z0, x1, y1: z1, h } = f;
+    if (f.roof) solid.box(x0, h, z0, x1, h + 0.28, z1, '#857e74');
+    else if (f.kind === 'grate') solid.box(x0, 0, z0, x1, 0.025, z1, hex);
+    else if (f.kind === 'glass') {
+      solid.box(x0, 0, z0, x1, Math.min(0.9, h * 0.4), z1, '#4a3a2b');
+      glass.box(x0 + 0.02, Math.min(0.9, h * 0.4), z0 + 0.02, x1 - 0.02, h, z1 - 0.02, hex);
+    } else if (f.kind === 'rope') {
+      for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) solid.cyl(px, pz, 0.03, 0.05, 0, h, '#b8923a', 8);
+    } else if (f.id && f.id.startsWith('plinth')) {
+      // a statue on a plinth: the plinth, then a still figure
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      solid.box(x0, 0, z0, x1, 0.9, z1, hex);
+      solid.box(cx - 0.2, 0.9, cz - 0.12, cx + 0.2, 1.75, cz + 0.12, '#b5ad9f');
+      solid.box(cx - 0.27, 1.75, cz - 0.15, cx + 0.27, 2.2, cz + 0.15, '#b5ad9f');
+      solid.ball(cx, 2.31, cz, 0.11, 0.13, 0.11, '#b5ad9f');
+    } else {
+      solid.box(x0, 0, z0, x1, h, z1, hex);
+      if (f.glow) glow.box(x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, '#bfe3ff');
+    }
+  }
+
+  const lit = (m, extra = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, ...extra });
+  const group = new THREE.Group();
+  group.name = 'greybox';
+  const put = (m, mat, name, cast = true, receive = true) => {
+    if (m.empty) return null;
+    const o = new THREE.Mesh(m.build(), mat);
+    o.name = name; o.castShadow = cast; o.receiveShadow = receive; o.matrixAutoUpdate = false;
+    group.add(o);
+    return o;
+  };
+  put(floors, lit({ roughness: 0.55 }), 'floors', false, true);
+  put(ceils, lit(), 'ceilings', false, true);
+  put(walls, lit(), 'walls');
+  put(solid, lit({ roughness: 0.8 }), 'things');
+  put(glass, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0, depthWrite: false }), 'glass', false, false);
+  put(sky, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true, color: new THREE.Color(0.10, 0.12, 0.16) }), 'sky', false, false);
+  put(moon, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending }), 'moonlight', false, false);
+  put(glow, new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(0.5, 0.5, 0.5) }), 'glow', false, false);
+
+  // one cool, shadowless light under each skylight and window
+  const lights = new THREE.Group();
+  lights.name = 'moon lights';
+  for (const m of M.moon) {
+    const big = (m.x1 - m.x0) * (m.y1 - m.y0);
+    const p = new THREE.PointLight(0x9db8ff, Math.min(14, 1.2 + big * 0.12), 22, 1.6);
+    p.position.set((m.x0 + m.x1) / 2, Math.min(RID[m.room].ceil - 0.6, 5.2), (m.y0 + m.y1) / 2);
+    lights.add(p);
+  }
+  for (const g of M.glows) {
+    const p = new THREE.PointLight(0xbfe3ff, 1.6, 7, 1.8);
+    p.position.set(g.x, 1.3, g.y);
+    lights.add(p);
+  }
+  group.add(lights);
+  return { group, rooms: RID };
+}
+
+// Stand-ins for the three creatures, at true height, where they wake. Replaced in Phase 4.
+export function buildStandIns(M) {
+  const group = new THREE.Group();
+  group.name = 'creature stand-ins';
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+  for (const c of M.creatures) {
+    const m = new Mesher();
+    if (c.id === 'statue') {
+      m.box(-0.13, 0, -0.09, 0.13, 1.45, 0.09, '#1b1a1c');        // legs, dark suit
+      m.box(-0.2, 1.45, -0.11, 0.2, 2.5, 0.11, '#1b1a1c');         // body
+      m.box(-0.29, 1.05, -0.05, -0.21, 2.45, 0.05, '#1b1a1c');     // arms to the knees
+      m.box(0.21, 1.05, -0.05, 0.29, 2.45, 0.05, '#1b1a1c');
+      m.ball(0, 2.78, 0, 0.13, 0.2, 0.15, '#6e5a3c');              // bronze egg head
+    } else if (c.id === 'lamplighter') {
+      m.box(-0.2, 0, -0.14, 0.2, 0.95, 0.14, '#c9c6c0');
+      m.rod(0, 0.9, 0, 0, 1.45, -0.42, 0.07, '#c9c6c0');           // long neck, forward
+      m.ball(0, 1.5, -0.5, 0.1, 0.11, 0.12, '#c9c6c0');
+      m.ball(0, 1.72, -0.68, 0.05, 0.07, 0.05, '#ffb54a');         // the bulb
+    } else {
+      m.box(-0.28, 0.38, -0.5, 0.28, 0.72, 0.45, '#c9c6c0');       // low body on four limbs
+      for (const [x, z] of [[-0.3, -0.45], [0.3, -0.45], [-0.3, 0.4], [0.3, 0.4]]) m.rod(x * 0.8, 0.5, z, x * 1.25, 0, z * 1.1, 0.04, '#c9c6c0');
+      m.ball(0, 0.78, -0.62, 0.17, 0.15, 0.19, '#c9c6c0');
+      m.ball(-0.2, 0.98, -0.6, 0.05, 0.16, 0.1, '#d9a7a7');        // ears
+      m.ball(0.2, 0.98, -0.6, 0.05, 0.16, 0.1, '#d9a7a7');
+    }
+    const o = new THREE.Mesh(m.build(), mat);
+    o.name = c.id; o.castShadow = true; o.receiveShadow = true;
+    o.position.set(c.wake.x, c.id === 'statue' ? 0.5 : 0, c.wake.y);
+    group.add(o);
+  }
+  return group;
+}

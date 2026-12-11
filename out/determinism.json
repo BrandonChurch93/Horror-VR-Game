@@ -1,0 +1,45 @@
+{
+  "pass": true,
+  "take": "court-sweep",
+  "tier": "film",
+  "size": "960x540",
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "commit": "7a3ad8d",
+  "rows": [
+    {
+      "frame": 0,
+      "same": true,
+      "sha256": "24ae6b39eff492ac",
+      "reversed": "24ae6b39eff492ac",
+      "freshPage": "24ae6b39eff492ac"
+    },
+    {
+      "frame": 45,
+      "same": true,
+      "sha256": "0666def4cc9c24b2",
+      "reversed": "0666def4cc9c24b2",
+      "freshPage": "0666def4cc9c24b2"
+    },
+    {
+      "frame": 123,
+      "same": true,
+      "sha256": "71ff6e8d743085d3",
+      "reversed": "71ff6e8d743085d3",
+      "freshPage": "71ff6e8d743085d3"
+    },
+    {
+      "frame": 240,
+      "same": true,
+      "sha256": "8a3f14439a6f6a72",
+      "reversed": "8a3f14439a6f6a72",
+      "freshPage": "8a3f14439a6f6a72"
+    },
+    {
+      "frame": 359,
+      "same": true,
+      "sha256": "a8377ae91aa6acbc",
+      "reversed": "a8377ae91aa6acbc",
+      "freshPage": "a8377ae91aa6acbc"
+    }
+  ]
+}

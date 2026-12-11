@@ -18,6 +18,8 @@ The Builder's memory. Read it at the start of every run and after every compacti
 ## Latest pictures
 
 - `deliver/Horror VR Game - 01 - Approved creatures and catches the build is held to - 1600x1540.jpg` (sent with the first status, Dec 10)
+- `deliver/Horror VR Game - 02 - Sculpture court grey-box drawn by the frame capture - 1600x900.jpg` (second status, Dec 10)
+- `deliver/Horror VR Game - 03 - Whole museum grey-box drawn from the map data - 1600x900.jpg` (second status, Dec 10)
 
 ## Clock
 
@@ -46,13 +48,13 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - [x] Repo created and `build` pushed (public, `https://github.com/BrandonChurch93/Horror-VR-Game`)
 - [x] Wake-up set: "Horror VR Game - build wake-up", every 15 minutes, until Jan 1, 2027
 - [x] `npm run clock`, `npm run gate` (approved-picture hashes, file sizes, keys, free disk, branch). Scores live in `kit/SCORES.json`
-- [ ] Vite and three r187 scaffold; settings quest, desktop, film; seeded random; fixed steps
-- [ ] The frame interface `window.__game` and `capture` mode; `npm run still`
-- [ ] `npm run determinism` on a test room
-- [ ] Frame time per setting on a test room in the test browser; largest picture; record
-- [ ] Blender 4.5.3 into `/home/user/workspace/tools/`; a test bake and a test export
-- [ ] `tools/nav`: rebuild `data/dist.u16` from `data/nav.json`; path search on demand with a parity test
-- [ ] Simulator moved to shared modules for browser and Node, results unchanged
+- [x] Vite and three r187 scaffold; settings quest, desktop, film; seeded random with named streams (`src/core/random.js`); fixed steps, 60 a second for bodies and every 15th for the rules (`src/core/time.js`). The test room is the whole museum grey-box from `data/map.json` (`src/world/greybox.js`), with creature stand-ins where they wake
+- [x] The frame interface `window.__game` (`src/capture/interface.js`) and the modes live, capture, autopilot, probe; `npm run still`. `bot` mode and `night()` wait for the rules in the browser
+- [x] `npm run determinism` on a test room: PASS (see QA results)
+- [x] Frame time per setting on a test room in the test browser; largest picture; recorded under Workspace record (`npm run measure`)
+- [x] Blender 4.5.3 LTS at `/home/user/workspace/tools/blender-4.5.3-linux-x64/blender`; `pipeline/blender/selftest.py` bakes light on the processor and exports glTF
+- [x] `npm run nav`: path search on demand (`src/sim/paths.js`), `--rebuild` writes `data/dist.u16`, `--parity` compares with the Round 15 table: PASS, no entry differs
+- [ ] Simulator moved to shared modules for browser and Node, results unchanged (next: `src/sim/paths.js` is ready for it)
 
 ## Units
 
@@ -106,14 +108,25 @@ MEASURED Dec 10, 2026:
 - Test browser: Chromium at `~/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`, driven by `/home/user/workspace/horror-plan/node_modules/playwright-core` (1.59.1) with `executablePath` set. Without `executablePath` it fails
 - WebGL2 by software (SwiftShader through ANGLE), largest texture 8,192, floating-point render targets yes. Launch flags: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`
 - Balance run: 1,500 nights for each of three scripted players in 41 s
-- Frame time per setting: not measured yet
+- Frame time per setting, Dec 10, 11:46 PM MT, grey-box museum with one shadowed flashlight and ten small lights, 12 draw calls, 19,592 triangles, software renderer:
+  - quest at 1280x720: 387.9 ms a frame (worst 391.4)
+  - desktop at 1280x720: 379.3 ms a frame (worst 413.7)
+  - desktop at 1920x1080: 793.9 ms a frame (worst 858.7)
+  - film at 1920x1080: 871 ms a frame (worst 919.1)
+  - film at 3840x2160: 3020.4 ms a frame (worst 3403.4)
+  - These are this workspace's software numbers. The Quest and the gaming PC are UNKNOWN until `?mode=probe` runs on them
+- Largest picture: asked 7680x4320, drew 7680x4320, no error
+- Blender self-test: 256 px bake at 16 samples in 1.63 s; glTF export written
+- Path search: 1.264 ms for one node to all 8,069 (slowest 11.3 ms), in Node
+- Free disk after Blender and packages: 8.5 GB
 
 ## Tool record
 
 MEASURED Dec 10, 2026:
 
+- Helper commands that exist: `npm run balance`, `clock`, `gate`, `still`, `determinism`, `measure`, `nav`, `smoke`, `build`, `dev`
 - Package registry: three 0.187.0, iwer 2.9.2, @iwsdk/core 1.2.0, three-mesh-bvh 0.10.1, three-gpu-pathtracer 0.0.31, postprocessing 6.39.6, n8ao 2.1.1, @recast-navigation/core 0.44.0, @dimforge/rapier3d-compat 0.21.0, vite 8.4.2
-- Blender 4.5.3: `https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` or `https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` (377 MB). `download.blender.org` answers 403. Not installed yet
+- Blender 4.5.3: `https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` or `https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` (377 MB). `download.blender.org` answers 403. Installed Dec 10 at `/home/user/workspace/tools/blender-4.5.3-linux-x64/` (outside the repo)
 - Python: 3.12 and uv; pip has trimesh, pymeshlab, xatlas, fast-simplification
 - Reachable: Poly Haven, the Smithsonian 3D collection, ambientCG. Not reachable: the Met address tried (410), SMK (502)
 - ElevenLabs: a saved key for `api.elevenlabs.io` exists in Brandon's vault (found by host through the custom-credentials skill; the handle is not written in this repo). Not used
@@ -123,7 +136,9 @@ MEASURED Dec 10, 2026:
 
 ## Pinned versions
 
-none yet (set when `package.json` gets its dependencies)
+- three 0.187.0, vite 8.4.2, playwright-core 1.59.1 (exact versions in `package.json`, lock file committed)
+- Node v20.20.2, Chrome for Testing 159.0.8154.6 (build 1255), Blender 4.5.3 LTS, ffmpeg from the workspace
+- Not installed yet, added when first used: @dimforge/rapier3d-compat 0.21.0, iwer 2.9.2, three-mesh-bvh 0.10.1, postprocessing 6.39.6
 
 ## Render budget
 
@@ -149,6 +164,10 @@ none
 - Dec 10: sound cap recommended at 45,000 from the cue list in `kit/11-SOUND.md` (an earlier working figure of 50,000 was replaced by the list's own sum).
 - Dec 10: wake-up every 15 minutes, the shortest allowed, so gaps between runs stay short.
 - Dec 10: working alone until Brandon allows helpers.
+- Dec 10: the Phase 0 test room is the whole museum grey-box built from `data/map.json`, so the scaffold is also the start of Phase 2.
+- Dec 10: path search uses link lengths worked out from the node positions (`nav.json` stores them rounded). With those, searching on demand gives exactly the Round 15 table, so the rules can run in a browser with no 130 MB file and no change to the balance.
+- Dec 10: each setting's drawing numbers live in `config/showcase.json` under `tiers.<name>.draw`.
+- Dec 10: tone mapping (ACES), fog and light levels in the scaffold are placeholders; the look is decided in Phase 1.
 - Dec 10: creature descriptions in the kit were corrected against the approved pictures (the Statue wears a worn dark suit with a bronze head and hands; the Lamplighter is pale, not black, and has no eye in its mouth). Lesson: look at the pictures before writing or judging anything about a creature; never describe one from memory.
 
 ## Notes from Brandon
@@ -208,19 +227,28 @@ none
 - Approved pictures, Dec 10: 23 of 23 hashes match.
 - Careless scripted player, 600 nights: caught in 570; catch time one in ten by 1:12, half by 5:13, nine in ten by 9:36; 131 inside two minutes. Average player: caught in 257; half of those by 7:58; 21 inside two minutes. First meeting at about one minute.
 
+- Determinism, Dec 10, 11:46 PM MT: frames 0, 45, 123, 240, 359 of the test take at 960x540, Film setting, drawn in order, in reverse, and on a fresh page in a mixed order: all match byte for byte, and all five differ from each other. PASS (`out/determinism.json`).
+- Path search parity, Dec 10, 11:46 PM MT: 65,108,761 distances compared with the Round 15 table, 0 differ. PASS (`out/nav-parity.json`).
+- Blender self-test, Dec 10: bake and glTF export ran headless. PASS.
+
 ## Failed QA items
 
 none
 
 ## Last report block
 
-- Dec 10, 11:13 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers). Next status picture number: 02.
+- Dec 10, 11:13 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers).
+- Dec 10, 11:46 PM MT: second status. Quality clock confirmed at 36 hours; Phase 0 steps done except the rules moving into the browser; pictures 02 and 03 sent. Three decisions still open (ElevenLabs cap, Tripo, helpers). Next status picture number: 04.
 
 ## Push log
 
 - Dec 10: first push, `build` at 98177f0 (committed 11:08 PM MT).
 - Dec 10: `build` at da8b3b9 (committed 11:12 PM MT).
+- Dec 10: `build` at 7a3ad8d (quality clock, clock and gate tools; committed 11:30 PM MT).
+- Dec 10: scaffold, frame interface, helpers and measurements (committed 11:46 PM MT; the commit after 7a3ad8d).
 
 ## Session log
 
 - Dec 10, 10:38 PM to Dec 10, 2026, 11:07 PM MT: kit written, rules file made and checked, audit done, master plan assembled. Next: repo, wake-up, then the rest of Phase 0.
+- Dec 10, 11:07 PM to 11:27 PM MT: repo pushed, wake-up set, first status, creature descriptions corrected against the approved pictures.
+- Dec 10, 11:27 PM to 11:46 PM MT: quality clock set to 36 hours (Brandon). Blender installed and self-tested. Scaffold: Vite, three r187, seeded random, fixed steps, the museum grey-box from the map data, flashlight with a shadow, dust, keyboard and mouse walking on the free grid. Frame interface and capture mode. Helpers: still, determinism, measure, nav, smoke. Determinism PASS, path search parity PASS. Next: move the Round 15 rules into shared modules for browser and Node on top of `src/sim/paths.js`, re-run the balance, then Phase 1 (the Sculpture court look sample).

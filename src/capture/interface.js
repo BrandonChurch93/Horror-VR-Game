@@ -1,0 +1,47 @@
+// The frame interface: the one way tests, stills and the film recorder talk to the game.
+// window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
+// plus hash() and png() so a helper can read the picture back.
+
+async function sha256(bytes) {
+  if (globalThis.crypto?.subtle) {
+    const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 16777619); }
+  return 'fnv' + (h >>> 0).toString(16).padStart(8, '0');
+}
+
+export function installInterface(app) {
+  let resolveReady;
+  const api = {
+    ready: new Promise((r) => (resolveReady = r)),
+    info: () => app.info(),
+    setTier: (name) => app.setTier(name),
+    setFormat: (f) => app.setFormat(f),
+    loadTake: (name) => app.loadTake(name),
+    film: () => app.film(),
+    filmState: (n) => app.filmState(n),
+    night: () => app.night(),
+    // draws frame n of the loaded take and nothing else
+    renderFrame(n) { app.drawFrame(n); return { frame: n, calls: app.renderer.info.render.calls, triangles: app.renderer.info.render.triangles }; },
+    async hash() {
+      const gl = app.renderer.getContext();
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      const px = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return { width: w, height: h, sha256: await sha256(px) };
+    },
+    png: () => new Promise((res, rej) => app.renderer.domElement.toBlob((b) => {
+      if (!b) return rej(new Error('no picture'));
+      const fr = new FileReader();
+      fr.onload = () => res(String(fr.result).split(',')[1]);
+      fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(b);
+    }, 'image/png')),
+    // forces the graphics card to finish, so a timing is honest
+    finish() { const gl = app.renderer.getContext(); const p = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return p[0]; },
+  };
+  window.__game = api;
+  return () => resolveReady(api.info());
+}

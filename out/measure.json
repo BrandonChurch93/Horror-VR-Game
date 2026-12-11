@@ -1,0 +1,72 @@
+{
+  "when": "2026-12-11T06:39:32.635Z",
+  "gpu": false,
+  "rows": [
+    {
+      "tier": "quest",
+      "size": "1280x720",
+      "drew": "1280x720",
+      "medianMs": 387.9,
+      "worstMs": 391.4,
+      "calls": 12,
+      "triangles": 19592
+    },
+    {
+      "tier": "desktop",
+      "size": "1280x720",
+      "drew": "1280x720",
+      "medianMs": 379.3,
+      "worstMs": 413.7,
+      "calls": 12,
+      "triangles": 19592
+    },
+    {
+      "tier": "desktop",
+      "size": "1920x1080",
+      "drew": "1920x1080",
+      "medianMs": 793.9,
+      "worstMs": 858.7,
+      "calls": 12,
+      "triangles": 19592
+    },
+    {
+      "tier": "film",
+      "size": "1920x1080",
+      "drew": "1920x1080",
+      "medianMs": 871,
+      "worstMs": 919.1,
+      "calls": 12,
+      "triangles": 19592
+    },
+    {
+      "tier": "film",
+      "size": "3840x2160",
+      "drew": "3840x2160",
+      "medianMs": 3020.4,
+      "worstMs": 3403.4,
+      "calls": 12,
+      "triangles": 19592
+    }
+  ],
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "gl": {
+    "webgl2": true,
+    "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "maxTexture": 8192,
+    "maxRenderbuffer": 8192,
+    "maxViewport": [
+      8192,
+      8192
+    ],
+    "maxSamples": 4,
+    "floatTargets": true,
+    "halfFloatTargets": true,
+    "anisotropy": 16
+  },
+  "commit": "7a3ad8d",
+  "largest": {
+    "asked": "7680x4320",
+    "drew": "7680x4320",
+    "error": 0
+  }
+}
