@@ -1,0 +1,143 @@
+import { makeWorld, createSim, SKILLS } from '../sim/night.js';
+import { makePaths } from '../sim/paths.js';
+import { BODY_PER_RULE, RULES_DT } from '../core/time.js';
+
+// The night in the browser: the rules' world, one night of it, and what the drawing and the sound need from each step.
+
+// The rules' world: the walking grid, the sight grid and the path search. Built once.
+export async function loadRulesWorld(navUrl, sightUrl) {
+  const nav = await (await fetch(navUrl)).json();
+  const sight = new Uint8Array(await (await fetch(sightUrl)).arrayBuffer());
+  const sim = createSim(makeWorld({ nav, sight, paths: makePaths(nav, { keep: 1500 }) }));
+  return { nav, sight, sim };
+}
+
+// "2:14 AM": two minutes of the night are one hour on the clocks
+export function clockText(t, nightSeconds) {
+  const hours = (t / nightSeconds) * 6, h = Math.floor(hours), m = Math.floor((hours - h) * 60);
+  return `${h === 0 ? 12 : h}:${String(m).padStart(2, '0')} AM`;
+}
+
+// One night. `body` is the player's body (body.js), `source` fills its intent (input.js).
+// brain: null for a person; 'careless', 'average' or 'careful' lets that scripted player think for the body (the bot).
+export function openSession({ sim, nav, map, rules, seed, body, source, brain = null }) {
+  const cfg = structuredClone(rules); delete cfg._from;
+  const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain });
+  const roomIds = nav.rooms.map((r) => r.id);
+  const jobAt = Object.fromEntries(nav.jobs.map((j) => [j.code, j])), noiseAt = Object.fromEntries(nav.noise.map((m) => [m.code, m]));
+  const doorAt = Object.fromEntries(nav.doors.map((d) => [d.code, d]));
+  // where each creature was at the last two steps of the rules, to draw it between them
+  const places = night.C.map((c) => { const [x, z] = night.posOf(c); return { x0: x, z0: z, x1: x, z1: z, b0: 0, b1: 0 }; });
+  const wakeAt = night.C.map((c) => map.creatures.find((m) => m.id === c.id).wake);
+  const listeners = [], inputs = [], story = [];
+  let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1];
+  body.start(); source.start?.(seed);
+
+  // The sounds of one step of the rules, as plain things a sound maker can play. The list is described in src/game/SOUNDS.md.
+  function soundsOf() {
+    const out = [], P = night.P, b = body.state, t = night.t;
+    const near = [];
+    for (const c of night.C) if (c.awake) { const r = night.musicR(c); if (c.dP <= r) near.push({ who: c.id, far: +c.dP.toFixed(2), within: r }); }
+    out.push({ what: 'music', near });
+    night.C.forEach((c, i) => { const u = night.stingUntil[i]; if (u > t && u !== stingSeen[i]) { stingSeen[i] = u; out.push({ what: 'sting', who: c.id }); } });
+    for (const c of night.C) if (c.awake) { const [x, z] = night.posOf(c); out.push({ what: 'creature', who: c.id, mode: c.mode, still: c.i === 0 && c.lit, x: +x.toFixed(2), z: +z.toFixed(2), far: +c.eP.toFixed(2) }); }
+    for (const e of night.sounds) {
+      if (e.self && (e.what === 'sneak' || e.what === 'walk' || e.what === 'run')) out.push({ what: 'steps', pace: e.what, x: +b.x.toFixed(2), z: +b.z.toFixed(2), wet: !!(night.F.water && night.F.water.includes(nav.room[P.node])) });
+      else if (e.what === 'loud job') out.push({ what: 'fixing', job: night.jobs[P.fixing]?.code ?? null, loud: true, x: +b.x.toFixed(2), z: +b.z.toFixed(2) });
+      else if (e.what === 'lure') out.push({ what: 'lure', x: nav.x[e.node], z: nav.y[e.node] });
+    }
+    if (P.fixing >= 0 && !night.jobs[P.fixing].loud) out.push({ what: 'fixing', job: night.jobs[P.fixing].code, loud: false, x: +b.x.toFixed(2), z: +b.z.toFixed(2) });
+    for (const j of night.jobs) if (j.fixedAt < 0) { const q = jobAt[j.code]; out.push({ what: 'fault', job: j.code, x: q.x, z: q.y }); }
+    for (const e of told) {
+      if (e.type === 'wake') { const c = night.C.find((q) => q.id === e.who), [x, z] = night.posOf(c); out.push({ what: 'wake', who: e.who, x, z }); }
+      else if (e.type === 'break') out.push({ what: 'fault starts', job: e.job, x: jobAt[e.job].x, z: jobAt[e.job].y });
+      else if (e.type === 'fixed') out.push({ what: 'fault fixed', job: e.job, x: jobAt[e.job].x, z: jobAt[e.job].y });
+      else if (e.type === 'light') out.push({ what: 'light on', room: e.room });
+      else if (e.type === 'lightout') out.push({ what: e.by === 'hand' ? 'light off' : 'breaker pops', room: e.room });
+      else if (e.type === 'click') out.push({ what: 'dead switch', room: e.room, why: e.why });
+      else if (e.type === 'snuff') out.push({ what: 'light put out', room: e.room, who: 'lamp' });
+      else if (e.type === 'bump') { const m = noiseAt[e.what]; out.push({ what: 'knocked', thing: m.code, kind: m.kind, name: m.name, x: m.x, z: m.y }); }
+      else if (e.type === 'thrown') { const m = noiseAt[e.what]; out.push({ what: 'landed', thing: m.code, kind: m.kind, name: m.name, x: e.x, z: e.y }); }
+      else if (e.type === 'lure') { const m = noiseAt[e.what]; out.push({ what: 'lure starts', thing: m.code, name: m.name, seconds: e.secs, x: m.x, z: m.y }); }
+      else if (e.type === 'bang') out.push({ what: 'fire door bangs', door: e.door, x: doorAt[e.door].x, z: doorAt[e.door].y });
+      else if (e.type === 'hide') out.push({ what: 'in hiding', spot: e.hide, noisy: nav.hides.find((h) => h.code === e.hide).entry === 'noisy' });
+      else if (e.type === 'unhide') out.push({ what: 'out of hiding' });
+      else if (e.type === 'hunt') out.push({ what: 'hunt starts', who: e.who });
+      else if (e.type === 'giveup') out.push({ what: 'hunt ends', who: e.who });
+      else if (e.type === 'caught') out.push({ what: 'scream', who: e.who });
+      else if (e.type === 'doors') out.push({ what: 'doors unchain' });
+    }
+    if (night.done && night.result.reason === 'dawn') out.push({ what: 'dawn', chain: true });
+    if (night.done && night.result.reason === 'jobs left broken') out.push({ what: 'dawn', chain: false });
+    return out;
+  }
+
+  function rulesStep() {
+    const h = body.human();
+    inputs.push(h);
+    night.tick(h);
+    night.C.forEach((c, i) => {
+      const p = places[i], [x, z] = night.posOf(c); p.x0 = p.x1; p.z0 = p.z1; p.x1 = x; p.z1 = z; p.b0 = p.b1;
+      // b: how far it has come from where it waited (0 to 1). The Statue does not take a step of it while a light is on it.
+      if (c.awake && p.b1 < 1 && !(i === 0 && c.lit)) p.b1 = Math.min(1, p.b1 + RULES_DT / Math.max(RULES_DT, cfg.stage.wakeStep));
+    });
+    told = night.told ?? [];
+    for (const e of told) story.push({ t: night.t, ...e });
+    sounds = soundsOf();
+    for (const fn of listeners) fn(sounds, told, session);
+  }
+
+  // one body step; every fifteenth is also a step of the rules
+  function step() {
+    if (sub === 0 && !night.done) rulesStep();
+    body.step(source.read(body.state, session), nightView);
+    sub = (sub + 1) % BODY_PER_RULE;
+  }
+
+  // what the body may read of the rules (it never writes)
+  const nightView = {
+    get P() { return night.P; }, get jobs() { return night.jobs; }, get hideOpen() { return night.hideOpen; }, get nmDone() { return night.nmDone; },
+    get roomLit() { return night.roomLit; }, get coolUntil() { return night.coolUntil; }, get F() { return night.F; }, get t() { return night.t; }, R: sim.R,
+  };
+
+  // where creature i is drawn, `alpha` of the way through the current body step. A creature that has just woken comes from
+  // where the map says it waited to where the rules have it, in stage.wakeStep seconds.
+  const ease = (u) => u * u * (3 - 2 * u);
+  function creature(i, alpha) {
+    const c = night.C[i], p = places[i], w = wakeAt[i], k = Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
+    if (!c.awake) return { id: c.id, awake: false, mode: c.mode, lit: c.lit, x: w.x, z: w.y, vx: 0, vz: 0, up: 1, heard: -1 };
+    const e0 = ease(p.b0), e1 = ease(p.b1);
+    const x0 = w.x + (p.x0 - w.x) * e0, z0 = w.y + (p.z0 - w.y) * e0, x1 = w.x + (p.x1 - w.x) * e1, z1 = w.y + (p.z1 - w.y) * e1;
+    return { id: c.id, awake: true, mode: c.mode, lit: c.lit, x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, vx: (x1 - x0) / RULES_DT, vz: (z1 - z0) / RULES_DT,
+      up: 1 - (e0 + (e1 - e0) * k), heard: c.i === 2 && c.heardAt > night.t - 1 ? c.last : -1 };
+  }
+
+  // the rules state, for tests (window.__game.night()) and the tuning panel's log
+  function state() {
+    const P = night.P, b = body.state, M = night.result;
+    return {
+      seed, t: night.t, step: night.step, clock: clockText(night.t, cfg.night), over: night.done, brain,
+      result: night.done ? { win: M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, jobs: M.jobs, faultsAtEnd: M.faultsAtEnd, jobsFixed: M.jobsFixed, hides: M.hides, lightsOn: M.lightsOn, bumps: M.bumps, chases: M.chases, closeCalls: M.closeCalls } : null,
+      player: { x: +b.x.toFixed(3), z: +b.z.toFixed(3), room: roomIds[nav.room[P.node]], pace: P.mode, hidden: P.hidden >= 0 ? nav.hides[P.hidden].code : null, gettingIn: P.entering > 0, gettingOut: P.exiting > 0,
+        fixing: P.fixing >= 0 ? night.jobs[P.fixing].code : null, flashlight: P.flash, tablet: P.tablet, cam: b.cam, crouch: b.crouch, holding: b.holding >= 0 ? nav.noise[b.holding].code : null, lit: night.playerLit() },
+      creatures: night.C.map((c) => { const [x, z] = night.posOf(c); return { id: c.id, awake: c.awake, wakeAt: c.wakeAt, mode: c.mode, x: +x.toFixed(2), z: +z.toFixed(2), room: roomIds[nav.room[c.node]], lit: c.lit, sees: c.sees, far: c.dP === undefined ? null : +c.dP.toFixed(2) }; }),
+      order: night.order.map((i) => night.C[i].id),
+      faults: night.jobs.map((j) => ({ code: j.code, room: jobAt[j.code].room, brokeAt: j.brokeAt, fixedAt: j.fixedAt, worked: +j.prog.toFixed(2), secs: j.secs, loud: j.loud })),
+      faultsToCome: night.jobTimes.length - night.jobs.length,
+      effects: { dark: night.F.dark, haze: night.F.haze, camerasOut: night.F.nocam, pa: night.F.pa, mask: night.F.mask, strobe: night.F.strobe, fireDoors: night.F.fire, water: (night.F.water ?? []).map((r) => roomIds[r]) },
+      lit: roomIds.filter((_, r) => night.roomLitEff(r)), resting: roomIds.filter((_, r) => !night.roomLit[r] && night.t < night.coolUntil[r]),
+      hides: { open: nav.hides.filter((_, i) => night.hideOpen[i]).map((h) => h.code), shut: nav.hides.filter((_, i) => !night.hideOpen[i]).map((h) => h.code) },
+      sounds, told,
+    };
+  }
+
+  const session = {
+    night, body, source, seed, brain, cfg, step, state, creature, R: sim.R, roomIds,
+    roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
+    get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
+    get over() { return night.done; }, get clock() { return clockText(night.t, cfg.night); },
+    // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in
+    onStep(fn) { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },
+  };
+  return session;
+}

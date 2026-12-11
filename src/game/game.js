@@ -1,0 +1,167 @@
+import { BODY_DT, BODY_HZ } from '../core/time.js';
+import { SKILLS } from '../sim/night.js';
+import { makeBody } from './body.js';
+import { loadRulesWorld, openSession, clockText } from './session.js';
+import { makeKeyboardMouse } from './input.js';
+import { makeBot } from './bot.js';
+import { buildCreatures } from '../creatures/standins.js';
+import { buildThings } from './things.js';
+import { buildTablet } from './tablet.js';
+import { buildScreens } from './screens.js';
+import { buildTuning } from './tune.js';
+
+// The game: title, start, the night, caught or dawn, and back to the title with one line on how the night went.
+// It steps 60 times a second from the fixed clock (step) and is asked for the picture's view once a frame (frame).
+//
+// opts: scene, camera, renderer, canvas, map, rules, free (the walking grid), navUrl, sightUrl, seed, project (the name),
+//       commit, bot (null, or the scripted player's name: it starts the night itself), tune (show the tuning panel), nights (bot: how many)
+export async function makeGame(o) {
+  const { scene, camera, renderer, canvas, map, seed } = o;
+  const live = structuredClone(o.rules);                      // the numbers in force; the tuning panel changes these
+  const { nav, sight, sim } = await loadRulesWorld(o.navUrl, o.sightUrl);
+  const body = makeBody({ nav, map, free: o.free, sight, rules: live });
+  const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
+  // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
+  let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : makeKeyboardMouse(canvas), seedNow = seed;
+  const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
+  function setSource(next) { if (brain || !next?.read) return false; if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; return true; }
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body });
+  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project);
+  scene.add(creatures.group, things.group, tablet.sight);
+  const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
+  const doors = things.group.getObjectByName('front door chain').position;
+  const soundListeners = [], nights = [];
+  let phase = 'title', session = null, nightNo = 0, T = 0, steps = 0, end = null, at = wakeAt, lastLine = '', drop = 0, tuning = null;
+
+  const secs = (n) => n * BODY_DT;
+  function startNight() {
+    if (phase !== 'title') return;
+    nightNo++;
+    session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
+    session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
+    creatures.reset(); tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
+    phase = 'night'; T = 0; end = null; drop = 0;
+  }
+  // the one line on how the night went
+  function lineFor(M) {
+    const when = clockText(M.endT, session.cfg.night), fixed = `${M.jobsFixed} of ${session.cfg.jobs.count} faults fixed`;
+    const what = (code) => body.jobs.find((j) => j.code === code).what.toLowerCase();
+    if (M.reason === 'caught') return `Night ${nightNo}: ${names[['statue', 'lamp', 'listener'].indexOf(M.caughtBy)]} caught you at ${when}, with ${fixed}.`;
+    if (M.win) return `Night ${nightNo}: you made it to 6 AM with all ${session.cfg.jobs.count} faults fixed. The chain dropped from the front doors.`;
+    return `Night ${nightNo}: 6 AM came with ${fixed}. Still broken: ${M.faultsAtEnd.map(what).join(', ')}. The doors stayed chained.`;
+  }
+  function endNight() {
+    const M = session.night.result;
+    lastLine = lineFor(M);
+    end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
+    nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: clockText(M.endT, session.cfg.night), jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
+    tuning?.closed(session, nightNo, lastLine);
+    source.stop?.();
+    phase = end.caught ? 'caught' : 'dawn'; T = 0; screens.dot(0);
+    if (end.caught) { const c = at[end.who]; end.from = [c.x, c.z]; }
+  }
+  function toTitle() { phase = 'title'; T = 0; at = wakeAt; creatures.reset(); tablet.reset(); screens.black(0); screens.hidden(0); screens.words('', 0); screens.title(lastLine, startNight); if (brain && nightNo < (o.nights ?? 1)) startNight(); }
+
+  // one body step
+  function step() {
+    steps++; T++;
+    if (phase === 'night') {
+      session.step();
+      at = [0, 1, 2].map((i) => session.creature(i, 1));
+      const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
+      creatures.step(at, h);
+      const b = body.state;
+      tablet.step({ on: b.tablet, cam: b.cam, session });
+      if (session.over) endNight();
+      return;
+    }
+    if (phase === 'caught') {
+      // it is in your face: the others keep moving, the one that has you does not wait for the rules
+      const c = live.stage.catch, t = secs(T);
+      creatures.step(at.map((a, i) => (i === end.who ? { ...a, lit: i === 0 && lunge(t).beam, vx: 0, vz: 0 } : { ...a, vx: 0, vz: 0 })), null);
+      tablet.step({ on: false, cam: 0, session });
+      if (t >= c.turn + c.face + c.black) toTitle();
+      return;
+    }
+    if (phase === 'dawn') {
+      const d = live.stage.dawn, t = secs(T);
+      creatures.step(at.map((a) => ({ ...a, vx: 0, vz: 0 })), null);
+      tablet.step({ on: false, cam: 0, session });
+      if (end.win) drop = Math.min(1, Math.max(0, (t - d.doors * 0.3) / (d.doors * 0.4)));
+      if (t >= d.doors + d.words) toTitle();
+      return;
+    }
+    creatures.step(at, null);                                  // the title: the building waits
+  }
+
+  // The lunge of a catch, s seconds in: how far it has come (k, 0 to 1), whether the beam is on, and the time its shake runs on.
+  // The Statue never moves in the light (kit/13, item 5): its beam gutters, and it comes only in the dark between flickers.
+  function lunge(s) {
+    const c = live.stage.catch, t0 = c.turn * 0.5, k = (len) => Math.min(1, Math.max(0, (s - t0) / len));
+    if (end.who !== 0) return { k: k(c.face * c.lunge), beam: true, t: s };
+    const len = c.face * c.gutter, slot = len / c.flickers, n = Math.floor((s - t0) / slot), into = (s - t0) / slot - n;
+    if (s < t0) return { k: 0, beam: true, t: 0 };
+    if (n >= c.flickers) return { k: 1, beam: true, t: len };                    // it is here, and the light is back on it
+    const dark = into >= c.lit;                                               // each flicker: a moment of light, then dark
+    const done = (n + (dark ? (into - c.lit) / (1 - c.lit) : 0)) / c.flickers;
+    return { k: done, beam: !dark, t: done * len };
+  }
+  const turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+  // the view for this picture. alpha: how far between the last two body steps
+  function frame(alpha) {
+    const t = secs(steps) + alpha * BODY_DT, b = body.state;
+    let v = body.view(alpha, t);
+    if (phase === 'title') {
+      v = { t, pos: [map.start.x, live.hand.eye, map.start.y], yaw: Math.PI + Math.sin(t * 0.1) * 0.5, pitch: 0, fov: live.hand.fov, torch: { on: true, yaw: 0, pitch: 0 } };
+      creatures.place(at); if (session) things.show(session, session.night.t, 0);
+      return v;
+    }
+    const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
+    creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
+    things.show(session, nt, drop);
+    if (phase === 'night') tablet.draw({ scene, hide: o.hideFromCameras?.() ?? [] });
+    screens.prompt(phase === 'night' ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
+    screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0);
+    if (phase === 'caught') {
+      const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
+      const face = Math.atan2(-(end.from[0] - eye[0]), -(end.from[1] - eye[2])), k = Math.min(1, s / c.turn);
+      const l = lunge(s);
+      v.yaw = turn(end.yaw0, face, k); v.pitch = end.pitch0 * (1 - k); v.torch.on = l.beam;      // the light catches it
+      if (s <= c.turn + c.face) creatures.lunge(who, end.from, eye, face + Math.PI, l.k, l.t);
+      screens.black(s > c.turn + c.face ? 1 : 0);
+    }
+    if (phase === 'dawn') {
+      const d = live.stage.dawn, s = secs(T) + alpha * BODY_DT;
+      // the front doors, seen from the lobby
+      v.pos = [doors.x, live.hand.eye, doors.z - 4.2]; v.yaw = Math.PI; v.pitch = -0.08; v.torch.on = true;
+      screens.black(Math.min(1, Math.max(0, (s - d.doors) / 0.6)) * 0.85);
+      screens.words(end.win ? '6 AM. The chain drops from the front doors.' : '6 AM. The doors stay chained: something is still broken.', s > d.doors * 0.35 ? 1 : 0);
+    }
+    return v;
+  }
+
+  screens.title('', startNight);
+  if (o.tune !== false) tuning = buildTuning({ live, base: o.rules, show: !!o.tune, project: o.project, commit: o.commit, get session() { return session; }, get night() { return nightNo; }, seed });
+  if (brain) startNight();
+
+  return {
+    step, frame, start: startNight,
+    get phase() { return phase; }, get session() { return session; }, get nights() { return nights; },
+    // the rules state of the night in play (or of the last one), with where the game is
+    state() { return session ? { phase, night: nightNo, ...session.state() } : { phase, night: 0 }; },
+    // what is on the screen in words, for tests
+    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible }; },
+    log: () => tuning?.log() ?? null,
+    // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
+    places: () => ({
+      switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, node: [nav.x[o.node], nav.y[o.node]] })),
+      faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock })),
+    }),
+    put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
+    // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
+    onSounds(fn) { soundListeners.push(fn); },
+    source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
+  };
+}

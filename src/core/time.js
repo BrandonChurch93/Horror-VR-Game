@@ -20,10 +20,11 @@ export class Clock {
   // Live play: feed the real seconds since the last draw. Returns how many steps ran.
   // `alpha` is how far the picture is between the last two steps (for blending).
   feed(realSeconds, body, rules) {
-    this.carry += Math.min(Math.max(realSeconds, 0), 0.25);
+    // Game time keeps pace with real time down to one picture a second: a slow machine sees fewer pictures, not a slower night.
+    this.carry += Math.min(Math.max(realSeconds, 0), 1);
     let n = 0;
-    while (this.carry >= BODY_DT && n < 15) { this.advance(body, rules); this.carry -= BODY_DT; n++; }
-    if (n === 15) this.carry = 0; // too far behind: drop the debt rather than spiral
+    while (this.carry >= BODY_DT && n < BODY_HZ) { this.advance(body, rules); this.carry -= BODY_DT; n++; }
+    if (n === BODY_HZ) this.carry = 0; // more than a second behind: drop the debt rather than spiral
     this.alpha = this.carry / BODY_DT;
     return n;
   }

@@ -10,11 +10,17 @@ try {
     const { page, info, errors } = await openGame(browser, site.url, { mode, take: 'court-sweep' }, { width: 960, height: 540 });
     let extra = {};
     if (mode === 'live') {
+      // the title, a click to start the night, then a walk
+      const title = await page.evaluate(() => window.__game.screen().title);
+      await page.mouse.click(480, 270);
+      await page.waitForFunction(() => window.__game.screen().phase === 'night', null, { timeout: 20000 });
+      const from = await page.evaluate(() => window.__game.night().player);
       await page.keyboard.down('KeyW');
       await page.waitForTimeout(4000);
       await page.keyboard.up('KeyW');
-      extra = await page.evaluate(() => ({ step: window.__game.info().step }));
-      if (!(extra.step > 0)) pass = false;
+      extra = await page.evaluate(() => ({ step: window.__game.info().step, rulesStep: window.__game.night().step, player: window.__game.night().player }));
+      extra = { title, step: extra.step, rulesStep: extra.rulesStep, walked: +Math.hypot(extra.player.x - from.x, extra.player.z - from.z).toFixed(2) };
+      if (!(title && extra.step > 0 && extra.rulesStep > 0 && extra.walked > 0.3)) pass = false;
     } else if (mode === 'autopilot') await page.waitForTimeout(2500);
     else extra = await page.evaluate(() => window.__game.renderFrame(10));
     if (errors.length) pass = false;

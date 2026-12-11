@@ -3,15 +3,16 @@
 For whoever makes the sound (`src/audio/`). Four times a second the rules take one step, and the game then gives a plain list of
 everything that step sounded like. The sound code plays the list; it never reads the rules itself and never decides anything.
 
-State of this page: written Dec 11, 2026 with the list fixed. The code that gives the list (`src/game/session.js`, function
-`soundsOf`) arrives with the game in the build team's next bundle after `night-02`; until it is on `build` this page is the
-contract and nothing can be heard.
+State of this page: the list was fixed Dec 11, 2026, and the code that gives it (`src/game/session.js`, function `soundsOf`)
+came with bundle `night-03`. MEASURED there in a real night in the browser: music, steps, creature, wake, fault, fault starts,
+sting, fixing, hunt starts and scream were all given. The sound code hooks in at the marked place in `src/main.js`
+(`==== HOOKS ====`): one import and `attachSound(game)`.
 
 ## Where the list is
 
 - `game.onSounds(fn)`: `fn(sounds, told, session)` is called after every step of the rules, in every night. This is the way in.
   `game` is made in `src/main.js` in live and bot mode only; capture frames have no game and no sound.
-- `window.__game.night().sounds`: the same list for the last step, for tests.
+- `window.__game.night().sounds`: the same list for the last step, for tests. `window.__game.onSounds(fn)` is the same hook from a test.
 - The listener (the player's head), 60 times a second: `session.body.state` gives `x`, `z` (map metres), `eye` (height, m),
   `yaw` and `pitch` (radians; yaw 0 looks along -z, left is positive). Forward on the floor is `(-sin yaw, -cos yaw)`.
 - Places are map metres: `x` runs east, `z` runs south (the map's `y`). The floor is at height 0.
