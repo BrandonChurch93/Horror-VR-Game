@@ -80,10 +80,39 @@ const shatterClip = () => ({
   },
 });
 
+// 9: the kit's six sounds that the list names from `night-05` on, in the order a night would bring them: the hour, the heart
+// as a creature nears, cloth, breath fast and then held, and the catch with its hit. A demonstration, not a night: the
+// fields are the list's own, their values are set here.
+const kitClip = () => ({
+  name: 'sound - the hour chime, the heart, breath and cloth, and a catch with its hit - 18 s',
+  about: 'standing in the Great Hall: the hour chime at 1 s; from 3 s the Lamplighter\'s music from ' + W + ' m to 1 m over 10 s (no creature sound), and the heartbeat with `near` from 0 to 1 over the same 10 s, `hunted` from 8 s; cloth (`crouch`) at 6 s; breath `fast` from 8 s; at 11.5 s cloth (`hide`) and breath `held`; at 13 s the scream and the catch hit, asked 0.4 s into the step (everything else stops); then silence',
+  script: () => {
+    const list = steps(13.25, (t) => {
+      const u = Math.min(1, Math.max(0, (t - 3) / 10)), d = +(W - (W - 1) * u).toFixed(2), sounds = [music(t < 3 ? [] : [{ who: 'lamp', far: d }])];
+      if (t === 1) sounds.push({ what: 'hour', hour: 1 });
+      if (t >= 3 && t < 13) sounds.push({ what: 'heartbeat', near: +u.toFixed(3), hunted: t >= 8, hunter: t >= 8 ? d : null, hiding: t >= 11.5 });
+      if (t === 6) sounds.push({ what: 'cloth', why: 'crouch' });
+      if (t === 11.5) sounds.push({ what: 'cloth', why: 'hide' });
+      if (t >= 8 && t < 13) sounds.push({ what: 'breath', how: t < 11.5 ? 'fast' : 'held' });
+      if (t === 13) sounds.push({ what: 'scream', who: 'lamp' }, { what: 'catch hit', who: 'lamp', after: 0.4 });
+      return { sounds };
+    });
+    return { listener: HALL, tail: 18 - list.length * dt, steps: list };
+  },
+});
+
+// 10: the title's music, which is made and switched off (N.title.on): 12 s of it, then let go
+const titleClip = () => ({
+  name: 'sound - the title music, ready and switched off in the game - 16 s',
+  about: 'the title\'s music alone (no room tone) for 12 s, then let go; it is not heard in the game until `N.title.on` in `src/audio/numbers.js` is true',
+  script: () => ({ listener: HALL, beds: false, tail: 4, steps: steps(12, () => ({ sounds: [{ what: 'title' }] })) }),
+});
+
 export const CLIPS = [
   musicClip('statue'), musicClip('lamp'), musicClip('listener'),
   passClip('statue', [7, 9]), passClip('lamp'), passClip('listener'),
   huntClip(), shatterClip(),
+  kitClip(), titleClip(),
 ];
 
 // renders clip `i`: a 16-bit WAV of the mix in base64, and what was measured of it

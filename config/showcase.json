@@ -13,7 +13,7 @@
         "floorLight": { "level": 0.2, "tint": "#5878c8" }, "creatureGlow": { "level": 0, "tint": "#a9c0ff", "edge": 0.12, "rim": 2 } } },
     "desktop": { "use": "Play with keyboard and mouse", "targetFps": 60, "cameraFeeds": 9,
       "budget": { "_note": "WORKING VALUES, loosely grounded: Meta's guideline for a PC headset (two eyes at 90 pictures a second) is 'a maximum of 500-1,000 draw calls' and '1-2 million triangles or vertices' a frame; a gaming PC drawing one flat view at 60 has at least that room. Read Dec 11, 2026. No published number for this exact case was found.", "source": "https://developers.meta.com/horizon/documentation/native/pc/dg-performance-guidelines/", "eyes": 1, "triangles": 2000000, "calls": 1000 },
-      "draw": { "path": "post", "pixelRatio": 1, "shadowSize": 2048, "moonShadowSize": 4096, "dust": 1500, "samples": 1, "mirror": 256, "msaa": 4, "airTorchSteps": 16, "airMoonSteps": 10, "hideUnseen": true, "floorLight": { "level": 0.2, "tint": "#5878c8" }, "creatureGlow": { "level": 0, "tint": "#a9c0ff", "edge": 0.12, "rim": 2 } } },
+      "draw": { "path": "post", "pixelRatio": 1, "shadowSize": 2048, "moonShadowSize": 4096, "dust": 1500, "samples": 1, "mirror": 256, "msaa": 4, "airTorchSteps": 16, "airMoonSteps": 10, "hideUnseen": true, "shadowCopies": true, "floorLight": { "level": 0.2, "tint": "#5878c8" }, "creatureGlow": { "level": 0, "tint": "#a9c0ff", "edge": 0.12, "rim": 2 } } },
     "film":    { "use": "frame-by-frame recording only", "targetFps": null, "cameraFeeds": 9, "draw": { "path": "post", "pixelRatio": 1, "shadowSize": 2048, "moonShadowSize": 8192, "dust": 4000, "samples": 16, "mirror": 256, "airTorchSteps": 10, "airMoonSteps": 10 } }
   },
   "look": {

@@ -9,6 +9,8 @@
 //   - for a picture taken on the six faces of a cube (a room's reflection picture);
 //   - in a frame in which the moon's shadow map is drawn again (it is drawn from the sky, over the whole building);
 //   - from an eye outside the floor plan.
+// The small things of a night (the group `night things`: switches, lamp fittings, fault boxes, hiding spots' frames, noise
+// makers, cameras) are in no list of units: each is left out when none of the rooms it stands on or beside is seen.
 // What a unit is, in the scene: the parts of a child of the group `rooms` (its name is the room), a child of `props`
 // (its name, `<prop>@<place>`, if the table has it, else its room), and a child of `greybox` that belongs to one room.
 // The floor plan knows nothing of height, so a part that rises above its room's ceiling is never left out: the sky
@@ -21,8 +23,14 @@ const packed = atob(TABLE.table), table = new Uint32Array(NX * NZ);
 for (let i = 0; i < table.length; i++) {
   table[i] = (packed.charCodeAt(i * 4) | (packed.charCodeAt(i * 4 + 1) << 8) | (packed.charCodeAt(i * 4 + 2) << 16) | (packed.charCodeAt(i * 4 + 3) << 24)) >>> 0;
 }
+const packedGround = atob(TABLE.ground), ground = new Uint16Array(NX * NZ);
+for (let i = 0; i < ground.length; i++) ground[i] = packedGround.charCodeAt(i * 2) | (packedGround.charCodeAt(i * 2 + 1) << 8);
+const CEIL = TABLE.units.map((u) => (u.startsWith('room:') ? TABLE.ceil[u.slice(5)] : Infinity));
 const bitOf = new Map(TABLE.units.map((u, i) => [u, (1 << i) >>> 0]));
 const GROUPS = ['rooms', 'props', 'greybox'];
+// groups of small things that stand where the night's rules put them and are in no list of units (src/game/things.js):
+// each child is left out when none of the rooms its box stands on or beside is seen
+const LOOSE = ['night things'];
 
 const state = { on: false, test: true, last: null };
 // the setting says whether (pipeline.configure)
@@ -56,6 +64,26 @@ function parts(g) {
   return list;
 }
 
+// A loose thing: the rooms its box stands on or beside, found again whenever the thing has been moved, turned or sized.
+// 0 (never left out) for a light or anything holding one, for a thing off the plan, and for one that rises above the
+// lowest ceiling among those rooms.
+const hasLight = (o) => { let l = false; o.traverse((c) => { if (c.isLight) l = true; }); return l; };
+function roomsOf(o) {
+  let k = o.userData.playRooms;
+  const p = o.position, q = o.quaternion, s = o.scale;
+  if (k && k.n === o.children.length && k.px === p.x && k.py === p.y && k.pz === p.z && k.qx === q.x && k.qy === q.y && k.qz === q.z && k.qw === q.w && k.sx === s.x && k.sy === s.y && k.sz === s.z) return k.bits;
+  k = o.userData.playRooms = { n: o.children.length, px: p.x, py: p.y, pz: p.z, qx: q.x, qy: q.y, qz: q.z, qw: q.w, sx: s.x, sy: s.y, sz: s.z, bits: 0 };
+  if (hasLight(o)) return 0;
+  box.setFromObject(o);
+  if (box.isEmpty()) return 0;
+  const x0 = Math.floor(box.min.x / CELL), x1 = Math.floor(box.max.x / CELL), z0 = Math.floor(box.min.z / CELL), z1 = Math.floor(box.max.z / CELL);
+  if (x0 < 0 || z0 < 0 || x1 >= NX || z1 >= NZ) return 0;
+  let bits = 0;
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) bits |= ground[z * NX + x];
+  for (let i = 0; i < 16; i++) if (bits & (1 << i) && box.max.y > CEIL[i] + 1e-3) return 0;
+  return (k.bits = bits);
+}
+
 // Called by the pipeline with each scene it draws; the scene is given its two handlers once.
 export function watchUnseen(scene) {
   if (scene.userData.playUnseen) return;
@@ -71,6 +99,10 @@ export function watchUnseen(scene) {
     for (const o of s.children) if (o.isDirectionalLight && o.castShadow && o.visible && (o.shadow.autoUpdate || o.shadow.needsUpdate)) return;
     const seen = table[cz * NX + cx];
     for (const g of s.children) {
+      if (LOOSE.includes(g.name)) {
+        for (const o of g.children) { if (!o.visible) continue; const b = roomsOf(o); if (b && !(seen & b)) { o.visible = false; hidden.push(o); } }
+        continue;
+      }
       if (!GROUPS.includes(g.name)) continue;
       for (const [o, b] of parts(g)) if (!(seen & b) && o.visible) { o.visible = false; hidden.push(o); }
     }
