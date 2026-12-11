@@ -36,26 +36,49 @@ async function nodeGame() {
 }
 
 if (arg('dry', false)) {
+  // What-ifs, each to size one cause of the gap between the body and the simulator's player. None of them is a rule or ships:
+  // --no-knocks  the body cannot knock a noise maker, and so never slows to a sneak to pass one (the hand's distances are put out of reach)
+  // --aim        the flashlight is on the Statue whenever the scripted player means to hold it there, as the simulator's player's is:
+  //              the body does not have to turn its view to it, nor look away to press a thing
+  // --hands      the hands act as soon as the scripted player means them to and the rules allow the reach (config hand.reach), as the
+  //              simulator's player's do: no walking up to the thing, no turning to face it, no standing still first
+  const noKnocks = !!arg('no-knocks', false), aim = !!arg('aim', false), hands = !!arg('hands', false);
+  if (noKnocks) { rules.hand.bump = -1e6; rules.hand.brush = -1e6; rules.hand.auto = -1e6; }
+  const ifs = [noKnocks && 'no-knocks', aim && 'aim', hands && 'hands'].filter(Boolean);
   const G = await nodeGame(), { sim, cfg, SKILLS } = G;
-  const n = Number(arg('dry', 40)) || 40, first = Number(arg('seed', 1)), only = arg('skill', null), t0 = Date.now(), out = { nights: n, firstSeed: first, players: {} };
+  const n = Number(arg('dry', 40)) || 40, first = Number(arg('seed', 1)), only = arg('skill', null), t0 = Date.now(), out = { nights: n, firstSeed: first, whatIf: ifs.length ? ifs : null, players: {} };
   for (const skill of only ? [only] : ['careless', 'average', 'careful']) {
     const p = G.player(skill), body = p.body;
+    let now = null;                                  // the night in play, for the what-ifs
+    if (aim || hands) {
+      const human = body.human;
+      body.human = () => {
+        const h = human(), night = now.night, w = night.wish;
+        if (aim && w.aim >= 0 && night.C[w.aim].awake) { h.fx = G.nav.x[night.C[w.aim].node] - h.x; h.fy = G.nav.y[night.C[w.aim].node] - h.y; }
+        if (hands) { if (w.sw >= 0) h.sw = w.sw; if (w.hide >= 0) h.hide = w.hide; if (w.leave) h.leave = true; if (w.fix >= 0 && night.jobs[w.fix]?.fixedAt < 0) h.fix = w.fix; }
+        return h;
+      };
+    }
     let wins = 0, script = 0, caught = 0, left = 0, fixed = 0, bumps = 0, stuckSteps = 0; const by = {}, ends = [];
     for (let seed = first; seed < first + n; seed++) {
-      const s = G.open(p, skill, seed);
+      const s = G.open(p, skill, seed); now = s;
       let still = 0, lx = 0, lz = 0;               // still: steps the head wanted to be somewhere else and the body did not move
       while (!s.over) { s.step(); const b = body.state, w = s.night.wish; if (w.mode !== 'still' && b.phase === 'free' && Math.hypot(b.x - lx, b.z - lz) < 1e-4 && s.night.P.fixing < 0 && Math.hypot(G.nav.x[w.target] - b.x, G.nav.y[w.target] - b.z) > 0.6) still++; lx = b.x; lz = b.z; }
       const M = s.night.result; if (M.win) wins++; if (M.reason === 'caught') { caught++; by[M.caughtBy] = (by[M.caughtBy] ?? 0) + 1; } else if (!M.win) left++;
       fixed += M.jobsFixed; bumps += M.bumps; stuckSteps += still;
       ends.push({ seed, win: M.win, reason: M.reason, by: M.caughtBy, t: M.endT, fixed: M.jobsFixed, bumps: M.bumps, hides: M.hides, stood: +(still / 60).toFixed(1) });
-      if (sim.runNight(cfg, SKILLS[skill], seed).win) script++;
+      // the Round 15 simulator's own player on the same seed, kept beside the body's night so that the two can be told apart
+      const R = sim.runNight(cfg, SKILLS[skill], seed); if (R.win) script++;
+      ends.at(-1).simulator = { win: R.win, reason: R.reason, by: R.caughtBy, t: R.endT, fixed: R.jobsFixed, bumps: R.bumps, hides: R.hides };
     }
     out.players[skill] = { wins, share: +(100 * wins / n).toFixed(1), simulatorOnTheSameSeeds: +(100 * script / n).toFixed(1), caught, caughtBy: by, dawnWithAFaultLeft: left, faultsFixedANight: +(fixed / n).toFixed(2), knocksANight: +(bumps / n).toFixed(2), secondsHeldUpANight: +(stuckSteps / 60 / n).toFixed(1), ends };
     console.log(`${skill.padEnd(9)} body in the 3D game's rules: ${wins}/${n} nights won (${out.players[skill].share} %)   Round 15 simulator, same seeds: ${out.players[skill].simulatorOnTheSameSeeds} %   caught ${caught} ${JSON.stringify(by)}   dawn with a fault left ${left}   faults fixed a night ${out.players[skill].faultsFixedANight}   knocks a night ${out.players[skill].knocksANight}   held up ${out.players[skill].secondsHeldUpANight} s a night`);
   }
   out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
-  fs.writeFileSync(path.join(ROOT, 'out/bot-dry.json'), JSON.stringify(out, null, 1));
-  console.log(`BOT DRY DONE in ${out.seconds} s (out/bot-dry.json)`);
+  const part = arg('part', null);                  // --part <word>: more seeds of the same thing, kept beside the first run (out/bot-dry-more-<word>.json)
+  const file = part ? `out/bot-dry-more-${part}.json` : ifs.length ? `out/bot-dry-${ifs.join('-')}.json` : 'out/bot-dry.json';
+  fs.writeFileSync(path.join(ROOT, file), JSON.stringify(out, null, 1));
+  console.log(`BOT DRY DONE in ${out.seconds} s (${file})`);
   process.exit(0);
 }
 

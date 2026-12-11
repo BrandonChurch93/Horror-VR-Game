@@ -687,7 +687,7 @@ function createSim(W) {
       if (human && wish) {                 // a scripted head with a real body: it thinks, and what it wants is left in `wish` for the body's driver
         wish.sw = -1; wish.leave = false; botStep();
         wish.target = P.target; wish.mode = P.mode; wish.flash = P.flash; wish.tablet = P.tablet; wish.aim = P.aim; wish.hide = P.wantHide; wish.fix = P.fixing >= 0 ? P.fixing : P.wantFix; wish.act = bs.act;
-        humanStep(human);
+        humanStep(typeof human === 'function' ? human(wish) : human);      // a function is asked what the body does once the head has thought (tools/ladder.mjs only: no body in the game can know the wish before it is thought)
       }
       else if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); }
       sync();
