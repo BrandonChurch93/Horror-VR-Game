@@ -41,6 +41,23 @@ if (a.search) {
   }
 }
 
+if (a.grid) {
+  // the whole building, for --same: the middle of every room's rectangles looking four ways, and both sides of every
+  // door and arch, 1 m back, looking through it and away from it
+  const MAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+  points = [];
+  const add = (id, x, z, dx, dz) => points.push({ id, what: 'grid', eye: [+x.toFixed(2), 1.62, +z.toFixed(2)], aim: [+(x + dx * 10).toFixed(2), 1.6, +(z + dz * 10).toFixed(2)], fov: CFG.fov, torch: 1 });
+  for (const r of MAP.rooms) r.rects.forEach(([x0, z0, x1, z1], i) => {
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+    [[1, 0, 'e'], [-1, 0, 'w'], [0, 1, 's'], [0, -1, 'n']].forEach(([dx, dz, n]) => add(`${r.id}${i}/${n}`, x, z, dx, dz));
+  });
+  for (const d of MAP.doors) for (const side of [-1, 1]) {
+    const [nx, nz] = d.wall === 'h' ? [0, side] : [side, 0], x = d.x + nx, z = d.y + nz;
+    add(`${d.code}${side < 0 ? 'a' : 'b'}/through`, x, z, -nx, -nz);
+    add(`${d.code}${side < 0 ? 'a' : 'b'}/away`, x, z, nx, nz);
+  }
+}
+
 const mb = (b) => +(b / 1048576).toFixed(1);
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
@@ -110,14 +127,24 @@ try {
         tier, point: p.id, drew: f.drew.join('x'),
         triangles: f.triangles, calls: f.calls, trianglesWhole: f.trianglesWhole,
         shadowMaps: f.shadow.maps, shadowTriangles: f.shadow.triangles, shadowCalls: f.shadow.calls,
+        ...(f.outside?.calls ? { outsideTriangles: f.outside.triangles, outsideCalls: f.outside.calls } : {}),
         scenePasses: f.passes.scene, screenPasses: f.passes.screen, passes: f.passes.shadowMaps + f.passes.scene + f.passes.screen,
         programs: f.programs, textures: f.textures, texturesCounted: f.texturesCounted, textureMB: mb(f.textureBytes),
         texturesWhole: f.texturesWhole, textureWholeMB: mb(f.textureBytesWhole), geometries: f.geometries, vertexMB: mb(f.vertexBytes), points: f.points,
       };
       if (budget) {
         // over or under the working budget of this setting (config/showcase.json, tiers.<setting>.budget)
+        // A headset draws the view once for each eye and the shadow maps once (three.js draws its WebXR eyes one after the
+        // other). Where the budget says eyes: 2, the frame it is held against is worked out from the counted one-eye frame:
+        // shadow + 2 x (the rest). COMPUTED, not counted in a headset; the two-eye frame can be counted once the VR
+        // builder's session runs in this tree.
+        const eyes = budget.eyes ?? 1;
+        if (eyes > 1) {
+          row.frameTriangles = row.shadowTriangles + eyes * (row.triangles - row.shadowTriangles);
+          row.frameCalls = row.shadowCalls + eyes * (row.calls - row.shadowCalls);
+        }
         const over = [];
-        for (const [k, v] of Object.entries({ triangles: row.triangles, calls: row.calls, programs: row.programs, textureMB: row.textureWholeMB, shadowMaps: row.shadowMaps, passes: row.passes })) {
+        for (const [k, v] of Object.entries({ triangles: row.frameTriangles ?? row.triangles, calls: row.frameCalls ?? row.calls, programs: row.programs, textureMB: row.textureWholeMB, shadowMaps: row.shadowMaps, passes: row.passes })) {
           if (typeof budget[k] === 'number' && v > budget[k]) over.push(`${k} ${v} > ${budget[k]}`);
         }
         row.budget = over.length ? 'OVER: ' + over.join('; ') : 'under';
@@ -156,7 +183,7 @@ try {
 
   if (a.same) {
     out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, live mode, flashlight on: the same picture byte for byte, and the counts of each';
-    const file = path.join(ROOT, 'out/measure-same.json');
+    const file = path.join(ROOT, a.grid ? 'out/measure-same-grid.json' : 'out/measure-same.json');
     fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
     console.table(out.rows);
     console.log('wrote', path.relative(ROOT, file));
@@ -173,7 +200,7 @@ try {
   const file = path.join(ROOT, a.search ? 'out/measure-search.json' : 'out/measure.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
-  console.table(out.rows.map(({ tier, point, triangles, calls, shadowMaps, shadowTriangles, passes, programs, textures, textureMB, textureWholeMB, vertexMB, budget }) => ({ tier, point, triangles, calls, shadowMaps, shadowTriangles, passes, programs, textures, textureMB, textureWholeMB, vertexMB, ...(budget ? { budget } : {}) })));
+  console.table(out.rows.map(({ tier, point, triangles, calls, shadowMaps, shadowTriangles, shadowCalls, frameTriangles, frameCalls, passes, programs, textures, textureMB, textureWholeMB, vertexMB, budget }) => ({ tier, point, triangles, calls, shadowMaps, shadowTriangles, shadowCalls, ...(frameTriangles !== undefined ? { frameTriangles, frameCalls } : {}), passes, programs, textures, textureMB, textureWholeMB, vertexMB, ...(budget ? { budget } : {}) })));
   if (out.times) { console.table(out.times); console.log('largest', out.largest); }
   console.log('card', out.card, '\nwrote', path.relative(ROOT, file));
 } finally { await browser.close(); await site.close(); }
