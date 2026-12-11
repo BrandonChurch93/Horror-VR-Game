@@ -123,6 +123,12 @@ Placed at the listener: the feet land 0.2 m to the left and right in turn.
 | `hand.flashlight.on`, `hand.flashlight.off` | 0.12 | hit | -20 | the state: `player.flashlight` changes | two very short bright clicks 30 ms apart over a small low tick: a slide switch | stand-in |
 | `hand.tablet.up`, `hand.tablet.down` | 0.50 | hit | -20 | the state: `player.tablet` changes | cloth and two short notes (rising for up, falling for down) | stand-in |
 | `hand.tablet.static` | 1.5 | loop | -14 | the state: the tablet is up while `effects.camerasOut` | high-passed noise with 20 small crackles: snow on the screen | stand-in |
+| `breath.calm.in.0`, `breath.calm.in.1` | 1.1 | hit | -24 | Waits for the list of sounds to name it (request R17): `breath`, every step it is heard, with `pace` `calm` (or the feet's `sneak`, `walk`): one breath in and out every 4 s | a band of noise sweeping up (in) or down (out) with a soft swell | stand-in |
+| `breath.hard.in.0`, `breath.hard.in.1` | 0.60 | hit | -24 | Waits for the list of sounds to name it (request R17): `breath` with `pace` `hard` (or `run`): three breaths in four seconds | the same, shorter and brighter, with a low band under it | stand-in |
+| `breath.calm.out.0`, `breath.calm.out.1` | 1.4 | hit | -24 | the same entry: the breath out | the same band falling, softer | stand-in |
+| `breath.hard.out.0`, `breath.hard.out.1` | 0.70 | hit | -24 | the same entry: the breath out | the same band falling | stand-in |
+| `heart.beat` | 0.45 | hit | -16 | Waits for the list of sounds to name it (request R17): `heartbeat`, every step it is heard; 64 beats a minute calm to 150 at its hardest, by the entry's `rate` or `fear` (0 to 1), or with neither by how near the warning music says a creature is. Not placed | two low thumps 0.16 s apart (58 and 50 Hz, each with a little of its octave) | stand-in |
+| `cloth.move.0` to `cloth.move.3` (4) | 0.23 to 0.26 | hit | -26 | Waits for the list of sounds to name it (request R17): `cloth`, every step the body moves, with `pace` as for the feet: about one rustle for two footfalls | a short band of noise with a quick flutter | stand-in |
 
 ## Noise makers
 
@@ -226,7 +232,8 @@ Each creature's sounds come from where its `creature` entry puts it, and move wi
 | `light.dead.resting` | 0.70 | hit | -15 | `dead switch` with why `resting` | a dull clack and a few faint ticks: the breaker still warm | stand-in |
 | `light.snuff` | 1 | hit | -15 | `light put out` (the Lamplighter put the room's light out) | a high ping, a soft breath of low noise and a hum falling away | stand-in |
 | `door.bang` | 1.2 | hit | -5 | `fire door bangs`; placed at the door | a heavy thud, two wooden knocks, a metal ring and a rattle | stand-in |
-| *hour chime, title, the catch hit* | | | | nothing in the list of sounds asks for them yet (see the end of this page) | not made | not made |
+| `hour.chime` | 3.2 | hit | -12 | Waits for the list of sounds to name it (request R17): `hour chime`, once, when the night's clock turns an hour. Not placed: heard wherever the guard is | one stroke of a small bell (392 Hz and four partials) | stand-in |
+| `catch.hit` | 1.6 | hit | -8 | Waits for the list of sounds to name it (request R17): `catch`, once, with the scream. On the creatures' bus, which a scream leaves open; not placed | a blow with nothing before it: a boom falling from 150 to 42 Hz, a crack of noise, and a low clang dying | stand-in |
 
 ## Film extras
 
@@ -257,7 +264,8 @@ what grows is the distance and nothing else: second by second, a music does not 
 | `music.listener.2` | 8 | loop | -6 | `music`, who `listener`: nearness 0.5 to 1 | four higher tones (2637 to 3520 Hz) the same way, chopped 13 times a second | stand-in |
 | `music.dawn` | 8 | hit | -10 | `dawn` with `chain` true (a win); on the music bus | a wide major chord of seven sawtooth tones opening slowly from dark to bright over 8 s, with a little air | stand-in |
 | `music.dawn.lost` | 6 | hit | -10 | `dawn` with `chain` false (a fault was left broken) | a five-note minor chord closing from bright to dark over 6 s | stand-in |
-| *title, trailer score* | | | | nothing asks for them yet | not made | not made |
+| `music.title` | 16 | loop | -9 | Waits for the list of sounds to name it (request R17): `title`, every step it plays; on the music bus. No rules step happens at the title, so it can also start from the game's phase (`N.title.byPhase` in `numbers.js`, off as shipped) | a slow low chord of six tones (73 to 294 Hz), each swelling in its own time, a far bell twice in 16 s, and low air | stand-in |
+| *trailer score* | | | | nothing asks for it yet | not made | not made |
 
 ## Speech
 
@@ -278,8 +286,10 @@ a few single reflections ahead of it; no recorded rooms), and a take never repla
 
 ## In the kit's list, not here yet
 
-- The hour chime, the heartbeat, the player's breath and cloth, the title music, the catch hit apart from the scream: no entry of the
-  list of sounds and no part of the state asks for them, so nothing would ever play them.
+- The hour chime, the heartbeat, the player's breath and cloth, the title music and the catch hit are made (see their rows above), and
+  `src/audio/table.js` plays them when the list of sounds gives `hour chime`, `heartbeat`, `breath`, `cloth`, `title` or `catch`. The
+  list does not give them yet (request R17), so today nothing plays them.
+- Ordinary doors: a door that the state names in `doors.shut` muffles what is behind it; the state does not carry that yet (request R18).
 - Doors, lockers and curtains apart from getting into and out of a hiding spot: the list gives no door opening or shutting but the
   fire doors.
 - The film extras and the trailer score (see Film extras).

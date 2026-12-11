@@ -160,6 +160,30 @@ async function live() {
     say({ ok: out.otherRate.rate === 44100 && top > 1e-3 && !out.otherRate.facts.missing.length, name: 'live: a browser that gives another rate than the one asked for still sounds',
       detail: `a context forced to ${out.otherRate.rate} Hz: ${out.otherRate.facts.loops.length} loops held after 8 steps, highest sample at the way out ${top.toFixed(3)}` });
   }
+  // the title's music by the game's phase: off as shipped; with N.title.byPhase it plays at the title and goes with the night's first step
+  {
+    const run = async (byPhase) => {
+      const q = await open('', SETUP);
+      if (byPhase) await q.evaluate(async () => { (await import('/src/audio/numbers.js')).N.title.byPhase = true; });
+      await q.evaluate(ATTACH); await q.evaluate(() => { window.__live.game.phase = 'title'; });
+      await q.keyboard.press('KeyW');
+      await q.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 60000 }).catch(() => {});
+      const has = () => window.__live.sound.facts().loops.includes('title');
+      if (byPhase) { await q.waitForFunction(has, null, { timeout: 20000 }).catch(() => {}); await q.waitForFunction(() => window.__peak() > 1e-3, null, { timeout: 20000 }).catch(() => {}); }
+      else await q.waitForFunction(() => window.__ctx.currentTime > 1, null, { timeout: 20000 }).catch(() => {});
+      const at = await q.evaluate(() => ({ loops: window.__live.sound.facts().loops, peak: window.__peak(), played: window.__live.sound.facts().played['music.title'] ?? 0 }));
+      await q.evaluate(() => { window.__live.game.phase = 'night'; window.__step(); });
+      await q.waitForFunction(() => { const l = window.__live.sound.facts().loops; return l.length > 0 && !l.includes('title'); }, null, { timeout: 20000 }).catch(() => {});
+      const night = await q.evaluate(() => ({ loops: window.__live.sound.facts().loops, played: window.__live.sound.facts().played['music.title'] ?? 0 }));
+      await q.close();
+      return { at, night };
+    };
+    const shipped = await run(false), on = await run(true);
+    out.title = { shipped, on };
+    say({ ok: shipped.at.loops.length === 0 && shipped.at.played === 0 && on.at.loops.join() === 'title' && on.at.peak > 1e-3 && on.at.played === 1 && on.night.loops.length > 0 && !on.night.loops.includes('title') && on.night.played === 1,
+      name: 'live: the title\'s music is ready and off; switched on, it plays at the title and goes with the night\'s first step',
+      detail: `as shipped (N.title.byPhase false), the game at its title, a key pressed: ${shipped.at.loops.length} loops, the title's music started ${shipped.at.played} times; with it true: loops held at the title: ${on.at.loops.join(', ') || 'none'}, highest sample at the way out ${on.at.peak.toFixed(3)}; after the night's first step: ${on.night.loops.length} loops held, the title's among them: ${on.night.loops.includes('title') ? 'yes' : 'no'}` });
+  }
   results.live = out;
 }
 
@@ -232,10 +256,10 @@ async function night() {
   results.night = { seed, skill, speed, slow, before, from, end: { ...end, gaps: undefined }, gaps: { count: gaps.length, mid, longest, late }, runs, holes, lowest, after: { ...after, meter: { ...M, list: undefined } }, afterScream, errors: errs };
   say({ ok: before.made === 0 && before.facts.context === 'not started', name: 'night: the real game with the hook makes no sound and no sound context before the first key',
     detail: `?mode=bot, the ${skill} scripted player, seed ${seed}: at rules step ${before.step} with no key pressed ${before.made} contexts were made, state "${before.facts.context}"` });
-  say({ ok: end.made === 1 && T.steps > 8 && M.heard > 0 && !f.missing.length && !f.unknown.length && kinds.includes('music') && kinds.includes('steps') && feet.length > 0 && (!T.musicSteps || musics.length > 0) && (!caught || (screams.length === 1 && afterScream > 1e-3)),
+  say({ ok: end.made === 1 && T.steps > 8 && M.heard > 0 && !f.missing.length && !f.unknown.length && kinds.includes('music') && kinds.includes('steps') && feet.length > 0 && (!T.musicSteps || musics.length > 0) && (!caught || (screams.length === 1 && afterScream > 1e-3)) && M.top < N.master.knee,
     name: 'night: after one key the night sounds to its end: steps, the warning music, and the catch',
     detail: `key pressed at rules step ${from}${speed > 1 ? `, then ${speed} body steps a picture` : ''}; the night ended "${n.reason}"${caught ? ' by ' + n.caughtBy : ''} at ${n.clock}; ${T.steps} lists played, of ${kinds.length} kinds (${kinds.map((k) => `${k} ${T.whats[k]}`).join(', ')}); ${cues.length} different cues started (${feet.length} of footsteps), ${f.dropped} dropped, ${f.missing.length} missing, ${f.unknown.length} kinds not known; most at once: ${T.loopsMost} loops, ${T.groupsMost} creatures; `
-      + `warning music asked in ${T.musicSteps} lists, started: ${musics.join(', ') || 'none'}; scream: ${screams.join(', ') || 'none'}, highest sample at the way out after it ${afterScream.toFixed(3)}; the way out was above 0.0001 in ${M.heard} of ${M.blocks} tenths of a second, highest sample ${M.top.toFixed(3)}; context "${end.state}" at ${f.rate} Hz` });
+      + `warning music asked in ${T.musicSteps} lists, started: ${musics.join(', ') || 'none'}; scream: ${screams.join(', ') || 'none'}, highest sample at the way out after it ${afterScream.toFixed(3)}; the way out was above 0.0001 in ${M.heard} of ${M.blocks} tenths of a second, highest sample ${M.top.toFixed(3)} (${(20 * Math.log10(Math.max(M.top, 1e-10))).toFixed(1)} dBFS; the master starts to bend at ${N.master.knee} and lets nothing past ${N.master.top}); context "${end.state}" at ${f.rate} Hz` });
   say({ ok: (speed > 1 || late > 3) && letInNight === 0 && !again.length && runs.length > 0 && holes === 0 && inNight.length > 20,
     name: 'night: a late picture lets no loop go',
     detail: `${speed > 1 ? `${speed} body steps a picture` : `played as a person plays, the page's processor slowed ${slow} times`}: ${gaps.length} pictures in the night, ${mid.toFixed(2)} s apart in the middle of them and ${longest.toFixed(2)} s at the longest, ${late} of them more than 0.75 s after the one before; `

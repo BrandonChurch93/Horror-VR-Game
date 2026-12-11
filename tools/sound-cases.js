@@ -74,6 +74,11 @@ function table() {
   for (const h of MAP.hides) T.push([`in hiding, ${h.code} (${h.kind}${h.entry === 'noisy' ? ', noisy' : ''})`, [{ what: 'in hiding', spot: h.code, noisy: h.entry === 'noisy' }], { ear: { x: h.x, z: h.y, yaw: 0 } }]);
   T.push(['out of hiding', [{ what: 'out of hiding' }]], ['dawn, the chain drops', [{ what: 'dawn', chain: true }], { ear: { x: 30, z: 33, yaw: Math.PI } }], ['dawn, a fault left', [{ what: 'dawn', chain: false }], { ear: { x: 30, z: 33, yaw: Math.PI } }],
     ['doors unchain', [{ what: 'doors unchain' }], { ear: { x: 30, z: 33, yaw: Math.PI } }]);
+  // the six the kit lists that the list of sounds does not name yet (R17): played the day their `what` comes
+  T.push(['hour chime', [{ what: 'hour chime', hour: 1 }]], ['heartbeat', [{ what: 'heartbeat' }]], ['heartbeat, hard', [{ what: 'heartbeat', fear: 1 }]],
+    ['breath, calm', [{ what: 'breath', pace: 'calm' }]], ['breath, hard', [{ what: 'breath', pace: 'hard' }]],
+    ['cloth, sneak', [{ what: 'cloth', pace: 'sneak' }]], ['cloth, walk', [{ what: 'cloth', pace: 'walk' }]], ['cloth, run', [{ what: 'cloth', pace: 'run' }]],
+    ['title', [{ what: 'title' }]], ['catch', [{ what: 'catch', who: 'statue' }]]);
   return T;
 }
 
@@ -237,8 +242,8 @@ async function clips() {
   const a = await A.render(busy(24, false)), b = await A.render(busy(24, true));
   const pa = A.peak(a), ra = rawPeak(a), pb = A.peak(b), rb = rawPeak(b);
   return { busy: { peak: pa, raw: ra, facts: a.facts }, pile: { peak: pb, raw: rb, facts: b.facts }, lines: [
-    line(pa < N.master.knee && ra < N.master.knee && !a.facts.dropped, 'nothing clips in a busy night', `two musics, three creatures in the room, running, three faults, a sting, a shatter at 2 m, a switch, a fire door and a scream: the highest sample is ${pa.toFixed(3)} of 1 (${dB(pa)} dBFS), under the ${N.master.knee} where the master starts to bend`),
-    line(pb < 1, 'a pile-up of everything at the feet bends and does not clip', `three musics at 1 m, twelve faults, a shatter every second and the rest, all within 2 m: the sum would reach ${rb.toFixed(2)}; what comes out peaks at ${pb.toFixed(3)} of 1; ${b.facts.dropped} one-shots were dropped at the limit of ${N.voices}`),
+    line(pa < N.master.knee && ra < N.master.knee && !a.facts.dropped, 'nothing clips in a busy night', `two musics, three creatures in the room, running, three faults, a sting, a shatter at 2 m, a switch, a fire door and a scream: the highest sample is ${pa.toFixed(3)} of 1 (${dB(pa)} dBFS), under the ${N.master.knee} where the master starts to bend; the sum before the master ${ra.toFixed(3)}`),
+    line(pb <= N.master.top + 1e-6 && rb > N.master.knee, 'a pile-up of everything at the feet bends and stays 1 dB under full scale', `three musics at 1 m, twelve faults, a shatter every second and the rest, all within 2 m: the sum would reach ${rb.toFixed(2)}; what comes out peaks at ${pb.toFixed(3)} of 1 (${dB(pb)} dBFS; the master bends towards ${N.master.top} and never reaches it); ${b.facts.dropped} one-shots were dropped at the limit of ${N.voices}`),
   ] };
 }
 
@@ -316,6 +321,12 @@ async function placing() {
   data.wall = { far, open, wall, shut };
   lines.push(line(wall.level < open.level - 6 && wall.centre < open.centre * 0.8 && shut.level < wall.level - 3, 'a wall between muffles: quieter and duller, by the way a sound must go round',
     `the alarm ${far.toFixed(1)} m off in the open hall: ${open.level} dBFS, weight centred at ${open.centre} Hz; the same distance off in the workshop, through two doorways: ${wall.level} dBFS, ${wall.centre} Hz; with the fire doors shut (\`effects.fireDoors\`): ${shut.level} dBFS, ${shut.centre} Hz`));
+  // an ordinary door, shut by the state (R18: `doors.shut`, a list of door codes). D3 is the workshop's door, D11 the hall's; D5 is not on the way
+  const doorsShut = (list) => level({ ear: here, add: () => alarm(there.x, there.z), state: () => ({ doors: { shut: list } }) });
+  const one = await doorsShut(['D3']), two = await doorsShut(['D3', 'D11']), other = await doorsShut(['D5']), plain = await level({ ear: here, add: () => alarm(there.x, there.z), state: () => ({ doors: ['D3'] }) });
+  data.doors = { wall, one, two, other, plain };
+  lines.push(line(one.level < wall.level - 3 && one.centre < wall.centre && two.level < one.level - 3 && other.level === wall.level && plain.level === one.level, 'a door the state says is shut muffles what is behind it',
+    `the same alarm in the workshop, both doors on the way open: ${wall.level} dBFS, ${wall.centre} Hz; with \`doors.shut\` naming the workshop's door: ${one.level} dBFS, ${one.centre} Hz; both doors: ${two.level} dBFS, ${two.centre} Hz; a door that is not on the way: ${other.level} dBFS (no change). The state does not carry \`doors\` yet (R18)`));
   // behind is duller than ahead
   const front = await level({ ear: HALL, add: () => [{ what: 'fault', job: 'J4', x: HALL.x, z: HALL.z - 5 }] }), behind = await level({ ear: HALL, add: () => [{ what: 'fault', job: 'J4', x: HALL.x, z: HALL.z + 5 }] });
   data.behind = { front, behind };
@@ -351,6 +362,7 @@ async function covered() {
     ...MAP.jobs.map((j) => [`fault ${j.code}`, () => [{ what: 'fault', job: j.code, ...at }]]),
     ['fixing a loud fault', () => [{ what: 'fixing', loud: true, job: 'J4', ...at }]], ['the radio', () => [{ what: 'lure', ...at }]],
     ['running in water', () => [{ what: 'steps', pace: 'run', x: HALL.x, z: HALL.z, wet: true }]],
+    ['the heart at its hardest, hard breath and cloth at a run', () => [{ what: 'heartbeat', fear: 1 }, { what: 'breath', pace: 'hard' }, { what: 'cloth', pace: 'run' }]],
     ['all twelve faults where they are, lights on, the mist, running in water', () => [...MAP.jobs.map((j) => ({ what: 'fault', ...job(j.code) })), { what: 'steps', pace: 'run', x: HALL.x, z: HALL.z, wet: true }], { lit: ['hall'], effects: { haze: true, water: ['hall'] } }],
   ];
   const ratio = (a, b) => +(10 * Math.log10(a / b)).toFixed(1);
@@ -445,6 +457,111 @@ async function state() {
   return { ...data, lines };
 }
 
+// A sound that is there and cannot be read is a fault. Every entry of the table, measured where it is meant to be heard
+// from (N.heard.from): held for N.heard.hold seconds if it comes every step, once if not; the loudest tenth of a second
+// of what it adds at the ear must reach N.heard.floor, or the entry must be in N.heard.quiet with the reason.
+async function heard() {
+  const H = N.heard, K = 2, n = Math.round(H.hold / dt), rows = [], faults = [], stale = [];
+  const far = { hands: RULES.hand.use, thrown: RULES.hand.throw ** 2 / RULES.hand.gravity, room: RULES.noise.room, creature: RULES.music * H.creature };
+  const rects = (id) => MAP.rooms.find((r) => r.id === id).rects;
+  // where the thing of an entry is, and its room
+  const spot = (kind, e) => {
+    if (e.job) { const j = MAP.jobs.find((q) => q.code === e.job); return { x: j.x, z: j.y, room: j.room }; }
+    if (e.room) { const s = MAP.switches.find((q) => q.room === e.room); return { x: s.x, z: s.y, room: e.room }; }
+    if (e.door) return { x: e.x, z: e.z, room: 'corridor' };
+    const t = MAP.noise.find((q) => q.x === e.x && q.y === e.z);
+    return { x: e.x, z: e.z, room: t ? t.room : 'hall' };
+  };
+  // an ear in the same room, `d` m from the thing or at the room's far end if that is nearer, looking at the thing
+  const earAt = (s, d) => {
+    let best = null;
+    for (const [x0, z0, x1, z1] of rects(s.room)) for (const cx of [x0 + 0.6, x1 - 0.6]) for (const cz of [z0 + 0.6, z1 - 0.6]) { const l = Math.hypot(cx - s.x, cz - s.z); if (!best || l > best.l) best = { cx, cz, l }; }
+    const k = Math.min(d, best.l) / best.l, x = s.x + (best.cx - s.x) * k, z = s.z + (best.cz - s.z) * k;
+    return { x: +x.toFixed(2), z: +z.toFixed(2), yaw: Math.atan2(-(s.x - x), -(s.z - z)) };
+  };
+  for (const [label, entries0, o = {}] of table()) {
+    const kind = label.split(',')[0], from = H.from[kind], held = H.held.includes(kind);
+    if (!from) { faults.push({ what: label, why: 'no place to hear it from in N.heard.from' }); continue; }
+    let ear = o.ear ?? HALL, entries = entries0, off = 0;
+    if (from === 'creature') { ear = { x: 18.5, z: HALL.z, yaw: -Math.PI / 2 }; off = far.creature; entries = [cr(entries0[0].who, ear.x + off, ear.z, { mode: entries0[0].mode, ear })]; }
+    else if (from !== 'ear') { const s = spot(kind, entries0[0]); ear = earAt(s, far[from]); off = Math.hypot(s.x - ear.x, s.z - ear.z); }
+    const base = o.with ? (i) => [...quietStep(), cr(o.with, 34 + i * 0.3, 18)] : quietStep;
+    const d = await added({ n, tail: 0.5, ear, base, baseKey: o.with ?? 'quiet', add: (i) => (held || i === K ? entries : []) });
+    let top = 0, at = 0; const end = n * dt + 0.5 - H.window;
+    for (let t = 0; t <= end + 1e-9; t += H.window / 2) { const v = A.rms(d, 'mix', t, t + H.window); if (v > top) { top = v; at = t; } }
+    const row = { what: label, kind, from, m: +off.toFixed(1), top: dB(top), at: +at.toFixed(2), mean: dB(A.rms(d, 'mix', held ? 0 : K * dt, held ? n * dt : K * dt + 1)), held };
+    const why = Object.entries(H.quiet).find(([k]) => label.startsWith(k));
+    row.quiet = why ? why[1] : null; rows.push(row);
+    if (row.top < H.floor && !why) faults.push({ what: label, why: `${row.top} dBFS from ${row.m} m` });
+    if (row.top >= H.floor && why) stale.push(label);
+  }
+  const under = rows.filter((r) => r.top < H.floor), q = worst(rows, 'top', 1), byFrom = {};
+  for (const r of rows) { const b = (byFrom[r.from] ??= { n: 0, low: r }); b.n++; if (r.top < b.low.top) b.low = r; }
+  const unused = Object.keys(H.quiet).filter((k) => !rows.some((r) => r.what.startsWith(k)));
+  return {
+    rows, far,
+    lines: [
+      line(!faults.length && !stale.length && !unused.length, 'every entry can be read where it is meant to be heard from, or is listed as meant to be quiet',
+        `${rows.length} entries; the loudest tenth of a second of each must reach ${H.floor} dBFS. The quietest of each kind of place: ${Object.entries(byFrom).map(([k, b]) => `${k === 'ear' ? 'at the guard' : `${k} (${+far[k].toFixed(1)} m, or the far end of the room)`}: "${b.low.what}" ${b.low.top} dBFS${b.low.m ? ` from ${b.low.m} m` : ''}`).join('; ')}. `
+        + `Under the floor and listed as meant: ${under.filter((r) => r.quiet).map((r) => `"${r.what}" ${r.top} dBFS from ${r.m} m`).join('; ') || 'none'}. `
+        + `Over the floor at their loudest and under it on average (over the ${H.hold} s an entry is held, or the first second of one that comes once): ${rows.filter((r) => r.top >= H.floor && r.mean < H.floor).map((r) => `"${r.what}" ${r.mean}`).join('; ') || 'none'}`
+        + (faults.length ? `. FAILED: ${faults.map((f) => `"${f.what}" (${f.why})`).join('; ')}` : '') + (stale.length ? `. Listed as quiet and not quiet: ${stale.join('; ')}` : '') + (unused.length ? `. Listed as quiet and not in the table: ${unused.join('; ')}` : '')),
+    ],
+  };
+}
+
+// The six cues the kit lists that the list of sounds does not name yet (R17): each plays when its `what` comes.
+async function six() {
+  const lines = [], data = {}, one = (what, o = {}) => [{ what, ...o }];
+  // the heart: how often it beats in 8 s, by what the entry says, and by the warning music when it says nothing
+  const beatsIn = async (label, add, base = quietStep) => { const d = await added({ n: 32, tail: 0.5, base, baseKey: label, add }); return { what: label, beats: d.facts.played['heart.beat'] ?? 0, level: dB(A.rms(d, 'effects', 0, 8)) }; };
+  const H = N.heart, hearts = [
+    await beatsIn('nothing near', () => one('heartbeat')), await beatsIn('the Listener at 8 m', () => one('heartbeat'), () => [near('listener', 8)]), await beatsIn('the Listener at the feet', () => one('heartbeat'), () => [near('listener', 0)]),
+    await beatsIn('fear 1', () => one('heartbeat', { fear: 1 })), await beatsIn('rate 100', () => one('heartbeat', { rate: 100 })), await beatsIn('the Statue at the feet', () => one('heartbeat'), () => [near('statue', 0)]),
+  ];
+  data.hearts = hearts;
+  const want = [H.rate[0], (H.rate[0] + H.rate[1]) / 2, H.rate[1], H.rate[1], 100, H.rate[1]].map((r) => r / 60 * 8);
+  lines.push(line(hearts.every((h, i) => Math.abs(h.beats - want[i]) <= 1.5) && hearts[2].level > hearts[1].level && hearts[1].level > hearts[0].level, 'the heart beats by what its entry says, and by how near a creature is when it says nothing',
+    `beats in 8 s: ${hearts.map((h, i) => `${h.what} ${h.beats} (${want[i].toFixed(1)} asked)`).join(', ')}; the effects stem holds ${hearts.map((h) => h.level).join(', ')} dBFS in the same order (under the Statue's music the effects give up the low part of the range, where the heart is, so that the music is not covered: the heart is quieter there than under the other two)`));
+  // breath and cloth: how many in 8 s, and that they stop
+  const count = async (what, o, start) => { const d = await added({ n: 48, tail: 0.5, add: (i) => (i < 32 ? one(what, o) : []) }); let c = 0; for (const [k, v] of Object.entries(d.facts.played)) if (k.startsWith(start)) c += v; return { count: c, level: dB(A.rms(d, 'mix', 0, 8)), after: dB(A.rms(d, 'mix', 11.5, 12.5)) }; };
+  const br = { calm: await count('breath', { pace: 'calm' }, 'breath.calm'), hard: await count('breath', { pace: 'hard' }, 'breath.hard'), run: await count('breath', { pace: 'run' }, 'breath.hard') };
+  const cl = { sneak: await count('cloth', { pace: 'sneak' }, 'cloth.'), walk: await count('cloth', { pace: 'walk' }, 'cloth.'), run: await count('cloth', { pace: 'run' }, 'cloth.') };
+  data.breath = br; data.cloth = cl;
+  lines.push(line(Math.abs(br.calm.count - N.breath.calm.rate * 16) <= 1 && Math.abs(br.hard.count - N.breath.hard.rate * 16) <= 1 && br.run.count === br.hard.count && br.hard.level > br.calm.level && br.calm.after < -90
+    && cl.sneak.count < cl.walk.count && cl.walk.count < cl.run.count && cl.run.after < -90, 'breath comes in and out by its pace, and cloth with the body; both stop with their entries',
+    `in 8 s: calm breath ${br.calm.count} halves (in or out) at ${br.calm.level} dBFS, hard ${br.hard.count} at ${br.hard.level} dBFS (the pace \`run\` gives the same ${br.run.count}); cloth: sneak ${cl.sneak.count} rustles at ${cl.sneak.level} dBFS, walk ${cl.walk.count} at ${cl.walk.level}, run ${cl.run.count} at ${cl.run.level}; 4 s after the last entry (a breath begun is let out): ${br.calm.after} and ${cl.run.after} dBFS`));
+  // the hour chime: once, not placed (the same in both ears wherever the ear is)
+  const chime = await added({ n: 20, tail: 0, add: (i) => (i === 2 ? one('hour chime', { hour: 1 }) : []) }), chimeFar = await added({ n: 20, tail: 0, ear: { x: 6, z: 5, yaw: 1 }, add: (i) => (i === 2 ? one('hour chime', { hour: 1 }) : []) });
+  data.chime = { level: dB(A.rms(chime, 'mix', 0.5, 1.5)), left: dB(A.rms(chime, 'mix', 0.5, 1.5, 0)), right: dB(A.rms(chime, 'mix', 0.5, 1.5, 1)), dock: dB(A.rms(chimeFar, 'mix', 0.5, 1.5)), played: chime.facts.played['hour.chime'] };
+  lines.push(line(data.chime.played === 1 && data.chime.level > -50 && Math.abs(data.chime.left - data.chime.right) < 0.1 && Math.abs(data.chime.level - data.chime.dock) < 0.1, 'the hour chime sounds once, the same wherever the guard stands',
+    `started ${data.chime.played} time; its first second in the Great Hall ${data.chime.level} dBFS (left ${data.chime.left}, right ${data.chime.right}), in the loading dock ${data.chime.dock} dBFS`));
+  // the catch hit: with the scream, before it in the list or after it; it is there at once, and the scream stays the loudest thing and whole.
+  // A chase to the catch: the creature 1 m off with its music at its fullest, the guard running; nothing after the scream's step
+  const chase = (who, entries) => script({ n: 7, tail: 3, base: () => [], add: (i) => [near(who, 1), cr(who, 30, 20.5, { mode: 'chase' }), { what: 'steps', pace: 'run', x: HALL.x, z: HALL.z }, ...(i === 6 ? entries : [])] });
+  const T0 = 6 * dt, when = (r) => { let p = 0, at = 0; for (const x of [r.ch[0], r.ch[1]]) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > p) { p = v; at = i / r.rate; } } return at; };
+  const hitOf = async (who, label, entries) => {
+    const d = await A.render(chase(who, entries)), only = await A.render(chase(who, one('scream', { who })));
+    const x = A.minus(d, only), t0 = A.firstOver(x, 'mix', 1e-4, 0), pk = A.peak(x, 'mix', t0, t0 + 0.3); let half = t0; while (half < t0 + 0.3 && A.peak(x, 'mix', t0, half + 1 / 48000) < pk / 2) half += 1 / 4800;
+    return { who, what: label, first: +(t0 - T0).toFixed(4), half: +((half - t0) * 1000).toFixed(1), peak: dB(pk), left: dB(A.peak(x, 'mix', T0 + N.scream.clear + 0.02, T0 + 0.3)), level: dB(A.rms(x, 'mix', t0, t0 + 0.5)), played: d.facts.played['catch.hit'],
+      full: +d.top.toFixed(3), raw: +rawPeak(d).toFixed(3), at: +(when(d) - T0).toFixed(3), alone: +only.top.toFixed(3), before: +A.peak(d, 'mix', 0, T0).toFixed(3), hash: await A.hash(d) };
+  };
+  const both = (who) => [...one('catch', { who }), ...one('scream', { who })];
+  const hits = []; for (const who of WHO) hits.push(await hitOf(who, 'the hit before the scream in the list', both(who)));
+  hits.push(await hitOf('statue', 'the hit after the scream in the list', both('statue').reverse()));
+  data.hits = hits;
+  lines.push(line(hits.every((h) => h.played === 1 && h.first >= 0 && h.first < 0.01 && h.half < 5 && h.peak > -20 && h.full < N.master.knee && h.raw < N.master.knee && h.at >= N.scream.clear && h.alone > h.before && dB(h.alone) > h.peak + 3) && hits[0].hash === hits[3].hash,
+    'the catch hit lands with the scream, at once, wherever it stands in the list; the scream stays the loudest thing and is not bent',
+    `a chase to the catch, the creature 1 m off with its music at its fullest: ` + hits.slice(0, 3).map((h) => `${NAME[h.who]}: the hit's first sound ${Math.round(h.first * 1000)} ms into the step, at half its peak ${h.half} ms later, its peak ${h.peak} dBFS, and ${h.left} dBFS left of it once the scream is going; the highest sample before the catch ${h.before}, of the scream without the hit ${h.alone} (${dB(h.alone)} dBFS), with it ${h.full} (${dB(h.full)} dBFS), ${Math.round(h.at * 1000)} ms into the step`).join('; ')
+    + `; the sum before the master never passes ${Math.max(...hits.map((h) => h.raw))}, under the ${N.master.knee} where it starts to bend. With the hit after the scream in the list the samples are the same (SHA-256 ${hits[3].hash.slice(0, 16)})`));
+  // the title's music: a loop while its entries last; it comes up, holds, and goes
+  const ti = await added({ n: 48, tail: 0, add: (i) => (i < 32 ? one('title') : []) }), secs = []; for (let t = 0; t < 12; t++) secs.push(dB(A.rms(ti, 'music', t, t + 1)));
+  data.title = { secs, effects: dB(A.rms(ti, 'effects', 0, 12)), played: ti.facts.played['music.title'] };
+  lines.push(line(data.title.played === 1 && secs[3] > -50 && Math.abs(secs[6] - secs[4]) < 3 && secs[11] < secs[6] - 40 && data.title.effects < -150, 'the title\'s music comes up, holds while its entries last, and goes',
+    `asked for 8 s: the music stem, each second: ${secs.join(' ')} dBFS; nothing of it in the effects stem`));
+  return { ...data, lines };
+}
+
 // Every cue of the bank: made, not silent, no bad number; and how much there is.
 async function bank() {
   const b = A.bank(), rows = []; let bad = 0, seconds = 0, bytes = 0;
@@ -457,5 +574,19 @@ async function bank() {
   return { rows, lines: [line(!bad, 'every stand-in is made in code, is not silent and holds no bad number', `${rows.length} cues, ${Math.round(seconds)} s of sound, ${Math.round(bytes / 1e6)} MB in memory once all are made; no file is read and nothing is fetched` + (bad ? `; FAILED: ${rows.filter((r) => r.bad).map((r) => r.name).join(', ')}` : ''))] };
 }
 
-export const PARTS = { bank, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, clips, same };
-export async function run(name, arg) { const t = performance.now(); const out = await PARTS[name](arg); out.ms = Math.round(performance.now() - t); return out; }
+export const PARTS = { bank, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, six, heard, clips, same };
+// Full scale: the highest sample of every render this page has made, part by part.
+const tops = {};
+async function top() {
+  const list = Object.entries(tops).filter(([, v]) => v.renders), most = list.reduce((a, b) => (b[1].top > a[1].top ? b : a), ['none', { top: 0 }]);
+  return { tops, seen: { ...A.seen }, lines: [line(A.seen.renders > 0 && A.seen.top <= N.master.top + 1e-6, 'the output never reaches full scale',
+    `${A.seen.renders} renders in ${list.length} parts of this check: the highest sample of any of them is ${A.seen.top.toFixed(3)} of 1 (${dB(A.seen.top)} dBFS), in the part "${most[0]}"; the master lets nothing past ${N.master.top} (${dB(N.master.top)} dBFS). By part: ${list.map(([k, v]) => `${k} ${v.top.toFixed(3)}`).join(', ')}`)] };
+}
+PARTS.top = top;
+export async function run(name, arg) {
+  const t = performance.now(), n0 = A.seen.renders, top0 = A.seen.top;
+  if (name === 'top') return PARTS.top();
+  A.seen.top = 0;
+  let out; try { out = await PARTS[name](arg); } finally { tops[name] = { renders: A.seen.renders - n0 + (tops[name]?.renders ?? 0), top: Math.max(A.seen.top, tops[name]?.top ?? 0) }; A.seen.top = Math.max(A.seen.top, top0); }
+  out.ms = Math.round(performance.now() - t); return out;
+}
