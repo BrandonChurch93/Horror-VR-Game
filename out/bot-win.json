@@ -1,0 +1,150 @@
+{
+ "pass": true,
+ "fails": [],
+ "player": "careful",
+ "firstSeed": 1,
+ "nights": [
+  {
+   "night": 1,
+   "seed": 1,
+   "win": true,
+   "reason": "dawn",
+   "caughtBy": null,
+   "endT": 719.75,
+   "clock": "5:59 AM",
+   "jobs": [
+    "J4",
+    "J9",
+    "J7"
+   ],
+   "jobsFixed": 3,
+   "order": [
+    "listener",
+    "statue",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H4",
+    "H12",
+    "H14",
+    "H18",
+    "H19",
+    "H21"
+   ],
+   "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+  }
+ ],
+ "phases": [
+  "night",
+  "dawn",
+  "title"
+ ],
+ "speed": 240,
+ "size": "960x540",
+ "tier": "desktop",
+ "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "commit": "38f71c2",
+ "bodySteps": 43612,
+ "soundsHeard": {
+  "music": 2864,
+  "creature": 5400,
+  "wake": 3,
+  "fault": 660,
+  "fault starts": 3,
+  "out of hiding": 3,
+  "steps": 508,
+  "fixing": 42,
+  "hunt starts": 3,
+  "fault fixed": 3,
+  "in hiding": 3,
+  "hunt ends": 3,
+  "sting": 2,
+  "light on": 1,
+  "breaker pops": 1,
+  "dawn": 1
+ },
+ "sameInNode": [
+  {
+   "seed": 1,
+   "same": true,
+   "node": {
+    "reason": "dawn",
+    "endT": 719.75,
+    "jobsFixed": 3,
+    "caughtBy": null
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "01 night 1 begins.jpg",
+   "why": "the first picture of the night"
+  },
+  {
+   "file": "02 night 1 12.03 AM hidden in H22.jpg",
+   "why": "hidden in H22"
+  },
+  {
+   "file": "03 night 1 12.23 AM a fault at work.jpg",
+   "why": "a fault at work"
+  },
+  {
+   "file": "04 night 1 12.35 AM fixing a fault J4.jpg",
+   "why": "fixing a fault J4; a fault at work"
+  },
+  {
+   "file": "05 night 1 12.47 AM hidden in H8.jpg",
+   "why": "hidden in H8"
+  },
+  {
+   "file": "06 night 1 12.55 AM listener near.jpg",
+   "why": "hidden in H8; listener near"
+  },
+  {
+   "file": "07 night 1 1.41 AM hidden in H8.jpg",
+   "why": "hidden in H8"
+  },
+  {
+   "file": "08 night 1 2.27 AM hidden in H8.jpg",
+   "why": "hidden in H8"
+  },
+  {
+   "file": "09 night 1 2.43 AM hidden in H13.jpg",
+   "why": "hidden in H13"
+  },
+  {
+   "file": "10 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "11 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "12 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "13 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "14 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "15 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "16 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "17 title after night 1.jpg",
+   "why": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+  }
+ ],
+ "minutes": 3.8
+}

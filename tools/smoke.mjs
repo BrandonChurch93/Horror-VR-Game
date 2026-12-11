@@ -1,6 +1,7 @@
 // npm run smoke
 // Builds nothing: opens each mode in the test browser, checks it starts without an error, and walks the player a little in live mode.
 import { serve, launch, openGame, args } from './lib/harness.mjs';
+import { playing } from './lib/play.mjs';
 const a = args({});
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
@@ -10,17 +11,19 @@ try {
     const { page, info, errors } = await openGame(browser, site.url, { mode, take: 'court-sweep' }, { width: 960, height: 540 });
     let extra = {};
     if (mode === 'live') {
-      // the title, a click to start the night, then a walk
+      // the title, a click to start the night, then a walk. Every wait is on the game's own steps (tools/lib/play.mjs): W is held
+      // until the page has seen it and the player has gone 0.5 m, for at most 5 seconds of game time
+      const P = await playing(page);
       const title = await page.evaluate(() => window.__game.screen().title);
-      await page.mouse.click(480, 270);
-      await page.waitForFunction(() => window.__game.screen().phase === 'night', null, { timeout: 20000 });
+      await P.click();
+      const began = await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step >= 1, null, 10);
       const from = await page.evaluate(() => window.__game.night().player);
-      await page.keyboard.down('KeyW');
-      await page.waitForTimeout(4000);
-      await page.keyboard.up('KeyW');
-      extra = await page.evaluate(() => ({ step: window.__game.info().step, rulesStep: window.__game.night().step, player: window.__game.night().player }));
-      extra = { title, step: extra.step, rulesStep: extra.rulesStep, walked: +Math.hypot(extra.player.x - from.x, extra.player.z - from.z).toFixed(2) };
-      if (!(title && extra.step > 0 && extra.rulesStep > 0 && extra.walked > 0.3)) pass = false;
+      await P.down('KeyW');
+      const went = await P.within(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 0.5; }, [from.x, from.z], 5);
+      await P.up('KeyW');
+      extra = await page.evaluate(() => ({ step: window.__game.clock().steps, rulesStep: window.__game.night().step, player: window.__game.night().player }));
+      extra = { title, began: began.ok, step: extra.step, rulesStep: extra.rulesStep, walked: +Math.hypot(extra.player.x - from.x, extra.player.z - from.z).toFixed(2), walkTook: { pictures: went.pictures, steps: went.steps } };
+      if (!(title && began.ok && went.ok && extra.step > 0 && extra.rulesStep > 0)) pass = false;
     } else if (mode === 'autopilot') await page.waitForTimeout(2500);
     else extra = await page.evaluate(() => window.__game.renderFrame(10));
     if (errors.length) pass = false;
