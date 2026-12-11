@@ -21,6 +21,7 @@
     "xrtest": "node tools/xrtest.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
+    "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },
   "dependencies": {
