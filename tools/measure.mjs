@@ -1,36 +1,113 @@
 // npm run measure
-// Frame time for each setting on the test take, and the largest picture this machine will draw. Writes out/measure.json.
+// What a frame costs, in counts, for the Play settings (quest, desktop): the live page drawing the game from a fixed
+// list of standing points (config/measure.json). Counts mean the same on every machine; frame times do not, and the
+// machines this is written on draw in software. One table, written to out/measure.json.
+//   npm run measure                       every standing point, quest and desktop
+//   npm run measure -- --tier quest       one setting
+//   npm run measure -- --point corridor   one standing point
+//   npm run measure -- --search           the court from a ring of eyes and headings, heaviest first (to choose court-heaviest)
+//   npm run measure -- --times            the older table as well: frame times in capture mode and the largest picture
+//   --dist                                draw from the built site instead of src/
+//   --mode capture                        the same points through capture mode (a check that live mode's counts are the drawing path's)
+//   --detail                              each row carries the list of pictures and their computed bytes
+//   --jobs 3                              pages open at once
+// How a point is counted: the page is opened as ?mode=live&tier=<setting>&take=spot&eye=..&aim=.., so it is live mode's
+// renderer, drawing size and settings; one frame is drawn from the point through the same drawView() the live loop
+// uses, and the counts of that frame are read straight after. A fresh page for each point, so programs and textures
+// are those of the start view plus this one view.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { args, serve, launch, openGame, ROOT } from './lib/harness.mjs';
 
-const a = args({ take: 'court-sweep', n: 5 });
+const a = args({});
+const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/measure.json'), 'utf8'));
+const SHOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
+const tiers = a.tier ? String(a.tier).split(',') : CFG.tiers;
+const [W, H] = a.size ? String(a.size).split('x').map(Number) : CFG.size;
+let points = CFG.points.map((p) => ({ fov: CFG.fov, torch: 1, ...p }));
+if (a.point) points = points.filter((p) => String(a.point).split(',').includes(p.id));
+if (a.search) {
+  // the court (0..20 by 30..40): eyes on a grid at standing height, eight headings each
+  points = [];
+  for (const x of [1, 5.5, 10, 14.5, 19]) for (const z of [31, 35, 39]) for (let k = 0; k < 8; k++) {
+    const h = k * Math.PI / 4;
+    points.push({ id: `court@${x},${z}/${k * 45}`, what: 'search', eye: [x, 1.62, z], aim: [x + Math.sin(h) * 10, 1.5, z + Math.cos(h) * 10], fov: CFG.fov, torch: 1 });
+  }
+}
+
+const mb = (b) => +(b / 1048576).toFixed(1);
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
-const cases = [['quest', 1280, 720], ['desktop', 1280, 720], ['desktop', 1920, 1080], ['film', 1920, 1080], ['film', 3840, 2160]];
-const out = { when: new Date().toISOString(), gpu: !!process.env.GAME_GPU, rows: [] };
+const out = {
+  what: 'counts of one frame, live mode, from fixed standing points; texture and vertex bytes are computed from sizes and formats, not read from the card',
+  when: new Date().toISOString(), commit: execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(), gpu: !!process.env.GAME_GPU,
+  window: `${W}x${H}`, rows: [],
+};
 try {
-  for (const [tier, w, h] of cases) {
-    const { page, info } = await openGame(browser, site.url, { mode: 'capture', tier, take: a.take, w, h });
-    out.card = info.gl.card; out.gl = info.gl; out.commit = info.commit;
-    const r = await page.evaluate(async ({ n }) => {
-      const g = window.__game, times = [];
-      g.renderFrame(0); g.finish(); // first frame compiles programs: not counted
-      for (let i = 1; i <= n; i++) { const t = performance.now(); g.renderFrame(i * 40); g.finish(); times.push(performance.now() - t); }
-      const d = g.renderFrame(180); const gl = document.getElementById('view').getContext('webgl2');
-      return { times, calls: d.calls, triangles: d.triangles, buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight] };
-    }, { n: Number(a.n) });
-    const s = [...r.times].sort((x, y) => x - y);
-    out.rows.push({ tier, size: `${w}x${h}`, drew: r.buffer.join('x'), medianMs: +s[Math.floor(s.length / 2)].toFixed(1), worstMs: +s[s.length - 1].toFixed(1), calls: r.calls, triangles: r.triangles });
+  for (const tier of tiers) {
+    const budget = SHOW.tiers[tier]?.budget ?? null;
+    const todo = [...points], rows = new Map();
+    const one = async (p) => {
+      const { page, info, errors } = await openGame(browser, site.url, { mode: a.mode ?? 'live', tier, take: 'spot', ...(a.detail ? { counts: 'detail' } : {}), ...(a.mode === 'capture' ? { w: W, h: H } : {}), eye: p.eye.join(','), aim: p.aim.join(','), fov: p.fov, torch: p.torch }, { width: W, height: H });
+      out.card = info.gl.card;
+      // the first frame from a new point also draws what is drawn once (the moon's shadow map): count the second
+      const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
+      await page.close();
+      if (!f) throw new Error('this build does not report the counts of a frame (info().gl.frame): ' + errors.join(' | '));
+      const row = {
+        tier, point: p.id, drew: f.drew.join('x'),
+        triangles: f.triangles, calls: f.calls, trianglesWhole: f.trianglesWhole,
+        shadowMaps: f.shadow.maps, shadowTriangles: f.shadow.triangles, shadowCalls: f.shadow.calls,
+        scenePasses: f.passes.scene, screenPasses: f.passes.screen, passes: f.passes.shadowMaps + f.passes.scene + f.passes.screen,
+        programs: f.programs, textures: f.textures, texturesCounted: f.texturesCounted, textureMB: mb(f.textureBytes),
+        texturesWhole: f.texturesWhole, textureWholeMB: mb(f.textureBytesWhole), geometries: f.geometries, vertexMB: mb(f.vertexBytes), points: f.points,
+      };
+      if (budget) {
+        // over or under the working budget of this setting (config/showcase.json, tiers.<setting>.budget)
+        const over = [];
+        for (const [k, v] of Object.entries({ triangles: row.triangles, calls: row.calls, programs: row.programs, textureMB: row.textureWholeMB, shadowMaps: row.shadowMaps, passes: row.passes })) {
+          if (typeof budget[k] === 'number' && v > budget[k]) over.push(`${k} ${v} > ${budget[k]}`);
+        }
+        row.budget = over.length ? 'OVER: ' + over.join('; ') : 'under';
+      }
+      if (first.passes.shadowMaps !== f.passes.shadowMaps) row.firstFrame = { triangles: first.triangles, calls: first.calls, shadowMaps: first.passes.shadowMaps };
+      if (a.detail) row.list = f.list;
+      if (errors.length) row.errors = errors;
+      rows.set(p.id, row);
+      console.log(JSON.stringify(row));
+    };
+    // a few pages at a time: counts do not depend on how long a frame took
+    await Promise.all(Array.from({ length: Math.max(1, Number(a.jobs ?? 3)) }, async () => { while (todo.length) await one(todo.shift()); }));
+    for (const p of points) out.rows.push(rows.get(p.id));
+  }
+  if (a.search) out.rows.sort((x, y) => y.triangles - x.triangles);
+
+  if (a.times) {
+    // the older table: frame time for each setting on the test take in capture mode, and the largest picture this machine draws
+    out.times = [];
+    for (const [tier, w, h] of [['quest', 1280, 720], ['desktop', 1280, 720], ['desktop', 1920, 1080], ['film', 1920, 1080], ['film', 3840, 2160]]) {
+      const { page } = await openGame(browser, site.url, { mode: 'capture', tier, take: 'court-sweep', w, h });
+      const r = await page.evaluate(async () => {
+        const g = window.__game, times = [];
+        g.renderFrame(0); g.finish(); // first frame compiles programs: not counted
+        for (let i = 1; i <= 5; i++) { const t = performance.now(); g.renderFrame(i * 40); g.finish(); times.push(performance.now() - t); }
+        return { times };
+      });
+      const s = [...r.times].sort((x, y) => x - y);
+      out.times.push({ tier, size: `${w}x${h}`, medianMs: +s[Math.floor(s.length / 2)].toFixed(1), worstMs: +s[s.length - 1].toFixed(1) });
+      await page.close();
+    }
+    const { page } = await openGame(browser, site.url, { mode: 'capture', tier: 'film', take: 'court-sweep', w: 7680, h: 4320 });
+    out.largest = await page.evaluate(() => { const gl = document.getElementById('view').getContext('webgl2'); window.__game.renderFrame(0); return { asked: '7680x4320', drew: gl.drawingBufferWidth + 'x' + gl.drawingBufferHeight }; });
     await page.close();
   }
-  // largest picture: ask for 8K and see what the drawing buffer really is
-  const { page } = await openGame(browser, site.url, { mode: 'capture', tier: 'film', take: a.take, w: 7680, h: 4320 });
-  out.largest = await page.evaluate(() => { const gl = document.getElementById('view').getContext('webgl2'); window.__game.renderFrame(0); return { asked: '7680x4320', drew: gl.drawingBufferWidth + 'x' + gl.drawingBufferHeight, error: gl.getError() }; });
-  fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'out/measure.json'), JSON.stringify(out, null, 2));
-  console.table(out.rows);
-  console.log('largest', out.largest, '\ncard', out.card);
-} finally { await browser.close(); await site.close(); }
 
+  const file = path.join(ROOT, a.search ? 'out/measure-search.json' : 'out/measure.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
+  console.table(out.rows.map(({ tier, point, triangles, calls, shadowMaps, shadowTriangles, passes, programs, textures, textureMB, textureWholeMB, vertexMB, budget }) => ({ tier, point, triangles, calls, shadowMaps, shadowTriangles, passes, programs, textures, textureMB, textureWholeMB, vertexMB, ...(budget ? { budget } : {}) })));
+  if (out.times) { console.table(out.times); console.log('largest', out.largest); }
+  console.log('card', out.card, '\nwrote', path.relative(ROOT, file));
+} finally { await browser.close(); await site.close(); }
 process.exit(0);

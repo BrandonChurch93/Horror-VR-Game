@@ -101,13 +101,32 @@
  },
  "faults": true,
  "hand": {
-  "_note": "For a real player only; the scripted players and the Round 15 numbers never read this. Not set by the kit: first values chosen by the build team, Dec 11, 2026. use: how near the body must be to a switch, a fault, a hiding spot or a lure to act on it (m). reach: the furthest the rules accept such an act from (m); wider than use because the rules hear of it up to a quarter second later. lure: how long each lure sounds (s). lureRest: how long before it can be set going again (s).",
+  "_note": "For a real player only; the scripted players and the Round 15 numbers never read this. Not set by the kit: first values chosen by the build team, Dec 11, 2026. use: how near the body must be to a switch, a fault, a hiding spot or a lure to act on it (m). reach: the furthest the rules accept such an act from (m); wider than use because the rules hear of it up to a quarter second later. lure: how long each lure sounds (s). lureRest: how long before it can be set going again (s). body: the body's half width on the walking grid (m); small, because the grid already keeps a body's room clear of walls and furniture (0.3 m, measured at the office wall). eye, crouch: eye height standing and crouched (m). fov: the view's angle (degrees). bump: how near the body's middle must pass to knock a thing standing on the floor (m). brush: how near to the closest place it can stand, for a thing on furniture (m). auto: how near sets off a thing that goes off by itself (m). throw: the speed a thing leaves the hand at (m/s). gravity: m/s2.",
   "reach": 3,
   "use": 1.3,
   "lure": {
    "N8": 15,
    "N27": 0.25
   },
-  "lureRest": 30
+  "lureRest": 30,
+  "body": 0.04,
+  "eye": 1.62,
+  "crouch": 1.0,
+  "fov": 75,
+  "bump": 0.45,
+  "brush": 0.15,
+  "auto": 0.9,
+  "throw": 9,
+  "gravity": 9.81
+ },
+ "stage": {
+  "_note": "How the game shows a night; no rule reads this. Not set by the kit: first values chosen by the build team, Dec 11, 2026. catch: seconds to turn to the creature, seconds it is in the face, seconds of black, metres from the eyes to the middle of its head at the end of the lunge, the part of the time in the face that the lunge takes (lunge), and for the Statue, which never moves in the light (kit/13 item 5), the part of that time its beam gutters (gutter), how many flickers, and the lit part of each flicker (lit). dawn: seconds on the front doors, seconds of the closing words. lamp: a room light's strength (candela), colour and reach (m), and how many can burn at once. feed: the tablet's camera picture, its size in pixels and how many body steps between redraws. nightSight: the plain light the cameras see by. firstNight: how many seconds later the second and third wake come with the tuning panel's \"first night\" switch on (kit/13: a minute). wakeStep: seconds a creature takes, as it wakes, to come from where the map has it waiting to where the rules have it (the Statue steps down from its plinth).",
+  "catch": { "turn": 0.2, "face": 1.2, "black": 1.6, "reach": 0.45, "lunge": 0.25, "gutter": 0.6, "flickers": 5, "lit": 0.35 },
+  "dawn": { "doors": 3.5, "words": 3 },
+  "lamp": { "candela": 70, "color": "#ffd9a8", "reach": 13, "pool": 8, "span": 11 },
+  "feed": { "width": 480, "height": 270, "every": 6 },
+  "nightSight": 0.7,
+  "firstNight": 60,
+  "wakeStep": 1.0
  }
 }

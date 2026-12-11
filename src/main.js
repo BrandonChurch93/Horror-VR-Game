@@ -6,6 +6,8 @@ import ROOMS from '../data/rooms.json';
 import PROPS from '../data/props.json';
 import STATUES from '../data/statues.json';
 import freeUrl from '../data/free.u8?url';
+import navUrl from '../data/nav.json?url';
+import sightUrl from '../data/sight.u8?url';
 import { Random } from './core/random.js';
 import { Clock } from './core/time.js';
 import { makeRenderer, glFacts } from './core/renderer.js';
@@ -15,12 +17,11 @@ import { loadAir } from './world/air.js';
 import { loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
 import { buildDust } from './world/dust.js';
-import { makePlayer } from './game/player.js';
+import { makeGame } from './game/game.js';
 import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
-import { installXR } from './xr/index.js';
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -231,7 +232,8 @@ const app = {
   setSamples(n) { samplesOverride = n > 0 ? n : null; return n; },
   film: () => ({ fps: SHOW.film.fps, targetSeconds: SHOW.film.targetSeconds, takes: Object.keys(TAKES), cut: null }),
   filmState(n) { if (!take) throw new Error('load a take first'); return take.view(n); },
-  night: () => null, // the rules state, once the rules engine runs in the browser
+  night: () => null, // the rules state: the game sets this in live and bot mode
+  game: null, speed: () => 1,
   drawFrame(n) { if (!take) throw new Error('load a take first'); drawView(take.view(n), n); },
 };
 const ready = installInterface(app);
@@ -304,21 +306,48 @@ async function boot() {
     return;
   }
 
-  // live: keyboard and mouse
-  const player = makePlayer({ start: MAP.start, free, NX: 600, NY: 400, res: 0.1, speeds: RULES.player ?? { walk: 2, run: 4, sneak: 1 } });
-  player.bind(canvas);
-  note.textContent = 'Click to look. W A S D to walk, Shift to run, Ctrl to sneak, F for the flashlight. Grey-box stand-ins: nothing here is final.';
-  // VR (src/xr): while a headset session runs, xr.frame draws both eyes and the flat drawing below is skipped
-  const xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, player, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player ?? { walk: 2, run: 4, sneak: 1 }, note });
-  let last = 0;
+  // live and bot: the game. Title, the night, caught or dawn, and back. In bot mode a scripted player plays it
+  // (?mode=bot&bot=careless|average|careful&nights=N&speed=K: K body steps to a picture, for a night that is over sooner).
+  const bot = mode === 'bot' ? (params.get('bot') ?? 'average') : null;
+  const game = await makeGame({
+    scene, camera, renderer, canvas, map: MAP, rules: RULES, free, navUrl, sightUrl, seed, project: SHOW.project.name, commit: app.info().commit,
+    bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,
+    hideFromCameras: () => [dust],
+  });
+  standIns.visible = false;                                  // the game has its own, which move
+  app.game = game;
+  app.night = () => game.state();
+  // speed: body steps to a picture in bot mode (1: real time, as a person plays). Outside the night (the catch, dawn, the title)
+  // at most 6 steps go by between pictures, and a picture is always drawn at the step the game changes from one to the next.
+  let speed = bot ? Math.max(1, Math.floor(Number(params.get('speed')) || 1)) : 1;
+  app.speed = (k) => { if (bot && k >= 1) speed = Math.floor(k); return speed; };
+  let last = 0, xr = null;
   const loop = (ms) => {
     const dt = last ? (ms - last) / 1000 : 0;
     last = ms;
-    if (xr.frame(dt)) return;
-    clock.feed(dt, () => player.step());
-    drawView(player.view(clock.alpha, clock.seconds + clock.alpha / 60), clock.step);
+    if (xr && xr.frame(dt)) return;                          // a headset is on: the VR code stepped and drew this picture
+    if (speed > 1) {
+      const was = game.phase, most = was === 'night' ? speed : Math.min(speed, 6);
+      for (let k = 0; k < most && game.phase === was; k++) clock.advance(() => game.step());
+      clock.alpha = 0;
+    } else clock.feed(dt, () => game.step());
+    drawView(game.frame(clock.alpha), clock.step);
   };
-  renderer.setAnimationLoop(loop);   // the page's own frames when flat, the headset's when in VR
+
+  // ==== HOOKS ==== (R6) The other helpers' lines go here and nowhere else in this file: each is one import at the top,
+  // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: step, frame, onSounds,
+  // setSource, body, state, screen, phase), `app` (window.__game), `renderer`, `scene`, `camera`, `canvas`, `clock`, `params`.
+  //   sound (src/audio/):  attachSound(game)        game.onSounds(fn): see src/game/SOUNDS.md
+  //   VR (src/xr/, R9), live mode only; its lines wait here until src/xr/ is on `build`:
+  //     if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
+  //       player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
+  //     `player` is now the game's body (game.body.state: x, z, yaw, pitch, eye), not the old src/game/player.js, which is gone.
+  //     In a headset the night must still step: clock.feed(dt, () => game.step()), the view from game.frame(clock.alpha),
+  //     and the sticks reach the body through game.setSource(source) (src/game/input.js), never by moving the body.
+  //   Play settings:       the probe and the loading step
+  // ==== END OF HOOKS ====
+
+  renderer.setAnimationLoop(loop);                           // one loop with and without a headset
   ready();
 }
 boot().catch((e) => { note.textContent = 'Could not start: ' + e.message; console.error(e); });
