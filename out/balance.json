@@ -1,6 +1,7 @@
 {
  "nights": 1500,
  "seed0": 0,
+ "distances": "path search on demand",
  "players": {
   "careless": {
    "winPct": 4.7,
@@ -36,6 +37,6 @@
    "dawnWithFaultBroken": 58
   }
  },
- "seconds": 41,
+ "seconds": 61,
  "pass": true
 }

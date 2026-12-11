@@ -5,7 +5,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 ## Status
 
 - Build: running since Dec 10, 2026 (Brandon: "You may start build everything start to finish")
-- Phase: 0, Ground truth
+- Phase: 1, The look sample (Phase 0 finished Dec 10, 11:51 PM MT)
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -29,8 +29,8 @@ The Builder's memory. Read it at the start of every run and after every compacti
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
 | --- | --- | --- | --- |
-| 0 | Ground truth: repo, kit, scaffold, tools, measurements | The plan and the first status | in progress |
-| 1 | The look sample: the Sculpture court finished to the Film setting | One still beside its room picture, a six second clip | pending |
+| 0 | Ground truth: repo, kit, scaffold, tools, measurements | The plan and the first status | done |
+| 1 | The look sample: the Sculpture court finished to the Film setting | One still beside its room picture, a six second clip | in progress |
 | 2 | The grey-box night: the whole game on stand-ins | The live address and how to open it on the Quest | pending |
 | 3 | The museum: the other 13 rooms | Each room's still as it lands | pending |
 | 4 | The three creatures, one at a time, with their catches | A sheet, two stills and three catches per creature | pending |
@@ -54,7 +54,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - [x] Frame time per setting on a test room in the test browser; largest picture; recorded under Workspace record (`npm run measure`)
 - [x] Blender 4.5.3 LTS at `/home/user/workspace/tools/blender-4.5.3-linux-x64/blender`; `pipeline/blender/selftest.py` bakes light on the processor and exports glTF
 - [x] `npm run nav`: path search on demand (`src/sim/paths.js`), `--rebuild` writes `data/dist.u16`, `--parity` compares with the Round 15 table: PASS, no entry differs
-- [ ] Simulator moved to shared modules for browser and Node, results unchanged (next: `src/sim/paths.js` is ready for it)
+- [x] Simulator moved to shared modules for browser and Node, results unchanged: `src/sim/night.js` (the rules), `src/sim/paths.js` (distances), `src/sim/presets.js`. The frozen Round 15 files are in `tools/frozen/` and are only used by `npm run balance -- --original`
 
 ## Units
 
@@ -124,7 +124,7 @@ MEASURED Dec 10, 2026:
 
 MEASURED Dec 10, 2026:
 
-- Helper commands that exist: `npm run balance`, `clock`, `gate`, `still`, `determinism`, `measure`, `nav`, `smoke`, `build`, `dev`
+- Helper commands that exist: `npm run balance` (and `-- --original`, `-- --table`), `clock`, `gate`, `still`, `determinism`, `measure`, `nav`, `smoke`, `rules:browser`, `build`, `dev`
 - Package registry: three 0.187.0, iwer 2.9.2, @iwsdk/core 1.2.0, three-mesh-bvh 0.10.1, three-gpu-pathtracer 0.0.31, postprocessing 6.39.6, n8ao 2.1.1, @recast-navigation/core 0.44.0, @dimforge/rapier3d-compat 0.21.0, vite 8.4.2
 - Blender 4.5.3: `https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` or `https://mirror.clarkson.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz` (377 MB). `download.blender.org` answers 403. Installed Dec 10 at `/home/user/workspace/tools/blender-4.5.3-linux-x64/` (outside the repo)
 - Python: 3.12 and uv; pip has trimesh, pymeshlab, xatlas, fast-simplification
@@ -231,6 +231,11 @@ none
 - Path search parity, Dec 10, 11:46 PM MT: 65,108,761 distances compared with the Round 15 table, 0 differ. PASS (`out/nav-parity.json`).
 - Blender self-test, Dec 10: bake and glTF export ran headless. PASS.
 
+- Rules against the frozen Round 15 simulator, Dec 10, 11:51 PM MT: 180 of 180 scripted nights give identical results (frozen file with the table; the game's rules with path search and the small caches the browser uses). PASS (`out/balance-original.json`).
+- Rules in the browser, Dec 10, 11:51 PM MT: 12 of 12 scripted nights identical between Node and the test browser; a whole scripted night takes 338 ms there. PASS (`out/rules-browser.json`).
+- Balance through the game's rules with path search, Dec 10, 11:51 PM MT: careless 4.7, average 54.7, careful 71.2 percent wins over 1,500 nights each (61 s). Round 15: 4.7, 54.7, 71.2. PASS.
+- The Round 15 distance table is symmetric (checked Dec 10), so a distance may be read from either end's row.
+
 ## Failed QA items
 
 none
@@ -238,7 +243,7 @@ none
 ## Last report block
 
 - Dec 10, 11:13 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers).
-- Dec 10, 11:46 PM MT: second status. Quality clock confirmed at 36 hours; Phase 0 steps done except the rules moving into the browser; pictures 02 and 03 sent. Three decisions still open (ElevenLabs cap, Tripo, helpers). Next status picture number: 04.
+- Dec 10, 11:46 PM MT: second status. Quality clock confirmed at 36 hours; all Phase 0 steps done; Phase 0 finished; pictures 02 and 03 sent. Three decisions still open (ElevenLabs cap, Tripo, helpers). Next status picture number: 04.
 
 ## Push log
 
@@ -251,4 +256,5 @@ none
 
 - Dec 10, 10:38 PM to Dec 10, 2026, 11:07 PM MT: kit written, rules file made and checked, audit done, master plan assembled. Next: repo, wake-up, then the rest of Phase 0.
 - Dec 10, 11:07 PM to 11:27 PM MT: repo pushed, wake-up set, first status, creature descriptions corrected against the approved pictures.
-- Dec 10, 11:27 PM to 11:46 PM MT: quality clock set to 36 hours (Brandon). Blender installed and self-tested. Scaffold: Vite, three r187, seeded random, fixed steps, the museum grey-box from the map data, flashlight with a shadow, dust, keyboard and mouse walking on the free grid. Frame interface and capture mode. Helpers: still, determinism, measure, nav, smoke. Determinism PASS, path search parity PASS. Next: move the Round 15 rules into shared modules for browser and Node on top of `src/sim/paths.js`, re-run the balance, then Phase 1 (the Sculpture court look sample).
+- Dec 10, 11:27 PM to 11:46 PM MT: quality clock set to 36 hours (Brandon). Blender installed and self-tested. Scaffold: Vite, three r187, seeded random, fixed steps, the museum grey-box from the map data, flashlight with a shadow, dust, keyboard and mouse walking on the free grid. Frame interface and capture mode. Helpers: still, determinism, measure, nav, smoke. Determinism PASS, path search parity PASS. 
+- Dec 10, to 11:51 PM MT: the rules moved to `src/sim/night.js`; identical to the frozen simulator night for night, identical in the browser, balance unchanged. Phase 0 gate met (push succeeded, records written). Next: Phase 1, the Sculpture court look sample: film-quality drawing path first (many samples a frame, soft shadows, beam fog, glow, grain), then stone, oak, brass and glass, then the scanned sculpture, then the still, the Play view and the six second clip. The rules still run a whole night in one call; Phase 2 splits that into steps for a real player, guarded by `npm run balance -- --original`.

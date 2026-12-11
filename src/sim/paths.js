@@ -38,13 +38,18 @@ export function makePaths(nav, { keep = 1500 } = {}) {
     return out;
   }
 
-  const rows = new Map(); // insertion order = age
+  // kept rows: read in one step; when full, the row used longest ago makes room
+  const rows = new Array(N).fill(null), stamp = new Float64Array(N);
+  let kept = 0, tick = 0;
   function row(a) {
-    let r = rows.get(a);
-    if (r) { if (keep) { rows.delete(a); rows.set(a, r); } return r; }
+    let r = rows[a];
+    if (r) { stamp[a] = ++tick; return r; }
     r = search(a);
-    if (keep) { rows.set(a, r); if (rows.size > keep) rows.delete(rows.keys().next().value); }
+    if (keep) {
+      if (kept >= keep) { let old = -1, os = Infinity; for (let i = 0; i < N; i++) if (rows[i] && stamp[i] < os) { os = stamp[i]; old = i; } rows[old] = null; kept--; }
+      rows[a] = r; stamp[a] = ++tick; kept++;
+    }
     return r;
   }
-  return { N, search, row, weightGap, get kept() { return rows.size; } };
+  return { N, search, row, has: (a) => rows[a] !== null, weightGap, get kept() { return kept; } };
 }
