@@ -45,7 +45,7 @@ export async function makeGame(o) {
   // the one line on how the night went
   function lineFor(M) {
     const when = clockText(M.endT, session.cfg.night), fixed = `${M.jobsFixed} of ${session.cfg.jobs.count} faults fixed`;
-    const what = (code) => body.jobs.find((j) => j.code === code).what.toLowerCase();
+    const what = (code) => { const w = body.jobs.find((j) => j.code === code).what; return w[0].toLowerCase() + w.slice(1); };
     if (M.reason === 'caught') return `Night ${nightNo}: ${names[['statue', 'lamp', 'listener'].indexOf(M.caughtBy)]} caught you at ${when}, with ${fixed}.`;
     if (M.win) return `Night ${nightNo}: you made it to 6 AM with all ${session.cfg.jobs.count} faults fixed. The chain dropped from the front doors.`;
     return `Night ${nightNo}: 6 AM came with ${fixed}. Still broken: ${M.faultsAtEnd.map(what).join(', ')}. The doors stayed chained.`;
@@ -119,7 +119,7 @@ export async function makeGame(o) {
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
     things.show(session, nt, drop);
-    if (phase === 'night') tablet.draw({ scene, hide: o.hideFromCameras?.() ?? [] });
+    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [] });
     screens.prompt(phase === 'night' ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0);
     if (phase === 'caught') {
@@ -140,6 +140,16 @@ export async function makeGame(o) {
     return v;
   }
 
+  function walkUp(m) {
+    for (const add of [0.4, 0.7, 1.0]) for (let k = 0; k < 48; k++) {
+      const a = k * Math.PI / 24, cx = Math.cos(a), cz = Math.sin(a), r0 = m.knock + add;
+      if (!body.ok(m.x + cx * r0, m.z + cz * r0)) continue;
+      let r = r0; while (r > 0.02 && body.ok(m.x + cx * (r - 0.02), m.z + cz * (r - 0.02))) r -= 0.02;
+      if (r <= m.knock - 0.04) return [+(m.x + cx * r0).toFixed(3), +(m.z + cz * r0).toFixed(3)];
+    }
+    return null;
+  }
+
   screens.title('', startNight);
   if (o.tune !== false) tuning = buildTuning({ live, base: o.rules, show: !!o.tune, project: o.project, commit: o.commit, get session() { return session; }, get night() { return nightNo; }, seed });
   if (brain) startNight();
@@ -150,15 +160,18 @@ export async function makeGame(o) {
     // the rules state of the night in play (or of the last one), with where the game is
     state() { return session ? { phase, night: nightNo, ...session.state() } : { phase, night: 0 }; },
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible }; },
+    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
       hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock })),
+      // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, from: walkUp(o) })),
     }),
+    // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
+    set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
     put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },

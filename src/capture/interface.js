@@ -1,6 +1,6 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put() (the game, in live and bot mode),
+// screen(), start(), nights(), tuning(), things(), put(), set() (the game, in live and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
 async function sha256(bytes) {
@@ -32,7 +32,9 @@ export function installInterface(app) {
     tuning: () => app.game?.log() ?? null,
     things: () => app.game?.places() ?? null,          // where every switch, hiding spot, fault and noise maker is
     put: (x, z, faceX, faceZ) => app.game?.put(x, z, faceX, faceZ) ?? false,   // for tests only: stands the player at a place, facing a point
+    set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
     onSounds: (fn) => app.game?.onSounds(fn),          // fn(sounds, told, session) after every step of the rules (src/game/SOUNDS.md)
+    clock: () => app.clock(),                          // { steps, pictures }: body steps since the page opened (60 to a second of game time) and pictures drawn in live and bot mode
     speed: (k) => app.speed(k),                        // bot mode: body steps to a picture
     // draws frame n of the loaded take and nothing else
     renderFrame(n) { app.drawFrame(n); return { frame: n, calls: app.renderer.info.render.calls, triangles: app.renderer.info.render.triangles }; },

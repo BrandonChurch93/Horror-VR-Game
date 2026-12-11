@@ -1,0 +1,143 @@
+{
+ "pass": true,
+ "fails": [],
+ "player": "average",
+ "firstSeed": 5,
+ "nights": [
+  {
+   "night": 1,
+   "seed": 5,
+   "win": false,
+   "reason": "jobs left broken",
+   "caughtBy": null,
+   "endT": 719.75,
+   "clock": "5:59 AM",
+   "jobs": [
+    "J7",
+    "J4",
+    "J9"
+   ],
+   "jobsFixed": 2,
+   "order": [
+    "statue",
+    "listener",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H3",
+    "H5",
+    "H12",
+    "H14",
+    "H17",
+    "H19"
+   ],
+   "line": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the pa loops the closing announcement. The doors stayed chained."
+  }
+ ],
+ "phases": [
+  "night",
+  "dawn",
+  "title"
+ ],
+ "speed": 240,
+ "size": "960x540",
+ "tier": "desktop",
+ "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "commit": "dc03dbe",
+ "bodySteps": 43600,
+ "soundsHeard": {
+  "music": 2864,
+  "creature": 5320,
+  "wake": 3,
+  "steps": 553,
+  "fault": 1392,
+  "fault starts": 3,
+  "sting": 4,
+  "hunt starts": 4,
+  "knocked": 1,
+  "in hiding": 10,
+  "hunt ends": 4,
+  "out of hiding": 9,
+  "fixing": 35,
+  "fault fixed": 2,
+  "light on": 1,
+  "breaker pops": 1,
+  "dawn": 1
+ },
+ "sameInNode": [
+  {
+   "seed": 5,
+   "same": true,
+   "node": {
+    "reason": "jobs left broken",
+    "endT": 719.75,
+    "jobsFixed": 2,
+    "caughtBy": null
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "01 night 1 begins.jpg",
+   "why": "the first picture of the night"
+  },
+  {
+   "file": "02 night 1 12.03 AM tablet up.jpg",
+   "why": "tablet up"
+  },
+  {
+   "file": "03 night 1 12.35 AM hidden in H20.jpg",
+   "why": "hidden in H20; statue hunting near"
+  },
+  {
+   "file": "04 night 1 1.05 AM hidden in H18.jpg",
+   "why": "hidden in H18"
+  },
+  {
+   "file": "05 night 1 2.11 AM tablet up.jpg",
+   "why": "tablet up"
+  },
+  {
+   "file": "06 night 1 2.25 AM a fault at work.jpg",
+   "why": "hidden in H18; a fault at work"
+  },
+  {
+   "file": "07 night 1 2.45 AM statue near.jpg",
+   "why": "hidden in H18; statue near; a fault at work"
+  },
+  {
+   "file": "08 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "09 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "10 night 1 dawn, the front doors.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "11 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "12 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "13 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "14 night 1 dawn, the words.jpg",
+   "why": "dawn"
+  },
+  {
+   "file": "15 title after night 1.jpg",
+   "why": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the pa loops the closing announcement. The doors stayed chained."
+  }
+ ],
+ "minutes": 2.9
+}
