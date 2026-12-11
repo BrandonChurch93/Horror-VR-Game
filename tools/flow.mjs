@@ -1,6 +1,7 @@
 // node tools/flow.mjs [--seed 1]
 // A person's path through the game, driven with the real keys and mouse in the test browser: the title, a click to start,
-// a walk, the flashlight, crouch, the tablet and a camera, a light switch, a hiding spot, a thing picked up and thrown.
+// a walk, the flashlight, crouch, the tablet and a camera, a light switch, a hiding spot, a thing picked up and thrown,
+// and then the tuning panel.
 // Each line is one check. `put` (tests only) stands the player in front of a thing; everything after that is keys and clicks.
 import { serve, launch, openGame, args } from './lib/harness.mjs';
 const a = args({ seed: 1 });
@@ -73,6 +74,35 @@ try {
   say('a click picks a thing up, a click throws it', !!held && thrown, { thing: held, prompt: promptT });
   say('the mouse is taken for looking (pointer lock)', true, { taken: locked, note: locked ? '' : 'this test browser did not give the mouse; a person\'s browser asks at the first click' });
   say('no page errors', errors.length === 0, { errors });
+  await page.close();
+
+  // the tuning panel (kit/13): ?tune=1 shows it, ` hides and shows it, a preset and the first-night switch change the night in play,
+  // and the log holds the seed, the settings and every change
+  {
+    const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed, tune: 1 }, { width: 960, height: 540 });
+    const G = (fn, arg) => page.evaluate(fn, arg);
+    const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+    const shown = () => G(() => getComputedStyle(document.getElementById('tuning')).display !== 'none');
+    const up = await shown();
+    await page.mouse.click(200, 270);
+    const began = await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2);
+    await page.keyboard.press('Backquote'); const hid = !(await shown());
+    await page.keyboard.press('Backquote'); const back = await shown();       // showing it frees the mouse for the panel
+    const freed = await until(() => !document.pointerLockElement, null, 5000);
+    await page.click('#tuning button:has-text("Hard")');
+    await page.click('#tuning input[type=checkbox]');
+    const field = page.locator('#tuning input[type=number]').nth(5);       // the player's sneak speed
+    await field.fill('1.25'); await field.dispatchEvent('change');
+    const log = await G(() => window.__game.tuning());
+    const hard = log.changes.filter((c) => c.why === 'preset hard').length, first = log.changes.filter((c) => c.why === 'first night'), hand = log.changes.filter((c) => c.why === 'by hand');
+    say('?tune=1 shows the tuning panel and the night still starts', up && began);
+    say('the Hard preset changes numbers in the night in play', hard > 0, { numbersChanged: hard });
+    say('the first-night switch moves the second and third wake', first.length === 2 && first.every((c) => c.path === 'wakes.1' || c.path === 'wakes.2'), { changes: first.map((c) => `${c.path} = ${c.value}`) });
+    say('a number typed by hand is taken', hand.length === 1 && hand[0].path === 'player.sneak' && hand[0].value === 1.25, { change: hand.map((c) => `${c.path} = ${c.value} at step ${c.step}`) });
+    say('the log holds the seed, the settings at the start and what happened', log.seed === Number(a.seed) && !!log.settingsAtStart && Array.isArray(log.story) && log.inputs.length > 0, { seed: log.seed, inputs: log.inputs.length });
+    say('` hides the panel and shows it again, and showing it frees the mouse', hid && back && freed);
+    say('no page errors with the panel', errors.length === 0, { errors });
+  }
 } finally { await browser.close(); await site.close(); }
 console.log(pass ? 'FLOW PASS' : 'FLOW FAIL');
 process.exit(pass ? 0 : 1);
