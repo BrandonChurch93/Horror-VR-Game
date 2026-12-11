@@ -1,0 +1,154 @@
+{
+  "what": "how light each standing point is with the flashlight off, live mode: mean level of the picture (0 to 255) and the share of it under 2 of 255",
+  "when": "2026-12-11T21:14:17.607Z",
+  "commit": "e19b6bc",
+  "gpu": false,
+  "window": "1280x720",
+  "rows": [
+    {
+      "tier": "quest",
+      "point": "start",
+      "meanLevel": 21.94,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "court-arch",
+      "meanLevel": 16.58,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "court-nw",
+      "meanLevel": 6.45,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "court-se",
+      "meanLevel": 11.47,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "court-west",
+      "meanLevel": 19.1,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "hall-arch",
+      "meanLevel": 34.59,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "hall-corner",
+      "meanLevel": 26.92,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "corridor",
+      "meanLevel": 73.95,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "dock",
+      "meanLevel": 17.46,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "line-galleries",
+      "meanLevel": 14.77,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "line-court",
+      "meanLevel": 34.9,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "quest",
+      "point": "line-north",
+      "meanLevel": 17.25,
+      "shareUnder2of255": 0
+    },
+    {
+      "tier": "desktop",
+      "point": "start",
+      "meanLevel": 18.31,
+      "shareUnder2of255": 0.0736
+    },
+    {
+      "tier": "desktop",
+      "point": "court-arch",
+      "meanLevel": 16.88,
+      "shareUnder2of255": 0.077
+    },
+    {
+      "tier": "desktop",
+      "point": "court-nw",
+      "meanLevel": 7.16,
+      "shareUnder2of255": 0.2778
+    },
+    {
+      "tier": "desktop",
+      "point": "court-se",
+      "meanLevel": 12.24,
+      "shareUnder2of255": 0.1686
+    },
+    {
+      "tier": "desktop",
+      "point": "court-west",
+      "meanLevel": 24.54,
+      "shareUnder2of255": 0.0136
+    },
+    {
+      "tier": "desktop",
+      "point": "hall-arch",
+      "meanLevel": 35.95,
+      "shareUnder2of255": 0.041
+    },
+    {
+      "tier": "desktop",
+      "point": "hall-corner",
+      "meanLevel": 27.89,
+      "shareUnder2of255": 0.0563
+    },
+    {
+      "tier": "desktop",
+      "point": "corridor",
+      "meanLevel": 57.22,
+      "shareUnder2of255": 0.0065
+    },
+    {
+      "tier": "desktop",
+      "point": "dock",
+      "meanLevel": 13.98,
+      "shareUnder2of255": 0.0975
+    },
+    {
+      "tier": "desktop",
+      "point": "line-galleries",
+      "meanLevel": 12.28,
+      "shareUnder2of255": 0.0993
+    },
+    {
+      "tier": "desktop",
+      "point": "line-court",
+      "meanLevel": 27.11,
+      "shareUnder2of255": 0.0248
+    },
+    {
+      "tier": "desktop",
+      "point": "line-north",
+      "meanLevel": 14.78,
+      "shareUnder2of255": 0.0919
+    }
+  ],
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

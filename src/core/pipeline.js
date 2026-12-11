@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { at } from './random.js';
 import { GRADE_GLSL, TORCH_PROFILE_GLSL } from './look.js';
 import { installCounts } from './counts.js';
+import { setPlay } from './play.js';
 
 // The drawing path. Three settings share it:
 //   direct  the scene straight to the screen, graded inside each material (Quest)
@@ -263,7 +264,11 @@ export function makePipeline(renderer) {
   return {
     get path() { return draw?.path ?? 'direct'; },
     get samples() { return draw?.samples ?? 1; },
-    configure(d, l) { draw = d; look = l; build(); },
+    configure(d, l) {
+      draw = d; look = l;
+      setPlay(d);   // the Play settings' floor light and creature glow (play.js); the Film setting names neither
+      build();
+    },
     setSize(w, h) { if (w !== W || h !== H) { W = w; H = h; build(); } },
 
     // frame: the frame number (seeds the grain and the sample pattern); lights: { torch, moon }

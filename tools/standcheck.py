@@ -69,3 +69,44 @@ elif cmd == 'measure':
             dr.rectangle([ox, oy, ox + dr.textlength(lab, font=font) + 10, oy + 24], fill=(0, 0, 0)); dr.text((ox + 5, oy + 3), lab, fill=(255, 255, 255), font=font)
     sh.save(out, quality=88)
     print(json.dumps(res))
+elif cmd == 'beside':
+    # a core of the body against the strips beside it, in one picture of live play
+    a = rgb(sys.argv[2]); l = lum(a)
+    core = json.loads(sys.argv[3]); sides = json.loads(sys.argv[4]); whole = json.loads(sys.argv[5]); out, title = sys.argv[6], sys.argv[7]
+    def part(b):
+        x0, y0, x1, y1 = clip(b, l.shape); return l[y0:y1, x0:x1].ravel()
+    body = part(core); beside = np.concatenate([part(b) for b in sides]); wide = part(json.loads(sys.argv[8]))
+    res = {
+        'bodyPixels': int(body.size), 'besidePixels': int(beside.size),
+        'bodyMeanLuminance': round(float(body.mean()), 2) if body.size else None,
+        'besideMeanLuminance': round(float(beside.mean()), 2) if beside.size else None,
+        'difference': round(float(abs(body.mean() - beside.mean())), 2) if body.size and beside.size else None,
+        'bodyMedian': round(float(np.median(body)), 2) if body.size else None,
+        'besideMedian': round(float(np.median(beside)), 2) if beside.size else None,
+        # the edges: the lightest twentieth of the body's full width at the trunk against the lightest twentieth beside it
+        'bodyWideP95': round(float(np.percentile(wide, 95)), 2) if wide.size else None,
+        'besideP95': round(float(np.percentile(beside, 95)), 2) if beside.size else None,
+        'edgeDifference': round(float(np.percentile(wide, 95) - np.percentile(beside, 95)), 2) if wide.size and beside.size else None,
+        'frameMeanLuminance': round(float(l.mean()), 2),
+        'picture': out,
+    }
+    x0, y0, x1, y1 = clip(whole, l.shape)
+    crop = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8))
+    k = max(1, min(6, 520 // max(1, crop.size[1])))
+    big = crop.resize((crop.size[0] * k, crop.size[1] * k), Image.NEAREST)
+    lit = Image.fromarray(np.clip(a[y0:y1, x0:x1] * 4, 0, 255).astype(np.uint8)).resize(big.size, Image.NEAREST)
+    font = ImageFont.load_default()
+    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf', 'C:/Windows/Fonts/arial.ttf'):
+        try: font = ImageFont.truetype(f, 15); break
+        except OSError: pass
+    top = 46; wide = max(2 * big.size[0] + 10, 900)
+    sh = Image.new('RGB', (wide, top + big.size[1]), (0, 0, 0)); dr = ImageDraw.Draw(sh)
+    dr.text((6, 4), 'Horror VR Game - ' + title, fill=(255, 255, 255), font=font)
+    dr.text((6, 24), 'left: as drawn. right: four times brighter. body %s, beside it %s, difference %s of 255. white: the core measured; grey: the strips beside it' % (res['bodyMeanLuminance'], res['besideMeanLuminance'], res['difference']), fill=(200, 200, 200), font=font)
+    for col, im in enumerate((big, lit)):
+        ox = col * (big.size[0] + 10); sh.paste(im, (ox, top))
+        for b, colr in [(core, (255, 255, 255))] + [(s, (120, 120, 120)) for s in sides]:
+            bx0, by0, bx1, by1 = clip(b, l.shape)
+            dr.rectangle([ox + (bx0 - x0) * k, top + (by0 - y0) * k, ox + (bx1 - x0) * k, top + (by1 - y0) * k], outline=colr)
+    sh.save(out, quality=92)
+    print(json.dumps(res))

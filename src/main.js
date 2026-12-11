@@ -23,6 +23,7 @@ import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
+import { attachSound } from './audio/index.js'; // HOOK
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -345,6 +346,7 @@ async function boot() {
   if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
     player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
   //   Play settings:       the probe and the loading step
+  attachSound(game);                                         // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset
