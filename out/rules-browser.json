@@ -1,8 +1,8 @@
 {
  "nights": 12,
  "identical": 12,
- "browserSetupMs": 60,
- "browserMsPerNight": 244,
+ "browserSetupMs": 52,
+ "browserMsPerNight": 233,
  "rowsKept": 1500,
  "pass": true
 }
