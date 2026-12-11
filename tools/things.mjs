@@ -1,0 +1,280 @@
+// npm run things                 Everything the night's list names, one by one, in the real 3D game in the test browser, on real keys
+//                                and clicks: the 12 faults and their fixes, the tablet's 9 camera views, the 16 light switches,
+//                                the 23 hiding spots (open and shut) and the 33 noise makers (thrown, set going or knocked).
+//                                Pictures in out/work/things/; the record is out/things.json.
+//   --only faults,hides,makers   run some of the parts (faults also does the cameras and the switches, in the same night)
+//   --seed 1                     the night the faults, cameras, switches and noise makers are tried in
+//
+// What a test may do that a player cannot, and nothing else: `put` stands the player in front of a thing (no walking there), and
+// `set` changes rules numbers before the night starts, as the tuning panel does: the three wakes are put off (nothing hunts the
+// tester), and for the faults part all twelve faults are asked for in the first seconds. These are not balanced nights.
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+
+const a = args({ seed: 1, only: 'faults,hides,makers' });
+const parts = String(a.only).split(','), seed = Number(a.seed);
+const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+const dir = path.join(ROOT, 'out/work/things');
+fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+const size = { width: 960, height: 540 }, T0 = Date.now();
+const NO_WAKES = [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6]];
+
+let pass = true; const checks = [], record = { seed, parts: {} };
+const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ check, ok, ...more }); console.log(JSON.stringify({ check, ok, ...more })); };
+
+// two nights whose shut hiding spots are not the same ones, so that every spot is open in one of them (found in Node: which spots
+// are shut is the first thing a seed decides)
+async function hideSeeds() {
+  const { createSim } = await import('../src/sim/night.js');
+  const { loadWorld } = await import('./lib/world-node.mjs');
+  const sim = createSim(loadWorld(path.join(ROOT, 'data'), { losTable: false, keep: 200 }));
+  const cfg = structuredClone(rules); delete cfg._from;
+  const open = (s) => Array.from(sim.openNight(cfg, null, s, {}).hideOpen);
+  const first = open(seed);
+  for (let s = seed + 1; s < seed + 5000; s++) { const o = open(s); if (o.every((v, i) => v || first[i])) return [seed, s]; }
+  throw new Error('no second night found that opens the spots the first one shuts');
+}
+
+const site = await serve({ dist: !!a.dist }), browser = await launch();
+
+// one night in the browser, with the helpers every part uses
+async function night(sd, sets) {
+  const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: sd }, size);
+  const G = (fn, arg) => page.evaluate(fn, arg);
+  const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+  for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
+  await G(() => { window.__heard = []; window.__game.onSounds((list) => { for (const e of list) if (!['music', 'creature', 'steps', 'fault', 'fixing'].includes(e.what)) window.__heard.push(e); }); });
+  await page.mouse.click(480, 270);
+  if (!(await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2))) throw new Error('the night did not start');
+  const tap = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(250); await page.keyboard.up(key); await page.waitForTimeout(150); };
+  const state = () => G(() => window.__game.night());
+  const prompt = () => G(() => window.__game.screen().prompt);
+  const pictures = (n = 3) => G((n) => new Promise((done) => { const f = () => (--n <= 0 ? done(true) : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  const mark = () => G(() => window.__heard.length);
+  // was a sound heard since `from`? what: its name; key, value: one field of it that must match
+  const heard = (what, key, value, from = 0, ms = 10000) => until(([w, k, v, i]) => window.__heard.slice(i).some((e) => e.what === w && e[k] === v), [what, key, value, from], ms);
+  const shot = (name) => page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 88 });
+  // stands the player where the words under the view match `want` for the thing at `at`; tries the thing's own point of the
+  // walking grid, then places nearer to it. Returns the words, or null.
+  async function stand(at, node, want) {
+    const places = [];
+    if (node) {
+      places.push(node);
+      const dx = node[0] - at[0], dz = node[1] - at[1], d = Math.hypot(dx, dz) || 1;
+      for (const r of [1.0, 0.7]) if (d > r) places.push([at[0] + dx / d * r, at[1] + dz / d * r]);
+    }
+    for (const r of [0.7, 1.0, 0.45, 1.2]) for (let k = 0; k < 12; k++) places.push([at[0] + Math.cos(k * Math.PI / 6) * r, at[1] + Math.sin(k * Math.PI / 6) * r]);
+    for (const p of places) {
+      if (!(await G(([p, at]) => window.__game.put(p[0], p[1], at[0], at[1]), [p, at]))) continue;
+      if (await until((w) => new RegExp(w).test(window.__game.screen().prompt), want, 1500)) return prompt();
+    }
+    return null;
+  }
+  // a click of the mouse; the first click in a browser may only take the mouse for looking, so `done` is checked and it clicks again
+  async function click(done, arg) {
+    for (let k = 0; k < 3; k++) { await page.mouse.click(480, 270); if (await until(done, arg, 3000)) return true; }
+    return false;
+  }
+  return { page, errors, G, until, tap, state, prompt, pictures, mark, heard, shot, stand, click, things: await G(() => window.__game.things()) };
+}
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+try {
+  // ---------------------------------------------------------------- the 12 faults, then the 9 cameras, then the 16 switches
+  if (parts.includes('faults')) {
+    const N = await night(seed, [...NO_WAKES, ['jobs.count', 12], ['jobs.first', 1], ['jobs.tail', rules.night - 13], ['jobs.jitter', 0]]);
+    const { G, until, tap, state, things } = N;
+    const all = await until(() => window.__game.night().faults.length === 12, null, 60000);
+    const s0 = await state();
+    say('asked for twelve, all 12 faults break in one night', all, { broke: s0.faults.map((f) => f.code).join(' '), at: s0.clock });
+    const e0 = s0.effects;
+    say('with all twelve broken, every effect the rules name is on', e0.dark && e0.haze && e0.camerasOut && e0.pa && e0.mask && e0.strobe && e0.fireDoors && e0.water.length > 0,
+      { dark: e0.dark, haze: e0.haze, camerasOut: e0.camerasOut, pa: e0.pa, mask: e0.mask, strobe: e0.strobe, fireDoors: e0.fireDoors, water: e0.water });
+    // the breaker is out: a switch only clicks
+    { const sw = things.switches[0], m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: light switch \\(the breaker is out\\)');
+      await tap('KeyE');
+      const click = await N.heard('dead switch', 'why', 'breaker', m), dark = !(await state()).lit.includes(sw.room);
+      say('with the breaker tripped a light switch only clicks', !!words && click && dark, { room: sw.room, words }); }
+    // the cameras are out: the tablet has no picture (seen in the picture kept; the words on the tablet are drawn, not text)
+    await tap('Tab'); await until(() => window.__game.night().player.tablet === true); await N.pictures(4); await N.shot('00 the tablet with the cameras out');
+    await tap('Tab'); await until(() => window.__game.night().player.tablet === false);
+
+    const flagOf = { J1: 'dark', J3: 'haze', J6: 'strobe', J9: 'pa', J10: 'fireDoors', J11: 'camerasOut' }, rows = [];
+    for (const f of things.faults) {
+      const row = { code: f.code, what: f.what, room: f.room, words: null, fixed: false, sound: false, heldSeconds: null, rulesSeconds: null, effectOff: null };
+      const before = await state();
+      row.words = await N.stand([f.x, f.z], f.node, '^Hold E: ' + esc(f.fix));
+      if (row.words) {
+        await N.pictures(2); await N.shot(`fault ${f.code} broken, ${f.what}`);
+        const m = await N.mark(), t0 = (await state()).t, me = before.faults.find((q) => q.code === f.code);
+        row.rulesSeconds = me.secs;
+        await N.page.keyboard.down('KeyE');
+        row.fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, f.code, me.secs * 4000 + 20000);
+        await N.page.keyboard.up('KeyE');
+        const after = await state();
+        row.heldSeconds = +(after.faults.find((q) => q.code === f.code).fixedAt - t0).toFixed(2);
+        row.sound = await N.heard('fault fixed', 'job', f.code, m, 4000);
+        if (flagOf[f.code]) row.effectOff = before.effects[flagOf[f.code]] === true && after.effects[flagOf[f.code]] === false;
+        if (f.code === 'J4' || f.code === 'J12') row.effectOff = after.effects.water.length < before.effects.water.length;
+        if (f.code === 'J2' || f.code === 'J8') row.effectOff = before.effects.mask === true && after.effects.mask === ['J2', 'J8'].some((c) => c !== f.code && after.faults.find((q) => q.code === c).fixedAt < 0);
+      }
+      rows.push(row);
+      console.log(JSON.stringify(row));
+    }
+    const good = rows.filter((r) => r.words && r.fixed && r.sound && r.effectOff !== false);
+    say('each of the 12 faults: the words say how, holding E fixes it, its sound is sent, its effect ends', good.length === 12, { fixed: good.length, of: 12, notFixed: rows.filter((r) => !good.includes(r)).map((r) => r.code) });
+    const slow = rows.filter((r) => r.fixed && !(r.heldSeconds >= r.rulesSeconds - 0.26 && r.heldSeconds <= r.rulesSeconds + 1.01));
+    say('each fix takes the seconds the rules give it (held to the next quarter second, give or take one slow picture)', slow.length === 0, { held: Object.fromEntries(rows.map((r) => [r.code, `${r.heldSeconds} of ${r.rulesSeconds}`])) });
+    const e1 = (await state()).effects;
+    say('with all twelve fixed, no effect is left on', !e1.dark && !e1.haze && !e1.camerasOut && !e1.pa && !e1.mask && !e1.strobe && !e1.fireDoors && e1.water.length === 0, { at: (await state()).clock });
+    record.parts.faults = rows;
+
+    // ---- the tablet's nine cameras: each is chosen by its number key, each picture is lit and no two are the same
+    await tap('Tab'); const up = await until(() => window.__game.night().player.tablet === true);
+    const cams = [];
+    for (let k = 1; k <= 9; k++) {
+      await tap('Digit' + k);
+      const chosen = await until((c) => window.__game.night().player.cam === c, k - 1, 8000);
+      await N.pictures(8);
+      const clip = { x: size.width * 0.36, y: size.height * 0.36, width: size.width * 0.28, height: size.height * 0.24 };
+      const b64 = (await N.page.screenshot({ type: 'png', clip })).toString('base64');
+      await N.shot(`camera ${k}`);
+      // the middle of the tablet's picture, as a 14 by 6 grid of brightness (0 to 255)
+      const grid = await G(async (b64) => {
+        const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+        const c = document.createElement('canvas'); c.width = 14; c.height = 6; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 14, 6);
+        const d = g.getImageData(0, 0, 14, 6).data, out = []; for (let i = 0; i < d.length; i += 4) out.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); return out;
+      }, b64);
+      cams.push({ camera: k, chosen, brightness: +(grid.reduce((x, y) => x + y, 0) / grid.length).toFixed(1), grid });
+    }
+    await tap('Tab'); const down = await until(() => window.__game.night().player.tablet === false);
+    let nearest = 1e9, pair = '';
+    for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) { const d = cams[i].grid.reduce((x, v, q) => x + Math.abs(v - cams[j].grid[q]), 0) / cams[i].grid.length; if (d < nearest) { nearest = d; pair = `${i + 1} and ${j + 1}`; } }
+    say('keys 1 to 9 choose the nine cameras', up && down && cams.every((c) => c.chosen), { chosen: cams.filter((c) => c.chosen).length });
+    say('every camera has a picture that can be read (brightness of the middle of the tablet, 0 to 255, over 12)', cams.every((c) => c.brightness > 12), { brightness: cams.map((c) => c.brightness) });
+    say('no two cameras show the same picture (the two most alike differ by over 2 of 255 on average)', nearest > 2, { mostAlike: pair, differBy: +nearest.toFixed(1) });
+    record.parts.cameras = cams.map(({ grid, ...c }) => c);
+
+    // ---- the 16 light switches. A room's breaker rests after its light goes out, so the corridor's second and third wait their turn.
+    const done = [], rooms = new Set();
+    const free = (room, ms) => until((r) => { const n = window.__game.night(); return !n.lit.includes(r) && !n.resting.includes(r); }, room, ms);
+    const waiting = [];
+    const trySwitch = async (sw) => {
+      const m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: light on');
+      if (words) await tap('KeyE');
+      const lit = !!words && await until((r) => window.__game.night().lit.includes(r), sw.room, 8000), sound = lit && await N.heard('light on', 'room', sw.room, m, 4000);
+      done.push({ i: sw.i, room: sw.room, words, lit, sound, at: (await state()).clock });
+      console.log(JSON.stringify(done.at(-1)));
+    };
+    for (const sw of things.switches) { if (rooms.has(sw.room)) { waiting.push(sw); continue; } rooms.add(sw.room); await trySwitch(sw); }
+    await N.shot('a room with its light on');
+    for (const sw of waiting) { if (!(await free(sw.room, 120000))) { done.push({ i: sw.i, room: sw.room, words: null, lit: false, sound: false, note: 'the room\'s breaker did not come back in 2 minutes' }); continue; } await trySwitch(sw); }
+    say('each of the 16 light switches lights its room, and the sound is sent', done.length === 16 && done.every((d) => d.lit && d.sound), { lit: done.filter((d) => d.lit).length, of: 16, rooms: rooms.size, failed: done.filter((d) => !d.lit).map((d) => d.room) });
+    // off by hand, and the breaker then rests
+    { const sw = waiting.at(-1) ?? things.switches[0], m = await N.mark(), words = await N.stand([sw.x, sw.z], sw.node, '^E: light off');
+      if (words) await tap('KeyE');
+      const off = !!words && await until((r) => !window.__game.night().lit.includes(r), sw.room, 8000), sound = off && await N.heard('light off', 'room', sw.room, m, 4000);
+      const m2 = await N.mark(), rest = await N.stand([sw.x, sw.z], sw.node, '^E: light switch \\(the breaker is resting\\)');
+      if (rest) await tap('KeyE');
+      const click = !!rest && await N.heard('dead switch', 'why', 'resting', m2, 4000);
+      say('E at a lit room\'s switch puts the light out, and the switch then only clicks while the breaker rests', off && sound && click && !(await state()).lit.includes(sw.room), { room: sw.room, words, then: rest }); }
+    record.parts.switches = done;
+    const end = await state();
+    say('the faults, cameras and switches night: no page errors, and it was still the night at the end', N.errors.length === 0 && !end.over, { errors: N.errors, at: end.clock });
+    await N.page.close();
+  }
+
+  // ---------------------------------------------------------------- the 23 hiding spots, in two nights that shut different ones
+  if (parts.includes('hides')) {
+    const seeds = await hideSeeds(), spots = {};
+    for (const sd of seeds) {
+      const N = await night(sd, NO_WAKES), { until, tap, state, things } = N;
+      const s0 = await state();
+      console.log(JSON.stringify({ night: sd, shut: s0.hides.shut.join(' ') }));
+      let kept = 0;
+      for (const h of things.hides) {
+        const r = (spots[h.code] ??= { code: h.code, name: h.name, in: false, out: false, sounds: false, refused: null });
+        if (s0.hides.open.includes(h.code)) {
+          if (r.in && r.out) continue;                          // tried open in the first night already
+          const m = await N.mark(), words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name));
+          if (!words) { r.note = 'no words at the way in'; continue; }
+          await tap('KeyE');
+          r.in = await until((c) => window.__game.night().player.hidden === c, h.code, 15000);
+          const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4000), getOut = (await N.prompt()) === 'E: get out';
+          if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
+          await tap('KeyE');
+          r.out = r.in && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15000);
+          r.sounds = inSound && getOut && await N.G((i) => window.__heard.slice(i).some((e) => e.what === 'out of hiding'), m);
+        } else {
+          const words = await N.stand([h.x, h.z], h.node, '^' + esc(h.name) + ': ');
+          if (!words) { r.refused = false; r.note = 'no words at a shut spot'; continue; }
+          if (kept++ < 4) { await N.pictures(2); await N.shot(`shut tonight, ${h.code}, ${h.name}`); }
+          await tap('KeyE');
+          const told = await until(() => window.__game.screen().said.length > 0, null, 4000), p = (await state()).player;
+          r.refused = told && p.hidden === null && !p.gettingIn; r.shutWords = words;
+        }
+        console.log(JSON.stringify({ night: sd, ...r }));
+      }
+      say(`hiding spots, night ${sd}: no page errors`, N.errors.length === 0, { errors: N.errors, at: (await state()).clock });
+      await N.page.close();
+    }
+    const list = Object.values(spots), ok = list.filter((r) => r.in && r.out && r.sounds), shut = list.filter((r) => r.refused !== null);
+    say('each of the 23 hiding spots: E gets in, the words say how to get out, E gets out, both sounds are sent', ok.length === 23, { worked: ok.length, of: 23, failed: list.filter((r) => !ok.includes(r)).map((r) => r.code) });
+    say('a spot shut for the night says so in its own words and does not let the player in', shut.length > 0 && shut.every((r) => r.refused), { tried: shut.length, refused: shut.filter((r) => r.refused).length, nights: seeds });
+    record.parts.hides = { nights: seeds, spots: list };
+  }
+
+  // ---------------------------------------------------------------- the 33 noise makers
+  if (parts.includes('makers')) {
+    const N = await night(seed, NO_WAKES), { G, until, tap, state, things } = N, rows = [];
+    const knocked = (code) => G((c) => window.__heard.some((e) => e.what === 'knocked' && e.thing === c), code);
+    for (const m of things.makers.filter((q) => q.canThrow)) {
+      const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
+      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up \\(' + esc(m.name));
+      if (words) {
+        const mk = await N.mark();
+        const held = await N.click((c) => window.__game.night().player.holding === c, m.code);
+        const throwWords = await N.prompt();
+        const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
+        row.ok = let_go && throwWords.startsWith('Click: throw') && await N.heard('landed', 'thing', m.code, mk, 10000);
+      } else row.note = 'no words to pick it up';
+      rows.push(row); console.log(JSON.stringify(row));
+    }
+    for (const m of things.makers.filter((q) => q.kind === 'lure')) {
+      const row = { code: m.code, name: m.name, kind: m.kind, how: 'set going', ok: false };
+      const mk = await N.mark(), words = await N.stand([m.x, m.z], m.from, '^E: set it going \\(' + esc(m.name));
+      if (words) { await tap('KeyE'); row.ok = await N.heard('lure starts', 'thing', m.code, mk, 6000); } else row.note = 'no words to set it going';
+      rows.push(row); console.log(JSON.stringify(row));
+    }
+    for (const m of things.makers.filter((q) => !q.canThrow && q.kind !== 'lure')) {
+      const row = { code: m.code, name: m.name, kind: m.kind, how: 'knocked at a walk', ok: false };
+      if (await knocked(m.code)) { row.ok = true; row.note = 'knocked on the way to another thing'; }
+      else if (!m.from) row.note = 'no place to walk at it from';
+      else {
+        const mk = await N.mark();
+        await G(([m]) => window.__game.put(m.from[0], m.from[1], m.x, m.z), [m]);
+        await N.page.keyboard.down('KeyW');
+        row.ok = await N.heard('knocked', 'thing', m.code, mk, 12000);
+        await N.page.keyboard.up('KeyW'); await N.page.waitForTimeout(200);
+      }
+      rows.push(row); console.log(JSON.stringify(row));
+    }
+    await N.shot('after the noise makers');
+    const by = (how) => rows.filter((r) => r.how === how);
+    say('each of the 33 noise makers makes its noise: thrown, set going, or knocked at a walk', rows.length === 33 && rows.every((r) => r.ok),
+      { thrown: `${by('thrown').filter((r) => r.ok).length} of ${by('thrown').length}`, setGoing: `${by('set going').filter((r) => r.ok).length} of ${by('set going').length}`,
+        knocked: `${by('knocked at a walk').filter((r) => r.ok).length} of ${by('knocked at a walk').length}`, failed: rows.filter((r) => !r.ok).map((r) => r.code) });
+    // sneaking past does not knock: the first thing on the floor that has not been touched, at a sneak (Ctrl)
+    const end = await state();
+    say('the noise makers night: no page errors', N.errors.length === 0, { errors: N.errors, at: end.clock, knocks: end.result?.bumps ?? null });
+    record.parts.makers = rows;
+    await N.page.close();
+  }
+} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e) }); }
+finally { await browser.close(); await site.close(); }
+record.pass = pass; record.checks = checks; record.minutes = +((Date.now() - T0) / 60000).toFixed(1);
+if (parts.length === 3) fs.writeFileSync(path.join(ROOT, 'out/things.json'), JSON.stringify(record, null, 1));
+console.log(`${checks.filter((c) => c.ok).length} of ${checks.length} checks   ${record.minutes} min   pictures in out/work/things/`);
+console.log(pass ? 'THINGS PASS' : 'THINGS FAIL');
+process.exit(pass ? 0 : 1);

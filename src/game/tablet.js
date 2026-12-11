@@ -37,7 +37,40 @@ export function buildTablet({ map, rules, renderer, camera }) {
     s.t.needsUpdate = true;
   }
 
-  let up = 0, since = 1e9, due = false, shown = -1;
+  // What a camera can see into (kit/REQUESTS.md R15): on the plan, a straight line from the camera passes from one room to the next
+  // only through a door or an arch. Furniture is not counted (the cameras hang above it) and neither is a door's height, so the
+  // answer errs toward drawing. sees(i) answers { rooms, reach }: the rooms with a place the camera's picture holds and a line reaches,
+  // and reach(x0, z0, x1, z1): whether a line reaches the middle, a corner or the middle of a side of that box on the floor.
+  const roomAt = (x, z) => { for (const r of map.rooms) for (const q of r.rects) if (x >= q[0] && x < q[2] && z >= q[1] && z < q[3]) return r.id; return null; };
+  const through = (a, b, x, z) => map.doors.some((d) => ((d.a === a && d.b === b) || (d.a === b && d.b === a))
+    && Math.abs((d.wall === 'h' ? x : z) - (d.wall === 'h' ? d.x : d.y)) <= d.w / 2 && Math.abs((d.wall === 'h' ? z : x) - (d.wall === 'h' ? d.y : d.x)) <= 2 * map.wall);
+  const seen = new Map(), frustum = new THREE.Frustum(), point = new THREE.Vector3(), GAP = 0.5, STEP = 0.05;
+  function sees(i) {
+    if (seen.has(i)) return seen.get(i);
+    aim(i); frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse));
+    const cx = lens.position.x, cz = lens.position.z, home = map.cams[i].room;
+    const line = (x, z) => {
+      const dx = x - cx, dz = z - cz, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / STEP));
+      for (let k = 1, at = home; k <= n; k++) {
+        const px = cx + dx * k / n, pz = cz + dz * k / n, r = roomAt(px, pz);
+        if (r && r !== at) { if (!through(at, r, px, pz)) return false; at = r; }
+      }
+      return true;
+    };
+    const reach = (x0, z0, x1, z1) => { for (const fx of [0.5, 0, 1]) for (const fz of [0.5, 0, 1]) if (line(x0 + (x1 - x0) * fx, z0 + (z1 - z0) * fz)) return true; return false; };
+    const rooms = new Set([home]);
+    for (const r of map.rooms) {
+      if (rooms.has(r.id)) continue;
+      look: for (const q of r.rects) for (let z = q[1] + GAP / 2; z < q[3]; z += GAP) for (let x = q[0] + GAP / 2; x < q[2]; x += GAP) {
+        if ([0, r.ceil / 2, r.ceil].some((h) => frustum.containsPoint(point.set(x, h, z))) && line(x, z)) { rooms.add(r.id); break look; }
+      }
+    }
+    const answer = { cam: i, rooms, reach };
+    seen.set(i, answer); return answer;
+  }
+
+  let up = 0, since = 1e9, due = false, shown = -1, pictures = 0, last = -1, lastAt = -1e9;
+  const cost = { drawn: 0, calls: 0, triangles: 0 };       // what the camera's picture cost the last time it was drawn, and how many have been drawn
   // One body step. on: the tablet is held up; cam: which camera; session: the night
   function step({ on, cam, session }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
@@ -53,20 +86,25 @@ export function buildTablet({ map, rules, renderer, camera }) {
     if (dead) { write(card, dead, 26, '#d0a070'); due = false; return; }
     if (++since >= feed.every || cam !== shown) { since = 0; due = true; shown = cam; }
   }
-  // Once a picture, before the view is drawn: draws the camera's picture if one is due.
-  // scene: what the cameras look at; hide: things no camera should show (the tablet itself is always left out)
-  function draw({ scene, hide = [] }) {
-    if (!due || shown < 0) return false;
-    due = false;
+  // Once a picture, before the view is drawn: draws the camera's picture if one is due, and at most once in `feed.pictures`
+  // pictures of the view (a change of camera is drawn at once), so a slow machine does not draw it with every picture.
+  // scene: what the cameras look at; hiding(sees(camera)): the things this camera's picture leaves out (the tablet itself always is)
+  function draw({ scene, hiding = () => [] }) {
+    pictures++;
+    if (!due || shown < 0 || (shown === last && pictures - lastAt < feed.pictures)) return false;
+    due = false; last = shown; lastAt = pictures;
+    const hide = hiding(sees(shown));
     aim(shown);
     const was = hide.map((o) => o?.visible), keep = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, back = scene.background;
     hide.forEach((o) => { if (o) o.visible = false; }); group.visible = false;
     sight.intensity = rules.stage.nightSight; renderer.shadowMap.autoUpdate = false;     // the shadows of the last picture serve: no second shadow pass
+    const info = renderer.info, c0 = info.autoReset ? 0 : info.render.calls, t0 = info.autoReset ? 0 : info.render.triangles;
     renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, lens);
+    cost.drawn++; cost.calls = info.render.calls - c0; cost.triangles = info.render.triangles - t0;
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto; sight.intensity = 0; scene.background = back;
     hide.forEach((o, i) => { if (o) o.visible = was[i]; }); group.visible = true;
     return true;
   }
-  function reset() { up = 0; since = 1e9; due = false; shown = -1; group.visible = false; }
-  return { group, sight, step, draw, reset, lens, aim, get shown() { return shown; } };
+  function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; group.visible = false; }
+  return { group, sight, step, draw, reset, lens, aim, sees, cost, get shown() { return shown; } };
 }

@@ -1,78 +1,112 @@
 // node tools/flow.mjs [--seed 1]
 // A person's path through the game, driven with the real keys and mouse in the test browser: the title, a click to start,
-// a walk, the flashlight, crouch, the tablet and a camera, a light switch, a hiding spot, a thing picked up and thrown.
+// a walk, the flashlight, crouch, the tablet and a camera, a light switch, a hiding spot, a thing picked up and thrown,
+// and then the tuning panel.
 // Each line is one check. `put` (tests only) stands the player in front of a thing; everything after that is keys and clicks.
+// Waits are on the game's own steps, not on seconds (tools/lib/play.mjs), and each line says how many pictures and steps went by.
 import { serve, launch, openGame, args } from './lib/harness.mjs';
+import { playing, WALL } from './lib/play.mjs';
 const a = args({ seed: 1 });
 const site = await serve({ dist: !!a.dist }), browser = await launch();
 let pass = true;
 const say = (check, ok, more = {}) => { if (!ok) pass = false; console.log(JSON.stringify({ check, ok, ...more })); };
 try {
   const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed, tune: 0 }, { width: 960, height: 540 });
-  const G = (fn, arg) => page.evaluate(fn, arg);
-  const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
-  const tap = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(250); await page.keyboard.up(key); await page.waitForTimeout(250); };
+  const P = await playing(page), { G, within, tap, took } = P;
   const player = () => G(() => window.__game.night().player);
+  const line = (check, ok, rs, more = {}) => say(check, ok, { ...more, ...took(...rs) });
 
   const t0 = await G(() => window.__game.screen());
   say('the title is up, with the name', t0.title && t0.phase === 'title', { phase: t0.phase });
-  await page.mouse.click(480, 270);
-  say('a click starts the night', await until(() => window.__game.screen().phase === 'night'));
-  await until(() => window.__game.night().step > 2);
+  await P.click();
+  const began = await within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 10);
+  line('a click starts the night', began.ok, [began]);
   const locked = await G(() => !!document.pointerLockElement);
 
   const p0 = await player();
-  await page.keyboard.down('KeyW');
-  const walked = await until(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 1; }, [p0.x, p0.z], 30000);
-  await page.keyboard.up('KeyW');
+  await P.down('KeyW');
+  const walked = await within(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 1; }, [p0.x, p0.z], 6);
+  await P.up('KeyW');
   const p1 = await player();
-  say('W walks', walked, { metres: +Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) });
-  const is = (key, want) => until(([k, w]) => window.__game.night().player[k] === w, [key, want], 12000);
+  line('W walks', walked.ok, [walked], { metres: +Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) });
+  // back to where the night started (tests only): on a slow machine W stays down for some pictures after the metre is walked, and
+  // the player may have gone on into the court, where a picture costs most
+  await G(([x, z]) => window.__game.put(x, z), [p0.x, p0.z]);
+  // a key, then the rules' state: 2 seconds of game time is 8 steps of the rules after the page has seen the key
+  const is = (key, want, seconds = 2) => within(([k, w]) => window.__game.night().player[k] === w, [key, want], seconds);
   await tap('KeyF'); const f1 = await is('flashlight', false); await tap('KeyF'); const f2 = await is('flashlight', true);
-  say('F turns the flashlight off and on', f1 && f2, { off: f1, on: f2 });
+  line('F turns the flashlight off and on', f1.ok && f2.ok, [f1, f2], { off: f1.ok, on: f2.ok });
   await tap('KeyC'); const c1 = await is('crouch', true); await tap('KeyC'); const c2 = await is('crouch', false);
-  say('C crouches and stands', c1 && c2);
+  line('C crouches and stands', c1.ok && c2.ok, [c1, c2]);
   await tap('Tab'); const tb = await is('tablet', true); await tap('Digit4'); const tc = await is('cam', 3); await tap('Tab'); const td = await is('tablet', false);
-  say('Tab lifts the tablet, 4 shows camera 4, Tab lowers it', tb && tc && td, { up: tb, camera4: tc, down: td });
+  line('Tab lifts the tablet, 4 shows camera 4, Tab lowers it', tb.ok && tc.ok && td.ok, [tb, tc, td], { up: tb.ok, camera4: tc.ok, down: td.ok });
 
   const things = await G(() => window.__game.things());
+  const words = (start, seconds = 2) => within((w) => window.__game.screen().prompt.startsWith(w), start, seconds);
   // a light switch
   const sw = things.switches[0];
   const stood = await G(([s]) => window.__game.put(s.node[0], s.node[1], s.x, s.z), [sw]);
-  await until(() => window.__game.screen().prompt.startsWith('E: light'), null, 8000);
+  const w1 = await words('E: light');
   const pr = (await G(() => window.__game.screen())).prompt;
   await tap('KeyE');
-  const lit = await until((room) => window.__game.night().lit.includes(room), sw.room, 8000);
-  say('E at a light switch lights the room', stood && lit, { room: sw.room, prompt: pr });
+  const lit = await within((room) => window.__game.night().lit.includes(room), sw.room, 2);
+  line('E at a light switch lights the room', stood && lit.ok, [w1, lit], { room: sw.room, prompt: pr });
   // a hiding spot
   const open = (await G(() => window.__game.night().hides.open)), h = things.hides.find((q) => open.includes(q.code));
   const stoodH = await G(([q]) => window.__game.put(q.node[0], q.node[1], q.x, q.z), [h]);
-  await until(() => window.__game.screen().prompt.startsWith('E: hide'), null, 8000);
+  const w2 = await words('E: hide');
   const prH = (await G(() => window.__game.screen())).prompt;
   await tap('KeyE');
-  const inside = await until((code) => window.__game.night().player.hidden === code, h.code, 15000);
+  const inside = await within((code) => window.__game.night().player.hidden === code, h.code, 5);
   await tap('KeyE');
-  const out = inside && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 15000);
-  say('E at a hiding spot gets in, E again gets out', stoodH && inside && out, { spot: h.code, prompt: prH });
-  // a thing to pick up and throw
-  let held = null, thrown = false, promptT = '';
+  const out = await within(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 5);
+  line('E at a hiding spot gets in, E again gets out', stoodH && inside.ok && out.ok, [w2, inside, out], { spot: h.code, prompt: prH });
+  // a thing to pick up and throw. The first click in a browser may only take the mouse for looking, so a click is tried twice.
+  let held = null, thrown = { ok: false }, promptT = '', waits = [];
   for (const m of things.makers.filter((q) => q.canThrow)) {
     let ok = false;
     for (let k = 0; k < 8 && !ok; k++) ok = await G(([q, k]) => window.__game.put(q.x + Math.cos(k * Math.PI / 4) * 0.7, q.z + Math.sin(k * Math.PI / 4) * 0.7, q.x, q.z), [m, k]);
     if (!ok) continue;
-    if (!(await until(() => window.__game.screen().prompt.startsWith('Click: pick up'), null, 5000))) continue;
+    const w3 = await words('Click: pick up'); waits.push(w3);
+    if (!w3.ok) continue;
     promptT = (await G(() => window.__game.screen())).prompt;
-    await page.mouse.click(480, 270);
-    if (!(await G(() => !!document.pointerLockElement)) ) { await page.waitForTimeout(200); }
-    if (!(await until((code) => window.__game.night().player.holding === code, m.code, 4000))) { await page.mouse.click(480, 270); await until((code) => window.__game.night().player.holding === code, m.code, 4000); }
+    for (let k = 0; k < 2; k++) { await P.click(); const g = await within((code) => window.__game.night().player.holding === code, m.code, 2); waits.push(g); if (g.ok) break; }
     held = (await player()).holding;
-    await page.mouse.click(480, 270);
-    thrown = held === m.code && await until(() => window.__game.night().player.holding === null, null, 4000);
+    await P.click();
+    thrown = await within(() => window.__game.night().player.holding === null, null, 2); waits.push(thrown);
     break;
   }
-  say('a click picks a thing up, a click throws it', !!held && thrown, { thing: held, prompt: promptT });
+  line('a click picks a thing up, a click throws it', !!held && thrown.ok, waits, { thing: held, prompt: promptT });
   say('the mouse is taken for looking (pointer lock)', true, { taken: locked, note: locked ? '' : 'this test browser did not give the mouse; a person\'s browser asks at the first click' });
   say('no page errors', errors.length === 0, { errors });
+  await page.close();
+
+  // the tuning panel (kit/13): ?tune=1 shows it, ` hides and shows it, a preset and the first-night switch change the night in play,
+  // and the log holds the seed, the settings and every change
+  {
+    const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed, tune: 1 }, { width: 960, height: 540 });
+    const P = await playing(page), { G, within } = P, long = { timeout: WALL };
+    const shown = () => G(() => getComputedStyle(document.getElementById('tuning')).display !== 'none');
+    const up = await shown();
+    await P.click(200, 270);
+    const began = await within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 10);
+    await P.tap('Backquote'); const hid = !(await shown());
+    await P.tap('Backquote'); const back = await shown();       // showing it frees the mouse for the panel
+    const freed = await within(() => !document.pointerLockElement, null, 3);
+    await page.click('#tuning button:has-text("Hard")', long);
+    await page.click('#tuning input[type=checkbox]', long);
+    const field = page.locator('#tuning input[type=number]').nth(5);       // the player's sneak speed
+    await field.fill('1.25', long); await field.dispatchEvent('change', undefined, long);
+    const log = await G(() => window.__game.tuning());
+    const hard = log.changes.filter((c) => c.why === 'preset hard').length, first = log.changes.filter((c) => c.why === 'first night'), hand = log.changes.filter((c) => c.why === 'by hand');
+    say('?tune=1 shows the tuning panel and the night still starts', up && began.ok, P.took(began));
+    say('the Hard preset changes numbers in the night in play', hard > 0, { numbersChanged: hard });
+    say('the first-night switch moves the second and third wake', first.length === 2 && first.every((c) => c.path === 'wakes.1' || c.path === 'wakes.2'), { changes: first.map((c) => `${c.path} = ${c.value}`) });
+    say('a number typed by hand is taken', hand.length === 1 && hand[0].path === 'player.sneak' && hand[0].value === 1.25, { change: hand.map((c) => `${c.path} = ${c.value} at step ${c.step}`) });
+    say('the log holds the seed, the settings at the start and what happened', log.seed === Number(a.seed) && !!log.settingsAtStart && Array.isArray(log.story) && log.inputs.length > 0, { seed: log.seed, inputs: log.inputs.length });
+    say('` hides the panel and shows it again, and showing it frees the mouse', hid && back && freed.ok, P.took(freed));
+    say('no page errors with the panel', errors.length === 0, { errors });
+  }
 } finally { await browser.close(); await site.close(); }
 console.log(pass ? 'FLOW PASS' : 'FLOW FAIL');
 process.exit(pass ? 0 : 1);
