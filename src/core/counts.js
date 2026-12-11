@@ -35,7 +35,8 @@ const DETAIL = new URLSearchParams(globalThis.location?.search ?? '').get('count
 
 export function installCounts(renderer) {
   const info = renderer.info;
-  const now = { scene: 0, screen: 0, shadowMaps: 0, shadowCalls: 0, shadowTriangles: 0 };
+  const now = { scene: 0, screen: 0, shadowMaps: 0, shadowCalls: 0, shadowTriangles: 0, outsideCalls: 0, outsideTriangles: 0 };
+  const mark = { calls: 0, triangles: 0 };   // three.js's own counts when the drawing path last finished a frame
 
   // three.js draws the shadow maps inside each drawing of the scene: note how many it draws and what they cost
   const maps = renderer.shadowMap, inner = maps.render;
@@ -52,7 +53,14 @@ export function installCounts(renderer) {
   const held = (t) => renderer.properties.has(t) && renderer.properties.get(t).__webglTexture !== undefined;
 
   return {
-    begin() { now.scene = now.screen = now.shadowMaps = now.shadowCalls = now.shadowTriangles = 0; },
+    // begin(): at the start of a frame, before three.js's counts are set back to nothing. What they hold beyond the last
+    // frame's own was drawn since by something that is not the drawing path (the tablet's camera picture, which the game
+    // draws before it asks for the view): kept as `outside`, so a frame's cost is not short of it.
+    begin() {
+      now.outsideCalls = info.render.calls - mark.calls; now.outsideTriangles = info.render.triangles - mark.triangles;
+      now.scene = now.screen = now.shadowMaps = now.shadowCalls = now.shadowTriangles = 0;
+    },
+    end() { mark.calls = info.render.calls; mark.triangles = info.render.triangles; },
     scenePass() { now.scene++; },
     screenPass() { now.screen++; },
 
@@ -118,6 +126,7 @@ export function installCounts(renderer) {
         triangles: r.triangles, calls: r.calls, points: r.points,
         trianglesWhole,   // every triangle the scene holds: a frame can draw them at most once for each scene pass and shadow map
         shadow: { maps: now.shadowMaps, calls: now.shadowCalls, triangles: now.shadowTriangles },
+        outside: { calls: now.outsideCalls, triangles: now.outsideTriangles },   // drawn before this frame by something else (the tablet's camera picture)
         passes: { shadowMaps: now.shadowMaps, scene: now.scene, screen: now.screen },
         programs: info.programs?.length ?? 0,
         // textures: three.js's own count of what it holds; texturesCounted: those this walk found and sized;
