@@ -182,6 +182,23 @@ async function night() {
 }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('night')) { try { await night(); } catch (e) { say({ ok: false, name: 'the night part ran', detail: String(e).slice(0, 600) }); } }
+// ---- the page of cues: every cue of the bank is on it by name, and it names nothing the bank does not have
+if (!only || only.includes('cues')) {
+  const { makeBank } = await import('../src/audio/bank.js');
+  const names = makeBank().names, file = path.join(ROOT, 'src/audio/CUES.md'), page = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const listed = new Set(); let standIn = 0;
+  for (const row of page.split('\n')) {
+    if (!row.startsWith('| `')) continue;
+    const first = row.split('|')[1], run = first.match(/^ `(.+)\.(\d+)` to `(.+)\.(\d+)` \((\d+)\) $/);
+    if (run) for (let k = Number(run[2]); k <= Number(run[4]); k++) listed.add(`${run[1]}.${k}`);
+    else for (const m of first.matchAll(/`([^`]+)`/g)) listed.add(m[1]);
+    if (/\| stand-in \|\s*$/.test(row)) standIn++;
+  }
+  const missing = names.filter((n) => !listed.has(n) && !n.startsWith('echo.')), extra = [...listed].filter((n) => !names.includes(n)), rows = page.split('\n').filter((r) => r.startsWith('| `') && !r.startsWith('| `echo.')).length;
+  results.cues = { cues: names.length, listed: listed.size, missing, extra, rows, standIn };
+  say({ ok: !!page && !missing.length && !extra.length && standIn === rows, name: 'cues: src/audio/CUES.md names every cue of the bank, names nothing else, and says "stand-in" beside each',
+    detail: `${names.length} cues in the bank, ${listed.size} names on the page in ${rows} rows, ${standIn} of them marked stand-in; missing from the page: ${missing.join(', ') || 'none'}; on the page and not in the bank: ${extra.join(', ') || 'none'}` });
+}
 say({ ok: !errors.length, name: 'no page error', detail: errors.length ? errors.slice(0, 5).join(' | ') : 'none' });
 
 const failed = lines.filter((l) => !l.ok).length;
