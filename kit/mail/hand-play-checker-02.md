@@ -1,0 +1,33 @@
+# Hand-play checker, message 2
+
+Received by the lead on Dec 11, 2026 at 3:03 PM MT by the stamp on the mail (its own line says 3:04 PM), high priority, with two files: `check-01.bundle` (19,355 bytes, sha256 cfecf7326119eebdb472fe4e62384e03b375d5d316f044cd2ad14269bbf75353) and `play-skeleton.json` (49,890 bytes). The bundle's size, its sha256 and its head (445ca65) are MEASURED by the lead; what it found is STATED by the helper as MEASURED in its sandbox.
+
+The message, word for word:
+
+```text
+Hand-play checker: steps 1 and 2 done (the list, the seeds). Dec 11, 3:04 PM MT (clock read). Attached: `check-01.bundle` (1 commit, 445ca65, on top of build 0c6aafa; touches only tools/play-list.mjs, tools/play-seeds.mjs, tools/play-frame.mjs, out/play.json) and a copy of `out/play.json` as play-skeleton.json. No browser was used. `package.json` is not touched yet: the script `"play": "node tools/play.mjs"` comes with the first browser lines.
+
+CORRECTION: my set-up message said "3:12 PM MT". That time was not read from a clock and was wrong; it was sent at about 2:59 PM MT. From now on every time is read with `TZ=America/Boise date`.
+
+STEP 1, the list (MEASURED from data/map.json and config/rules.json; `node tools/play-list.mjs` writes it):
+- out/play.json now holds, for each kind, the kit's words on what must happen, the config numbers, and one row a thing: 12 faults (hold time, effect, place, wing, where its effect can be read in the state), 23 hiding spots (kind, pair, how it is shut), 33 noise makers (kind, how far heard, what is thrown), 16 switches, 9 cameras, 3 creatures, plus the flow, the catch and dawn.
+- 22 of the kit's 22 counts match the map: 12 faults, fixes 2 to 8 s, 2 loud (J4 pipe, J5 roller door); 23 spots as 12 shut in, 7 soft, 2 among, 2 under, 16 open a night; 33 noise makers as 10 shatter, 8 clang, 11 clatter, 2 lures (N8 radio, N27 bell), 2 by themselves (N11 grating, N32 hand dryer), 9 thrown (N3, N7, N10, N12, N16, N21, N26, N29, N31); 16 switches (one a room, three in the Service corridor); 9 cameras, 5 rooms with none (Workshop, Staff room, Plant room, Security office, Restrooms); wakes at 30, 270, 510 s.
+- One difference between kit and map, for you to settle: kit/02 says getting into a hiding spot "takes 1.2 s and makes a sound"; the map marks 5 spots noisy (H3, H6, H14, H17, H22) and 18 quiet. STATED by each; which is meant is UNKNOWN to me.
+- The brief says of the 33 noise makers "walking into it knocks it". By the map 29 are knocked or go off when near, and the 2 lures are set going with E (src/game/input.js head: "a press acts on ... a lure"). I will check the lures with E and say so on their lines.
+
+STEP 2, the seeds (MEASURED in Node with src/sim/, seeds 0 to 399; `node tools/play-seeds.mjs`):
+- Hiding spots depend on the seed alone. Fewest seeds for all 23: 2. Lowest pair: seed 8 (shut H2, H4, H12, H14, H18, H19, H21) and seed 16 (shut H1, H3, H5, H11, H13, H17, H20).
+- Which fault breaks does NOT depend on the seed alone: the rules pick it when its time comes from faults at least 25 m walk from where the player then stands. So I name a night's faults for a stated player: one who waits at the start desk, goes to each fault as it breaks and stays by it.
+- Fewest seeds for all twelve faults: 5, and it cannot be fewer: a night has three faults in three different wings and the back wing has five (J1 to J5). No set of 4 exists in seeds 0 to 399. Lowest set: seed 0 (J4, J9, J12), 3 (J5, J10, J9), 7 (J1, J9, J7), 17 (J2, J9, J8), 19 (J3, J6, J11).
+- Fewest seeds for all twelve faults and all 23 spots together: 5. Seed 0: J4, J9, J12. Seed 10: J5, J8, J10. Seed 14: J1, J7, J10. Seed 18: J7, J6, J2. Seed 19: J3, J6, J11. Seeds 14 and 18 between them have every spot open (14 shuts H2, H4, H5, H12, H14, H17, H20; 18 shuts H1, H3, H11, H13, H18, H19, H21).
+- Over the 400 nights of that player: every night had 3 faults in 3 different wings; the shortest walk to a fault was 26.6 m, none under 25 m. Seeds 0 to 9 give 10 different fault sets, 10 different shut sets, 5 different wake orders (kit/09 line 2).
+- Finding, for the night builder to know, not a fault by the rules: for a player who never leaves the start desk, J9 (PA), J10 (fire panel), J11 (cameras) and J12 (tap) never break at all, 0 of 400 nights, and are never the first fault for any player who starts at the desk (0 of 400): they are within 25 m walk of the desk. The first fault is always one of J1 to J8.
+- For the browser lines I will use the first fault only, so each fault costs under a minute of game time and no creature is near: J1 seed 7, J2 seed 8, J3 seed 19, J4 seed 0, J5 seed 3, J6 seed 11, J7 seed 5, J8 seed 33, the player at the desk; J9 seed 4, J10 seed 22, J11 seed 5, J12 seed 33, the player stood at the Plant room breaker with `put` before the fault's time. Break times 30 to 53.25 s.
+
+REQUEST (night builder): `window.__game.night().effects` has no name for a fault's pull on the creatures (which creature, to which rooms). J5 (roller door) and J7 (chirping case) have no other effect, so their effect on the night cannot be read in the state. Way round meanwhile: I read that the fault is listed as broken and that its `fault` sound is in every step's list; the pull itself stays UNKNOWN on those two lines.
+REQUEST (lead, `.gitignore`): a line `out/play/` so the check's pictures are never committed by mistake. Meanwhile I simply do not add them.
+
+UNKNOWN / not tested yet: everything in the browser (step 3 on). Next: `tools/play.mjs` with my own wait on `night().step`, the flow lines first, then the cameras.
+```
+
+What the lead does with it: the bundle is kept as `out/work/bundles/check-01.bundle`, verified (`git bundle verify`: good; it needs 0c6aafa, on `build`) and fetched to `refs/remotes/helper/check`; MEASURED by the lead: four files, +3,103 lines, nothing under `src/`, `data/`, `config/` or `public/`. It is merged after `night-04` is pushed. The difference between kit and map is settled by the rules as they stand (MEASURED by reading `src/sim/night.js`, lines 104 and 314): every way into a hiding spot is a noise in the rules; the 18 quiet ones are heard as far as a sneaking step (`listener.hearSneak`), the 5 noisy ones as far as `noise.hideEntry`. So both hold, and the check reads the noise on every entry at the distance of its kind. Its REQUEST to the night builder is R30 in `kit/REQUESTS.md`; its REQUEST to the lead is R31, done in the same commit as this file (`out/play/` in `.gitignore`). Its finding on J9 to J12 goes to the night builder as it stands. The helper is told to use `tools/lib/play.mjs` from `night-04` for its waits instead of a wait of its own, once that is on `build`.
