@@ -59,7 +59,7 @@ export function makeSound(ctx, { map, rules, level = 1, stems = false, beds = tr
     c.ear = { x: l.x, z: l.z, yaw: l.yaw ?? 0 };
     e.listener(c.ear, when, tau);
   }
-  // the steps have stopped (a pause, the end of a night, the page hidden): every loop is let go
+  // the game has left the night, or the page is hidden: every loop is let go (index.js says when; never the clock on the wall)
   function end(when = ctx.currentTime, release) { e.end(when, release); c.n = -1; c.over = true; }
 
   return {

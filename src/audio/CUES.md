@@ -241,6 +241,8 @@ here). Nearness runs 0 at `within` to 1 at the feet. Layer 0 is there from the f
 nearness 0.2 to 0.65; layer 2 from 0.5 to 1. Each creature's music sits in its own part of the range of pitch (the Statue below
 300 Hz, the Lamplighter 300 to 1500 Hz, the Listener above 1500 Hz), so that two at once are both heard. Not placed: it is music,
 and wide (left and right are made apart). While a music plays, the effects fall back and give up that music's part of the range.
+Every layer is held to its own level round its loop (its slow swings pressed to a quarter, measured over half a second), so that
+what grows is the distance and nothing else: second by second, a music does not fall while its creature comes nearer.
 
 | Cue | Seconds | Kind | Level, dB | What starts it | How it is made | State |
 |---|---|---|---|---|---|---|
@@ -250,7 +252,7 @@ and wide (left and right are made apart). While a music plays, the effects fall 
 | `music.lamp.0` | 8 | loop | -4 | `music` with who `lamp` in `near`: from the first step | every second note of a 16-note music-box tune, left to ring, a little out of tune, over a faint buzz of mains harmonics (360 to 900 Hz) | stand-in |
 | `music.lamp.1` | 8 | loop | -1 | `music`, who `lamp`: nearness 0.2 to 0.65 | the whole tune, two notes a second: struck teeth (four partials each), up to 30 cents out, about one tooth in five bent flat | stand-in |
 | `music.lamp.2` | 8 | loop | -5 | `music`, who `lamp`: nearness 0.5 to 1 | the tune twice as fast and an octave up, up to 55 cents out, wavering in pitch | stand-in |
-| `music.listener.0` | 8 | loop | -3 | `music` with who `listener` in `near`: from the first step | bands of noise at 2100 and 3800 Hz and above 6500 Hz, shaped as a slow breath in and out, twice in 8 s | stand-in |
+| `music.listener.0` | 8 | loop | -3 | `music` with who `listener` in `near`: from the first step | a breath in and out, twice in 8 s, told by its colour and not by its level: a band of noise at 3800 Hz (with a little above 6500 Hz) for the breath in, crossing to a band at 2100 Hz for the breath out, the level held | stand-in |
 | `music.listener.1` | 8 | loop | -3 | `music`, who `listener`: nearness 0.2 to 0.65 | three sawtooth tones a semitone or so apart (1568, 1661, 1865 Hz) with a catching, gritty bow, through a band at 2400 Hz: scraped strings | stand-in |
 | `music.listener.2` | 8 | loop | -6 | `music`, who `listener`: nearness 0.5 to 1 | four higher tones (2637 to 3520 Hz) the same way, chopped 13 times a second | stand-in |
 | `music.dawn` | 8 | hit | -10 | `dawn` with `chain` true (a win); on the music bus | a wide major chord of seven sawtooth tones opening slowly from dark to bright over 8 s, with a little air | stand-in |
