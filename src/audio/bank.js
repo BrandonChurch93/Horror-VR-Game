@@ -39,9 +39,25 @@ export function makeBank(seed = N.seed) {
   }
   return {
     rate: SR, names: Object.keys(DEFS), has: (n) => !!DEFS[n], get,
+    count: () => made.size,
+    // a cue made somewhere else (the worker of bank-worker.js) is put in; one already made here stays as it is
+    put(name, cue) { if (!made.has(name)) made.set(name, cue); },
     // makes every cue, one at a time, giving the page a turn between two (no clock is read, here or in any maker)
     async all(wait = () => new Promise((r) => setTimeout(r, 0))) {
       for (const n of Object.keys(DEFS)) { get(n); await wait(); }
+    },
+    // the same, off the page's own thread, so that the pictures do not wait for the sound; falls back to all()
+    inWorker(W = globalThis.Worker) {
+      const here = () => this.all();
+      if (!W) return here();
+      return new Promise((done) => {
+        let w, over = false;
+        const end = (ok) => { if (over) return; over = true; try { w?.terminate(); } catch { /* it is gone already */ } done(ok ? undefined : here()); };
+        try { w = new W(new URL('./bank-worker.js', import.meta.url), { type: 'module' }); } catch { return end(false); }
+        w.onmessage = (e) => { if (e.data.done) end(true); else this.put(e.data.name, e.data.cue); };
+        w.onerror = () => end(false);
+        w.postMessage({ seed });
+      });
     },
   };
 }

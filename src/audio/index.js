@@ -8,7 +8,7 @@ import { makeBank } from './bank.js';
 import { N } from './numbers.js';
 
 // game: anything with onSounds(fn), fn(sounds, told, session) after every rules step (src/game/SOUNDS.md).
-// Returns { on, ready, facts(), level(v), stop() }.
+// Returns { on, ready, facts(), level(v), stop() }; the same thing is window.__sound, for tests.
 export function attachSound(game, { params = new URLSearchParams(globalThis.location?.search ?? ''), target = globalThis.window } = {}) {
   const off = (why) => ({ on: false, why, ready: () => false, facts: () => ({ on: false, why }), level() {}, stop() {} });
   if (params.get('sound') === '0') return off('?sound=0');
@@ -19,7 +19,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   const asked = Number(params.get('level'));
   let level = params.has('level') && Number.isFinite(asked) ? Math.min(1, Math.max(0, asked)) : 1;
   const bank = makeBank();
-  let made = false; bank.all().then(() => { made = true; });      // the stand-ins are made in code while the title is up
+  let made = false; bank.inWorker(target.Worker).then(() => { made = true; });      // the stand-ins are made in code while the title is up, off the page's thread
   let ctx = null, sound = null, session = null, last = -1, steps = 0, raf = 0, stopped = false;
   const lead = N.live.lead;
 
@@ -39,9 +39,10 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   target.document?.addEventListener('visibilitychange', hidden);
 
   // the state the list leaves out: the two things in the hand, the lit rooms, the standing effects of faults
-  function stateOf(told) {
-    const n = (typeof game.night === 'function' ? game.night() : null) ?? (told && told.player ? told : null);
-    return n ? { player: n.player, lit: n.lit, effects: n.effects, phase: n.phase } : undefined;
+  // (game.state() is the rules state for tests, window.__game.night(); it is read here and never written)
+  function stateOf() {
+    const n = typeof game.state === 'function' ? game.state() : null;
+    return n && n.player ? { player: n.player, lit: n.lit, effects: n.effects, phase: n.phase } : undefined;
   }
   const earOf = (s) => { const b = s?.body?.state; return b && Number.isFinite(b.x) && Number.isFinite(b.z) ? { x: b.x, z: b.z, yaw: b.yaw ?? 0 } : null; };
 
@@ -49,7 +50,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     session = sess ?? session;
     if (!sound || ctx.state !== 'running') return;
     const ear = earOf(session);
-    sound.step(sounds ?? [], { n: ++steps, when: ctx.currentTime + lead, listener: ear ?? undefined, state: stateOf(told) });
+    sound.step(sounds ?? [], { n: ++steps, when: ctx.currentTime + lead, listener: ear ?? undefined, state: stateOf() });
     last = ctx.currentTime;
   });
 
@@ -63,10 +64,10 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     if (last >= 0 && ctx.currentTime - last > N.live.quiet) { sound.end(ctx.currentTime, N.live.release); last = -1; }
   }
 
-  return {
+  return target.__sound = {
     on: true,
     ready: () => !!sound && ctx.state === 'running',
-    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, steps, level, ...(sound ? sound.facts() : {}) }),
+    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), steps, level, ...(sound ? sound.facts() : {}) }),
     level(v) { level = Math.min(1, Math.max(0, v)); if (sound) sound.setLevel(level); },
     stop() {
       stopped = true; target.cancelAnimationFrame(raf);

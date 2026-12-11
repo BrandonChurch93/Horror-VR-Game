@@ -143,6 +143,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
 
   // ---- one-shots
   const sounding = [];       // when each one-shot ends (context time): the count never waits on a browser event
+  const played = {};         // how many times each cue was started (hits, and loops when they begin), for the check
   function shot(name, { bus: busName = 'effects', at = null, to = null, when, level: lv = 1, rate = 1, pan = 0 } = {}) {
     const b = buffer(name);
     if (!b) return null;
@@ -158,6 +159,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
     else if (pan) { const sp = ctx.createStereoPanner(); sp.pan.value = pan; g.connect(sp); sp.connect(into[busName](when, until).node); }
     else g.connect(into[busName](when, until).node);
     sounding.push(until);
+    played[name] = (played[name] ?? 0) + 1;
     // live only: an ended one-shot is taken apart. Offline nothing is ever taken apart while rendering: the moment a
     // browser tells the page of an end is not a sample time, and the same steps must give the same samples.
     if (live) src.onended = () => { if (to) to.voices.delete(src); try { g.disconnect(); } catch { /* gone */ } };
@@ -209,6 +211,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
       g.gain.setTargetAtTime(lv * b.gain, when, attack / 4);
       src.start(when, ((offset % b.duration) + b.duration) % b.duration);
       l = { name, src, g, p, to, slot, level: lv, rate, release, base: b.gain };
+      played[name] = (played[name] ?? 0) + 1;
       loops.set(key, l);
     } else {
       if (Math.abs(lv - l.level) > 1e-4) { l.g.gain.setTargetAtTime(lv * l.base, when, glide); l.level = lv; }
@@ -245,6 +248,6 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
     setShut: (fn) => { shut = fn; },
     setMaster: (v, when) => master.gain.setTargetAtTime(v * N.master.level, when, 0.02),
     get ear() { return ear; },
-    facts: () => ({ voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing] }),
+    facts: () => ({ voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing], played: { ...played } }),
   };
 }
