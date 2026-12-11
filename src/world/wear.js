@@ -7,8 +7,12 @@ import * as THREE from 'three';
 // the skylight wells, water stains with a tide line sit high on the walls and on the ceiling, the top coat flakes
 // where damp gets in, dust lies on what faces up and along the foot of the walls on the floor, and hands leave a
 // greasy band on the stone of a doorway. The pictures are laid at sizes that share no repeat with the scans.
+// What the shader cannot work out from a point's place alone comes from the room's wear sheet, baked by the room
+// builder on the light sheet's layout (pipeline/blender/room.py, --wear): how shut in a place is at short range
+// (red), and the same spread over a hand's width (green). Dirt gathers there: a dark line in the crease itself
+// (in corners, along the mouldings, under rails, round the foot of a pedestal) and a thinner band round it.
 // Each part of a room says how much of each it takes (data/materials.json, "dirt"); look.wear.level scales them all,
-// and 0 leaves the surfaces as the scans alone (to compare).
+// and 0 leaves the surfaces as the scans alone (to compare). look.wear.crease scales the dirt of the wear sheet alone.
 
 const PARS = /* glsl */`
 uniform sampler2D wearGrime;   // red: broad blotches. green: specks. blue: streaks that run down
@@ -19,6 +23,8 @@ uniform vec4 wearA;            // how much: dirt at the foot, runs, uneven tone,
 uniform vec4 wearB;            // how much: cracks, flakes, scuffs, water stains
 uniform vec4 wearC;            // how much: dust on what faces up, hands, dust along the walls (floors), the film of age
 uniform vec3 wearDirt;         // what the colour is multiplied by where dirt lies thickest
+uniform sampler2D wearSheet;   // the room's wear sheet, on the light sheet's layout. red: how open a place is at short range; green: the same spread wide
+uniform vec4 wearD;            // dirt where a place is shut in: how much, where the line in the crease is full, where the band round it is full, how strong the band is
 varying vec3 vWearPos;
 varying vec3 vWearNrm;
 `;
@@ -83,7 +89,17 @@ const BODY = /* glsl */`
 	// hands: a greasy band at hand height
 	float hand = upright * smoothstep( 0.75, 1.0, h ) * ( 1.0 - smoothstep( 1.4, 1.75, h ) ) * ( 0.5 + 0.5 * gMid.r );
 
-	float dirt = 1.0 - ( 1.0 - foot * wearA.x ) * ( 1.0 - run * wearA.y ) * ( 1.0 - speck * wearA.w ) * ( 1.0 - scuff * wearB.z ) * ( 1.0 - hand * wearC.y );
+	// dirt gathered where a place is shut in (the wear sheet): thick in the corner itself, ragged where it thins out,
+	// and more of it in some stretches than in others
+	#ifdef USE_LIGHTMAP
+		vec2 shut = 1.0 - texture2D( wearSheet, vLightMapUv ).rg;
+	#else
+		vec2 shut = vec2( 0.0 );
+	#endif
+	float ragged = 0.45 + 0.9 * gMid.r + 0.5 * gBroad.r;
+	float crease = max( smoothstep( 0.04, wearD.y, shut.r * ragged ), wearD.w * smoothstep( 0.04, wearD.z, shut.g * ragged ) );
+
+	float dirt = 1.0 - ( 1.0 - foot * wearA.x ) * ( 1.0 - run * wearA.y ) * ( 1.0 - speck * wearA.w ) * ( 1.0 - scuff * wearB.z ) * ( 1.0 - hand * wearC.y ) * ( 1.0 - crease * wearD.x );
 	vec3 c = diffuseColor.rgb;
 	// the film of age: old paint yellowed and greyed all over, more in some stretches than others
 	c *= mix( vec3( 1.0 ), vec3( 0.62, 0.55, 0.45 ), wearC.w * ( 0.45 + 0.55 * gBroad.r ) );
@@ -106,6 +122,24 @@ const BODY = /* glsl */`
 `;
 
 let pictures = null;
+const sheets = new Map();
+let blank = null;
+
+// A room's wear sheet (data/rooms.json, "wear"). It holds amounts on the light sheet's layout; like the light sheet
+// it is read without smaller copies, which would mix one piece of the layout with its neighbours.
+export function loadWearSheet(url) {
+  if (!sheets.has(url)) {
+    sheets.set(url, new THREE.TextureLoader().loadAsync(url).then((t) => {
+      t.colorSpace = THREE.NoColorSpace;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.name = url.slice(url.lastIndexOf('/') + 1);
+      return t;
+    }));
+  }
+  return sheets.get(url);
+}
 
 // The two wear pictures (public/tex/grime). They hold amounts, not colours.
 export function loadWear(base = './', aniso = 4) {
@@ -124,8 +158,10 @@ export function loadWear(base = './', aniso = 4) {
 
 // Gives a standard material the room's wear.
 // dirt: the part's amounts (data/materials.json, "dirt"). room: the room's wear numbers (data/materials.json, "wear").
-// level: look.wear.level. It keeps whatever shader change the material already carries.
-export function worn(material, dirt, room, tint, level, [grime, marks]) {
+// level: look.wear.level. sheet: the room's wear sheet, or null (then nothing gathers in the corners).
+// crease: how the wear sheet is read (look.wear: line, band, bandLevel).
+// It keeps whatever shader change the material already carries.
+export function worn(material, dirt, room, tint, level, [grime, marks], sheet = null, crease = {}) {
   if (!dirt || !room || !(level > 0) || !material.isMeshStandardMaterial) return material;
   const k = (name) => (dirt[name] ?? 0) * level;
   const u = {
@@ -136,6 +172,8 @@ export function worn(material, dirt, room, tint, level, [grime, marks]) {
     wearB: { value: new THREE.Vector4(k('crack'), k('flake'), k('scuff'), k('stain')) },
     wearC: { value: new THREE.Vector4(k('dust'), k('hand'), k('edge'), k('age')) },
     wearDirt: { value: new THREE.Vector3(...tint) },
+    wearSheet: { value: sheet ?? (blank ??= new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)) },
+    wearD: { value: new THREE.Vector4(sheet ? k('crease') : 0, crease.line ?? 0.28, crease.band ?? 0.38, crease.bandLevel ?? 0.85) },
   };
   material.userData.wearing = u;
   const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;

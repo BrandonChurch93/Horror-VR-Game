@@ -64,13 +64,35 @@
    "well"
   ],
   "recipe": {
-   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture --bake 1024 --bake-samples 64",
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room sculpture --bake 1024 --bake-samples 64 --wear 2048 --wear-samples 32 --wear-reach 0.35 --wear-wide 0.06",
    "inputs": [
     "pipeline/blender/room.py",
     "data/map.json"
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be"
+  "sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
+  "shape": {
+   "box": [
+    0.15,
+    30.15,
+    19.85,
+    39.85
+   ],
+   "ceil": 6.0,
+   "cornice": 5.42,
+   "dado": 0.98,
+   "skirt": 0.34
+  },
+  "wear": {
+   "bytes": 2040199,
+   "file": "rooms/sculpture_wear.png",
+   "reach": 0.35,
+   "room_sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
+   "samples": 32,
+   "sha256": "7456d226b6a70efa927113de19bf1d15f4e1b5c247c506a48848a26d00e373af",
+   "size": 2048,
+   "wide": 0.06
+  }
  }
 }

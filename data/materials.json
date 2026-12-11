@@ -1,5 +1,5 @@
 {
-  "note": "Which scanned surface each part of each finished room wears. size is the real width of one texture repeat in metres (room UVs are in metres). tint times gain multiplies the scanned colour (gain above 1 lightens a dark scan); rough and metal multiply the scanned maps; normal scales the relief. plain: true leaves the scanned colour out, so the part's colour is tint times gain alone and the scan gives only its relief and roughness. props: the surfaces of the loose props (public/props), by the surface name in each part's name; a surface with no tex is a plain colour, and solid: true uses the metal number alone, without the scan's metal channel. wear (props only): how much of the scan's colour shows through a painted surface, from 0 (the plain tint) to 1 (the scan at full strength, the same as leaving wear out). dirt (room parts): how much of each kind of wear the part takes, 0 to 1 (src/world/wear.js): foot (dirt on and above the skirting), run (runs under the cornice and the dado rail and down the skylight wells), tone (broad lighter and darker patches), speck, crack, flake (the top coat come away), scuff, stain (water stains with a tide line), dust (on faces that look up), hand (a greasy band at hand height), edge (dust along the foot of the walls, for floors), age (old paint yellowed and greyed all over). wear: what the wear shader needs to know of each room, in metres above its floor: skirt (the skirting's top), dado (the dado rail's foot), cornice (the cornice's foot) and ceil, as pipeline/blender/room.py builds them, and box, the floor from wall face to wall face (x0, z0, x1, z1); dirt is what a surface's colour is multiplied by where dirt lies thickest.",
+  "note": "Which scanned surface each part of each finished room wears. size is the real width of one texture repeat in metres (room UVs are in metres). tint times gain multiplies the scanned colour (gain above 1 lightens a dark scan); rough and metal multiply the scanned maps; normal scales the relief. plain: true leaves the scanned colour out, so the part's colour is tint times gain alone and the scan gives only its relief and roughness. props: the surfaces of the loose props (public/props), by the surface name in each part's name; a surface with no tex is a plain colour, and solid: true uses the metal number alone, without the scan's metal channel. wear (props only): how much of the scan's colour shows through a painted surface, from 0 (the plain tint) to 1 (the scan at full strength, the same as leaving wear out). dirt (room parts): how much of each kind of wear the part takes, 0 to 1 (src/world/wear.js): foot (dirt on and above the skirting), run (runs under the cornice and the dado rail and down the skylight wells), tone (broad lighter and darker patches), speck, crack, flake (the top coat come away), scuff, stain (water stains with a tide line), dust (on faces that look up), hand (a greasy band at hand height), edge (dust along the foot of the walls, for floors), age (old paint yellowed and greyed all over), crease (dirt gathered where a place is shut in at short range: in corners, along the lines of the mouldings, under rails, round the foot of a pedestal; read from the room's wear sheet). wear.dirt is what a surface's colour is multiplied by where dirt lies thickest. What the wear shader needs to know of a room is written by the room builder into data/rooms.json: shape (in metres above the floor: skirt, the skirting's top; dado, the dado rail's foot; cornice, the cornice's foot; ceil; and box, the floor from wall face to wall face as x0, z0, x1, z1) and wear (the room's wear sheet, baked on the light sheet's layout by pipeline/blender/room.py --wear).",
   "textures": {
     "large_floor_tiles_02": {
       "size": 3.0
@@ -31,21 +31,7 @@
       0.4,
       0.33,
       0.25
-    ],
-    "rooms": {
-      "sculpture": {
-        "skirt": 0.34,
-        "dado": 0.98,
-        "cornice": 5.42,
-        "ceil": 6.0,
-        "box": [
-          0.15,
-          30.15,
-          19.85,
-          39.85
-        ]
-      }
-    }
+    ]
   },
   "rooms": {
     "sculpture": {
@@ -60,7 +46,8 @@
           "speck": 0.3,
           "scuff": 0.6,
           "stain": 0.25,
-          "edge": 0.7
+          "edge": 0.7,
+          "crease": 0.75
         }
       },
       "wall": {
@@ -77,7 +64,8 @@
           "crack": 0.8,
           "flake": 0.75,
           "scuff": 0.5,
-          "stain": 0.7
+          "stain": 0.7,
+          "crease": 0.85
         }
       },
       "trim": {
@@ -96,7 +84,8 @@
           "scuff": 0.6,
           "stain": 0.4,
           "dust": 0.6,
-          "age": 0.6
+          "age": 0.6,
+          "crease": 0.9
         }
       },
       "reveal": {
@@ -112,7 +101,8 @@
           "scuff": 0.5,
           "hand": 0.6,
           "dust": 0.3,
-          "age": 0.3
+          "age": 0.3,
+          "crease": 0.7
         }
       },
       "ceiling": {
@@ -126,7 +116,8 @@
           "speck": 0.3,
           "crack": 0.8,
           "flake": 0.5,
-          "stain": 0.8
+          "stain": 0.8,
+          "crease": 0.6
         }
       },
       "well": {
@@ -140,7 +131,8 @@
           "tone": 0.5,
           "crack": 0.5,
           "flake": 0.5,
-          "stain": 0.7
+          "stain": 0.7,
+          "crease": 0.7
         }
       },
       "iron": {
@@ -163,7 +155,8 @@
           "speck": 0.5,
           "scuff": 0.4,
           "dust": 0.6,
-          "age": 0.35
+          "age": 0.35,
+          "crease": 0.85
         }
       },
       "oak": {

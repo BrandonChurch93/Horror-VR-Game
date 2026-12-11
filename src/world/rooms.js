@@ -63,7 +63,7 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
   const sky = look?.sky?.radiance ?? [0.049, 0.074, 0.16];
   const [files, surfaces, lights] = await Promise.all([
     Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file))),
-    Promise.all(ids.map((id) => (plain ? {} : surfacesFor(id, { base, res, aniso, look })))),
+    Promise.all(ids.map((id) => (plain ? {} : surfacesFor(id, { base, res, aniso, look, room: index[id] })))),
     Promise.all(ids.map((id) => (baked && index[id].light ? new EXRLoader().loadAsync(base + index[id].light.one) : null))),
   ]);
   ids.forEach((id, i) => {

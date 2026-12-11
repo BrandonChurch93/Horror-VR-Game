@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import MATS from '../../data/materials.json';
-import { loadWear, worn } from './wear.js';
+import { loadWear, loadWearSheet, worn } from './wear.js';
 
 // Scanned surfaces for finished rooms. data/materials.json says which texture each part of a room wears;
 // the files come from `npm run textures` (public/tex/<id>/<map>_<1k|2k>.jpg).
@@ -26,12 +26,17 @@ function load(base, id, map, res, aniso) {
 
 // res: '1k' or '2k'. Gives { part: material } for the parts of one room that wear a scanned surface.
 // look: the look numbers; look.wear.level scales the room's wear (data/materials.json, "wear" and each part's "dirt").
-export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, look } = {}) {
+// room: the room's entry in data/rooms.json: `shape` (where its mouldings sit, its floor from wall face to wall face)
+// and `wear` (its wear sheet), both written by the room builder. A room with no `shape` gets no wear.
+export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, look, room } = {}) {
   const spec = MATS.rooms[roomId] ?? {};
   const out = {};
-  const wearOf = MATS.wear?.rooms?.[roomId];
+  const wearOf = room?.shape;
   const wearLevel = look?.wear?.level ?? 1;
+  const wearCrease = look?.wear?.crease ?? 1;
+  const wearRead = { line: look?.wear?.line, band: look?.wear?.band, bandLevel: look?.wear?.bandLevel };
   const wearPics = wearOf && wearLevel > 0 ? await loadWear(base, aniso) : null;
+  const wearSheet = wearPics && room.wear && wearCrease > 0 ? await loadWearSheet(base + room.wear.file) : null;
   await Promise.all(Object.keys(spec).sort().map(async (part) => {
     const s = spec[part];
     const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, s.tex, m, res, aniso)));
@@ -43,7 +48,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, 
       aoMap: arm, aoMapIntensity: 1,
     });
     m.name = `${roomId}_${part}`;
-    if (wearPics) worn(m, s.dirt, wearOf, MATS.wear.dirt, wearLevel, wearPics);
+    if (wearPics && s.dirt) worn(m, { ...s.dirt, crease: (s.dirt.crease ?? 0) * wearCrease }, wearOf, MATS.wear.dirt, wearLevel, wearPics, wearSheet, wearRead);
     out[part] = m;
   }));
   return out;
