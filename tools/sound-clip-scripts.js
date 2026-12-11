@@ -1,0 +1,96 @@
+// The clips of `npm run sound:clips`: short nights written by hand to the table of src/game/SOUNDS.md, rendered offline
+// through the real sound core, for Brandon to judge by ear what nobody here can. This file runs in the test browser's
+// page (tools/sound-clips.mjs loads it from the dev server). Each clip is a list of rules steps, 4 a second.
+import * as A from '/src/audio/offline.js';
+
+const { MAP, RULES } = A, dt = RULES.dt, W = RULES.music;
+const HALL = { x: 30, z: 21.5, yaw: 0 };                     // the middle of the Great Hall, looking north; east is to the right
+const NAME = { statue: 'the Statue', lamp: 'the Lamplighter', listener: 'the Listener' };
+const music = (list) => ({ what: 'music', near: list.filter((m) => m.far <= W).map((m) => ({ ...m, within: W })) });
+const thing = (code, at = {}) => { const t = MAP.noise.find((q) => q.code === code); return { thing: code, kind: t.kind, name: t.name, x: t.x, z: t.y, ...at }; };
+const steps = (seconds, fn) => Array.from({ length: Math.round(seconds / dt) }, (_, i) => fn(i * dt, i));      // one for each quarter second
+const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// 1 to 3: a warning music alone, from the edge of its reach to the feet: 1 s of the hall, 12 s coming, 3 s there
+const musicClip = (who) => ({
+  name: `sound - ${NAME[who]}'s warning music from far to near - 16 s`,
+  about: `the Great Hall's tone only for 1 s; then ${NAME[who]}'s music from ${W} m to 0 m over 12 s (no creature sound, so the music is judged alone); then 3 s at 0 m`,
+  script: () => ({ listener: HALL, tail: 0, steps: steps(16, (t) => ({ sounds: [music(t < 1 ? [] : [{ who, far: Math.max(0, W * (1 - (t - 1) / 12)) }])] })) }),
+});
+
+// 4 to 6: a creature walking past at its patrol speed, west to east along the Great Hall, 3 m in front of the ear, with its
+// music by distance. `stand`: [from, to] seconds in which a light is on the Statue (it stands, `still`).
+const WEST = 18, EAST = 42;                                  // the walk stays inside the hall (its walls are at 17 and 43)
+function passClip(who, stand = null) {
+  const v = RULES[who].patrol, start = Math.max(WEST, HALL.x - 8 * v), walked = (t) => (stand ? Math.min(t, stand[0]) + Math.max(0, t - stand[1]) : t) * v;
+  const xAt = (t) => { const u = (start - WEST + walked(t)) % (2 * (EAST - WEST)); return WEST + (u <= EAST - WEST ? u : 2 * (EAST - WEST) - u); };   // it turns back at the far wall
+  let pass = 0; while (pass < 16 && xAt(pass) < HALL.x) pass += dt;
+  const back = (EAST - start) / v + (stand ? stand[1] - stand[0] : 0);
+  return {
+    name: `sound - ${NAME[who]} passing - 16 s`,
+    about: `${NAME[who]} patrols the Great Hall from left to right at ${v} m a second, 3 m in front of the ear, with its warning music by distance; it is straight ahead at ${pass} s`
+      + (stand ? `; a light is on it from ${stand[0]} s to ${stand[1]} s: it stands, and its ring is cut dead` : '') + (back < 16 ? `; it turns back at the far wall at ${back.toFixed(1)} s` : ''),
+    script: () => ({ listener: HALL, tail: 0, steps: steps(16, (t) => {
+      const at = { x: +xAt(t).toFixed(2), z: HALL.z - 3 }, d = +far(at, HALL).toFixed(2);
+      return { sounds: [music([{ who, far: d }]), { what: 'creature', who, mode: 'patrol', still: !!stand && t >= stand[0] && t < stand[1], ...at, far: d }] };
+    }) }),
+  };
+}
+
+// 7: steps, a hunt beginning behind the player (the sting), the music by distance, and the catch from out of view.
+// The player walks east along the middle of the building (the Great Hall, the arch, antiquities) and never looks back.
+function huntClip() {
+  const S = RULES.statue, walk = RULES.player.walk, d0 = 13, huntAt = 2, reach = 0.9, total = 17;
+  const list = []; let p = { x: 24, z: 21.5 }, s = { x: p.x - d0, z: 21.5 }, caught = -1;
+  for (let i = 0; caught < 0; i++) {
+    const t = i * dt, hunting = t >= huntAt;
+    if (i) { p = { x: p.x + walk * dt, z: p.z }; s = { x: Math.min(p.x, s.x + (hunting ? S.chase : S.patrol) * dt), z: s.z }; }
+    const d = +far(s, p).toFixed(2);
+    const sounds = [music([{ who: 'statue', far: d }]), { what: 'creature', who: 'statue', mode: hunting ? 'chase' : 'patrol', still: false, x: +s.x.toFixed(2), z: s.z, far: d }, { what: 'steps', pace: 'walk', x: +p.x.toFixed(2), z: p.z, wet: false }];
+    if (t === huntAt) sounds.push({ what: 'sting', who: 'statue' }, { what: 'hunt starts', who: 'statue' });
+    if (d <= reach) { sounds.push({ what: 'scream', who: 'statue' }); caught = t; }
+    list.push({ sounds, listener: { ...p, yaw: -Math.PI / 2 } });
+  }
+  return {
+    name: `sound - a hunt begins behind you and ends in a catch - ${total} s`,
+    about: `the player walks east across the Great Hall and on through the arch into the antiquities gallery at ${walk} m a second and never looks back; the Statue is ${d0} m behind (it starts in the arms and armour gallery, beyond the arch), patrolling at ${S.patrol} m a second; at ${huntAt} s it starts to hunt (its sting) and comes at ${S.chase} m a second; its music grows as it closes; it catches at ${caught} s (the scream: everything else stops); then ${(total - list.length * dt).toFixed(2)} s with no step, as after a catch in the game`,
+    script: () => ({ tail: total - list.length * dt, steps: list }),
+  };
+}
+
+// 8: a shatter, and the Listener's answer
+const shatterClip = () => ({
+  name: 'sound - a shatter and the Listener\'s answer - 18 s',
+  about: 'the player sneaks in the Great Hall; the Listener patrols 14 m off to the right, clicking slowly; at 3 s the table of specimen jars goes over 1 m from the feet; the Listener stands and listens for 1 s (no clicks), then comes for the spot (its sting, faster clicks, its music growing) while the player sneaks away to the left; from 13 s it searches where the jars fell',
+  script: () => {
+    const spot = { x: HALL.x + 1, z: HALL.z }, L = RULES.listener; let l = { x: HALL.x + 13, z: HALL.z - 5 }, p = { ...HALL };
+    return { tail: 0, steps: steps(18, (t) => {
+      const mode = t < 3.25 ? 'patrol' : t < 4.25 ? 'goto' : far(l, spot) > 1 ? 'goto' : 'search';
+      const v = t < 3.25 ? L.patrol : t < 4.25 ? 0 : mode === 'goto' ? L.investigate : 0;
+      if (t < 3.25) l = { x: l.x, z: l.z + v * dt * (t < 1.5 ? 1 : -1) };
+      else if (v) { const d0 = far(l, spot), m = Math.min(v * dt, d0); l = { x: l.x + (spot.x - l.x) / d0 * m, z: l.z + (spot.z - l.z) / d0 * m }; }
+      else if (mode === 'search' && Math.round(t * 4) % 6 === 0) l = { x: l.x + 0.4, z: l.z + 0.3 * (Math.round(t) % 2 ? 1 : -1) };     // a few steps, then it listens again
+      if (t >= 3.5) p = { x: Math.max(HALL.x - 9, p.x - 0.9 * dt), z: p.z };
+      const d = far(l, p), sounds = [music([{ who: 'listener', far: d }]), { what: 'creature', who: 'listener', mode, still: false, ...l, far: d }];
+      if (t < 2.5 || t >= 3.5) sounds.push({ what: 'steps', pace: 'sneak', ...p, wet: false });
+      if (t === 3) sounds.push({ what: 'knocked', ...thing('N20', spot) });
+      if (t === 4.25) sounds.push({ what: 'sting', who: 'listener' }, { what: 'hunt starts', who: 'listener' });
+      return { sounds, listener: { ...p, yaw: 0 } };
+    }) };
+  },
+});
+
+export const CLIPS = [
+  musicClip('statue'), musicClip('lamp'), musicClip('listener'),
+  passClip('statue', [7, 9]), passClip('lamp'), passClip('listener'),
+  huntClip(), shatterClip(),
+];
+
+// renders clip `i`: a 16-bit WAV of the mix in base64, and what was measured of it
+export async function clip(i) {
+  const c = CLIPS[i], r = await A.render(c.script()), dB = (v) => +A.toDb(v).toFixed(1);
+  const level = (stem) => ({ level: dB(A.rms(r, stem)), peak: dB(A.peak(r, stem)) });
+  const seconds = []; for (let t = 0; t + 1 <= r.seconds; t++) seconds.push(dB(A.rms(r, 'mix', t, t + 1)));
+  return { name: c.name, about: c.about, seconds: r.seconds, mix: level('mix'), music: level('music'), effects: level('effects'), creatures: level('creatures'), left: dB(A.rms(r, 'mix', 0, r.seconds, 0)), right: dB(A.rms(r, 'mix', 0, r.seconds, 1)),
+    eachSecond: seconds, hash: (await A.hash(r)).slice(0, 16), facts: { dropped: r.facts.dropped, missing: r.facts.missing, unknown: r.facts.unknown }, wav: A.wav(r, 'mix') };
+}
