@@ -1,0 +1,746 @@
+{
+  "when": "2026-12-11T23:26:05.014Z",
+  "emulator": "iwer 2.9.2, Meta Quest 3",
+  "window": {
+    "width": 640,
+    "height": 320
+  },
+  "seed": 1,
+  "checks": [
+    {
+      "check": "the page sees the emulated headset",
+      "pass": true,
+      "measured": "Meta Quest 3, iwer 2.9.2, immersive-vr offered: true",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "an immersive session starts from the Enter VR button",
+      "pass": true,
+      "measured": "presenting true, setting desktop -> quest, the game is at: title",
+      "pictures": 6,
+      "steps": 289
+    },
+    {
+      "check": "two views are drawn",
+      "pass": true,
+      "measured": "2 views; left 320x320 at 0,0; right 320x320 at 320,0",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "neither eye is empty",
+      "pass": true,
+      "measured": "left: 100 % of pixels lit, mean level 28.14 of 255; right: 100 % of pixels lit, mean level 27.8 of 255",
+      "pictures": 0,
+      "steps": 0,
+      "note": "lit = brighter than 8 of 255; passes above 2 % and mean 1"
+    },
+    {
+      "check": "the two eyes differ",
+      "pass": true,
+      "measured": "mean difference 4.389 of 255 between the same pixel of each eye",
+      "pictures": 0,
+      "steps": 0,
+      "note": "passes above 0.05"
+    },
+    {
+      "check": "the eyes stand apart",
+      "pass": true,
+      "measured": "63 mm between the two eye cameras",
+      "pictures": 17,
+      "steps": 368,
+      "note": "the emulated headset is set to 63 mm; passes within 12 mm of it"
+    },
+    {
+      "check": "the head's place reaches the camera",
+      "pass": true,
+      "measured": "worst error 0 mm over 3 head places (eye height 1.7, 1.1, 1.55 m, asked 1.7, 1.1, 1.55)",
+      "pictures": 0,
+      "steps": 0,
+      "note": "read half way between the two eye cameras; passes under 1 mm"
+    },
+    {
+      "check": "the head's turn reaches the camera",
+      "pass": true,
+      "measured": "worst error 0 degrees over 3 head turns (yaw, pitch; roll stays 0)",
+      "pictures": 0,
+      "steps": 0,
+      "note": "passes under 0.05 degrees"
+    },
+    {
+      "check": "the picture changes when the head moves",
+      "pass": true,
+      "measured": "3 different pictures from 3 head places",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "the title is seen in the headset",
+      "pass": true,
+      "measured": "a board 1.6 m wide, 2 m in front of the head, 1.4 degrees off the middle of the view; its lines, as the page has them: \"Horror VR Game\", \"Click to start the night\", \"You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.\" and 3 lines of help; mean level of the picture 28.74 of 255",
+      "pictures": 4,
+      "steps": 127,
+      "note": "the words are the page's own: they still speak of a click and of keys (a REQUEST to the night builder)"
+    },
+    {
+      "check": "a trigger at the title starts the night",
+      "pass": true,
+      "measured": "the game is at: night; the body is driven by: VR sticks and hands; the head stands 0 mm from over the game's body and looks 0 degrees from the way the body faces; flashlight on: true; the title board is gone",
+      "pictures": 11,
+      "steps": 290
+    },
+    {
+      "check": "the night steps in the headset",
+      "pass": true,
+      "measured": "298 steps of the clock: the night stepped 298 times, the VR source was asked for the player's wish 298 times, the rules stepped 20 times (4 a second), the night's clock went from 3.75 s to 8.75 s",
+      "pictures": 5,
+      "steps": 298
+    },
+    {
+      "check": "sneak: 1 m/s",
+      "pass": true,
+      "measured": "1 m/s: the game's body went 1.383 m in 83 steps (1.38 s of game time); the game reads the pace as sneak; drift to the side 0 mm; the head stayed over the body within 0 mm",
+      "pictures": 22,
+      "steps": 671,
+      "note": "left stick tilted 0.4; the speed is the rules' own (config/rules.json)"
+    },
+    {
+      "check": "walk: 2 m/s",
+      "pass": true,
+      "measured": "2 m/s: the game's body went 2.3 m in 69 steps (1.15 s of game time); the game reads the pace as walk; drift to the side 0 mm; the head stayed over the body within 0 mm",
+      "pictures": 15,
+      "steps": 259,
+      "note": "left stick tilted 1; the speed is the rules' own (config/rules.json)"
+    },
+    {
+      "check": "run: 4 m/s",
+      "pass": true,
+      "measured": "4 m/s: the game's body went 4.867 m in 73 steps (1.22 s of game time); the game reads the pace as run; drift to the side 0 mm; the head stayed over the body within 0 mm",
+      "pictures": 16,
+      "steps": 258,
+      "note": "left stick tilted 1 and clicked; the speed is the rules' own (config/rules.json)"
+    },
+    {
+      "check": "the run ends when the stick is let go",
+      "pass": true,
+      "measured": "pushed again without a click: walk; let go: still, 0 m/s",
+      "pictures": 11,
+      "steps": 202
+    },
+    {
+      "check": "smooth turn: 90 degrees a second",
+      "pass": true,
+      "measured": "90 degrees a second to the right over 52 steps (0.87 s of game time); the head slid 0.03 mm while turning (it was 0.36 m off the middle of the play space); at the last step the game's body faced 0 degrees from the head; the picture, drawn between two steps as the flat game's is, was 1.179 degrees behind it",
+      "pictures": 20,
+      "steps": 270,
+      "note": "right stick full right; passes if the head slides under 2 mm and the picture is no more than one step of turn (1.5 degrees) behind"
+    },
+    {
+      "check": "the horizon stays level",
+      "pass": true,
+      "measured": "roll 0 degrees, pitch 0 degrees after sneaking, walking, running and turning with a level head",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "snap turn (option): 30 degrees a snap",
+      "pass": true,
+      "measured": "stick held left for 47 steps: 30 degrees (one snap); let go and pushed again: 30 degrees more",
+      "pictures": 23,
+      "steps": 214
+    },
+    {
+      "check": "crouch on a right-stick click",
+      "pass": true,
+      "measured": "eye height standing 1.7 m, after a click 1.049 m (the game's body crouched: true), after a second click 1.7 m; crouched with the stick pushed all the way: sneak, 1 m/s",
+      "pictures": 57,
+      "steps": 893,
+      "note": "the click lowers the view to the rules' share, crouched eye over standing eye: 1 / 1.62 of the player's own height"
+    },
+    {
+      "check": "a real crouch crouches",
+      "pass": true,
+      "measured": "head lowered to 1.2 m: the game's body crouched true; to 1.4 m: false; back at 1.7 m: false",
+      "pictures": 17,
+      "steps": 339,
+      "note": "crouched under 0.75 of the standing eye height 1.7 m = 1.275 m"
+    },
+    {
+      "check": "a real step moves the game's body",
+      "pass": true,
+      "measured": "the head stepped 0.5 m; the game's body walked 0.4833 m after it and stands 16.67 mm from under the head; the play space moved 0 mm; the rules were asked for: sneak for 9 steps, then walk for 4 steps, then run for 3 steps",
+      "pictures": 14,
+      "steps": 204,
+      "note": "the body follows from 0.12 m and stops within 0.02 m"
+    },
+    {
+      "check": "the sticks do not walk through a wall",
+      "pass": true,
+      "measured": "walked at the wall for 167 steps (2.8 s of game time) from 1 m away: the game's body stopped at x 40.85 (wall face at x 41.2, 0.35 m from the body's middle), on free ground: true; the view stopped with it (0 mm apart); darkness 0",
+      "pictures": 21,
+      "steps": 335
+    },
+    {
+      "check": "real steps never take the body through a wall",
+      "pass": true,
+      "measured": "head moved 0.1, 0.24, 0.4, 0.65, 1.15 m toward and through a wall 0.35 m away: the game's body stood at x 0, 0, 0, 0, 0 m from where it began, on free ground every time",
+      "pictures": 55,
+      "steps": 457
+    },
+    {
+      "check": "the view is never pushed back by a wall",
+      "pass": true,
+      "measured": "the head in the game was where the real head was within 0 mm at every lean",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "past a wall the picture is black",
+      "pass": true,
+      "measured": "darkness at each lean: 0.1 m 0, 0.24 m 0.56, 0.4 m 1, 0.65 m 1, 1.15 m 1; brightest eye's mean level there: 34.82, 13.97, 0, 0, 0 of 255; stepping back: darkness 0, mean level 36.41",
+      "pictures": 0,
+      "steps": 0
+    },
+    {
+      "check": "the flashlight is in the right hand",
+      "pass": true,
+      "measured": "worst distance from the right controller to the game's flashlight 0 mm over 3 hand places",
+      "pictures": 22,
+      "steps": 312,
+      "note": "passes under 80 mm: the light sits on the controller's pointing ray, which may start a little off the grip"
+    },
+    {
+      "check": "the flashlight points where the hand points",
+      "pass": true,
+      "measured": "worst error 0 degrees over 3 aims",
+      "pictures": 0,
+      "steps": 0,
+      "note": "passes under 0.5 degrees"
+    },
+    {
+      "check": "the right trigger turns the flashlight off and on",
+      "pass": true,
+      "measured": "the light: true -> false -> true; the game's body: true -> false -> true; the rules, as last told: false then true",
+      "pictures": 37,
+      "steps": 613
+    },
+    {
+      "check": "the tablet is on the left hand: X raises it, Y shows the next camera",
+      "pass": true,
+      "measured": "hand shapes drawn: left true, flashlight true; after X the game's tablet is up: true, drawn: true, held by the left hand: true, 13.7 cm from the controller; camera 1 of 9, after Y camera 2, its picture drawn: camera 2; after X again up: false, drawn: false; mean level with it up 35.5",
+      "pictures": 56,
+      "steps": 1080,
+      "note": "plain shapes for now; the tablet is the game's own"
+    },
+    {
+      "check": "the left trigger at a light switch lights the room, only with the hand at it",
+      "pass": true,
+      "measured": "dock: the hand 0.65 m from the switch, trigger: lit false; the hand 0.15 m from it, trigger: the rules light the room: true; the board said \"E: light on\"",
+      "pictures": 52,
+      "steps": 1360,
+      "note": "the game picks the thing in front of the body; the hand must be within 0.35 m of it on the map"
+    },
+    {
+      "check": "a hiding spot: in by the left hand, out by the trigger",
+      "pass": true,
+      "measured": "Under the delivery van (H2): trigger with the hand out of reach: free; with the hand at it: hidden, the rules say hidden in H2; the view is the slit (1), eye height 1.049 m, the head 0 mm from over the body, mean level 17.97; black while getting in: no picture fell in that time; the board said \"E: hide in here (Under the delivery van)\" then \"E: get out\"; trigger again: free, the rules say hidden in null, the head 0 mm from over the body, darkness 0",
+      "pictures": 77,
+      "steps": 1209,
+      "note": "the game moves the body in and out; the picture is black while it does (a cut, not a glide)"
+    },
+    {
+      "check": "the left grip takes a thing within reach, and letting go throws it",
+      "pass": true,
+      "measured": "Crate of empty bottles: grip with the hand 0.65 m from it: holds nothing; with the hand at it: holds it, drawn 0 mm from the left controller; the board said \"Click: pick up (Crate of empty bottles)\" then \"Click: throw (Crate of empty bottles)\"; let go: it landed 8.57 m from the body, 0 degrees off the way the head looked",
+      "pictures": 64,
+      "steps": 1083,
+      "note": "the throw is the rules' own: it leaves at 9 m/s the way the player looks (the hand's own swing is not used yet)"
+    },
+    {
+      "check": "holding the left trigger at a fault fixes it",
+      "pass": true,
+      "measured": "The roller door alarm goes off (J5, 6 s of work): trigger held with the hand out of reach: 0 s worked; with the hand at it, held 1.65 s of game time: 1.75 s worked; held on: fixed true; the body moved 0 mm; the board said \"Hold E: Hold the hoist button until the door is down (6.0 s)\"",
+      "pictures": 93,
+      "steps": 685,
+      "note": "the rules count the work, four times a second"
+    },
+    {
+      "check": "the prompts are seen in the headset",
+      "pass": true,
+      "measured": "at a light switch: \"E: light on\", 1.26 m away, 18 degrees off the middle of the view; at a hiding spot: \"E: hide in here (Under the delivery van)\", 1.26 m away, 18 degrees off the middle of the view; in a hiding spot: \"E: get out\", 1.26 m away, 18 degrees off the middle of the view; at a thing that can be thrown: \"Click: pick up (Crate of empty bottles)\", 1.26 m away, 18 degrees off the middle of the view; holding a thing: \"Click: throw (Crate of empty bottles)\", 1.26 m away, 18 degrees off the middle of the view; at a fault: \"Hold E: Hold the hoist button until the door is down (6.0 s)\", 1.26 m away, 18 degrees off the middle of the view, written at 0.92 of its size to fit",
+      "pictures": 0,
+      "steps": 0,
+      "note": "the words are the page's own: E and Click are keys (a REQUEST to the night builder)"
+    },
+    {
+      "check": "left alone, nothing moves the view",
+      "pass": true,
+      "measured": "the head moved 0 mm and turned 0 degrees in 76 steps with the sticks at rest; roll 0",
+      "pictures": 20,
+      "steps": 127
+    },
+    {
+      "check": "leaving VR gives the flat game back",
+      "pass": true,
+      "measured": "presenting false; the night goes on flat (step 12023 -> 12080, the game is at: night); the body is driven by: keyboard and mouse; setting quest -> desktop; canvas 640x320 -> 640x320 (was 640x320); the body stands 0 mm from where it stood in VR; the tablet is back before the eyes: true",
+      "pictures": 2,
+      "steps": 78
+    },
+    {
+      "check": "back into VR in the middle of the night",
+      "pass": true,
+      "measured": "presenting true; the game is at: night; the body is driven by: VR sticks and hands; the head stands 0 mm from over the body, which has not moved (0 mm)",
+      "pictures": 3,
+      "steps": 189,
+      "note": "the flat night held the mouse, as any flat night does; the check let it go as Esc does, then clicked Enter VR"
+    },
+    {
+      "check": "the catch: the creature is in the face wherever the player looks",
+      "pass": true,
+      "measured": "caught by: lamp; 5 pictures read after it had come: step 383 of the catch, head turned -170 and tipped -15 degrees: its head 0.44 m from the eyes, 0.8 degrees off the middle of the view; step 457 of the catch, head turned 50 and tipped 20 degrees: its head 0.44 m from the eyes, 1.5 degrees off the middle of the view; step 489 of the catch, head turned 50 and tipped 20 degrees: its head 0.44 m from the eyes, 1.2 degrees off the middle of the view; step 535 of the catch, head turned 50 and tipped 20 degrees: its head 0.46 m from the eyes, 1.5 degrees off the middle of the view; step 577 of the catch, head turned 50 and tipped 20 degrees: its head 0.46 m from the eyes, 1.3 degrees off the middle of the view",
+      "pictures": 58,
+      "steps": 932,
+      "note": "the rules end it 0.45 m from the eyes; for the check it stays 10 s, not 1.2 s"
+    },
+    {
+      "check": "after the catch: black, then the title with the line on how the night ended",
+      "pass": true,
+      "measured": "black: darkness 1, mean level 0 of 255; then the title board, 21.4 degrees off the middle of the view with the head still tipped 20 degrees up, 1.4 degrees with the head level, with the line \"Night 1: The Lamplighter caught you at 1:37 AM, with 1 of 3 faults fixed.\"",
+      "pictures": 17,
+      "steps": 155
+    },
+    {
+      "check": "a night to 6 AM: the closing words, then the title with its line",
+      "pass": true,
+      "measured": "a night of 12 s for the check, started with the left trigger; at its end the game is at: dawn; the board said \"6 AM. The doors stay chained: something is still broken.\"; the head stood 0 mm from the place the game looks at the front doors from; then the title with the line \"Night 2: 6 AM came with 0 of 3 faults fixed. Still broken: the climate alarm goes off. The doors stayed chained.\"",
+      "pictures": 46,
+      "steps": 1139,
+      "note": "the length of the night is changed for this page only"
+    },
+    {
+      "check": "no page error",
+      "pass": true,
+      "measured": "0 errors",
+      "pictures": 0,
+      "steps": 0
+    }
+  ],
+  "commit": "7b84da5",
+  "three": "187",
+  "headMoves": [
+    {
+      "x": 0,
+      "y": 1.7,
+      "z": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "got": {
+        "x": 23,
+        "y": 1.7,
+        "z": 37.4,
+        "yaw": 180,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "x": 0.3,
+      "y": 1.1,
+      "z": -0.25,
+      "yaw": 40,
+      "pitch": 0,
+      "got": {
+        "x": 22.7,
+        "y": 1.1,
+        "z": 37.65,
+        "yaw": -140,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "x": -0.2,
+      "y": 1.55,
+      "z": 0.1,
+      "yaw": -75,
+      "pitch": -20,
+      "got": {
+        "x": 23.2,
+        "y": 1.55,
+        "z": 37.3,
+        "yaw": 105,
+        "pitch": -20,
+        "roll": 0
+      }
+    }
+  ],
+  "night": {
+    "wakes": "none until the check asks",
+    "firstFault": "2 s into the night",
+    "note": "the numbers in force for this page only; config/rules.json is not touched"
+  },
+  "walkRun": {
+    "from": [
+      0.45,
+      11.65
+    ],
+    "to": [
+      48.45,
+      11.65
+    ],
+    "metres": 48.1
+  },
+  "wallPlace": {
+    "x": 40.85,
+    "z": 1.05,
+    "away": 0.35000000000000003
+  },
+  "speeds": {
+    "sneak": 0.9999999999999964,
+    "walk": 1.9999999999999933,
+    "run": 3.9999999999999867
+  },
+  "turn": {
+    "smooth": 90.00000000000051,
+    "snap": 29.99999999999997
+  },
+  "eye": {
+    "standing": 1.7000000476837158,
+    "crouchedByStick": 1.0493827454837752,
+    "crouchedForReal": 1.2000000476837158
+  },
+  "leans": [
+    {
+      "lean": 0.1,
+      "bodyX": 40.85,
+      "bodyZ": 1.05,
+      "free": true,
+      "dark": 0,
+      "headX": 40.95000000149012,
+      "mean": 34.822467447916665,
+      "viewMoved": 1.4901146982992941e-9
+    },
+    {
+      "lean": 0.24,
+      "bodyX": 40.85,
+      "bodyZ": 1.05,
+      "free": true,
+      "dark": 0.555555495950895,
+      "headX": 41.08999999463558,
+      "mean": 13.972900390625,
+      "viewMoved": 5.364420019304816e-9
+    },
+    {
+      "lean": 0.4,
+      "bodyX": 40.85,
+      "bodyZ": 1.05,
+      "free": true,
+      "dark": 1,
+      "headX": 41.250000005960466,
+      "mean": 0,
+      "viewMoved": 5.960465898624534e-9
+    },
+    {
+      "lean": 0.65,
+      "bodyX": 40.85,
+      "bodyZ": 1.05,
+      "free": true,
+      "dark": 1,
+      "headX": 41.49999997615814,
+      "mean": 0,
+      "viewMoved": 2.384185648907078e-8
+    },
+    {
+      "lean": 1.15,
+      "bodyX": 40.85,
+      "bodyZ": 1.05,
+      "free": true,
+      "dark": 1,
+      "headX": 41.99999997615814,
+      "mean": 0,
+      "viewMoved": 2.384185648907078e-8
+    }
+  ],
+  "flashlight": [
+    {
+      "p": [
+        0.25,
+        1.2,
+        -0.3
+      ],
+      "yaw": 0,
+      "pitch": 0,
+      "gotPos": [
+        3.75,
+        1.2,
+        11.9
+      ],
+      "aimOff": 0
+    },
+    {
+      "p": [
+        0.1,
+        1.5,
+        -0.45
+      ],
+      "yaw": 35,
+      "pitch": -25,
+      "gotPos": [
+        3.9,
+        1.5,
+        11.75
+      ],
+      "aimOff": 0.000002091309789151873
+    },
+    {
+      "p": [
+        0.3,
+        0.9,
+        -0.2
+      ],
+      "yaw": -60,
+      "pitch": 20,
+      "gotPos": [
+        3.65,
+        0.9,
+        11.95
+      ],
+      "aimOff": 0
+    }
+  ],
+  "switch": {
+    "room": "dock",
+    "farNear": false,
+    "litFar": false,
+    "near": {
+      "kind": "switch",
+      "i": 0,
+      "far": 0.149694781899916
+    },
+    "lit": true,
+    "prompt": "E: light on"
+  },
+  "hide": {
+    "code": "H2",
+    "name": "Under the delivery van",
+    "notIn": "free",
+    "inside": "hidden",
+    "rIn": "H2",
+    "slit": 1,
+    "eye": 1.0493827454837752,
+    "headOn": 0,
+    "sawBlack": 0,
+    "prompt": "E: hide in here (Under the delivery van)",
+    "promptIn": "E: get out",
+    "mean": 17.969013671875,
+    "outPhase": "free",
+    "rOut": null,
+    "headOut": 0,
+    "darkOut": 0
+  },
+  "throw": {
+    "name": "Crate of empty bottles",
+    "i": 2,
+    "farCan": false,
+    "notHeld": -1,
+    "nearCan": true,
+    "held": 2,
+    "handFar": 0,
+    "prompt": "Click: pick up (Crate of empty bottles)",
+    "promptHeld": "Click: throw (Crate of empty bottles)",
+    "after": -1,
+    "flew": 8.567827462895906,
+    "along": 0,
+    "landed": {
+      "i": 2,
+      "code": "N3",
+      "kind": "shatter",
+      "name": "Crate of empty bottles",
+      "x": 2.0321725371040955,
+      "z": 8.5,
+      "canThrow": true,
+      "knock": 0.45,
+      "from": [
+        2.882,
+        8.5
+      ]
+    }
+  },
+  "job": {
+    "code": "J5",
+    "what": "The roller door alarm goes off",
+    "secs": 6,
+    "farW": 0,
+    "w0": 0.25,
+    "w1": 2,
+    "held": 1.65,
+    "fixed": true,
+    "prompt": "Hold E: Hold the hoist button until the door is down (6.0 s)",
+    "moved": 0,
+    "idx": 0
+  },
+  "prompts": [
+    {
+      "what": "at a light switch",
+      "page": "E: light on",
+      "headset": "E: light on",
+      "said": "",
+      "board": {
+        "x": 7.526480165448082,
+        "y": 1.320000047683716,
+        "z": 10.247485832462916,
+        "yaw": -2.1910458127777175,
+        "fits": true,
+        "small": 1
+      },
+      "off": {
+        "off": 17.57125877832241,
+        "far": 1.2587295182047649
+      }
+    },
+    {
+      "what": "at a hiding spot",
+      "page": "E: hide in here (Under the delivery van)",
+      "headset": "E: hide in here (Under the delivery van)",
+      "said": "",
+      "board": {
+        "x": 4.95,
+        "y": 1.320000047683716,
+        "z": 6.45,
+        "yaw": -1.5707963267948966,
+        "fits": true,
+        "small": 1
+      },
+      "off": {
+        "off": 17.571258778322427,
+        "far": 1.2587295182047653
+      }
+    },
+    {
+      "what": "in a hiding spot",
+      "page": "E: get out",
+      "headset": "E: get out",
+      "said": "",
+      "board": {
+        "x": 5,
+        "y": 0.6693827454837752,
+        "z": 4.95,
+        "yaw": -1.5707963267948966,
+        "fits": true,
+        "small": 1
+      },
+      "off": {
+        "off": 17.571258778322427,
+        "far": 1.2587295182047653
+      }
+    },
+    {
+      "what": "at a thing that can be thrown",
+      "page": "Click: pick up (Crate of empty bottles)",
+      "headset": "Click: pick up (Crate of empty bottles)",
+      "said": "",
+      "board": {
+        "x": 11.8,
+        "y": 1.320000047683716,
+        "z": 8.5,
+        "yaw": -1.5707963267948966,
+        "fits": true,
+        "small": 1
+      },
+      "off": {
+        "off": 17.571258778322427,
+        "far": 1.2587295182047644
+      }
+    },
+    {
+      "what": "holding a thing",
+      "page": "Click: throw (Crate of empty bottles)",
+      "headset": "Click: throw (Crate of empty bottles)",
+      "said": "",
+      "board": {
+        "x": 11.8,
+        "y": 1.320000047683716,
+        "z": 8.5,
+        "yaw": -1.5707963267948966,
+        "fits": true,
+        "small": 1
+      },
+      "off": {
+        "off": 17.571258778322427,
+        "far": 1.2587295182047644
+      }
+    },
+    {
+      "what": "at a fault",
+      "page": "Hold E: Hold the hoist button until the door is down (6.0 s)",
+      "headset": "Hold E: Hold the hoist button until the door is down (6.0 s)",
+      "said": "",
+      "board": {
+        "x": -0.2476630941794662,
+        "y": 1.320000047683716,
+        "z": 7.675146056613784,
+        "yaw": 1.5083775167989395,
+        "fits": true,
+        "small": 0.92
+      },
+      "off": {
+        "off": 17.571258778322427,
+        "far": 1.2587295182047649
+      }
+    }
+  ],
+  "catch": {
+    "by": "lamp",
+    "faces": [
+      {
+        "steps": 383,
+        "off": 0.8265815015205775,
+        "far": 0.4382399491626547,
+        "headYaw": -170.00000005057018,
+        "headPitch": -14.999999809627697,
+        "dark": 0,
+        "turned": false
+      },
+      {
+        "steps": 457,
+        "off": 1.4950584286645847,
+        "far": 0.4413194398738686,
+        "headYaw": 49.99999483903016,
+        "headPitch": 20.000001535305174,
+        "dark": 0,
+        "turned": true
+      },
+      {
+        "steps": 489,
+        "off": 1.150783556945063,
+        "far": 0.43810542754444437,
+        "headYaw": 49.99999483903016,
+        "headPitch": 20.000001535305174,
+        "dark": 0,
+        "turned": true
+      },
+      {
+        "steps": 535,
+        "off": 1.4875725044413284,
+        "far": 0.4609232762696774,
+        "headYaw": 49.99999483903016,
+        "headPitch": 20.000001535305174,
+        "dark": 0,
+        "turned": true
+      },
+      {
+        "steps": 577,
+        "off": 1.308112284045829,
+        "far": 0.4620885518827566,
+        "headYaw": 49.99999483903016,
+        "headPitch": 20.000001535305174,
+        "dark": 0,
+        "turned": true
+      }
+    ]
+  },
+  "pass": true,
+  "passed": 42,
+  "failed": 0
+}
