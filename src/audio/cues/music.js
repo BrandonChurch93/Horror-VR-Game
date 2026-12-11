@@ -133,6 +133,20 @@ function dawn(rnd, side, lost) {
   return x;
 }
 
+// ---- the title: a slow low chord whose voices swell each in its own time, a far bell twice a loop, and the hall's air
+const T = 16;
+function title(rnd, side) {
+  const x = zeros(T);
+  [[73.42, 1, 1], [110, 0.7, 2], [146.83, 0.55, 3], [174.61, 0.4, 2], [220, 0.3, 1], [293.66, 0.18, 3]].forEach(([f, a, turns], i) => {
+    const s = loopOf(lp(tone(T + 0.5, fit(f * (side ? 1.003 : 0.997), T), 'saw', rnd()), 500 + 150 * i), T, 0.5), ph = rnd() * TAU;
+    for (let k = 0; k < s.length; k++) s[k] *= 0.55 + 0.45 * Math.sin(TAU * turns * (k / SR) / T + ph);
+    add(x, s, 0, a);
+  });
+  for (const [t, f] of [[2, 587.33], [10, 554.37]]) addWrap(x, modes(5, [[f, 1, 1.6], [f * 2.76, 0.3, 0.7], [f * 5.4, 0.12, 0.3]]), t + side * 0.02, 0.5);
+  add(x, loopOf(lp(brown(T + 0.5, rnd), 200), T, 0.5), 0, 3);
+  return x;
+}
+
 // every warning loop is held to its own level round the loop: what grows is the distance, and nothing else (N.music.keep)
 const loop = (make) => ({ loop: true, make: (rnd) => steady(two((s) => make(rnd, s)), N.music.keep, N.music.window, 3) });
 const hit = (make) => ({ make: (rnd) => two((s) => make(rnd, s)) });
@@ -151,6 +165,7 @@ export default {
   'sting.statue': hit(stingStatue),
   'sting.lamp': hit(stingLamp),
   'sting.listener': hit(stingListener),
+  'music.title': { loop: true, make: (rnd) => two((s) => title(rnd, s)) },
   'music.dawn': hit((r, s) => dawn(r, s, false)),
   'music.dawn.lost': hit((r, s) => dawn(r, s, true)),
 };

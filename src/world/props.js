@@ -14,22 +14,47 @@ import LIGHT from '../../data/light.json';
 // surfaces that are too thin or too flat to cast a shadow of their own
 const NO_SHADOW = new Set(['print', 'water']);
 
+// The models that stand with their light copy beside them (shadowCopies). On such a model (a child of the group `props`)
+// userData.full is the list of its own parts and userData.light the list of its light copy's parts.
+// lightCopies(true) puts every light copy in its model's place, lightCopies(false) puts the models back. Calls may be
+// nested (the shadow maps inside a camera's picture): the models come back with the last `false`. Where no model has a
+// copy beside it (the Quest setting, which loads only the copies; the Film setting, which has none) it does nothing.
+const COPIES = [];
+let depth = 0;
+export function lightCopies(on) {
+  if (on ? depth++ > 0 : depth === 0 || --depth > 0) return;
+  for (const body of COPIES) {
+    if (on) { body.userData.shown = body.userData.full.map((m) => m.visible); for (const m of body.userData.full) m.visible = false; }
+    else body.userData.full.forEach((m, i) => { m.visible = body.userData.shown[i]; });
+    for (const m of body.userData.light) m.visible = on;
+  }
+}
+// The setting in use (pipeline.configure): one that names lightCopies shows the copies for as long as it is the setting.
+let always = false;
+export function setCopies(draw) { const want = !!draw?.lightCopies; if (want !== always) { always = want; lightCopies(want); } }
+
 // index: the contents of data/props.json. air: the room air from loadAir().
-// draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw). A setting that names lightCopies takes
-// the light copy of each model that has one (data/light.json, made by pipeline/blender/lightcopy.py): the same model,
-// place and material with fewer triangles.
+// draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw), of the setting the page starts on.
+// A model may have a light copy (data/light.json, made by pipeline/blender/lightcopy.py): the same model, place and
+// material with fewer triangles.
+//   lightCopies   the light copy is loaded in place of the model (the Quest setting);
+//   shadowCopies  the model is loaded and its light copy with it, standing in the same place and not shown. The copy is
+//                 what the shadow maps are drawn from, and what lightCopies(true) below puts in the model's place.
 export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null, draw = null } = {}) {
   const group = new THREE.Group();
   group.name = 'props';
   const loader = new GLTFLoader();
   const ids = Object.keys(index).sort();
   const fileOf = (id) => (draw?.lightCopies && LIGHT[id] ? LIGHT[id].file : index[id].file);
-  const files = await Promise.all(ids.map((id) => loader.loadAsync(base + fileOf(id))));
-  const surfaces = new Map();   // one material for each surface in each room: a material is pointed at one room's air
-  const standIns = [];
-  for (const [i, id] of ids.entries()) {
+  const both = (id) => !draw?.lightCopies && draw?.shadowCopies && LIGHT[id];
+  const [files, copies] = await Promise.all([
+    Promise.all(ids.map((id) => loader.loadAsync(base + fileOf(id)))),
+    Promise.all(ids.map((id) => (both(id) ? loader.loadAsync(base + LIGHT[id].file) : null))),
+  ]);
+  // the parts of one model file, each moved to the model's own foot point
+  const partsOf = (file, id) => {
     const meshes = [];
-    files[i].scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    file.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     meshes.sort((a, b) => (a.name < b.name ? -1 : 1));
     const parts = [];
     for (const src of meshes) {
@@ -42,6 +67,12 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
       if (uv) { for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k)); uv.needsUpdate = true; }
       parts.push({ geo, piece, surface });
     }
+    return parts;
+  };
+  const surfaces = new Map();   // one material for each surface in each room: a material is pointed at one room's air
+  const standIns = [];
+  for (const [i, id] of ids.entries()) {
+    const parts = partsOf(files[i], id), light = copies[i] ? partsOf(copies[i], id) : null;
     for (const place of index[id].place) {
       const body = new THREE.Group();
       body.name = `${id}@${place.code}`;
@@ -63,9 +94,23 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
         body.add(mesh);
         if ((index[id].stand_ins ?? []).includes(p.piece)) standIns.push(mesh.name);
       }
+      if (light) {
+        const full = [...body.children], copy = [];
+        for (const p of light) {
+          const mesh = new THREE.Mesh(p.geo, surfaces.get(`${p.surface}@${place.room}`) ?? full[0].material);
+          mesh.name = `${id}__${p.piece}__${p.surface}__light`;
+          mesh.userData = { prop: id, piece: p.piece, part: p.surface, room: place.room, lightCopy: true };
+          mesh.castShadow = !NO_SHADOW.has(p.surface);
+          mesh.receiveShadow = true;
+          mesh.visible = false;
+          body.add(mesh); copy.push(mesh);
+        }
+        body.userData.full = full; body.userData.light = copy;
+        COPIES.push(body);
+      }
       body.updateMatrixWorld(true);
       group.add(body);
     }
   }
-  return { group, ids, standIns };
+  return { group, ids, standIns, lightCopies };
 }

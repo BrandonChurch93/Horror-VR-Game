@@ -40,7 +40,22 @@ const HAND = {
   'hand.tablet.down': (r) => mix(0.5, [[fade(tone(0.07, 1320, 'tri'), 0.004, 0.02), 0, 0.5], [fade(tone(0.09, 880, 'tri'), 0.004, 0.03), 0.08, 0.5], [cloth(r, 0.25, 1600), 0.15, 0.5]]),
 };
 
+// The guard's own body: breath (calm and hard, in and out), the heart, and clothes moving. Asked for by the list of
+// sounds the day it names them (table.js: `breath`, `heartbeat`, `cloth`).
+const air = (r, seconds, f0, f1, q = 1.1) => shape(bp(white(seconds, r), (t) => f0 + (f1 - f0) * t / seconds, q), swell(seconds, 0.8));
+const BODY = {
+  'breath.calm.in': (r) => air(r, 1.1, between(r, 900, 1100), between(r, 1500, 1800)),
+  'breath.calm.out': (r) => air(r, 1.4, between(r, 1100, 1300), between(r, 550, 700)),
+  'breath.hard.in': (r) => mix(0.6, [[air(r, 0.55, between(r, 1100, 1300), between(r, 2200, 2600)), 0, 1], [air(r, 0.5, 400, 700, 2), 0.03, 0.4]]),
+  'breath.hard.out': (r) => mix(0.7, [[air(r, 0.65, between(r, 1600, 1800), between(r, 750, 850)), 0, 1], [air(r, 0.6, 600, 350, 2), 0.02, 0.5]]),
+};
+// two beats of one heart: the first lower and louder; each with a second partial so that a small speaker carries it
+const heart = () => mix(0.45, [[thump(58, 0.035), 0, 1], [thump(116, 0.02), 0, 0.3], [thump(50, 0.03), 0.16, 0.7], [thump(100, 0.016), 0.16, 0.2]]);
+
 const out = {};
+for (const [k, make] of Object.entries(BODY)) for (let i = 0; i < 2; i++) out[`${k}.${i}`] = { make: (r) => fade(make(r), 0.01, 0.02) };
+out['heart.beat'] = { make: () => fade(heart(), 0.001, 0.02) };
+for (let i = 0; i < 4; i++) out[`cloth.move.${i}`] = { make: (r) => fade(cloth(r, between(r, 0.2, 0.32), between(r, 1300, 2200)), 0.005, 0.02) };
 for (const [floor, make] of Object.entries(FLOOR)) for (let i = 0; i < 4; i++) out[`step.${floor}.${i}`] = { make: (r) => fade(make(r), 0.0003, 0.02) };
 for (let i = 0; i < 4; i++) out[`step.wet.${i}`] = { make: (r) => fade(splash(r), 0.0005, 0.03) };
 for (const [k, make] of Object.entries({ ...HIDE, ...HAND })) out[k] = { make };
