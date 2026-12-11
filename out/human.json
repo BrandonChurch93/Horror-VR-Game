@@ -1,0 +1,152 @@
+{
+ "checks": [
+  {
+   "name": "replay: a scripted night fed back through tick(human) is the same night",
+   "ok": true,
+   "nights": 600,
+   "identical": 600
+  },
+  {
+   "name": "standing at the desk all night does not win, and the night repeats exactly",
+   "ok": true,
+   "reason": "caught",
+   "caughtBy": "statue",
+   "endT": 185.25
+  },
+  {
+   "name": "hiding all night does not win",
+   "ok": true,
+   "reason": "jobs left broken",
+   "caughtBy": null,
+   "endT": 719.75,
+   "hides": 1
+  },
+  {
+   "name": "a switch lights its room, the breaker pops and rests, a switch across the building does nothing",
+   "ok": true,
+   "on": true,
+   "litSeconds": 25,
+   "hold": 25,
+   "restSeconds": 44.75,
+   "cool": 45,
+   "offByHand": true,
+   "restsAfterHand": true
+  },
+  {
+   "name": "getting into a hiding spot and out again takes the rules' times; a shut one stays shut",
+   "ok": true,
+   "secondsIn": 1.25,
+   "hideEnter": 1.2,
+   "secondsOut": 1,
+   "hideExit": 0.8,
+   "shutTried": "H2",
+   "openTonight": 16
+  },
+  {
+   "name": "a fault is fixed by a hold of its own length, only within reach; dawn with the others broken is a loss",
+   "ok": true,
+   "job": "J5",
+   "secs": 6,
+   "held": 6,
+   "brokeAt": 47.5,
+   "fixedAt": 75.75,
+   "reason": "jobs left broken",
+   "faultsAtEnd": [
+    "J10",
+    "J9"
+   ]
+  },
+  {
+   "name": "three faults fixed by hand, then dawn: a win",
+   "ok": true,
+   "reason": "dawn",
+   "jobs": [
+    "J5",
+    "J11",
+    "J7"
+   ],
+   "fixDelay": [
+    28,
+    31,
+    22.3
+   ],
+   "endT": 719.75
+  },
+  {
+   "name": "the Listener comes to a run, leaves a still body alone, and takes one that keeps making noise",
+   "ok": true,
+   "before": "patrol",
+   "heard": true,
+   "aliveAfterStandingStill": true,
+   "caughtBy": "listener",
+   "tCatch": 47.25
+  },
+  {
+   "name": "a knocked noise maker is heard and brings the Listener at a charge; it does not sound twice at once",
+   "ok": true,
+   "what": "N13",
+   "mode": "hunt",
+   "charging": true
+  },
+  {
+   "name": "a thrown thing draws the Listener to where it lands and is not counted as the player's own sound",
+   "ok": true,
+   "from": "N3",
+   "landed": [
+    21.950000762939453,
+    5.25
+   ],
+   "listenerGoesTo": [
+    21.950000762939453,
+    5.25
+   ]
+  },
+  {
+   "name": "a lure set going by hand sounds for its time, brings the Listener, and then rests",
+   "ok": true,
+   "what": "N8",
+   "soundedSeconds": 15,
+   "set": 15,
+   "listenerCame": true
+  },
+  {
+   "name": "the Statue stands still while the beam is on it and comes when the light goes",
+   "ok": true,
+   "wokeAt": 25.25,
+   "heldSeconds": 10,
+   "movedWhileLit": false,
+   "caughtBy": "statue",
+   "tCatch": 35.75,
+   "warnedSeconds": 15.75
+  },
+  {
+   "name": "the Lamplighter leaves a dark, still body alone and hunts a flashlight it can see",
+   "ok": true,
+   "modeInTheDark": "patrol",
+   "chasedTheLight": true,
+   "t": 81.5
+  }
+ ],
+ "ghost": {
+  "careless": {
+   "nights": 200,
+   "identical": 200,
+   "wins": 6,
+   "firstDifferences": []
+  },
+  "average": {
+   "nights": 200,
+   "identical": 200,
+   "wins": 107,
+   "firstDifferences": []
+  },
+  "careful": {
+   "nights": 200,
+   "identical": 200,
+   "wins": 142,
+   "firstDifferences": []
+  }
+ },
+ "seconds": 127,
+ "pass": true
+}

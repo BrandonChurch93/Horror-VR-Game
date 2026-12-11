@@ -35,6 +35,9 @@ const SKILLS = {
   camper: { name: 'Hides all night', react: 0.5, reacq: 0.3, flashDuty: 0, tabletEvery: 1e9, tabletLen: 0, runShare: 0, bumpRun: 0, bumpWalk: 0, bumpAuto: 0, sneakMargin: 3, panic: 0, leaveWait: 6, idle: 'in', avoidPen: 35, useSwitch: false, startDelay: [1, 4], hideInView: false, noJobs: true, loudStop: 3.4, stillMargin: 2.5, beamPass: 0, passWait: 99 },
 };
 
+// A real player has no script. This stands where a scripted player's numbers go when a night is opened for a person.
+const HUMAN = { name: 'A real player', flashDuty: 0, tabletEvery: 0, beamPass: 0 };
+
 // The world the rules run on. `nav` is data/nav.json, `sight` is data/sight.u8.
 // Distances come from `table` (the Round 15 all-pairs table, Node tests only) or from `paths` (src/sim/paths.js, searched on demand:
 // what the game ships). `losTable: true` keeps every sight answer in one 65 MB table (fast, for thousands of scripted nights);
@@ -118,9 +121,13 @@ function createSim(W) {
   const poseNodes = {}; for (const c of nav.creatures) if (c.id === 'statue') { poseNodes[R[c.wake.room]] = [c.node]; }
   if (nav.statue_poses) for (const p of nav.statue_poses) { (poseNodes[R[p.room]] = poseNodes[R[p.room]] || []).push(nodeAt(p.x, p.y)); }
 
-  /* ---------- one night ---------- */
-  function runNight(cfgIn, B, seed, opt) {
-    opt = opt || {}; const cfg = cfgIn, dt = cfg.dt, pl = cfg.player;
+  /* ---------- one night ----------
+     openNight() sets a night up and returns it; tick() is one step of it (a quarter of a second).
+     tick() with no argument lets the scripted player B play the step: that is the Round 15 simulator, and runNight() below is a loop over it.
+     tick(human) takes a real player's step instead (see humanStep): where the body is, how fast it moved, the flashlight, the tablet,
+     hiding, fixing, switches, bumps and throws. Everything else in the step is the same code for both. */
+  function openNight(cfgIn, B, seed, opt) {
+    opt = opt || {}; B = B || HUMAN; const cfg = cfgIn, dt = cfg.dt, pl = cfg.player;
     const rs = rngOf(Math.imul(seed + 1, 2654435761)), rc = rngOf(Math.imul(seed + 7, 40503) ^ 0x9e3779b9), rb = rngOf(Math.imul(seed + 13, 69069) ^ 0x85ebca6b);
     const st = { t: 0 };
     // hiding spots shut tonight: one of each pair, one of the three optional ones
@@ -153,6 +160,7 @@ function createSim(W) {
     }
     const roomLit = new Uint8Array(NR), litUntil = new Float64Array(NR), coolUntil = new Float64Array(NR);
     function lightOn(r, sn) { roomLit[r] = 1; litUntil[r] = st.t + cfg.lights.hold; M.lightsOn++; ev.push({ node: sn, r: cfg.noise.sw, loud: false, byPlayer: true, hide: -1, what: 'switch' }); log('light', { room: nav.rooms[r].id }); }
+    const tell = (type, o) => { if (told) told.push(Object.assign({ type }, o || {})); };   // for the game only: never part of a night's record
     const roomLitEff = r => roomLit[r] === 1 && !F.dark;
     const P = { node: nav.start.node, prev: nav.start.node, budget: 0, mode: 'still', flash: false, tablet: false, aim: -1, fx: 0, fy: -1, hidden: -1, entering: 0, exiting: 0, wantHide: -1, wantFix: -1, target: nav.start.node, fixing: -1, moved: false, hideIdx: -1 };
     const bs = { aw: [false, false, false], awSince: [0, 0, 0], bel: [null, null, null], losSince: [-1, -1, -1], flashOn: rb() < B.flashDuty, flashBlock: 0, nextTablet: 5 + rb() * B.tabletEvery, tabletUntil: -1,
@@ -160,13 +168,15 @@ function createSim(W) {
     const M = { win: false, alive: true, caughtBy: null, tCatch: -1, catchNode: -1, catchMode: null, catchWhile: null, warn: -1, others: 0, jobsFixed: 0, jobsBroken: 0, fixDelay: [], time: { hide: 0, fix: 0, flee: 0, avoid: 0, travel: 0, idle: 0 },
       tension: 0, dead: 0, hides: 0, forcedHides: 0, chases: [0, 0, 0], closeCalls: 0, bumps: 0, lightsOn: 0, snuffs: 0, runTime: 0, flashTime: 0, steps: 0, endT: 0, reason: '', pile2: 0, pile3: 0, quietMax: 0, firstMeet: -1, faultsAtEnd: [], hunt2: 0 };
     const events = opt.trace ? [] : null, frames = opt.trace ? [] : null;
-    const log = (type, o) => { if (events) events.push(Object.assign({ t: +st.t.toFixed(2), type }, o || {})); };
+    let told = opt.tell ? [] : null;      // with opt.tell: what happened in this step, for the game's drawing and sound (see tick)
+    const log = (type, o) => { if (events) events.push(Object.assign({ t: +st.t.toFixed(2), type }, o || {})); if (told) told.push(Object.assign({ type }, o || {})); };
     let ev = [];           // sounds made during this step
     let exitPhase = false, done = false, quietT = 0;
 
     function hopOf(ag) { if (ag.tgt === undefined || ag.tgt === ag.node || ag.budget <= 0) return null; const nh = nextHop(ag.node, ag.tgt); return [nh, hopW, Math.min(ag.budget, hopW)]; }
     function sync() {                      // true distances, counting the part of a step each has already taken
       const hp = hopOf(P); P.px = hp ? X[P.node] + (X[hp[0]] - X[P.node]) * hp[2] / hp[1] : X[P.node]; P.py = hp ? Y[P.node] + (Y[hp[0]] - Y[P.node]) * hp[2] / hp[1] : Y[P.node];
+      if (P.human) { P.px = P.hx; P.py = P.hy; }            // a real body is where it is, not on a point of the graph
       for (const c of C) {
         const hc = hopOf(c); c.px = hc ? X[c.node] + (X[hc[0]] - X[c.node]) * hc[2] / hc[1] : X[c.node]; c.py = hc ? Y[c.node] + (Y[hc[0]] - Y[c.node]) * hc[2] / hc[1] : Y[c.node];
         c.eP = Math.hypot(c.px - P.px, c.py - P.py);
@@ -305,18 +315,20 @@ function createSim(W) {
       if (L.awake && L.sees) { L.knowsHide = idx; log('found', { who: 'lamp', hide: h.code, how: 'saw you get in' }); }
       log('hide', { hide: h.code, forced });
     }
+    function workOn() {                    // one step of work on the fault in hand
+      const j = jobs[P.fixing];
+      if (j.loud) ev.push({ node: P.node, r: cfg.noise.fixLoud, loud: true, steady: true, byPlayer: true, hide: -1, what: 'loud job', self: true });
+      j.prog += dt;
+      if (j.prog >= j.secs) { j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt); P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code }); }
+    }
+    function knock(m) { ev.push({ node: m.node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 }); M.bumps++; log('bump', { what: m.code }); }
+    function bang(d) { fireDone[d.i] = st.t + 3; ev.push({ node: d.node, r: cfg.noise.fireDoor, loud: true, byPlayer: true, hide: -1 }); log('bang', { door: d.code }); }
     function playerStep() {
       P.moved = false;
       if (P.entering > 0) { P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }
       if (P.exiting > 0) { P.exiting -= dt; if (P.exiting <= 0) { P.hidden = -1; log('unhide', {}); } return; }
       if (P.hidden >= 0) return;
-      if (P.fixing >= 0) {
-        const j = jobs[P.fixing];
-        if (j.loud) ev.push({ node: P.node, r: cfg.noise.fixLoud, loud: true, steady: true, byPlayer: true, hide: -1, what: 'loud job', self: true });
-        j.prog += dt;
-        if (j.prog >= j.secs) { j.fixedAt = st.t; M.jobsFixed++; M.fixDelay.push(st.t - j.brokeAt); P.fixing = -1; P.wantFix = -1; refreshFaults(); log('fixed', { job: j.code }); }
-        return;
-      }
+      if (P.fixing >= 0) { workOn(); return; }
       const sp = P.mode === 'run' ? pl.run : P.mode === 'walk' ? pl.walk : P.mode === 'sneak' ? pl.sneak : 0;
       if (sp > 0 && P.node !== P.target) {
         const before = P.node; advance(P, P.target, sp, dt); P.moved = true; if (P.mode === 'run') M.runTime += dt;
@@ -325,8 +337,8 @@ function createSim(W) {
           const nm = nmNear.get(P.node);
           if (nm) for (const mi of nm) { const m = noises[mi]; if (nmDone[mi] > st.t) continue; nmDone[mi] = st.t + (m.kind === 'shatter' ? 1e9 : 6);
             const p = m.kind === 'auto' ? (P.mode === 'sneak' ? B.bumpAuto * 0.3 : B.bumpAuto) : (P.mode === 'run' ? B.bumpRun : P.mode === 'walk' ? B.bumpWalk : B.bumpWalk * 0.25);
-            if (rb() < p) { ev.push({ node: m.node, r: cfg.noise[m.reach], loud: true, byPlayer: true, hide: -1 }); M.bumps++; log('bump', { what: m.code }); } }
-          if (F.fire) { const d = doorAt.get(P.node); if (d && d.corridor && fireDone[d.i] < st.t) { fireDone[d.i] = st.t + 3; ev.push({ node: d.node, r: cfg.noise.fireDoor, loud: true, byPlayer: true, hide: -1 }); log('bang', { door: d.code }); } }
+            if (rb() < p) knock(m); }
+          if (F.fire) { const d = doorAt.get(P.node); if (d && d.corridor && fireDone[d.i] < st.t) bang(d); }
         }
         stepNoise();
       } else P.budget = 0;
@@ -334,6 +346,86 @@ function createSim(W) {
       if (P.wantFix >= 0 && jobs[P.wantFix].fixedAt < 0 && P.node === jobs[P.wantFix].node) { P.fixing = P.wantFix; }
     }
     const nmDone = new Float64Array(noises.length), fireDone = new Float64Array(doors.length);
+
+    /* ---- a real player's step ----
+       h = { x, y,            where the body stands, in map metres (the map's y is the world's z)
+             node, along,     (tests only) a scripted body replayed by hand: the point of the graph it is at and [the point it is walking
+                              to, how far it has got along the link]. The caller then answers for reach, and the fire doors bang as they do
+                              for a scripted body. Left out, the nearest point is found and the body is simply where it is
+             fx, fy,          which way the flashlight points on the map (any length)
+             pace,            'still', 'sneak', 'walk' or 'run': the loudest way the feet moved since the last step
+             flash, tablet,   on or off
+             hide,            the hiding spot to get into (its place in nav.hides), or -1
+             leave,           true to get out of the hiding spot
+             fix,             the fault worked on in this step (its place in tonight's `jobs`), or -1
+             sw,              a light switch pressed in this step (its place in nav.switches), or -1
+             bumps,           noise makers the body knocked in this step (places in nav.noise)
+             throws,          things thrown that landed in this step: { i, x, y } (i: the noise maker they were taken from)
+             lures }          lures set going by hand in this step (places in nav.noise)
+       Every field but x and y may be left out. The rules check what they are told: a shut hiding spot, a fault out of reach
+       or a switch across the room does nothing. Reach and the lures' numbers are `hand` in config/rules.json. */
+    const lureUntil = new Float64Array(noises.length).fill(-1), lureRest = new Float64Array(noises.length).fill(-1);
+    function clearLine(x0, y0, x1, y1) {
+      const dx = x1 - x0, dy = y1 - y0, n = Math.max(2, Math.ceil(Math.hypot(dx, dy) / 0.1));
+      for (let i = 1; i < n; i++) { const t = i / n, ix = (x0 + dx * t) / RES | 0, iy = (y0 + dy * t) / RES | 0; if (sight[iy * NXf + ix]) return false; }
+      return true;
+    }
+    function nodeNear(x, y, from) {        // the point of the graph a real body stands at: its own square's, or the nearest it has a clear line to
+      const ci = Math.min(cnx - 1, Math.max(0, x / CELL | 0)), cj = Math.min(cny - 1, Math.max(0, y / CELL | 0));
+      let best = -1, bd = 1e9;
+      for (let r = 0; r <= 3 && best < 0; r++) for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
+        if (i < 0 || j < 0 || i >= cnx || j >= cny || Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+        const n = CN[j * cnx + i]; if (n < 0) continue;
+        const d = (X[n] - x) ** 2 + (Y[n] - y) ** 2; if (d < bd && clearLine(x, y, X[n], Y[n])) { bd = d; best = n; }
+      }
+      return best < 0 ? from : best;
+    }
+    function humanStep(h) {
+      const scripted = h.node >= 0, inReach = (x, y, n) => scripted || (Math.hypot(X[n] - x, Y[n] - y) <= cfg.hand.reach && clearLine(x, y, X[n], Y[n]));
+      P.human = true; P.moved = false; P.aim = -1; P.wantHide = -1; P.wantFix = -1;
+      P.flash = !!h.flash; P.tablet = !!h.tablet;
+      const fl = Math.hypot(h.fx || 0, h.fy || 0); if (fl > 1e-6) { P.fx = h.fx / fl; P.fy = h.fy / fl; }
+      // things set going earlier keep sounding whatever the body is doing
+      for (let i = 0; i < noises.length; i++) if (lureUntil[i] > st.t) ev.push({ node: noises[i].node, r: cfg.noise[noises[i].reach], loud: true, steady: true, byPlayer: false, hide: -1, what: 'lure' });
+      if (P.entering > 0) { P.mode = 'still'; bs.act = 'hide'; P.entering -= dt; if (P.entering <= 0) finishEnter(); return; }
+      if (P.hidden >= 0 && P.exiting <= 0 && h.leave) leaveHide();
+      if (P.exiting > 0) { P.mode = 'still'; bs.act = 'hide'; P.exiting -= dt; if (P.exiting <= 0) { P.hidden = -1; log('unhide', {}); } return; }
+      if (P.hidden >= 0) { P.mode = 'still'; bs.act = 'hide'; return; }
+      // where the body is
+      const before = P.node, n = h.node >= 0 ? h.node : nodeNear(h.x, h.y, P.node);
+      if (n !== P.node) { P.prev = P.node; P.node = n; }
+      P.hx = h.x; P.hy = h.y; P.tgt = h.along ? h.along[0] : undefined; P.budget = h.along ? h.along[1] : 0;
+      const pace = h.pace === 'run' || h.pace === 'walk' || h.pace === 'sneak' ? h.pace : 'still';
+      // a light switch: on if the breaker will take it, off by hand (and then it rests as if it had popped), or only a click
+      if (h.sw >= 0 && nav.switches[h.sw] && inReach(h.x, h.y, nav.switches[h.sw].node)) {
+        const s = nav.switches[h.sw], r = R[s.room];
+        if (roomLit[r]) { roomLit[r] = 0; coolUntil[r] = st.t + cfg.lights.cool; ev.push({ node: s.node, r: cfg.noise.sw, loud: false, byPlayer: true, hide: -1, what: 'switch' }); log('lightout', { room: nav.rooms[r].id, by: 'hand' }); }
+        else if (F.dark || st.t < coolUntil[r]) { ev.push({ node: s.node, r: cfg.noise.sw, loud: false, byPlayer: true, hide: -1, what: 'switch' }); tell('click', { room: nav.rooms[r].id, why: F.dark ? 'breaker' : 'resting' }); }
+        else lightOn(r, s.node);
+      }
+      // knocked over, thrown, set going
+      if (h.bumps) for (const mi of h.bumps) { const m = noises[mi]; if (!m || m.kind === 'lure' || nmDone[mi] > st.t || (!scripted && Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach)) continue; nmDone[mi] = st.t + (m.kind === 'shatter' ? 1e9 : 6); knock(m); }
+      if (h.throws) for (const th of h.throws) { const m = noises[th.i]; if (!m || !m.throwable) continue; const tn = nodeNear(th.x, th.y, -1); if (tn < 0) continue;
+        ev.push({ node: tn, r: cfg.noise[m.reach], loud: true, byPlayer: false, hide: -1, what: 'thrown' }); log('thrown', { what: m.code, x: +th.x.toFixed(2), y: +th.y.toFixed(2) }); }
+      if (h.lures) for (const mi of h.lures) { const m = noises[mi]; if (!m || m.kind !== 'lure' || st.t < lureRest[mi] || Math.hypot(m.x - h.x, m.y - h.y) > cfg.hand.reach) continue;
+        const secs = cfg.hand.lure[m.code]; lureUntil[mi] = st.t + secs; lureRest[mi] = st.t + secs + cfg.hand.lureRest;
+        ev.push({ node: m.node, r: cfg.noise[m.reach], loud: true, steady: secs > dt, byPlayer: false, hide: -1, what: 'lure' }); log('lure', { what: m.code, secs }); }
+      // the corridor fire doors bang when pushed through
+      if (scripted) { if (F.fire && P.node !== before) { const d = doorAt.get(P.node); if (d && d.corridor && fireDone[d.i] < st.t) bang(d); } }
+      else if (F.fire && ROOM[before] !== ROOM[P.node]) { let bd = 1e9, door = null; for (const d of doors) if ((d.ra === ROOM[before] && d.rb === ROOM[P.node]) || (d.rb === ROOM[before] && d.ra === ROOM[P.node])) { const e = Math.hypot(X[d.node] - h.x, Y[d.node] - h.y); if (e < bd) { bd = e; door = d; } }
+        if (door && door.corridor && fireDone[door.i] < st.t) bang(door); }
+      // getting into a hiding spot: the body goes to the spot and the feet stop
+      if (h.hide >= 0 && hides[h.hide] && hideOpen[h.hide] && inReach(h.x, h.y, hides[h.hide].node)) {
+        const hn = hides[h.hide].node; if (hn !== P.node) { P.prev = P.node; P.node = hn; } P.hx = X[hn]; P.hy = Y[hn]; P.tgt = undefined; P.budget = 0;
+        if (pace !== 'still') { P.mode = pace; P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(); }
+        P.hideIdx = h.hide; P.entering = pl.hideEnter; P.mode = 'still'; bs.act = 'hide'; P.fixing = -1; return;
+      }
+      // a fault: worked on only with the feet still and the thing in reach
+      P.fixing = -1;
+      if (h.fix >= 0 && jobs[h.fix] && jobs[h.fix].fixedAt < 0 && pace === 'still' && inReach(h.x, h.y, jobs[h.fix].node)) { P.fixing = h.fix; P.mode = 'still'; bs.act = 'fix'; workOn(); return; }
+      P.mode = pace;
+      if (pace !== 'still') { P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(); bs.act = 'travel'; } else bs.act = 'idle';
+    }
 
     /* ---- the scripted player's head ---- */
     const speedOf = m => m === 'run' ? pl.run : m === 'walk' ? pl.walk : pl.sneak;
@@ -404,9 +496,9 @@ function createSim(W) {
         const sc = dist(E.node, n) + 0.6 * dist(E.last, n) - 0.3 * dp; if (sc > bsc) { bsc = sc; best = n; } }
       return best;
     }
-    function botStep() {
+    function senses() {
       const b = bs;
-      // what it can tell: the music, the sting when a hunt starts, and its own eyes
+      // what the player can tell: the music, the sting when a hunt starts, and its own eyes
       for (const c of C) {
         if (!c.awake) { b.aw[c.i] = false; continue; }
         const d = c.dP, e = c.eP, l = e <= 45 && los(c.node, P.node);
@@ -420,6 +512,10 @@ function createSim(W) {
         if (l) { if (b.losSince[c.i] < 0) { b.losSince[c.i] = st.t; if (st.t - b.losEnd[c.i] > 1.0) b.acq[c.i] = st.t; } } else { if (b.losSince[c.i] >= 0) b.losEnd[c.i] = st.t; b.losSince[c.i] = -1; }
       }
       if (P.tablet && !F.haze && !F.nocam) for (const c of C) if (c.awake && CAM[c.node]) b.bel[c.i] = { node: c.node, t: st.t };
+    }
+    function botStep() {
+      const b = bs;
+      senses();
       if (P.entering > 0 || P.exiting > 0) return;
       const job = currentJob();
       if (job && b.jobSeen !== job.idx) { b.jobSeen = job.idx; b.startAt = st.t + B.startDelay[0] + rb() * (B.startDelay[1] - B.startDelay[0]); b.tripRun = rb() < B.runShare; }
@@ -561,9 +657,10 @@ function createSim(W) {
 
     /* ---- run the night ---- */
     sync();
-    const maxT = cfg.night + (cfg.exit ? 240 : 0); let ji = 0, frameK = 0;
-    for (let step = 0; !done; step++) {
-      st.t = step * dt; ev = [];
+    const maxT = cfg.night + (cfg.exit ? 240 : 0); let ji = 0, step = 0;
+    function tick(human) {
+      if (done) return false;
+      st.t = step * dt; ev = []; if (told) told = [];
       for (const c of C) if (!c.awake && st.t >= c.wakeAt) {
         const dW = c.dP === undefined ? dist(c.node, P.node) : c.dP, near = cfg.wakeClear > 0 && dW <= cfg.wakeClear;
         if (near && st.t < c.wakeAt + cfg.wakeWait) continue;                 // nothing wakes on top of you: it waits until you have moved off
@@ -577,8 +674,7 @@ function createSim(W) {
         jobs.push({ idx: jobs.length, code: j.code, node: j.node, secs: j.secs, loud: j.loud, brokeAt: st.t, fixedAt: -1, prog: 0, walk: dist(P.node, j.node) }); M.jobsBroken++; refreshFaults(); log('break', { job: j.code, walk: +dist(P.node, j.node).toFixed(1) }); ji++;
       }
       for (let r = 0; r < NR; r++) if (roomLit[r] && st.t >= litUntil[r]) { roomLit[r] = 0; coolUntil[r] = st.t + cfg.lights.cool; log('lightout', { room: nav.rooms[r].id }); }
-      botStep();
-      playerStep();
+      if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); }
       sync();
       if (S.awake && st.t >= S.graceUntil) statueStep(S);
       if (L.awake && st.t >= L.graceUntil) lampStep(L);
@@ -616,7 +712,7 @@ function createSim(W) {
         f.push((bs.aw[0] ? 1 : 0) | (bs.aw[1] ? 2 : 0) | (bs.aw[2] ? 4 : 0));          // which of the three the player has been warned about (trace only)
         for (const c of C) f.push(c.awake ? (FINE[c.mode] || 1) + (c.ep && c.ep.player ? 8 : 0) : 0);
         frames.push(f); }
-      if (done) break;
+      if (done) return finish();
       if (!exitPhase && st.t + dt >= cfg.night) {
         const allFixed = ji >= jobTimes.length && jobs.every(j => j.fixedAt >= 0);
         if (!cfg.exit) { M.win = allFixed || !cfg.jobs.mustFix; M.reason = M.win ? 'dawn' : 'jobs left broken'; done = true; }
@@ -624,12 +720,24 @@ function createSim(W) {
       }
       if (exitPhase && P.node === exitNode) { M.win = true; M.reason = 'out the front doors'; done = true; }
       if (st.t >= maxT) { if (!M.reason) M.reason = exitPhase ? 'never reached the doors' : 'jobs left broken'; done = true; }
+      if (done) return finish();
+      step++; return true;
     }
+    function finish() {
     M.endT = st.t; M.jobs = jobs.map(j => j.code); M.faultsAtEnd = jobs.filter(j => j.fixedAt < 0).map(j => j.code); M.shut = hides.filter(h => !hideOpen[h.i]).map(h => h.code); M.order = order.map(i => CNAME[i]);
     for (const c of C) if (c.ep && c.ep.player && c.ep.min <= 4 && M.alive) M.closeCalls++;
     if (opt.trace) { M.events = events; M.frames = frames; }
-    return M;
+    return false;
+    }
+    // The night as the game holds it. `tick` returns false once the night is over; `result` is then the Round 15 record of it.
+    return {
+      tick, cfg, seed, P, C, F, jobs, jobTimes, hideOpen, openHides, roomLit, litUntil, coolUntil, order, bs, nmDone,
+      get t() { return st.t; }, get step() { return step; }, get done() { return done; }, get result() { return M; },
+      get sounds() { return ev; }, get told() { return told; }, get exitPhase() { return exitPhase; },
+      posOf, roomLitEff, beamOn, playerLit,
+    };
   }
-  return { runNight, dist, eu, los, nodeAt, nextHop, R, hides, jobsAll, doors, noises, roomNodes, exitNode };
+  function runNight(cfgIn, B, seed, opt) { const n = openNight(cfgIn, B, seed, opt); while (n.tick()); return n.result; }
+  return { runNight, openNight, dist, eu, los, nodeAt, nextHop, R, NR, hides, jobsAll, doors, noises, roomNodes, roomAnchor, roomSwitches, switches: nav.switches, exitNode };
 }
 export { makeWorld, createSim, BASE, SKILLS, merge, rngOf };

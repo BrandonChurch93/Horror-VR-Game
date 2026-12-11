@@ -99,5 +99,15 @@
   "paHear": 0.5,
   "paMusic": 1
  },
- "faults": true
+ "faults": true,
+ "hand": {
+  "_note": "For a real player only; the scripted players and the Round 15 numbers never read this. Not set by the kit: first values chosen by the build team, Dec 11, 2026. use: how near the body must be to a switch, a fault, a hiding spot or a lure to act on it (m). reach: the furthest the rules accept such an act from (m); wider than use because the rules hear of it up to a quarter second later. lure: how long each lure sounds (s). lureRest: how long before it can be set going again (s).",
+  "reach": 3,
+  "use": 1.3,
+  "lure": {
+   "N8": 15,
+   "N27": 0.25
+  },
+  "lureRest": 30
+ }
 }
