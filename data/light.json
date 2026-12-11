@@ -1,0 +1,162 @@
+{
+ "francis": {
+  "file": "light/statues/francis.glb",
+  "tris": 11999,
+  "bytes": 580364,
+  "sha256": "df4a329d95a8a680c5e40e9f82cf32d0e158a788eef1ee0baf7604fd84ce45eb",
+  "from": {
+   "file": "statues/francis.glb",
+   "tris": 79999,
+   "sha256": "3a84476e3f603004e02fec2c9397d2de888362dd9606705cfc37202a5e00d01f"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids francis --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/francis.glb"
+   ]
+  }
+ },
+ "gabriel": {
+  "file": "light/statues/gabriel.glb",
+  "tris": 12000,
+  "bytes": 538916,
+  "sha256": "a3d1d5b8464c0c815864a4158d3af772c9e6307f30422791c52b3a97dfac921a",
+  "from": {
+   "file": "statues/gabriel.glb",
+   "tris": 80000,
+   "sha256": "01f33f5d55eae954f0108db02c8fa41608364d2b01e2814f5e1b63d61b6ad422"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids gabriel --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/gabriel.glb"
+   ]
+  }
+ },
+ "john_baptist": {
+  "file": "light/statues/john_baptist.glb",
+  "tris": 12000,
+  "bytes": 715068,
+  "sha256": "84404471282d8bbfdf8d8c8b24b5c23f2d19dbaeb6c22a8494a5d246391e1116",
+  "from": {
+   "file": "statues/john_baptist.glb",
+   "tris": 80000,
+   "sha256": "38494a8a5f501532632bd85f25ce409b58863c697441cfe538eabe6e9bdb6358"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids john_baptist --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/john_baptist.glb"
+   ]
+  }
+ },
+ "niobid": {
+  "file": "light/statues/niobid.glb",
+  "tris": 12000,
+  "bytes": 710300,
+  "sha256": "9d9c10ac22caa891e116101b20a50253c1f4103e5f42c0aee65f1a9adea53a06",
+  "from": {
+   "file": "statues/niobid.glb",
+   "tris": 80000,
+   "sha256": "a80326a0a0cc772f0854748eb11a781807a6167f2c8b603b36f80e0969dcd02e"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids niobid --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/niobid.glb"
+   ]
+  }
+ },
+ "plaster_bust": {
+  "file": "light/statues/plaster_bust.glb",
+  "tris": 7500,
+  "bytes": 426300,
+  "sha256": "5e6dccc4627e25648a1b5e0db11c426c496cb183385785a6573b2ac72e5eaa9f",
+  "from": {
+   "file": "statues/plaster_bust.glb",
+   "tris": 50000,
+   "sha256": "df494588eaa842edb79349ce2871d30000ce537f459efe4354ac1e41868fb4a3"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids plaster_bust --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/plaster_bust.glb"
+   ]
+  }
+ },
+ "polyhymnia": {
+  "file": "light/statues/polyhymnia.glb",
+  "tris": 11999,
+  "bytes": 711716,
+  "sha256": "08e596cde0269249a666376270f4ade3dde11edc401787b6476a5c79e04f9055",
+  "from": {
+   "file": "statues/polyhymnia.glb",
+   "tris": 79999,
+   "sha256": "538d44235acc1c868fb228c27c99df0d091175f4f0e0cc90a94b6307bceae384"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids polyhymnia --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/polyhymnia.glb"
+   ]
+  }
+ },
+ "runner": {
+  "file": "light/statues/runner.glb",
+  "tris": 12000,
+  "bytes": 536276,
+  "sha256": "909a3dbd33b9ab31e9c62cdf4580f0c5a0284464cd17fdddbe9685437047c3d5",
+  "from": {
+   "file": "statues/runner.glb",
+   "tris": 80000,
+   "sha256": "55f2ab4847dbed3935d2299d199da2b357683621e163a7bc9e1bad6322e33ab2"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids runner --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/runner.glb"
+   ]
+  }
+ },
+ "venus_milo": {
+  "file": "light/statues/venus_milo.glb",
+  "tris": 11998,
+  "bytes": 636552,
+  "sha256": "3897260fa35a98910bb9924f69e25bd69006695116db4f39202622c7a61a5df3",
+  "from": {
+   "file": "statues/venus_milo.glb",
+   "tris": 79999,
+   "sha256": "03f50487aeb3dcb704246c062ad5154a5ac3bde75a12c7c074f0ccc39e531cb4"
+  },
+  "share": 0.15,
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/lightcopy.py -- --ids venus_milo --share 0.15",
+   "inputs": [
+    "pipeline/blender/lightcopy.py",
+    "public/statues/venus_milo.glb"
+   ]
+  }
+ }
+}

@@ -3,6 +3,7 @@ import { at } from './random.js';
 import { GRADE_GLSL, TORCH_PROFILE_GLSL } from './look.js';
 import { installCounts } from './counts.js';
 import { setPlay } from './play.js';
+import { setUnseen, watchUnseen } from '../world/visible.js';
 
 // The drawing path. Three settings share it:
 //   direct  the scene straight to the screen, graded inside each material (Quest)
@@ -267,14 +268,18 @@ export function makePipeline(renderer) {
     configure(d, l) {
       draw = d; look = l;
       setPlay(d);   // the Play settings' floor light and creature glow (play.js); the Film setting names neither
+      setUnseen(d);   // the Play settings leave out what is behind walls (world/visible.js); the Film setting does not
       build();
     },
     setSize(w, h) { if (w !== W || h !== H) { W = w; H = h; build(); } },
 
     // frame: the frame number (seeds the grain and the sample pattern); lights: { torch, moon }
-    render(scene, camera, lights, frame = 0, opts = {}) {
+    render(scene, camera, lights, frame = 0, opts = {}) { try { this.draw(scene, camera, lights, frame, opts); } finally { counts.end(); } },
+    draw(scene, camera, lights, frame = 0, opts = {}) {
+      counts.begin();   // before the reset: it notes what was drawn since the last frame by something else (counts.js)
       renderer.info.reset();
-      counts.begin(); last = { scene, lights };
+      last = { scene, lights };
+      watchUnseen(scene);
       if (!draw || draw.path === 'direct') {
         renderer.setRenderTarget(null);
         renderer.clear();

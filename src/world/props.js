@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { propSurface } from './materials.js';
+import LIGHT from '../../data/light.json';
 
 // Loose props: the things that can be knocked over, carried or broken (the noise makers, the throwables).
 // Each is a model file of its own, built by `pipeline/blender/room.py --props 1` about its own foot point and
@@ -14,12 +15,16 @@ import { propSurface } from './materials.js';
 const NO_SHADOW = new Set(['print', 'water']);
 
 // index: the contents of data/props.json. air: the room air from loadAir().
-export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null } = {}) {
+// draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw). A setting that names lightCopies takes
+// the light copy of each model that has one (data/light.json, made by pipeline/blender/lightcopy.py): the same model,
+// place and material with fewer triangles.
+export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null, draw = null } = {}) {
   const group = new THREE.Group();
   group.name = 'props';
   const loader = new GLTFLoader();
   const ids = Object.keys(index).sort();
-  const files = await Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file)));
+  const fileOf = (id) => (draw?.lightCopies && LIGHT[id] ? LIGHT[id].file : index[id].file);
+  const files = await Promise.all(ids.map((id) => loader.loadAsync(base + fileOf(id))));
   const surfaces = new Map();   // one material for each surface in each room: a material is pointed at one room's air
   const standIns = [];
   for (const [i, id] of ids.entries()) {
