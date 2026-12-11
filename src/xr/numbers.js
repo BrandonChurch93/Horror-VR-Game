@@ -45,6 +45,14 @@ export const XR = {
   hand: {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
   },
+  tune: {              // the tuning panel on a board (tune.js)
+    hold: 0.4,         // s: A and B held together this long bring the panel up, and take it away again
+    width: 1.1, height: 0.825, far: 1.3, up: -0.1,   // m: the board; `far` in front of the head, `up` above the eyes
+    turnAway: 60, walkAway: 0.8,                     // put down again after the head has turned this far (degrees) or gone this far (m)
+    tilt: 0.6,         // left stick past this moves a row or changes a number
+    again: 0.4,        // s the stick is held before it goes on by itself
+    every: 0.12,       // s between two goes after that
+  },
   words: {             // the game's screens and prompts, drawn on a board in the world (words.js)
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view

@@ -40,10 +40,22 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Tablet up and down | X on the left controller. |
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
 | Start the night | Either trigger, at the title. |
+| Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
 
 The words on the boards are the flat page's own for now, so they still name keys. Where a board says **E**, it is the left trigger. Where it says **Click**, it is the left grip (to pick up) or letting the grip go (to throw). "Click to start the night" is either trigger.
 
-The tuning panel is not in the headset yet. It is still on the flat page only.
+## The tuning panel
+
+Hold A and B together and the tuning panel comes up on a board in front of you. It is the flat page's own panel, with the same rows and the same numbers: a change made in the headset is a change in the game, and it is written in the night's log like any other.
+
+| What | How |
+|---|---|
+| To the row above or below | Left stick up or down. Hold it to go on. |
+| A number down or up | Left stick left or right. Hold it to go on. |
+| Press a row that is a button (Easy, Balanced, Hard, the first-night switch, the save) | Left trigger. |
+| Away with it | Hold A and B together again. |
+
+While the panel is up the left hand is the panel's: you do not walk, and the left trigger uses nothing in the museum. You can still turn, and the night goes on around you, so bring it up somewhere safe. "Save this night's log" asks the browser to download a file; whether the Quest Browser does that while you are in VR is UNKNOWN until it is tried.
 
 There is no teleport. You move with the left stick and with your own steps: a real step in your room moves you in the museum as well, and never through a wall.
 

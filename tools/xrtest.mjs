@@ -51,7 +51,7 @@ const withHeadset = {
 };
 const out = { when: new Date().toISOString(), emulator: `iwer ${emulatorVersion}, Meta Quest 3`, window: size, seed: +a.seed, checks };
 try {
-  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed, tune: 0 }, size);
+  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed }, size);
   out.commit = info.commit; out.three = info.three;
   const xr = (f, arg) => page.evaluate(f, arg);
   const state = async () => track(await xr(() => window.__gameXR.state()));
@@ -469,6 +469,49 @@ try {
   check('the prompts are seen in the headset', prompts.length >= 5 && same, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
     'the words are the page\'s own: E and Click are keys (a REQUEST to the night builder)');
 
+  // ---- the tuning panel: the page's own panel on a board, on A and B held together ----
+  await headTo(0, 1.7, 0); await place(run.x0 + 2, run.z, 270);
+  const tn0 = await after(2);
+  const pagePanel = await G(() => { const p = document.getElementById('tuning'); return p ? { shown: p.style.display !== 'none', labels: [...p.querySelectorAll('label span')].map((e) => e.textContent), buttons: [...p.querySelectorAll('button')].map((e) => e.textContent) } : null; });
+  const both2 = async (v) => { await button('right', 'a-button', v); await button('right', 'b-button', v); };
+  await button('right', 'a-button', 1); const oneOnly = await after(40);         // one button alone brings nothing up
+  await button('right', 'a-button', 0); await after(2);
+  await both2(1); const tn1 = await until((s) => s.tune.open, 1800, 1); await both2(0);
+  const tn2 = await after(2), tnV = tn2.tune.at ? inView(tn2, [tn2.tune.at.x, tn2.tune.at.y, tn2.tune.at.z]) : { off: 999, far: 0 };
+  const allThere = !!pagePanel && pagePanel.labels.every((l) => tn2.tune.labels.includes(l)) && pagePanel.buttons.every((l) => tn2.tune.labels.includes(l));
+  const flick = async (x, y) => { await stick('left', x, y); await after(1); await stick('left', 0, 0); return after(1); };
+  const rowTo = async (label) => { let t = await state(); for (let i = 0; i < 40 && t.tune.row?.label !== label; i++) t = await flick(0, 1); return t; };
+  // the first-night switch, pressed with the left trigger and pressed back
+  const sw0 = await rowTo(pagePanel?.labels.length ? tn2.tune.labels[3] : '');
+  const sw1 = await press('left', 'trigger'), sw2 = await press('left', 'trigger');
+  // a number: the player's walking speed, up two steps
+  const walkRow = await rowTo('Walk');
+  const up1 = await flick(1, 0), up2 = await flick(1, 0);
+  const inForce = await xr(() => ({ rules: window.__gameXR.rules.player.walk, field: [...document.querySelectorAll('#tuning label')].find((l) => l.querySelector('span')?.textContent === 'Walk')?.querySelector('input').value, log: (window.__gameXR.log()?.changes ?? []).filter((c) => c.path === 'player.walk').map((c) => c.value) }));
+  await shot('tuning');
+  // while the panel is up the stick does not walk the body, and the trigger uses nothing
+  const stoodStill = Math.hypot(up2.game.x - tn0.game.x, up2.game.z - tn0.game.z);
+  // away with it, and walk: the new speed is the game's
+  await both2(1); const tn3 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+  await stick('left', 0, -1); const wk0 = await after(20), wk1 = await after(30); await stick('left', 0, 0); await after(2);
+  const newSpeed = Math.hypot(wk1.game.x - wk0.game.x, wk1.game.z - wk0.game.z) / ((wk1.step - wk0.step) / 60), overBody = Math.hypot(wk1.head.x - wk1.game.shownX, wk1.head.z - wk1.game.shownZ);
+  // and back to what it was
+  await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0); await after(2);
+  await rowTo('Walk'); await flick(-1, 0); const dn2 = await flick(-1, 0);
+  await both2(1); const tn4 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+  const backTo = await xr(() => window.__gameXR.rules.player.walk);
+  check('the tuning panel comes up on A and B held together, and its numbers are the game\'s',
+    !!pagePanel && tn0.tune.has && !tn0.tune.open && !oneOnly.tune.open && tn1.tune.open && tn2.tune.open && tn2.tune.shown && allThere && tnV.off < 20 && Math.abs(tnV.far - N.tune.far) < 0.25
+      && sw0.tune.row?.kind === 'check' && sw0.tune.row.value === false && sw1.tune.row.value === true && sw2.tune.row.value === false
+      && walkRow.tune.row?.label === 'Walk' && walkRow.tune.row.value === RULES.player.walk && up2.tune.row.value === RULES.player.walk + 0.5 && inForce.rules === RULES.player.walk + 0.5 && Number(inForce.field) === inForce.rules && inForce.log.at(-1) === inForce.rules
+      && stoodStill < 0.001 && !tn3.tune.open && Math.abs(newSpeed - (RULES.player.walk + 0.5)) < 0.01 && overBody < 0.001 && dn2.tune.row.value === RULES.player.walk && backTo === RULES.player.walk && !tn4.tune.open && !tn4.tune.shown,
+    pagePanel ? `A alone, held ${oneOnly.step - tn0.step} steps: nothing; A and B held: the board came up, \"${tn2.tune.title}\", ${r(tnV.far, 2)} m away, ${r(tnV.off, 0)} degrees off the middle of the view; it has every row of the page's panel: ${allThere} (${pagePanel.labels.length} numbers, ${pagePanel.buttons.length} buttons); the page's own panel is still hidden: ${!pagePanel.shown}; `
+      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
+      + `the body moved ${r(stoodStill * 1000, 2)} mm while the stick worked the panel; A and B held again: the board went; walking then: ${r(newSpeed, 3)} m/s, the head ${r(overBody * 1000, 2)} mm from over the body; set back: ${backTo} m/s`
+      : 'the page has no tuning panel',
+    'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check. Holding the stick to go on by itself is not checked');
+  out.tuning = { rows: tn2.tune.rows, labels: tn2.tune.labels };
+
   // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
   await headTo(0, 1.7, 0); await after(2);
   const rest0 = await after(1), rest1 = await after(60);
@@ -494,8 +537,8 @@ try {
 
   // ---- the catch ----
   // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
-  // It also holds the creature in the face for 10 s instead of 1.2 s, so that a slow machine draws it more than once.
-  const FACE = 10;
+  // It also holds the creature in the face for 20 s instead of 1.2 s, so that a slow machine draws it more than once.
+  const FACE = 20;
   await xr((f) => { window.__gameXR.rules.stage.catch.face = f; return window.__gameXR.wake(); }, FACE);
   await press('right', 'trigger');                               // flashlight off
   await headTo(0, 1.6, 0, 100, -15);

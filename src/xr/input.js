@@ -14,7 +14,7 @@ import { XR } from './numbers.js';
 //   right trigger  flashlight on and off
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go to throw it
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
-//   A and B held together  the tuning panel (later)
+//   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
 export function makeInput() {
   const wish = {
@@ -27,6 +27,7 @@ export function makeInput() {
     grab: false, use: false,   // held
     tablet: false,
     tune: false,               // the held pair of buttons
+    panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
     trigger: false,            // either trigger, held (the title's way to start)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), grip, rot (the grip's turn, x y z w) } in the headset's floor space
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
@@ -58,10 +59,12 @@ export function makeInput() {
     }
     // left stick: move
     const mx = dead(L?.axes[2] ?? 0), my = dead(-(L?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
-    wish.move.x = mx; wish.move.y = my;
-    if (!tilt) running = false; else if (edge('run', pressed(L, 3))) running = true;
-    if (!tilt) was.run = pressed(L, 3);
-    wish.pace = !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
+    // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
+    const P = wish.panel;
+    P.x = mx; P.y = my; P.press = edge('panel', P.on && pressed(L, 0));
+    wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
+    if (P.on || !tilt) { running = false; was.run = pressed(L, 3); } else if (edge('run', pressed(L, 3))) running = true;
+    wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
     const tx = dead(R?.axes[2] ?? 0);
     if (XR.turn.mode === 'snap') {
@@ -71,7 +74,7 @@ export function makeInput() {
     } else wish.turn = tx;
     if (edge('crouch', pressed(R, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
-    const grab = pressed(L, 1), use = pressed(L, 0);
+    const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
     if (grab && !wish.grab) wish.fresh.closed = true;
     if (!grab && wish.grab) wish.fresh.opened = true;
     if (use) wish.fresh.use = true;
@@ -79,13 +82,14 @@ export function makeInput() {
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
     if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
-    wish.trigger = pressed(L, 0) || pressed(R, 0);
+    wish.trigger = !P.on && (pressed(L, 0) || pressed(R, 0));
     wish.pictures++;
     return wish;
   }
   function reset() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
+    Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
     Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false });
     for (const k in was) delete was[k];
   }

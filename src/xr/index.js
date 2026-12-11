@@ -6,6 +6,7 @@ import { makeInput, makeSource } from './input.js';
 import { makeBody } from './body.js';
 import { makeHands } from './hands.js';
 import { makeWords } from './words.js';
+import { makeTune } from './tune.js';
 import { makeVeil } from './veil.js';
 import { XR, readOptions } from './numbers.js';
 import sightUrl from '../../data/sight.u8?url';
@@ -34,12 +35,13 @@ export function installXR(o) {
   let tierBefore = null;
   readOptions();
   const input = makeInput(), wish = input.wish;
-  const body = makeBody({ free: o.free, sight: null, grid: o.grid, speeds: o.speeds, share: live.hand.crouch / live.hand.eye });
+  const body = makeBody({ free: o.free, sight: null, grid: o.grid, speeds: live.player, share: live.hand.crouch / live.hand.eye });
   // which things cannot be seen over (walls, tall cases); until it is read, whatever is not free to walk counts as a wall
   fetch(sightUrl).then((r) => r.arrayBuffer()).then((b) => body.setSight(new Uint8Array(b))).catch(() => {});
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
+  const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
   const keys = makeKeyboardMouse(renderer.domElement);        // given back to the game when the headset comes off
 
@@ -64,7 +66,7 @@ export function installXR(o) {
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
-    veil.hide(); words.hide(); hands.reset();
+    veil.hide(); words.hide(); tune.close(); hands.reset();
     renderer.xr.enabled = true;
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(keys); mine = false; }
@@ -184,7 +186,9 @@ export function installXR(o) {
       hands.frame(wish, true);
       flashlight(v);
       const b = body.state, w = pageWords();
-      words.frame({ ...boards(w), head: [b.hx, b.eye, b.hz], yaw: b.look });
+      // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
+      wish.panel.on = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
+      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look });
       const eye = renderer.xr.getCamera().cameras[0];
       veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, hidden: ph === 'night' && gb.state.phase === 'hidden' ? 1 : 0,
         tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
@@ -278,6 +282,7 @@ export function installXR(o) {
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
       tablet: { shown: G.tablet.shown },
       words: { ...words.state, at: words.where() },
+      tune: tune.report(),
       catch: cr ? { who, shown: cr.root.visible, head: ch.toArray(), aim: catchAim, steps: n.caughtSteps } : null,
       torch: torch ? { on: torch.visible, pos: torch.position.toArray(), aim: torch.target.position.toArray() } : null,
       canvas: { width: renderer.domElement.width, height: renderer.domElement.height },
@@ -300,6 +305,7 @@ export function installXR(o) {
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
     rules: live,
+    log: () => G.log(),                                      // the night's log, as the tuning panel saves it
     wake: () => { const s = G.session; if (!s || s.over) return false; for (const c of s.night.C) if (!c.awake) c.wakeAt = 0; return true; },
   };
 
