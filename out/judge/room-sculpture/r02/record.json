@@ -1,0 +1,103 @@
+{
+  "unit": "room:sculpture",
+  "round": 2,
+  "drawnAt": "2026-12-11T17:13:14.859Z",
+  "views": [
+    {
+      "view": "match",
+      "what": "the room picture's own camera (Round 14: x 18.7, z 30.7, eye 1.6 m, looking south-west, 3 degrees down, 64 degree lens), flashlight on",
+      "out": "out/judge/room-sculpture/r02/match.png",
+      "frame": 180,
+      "tier": "film",
+      "size": "1600x900",
+      "calls": 1120,
+      "triangles": 19014401,
+      "ms": 90898,
+      "startMs": [
+        148,
+        5705
+      ],
+      "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "mirror": {
+        "size": 256,
+        "ms": 2097,
+        "rooms": [
+          "sculpture"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "view": "wide",
+      "what": "the wide view from high in the north-east corner, a guard's flashlight crossing the floor",
+      "out": "out/judge/room-sculpture/r02/wide.png",
+      "frame": 200,
+      "tier": "film",
+      "size": "1600x900",
+      "calls": 1120,
+      "triangles": 17916609,
+      "ms": 94617,
+      "startMs": [
+        109,
+        5690
+      ],
+      "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "mirror": {
+        "size": 256,
+        "ms": 2122,
+        "rooms": [
+          "sculpture"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "view": "dark",
+      "what": "eye height from the east end, flashlight off",
+      "out": "out/judge/room-sculpture/r02/dark.png",
+      "frame": 180,
+      "tier": "film",
+      "size": "1600x900",
+      "calls": 736,
+      "triangles": 11039457,
+      "ms": 71768,
+      "startMs": [
+        139,
+        5388
+      ],
+      "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "mirror": {
+        "size": 256,
+        "ms": 2396,
+        "rooms": [
+          "sculpture"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "view": "close",
+      "what": "John the Baptist on his pedestal from 2.5 m, flashlight on",
+      "out": "out/judge/room-sculpture/r02/close.png",
+      "frame": 180,
+      "tier": "film",
+      "size": "1600x900",
+      "calls": 784,
+      "triangles": 6316977,
+      "ms": 73583,
+      "startMs": [
+        102,
+        5229
+      ],
+      "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "mirror": {
+        "size": 256,
+        "ms": 2366,
+        "rooms": [
+          "sculpture"
+        ]
+      },
+      "errors": []
+    }
+  ]
+}
