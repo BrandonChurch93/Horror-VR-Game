@@ -3,10 +3,12 @@
 //
 // Waiting. The game steps the rules four times a second of game time; on a slow machine a picture can take seconds and the game
 // then gives fewer pictures, not a slower rule. So every wait here is "until the record shows X, or until N more steps of the
-// rules have gone by". The only real-time number is a safety net (60 s plus 4 s a step) that ends a wait if the page has stopped.
+// rules have gone by", counted by the night builder's waits (tools/lib/play.mjs) on the game's own clock of steps. The only
+// real-time number is that file's long limit, which ends a wait if the page has died.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, ROOT } from './lib/harness.mjs';
+import { playing, WALL } from './lib/play.mjs';
 
 export { ROOT };
 export const OUT = path.join(ROOT, 'out/play');
@@ -45,45 +47,55 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
       });
     });
   });
-  const G = (fn, arg) => page.evaluate(fn, arg);
-  const net = (steps) => 60000 + steps * 4000;
+  // the waits are the night builder's (tools/lib/play.mjs): they count the game's own steps (60 body steps to a second of game
+  // time), never seconds, and say how many pictures and steps went by. One step of the rules is DT seconds of game time.
+  const K = await playing(page), G = K.G;
+  const sent = {};                                                // how many times this check has sent each key up
   const P = {
-    page, errors, info, seed, look, size: L.size,
+    page, errors, info, seed, look, size: L.size, K,
     G,
     screen: () => G(() => window.__game.screen()),
     night: () => G(() => window.__game.night()),
     things: () => G(() => window.__game.things()),
-    // the last step of the rules on record (0 before the first)
+    // the last step of the rules on record (null before the first)
     last: () => G(() => { const s = window.__play.steps; return s.length ? s[s.length - 1] : null; }),
     stepNow: () => G(() => { const s = window.__play.steps; return s.length ? s[s.length - 1].step : 0; }),
+    // the last step on record and what is on the screen in words, in one call
+    now: () => G(() => { const s = window.__play.steps; return { ...(s.length ? s[s.length - 1] : {}), screen: window.__game.screen(), clock: window.__game.clock() }; }),
+    // the sounds called `name` in the steps' lists from step `a` to step `b` (inclusive): [{ step, t, ...the sound's own fields }]
+    heard: (name, a = 0, b = 1e9) => G(([name, a, b]) => window.__play.steps.filter((e) => e.step >= a && e.step <= b && e.sounds[name]).flatMap((e) => [].concat(e.sounds[name]).map((s) => ({ step: e.step, t: e.t, ...(typeof s === 'object' ? s : { value: s }) }))), [name, a, b]),
     // the record from step `from` on (inclusive)
     record: (from = 0) => G((f) => window.__play.steps.filter((s) => s.step >= f), from),
-    // waits until fn(record entry, arg) is true for a step at or after `from`, or until `steps` more steps have gone by.
-    // Returns that entry, or null.
+    // waits until fn(record entry, arg) is true for a step of the rules at or after `from` (default: the step now), or until
+    // `steps` more steps of the rules have gone by. Returns that entry, or null. P.took says what the last wait took.
     async until(fn, arg, steps = 40, from = null) {
-      const f = from ?? (await P.stepNow()) + 0;
-      const src = `(function(){ const fn = ${fn.toString()}; const arg = ${JSON.stringify(arg ?? null)}; const s = window.__play.steps; for (let i = s.length - 1; i >= 0 && s[i].step >= ${f}; i--) {} ` +
-        `for (const e of s) { if (e.step < ${f}) continue; if (fn(e, arg)) return { hit: e }; } const n = s.length ? s[s.length - 1].step : 0; return n >= ${f + steps} ? { hit: null } : null; })()`;
-      const h = await page.waitForFunction(src, null, { timeout: net(steps), polling: 50 }).catch(() => null);
-      return h ? (await h.jsonValue()).hit : null;
+      const f = from ?? (await P.stepNow());
+      const src = `(a) => { const fn = ${fn.toString()}; for (const e of window.__play.steps) { if (e.step < a.from) continue; if (fn(e, a.arg)) { window.__play.hit = e; return true; } } return false; }`;
+      await G(() => { window.__play.hit = null; });
+      P.took = await K.within({ toString: () => src }, { from: f, arg: arg ?? null }, steps * DT);
+      return P.took.ok ? G(() => window.__play.hit) : null;
     },
     // waits for `steps` more steps of the rules
-    async steps(steps) { const f = await P.stepNow(); await page.waitForFunction(`(window.__play.steps.length ? window.__play.steps[window.__play.steps.length - 1].step : 0) >= ${f + steps}`, null, { timeout: net(steps), polling: 50 }).catch(() => null); return P.stepNow(); },
-    // waits for a truth about the page that is not in the record (the screen's words, the phase), for at most `steps` steps of game time
-    // when a night is running, else on the safety net alone
-    async screenIs(fn, arg, steps = 40) { return page.waitForFunction(fn, arg, { timeout: net(steps), polling: 50 }).then(() => true, () => false); },
-    // keys: a real key down, a real key up. tap: both sent together, so the key is down for one body step (the game keeps a
-    // key pressed between two pictures until it has been read once).
-    down: (code) => page.keyboard.down(code), up: (code) => page.keyboard.up(code),
-    async tap(code) { const a = page.keyboard.down(code), b = page.keyboard.up(code); await a; await b; },
-    click: () => page.mouse.click(L.size.width / 2, L.size.height / 2),
+    async steps(steps) { P.took = await K.pass(steps * DT); return P.stepNow(); },
+    // waits for a truth about the page that is not in the record (the screen's words, the phase), for at most `steps` steps of the rules
+    async screenIs(fn, arg, steps = 40) { P.took = await K.within(fn, arg, steps * DT); return P.took.ok; },
+    // keys: a real key down, a real key up, each seen by the page before the call returns
+    down: (code) => K.down(code), up: (code) => K.up(code),
+    // a press and a release sent together, so the key is down for one body step even between two slow pictures (the game keeps
+    // a press until it has been read once); returns when the page has seen the release
+    async tap(code) {
+      if (!(code in sent)) sent[code] = await G((k) => window.__t.up[k] ?? 0, code);
+      const n = ++sent[code], a = page.keyboard.down(code), b = page.keyboard.up(code); await a; await b;
+      return page.waitForFunction(([k, n]) => (window.__t.up[k] ?? 0) >= n, [code, n], { timeout: WALL }).then(() => true, () => false);
+    },
+    click: () => K.click(L.size.width / 2, L.size.height / 2),
     // tests' own: stands the player at a place, facing a point
     put: (x, z, fx, fz) => G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [x, z, fx, fz]),
     // from the title: a click, and the night is on. Returns false if it did not start.
     async start() {
       await P.click();
-      const ok = await P.screenIs(() => window.__game.screen().phase === 'night');
-      if (ok) await P.screenIs(() => window.__play.steps.length >= 2);
+      const ok = await P.screenIs(() => window.__game.screen().phase === 'night', null, 40);
+      if (ok) await P.screenIs(() => window.__play.steps.length >= 2, null, 8);
       return ok;
     },
     // one call that waits in the page, picture by picture: until fn(the night's state, arg) is true, and then `frames` more
@@ -241,4 +253,6 @@ export function holds(text, want, wrong = 2) {
 }
 // where the tablet's picture and its two lines of words sit in the frame, as parts of the frame (measured on pictures of the
 // night at 960 by 540 and 1280 by 720, the tablet held up; a little inside the picture's edge)
-export const TABLET = { picture: [0.336, 0.365, 0.664, 0.690], words: [0.322, 0.700, 0.680, 0.775], whole: [0.318, 0.320, 0.682, 0.780] };
+export const TABLET = { picture: [0.336, 0.365, 0.664, 0.690], words: [0.322, 0.700, 0.680, 0.775], whole: [0.318, 0.320, 0.682, 0.780],
+  // the tablet's own dark edge, above and beside the picture: nothing of it is brighter than 16 of 255 unless something stands in front of the tablet
+  edgeTop: [0.322, 0.326, 0.678, 0.350], edgeLeft: [0.319, 0.330, 0.327, 0.770], edgeRight: [0.673, 0.330, 0.681, 0.770] };

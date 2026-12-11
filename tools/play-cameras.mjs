@@ -21,49 +21,60 @@ export async function run(ctx, opt = {}) {
   const CAMS = map.cams;
   // the seconds of the night in which nothing is awake and nothing can be broken (config: first wake, first fault at its earliest)
   const QUIET = Math.min(rules.wakes[0], rules.jobs.first - rules.jobs.jitter);
-  const errors = [], nights = [];
-  let P = null;
-  const fresh = async () => { if (P) { errors.push(...P.errors); await P.close(); } P = await openPage(ctx, seed, look); await P.start(); nights.push(seed); return P; };
-  const quiet = async () => { const n = await P.last(); return n.t < QUIET && n.faults.every((f) => !(f.brokeAt >= 0)) && n.creatures.every((c) => !c.awake) ? n : null; };
-  const tabletUp = async (want) => { const n = await P.last(); if (n.player.tablet !== want) { await P.tap('Tab'); await P.settle((s, w) => s.player.tablet === w, want, 1, 24); } };
-  // the digit, then the picture: { state, read, t }
+  const errors = [], nights = [], HOME = [map.start.x, map.start.y, map.start.x + 1, map.start.y];   // the desk, facing east: where every picture is taken from
+  let P = null, state = null, up = false;
+  const fresh = async () => {
+    if (P) { errors.push(...P.errors); await P.close(); }
+    P = await openPage(ctx, seed, look); await P.start(); nights.push(seed); up = false;
+    await P.put(...HOME); state = await P.now();
+    return P;
+  };
+  const isQuiet = (n) => n.t < QUIET && n.faults.every((f) => !(f.brokeAt >= 0)) && n.creatures.every((c) => !c.awake);
+  const tablet = async (want) => { if (up !== want) { await P.tap('Tab'); await P.settle((s, w) => s.player.tablet === w, want, 1, 24); up = want; } };
+  // the digit, then the picture: what the state says, the picture, when
+  const pngs = [];
   async function show(i, name) {
     await P.tap('Digit' + (i + 1));
-    const got = await P.settle((s, c) => s.player.tablet === true && s.player.cam === c, i, 3, 24);
-    const png = await P.png(opt.shots || name.startsWith('camera-') ? name : null);
-    const n = await P.last(), r = await read(ctx, png, { picture: TABLET.picture, words: TABLET.words }, { words: [4, 4] });
-    return { got: got.ok, cam: n.player.cam, t: n.t, step: n.step, pic: r.parts.picture, text: words(r.parts.words.png), quiet: !!(await quiet()) };
+    const got = await P.settle((s, c) => s.player.tablet === true && s.player.cam === c, i, 2, 24);
+    const png = await P.png(name);
+    state = await P.now();
+    return { got: got.ok, cam: state.player.cam, t: state.t, step: state.step, png, quiet: isQuiet(state) };
   }
 
-  // ---- the nine pictures, rooms dark ----
+  // ---- the nine pictures, rooms dark. As many to a night as the quiet part of it holds; then a new night ----
   const dark = [];
+  let cost = 8;                                                    // seconds of the night one picture took, measured as it goes
   await fresh();
   for (let i = 0; i < CAMS.length; i++) {
-    for (let k = 0; k < 3 && !dark[i]; k++) {
-      const n = await P.last();
-      if (n.t > QUIET - 6 || k > 0) await fresh();                 // not enough of the quiet night left for a picture: a new night
-      await tabletUp(true);
-      const s = await show(i, `camera-${i + 1}-dark`);
-      if (s.quiet) dark[i] = { ...s, tries: k + 1 }; else if (k === 2) dark[i] = { ...s, tries: 3, late: true };
+    for (let k = 0; k < 3 && !dark[i]?.quiet; k++) {
+      if (state.t + cost + 1 > QUIET || k > 0) await fresh();
+      await tablet(true);
+      const t0 = state.t, s = await show(i, `camera-${i + 1}-dark`);
+      cost = Math.max(cost, s.t - t0);
+      dark[i] = { ...s, nights: k + 1 };
     }
   }
-  // ---- the nine pictures, each with its own room's light on ----
-  const things = await P.things(), lit = [];
+  // ---- the nine pictures, each with its own room's light on: a new night for each (a light burns 25 s) ----
+  const lit = [];
   for (let i = 0; i < CAMS.length; i++) {
-    const sw = things.switches.find((s) => s.room === CAMS[i].room);
-    for (let k = 0; k < 3 && !(lit[i]?.quiet); k++) {
-      const n = await P.last();
-      if (n.t > QUIET - 12 || k > 0 || n.lit.length) await fresh();  // a new night when little of the quiet is left, or a light still burns
-      await tabletUp(false);
+    for (let k = 0; k < 3 && !lit[i]?.quiet; k++) {
+      await fresh();
+      const sw = (await P.things()).switches.find((s) => s.room === CAMS[i].room);
       await P.put(sw.node[0], sw.node[1], sw.x, sw.z);
-      const at = await P.settle((s) => s.player.pace === 'still', null, 1, 12);
+      const sees = await P.screenIs((want) => window.__game.screen().prompt === want, 'E: light on', 8 * 2 ** k);
       const prompt = (await P.screen()).prompt;
       await P.tap('KeyE');
-      const on = await P.until((e, room) => e.lit.includes(room), CAMS[i].room, 12 * 2 ** k);
-      await tabletUp(true);
+      const on = await P.until((e, room) => e.lit.includes(room), CAMS[i].room, 12 * 2 ** k, state.step);
+      await P.put(...HOME);                                        // back to the desk: the tablet is looked at from the same place every time
+      await tablet(true);
       const s = await show(i, `camera-${i + 1}-lit`);
-      lit[i] = { ...s, prompt, lightOn: !!on, lightStep: on?.step ?? null, sound: on ? on.sounds?.['light on'] ?? null : null, switchAt: [sw.x, sw.z], tries: k + 1 };
+      lit[i] = { ...s, prompt, sawPrompt: sees, lightOn: !!on && s.t - on.t < rules.lights.hold, lightAt: on?.t ?? null, sound: on ? (await P.heard('light on', 0, on.step + 1)).find((q) => q.room === CAMS[i].room) ?? null : null, switchAt: [sw.x, sw.z], nights: k + 1 };
     }
+  }
+  // the pictures are read after the nights, so that reading costs the nights no time
+  for (const d of [...dark, ...lit]) {
+    const r = await read(ctx, d.png, { picture: TABLET.picture, words: TABLET.words }, { words: [4, 4] });
+    d.pic = r.parts.picture; d.text = words(r.parts.words.png); delete d.png;
   }
 
   // ---- the lines ----
@@ -73,12 +84,12 @@ export async function run(ctx, opt = {}) {
     const others = dark.map((o, j) => (j === i || !o ? null : { cam: j + 1, apart: apart(d.pic.thumb, o.pic.thumb) })).filter(Boolean).sort((a, b) => a.apart - b.apart);
     const named = canRead ? holds(d.text, c.name) : null, numbered = canRead ? holds(d.text, `Camera ${i + 1} of ${CAMS.length}`, 1) : null;
     const change = l ? changed(d.pic.thumb, l.pic.thumb) : null;
-    const ok = { digit: d.got && d.cam === i && named !== false, notBlack: d.pic.notBlack >= 0.5, itsOwn: others[0].apart >= 4, itsRoom: !!l && l.lightOn && l.cam === i && change >= 0.05 };
+    const ok = { digit: d.got && d.cam === i && named !== false, notBlack: d.pic.notBlack >= 0.5, itsOwn: others[0].apart >= 4, itsRoom: !!l && l.lightOn && l.cam === i && l.quiet && change >= 0.05 };
     line(c.code, `digit ${i + 1} shows camera ${i + 1}, ${c.name}: not black, not another camera's picture, shows its room`, d.quiet && Object.values(ok).every(Boolean), {
       ok, camInState: d.cam, wordsRead: canRead ? d.text : 'UNKNOWN: no tesseract on this machine', nameRead: named, numberRead: numbered,
       picture: { mean: d.pic.mean, shareBrighterThan16: d.pic.notBlack, p95: d.pic.p95 }, nearestOther: others[0],
-      roomLit: l ? { switchAt: l.switchAt, prompt: l.prompt, lightOn: l.lightOn, shareOfPictureChanged: change, mean: l.pic.mean, shareBrighterThan16: l.pic.notBlack, t: l.t, beforeAnyWakeOrFault: l.quiet } : null,
-      t: d.t, beforeAnyWakeOrFault: d.quiet, tries: Math.max(d.tries, l?.tries ?? 1),
+      roomLit: l ? { switchAt: l.switchAt, prompt: l.prompt, lightOn: l.lightOn, soundInTheStep: l.sound, shareOfPictureChanged: change, mean: l.pic.mean, shareBrighterThan16: l.pic.notBlack, t: l.t, beforeAnyWakeOrFault: l.quiet } : null,
+      t: d.t, beforeAnyWakeOrFault: d.quiet, nightsNeeded: Math.max(d.nights, l?.nights ?? 1),
     });
   }
   errors.push(...P.errors); await P.close(); P = null;
@@ -113,6 +124,30 @@ export async function run(ctx, opt = {}) {
       line('J11', 'with the fault that takes the cameras out (J11), the tablet says so', ok, m);
       errors.push(...Q.errors); await Q.close();
     }
+  }
+  // ---- an extra line, from a finding: is the tablet whole wherever a player stands to use a thing? ----
+  // Stood with `put` at each light switch and at each fault's place, facing it, the tablet up: the tablet's own dark edge is
+  // read from the picture. A part of the edge brighter than 16 of 255 has something in front of it (a wall). The walls stand
+  // where the map has them in either drawing, so this is read in the lighter drawing; the pictures for the lead are drawn in full.
+  {
+    const Q = await openPage(ctx, seed, 'quick');
+    await Q.start();
+    const T = await Q.things(), places = [{ name: 'the start desk', node: [map.start.x, map.start.y], x: map.start.x + 1, z: map.start.y },
+      ...T.switches.map((s, i) => ({ name: `switch ${i + 1} (${s.room})`, node: s.node, x: s.x, z: s.z })), ...T.faults.map((f) => ({ name: `${f.code} (${f.room})`, node: f.node, x: f.x, z: f.z }))];
+    await Q.tap('Tab'); await Q.settle((s) => s.player.tablet === true, null, 2, 40);
+    const seen = [];
+    for (const p of places) {
+      if ((await Q.last()).over) break;
+      await Q.put(p.node[0], p.node[1], p.x, p.z);
+      await Q.settle((s) => s.player.tablet === true && s.player.pace === 'still', null, 3, 40);
+      const png = await Q.png(opt.shots ? `tablet-at-${p.name.replace(/[^A-Za-z0-9]+/g, '-')}` : null);
+      const r = (await read(ctx, png, { top: TABLET.edgeTop, left: TABLET.edgeLeft, right: TABLET.edgeRight })).parts;
+      seen.push({ at: p.name, stoodAt: p.node.map((v) => round(v)), edgeCovered: { top: r.top.notBlack, left: r.left.notBlack, right: r.right.notBlack } });
+    }
+    const cut = seen.filter((p) => Math.max(p.edgeCovered.top, p.edgeCovered.left, p.edgeCovered.right) > 0.02);
+    line('tablet-whole', 'extra, from a finding: the tablet is whole (nothing in front of it) when held up at each light switch and each fault', seen.length === places.length && cut.length === 0,
+      { places: seen.length, wanted: places.length, whole: seen.length - cut.length, cut: cut.map((p) => ({ at: p.at, stoodAt: p.stoodAt, shareOfTheEdgeCovered: p.edgeCovered })), atTheDesk: seen[0]?.edgeCovered, measure: 'a place counts as cut when more than 2% of the tablet\'s dark edge (top, left or right) is brighter than 16 of 255', drawing: 'the lighter drawing (walls as the map has them)' });
+    errors.push(...Q.errors); await Q.close();
   }
   line('errors', 'no page errors in the nights of the cameras', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length + 1 });
   return { lines: L.lines, run: { seed, look, nights: nights.length + 1, measure: { notBlack: 'half of the picture or more brighter than 16 of 255', itsOwn: 'nearest other camera 4 of 255 or more apart', itsRoom: 'a twentieth of the picture or more changes by more than 12 of 255 when the room light is on' } } };

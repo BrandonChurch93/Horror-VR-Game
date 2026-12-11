@@ -2834,7 +2834,7 @@
     "flashlightAtStep1": true,
     "flashlightNow": true,
     "tablet": false,
-    "clock": "12:01 AM",
+    "clock": "12:00 AM",
     "pointerLock": true
    }
   },
@@ -2845,14 +2845,14 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.57,
+    "metres": 1.1,
     "alongWanted": 1,
     "from": [
      30.05,
      26.85
     ],
     "to": [
-     31.62,
+     31.15,
      26.85
     ],
     "tries": 1
@@ -2865,14 +2865,14 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.53,
+    "metres": 1.63,
     "alongWanted": 1,
     "from": [
      30.05,
      26.85
     ],
     "to": [
-     28.52,
+     28.42,
      26.85
     ],
     "tries": 1
@@ -2885,7 +2885,7 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.47,
+    "metres": 1.3,
     "alongWanted": 1,
     "from": [
      30.05,
@@ -2893,7 +2893,7 @@
     ],
     "to": [
      30.05,
-     25.38
+     25.55
     ],
     "tries": 1
    }
@@ -2905,7 +2905,7 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "metres": 1.67,
+    "metres": 1.2,
     "alongWanted": 1,
     "from": [
      30.05,
@@ -2913,7 +2913,7 @@
     ],
     "to": [
      30.05,
-     28.52
+     28.05
     ],
     "tries": 1
    }
@@ -2995,11 +2995,11 @@
      "lowest": 1,
      "highest": 1
     },
-    "wholeSteps": 10,
+    "wholeSteps": 11,
     "paceInState": [
      "sneak"
     ],
-    "stepsNamingThePaceInSounds": 12,
+    "stepsNamingThePaceInSounds": 13,
     "run": "corridor",
     "z": 11.75,
     "tries": 1
@@ -3013,8 +3013,8 @@
    "measured": {
     "ok": true,
     "eyeStanding": 1.62,
-    "eyeCrouched": 1,
-    "eyeStandingAgain": 1.612,
+    "eyeCrouched": 1.003,
+    "eyeStandingAgain": 1.62,
     "wanted": {
      "standing": 1.62,
      "crouched": 1
@@ -3033,7 +3033,7 @@
     "ok": true,
     "before": true,
     "stepsToOff": 1,
-    "stepsToOn": 1,
+    "stepsToOn": 7,
     "tries": 1
    }
   },
@@ -3044,9 +3044,9 @@
    "result": "PASS",
    "measured": {
     "ok": true,
-    "stepsToLift": 2,
+    "stepsToLift": 1,
     "onScreenWhenUp": true,
-    "stepsToLower": 1,
+    "stepsToLower": 9,
     "onScreenWhenDown": false,
     "tries": 1
    }
@@ -3073,17 +3073,17 @@
      "itsRoom": true
     },
     "camInState": 0,
-    "wordsRead": "12:63 AN = s Camera 1 of 9: Lobby Mething broken yet.",
+    "wordsRead": "12:62 AN = Camera 1 of 9: Lobby Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 86.8,
-     "shareBrighterThan16": 0.986,
-     "p95": 121
+     "mean": 87.4,
+     "shareBrighterThan16": 0.988,
+     "p95": 137
     },
     "nearestOther": {
      "cam": 5,
-     "apart": 19.5
+     "apart": 19.8
     },
     "roomLit": {
      "switchAt": [
@@ -3092,15 +3092,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 0.997,
-     "mean": 171.5,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.988,
+     "mean": 170.8,
      "shareBrighterThan16": 1,
-     "t": 11,
+     "t": 10.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 9.75,
+    "t": 7.5,
     "beforeAnyWakeOrFault": true,
-    "tries": 2
+    "nightsNeeded": 1
    }
   },
   {
@@ -3116,7 +3117,7 @@
      "itsRoom": true
     },
     "camInState": 1,
-    "wordsRead": "12:68 AM = Camera 2 of 9: Great Mall Mething broken yet.",
+    "wordsRead": "12:05 AM = Camera 2 of 9: Great Mall Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3135,15 +3136,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 0.905,
-     "mean": 136.6,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.894,
+     "mean": 134,
      "shareBrighterThan16": 1,
-     "t": 14.75,
+     "t": 11.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 20,
+    "t": 12.5,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3159,7 +3161,7 @@
      "itsRoom": true
     },
     "camInState": 2,
-    "wordsRead": "12:63 AN = Camera 3 of 9: Armour hall Mething broken yet.",
+    "wordsRead": "12:67 AM = Camera 3 of 9: Araour hall Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3178,15 +3180,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 1,
-     "mean": 148.1,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.997,
+     "mean": 141.9,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 11,
      "beforeAnyWakeOrFault": true
     },
-    "t": 9.75,
+    "t": 17,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3202,17 +3205,17 @@
      "itsRoom": true
     },
     "camInState": 3,
-    "wordsRead": "12:67 AN = Camera 4 of 9: Sculpture court Mething broken yet.",
+    "wordsRead": "12:62 AM = Camera 4 of 9: Sculpture court Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 13.4,
-     "shareBrighterThan16": 0.268,
-     "p95": 31
+     "mean": 12.7,
+     "shareBrighterThan16": 0.236,
+     "p95": 30
     },
     "nearestOther": {
      "cam": 8,
-     "apart": 50.3
+     "apart": 51
     },
     "roomLit": {
      "switchAt": [
@@ -3221,15 +3224,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 1,
-     "mean": 138.8,
-     "shareBrighterThan16": 0.998,
-     "t": 14.25,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.986,
+     "mean": 107.1,
+     "shareBrighterThan16": 0.982,
+     "t": 9,
      "beforeAnyWakeOrFault": true
     },
-    "t": 17.75,
+    "t": 8.5,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3245,11 +3249,11 @@
      "itsRoom": true
     },
     "camInState": 4,
-    "wordsRead": "12:63 AN = Camera 5 of 9: Antiquities Mething broken yet.",
+    "wordsRead": "12:65 AM = Camera 5 of 9: Antiquities Nothing broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 79.7,
+     "mean": 79.6,
      "shareBrighterThan16": 0.997,
      "p95": 119
     },
@@ -3264,15 +3268,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
+     "soundInTheStep": null,
      "shareOfPictureChanged": 1,
-     "mean": 157,
+     "mean": 153.9,
      "shareBrighterThan16": 1,
-     "t": 13.25,
+     "t": 9.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 9,
+    "t": 13.75,
     "beforeAnyWakeOrFault": true,
-    "tries": 2
+    "nightsNeeded": 1
    }
   },
   {
@@ -3288,11 +3293,11 @@
      "itsRoom": true
     },
     "camInState": 5,
-    "wordsRead": "12:67 AN Camera 6 of 9: Paintings Mething broken yet.",
+    "wordsRead": "12:68 AM Camera 6 of 9: Paintings Methiag broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 85,
+     "mean": 85.1,
      "shareBrighterThan16": 0.997,
      "p95": 124
     },
@@ -3307,15 +3312,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 0.964,
-     "mean": 142.1,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.958,
+     "mean": 138.7,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 10.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 16.75,
+    "t": 18.75,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3331,7 +3337,7 @@
      "itsRoom": true
     },
     "camInState": 6,
-    "wordsRead": "12:04 AM = Camera 7 of 9: Service corridor Mething broken yet.",
+    "wordsRead": "12:63 AN = Camera 7 of 9: Service corridor Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3341,7 +3347,7 @@
     },
     "nearestOther": {
      "cam": 1,
-     "apart": 36.3
+     "apart": 36.5
     },
     "roomLit": {
      "switchAt": [
@@ -3350,15 +3356,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
+     "soundInTheStep": null,
      "shareOfPictureChanged": 1,
-     "mean": 193.2,
+     "mean": 185.8,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 9.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 11,
+    "t": 9.75,
     "beforeAnyWakeOrFault": true,
-    "tries": 2
+    "nightsNeeded": 1
    }
   },
   {
@@ -3374,7 +3381,7 @@
      "itsRoom": true
     },
     "camInState": 7,
-    "wordsRead": "12:67 AM = Camera 8 of 9: Storage Mething broken yet.",
+    "wordsRead": "12:06 AM Camera 8 of 9: Storage Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -3393,15 +3400,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
-     "shareOfPictureChanged": 0.894,
-     "mean": 128.1,
+     "soundInTheStep": null,
+     "shareOfPictureChanged": 0.892,
+     "mean": 126.4,
      "shareBrighterThan16": 1,
-     "t": 14.25,
+     "t": 9.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 18,
+    "t": 15,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3417,12 +3425,12 @@
      "itsRoom": true
     },
     "camInState": 8,
-    "wordsRead": "12:04 AM = Camera 9 of 9: Loading dock Methiag broken yet.",
+    "wordsRead": "12:68 AM = Camera ® of 9: Loading dock Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 72.9,
-     "shareBrighterThan16": 0.997,
+     "mean": 73,
+     "shareBrighterThan16": 0.996,
      "p95": 120
     },
     "nearestOther": {
@@ -3436,15 +3444,16 @@
      ],
      "prompt": "E: light on",
      "lightOn": true,
+     "soundInTheStep": null,
      "shareOfPictureChanged": 0.962,
-     "mean": 129.9,
+     "mean": 128.6,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 9.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 10.75,
+    "t": 20,
     "beforeAnyWakeOrFault": true,
-    "tries": 1
+    "nightsNeeded": 1
    }
   },
   {
@@ -3468,11 +3477,11 @@
     "saysNoPicture": true,
     "jobSheetNamesIt": true,
     "picture": {
-     "mean": 10.6,
-     "shareBrighterThan16": 0.109,
+     "mean": 10.7,
+     "shareBrighterThan16": 0.11,
      "p95": 19
     },
-    "t": 67.75
+    "t": 67
    }
   },
   {
@@ -3482,7 +3491,7 @@
    "result": "PASS",
    "measured": {
     "errors": [],
-    "nights": 15
+    "nights": 13
    }
   }
  ],
@@ -3505,7 +3514,7 @@
      "room": "corridor"
     }
    },
-   "commit": "445ca65",
+   "commit": "c55ca57",
    "pass": 14,
    "fail": 0,
    "notTested": 0
@@ -3513,13 +3522,13 @@
   "cameras": {
    "seed": 1,
    "look": "full",
-   "nights": 15,
+   "nights": 13,
    "measure": {
     "notBlack": "half of the picture or more brighter than 16 of 255",
     "itsOwn": "nearest other camera 4 of 255 or more apart",
     "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
    },
-   "commit": "f1ce47b",
+   "commit": "c55ca57",
    "pass": 10,
    "fail": 1,
    "notTested": 0
