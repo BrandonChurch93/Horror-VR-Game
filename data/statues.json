@@ -1,0 +1,108 @@
+{
+ "john_baptist": {
+  "tris": 80000,
+  "raw_tris": 1999948,
+  "height": 1.6204,
+  "box": [
+   [
+    -0.2808,
+    0.0,
+    -0.151
+   ],
+   [
+    0.2027,
+    1.6204,
+    0.2035
+   ]
+  ],
+  "file": "statues/john_baptist.glb",
+  "bytes": 3922668,
+  "sha256": "38494a8a5f501532632bd85f25ce409b58863c697441cfe538eabe6e9bdb6358",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth2",
+    "room": "sculpture",
+    "x": 6.4,
+    "z": 37.6,
+    "y": 0.9,
+    "rot": 143.1
+   }
+  ],
+  "source": {
+   "what": "John the Baptist, standing man",
+   "smk": "KAS446",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Johannes_D%C3%B8beren,_,_KAS446,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids john_baptist",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/john_baptist.stl (sha1 973c85bf0b1985f3f43fba18135f135fea62a6a3)",
+    "data/map.json"
+   ]
+  }
+ },
+ "venus_milo": {
+  "tris": 79999,
+  "raw_tris": 274272,
+  "height": 1.74,
+  "box": [
+   [
+    -0.2621,
+    0.0,
+    -0.2221
+   ],
+   [
+    0.3126,
+    1.74,
+    0.3021
+   ]
+  ],
+  "file": "statues/venus_milo.glb",
+  "bytes": 3142708,
+  "sha256": "03f50487aeb3dcb704246c062ad5154a5ac3bde75a12c7c074f0ccc39e531cb4",
+  "pieces": [
+   "figure"
+  ],
+  "parts": [
+   "figure__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "plinth5",
+    "room": "sculpture",
+    "x": 15.8,
+    "z": 34.8,
+    "y": 0.9,
+    "rot": 90.0
+   }
+  ],
+  "source": {
+   "what": "Venus de Milo (Aphrodite of Melos), standing woman",
+   "smk": "KAS434",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_kvinde,_Afrodite_fra_Melos_Venus_fra_Milo,_,_KAS434,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "licence": "public domain (scan released by SMK under CC0)"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/statue.py -- --ids venus_milo",
+   "inputs": [
+    "pipeline/blender/statue.py",
+    "pipeline/assets/statues.json",
+    "assets/src/statues/venus_milo.stl (sha1 e6325b7d78b0a3ba99b7c5881759235806b61b99)",
+    "data/map.json"
+   ]
+  }
+ }
+}

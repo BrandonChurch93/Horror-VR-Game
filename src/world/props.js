@@ -7,6 +7,8 @@ import { propSurface } from './materials.js';
 // listed in data/props.json with the places it stands. A prop has no place on a room's baked sheet: it takes its
 // soft light from the air lattice of the room it stands in, and casts live shadows in the flashlight and the moon.
 // A mesh is named <prop>__<piece>__<surface>: a piece is what will move as one body once things can fall.
+// The scanned sculptures (data/statues.json, built by pipeline/blender/statue.py) come the same way: a statue on
+// its pedestal and the plaster bust are models of their own, with the wear of an old cast in their vertex colours.
 
 // surfaces that are too thin or too flat to cast a shadow of their own
 const NO_SHADOW = new Set(['print', 'water']);
@@ -38,7 +40,7 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
     for (const place of index[id].place) {
       const body = new THREE.Group();
       body.name = `${id}@${place.code}`;
-      body.position.set(place.x, 0, place.z);
+      body.position.set(place.x, place.y ?? 0, place.z);   // y: what it stands on (a statue on its pedestal), 0 for the floor
       body.rotation.y = THREE.MathUtils.degToRad(place.rot ?? 0);
       body.userData = { prop: id, code: place.code, room: place.room };
       for (const p of parts) {

@@ -4,6 +4,7 @@ import RULES from '../config/rules.json';
 import MAP from '../data/map.json';
 import ROOMS from '../data/rooms.json';
 import PROPS from '../data/props.json';
+import STATUES from '../data/statues.json';
 import freeUrl from '../data/free.u8?url';
 import { Random } from './core/random.js';
 import { Clock } from './core/time.js';
@@ -51,7 +52,12 @@ scene.add(camera);
 
 // ?rooms=0 shows the plain grey-box everywhere (a check; finished rooms are on by default)
 const finished = params.get('rooms') === '0' ? {} : ROOMS;
-const world = buildGreybox(MAP, { finished: Object.keys(finished), built: Object.values(finished).flatMap((r) => r.built ?? []) });
+// the scanned sculptures stand with the loose props; a pedestal whose statue has come loses its block figure
+const scans = params.get('props') === '0' ? {} : Object.fromEntries(Object.entries(STATUES).filter(([, p]) => p.place.every((at) => finished[at.room])));
+const world = buildGreybox(MAP, {
+  finished: Object.keys(finished), built: Object.values(finished).flatMap((r) => r.built ?? []),
+  scanned: Object.values(scans).flatMap((p) => p.place.map((at) => at.code)),
+});
 scene.add(world.group);
 let built = null; // the finished rooms, loaded in boot()
 const standIns = buildStandIns(MAP);
@@ -222,7 +228,7 @@ async function boot() {
   }
   // the loose props (things that can be knocked over or broken) stand in finished rooms only; ?props=0 leaves them out
   if (params.get('props') !== '0') {
-    const mine = Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room])));
+    const mine = { ...Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room]))), ...scans };
     props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8) });
     scene.add(props.group);
   }

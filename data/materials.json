@@ -183,6 +183,15 @@
       "gain": 1.0,
       "rough": 0.9,
       "metal": 0.0
+    },
+    "cast": {
+      "tex": "plastered_wall_04",
+      "tint": "#c8c2b4",
+      "gain": 2.4,
+      "wear": 0.55,
+      "rough": 0.8,
+      "normal": 0.7,
+      "vcol": true
     }
   }
 }

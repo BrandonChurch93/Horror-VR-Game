@@ -1,0 +1,102 @@
+{
+ "about": "Plaster casts in the Royal Cast Collection of SMK, the National Gallery of Denmark, scanned by SMK and released free of copyright (CC0; the works themselves are in the public domain). Fetched from the copies on Wikimedia Commons by pipeline/assets/commons.mjs: SMK's own address gave no answer from this workspace. Read from the Commons file pages on Dec 11, 2026.",
+ "licence": "Public domain: work PD-old, scan CC0 (Commons template Licensed-PD-Art|PD-old-100-expired|Cc-zero)",
+ "items": [
+  {
+   "id": "venus_milo",
+   "kind": "statue",
+   "name": "Venus de Milo (Aphrodite of Melos), standing woman",
+   "smk": "KAS434",
+   "title": "File:Ubekendt, Stående kvinde, Afrodite fra Melos Venus fra Milo, , KAS434, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_kvinde,_Afrodite_fra_Melos_Venus_fra_Milo,_,_KAS434,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Ubekendt%2C_St%C3%A5ende_kvinde%2C_Afrodite_fra_Melos_Venus_fra_Milo%2C_%2C_KAS434%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 13713684,
+   "sha1": "e6325b7d78b0a3ba99b7c5881759235806b61b99",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "john_baptist",
+   "kind": "statue",
+   "name": "John the Baptist, standing man",
+   "smk": "KAS446",
+   "title": "File:Ubekendt, Johannes Døberen, , KAS446, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Johannes_D%C3%B8beren,_,_KAS446,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Ubekendt%2C_Johannes_D%C3%B8beren%2C_%2C_KAS446%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 99997484,
+   "sha1": "973c85bf0b1985f3f43fba18135f135fea62a6a3",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "niobid",
+   "kind": "statue",
+   "name": "The Chiaramonti Niobid, running draped woman without a head",
+   "smk": "KAS1604",
+   "title": "File:Ubekendt, Niobide Chiaramonti, , KAS1604, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Niobide_Chiaramonti,_,_KAS1604,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Ubekendt%2C_Niobide_Chiaramonti%2C_%2C_KAS1604%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 100005184,
+   "sha1": "47772926865f7eeb5e97515094c27b2e53327ebe",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "polyhymnia",
+   "kind": "statue",
+   "name": "Standing muse, Polyhymnia, wrapped in her cloak",
+   "smk": "KAS252",
+   "title": "File:Ubekendt, Stående muse, Polyhymnia, , KAS252, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_muse,_Polyhymnia,_,_KAS252,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Ubekendt%2C_St%C3%A5ende_muse%2C_Polyhymnia%2C_%2C_KAS252%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 100131884,
+   "sha1": "e4444e059016d70e6ec66127aedab12de3bced12",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "francis",
+   "kind": "statue",
+   "name": "Francis of Assisi, standing robed man",
+   "smk": "KAS1959",
+   "title": "File:Ubekendt, Frans af Assisi, KAS1959, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Frans_af_Assisi,_KAS1959,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Ubekendt%2C_Frans_af_Assisi%2C_KAS1959%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 42500084,
+   "sha1": "b65ded7979993c6f5c45298b29a0d78cd7ddd899",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "antinous",
+   "kind": "statue",
+   "name": "Standing man, the Farnese Antinous",
+   "smk": "KAS229",
+   "title": "File:Ubekendt, Stående mand, Antinoos Farnese, , KAS229, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_mand,_Antinoos_Farnese,_,_KAS229,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Ubekendt%2C_St%C3%A5ende_mand%2C_Antinoos_Farnese%2C_%2C_KAS229%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 39420984,
+   "sha1": "30cdc5f8d65c5352d3197f93be01b9545ffbf774",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "venus_capitoline",
+   "kind": "statue",
+   "name": "Aphrodite, the Capitoline Venus, standing woman",
+   "smk": "KAS493",
+   "title": "File:Ubekendt, Afrodite, Den Capitolinske Venus, , KAS493, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Afrodite,_Den_Capitolinske_Venus,_,_KAS493,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Ubekendt%2C_Afrodite%2C_Den_Capitolinske_Venus%2C_%2C_KAS493%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 49468484,
+   "sha1": "bdb72403d106aafcaaad97ac437d556f2793608b",
+   "licence_read": "Public domain"
+  },
+  {
+   "id": "bust_man",
+   "kind": "bust",
+   "name": "Portrait of a man, bust",
+   "smk": "KAS560",
+   "title": "File:Ubekendt, Mandsportræt, , KAS560, Statens Museum for Kunst, 3D model.stl",
+   "page": "https://commons.wikimedia.org/wiki/File:Ubekendt,_Mandsportr%C3%A6t,_,_KAS560,_Statens_Museum_for_Kunst,_3D_model.stl",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Ubekendt%2C_Mandsportr%C3%A6t%2C_%2C_KAS560%2C_Statens_Museum_for_Kunst%2C_3D_model.stl",
+   "bytes": 99999884,
+   "sha1": "4f4f2cc7ee0460f120485d31e375eacdf44afdfe",
+   "licence_read": "Public domain"
+  }
+ ]
+}

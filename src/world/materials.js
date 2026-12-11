@@ -77,6 +77,8 @@ export async function propSurface(name, { base = './', res = '1k', aniso = 4 } =
     };
     m.customProgramCacheKey = () => 'prop-wear';
   }
+  // vcol: the model carries its own wear in its vertex colours (the scanned sculptures: grime, dust and stains)
+  if (s.vcol) m.vertexColors = true;
   m.name = `prop_${name}`;
   return m;
 }
