@@ -168,6 +168,7 @@ function createSim(W) {
     const M = { win: false, alive: true, caughtBy: null, tCatch: -1, catchNode: -1, catchMode: null, catchWhile: null, warn: -1, others: 0, jobsFixed: 0, jobsBroken: 0, fixDelay: [], time: { hide: 0, fix: 0, flee: 0, avoid: 0, travel: 0, idle: 0 },
       tension: 0, dead: 0, hides: 0, forcedHides: 0, chases: [0, 0, 0], closeCalls: 0, bumps: 0, lightsOn: 0, snuffs: 0, runTime: 0, flashTime: 0, steps: 0, endT: 0, reason: '', pile2: 0, pile3: 0, quietMax: 0, firstMeet: -1, faultsAtEnd: [], hunt2: 0 };
     const events = opt.trace ? [] : null, frames = opt.trace ? [] : null;
+    const wish = opt.wish ? { target: nav.start.node, mode: 'still', flash: false, tablet: false, aim: -1, hide: -1, fix: -1, sw: -1, leave: false, act: 'idle' } : null;   // see tick
     let told = opt.tell ? [] : null;      // with opt.tell: what happened in this step, for the game's drawing and sound (see tick)
     const log = (type, o) => { if (events) events.push(Object.assign({ t: +st.t.toFixed(2), type }, o || {})); if (told) told.push(Object.assign({ type }, o || {})); };
     let ev = [];           // sounds made during this step
@@ -496,13 +497,14 @@ function createSim(W) {
         const sc = dist(E.node, n) + 0.6 * dist(E.last, n) - 0.3 * dp; if (sc > bsc) { bsc = sc; best = n; } }
       return best;
     }
+    function musicR(c) { let mr = cfg.music; if (c.i === 2 && F.mask) mr *= cfg.noise.maskMusic; if (F.pa) mr *= cfg.noise.paMusic; return mr; }   // how near (walking distance) this one starts the warning music
     function senses() {
       const b = bs;
       // what the player can tell: the music, the sting when a hunt starts, and its own eyes
       for (const c of C) {
         if (!c.awake) { b.aw[c.i] = false; continue; }
         const d = c.dP, e = c.eP, l = e <= 45 && los(c.node, P.node);
-        let mr = cfg.music; if (c.i === 2 && F.mask) mr *= cfg.noise.maskMusic; if (F.pa) mr *= cfg.noise.paMusic;
+        const mr = musicR(c);
         let seen = false;
         if (l) { if (c.i === 1) seen = true; else if (c.i === 0) seen = e <= 6 || roomLitEff(ROOM[c.node]) || MOON[c.node] === 1 || beamOn(c); else seen = e <= 5 || beamOn(c); }
         if (d <= mr || seen || st.t < b.sting[c.i]) b.cueT[c.i] = st.t;
@@ -529,7 +531,7 @@ function createSim(W) {
         let near = false; for (const c of C) if (b.aw[c.i]) near = true;
         if (near) b.clearSince = -1; else if (b.clearSince < 0) b.clearSince = st.t;
         const clear = b.clearSince >= 0 && st.t - b.clearSince >= B.leaveWait;
-        if (st.t - b.hideT0 >= 3 && clear && (hasWork || B.idle !== 'in')) leaveHide();
+        if (st.t - b.hideT0 >= 3 && clear && (hasWork || B.idle !== 'in')) { if (wish) wish.leave = true; else leaveHide(); }
         return;
       }
       const thr = [], high = [];
@@ -576,7 +578,7 @@ function createSim(W) {
           if (want && can) { hold = true; b.holdT = st.t; } else if (want && inView && S.eP <= cfg.flash.range) b.holdT = st.t;
           P.flash = want && (inView || st.t - b.losEnd[0] < 1.0); P.aim = hold ? 0 : -1;
         } else { P.flash = false; P.aim = -1; }
-        if (sH && B.useSwitch && !F.dark && !lNear && !roomLit[ROOM[P.node]] && st.t >= coolUntil[ROOM[P.node]] && !(bs.aw[2] && E.dP <= cfg.noise.sw + 2)) { for (const sn of roomSwitches[ROOM[P.node]]) if (dist(sn, P.node) <= 2.0) { lightOn(ROOM[P.node], sn); break; } }
+        if (sH && B.useSwitch && !F.dark && !lNear && !roomLit[ROOM[P.node]] && st.t >= coolUntil[ROOM[P.node]] && !(bs.aw[2] && E.dP <= cfg.noise.sw + 2)) { for (const sn of roomSwitches[ROOM[P.node]]) if (dist(sn, P.node) <= 2.0) { if (wish) wish.sw = nav.switches.findIndex(q => q.node === sn); else lightOn(ROOM[P.node], sn); break; } }
         if (hold && !lH && goal >= 0 && b.passOn && !(L.awake && b.aw[1])) {
           if (st.t - b.viaT >= 1.0 || P.node === b.via || b.via < 0) { b.via = planVia(P.node, goal); b.viaT = st.t; }
           const nh = nextHop(P.node, b.via);
@@ -674,7 +676,12 @@ function createSim(W) {
         jobs.push({ idx: jobs.length, code: j.code, node: j.node, secs: j.secs, loud: j.loud, brokeAt: st.t, fixedAt: -1, prog: 0, walk: dist(P.node, j.node) }); M.jobsBroken++; refreshFaults(); log('break', { job: j.code, walk: +dist(P.node, j.node).toFixed(1) }); ji++;
       }
       for (let r = 0; r < NR; r++) if (roomLit[r] && st.t >= litUntil[r]) { roomLit[r] = 0; coolUntil[r] = st.t + cfg.lights.cool; log('lightout', { room: nav.rooms[r].id }); }
-      if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); }
+      if (human && wish) {                 // a scripted head with a real body: it thinks, and what it wants is left in `wish` for the body's driver
+        wish.sw = -1; wish.leave = false; botStep();
+        wish.target = P.target; wish.mode = P.mode; wish.flash = P.flash; wish.tablet = P.tablet; wish.aim = P.aim; wish.hide = P.wantHide; wish.fix = P.fixing >= 0 ? P.fixing : P.wantFix; wish.act = bs.act;
+        humanStep(human);
+      }
+      else if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); }
       sync();
       if (S.awake && st.t >= S.graceUntil) statueStep(S);
       if (L.awake && st.t >= L.graceUntil) lampStep(L);
@@ -734,7 +741,8 @@ function createSim(W) {
       tick, cfg, seed, P, C, F, jobs, jobTimes, hideOpen, openHides, roomLit, litUntil, coolUntil, order, bs, nmDone,
       get t() { return st.t; }, get step() { return step; }, get done() { return done; }, get result() { return M; },
       get sounds() { return ev; }, get told() { return told; }, get exitPhase() { return exitPhase; },
-      posOf, roomLitEff, beamOn, playerLit,
+      posOf, roomLitEff, beamOn, playerLit, musicR, wish,
+      get stingUntil() { return bs.sting; }, get aware() { return bs.aw; },
     };
   }
   function runNight(cfgIn, B, seed, opt) { const n = openNight(cfgIn, B, seed, opt); while (n.tick()); return n.result; }

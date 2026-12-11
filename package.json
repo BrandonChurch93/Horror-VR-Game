@@ -19,8 +19,11 @@
     "nav": "node tools/nav.mjs",
     "smoke": "node tools/smoke.mjs",
     "sound:check": "node tools/sound-check.mjs",
+    "xrtest": "node tools/xrtest.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
+    "bot": "node tools/bot.mjs",
+    "flow": "node tools/flow.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },
@@ -28,7 +31,8 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "vite": "8.4.2",
-    "playwright-core": "1.59.1"
+    "iwer": "2.9.2",
+    "playwright-core": "1.59.1",
+    "vite": "8.4.2"
   }
 }
