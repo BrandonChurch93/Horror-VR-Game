@@ -1,7 +1,15 @@
 {
  "sculpture": {
-  "bytes": 61612,
+  "bytes": 72696,
   "file": "rooms/sculpture.glb",
+  "light": {
+   "bytes": 880707,
+   "one": "rooms/sculpture_light1.exr",
+   "room_sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23",
+   "samples": 64,
+   "sha256": "6cbced8f0ea93c2954add9aa7c97e6734b1cc2cff93093615c8f03f9d8c188e3",
+   "size": 512
+  },
   "parts": [
    "ceiling",
    "floor",
@@ -13,6 +21,6 @@
    "wall",
    "well"
   ],
-  "sha256": "67a35162b5a6035e14022cf8cb37eac6bfb0123da05a374b4cf3e02d401f9f6a"
+  "sha256": "59908136714e35a33da41ed299c00b9cec64d5107e3d50d275c7e2b8690bea23"
  }
 }

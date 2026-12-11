@@ -202,7 +202,7 @@ async function boot() {
   // texture size and sharpness follow the setting the page starts in
   const film = firstTier === 'film';
   built = await loadRooms(finished, import.meta.env.BASE_URL, {
-    res: film ? '2k' : '1k', plain: params.get('surfaces') === '0',
+    res: film ? '2k' : '1k', plain: params.get('surfaces') === '0', look: LOOK, baked: params.get('baked') !== '0',
     aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8),
   });
   scene.add(built.group);

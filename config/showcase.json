@@ -16,7 +16,9 @@
     "air": { "density": 0.014, "ambient": [0.002, 0.003, 0.0055], "moonGain": 9 },
     "fill": { "sky": "#8fa6c8", "ground": "#2a2622", "level": 0.06 },
     "torch": { "color": "#ffe2b8", "candela": 60, "angle": 0.52, "penumbra": 0.25, "reach": 40, "lensRadius": 0.018, "shadowRadius": 1.5 },
-    "moon": { "color": "#a9c0ff", "lux": 0.5, "dir": [-0.22, -1, -0.16] }
+    "moon": { "color": "#a9c0ff", "lux": 0.5, "dir": [-0.22, -1, -0.16] },
+    "sky": { "radiance": [0.049, 0.074, 0.16], "bake": 1.0 },
+    "bake": { "level": 6.0 }
   },
   "film": { "fps": 60, "fpsNote": "confirmed with the resolution at the Phase 7 review", "targetSeconds": 90, "resolution": null, "resolutionNote": "asked before the final render; 4K preferred", "renderHost": "Brandon's gaming PC", "previewWidth": 960 },
   "status": { "minMinutes": 30, "maxMinutes": 45, "timezone": "America/Boise", "pictureWidth": [1200, 1600], "pictureMaxHeight": 2100, "jpgQuality": 88, "attachments": [2, 4] },
