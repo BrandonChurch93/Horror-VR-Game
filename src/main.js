@@ -234,7 +234,7 @@ const app = {
   film: () => ({ fps: SHOW.film.fps, targetSeconds: SHOW.film.targetSeconds, takes: Object.keys(TAKES), cut: null }),
   filmState(n) { if (!take) throw new Error('load a take first'); return take.view(n); },
   night: () => null, // the rules state: the game sets this in live and bot mode
-  game: null, speed: () => 1,
+  game: null, speed: () => 1, clock: () => ({ steps: clock.step, pictures: 0 }),
   drawFrame(n) { if (!take) throw new Error('load a take first'); drawView(take.view(n), n); },
 };
 const ready = installInterface(app);
@@ -313,7 +313,19 @@ async function boot() {
   const game = await makeGame({
     scene, camera, renderer, canvas, map: MAP, rules: RULES, free, navUrl, sightUrl, seed, project: SHOW.project.name, commit: app.info().commit,
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,
-    hideFromCameras: () => [dust],
+    // What a camera's picture on the tablet leaves out (kit/REQUESTS.md R15): the dust, the rooms the camera cannot see into,
+    // and the loose things and casts in the other rooms that no straight line from the camera reaches (src/game/tablet.js: sees).
+    hideFromCameras: ({ rooms, reach }) => {
+      const out = [dust], box = new THREE.Box3();
+      for (const room of built.group.children) if (!rooms.has(room.name)) out.push(room);
+      for (const o of world.group.children) if (o.userData.room && !rooms.has(o.userData.room)) out.push(o);
+      for (const o of props?.group.children ?? []) {
+        if (!rooms.has(o.userData.room)) { out.push(o); continue; }
+        box.setFromObject(o);
+        if (!reach(box.min.x, box.min.z, box.max.x, box.max.z)) out.push(o);
+      }
+      return out;
+    },
   });
   standIns.visible = false;                                  // the game has its own, which move
   app.game = game;
@@ -322,8 +334,10 @@ async function boot() {
   // at most 6 steps go by between pictures, and a picture is always drawn at the step the game changes from one to the next.
   let speed = bot ? Math.max(1, Math.floor(Number(params.get('speed')) || 1)) : 1;
   app.speed = (k) => { if (bot && k >= 1) speed = Math.floor(k); return speed; };
-  let last = 0, xr = null;
+  let last = 0, xr = null, pictures = 0;
+  app.clock = () => ({ steps: clock.step, pictures });       // for tests: they wait on the game's steps and count its pictures, not seconds
   const loop = (ms) => {
+    pictures++;
     const dt = last ? (ms - last) / 1000 : 0;
     last = ms;
     if (xr && xr.frame(dt)) return;                          // a headset is on: the VR code stepped and drew this picture

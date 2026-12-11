@@ -1,0 +1,494 @@
+{
+ "what": "a picture of the night with the tablet down and with it up, each camera in turn",
+ "window": "960x540",
+ "feed": {
+  "width": 480,
+  "height": 270,
+  "every": 6,
+  "pictures": 3
+ },
+ "cores": 4,
+ "tiers": {
+  "quest": {
+   "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "down": {
+    "msAPicture": 1765,
+    "pictures": 8,
+    "viewTriangles": 1301608,
+    "viewCalls": 128,
+    "ofThoseInTheShadowPass": 650375,
+    "cameraPicturesDrawn": 0,
+    "cameraTriangles": 0,
+    "cameraCalls": 0
+   },
+   "cams": [
+    {
+     "camera": 1,
+     "msAPicture": 1778,
+     "pictures": 8,
+     "viewTriangles": 1301612,
+     "viewCalls": 130,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 8038,
+     "cameraCalls": 69
+    },
+    {
+     "camera": 2,
+     "msAPicture": 1789,
+     "pictures": 8,
+     "viewTriangles": 1301624,
+     "viewCalls": 131,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 8122,
+     "cameraCalls": 76
+    },
+    {
+     "camera": 3,
+     "msAPicture": 1798,
+     "pictures": 8,
+     "viewTriangles": 1301614,
+     "viewCalls": 131,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 107850,
+     "cameraCalls": 196
+    },
+    {
+     "camera": 4,
+     "msAPicture": 1779,
+     "pictures": 8,
+     "viewTriangles": 1301614,
+     "viewCalls": 131,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 651043,
+     "cameraCalls": 71
+    },
+    {
+     "camera": 5,
+     "msAPicture": 1769,
+     "pictures": 8,
+     "viewTriangles": 1301626,
+     "viewCalls": 132,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 7860,
+     "cameraCalls": 55
+    },
+    {
+     "camera": 6,
+     "msAPicture": 1825,
+     "pictures": 8,
+     "viewTriangles": 1301626,
+     "viewCalls": 132,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 32796,
+     "cameraCalls": 261
+    },
+    {
+     "camera": 7,
+     "msAPicture": 1737,
+     "pictures": 8,
+     "viewTriangles": 1301626,
+     "viewCalls": 132,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 10038,
+     "cameraCalls": 209
+    },
+    {
+     "camera": 8,
+     "msAPicture": 1738,
+     "pictures": 8,
+     "viewTriangles": 1301614,
+     "viewCalls": 131,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 7994,
+     "cameraCalls": 67
+    },
+    {
+     "camera": 9,
+     "msAPicture": 1711,
+     "pictures": 8,
+     "viewTriangles": 1301626,
+     "viewCalls": 132,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 7466,
+     "cameraCalls": 24
+    }
+   ],
+   "heaviestCamera": 4,
+   "cameraTrianglesBesideTheView": 0.5,
+   "slowestCamera": 6,
+   "timeBesideTabletDown": 1.03,
+   "errors": []
+  },
+  "desktop": {
+   "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "down": {
+    "msAPicture": 2236,
+    "pictures": 8,
+    "viewTriangles": 1301624,
+    "viewCalls": 144,
+    "ofThoseInTheShadowPass": 650375,
+    "cameraPicturesDrawn": 0,
+    "cameraTriangles": 0,
+    "cameraCalls": 0
+   },
+   "cams": [
+    {
+     "camera": 1,
+     "msAPicture": 2228,
+     "pictures": 8,
+     "viewTriangles": 1301628,
+     "viewCalls": 146,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 8038,
+     "cameraCalls": 69
+    },
+    {
+     "camera": 2,
+     "msAPicture": 2255,
+     "pictures": 8,
+     "viewTriangles": 1301628,
+     "viewCalls": 146,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 8122,
+     "cameraCalls": 76
+    },
+    {
+     "camera": 3,
+     "msAPicture": 2241,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 107922,
+     "cameraCalls": 202
+    },
+    {
+     "camera": 4,
+     "msAPicture": 2251,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 651043,
+     "cameraCalls": 71
+    },
+    {
+     "camera": 5,
+     "msAPicture": 2253,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 7860,
+     "cameraCalls": 55
+    },
+    {
+     "camera": 6,
+     "msAPicture": 2315,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 32796,
+     "cameraCalls": 261
+    },
+    {
+     "camera": 7,
+     "msAPicture": 2281,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 10038,
+     "cameraCalls": 209
+    },
+    {
+     "camera": 8,
+     "msAPicture": 2206,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 8006,
+     "cameraCalls": 68
+    },
+    {
+     "camera": 9,
+     "msAPicture": 2213,
+     "pictures": 8,
+     "viewTriangles": 1301642,
+     "viewCalls": 148,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 3,
+     "cameraTriangles": 7466,
+     "cameraCalls": 24
+    }
+   ],
+   "heaviestCamera": 4,
+   "cameraTrianglesBesideTheView": 0.5,
+   "slowestCamera": 6,
+   "timeBesideTabletDown": 1.04,
+   "errors": []
+  }
+ },
+ "beforeTheCut": {
+  "what": "the same run with the camera's picture drawn with every picture and nothing left out of it but the dust (as night-03 had it)",
+  "tiers": {
+   "quest": {
+    "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "down": {
+     "msAPicture": 1780,
+     "pictures": 8,
+     "viewTriangles": 1301596,
+     "viewCalls": 127,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 0,
+     "cameraTriangles": 0,
+     "cameraCalls": 0
+    },
+    "cams": [
+     {
+      "camera": 1,
+      "msAPicture": 1793,
+      "pictures": 8,
+      "viewTriangles": 1301612,
+      "viewCalls": 130,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 8040,
+      "cameraCalls": 70
+     },
+     {
+      "camera": 2,
+      "msAPicture": 1841,
+      "pictures": 8,
+      "viewTriangles": 1301612,
+      "viewCalls": 130,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 8,
+      "cameraTriangles": 17284,
+      "cameraCalls": 88
+     },
+     {
+      "camera": 3,
+      "msAPicture": 1825,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 107922,
+      "cameraCalls": 202
+     },
+     {
+      "camera": 4,
+      "msAPicture": 2133,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 651043,
+      "cameraCalls": 71
+     },
+     {
+      "camera": 5,
+      "msAPicture": 1763,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 7860,
+      "cameraCalls": 55
+     },
+     {
+      "camera": 6,
+      "msAPicture": 1977,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 653515,
+      "cameraCalls": 278
+     },
+     {
+      "camera": 7,
+      "msAPicture": 2001,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 653095,
+      "cameraCalls": 243
+     },
+     {
+      "camera": 8,
+      "msAPicture": 1806,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 8008,
+      "cameraCalls": 69
+     },
+     {
+      "camera": 9,
+      "msAPicture": 1741,
+      "pictures": 8,
+      "viewTriangles": 1301626,
+      "viewCalls": 132,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 7468,
+      "cameraCalls": 25
+     }
+    ],
+    "heaviestCamera": 6,
+    "cameraTrianglesBesideTheView": 0.5,
+    "slowestCamera": 4,
+    "timeBesideTabletDown": 1.2,
+    "errors": []
+   },
+   "desktop": {
+    "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "down": {
+     "msAPicture": 2238,
+     "pictures": 8,
+     "viewTriangles": 1301624,
+     "viewCalls": 144,
+     "ofThoseInTheShadowPass": 650375,
+     "cameraPicturesDrawn": 0,
+     "cameraTriangles": 0,
+     "cameraCalls": 0
+    },
+    "cams": [
+     {
+      "camera": 1,
+      "msAPicture": 2242,
+      "pictures": 8,
+      "viewTriangles": 1301640,
+      "viewCalls": 147,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 8052,
+      "cameraCalls": 71
+     },
+     {
+      "camera": 2,
+      "msAPicture": 2294,
+      "pictures": 8,
+      "viewTriangles": 1301628,
+      "viewCalls": 146,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 17284,
+      "cameraCalls": 88
+     },
+     {
+      "camera": 3,
+      "msAPicture": 2267,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 107922,
+      "cameraCalls": 202
+     },
+     {
+      "camera": 4,
+      "msAPicture": 2599,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 651043,
+      "cameraCalls": 71
+     },
+     {
+      "camera": 5,
+      "msAPicture": 2258,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 7860,
+      "cameraCalls": 55
+     },
+     {
+      "camera": 6,
+      "msAPicture": 2505,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 653515,
+      "cameraCalls": 278
+     },
+     {
+      "camera": 7,
+      "msAPicture": 2560,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 653095,
+      "cameraCalls": 243
+     },
+     {
+      "camera": 8,
+      "msAPicture": 2327,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 8008,
+      "cameraCalls": 69
+     },
+     {
+      "camera": 9,
+      "msAPicture": 2275,
+      "pictures": 8,
+      "viewTriangles": 1301642,
+      "viewCalls": 148,
+      "ofThoseInTheShadowPass": 650375,
+      "cameraPicturesDrawn": 9,
+      "cameraTriangles": 7468,
+      "cameraCalls": 25
+     }
+    ],
+    "heaviestCamera": 6,
+    "cameraTrianglesBesideTheView": 0.5,
+    "slowestCamera": 4,
+    "timeBesideTabletDown": 1.16,
+    "errors": []
+   }
+  }
+ }
+}
