@@ -1,0 +1,2807 @@
+{
+ "project": "Horror VR Game",
+ "what": "The hand-play check: every thing a player can act on, what must happen (the kit's words), the seeds that carry each, and one line a thing from `npm run play`.",
+ "from": {
+  "map": "data/map.json",
+  "rules": "config/rules.json",
+  "kit": [
+   "kit/02-SUBJECT.md",
+   "kit/07-QUALITY-BAR.md",
+   "kit/09-QA-GAUNTLET.md"
+  ]
+ },
+ "kitCounts": [
+  {
+   "what": "faults",
+   "kit": 12,
+   "map": 12,
+   "same": true
+  },
+  {
+   "what": "hiding spots",
+   "kit": 23,
+   "map": 23,
+   "same": true
+  },
+  {
+   "what": "hiding spots open a night",
+   "kit": 16,
+   "map": 16,
+   "same": true
+  },
+  {
+   "what": "shut in",
+   "kit": 12,
+   "map": 12,
+   "same": true
+  },
+  {
+   "what": "soft cover",
+   "kit": 7,
+   "map": 7,
+   "same": true
+  },
+  {
+   "what": "among the exhibits",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "crouch under",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "noise makers",
+   "kit": 33,
+   "map": 33,
+   "same": true
+  },
+  {
+   "what": "that shatter",
+   "kit": 10,
+   "map": 10,
+   "same": true
+  },
+  {
+   "what": "that clang",
+   "kit": 8,
+   "map": 8,
+   "same": true
+  },
+  {
+   "what": "that clatter",
+   "kit": 11,
+   "map": 11,
+   "same": true
+  },
+  {
+   "what": "lures",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "that go off by themselves",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "can be thrown",
+   "kit": 9,
+   "map": 9,
+   "same": true
+  },
+  {
+   "what": "light switches",
+   "kit": 16,
+   "map": 16,
+   "same": true
+  },
+  {
+   "what": "cameras",
+   "kit": 9,
+   "map": 9,
+   "same": true
+  },
+  {
+   "what": "rooms with no camera",
+   "kit": 5,
+   "map": 5,
+   "same": true
+  },
+  {
+   "what": "loud fixes",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "shortest fix (s)",
+   "kit": 2,
+   "map": 2,
+   "same": true
+  },
+  {
+   "what": "longest fix (s)",
+   "kit": 8,
+   "map": 8,
+   "same": true
+  },
+  {
+   "what": "creatures",
+   "kit": 3,
+   "map": 3,
+   "same": true
+  },
+  {
+   "what": "rooms",
+   "kit": 14,
+   "map": 14,
+   "same": true
+  }
+ ],
+ "things": {
+  "flow": {
+   "must": [
+    "kit/02: \"Keyboard and mouse: WASD, mouse look, Shift runs, Ctrl sneaks, C crouches, F flashlight, Tab tablet, 1 to 9 cameras, E to use and hold for a job, click to grab and throw.\"",
+    "kit/02: \"You start at the desk in the Security office with the flashlight, the tablet and tonight's job sheet.\"",
+    "kit/02: \"Flashlight reach 14 m.\"",
+    "kit/09 line 1: \"Title, start, play, caught, title. Title, start, play, dawn with three fixed, the doors unchain, title. Dawn with a fault broken ends as a loss.\""
+   ],
+   "config": {
+    "walk": 2,
+    "run": 4,
+    "sneak": 1,
+    "start": {
+     "x": 23,
+     "y": 37.4,
+     "room": "office"
+    },
+    "eye": 1.62,
+    "crouchEye": 1,
+    "flashlightReach": 14,
+    "bodyStepsASecond": 60,
+    "rulesStepsASecond": 4
+   }
+  },
+  "cameras": {
+   "count": 9,
+   "must": [
+    "kit/02: \"Tablet: nine cameras with a 100 degree lens, the clock, and the job sheet. Its glow can be seen by the Lamplighter at 14 m. Five rooms have no camera.\"",
+    "kit/09 line 9: \"All 9 cameras show their rooms. The cameras-out fault blanks them.\""
+   ],
+   "config": {
+    "lens": 100,
+    "tabletSeenAt": 14,
+    "feed": {
+     "width": 480,
+     "height": 270,
+     "every": 6
+    },
+    "roomsWithNoCamera": [
+     "workshop",
+     "staff",
+     "plant",
+     "office",
+     "rest"
+    ]
+   },
+   "things": [
+    {
+     "code": "C1",
+     "digit": 1,
+     "name": "Lobby",
+     "room": "lobby",
+     "at": [
+      25.5,
+      30.5
+     ],
+     "height": 5,
+     "looks": 45,
+     "lens": 100
+    },
+    {
+     "code": "C2",
+     "digit": 2,
+     "name": "Great Hall",
+     "room": "hall",
+     "at": [
+      40.5,
+      29.5
+     ],
+     "height": 8,
+     "looks": -130,
+     "lens": 100
+    },
+    {
+     "code": "C3",
+     "digit": 3,
+     "name": "Armour hall",
+     "room": "armour",
+     "at": [
+      0.5,
+      27.5
+     ],
+     "height": 5,
+     "looks": -35,
+     "lens": 100
+    },
+    {
+     "code": "C4",
+     "digit": 4,
+     "name": "Sculpture court",
+     "room": "sculpture",
+     "at": [
+      19.5,
+      30.5
+     ],
+     "height": 5,
+     "looks": 135,
+     "lens": 100
+    },
+    {
+     "code": "C5",
+     "digit": 5,
+     "name": "Antiquities",
+     "room": "antiq",
+     "at": [
+      43.5,
+      28.5
+     ],
+     "height": 5,
+     "looks": -45,
+     "lens": 100
+    },
+    {
+     "code": "C6",
+     "digit": 6,
+     "name": "Paintings",
+     "room": "paintings",
+     "at": [
+      59.5,
+      39.5
+     ],
+     "height": 5,
+     "looks": -135,
+     "lens": 100
+    },
+    {
+     "code": "C7",
+     "digit": 7,
+     "name": "Service corridor",
+     "room": "corridor",
+     "at": [
+      59.5,
+      11.5
+     ],
+     "height": 2.7,
+     "looks": 180,
+     "lens": 100
+    },
+    {
+     "code": "C8",
+     "digit": 8,
+     "name": "Storage",
+     "room": "storage",
+     "at": [
+      13.5,
+      9.5
+     ],
+     "height": 3.3,
+     "looks": -45,
+     "lens": 100
+    },
+    {
+     "code": "C9",
+     "digit": 9,
+     "name": "Loading dock",
+     "room": "dock",
+     "at": [
+      11.5,
+      9.5
+     ],
+     "height": 4,
+     "looks": -135,
+     "lens": 100
+    }
+   ]
+  },
+  "switches": {
+   "count": 16,
+   "must": [
+    "kit/02: \"Room lights hold 25 s on a tired breaker, then need 45 s.\"",
+    "kit/09 line 10: \"All 16 light switches work on the tired breaker (25 s on, 45 s rest).\""
+   ],
+   "config": {
+    "hold": 25,
+    "cool": 45,
+    "use": 1.3,
+    "reach": 3,
+    "perRoom": {
+     "dock": 1,
+     "storage": 1,
+     "workshop": 1,
+     "staff": 1,
+     "plant": 1,
+     "corridor": 3,
+     "armour": 1,
+     "hall": 1,
+     "antiq": 1,
+     "sculpture": 1,
+     "lobby": 1,
+     "office": 1,
+     "rest": 1,
+     "paintings": 1
+    },
+    "roomsWithNone": []
+   },
+   "things": [
+    {
+     "n": 1,
+     "room": "dock",
+     "roomName": "Loading dock",
+     "at": [
+      6.9,
+      9.8
+     ]
+    },
+    {
+     "n": 2,
+     "room": "storage",
+     "roomName": "Storage",
+     "at": [
+      21.9,
+      9.8
+     ]
+    },
+    {
+     "n": 3,
+     "room": "workshop",
+     "roomName": "Workshop",
+     "at": [
+      36.9,
+      9.8
+     ]
+    },
+    {
+     "n": 4,
+     "room": "staff",
+     "roomName": "Staff room",
+     "at": [
+      46.9,
+      9.8
+     ]
+    },
+    {
+     "n": 5,
+     "room": "plant",
+     "roomName": "Plant room",
+     "at": [
+      55.9,
+      9.8
+     ]
+    },
+    {
+     "n": 6,
+     "room": "corridor",
+     "roomName": "Service corridor",
+     "at": [
+      7.2,
+      12.8
+     ]
+    },
+    {
+     "n": 7,
+     "room": "corridor",
+     "roomName": "Service corridor",
+     "at": [
+      31,
+      12.8
+     ]
+    },
+    {
+     "n": 8,
+     "room": "corridor",
+     "roomName": "Service corridor",
+     "at": [
+      52.6,
+      12.8
+     ]
+    },
+    {
+     "n": 9,
+     "room": "armour",
+     "roomName": "Armour hall",
+     "at": [
+      16.8,
+      19.7
+     ]
+    },
+    {
+     "n": 10,
+     "room": "hall",
+     "roomName": "Great Hall",
+     "at": [
+      28.2,
+      29.8
+     ]
+    },
+    {
+     "n": 11,
+     "room": "antiq",
+     "roomName": "Antiquities",
+     "at": [
+      43.2,
+      19.7
+     ]
+    },
+    {
+     "n": 12,
+     "room": "sculpture",
+     "roomName": "Sculpture court",
+     "at": [
+      19.8,
+      34.3
+     ]
+    },
+    {
+     "n": 13,
+     "room": "lobby",
+     "roomName": "Lobby",
+     "at": [
+      26.2,
+      36.5
+     ]
+    },
+    {
+     "n": 14,
+     "room": "office",
+     "roomName": "Security office",
+     "at": [
+      25.8,
+      38.5
+     ]
+    },
+    {
+     "n": 15,
+     "room": "rest",
+     "roomName": "Restrooms",
+     "at": [
+      34.2,
+      38.5
+     ]
+    },
+    {
+     "n": 16,
+     "room": "paintings",
+     "roomName": "Paintings",
+     "at": [
+      40.2,
+      34.3
+     ]
+    }
+   ]
+  },
+  "hides": {
+   "count": 23,
+   "openANight": 16,
+   "must": [
+    "kit/02: \"23 hiding spots in four kinds: shut in (12), soft cover (7), among the exhibits (2), crouch under (2). Getting in takes 1.2 s and makes a sound.\"",
+    "kit/02: \"Replay: which three faults, the wake order, which 16 of the 23 hiding spots are open, and the creatures' routes change with the night's seed.\"",
+    "kit/09 line 6: \"All 23 hiding spots can be entered and left, and hide the player by the rules. The 7 shut ones each night are visibly shut.\""
+   ],
+   "config": {
+    "enter": 1.2,
+    "exit": 0.8,
+    "entryHeardAt": 12,
+    "byKind": {
+     "shut": 12,
+     "under": 2,
+     "among": 2,
+     "soft": 7
+    },
+    "byEntry": {
+     "quiet": 18,
+     "noisy": 5
+    },
+    "groups": {
+     "p6": [
+      "H1",
+      "H2"
+     ],
+     "p1": [
+      "H3",
+      "H4"
+     ],
+     "opt": [
+      "H5",
+      "H9",
+      "H21"
+     ],
+     "keep": [
+      "H6",
+      "H7",
+      "H8",
+      "H10",
+      "H15",
+      "H16",
+      "H22",
+      "H23"
+     ],
+     "p2": [
+      "H11",
+      "H12"
+     ],
+     "p4": [
+      "H13",
+      "H14"
+     ],
+     "p3": [
+      "H17",
+      "H18"
+     ],
+     "p5": [
+      "H19",
+      "H20"
+     ]
+    },
+    "shutRule": "one of each pair p1 to p6 and one of the three in opt is shut each night; the eight in keep are always open"
+   },
+   "things": [
+    {
+     "code": "H1",
+     "name": "Crate with a loose side",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "dock",
+     "wing": "back",
+     "spot": [
+      10.9,
+      1.1
+     ],
+     "door": [
+      10.9,
+      2.35
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "gaps between the boards",
+     "group": "p6",
+     "shutLooksLike": "nailed shut",
+     "openEveryNight": false
+    },
+    {
+     "code": "H2",
+     "name": "Under the delivery van",
+     "kind": "under",
+     "kindName": "Crouch under",
+     "room": "dock",
+     "wing": "back",
+     "spot": [
+      3.8,
+      4.95
+     ],
+     "door": [
+      3.8,
+      6.45
+     ],
+     "posture": "crouch",
+     "entry": "quiet",
+     "view": "feet, between the wheels",
+     "group": "p6",
+     "shutLooksLike": "the van is out",
+     "openEveryNight": false
+    },
+    {
+     "code": "H3",
+     "name": "Wardrobe",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "storage",
+     "wing": "back",
+     "spot": [
+      12.7,
+      7.6
+     ],
+     "door": [
+      13.75,
+      7.6
+     ],
+     "posture": "stand",
+     "entry": "noisy",
+     "view": "the crack between the doors",
+     "group": "p1",
+     "shutLooksLike": "locked",
+     "openEveryNight": false
+    },
+    {
+     "code": "H4",
+     "name": "Among the sheeted figures",
+     "kind": "among",
+     "kindName": "Among the exhibits",
+     "room": "storage",
+     "wing": "back",
+     "spot": [
+      28.4,
+      1.5
+     ],
+     "door": [
+      28.4,
+      2.75
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "dim shapes through the sheet",
+     "group": "p1",
+     "shutLooksLike": "figures moved out",
+     "openEveryNight": false
+    },
+    {
+     "code": "H5",
+     "name": "Spray booth",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "workshop",
+     "wing": "back",
+     "spot": [
+      31.3,
+      8.9
+     ],
+     "door": [
+      31.3,
+      7.4
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "blurred shapes through the plastic strips",
+     "group": "opt",
+     "shutLooksLike": "shutter down",
+     "openEveryNight": false
+    },
+    {
+     "code": "H6",
+     "name": "Staff locker",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "staff",
+     "wing": "back",
+     "spot": [
+      49.2,
+      0.55
+     ],
+     "door": [
+      49.2,
+      1.45
+     ],
+     "posture": "stand",
+     "entry": "noisy",
+     "view": "slats",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H7",
+     "name": "Gap between the boilers",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "plant",
+     "wing": "back",
+     "spot": [
+      53.6,
+      1.5
+     ],
+     "door": [
+      53.6,
+      3.5
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "between the pipes",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H8",
+     "name": "Cleaner's cupboard",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "corridor",
+     "wing": "back",
+     "spot": [
+      10.45,
+      10.5
+     ],
+     "door": [
+      10.45,
+      11.4
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "louvred door",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H9",
+     "name": "Trolley under a dust sheet",
+     "kind": "under",
+     "kindName": "Crouch under",
+     "room": "corridor",
+     "wing": "back",
+     "spot": [
+      32.3,
+      10.55
+     ],
+     "door": [
+      32.3,
+      11.4
+     ],
+     "posture": "crouch",
+     "entry": "quiet",
+     "view": "under the hem of the sheet",
+     "group": "opt",
+     "shutLooksLike": "trolley gone",
+     "openEveryNight": false
+    },
+    {
+     "code": "H10",
+     "name": "Riser cupboard",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "corridor",
+     "wing": "back",
+     "spot": [
+      48.95,
+      12.5
+     ],
+     "door": [
+      48.95,
+      11.65
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "vent grille",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H11",
+     "name": "Sentry box",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "armour",
+     "wing": "west",
+     "spot": [
+      0.9,
+      13.9
+     ],
+     "door": [
+      0.9,
+      15.05
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "slit window",
+     "group": "p2",
+     "shutLooksLike": "roped off and padlocked",
+     "openEveryNight": false
+    },
+    {
+     "code": "H12",
+     "name": "Campaign tent",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "armour",
+     "wing": "west",
+     "spot": [
+      14.6,
+      28
+     ],
+     "door": [
+      12.5,
+      28
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the gap in the flap",
+     "group": "p2",
+     "shutLooksLike": "laced shut",
+     "openEveryNight": false
+    },
+    {
+     "code": "H13",
+     "name": "Sheeted scaffold",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "sculpture",
+     "wing": "west",
+     "spot": [
+      1.5,
+      31.5
+     ],
+     "door": [
+      3.25,
+      31.5
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "a tear in the sheet",
+     "group": "p4",
+     "shutLooksLike": "sheets taken down",
+     "openEveryNight": false
+    },
+    {
+     "code": "H14",
+     "name": "The crate the bronze came in",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "sculpture",
+     "wing": "west",
+     "spot": [
+      16.2,
+      39
+     ],
+     "door": [
+      16.2,
+      37.65
+     ],
+     "posture": "stand",
+     "entry": "noisy",
+     "view": "gaps between the boards",
+     "group": "p4",
+     "shutLooksLike": "lid screwed down",
+     "openEveryNight": false
+    },
+    {
+     "code": "H15",
+     "name": "Hollow tree trunk",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "hall",
+     "wing": "centre",
+     "spot": [
+      19.2,
+      28.4
+     ],
+     "door": [
+      20.9,
+      28.4
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the opening only",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H16",
+     "name": "Inside the wolf diorama",
+     "kind": "among",
+     "kindName": "Among the exhibits",
+     "room": "hall",
+     "wing": "centre",
+     "spot": [
+      38.6,
+      14
+     ],
+     "door": [
+      41.2,
+      14
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the whole hall, through the glass",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H17",
+     "name": "Upright sarcophagus",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "antiq",
+     "wing": "east",
+     "spot": [
+      46.8,
+      29.3
+     ],
+     "door": [
+      46.8,
+      28.3
+     ],
+     "posture": "stand",
+     "entry": "noisy",
+     "view": "the eye slits of the painted face",
+     "group": "p3",
+     "shutLooksLike": "lid sealed",
+     "openEveryNight": false
+    },
+    {
+     "code": "H18",
+     "name": "Gilded shrine in the tomb",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "antiq",
+     "wing": "east",
+     "spot": [
+      57.6,
+      17
+     ],
+     "door": [
+      57.6,
+      18.1
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the crack between the doors",
+     "group": "p3",
+     "shutLooksLike": "doors wired shut",
+     "openEveryNight": false
+    },
+    {
+     "code": "H19",
+     "name": "Curtained drawings alcove",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "paintings",
+     "wing": "east",
+     "spot": [
+      47.6,
+      39.3
+     ],
+     "door": [
+      47.6,
+      38.3
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the gap in the curtain",
+     "group": "p5",
+     "shutLooksLike": "curtain taken down",
+     "openEveryNight": false
+    },
+    {
+     "code": "H20",
+     "name": "Confessional",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "paintings",
+     "wing": "east",
+     "spot": [
+      59.2,
+      32.2
+     ],
+     "door": [
+      58.1,
+      32.2
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the lattice",
+     "group": "p5",
+     "shutLooksLike": "door locked",
+     "openEveryNight": false
+    },
+    {
+     "code": "H21",
+     "name": "Cloakroom rail",
+     "kind": "soft",
+     "kindName": "Soft cover",
+     "room": "lobby",
+     "wing": "front",
+     "spot": [
+      33.4,
+      35.85
+     ],
+     "door": [
+      32.4,
+      35.85
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "between the coats",
+     "group": "opt",
+     "shutLooksLike": "rail empty",
+     "openEveryNight": false
+    },
+    {
+     "code": "H22",
+     "name": "Office locker",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "office",
+     "wing": "front",
+     "spot": [
+      21.2,
+      39.5
+     ],
+     "door": [
+      21.2,
+      38.7
+     ],
+     "posture": "stand",
+     "entry": "noisy",
+     "view": "slats",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    },
+    {
+     "code": "H23",
+     "name": "Middle stall",
+     "kind": "shut",
+     "kindName": "Shut in",
+     "room": "rest",
+     "wing": "front",
+     "spot": [
+      36.5,
+      39.1
+     ],
+     "door": [
+      36.5,
+      37.95
+     ],
+     "posture": "stand",
+     "entry": "quiet",
+     "view": "the gap under the door",
+     "group": "keep",
+     "shutLooksLike": null,
+     "openEveryNight": true
+    }
+   ]
+  },
+  "makers": {
+   "count": 33,
+   "must": [
+    "kit/02: \"33 noise makers: 10 that shatter, 8 that clang, 11 that clatter, 2 lures, 2 that go off by themselves. Nine can be thrown.\"",
+    "kit/09 line 8: \"All 33 noise makers make their noise, and the Listener answers it. The 9 throwables can be thrown.\""
+   ],
+   "config": {
+    "byKind": {
+     "clang": 8,
+     "shatter": 10,
+     "clatter": 11,
+     "lure": 2,
+     "auto": 2
+    },
+    "canBeThrown": [
+     "N3",
+     "N7",
+     "N10",
+     "N12",
+     "N16",
+     "N21",
+     "N26",
+     "N29",
+     "N31"
+    ],
+    "bump": 0.45,
+    "brush": 0.15,
+    "auto": 0.9,
+    "throwSpeed": 9,
+    "gravity": 9.81,
+    "lureSeconds": {
+     "N8": 15,
+     "N27": 0.25
+    },
+    "lureRest": 30,
+    "heardMetres": {
+     "room": 12,
+     "next": 25,
+     "wing": 40
+    }
+   },
+   "things": [
+    {
+     "code": "N1",
+     "name": "Pallet jack",
+     "kind": "clang",
+     "room": "dock",
+     "at": [
+      9.3,
+      7
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N2",
+     "name": "Oil drum",
+     "kind": "clang",
+     "room": "dock",
+     "at": [
+      0.85,
+      9.2
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N3",
+     "name": "Crate of empty bottles",
+     "kind": "shatter",
+     "room": "dock",
+     "at": [
+      11.3,
+      8.5
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "bottles",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N4",
+     "name": "Tea chest of crockery",
+     "kind": "shatter",
+     "room": "storage",
+     "at": [
+      22.1,
+      3.85
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N5",
+     "name": "Picture frames leaning on a shelf",
+     "kind": "clatter",
+     "room": "storage",
+     "at": [
+      18.8,
+      6.2
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N6",
+     "name": "Tool trolley",
+     "kind": "clang",
+     "room": "workshop",
+     "at": [
+      33.2,
+      7.1
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N7",
+     "name": "Stack of paint tins",
+     "kind": "clatter",
+     "room": "workshop",
+     "at": [
+      38.7,
+      7.7
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": "tins",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N8",
+     "name": "Radio on the bench",
+     "kind": "lure",
+     "room": "workshop",
+     "at": [
+      32,
+      0.55
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "E sets it going"
+    },
+    {
+     "code": "N9",
+     "name": "Chair",
+     "kind": "clatter",
+     "room": "staff",
+     "at": [
+      44.2,
+      5
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N10",
+     "name": "Mugs on the table",
+     "kind": "shatter",
+     "room": "staff",
+     "at": [
+      46,
+      5
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": "mugs",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N11",
+     "name": "Loose floor grating",
+     "kind": "auto",
+     "room": "plant",
+     "at": [
+      52.6,
+      7.5
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "goes off by itself when the player is near"
+    },
+    {
+     "code": "N12",
+     "name": "Cleaning cart",
+     "kind": "clatter",
+     "room": "corridor",
+     "at": [
+      15.6,
+      10.55
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "spray bottles",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N13",
+     "name": "Stacked chairs",
+     "kind": "clatter",
+     "room": "corridor",
+     "at": [
+      25.8,
+      10.55
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N14",
+     "name": "Bucket under a drip",
+     "kind": "clang",
+     "room": "corridor",
+     "at": [
+      57.2,
+      10.6
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N15",
+     "name": "Rack of halberds",
+     "kind": "clang",
+     "room": "armour",
+     "at": [
+      10.7,
+      24.3
+     ],
+     "heard": "wing",
+     "heardMetres": 40,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N16",
+     "name": "Table of helmets",
+     "kind": "clang",
+     "room": "armour",
+     "at": [
+      10.9,
+      28.7
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "a gauntlet",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N17",
+     "name": "Shield leaning on the wall",
+     "kind": "clang",
+     "room": "armour",
+     "at": [
+      6.7,
+      14.1
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N18",
+     "name": "Mop bucket and wet-floor sign",
+     "kind": "clatter",
+     "room": "sculpture",
+     "at": [
+      10.9,
+      31.1
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N19",
+     "name": "Plaster bust on a thin pedestal",
+     "kind": "shatter",
+     "room": "sculpture",
+     "at": [
+      18.4,
+      34.8
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N20",
+     "name": "Table of specimen jars",
+     "kind": "shatter",
+     "room": "hall",
+     "at": [
+      33.8,
+      28.9
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N21",
+     "name": "Drinks trolley from the reception",
+     "kind": "shatter",
+     "room": "hall",
+     "at": [
+      26.9,
+      28.6
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "bottles and glasses",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N22",
+     "name": "Amphora on a stand",
+     "kind": "shatter",
+     "room": "antiq",
+     "at": [
+      44.2,
+      19.3
+     ],
+     "heard": "wing",
+     "heardMetres": 40,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N23",
+     "name": "Table of clay pots",
+     "kind": "shatter",
+     "room": "antiq",
+     "at": [
+      49,
+      28.9
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N24",
+     "name": "Painting on an easel",
+     "kind": "clatter",
+     "room": "paintings",
+     "at": [
+      43.8,
+      30.9
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N25",
+     "name": "Rope posts",
+     "kind": "clatter",
+     "room": "paintings",
+     "at": [
+      51.2,
+      33.6
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N26",
+     "name": "Drinks table from the reception",
+     "kind": "shatter",
+     "room": "paintings",
+     "at": [
+      43.4,
+      39.25
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "glasses",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N27",
+     "name": "Bell on the ticket desk",
+     "kind": "lure",
+     "room": "lobby",
+     "at": [
+      24.5,
+      31.4
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "E sets it going"
+    },
+    {
+     "code": "N28",
+     "name": "Brochure stand",
+     "kind": "clatter",
+     "room": "lobby",
+     "at": [
+      34.55,
+      34.5
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N29",
+     "name": "Donation box full of coins",
+     "kind": "clatter",
+     "room": "lobby",
+     "at": [
+      25.5,
+      34.5
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": "coins",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N30",
+     "name": "Office chair on wheels",
+     "kind": "clatter",
+     "room": "office",
+     "at": [
+      23,
+      36.55
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N31",
+     "name": "Mugs on the shelf",
+     "kind": "shatter",
+     "room": "office",
+     "at": [
+      25.1,
+      39.5
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": "mugs",
+     "how": "walking into it knocks it"
+    },
+    {
+     "code": "N32",
+     "name": "Hand dryer",
+     "kind": "auto",
+     "room": "rest",
+     "at": [
+      39.8,
+      36.2
+     ],
+     "heard": "next",
+     "heardMetres": 25,
+     "thrown": null,
+     "how": "goes off by itself when the player is near"
+    },
+    {
+     "code": "N33",
+     "name": "Bin",
+     "kind": "clang",
+     "room": "rest",
+     "at": [
+      34.5,
+      36.2
+     ],
+     "heard": "room",
+     "heardMetres": 12,
+     "thrown": null,
+     "how": "walking into it knocks it"
+    }
+   ]
+  },
+  "faults": {
+   "count": 12,
+   "aNight": 3,
+   "must": [
+    "kit/02: \"Three of the twelve faults break during the night, each in a wing not yet used and at least a 25 m walk away.\"",
+    "kit/02: \"12 faults (J1 to J12 in data/map.json) ... Each changes the night until fixed. Each fix is done with one hand, so the flashlight stays in the other, and takes 2 to 8 s. Two are loud (the pipe and the roller door).\"",
+    "kit/02: \"No fault ever covers the warning music.\"",
+    "kit/09 line 7: \"All 12 faults break, show, change the night as written, and can be fixed with one hand.\""
+   ],
+   "config": {
+    "count": 3,
+    "breakAtSeconds": [
+     40,
+     280,
+     520
+    ],
+    "jitterSeconds": 15,
+    "minWalk": 25,
+    "mustFix": true,
+    "loudFixHeardAt": 40,
+    "byWing": {
+     "back": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5"
+     ],
+     "west": [
+      "J6",
+      "J9"
+     ],
+     "east": [
+      "J7",
+      "J8"
+     ],
+     "front": [
+      "J10",
+      "J11",
+      "J12"
+     ]
+    },
+    "holdSecondsRange": [
+     2,
+     8
+    ],
+    "loud": [
+     "J4",
+     "J5"
+    ]
+   },
+   "things": [
+    {
+     "code": "J1",
+     "what": "The breaker trips",
+     "place": "Plant room",
+     "room": "plant",
+     "wing": "back",
+     "stand": [
+      59.1,
+      2.6
+     ],
+     "thing": [
+      59.85,
+      2.6
+     ],
+     "holdSeconds": 3,
+     "loud": false,
+     "fix": "Open the panel and throw the big lever back up",
+     "effect": "No room lights anywhere. Only your flashlight and the moonlight are left, so the Statue is free to move in every room.",
+     "makes": "dark",
+     "readInState": {
+      "effects": {
+       "dark": true
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J2",
+     "what": "The phone keeps ringing",
+     "place": "Staff room",
+     "room": "staff",
+     "wing": "back",
+     "stand": [
+      42.9,
+      2.2
+     ],
+     "thing": [
+      42.15,
+      2.2
+     ],
+     "holdSeconds": 4,
+     "loud": false,
+     "fix": "Lift the handset, listen, hang up",
+     "effect": "The ringing pulls the Listener into the back rooms and covers the sounds it makes there.",
+     "makes": "sound",
+     "readInState": {
+      "effects": {
+       "mask": true
+      }
+     },
+     "pulls": [
+      "listener"
+     ]
+    },
+    {
+     "code": "J3",
+     "what": "The climate alarm goes off",
+     "place": "Workshop",
+     "room": "workshop",
+     "wing": "back",
+     "stand": [
+      40.2,
+      0.95
+     ],
+     "thing": [
+      40.2,
+      0.15
+     ],
+     "holdSeconds": 5,
+     "loud": false,
+     "fix": "Hold the reset, then turn the dial back",
+     "effect": "Cold mist creeps along the gallery floors and the camera pictures fog over.",
+     "makes": "haze",
+     "readInState": {
+      "effects": {
+       "haze": true
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J4",
+     "what": "A pipe bursts",
+     "place": "Storage",
+     "room": "storage",
+     "wing": "back",
+     "stand": [
+      16.4,
+      0.9
+     ],
+     "thing": [
+      16.4,
+      0.15
+     ],
+     "holdSeconds": 6,
+     "loud": true,
+     "fix": "Turn the wheel valve shut with both hands",
+     "effect": "Water spreads across Storage and along the corridor. Every step in it splashes.",
+     "makes": "water",
+     "readInState": {
+      "effects": {
+       "water": [
+        "storage",
+        "corridor"
+       ]
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J5",
+     "what": "The roller door alarm goes off",
+     "place": "Loading dock",
+     "room": "dock",
+     "wing": "back",
+     "stand": [
+      0.9,
+      7.7
+     ],
+     "thing": [
+      0.15,
+      7.7
+     ],
+     "holdSeconds": 6,
+     "loud": true,
+     "fix": "Hold the hoist button until the door is down",
+     "effect": "A siren and an amber beacon. They pull the Listener and the Lamplighter to the dock.",
+     "makes": "sound and light",
+     "readInState": null,
+     "pulls": [
+      "listener",
+      "lamp"
+     ]
+    },
+    {
+     "code": "J6",
+     "what": "The motion sensor keeps tripping",
+     "place": "Armour hall",
+     "room": "armour",
+     "wing": "west",
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "thing": [
+      0.15,
+      23.3
+     ],
+     "holdSeconds": 4,
+     "loud": false,
+     "fix": "Key in the reset on the wall panel",
+     "effect": "A strobe flashes in the Armour hall. The Statue moves between flashes, and the flashes pull the Lamplighter.",
+     "makes": "light",
+     "readInState": {
+      "effects": {
+       "strobe": true
+      }
+     },
+     "pulls": [
+      "lamp"
+     ]
+    },
+    {
+     "code": "J7",
+     "what": "A case stands open, alarm chirping",
+     "place": "Antiquities",
+     "room": "antiq",
+     "wing": "east",
+     "stand": [
+      58.5,
+      23.2
+     ],
+     "thing": [
+      59.2,
+      23.2
+     ],
+     "holdSeconds": 3,
+     "loud": false,
+     "fix": "Swing the case door shut and turn the key",
+     "effect": "The chirping pulls the Listener into the east wing.",
+     "makes": "sound",
+     "readInState": null,
+     "pulls": [
+      "listener"
+     ]
+    },
+    {
+     "code": "J8",
+     "what": "A window bangs in the wind",
+     "place": "Paintings",
+     "room": "paintings",
+     "wing": "east",
+     "stand": [
+      58,
+      39.2
+     ],
+     "thing": [
+      58,
+      39.85
+     ],
+     "holdSeconds": 3,
+     "loud": false,
+     "fix": "Reach up, pull it shut, drop the latch",
+     "effect": "It bangs at random. Each bang pulls the Listener and hides the sounds it makes.",
+     "makes": "sound",
+     "readInState": {
+      "effects": {
+       "mask": true
+      }
+     },
+     "pulls": [
+      "listener"
+     ]
+    },
+    {
+     "code": "J9",
+     "what": "The PA loops the closing announcement",
+     "place": "Sculpture court",
+     "room": "sculpture",
+     "wing": "west",
+     "stand": [
+      0.9,
+      36.9
+     ],
+     "thing": [
+      0.15,
+      36.9
+     ],
+     "holdSeconds": 2,
+     "loud": false,
+     "fix": "Open the amp cupboard and pull the plug",
+     "effect": "The announcement plays from every speaker. You cannot hear anything coming, anywhere.",
+     "makes": "sound",
+     "readInState": {
+      "effects": {
+       "pa": true
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J10",
+     "what": "The fire panel faults",
+     "place": "Lobby",
+     "room": "lobby",
+     "wing": "front",
+     "stand": [
+      26.9,
+      39
+     ],
+     "thing": [
+      26.15,
+      39
+     ],
+     "holdSeconds": 5,
+     "loud": false,
+     "fix": "Hold silence, then reset",
+     "effect": "The fire bell rings in the lobby and the corridor fire doors swing shut. You can push through them, but they bang.",
+     "makes": "sound",
+     "readInState": {
+      "effects": {
+       "fireDoors": true
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J11",
+     "what": "The cameras drop out",
+     "place": "Security office",
+     "room": "office",
+     "wing": "front",
+     "stand": [
+      25.4,
+      36.75
+     ],
+     "thing": [
+      25.4,
+      36.2
+     ],
+     "holdSeconds": 8,
+     "loud": false,
+     "fix": "Restart the recorder and wait for it to boot",
+     "effect": "The tablet shows no cameras.",
+     "makes": "blind",
+     "readInState": {
+      "effects": {
+       "camerasOut": true
+      }
+     },
+     "pulls": []
+    },
+    {
+     "code": "J12",
+     "what": "A tap is left running",
+     "place": "Restrooms",
+     "room": "rest",
+     "wing": "front",
+     "stand": [
+      37.9,
+      36.3
+     ],
+     "thing": [
+      37.9,
+      35.7
+     ],
+     "holdSeconds": 2,
+     "loud": false,
+     "fix": "Turn the tap off",
+     "effect": "Water spreads across the restroom floor and into the lobby. Every step in it splashes.",
+     "makes": "water",
+     "readInState": {
+      "effects": {
+       "water": [
+        "rest",
+        "lobby"
+       ]
+      }
+     },
+     "pulls": []
+    }
+   ]
+  },
+  "creatures": {
+   "count": 3,
+   "must": [
+    "kit/02: \"The three creatures wake at 0:30, 4:30 and 8:30 in a shuffled order. None wakes within 20 m of you.\"",
+    "kit/02: \"Warning music starts when a hunter is within 16 m. A sting plays when a hunt starts within 30 m.\"",
+    "kit/07: \"No creature wakes within 20 m of the player. No catch inside 2 s of a wake.\" \"The warning music always plays before a catch that comes from out of view.\""
+   ],
+   "config": {
+    "wakeSeconds": [
+     30,
+     270,
+     510
+    ],
+    "wakeClock": [
+     "0:30",
+     "4:30",
+     "8:30"
+    ],
+    "wakeClear": 20,
+    "wakeWait": 20,
+    "music": 16,
+    "sting": 30,
+    "speeds": {
+     "statue": {
+      "patrol": 1.2,
+      "chase": 3.2
+     },
+     "lamp": {
+      "patrol": 1.4,
+      "chase": 2.8
+     },
+     "listener": {
+      "patrol": 1.8,
+      "investigate": 2.6,
+      "charge": 5
+     }
+    },
+    "listenerMemory": 2.5
+   },
+   "things": [
+    {
+     "id": "statue",
+     "name": "The Statue",
+     "code": "S22",
+     "tall": 3,
+     "sense": "Sees you. Moves only while no light is on it.",
+     "wakes": "On the plinth it was set on this afternoon",
+     "wakeRoom": "sculpture",
+     "wakeAt": [
+      9.6,
+      35.4
+     ]
+    },
+    {
+     "id": "lamp",
+     "name": "The Lamplighter",
+     "code": "M47",
+     "tall": 1.7,
+     "sense": "Hunts light: your flashlight, the tablet, a lit room. Lose it by going dark.",
+     "wakes": "Out of the tallest crate",
+     "wakeRoom": "dock",
+     "wakeAt": [
+      3.5,
+      3.1
+     ]
+    },
+    {
+     "id": "listener",
+     "name": "The Listener",
+     "code": "L7",
+     "tall": 1,
+     "sense": "Blind. Hunts sound. Runs on floors, walls and ceilings.",
+     "wakes": "Out of the small crate with the broken lid",
+     "wakeRoom": "storage",
+     "wakeAt": [
+      24.8,
+      2.6
+     ]
+    }
+   ]
+  },
+  "catch": {
+   "must": [
+    "kit/02: \"At 1.0 m the creature is in your face: it lunges to your head, the light catches it, it screams, and the picture cuts to black. Then the title screen.\"",
+    "kit/02: \"Lose: caught, or 6 AM with a fault still broken. Both end at the title screen with a short line on how the night went.\"",
+    "kit/07: \"The warning music always plays before a catch that comes from out of view.\"",
+    "Brandon: a catch \"in your face like screaming\"; \"music starts to play when one of them is close and you know you have to hide somewhere\"."
+   ],
+   "config": {
+    "catchR": 1,
+    "stage": {
+     "turn": 0.2,
+     "face": 1.2,
+     "black": 1.6,
+     "reach": 0.45,
+     "lunge": 0.25,
+     "gutter": 0.6,
+     "flickers": 5,
+     "lit": 0.35
+    }
+   }
+  },
+  "dawn": {
+   "must": [
+    "kit/02: \"Length: 12 minutes for midnight to 6 AM. Two minutes is one hour on the clocks.\"",
+    "kit/02: \"Win: 6 AM with all three fixed. The chain drops from the front doors. Lose: caught, or 6 AM with a fault still broken. Both end at the title screen with a short line on how the night went.\""
+   ],
+   "config": {
+    "nightSeconds": 720,
+    "stage": {
+     "doors": 3.5,
+     "words": 3
+    }
+   }
+  }
+ },
+ "seeds": {
+  "searched": {
+   "seeds": "0 to 399"
+  },
+  "faultWings": {
+   "back": [
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5"
+   ],
+   "west": [
+    "J6",
+    "J9"
+   ],
+   "east": [
+    "J7",
+    "J8"
+   ],
+   "front": [
+    "J10",
+    "J11",
+    "J12"
+   ]
+  },
+  "hidingSpots": {
+   "fewestSeeds": 2,
+   "why": "a night shuts one of each of the six pairs and one of the three optional spots; two nights hold all 23 when no spot is shut in both, and one night never can",
+   "seeds": [
+    8,
+    16
+   ],
+   "shut": {
+    "8": [
+     "H2",
+     "H4",
+     "H12",
+     "H14",
+     "H18",
+     "H19",
+     "H21"
+    ],
+    "16": [
+     "H1",
+     "H3",
+     "H5",
+     "H11",
+     "H13",
+     "H17",
+     "H20"
+    ]
+   }
+  },
+  "faults": {
+   "fewestSeeds": 5,
+   "why": "a night has three faults in three different wings; the back wing has five faults, so five nights at least",
+   "noSetOf": [
+    4
+   ],
+   "player": "goes to each fault as it breaks and stays by it",
+   "seeds": [
+    0,
+    3,
+    7,
+    17,
+    19
+   ],
+   "carry": {
+    "0": {
+     "faults": [
+      "J4",
+      "J9",
+      "J12"
+     ],
+     "breakAtSeconds": [
+      39.5,
+      266.75,
+      520.75
+     ],
+     "walkMetres": [
+      49.7,
+      45.7,
+      37.3
+     ]
+    },
+    "3": {
+     "faults": [
+      "J5",
+      "J10",
+      "J9"
+     ],
+     "breakAtSeconds": [
+      47.5,
+      291.5,
+      520
+     ],
+     "walkMetres": [
+      43.6,
+      46.5,
+      27
+     ]
+    },
+    "7": {
+     "faults": [
+      "J1",
+      "J9",
+      "J7"
+     ],
+     "breakAtSeconds": [
+      48.5,
+      278.25,
+      528.25
+     ],
+     "walkMetres": [
+      53.6,
+      71,
+      61.4
+     ]
+    },
+    "17": {
+     "faults": [
+      "J2",
+      "J9",
+      "J8"
+     ],
+     "breakAtSeconds": [
+      53.25,
+      277.5,
+      523
+     ],
+     "walkMetres": [
+      47.3,
+      56.1,
+      57.8
+     ]
+    },
+    "19": {
+     "faults": [
+      "J3",
+      "J6",
+      "J11"
+     ],
+     "breakAtSeconds": [
+      30,
+      285.25,
+      532.25
+     ],
+     "walkMetres": [
+      46.5,
+      48.8,
+      29.9
+     ]
+    }
+   }
+  },
+  "both": {
+   "seeds": [
+    0,
+    10,
+    14,
+    18,
+    19
+   ],
+   "carry": {
+    "0": {
+     "faults": [
+      "J4",
+      "J9",
+      "J12"
+     ],
+     "breakAtSeconds": [
+      39.5,
+      266.75,
+      520.75
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H9",
+      "H11",
+      "H14",
+      "H18",
+      "H20"
+     ],
+     "wakeOrder": [
+      "statue",
+      "listener",
+      "lamp"
+     ]
+    },
+    "10": {
+     "faults": [
+      "J5",
+      "J8",
+      "J10"
+     ],
+     "breakAtSeconds": [
+      25.25,
+      275.75,
+      512.5
+     ],
+     "shut": [
+      "H2",
+      "H3",
+      "H12",
+      "H14",
+      "H18",
+      "H19",
+      "H21"
+     ],
+     "wakeOrder": [
+      "listener",
+      "lamp",
+      "statue"
+     ]
+    },
+    "14": {
+     "faults": [
+      "J1",
+      "J7",
+      "J10"
+     ],
+     "breakAtSeconds": [
+      27,
+      266.75,
+      523.25
+     ],
+     "shut": [
+      "H2",
+      "H4",
+      "H5",
+      "H12",
+      "H14",
+      "H17",
+      "H20"
+     ],
+     "wakeOrder": [
+      "lamp",
+      "listener",
+      "statue"
+     ]
+    },
+    "18": {
+     "faults": [
+      "J7",
+      "J6",
+      "J2"
+     ],
+     "breakAtSeconds": [
+      39.5,
+      271.25,
+      517.75
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H11",
+      "H13",
+      "H18",
+      "H19",
+      "H21"
+     ],
+     "wakeOrder": [
+      "lamp",
+      "listener",
+      "statue"
+     ]
+    },
+    "19": {
+     "faults": [
+      "J3",
+      "J6",
+      "J11"
+     ],
+     "breakAtSeconds": [
+      30,
+      285.25,
+      532.25
+     ],
+     "shut": [
+      "H2",
+      "H4",
+      "H5",
+      "H12",
+      "H14",
+      "H18",
+      "H19"
+     ],
+     "wakeOrder": [
+      "listener",
+      "lamp",
+      "statue"
+     ]
+    }
+   },
+   "allSpots": [
+    14,
+    18
+   ]
+  },
+  "atTheDeskAllNight": {
+   "neverBreak": [
+    "J9",
+    "J10",
+    "J11",
+    "J12"
+   ],
+   "note": "for a player who never leaves the start desk, in the seeds searched"
+  },
+  "firstFault": {
+   "J1": {
+    "seed": 7,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 48.5,
+    "walk": 53.6,
+    "shut": [
+     "H1",
+     "H3",
+     "H12",
+     "H14",
+     "H18",
+     "H20",
+     "H21"
+    ]
+   },
+   "J2": {
+    "seed": 8,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 42.5,
+    "walk": 47.3,
+    "shut": [
+     "H2",
+     "H4",
+     "H12",
+     "H14",
+     "H18",
+     "H19",
+     "H21"
+    ]
+   },
+   "J3": {
+    "seed": 19,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 30,
+    "walk": 46.5,
+    "shut": [
+     "H2",
+     "H4",
+     "H5",
+     "H12",
+     "H14",
+     "H18",
+     "H19"
+    ]
+   },
+   "J4": {
+    "seed": 0,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 39.5,
+    "walk": 49.7,
+    "shut": [
+     "H1",
+     "H3",
+     "H9",
+     "H11",
+     "H14",
+     "H18",
+     "H20"
+    ]
+   },
+   "J5": {
+    "seed": 3,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 47.5,
+    "walk": 43.6,
+    "shut": [
+     "H1",
+     "H4",
+     "H12",
+     "H13",
+     "H17",
+     "H20",
+     "H21"
+    ]
+   },
+   "J6": {
+    "seed": 11,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 40.25,
+    "walk": 27.9,
+    "shut": [
+     "H2",
+     "H3",
+     "H5",
+     "H12",
+     "H14",
+     "H18",
+     "H19"
+    ]
+   },
+   "J7": {
+    "seed": 5,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 52.75,
+    "walk": 39.9,
+    "shut": [
+     "H1",
+     "H3",
+     "H5",
+     "H12",
+     "H14",
+     "H17",
+     "H19"
+    ]
+   },
+   "J8": {
+    "seed": 33,
+    "stand": "the start desk",
+    "x": 23.25,
+    "z": 37.45000076293945,
+    "breaksAt": 33,
+    "walk": 35.3,
+    "shut": [
+     "H1",
+     "H4",
+     "H9",
+     "H11",
+     "H14",
+     "H18",
+     "H19"
+    ]
+   },
+   "J9": {
+    "seed": 4,
+    "stand": "the Plant room breaker (J1)",
+    "x": 59.04999923706055,
+    "z": 2.75,
+    "breaksAt": 49.25,
+    "walk": 71,
+    "shut": [
+     "H1",
+     "H4",
+     "H5",
+     "H11",
+     "H13",
+     "H17",
+     "H19"
+    ]
+   },
+   "J10": {
+    "seed": 22,
+    "stand": "the Plant room breaker (J1)",
+    "x": 59.04999923706055,
+    "z": 2.75,
+    "breaksAt": 40.25,
+    "walk": 52.2,
+    "shut": [
+     "H2",
+     "H4",
+     "H9",
+     "H12",
+     "H13",
+     "H17",
+     "H19"
+    ]
+   },
+   "J11": {
+    "seed": 5,
+    "stand": "the Plant room breaker (J1)",
+    "x": 59.04999923706055,
+    "z": 2.75,
+    "breaksAt": 52.75,
+    "walk": 51.9,
+    "shut": [
+     "H1",
+     "H3",
+     "H5",
+     "H12",
+     "H14",
+     "H17",
+     "H19"
+    ]
+   },
+   "J12": {
+    "seed": 33,
+    "stand": "the Plant room breaker (J1)",
+    "x": 59.04999923706055,
+    "z": 2.75,
+    "breaksAt": 33,
+    "walk": 47.6,
+    "shut": [
+     "H1",
+     "H4",
+     "H9",
+     "H11",
+     "H14",
+     "H18",
+     "H19"
+    ]
+   }
+  },
+  "tenNights": {
+   "seeds": "0 to 9",
+   "differentFaultSets": 10,
+   "differentWakeOrders": 5,
+   "differentShutSets": 10,
+   "nights": [
+    {
+     "seed": 0,
+     "faults": [
+      "J4",
+      "J9",
+      "J12"
+     ],
+     "order": [
+      "statue",
+      "listener",
+      "lamp"
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H9",
+      "H11",
+      "H14",
+      "H18",
+      "H20"
+     ]
+    },
+    {
+     "seed": 1,
+     "faults": [
+      "J4",
+      "J8",
+      "J6"
+     ],
+     "order": [
+      "listener",
+      "statue",
+      "lamp"
+     ],
+     "shut": [
+      "H1",
+      "H4",
+      "H12",
+      "H14",
+      "H18",
+      "H19",
+      "H21"
+     ]
+    },
+    {
+     "seed": 2,
+     "faults": [
+      "J4",
+      "J10",
+      "J9"
+     ],
+     "order": [
+      "lamp",
+      "statue",
+      "listener"
+     ],
+     "shut": [
+      "H2",
+      "H3",
+      "H5",
+      "H11",
+      "H13",
+      "H17",
+      "H19"
+     ]
+    },
+    {
+     "seed": 3,
+     "faults": [
+      "J5",
+      "J10",
+      "J9"
+     ],
+     "order": [
+      "listener",
+      "statue",
+      "lamp"
+     ],
+     "shut": [
+      "H1",
+      "H4",
+      "H12",
+      "H13",
+      "H17",
+      "H20",
+      "H21"
+     ]
+    },
+    {
+     "seed": 4,
+     "faults": [
+      "J5",
+      "J11",
+      "J7"
+     ],
+     "order": [
+      "listener",
+      "lamp",
+      "statue"
+     ],
+     "shut": [
+      "H1",
+      "H4",
+      "H5",
+      "H11",
+      "H13",
+      "H17",
+      "H19"
+     ]
+    },
+    {
+     "seed": 5,
+     "faults": [
+      "J7",
+      "J2",
+      "J9"
+     ],
+     "order": [
+      "statue",
+      "listener",
+      "lamp"
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H5",
+      "H12",
+      "H14",
+      "H17",
+      "H19"
+     ]
+    },
+    {
+     "seed": 6,
+     "faults": [
+      "J7",
+      "J5",
+      "J9"
+     ],
+     "order": [
+      "listener",
+      "statue",
+      "lamp"
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H12",
+      "H14",
+      "H17",
+      "H19",
+      "H21"
+     ]
+    },
+    {
+     "seed": 7,
+     "faults": [
+      "J1",
+      "J9",
+      "J7"
+     ],
+     "order": [
+      "lamp",
+      "statue",
+      "listener"
+     ],
+     "shut": [
+      "H1",
+      "H3",
+      "H12",
+      "H14",
+      "H18",
+      "H20",
+      "H21"
+     ]
+    },
+    {
+     "seed": 8,
+     "faults": [
+      "J2",
+      "J11",
+      "J6"
+     ],
+     "order": [
+      "statue",
+      "lamp",
+      "listener"
+     ],
+     "shut": [
+      "H2",
+      "H4",
+      "H12",
+      "H14",
+      "H18",
+      "H19",
+      "H21"
+     ]
+    },
+    {
+     "seed": 9,
+     "faults": [
+      "J5",
+      "J7",
+      "J9"
+     ],
+     "order": [
+      "statue",
+      "lamp",
+      "listener"
+     ],
+     "shut": [
+      "H2",
+      "H3",
+      "H11",
+      "H14",
+      "H18",
+      "H20",
+      "H21"
+     ]
+    }
+   ]
+  }
+ },
+ "lines": [],
+ "run": null
+}
