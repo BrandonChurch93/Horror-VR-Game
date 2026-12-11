@@ -81,6 +81,22 @@ class Shell:
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
 
 
+    def box(self, mat, x0, y0, z0, x1, y1, z1, skip=''):
+        """An axis-aligned block. skip: letters of faces to leave out, from 'x', 'X', 'y', 'Y', 'z', 'Z' (capital = the far side)."""
+        dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
+        faces = {
+            'x': ([(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], [(0, 0), (dz, 0), (dz, dy), (0, dy)], (-1, 0, 0)),
+            'X': ([(x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)], [(0, 0), (dz, 0), (dz, dy), (0, dy)], (1, 0, 0)),
+            'y': ([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], [(0, 0), (dx, 0), (dx, dz), (0, dz)], (0, -1, 0)),
+            'Y': ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], [(0, 0), (dx, 0), (dx, dz), (0, dz)], (0, 1, 0)),
+            'z': ([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], [(0, 0), (dx, 0), (dx, dy), (0, dy)], (0, 0, -1)),
+            'Z': ([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], [(0, 0), (dx, 0), (dx, dy), (0, dy)], (0, 0, 1)),
+        }
+        for k, (pts, uvs, want) in faces.items():
+            if k not in skip:
+                self.quad(mat, pts, uvs, want)
+
+
 S = Shell()
 
 
@@ -205,8 +221,36 @@ for h in holes:
         ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         S.quad('well', [(p0[0], CEIL, p0[1]), (p1[0], CEIL, p1[1]), (p1[0], top, p1[1]), (p0[0], top, p0[1])], [(0, 0), (ln, 0), (ln, WELL), (0, WELL)], want)
 
+# the glazing at the top of each well: an iron frame, heavier bars across the short way, lighter bars between.
+# The bars are real, so the moon throws their grid on the floor.
+PANE = 0.58
+for h in holes:
+    a, b, c, d = h['x0'], h['x1'], h['y0'], h['y1']
+    top = CEIL + WELL
+    S.box('iron', a, top - 0.14, c, b, top, c + 0.09, 'Yz')
+    S.box('iron', a, top - 0.14, d - 0.09, b, top, d, 'YZ')
+    S.box('iron', a, top - 0.14, c + 0.09, a + 0.09, top, d - 0.09, 'YxzZ')
+    S.box('iron', b - 0.09, top - 0.14, c + 0.09, b, top, d - 0.09, 'YXzZ')
+    long_x = (b - a) >= (d - c)
+    u0, u1, v0, v1 = (a, b, c, d) if long_x else (c, d, a, b)     # u runs the long way
+    nu, nv = max(2, round((u1 - u0) / PANE)), max(2, round((v1 - v0) / PANE))
+    for k in range(1, nu):          # bars across the short way; every third one is a heavy rib
+        u = u0 + (u1 - u0) * k / nu
+        w, t = (0.045, 0.16) if k % 3 == 0 else (0.02, 0.07)
+        if long_x:
+            S.box('iron', u - w, top - t, c + 0.09, u + w, top, d - 0.09, 'YzZ')
+        else:
+            S.box('iron', a + 0.09, top - t, u - w, b - 0.09, top, u + w, 'YxX')
+    for k in range(1, nv):          # light bars the long way
+        v = v0 + (v1 - v0) * k / nv
+        if long_x:
+            S.box('iron', a + 0.09, top - 0.06, v - 0.018, b - 0.09, top, v + 0.018, 'YxX')
+        else:
+            S.box('iron', v - 0.018, top - 0.06, c + 0.09, v + 0.018, top, d - 0.09, 'YzZ')
+    S.quad('glass', [(a, top - 0.02, c), (b, top - 0.02, c), (b, top - 0.02, d), (a, top - 0.02, d)], [(a, c), (b, c), (b, d), (a, d)], (0, -1, 0))
+
 # into Blender (x, y up, z) -> (x, -z, y), one object per material
-COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1)}
+COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1)}
 report = {'room': RID, 'parts': {}}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
@@ -266,6 +310,9 @@ if opt.get('preview'):
     sc.world.use_nodes = True
     sc.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.35, 0.6, 1)
     sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
+    for ob in bpy.data.objects:
+        if ob.name.endswith('_glass'):
+            ob.hide_render = True
     sc.render.filepath = os.path.abspath(opt['preview'])
     bpy.ops.render.render(write_still=True)
     print('PREVIEW ' + sc.render.filepath)
