@@ -572,8 +572,10 @@ try {
     who ? `caught by: ${who.caughtBy}; ${faces.length} pictures read after it had come: ${faces.map((f) => `step ${f.steps} of the catch, head turned ${r(f.headYaw, 0)} and tipped ${r(f.headPitch, 0)} degrees: its head ${r(f.far, 2)} m from the eyes, ${r(f.off, 1)} degrees off the middle of the view`).join('; ')}${faces.some((f) => f.turned) ? '' : '; no picture fell after the head was turned again'}` : `no catch came in ${tries} tries`,
     `the rules end it ${C.reach} m from the eyes; for the check it stays ${FACE} s, not ${C.face} s`);
   // black, then the title with the one line on how the night ended
-  const blackSt = await until((s) => s.phase !== 'caught' || s.veil.dark >= 1, 900, 1);
-  const blackPic = blackSt.phase === 'caught' ? await probe() : null;
+  // Every picture from here on is read in the frame that drew it, with the state of that frame, until one is black
+  // or the catch is over. (Reading the picture after the one whose state said "black" read a picture already coming up.)
+  let blackPic = null;
+  for (let k = 0; k < 600; k++) { const p = await probe(); track(p.state); if (p.state.phase !== 'caught') break; if (p.state.veil.dark >= 1) { blackPic = p; break; } }
   const title2 = await until((s) => s.phase === 'title' && s.words.screen === 'title' && s.veil.dark < 0.01, 900, 2);
   const pg2 = await G(() => window.__game.screen());
   await shot('ended');
@@ -582,8 +584,8 @@ try {
   // the head is still tipped up as it was in the catch; the board stands level in the world, so it is that much under the middle. Level the head.
   await headTo(0.1, 1.5, 0.1, -40, 0);
   const tv2 = offOf(await after(2));
-  check('after the catch: black, then the title with the line on how the night ended', (blackSt.phase !== 'caught' || (blackSt.veil.dark >= 1 && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5)) && title2.phase === 'title' && title2.words.at.screen?.fits && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
-    `${blackPic ? `black: darkness ${blackSt.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255` : 'the black fell between two pictures'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
+  check('after the catch: black, then the title with the line on how the night ended', (!blackPic || Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5) && title2.phase === 'title' && title2.words.at.screen?.fits && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
+    `${blackPic ? `black: darkness ${blackPic.state.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255 in the picture drawn with it` : 'the black fell between two pictures'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
 
   // ---- a second night, short, to 6 AM: the closing words ----
   await xr(() => { const R = window.__gameXR.rules; R.night = 12; R.stage.catch.face = 1.2; });

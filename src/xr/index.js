@@ -196,7 +196,7 @@ export function installXR(o) {
     renderer.info.reset();
     renderer.clear();
     renderer.render(scene, camera);
-    if (probeWanted) { const done = probeWanted; probeWanted = null; done(readEyes()); }
+    if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }   // with the state of the frame that was read
     if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
     return true;
   }
