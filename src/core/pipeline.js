@@ -4,6 +4,7 @@ import { GRADE_GLSL, TORCH_PROFILE_GLSL } from './look.js';
 import { installCounts } from './counts.js';
 import { setPlay } from './play.js';
 import { setUnseen, watchUnseen } from '../world/visible.js';
+import { lightCopies, setCopies } from '../world/props.js';
 
 // The drawing path. Three settings share it:
 //   direct  the scene straight to the screen, graded inside each material (Quest)
@@ -192,6 +193,14 @@ export function makePipeline(renderer) {
 
   // what a frame costs, in counts (counts.js): read through renderer.counts(), drawn by nothing
   const counts = installCounts(renderer);
+  // A Play setting that names shadowCopies draws every shadow map from the light copies of the casts (world/props.js):
+  // a cast's shadow costs a seventh of the triangles and falls in the same place. The Film setting does not name it.
+  const maps = renderer.shadowMap, drawMaps = maps.render;
+  maps.render = function (lights, scene, camera) {
+    if (!draw?.shadowCopies) return drawMaps.call(this, lights, scene, camera);
+    lightCopies(true);
+    try { return drawMaps.call(this, lights, scene, camera); } finally { lightCopies(false); }
+  };
   let last = null;
   renderer.counts = () => counts.read(last?.scene, { targets: [sceneRT, airRT, accRT, ...glow.flat()], lights: Object.values(last?.lights ?? {}) });
 
@@ -268,6 +277,7 @@ export function makePipeline(renderer) {
     configure(d, l) {
       draw = d; look = l;
       setPlay(d);   // the Play settings' floor light and creature glow (play.js); the Film setting names neither
+      setCopies(d);   // a setting that names lightCopies shows the casts' light copies where both were loaded (world/props.js)
       setUnseen(d);   // the Play settings leave out what is behind walls (world/visible.js); the Film setting does not
       build();
     },

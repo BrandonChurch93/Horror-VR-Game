@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import { args, ROOT } from './lib/harness.mjs';
 import { VIEWS } from '../src/world/views.js';
 
-const a = args({ unit: 'room:sculpture', view: '', kind: 'statue', at: '', w: 960, h: 540, samples: 6, tries: 4, tier: '', eye: '', aim: '', fov: 75, live: false, label: '', from: 0, only: '', wait: 45 });
+const a = args({ unit: 'room:sculpture', view: '', kind: 'statue', at: '', w: 960, h: 540, samples: 6, tries: 4, tier: '', eye: '', aim: '', fov: 75, live: false, label: '', from: 0, only: '', wait: 45, wake: false });
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const cfg = read('config/judge.json'), MAP = read('data/map.json'), look = read('config/showcase.json').look;
 const tier = a.tier || cfg.tier;
@@ -67,6 +67,7 @@ const bright = ['--look.exposure', String(look.exposure * 15)];
 // Written to out/standcheck/live-<setting>/<creature>.png (the whole picture), <creature>.jpg (the figure, enlarged, as
 // drawn and four times brighter, with the core and the strips marked) and out/standcheck/live.json.
 //   npm run standcheck -- --live [--tier quest] [--wait 45] [--label after]
+// --wake: all three wake at the start of the night, so the Lamplighter is looked at too (it wakes too late otherwise).
 // --from <degrees>: where the eye stands from the creature, clockwise from north (so what is behind the creature can be
 // chosen: --from 120 in the court puts its dark north-west corner behind the Statue). --only statue: the Statue alone.
 if (a.live) {
@@ -85,7 +86,7 @@ if (a.live) {
   for (const t of tiers) {
     const out = path.join('out/standcheck', 'live-' + t + (a.label ? '-' + a.label : ''));
     fs.mkdirSync(path.join(ROOT, out), { recursive: true });
-    const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier: t, tune: 0 }, { width: W, height: H });
+    const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier: t, ...(a.wake ? {} : { tune: 0 }) }, { width: W, height: H });
     await page.evaluate(() => window.__game.start());
     await page.waitForFunction(() => window.__game.night()?.step > 2, null, { timeout: 120000 });
     await page.keyboard.press('KeyF');
@@ -132,10 +133,14 @@ if (a.live) {
     const say = (r) => { rows.push(r); console.log(JSON.stringify(r)); };
     say(await look('statue'));
     if (!a.only) {
+    // --wake: the three wakes are put to the start of the night (window.__game.set, for tests only), so that the Listener
+    // and the Lamplighter can both be looked at in one short run
+    if (a.wake) for (const k of [0, 1, 2]) if (!await page.evaluate((k) => window.__game.set('wakes.' + k, 0), k)) throw new Error('the wakes could not be set');
     // the Listener: stand out of the way in a cheap view until it wakes, then look
     const woke = await page.waitForFunction((s) => { const n = window.__game.night(); return n.over || n.creatures.find((c) => c.id === 'listener').awake || n.t > s; }, Number(a.wait ?? 45), { timeout: 600000 }).then(() => page.evaluate(() => window.__game.night())).catch(() => null);
     if (woke && !woke.over && woke.creatures.find((c) => c.id === 'listener').awake) { await frames(2); let r = null; for (let k = 0; k < 4 && !(r = await look('listener')).metresFromEye; k++); say(r); } else say({ tier: t, creature: 'listener', note: 'it did not wake within the wait' + (woke?.over ? ' (the night ended)' : '') });
-    say(await look('lamp'));
+    if (a.wake) { await page.waitForFunction(() => { const n = window.__game.night(); return n.over || window.__game.screen().creatures.find((q) => q.name === 'lamp')?.shown; }, null, { timeout: 180000 }).catch(() => null); await frames(2); }
+    { let r = null; for (let k = 0; k < 4 && !(r = await look('lamp')).metresFromEye; k++); say(r); }
     }
     if (errors.length) console.log(JSON.stringify({ tier: t, errors }));
     await page.close();
