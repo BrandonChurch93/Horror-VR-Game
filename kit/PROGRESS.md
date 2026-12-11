@@ -22,6 +22,9 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - `deliver/Horror VR Game - 03 - Whole museum grey-box drawn from the map data - 1600x900.jpg` (second status, Dec 10)
 - `deliver/Horror VR Game - 04 - Sculpture court grey-box with the new film light and air - 1600x900.jpg` (third status, Dec 11)
 - `deliver/Horror VR Game - 05 - Sculpture court wide view with moonlight through the skylights - 1600x900.jpg` (third status, Dec 11)
+- `deliver/Horror VR Game - 06 - Sculpture court built with stone and plaster under a work light - 1600x900.jpg` (fourth status, Dec 11; a build check under a plain light, not the film look)
+- `deliver/Horror VR Game - 07 - Built Sculpture court in the film light before the light bake - 1600x900.jpg` (fourth status, Dec 11)
+- `deliver/Horror VR Game - 08 - Built Sculpture court wide view with moonlight on the stone floor - 1600x900.jpg` (fourth status, Dec 11)
 
 ## Clock
 
@@ -66,7 +69,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - [x] Free scanned materials fetched (Poly Haven, 15 candidates at 2k) and listed in `ASSETS.md`; fetcher `pipeline/assets/polyhaven.mjs`
 - [ ] Blender room builder `pipeline/blender/room.py` (reads `data/map.json`, works for any room id). Done Dec 11, 1:02 AM: floor, wall faces with door openings and this room's half of each reveal, ceiling split around the skylights, skylight wells 0.9 m deep, skirting, dado rail and a coved cornice mitred into the corners, first UV set in metres, glb export, `--preview out.png` for a plain-lamp check of the shapes (looked at: corners, mouldings and openings are right). Done 1:04 AM: the skylight glazing (iron frame, a heavy rib every third bar, light bars, panes about 0.58 m, a glass sheet), looked at from below; 378 quads in all. Still to do: door surrounds, wall panelling and pilasters between dado and cornice, the night sky above the glass, smooth shading on curved mouldings, bevelled edges, the second UV set, the light bake, export to `public/rooms/`
 - [x] Game loader: a finished room replaces its grey-box part (inner wall faces and half of each door reveal; the grey-box keeps the other half). Done Dec 11, 1:17 AM MT: `src/world/rooms.js` loads the files listed in `data/rooms.json`; `?rooms=0` shows the plain grey-box; checked with a work light at the wall joins and all four corners
-- [ ] Materials on the room: stone floor, plaster, oak, brass, old glass
+- [ ] Materials on the room: stone floor, plaster, oak, brass, old glass. Done Dec 11, 1:22 AM MT: scanned stone slabs on the floor, scanned plaster on walls, mouldings, ceiling and wells, marble in the door reveals, painted iron on the skylight frames (`data/materials.json`, `src/world/materials.js`, `npm run textures`). Still to do: oak and brass (they belong to the props and door fittings), old glass, wear and dirt (with the light bake)
 - [ ] Scanned sculptures on the plinths (Smithsonian Open Access or Poly Haven), listed in `ASSETS.md` first
 - [ ] Bounce light where the beam lands; polished-floor reflections; depth of field and motion blur by sample jitter
 - [ ] Play setting: soft beam cone, same grade
@@ -213,6 +216,9 @@ none
 - Dec 11: each finished room carries one sky sheet above its skylight wells (wider than the room by 14 m), so the sky shows from any angle below.
 - Dec 11: the grey-box stand-in lights (a plain light under each window and at each glowing thing) shine through walls. Any that would reach a finished room is left out; a finished room gets those lights from its bake. With the court built this drops the office monitors' glow and the lobby front-door light until those are baked.
 - Dec 11: `npm run still -- --take spot --eye x,y,z --aim x,y,z --lift 1.2 --torch 0 --air 0` draws any spot under a plain work light, for checking joins. Never used in the film.
+- Dec 11: `data/materials.json` says which scanned surface each part of each finished room wears (texture, tint, gain, roughness, relief). Texture files are made by `npm run textures`: 1k for the Play settings (kept in the repo), 2k for the Film setting (not in the repo; remade from the pinned Poly Haven sources by the same command). The Film setting refuses to start without its 2k files rather than quietly using smaller ones.
+- Dec 11: the Sculpture court wears `large_floor_tiles_02` (floor), `plastered_wall_04` (walls, mouldings, ceiling, wells), `marble_01` (door reveals) and `green_metal_rust` (skylight iron), all Poly Haven, CC0. The plaster scan is mid grey, so the walls use a gain of 2.0 with a warm tint to read as pale plaster.
+- Dec 11: baked light plan for the room builder: every quad already has its own corners, so the builder packs its own second UV set (each flat piece its own rectangle, each moulding run one strip) instead of asking Blender to unwrap. Baked light is saved as a half-float EXR per room and per set.
 - Dec 10: creature descriptions in the kit were corrected against the approved pictures (the Statue wears a worn dark suit with a bronze head and hands; the Lamplighter is pale, not black, and has no eye in its mouth). Lesson: look at the pictures before writing or judging anything about a creature; never describe one from memory.
 
 ## Notes from Brandon
@@ -232,6 +238,8 @@ none
 
 - The flashlight beam is faint when seen from the side (take `court-wide`). Settle the air's density and forward lean on the finished room, not on the grey-box.
 - The corners away from the moon and the beam are close to black on the grey-box. Brandon does not want an enemy he cannot see: after the light bake, check that a creature stand-in is readable anywhere in the court with the flashlight off.
+- With the built room and real surfaces the film view is still mostly dark away from the beam and the moon patches (pictures 07 and 08). Expected until the light bake; if it is still so after the bake, raise the sky light and the fill rather than the exposure.
+- The court's statues, plinths, bench, crate and scaffold are still grey-box stand-ins; they are the next visible step after the bake.
 - The moon's shadow edges are stepped when seen close (one map for the whole building). Soften by moving the moon a little per sample or by a wider filter; check on the finished room.
 - Live mode ran 61 steps in 4 s in the test browser (software renderer). Check in Phase 2 that game time keeps pace when frames are slow.
 
@@ -291,6 +299,8 @@ none
 - Built court in the game, Dec 11, 1:17 AM MT: `court-sweep` and `court-wide` drawn with the built room in place, no errors. MEASURED: 960x540 at 8 samples 7.6 s (grey-box 6.4 to 6.9 s). Joins checked under a work light at the north-east, north and south-west corners and the east wall: no gaps, no flicker between doubled faces. One fault found and fixed: the office monitors' stand-in light shone through the east wall onto the court floor.
 - Determinism with the built room, Dec 11, 1:12 AM MT: five frames of `court-sweep`, 2 samples, three orders, all match byte for byte. PASS. Smoke PASS. Gate PASS (1:15 AM MT).
 
+- Scanned surfaces on the built court, Dec 11, 1:22 AM MT. MEASURED: 1600x900 at 16 samples 40.1 s and 41.0 s (grey-box alone 28.4 to 29.1 s); 960x540 at 8 samples 10.3 s; texture files 12.4 MB at 2k and 0.9 MB at 1k for four surfaces. Determinism PASS (2 samples, five frames, three orders).
+
 ## Failed QA items
 
 none
@@ -300,6 +310,7 @@ none
 - Dec 10, 11:13 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers).
 - Dec 10, 11:46 PM MT: second status. Quality clock confirmed at 36 hours; all Phase 0 steps done; Phase 0 finished; pictures 02 and 03 sent. Three decisions still open (ElevenLabs cap, Tripo, helpers). Next status picture number: 04.
 - Dec 11, about 1:05 AM MT: third status (wake-up run, notification held back: no phase finished, no new decision). Film drawing path working on the grey-box court; pictures 04 and 05 sent. The same three decisions open. Next status picture number: 06.
+- Dec 11, about 1:45 AM MT: fourth status (wake-up run, notification held back: no phase finished, no new decision). The built Sculpture court is in the game in place of its grey-box part, with scanned stone and plaster; pictures 06, 07 and 08 sent. The same three decisions open. Next status picture number: 09.
 
 ## Push log
 
@@ -309,6 +320,8 @@ none
 - Dec 10: scaffold, frame interface, helpers and measurements (committed 11:46 PM MT; the commit after 7a3ad8d).
 
 - Dec 11: film drawing path, real moon and skylights, look numbers, material fetcher, Phase 1 steps (committed about 1:00 AM MT).
+- Dec 11: `build` at e7cab75 (game loader for finished rooms; committed 1:17 AM MT).
+- Dec 11: scanned surfaces on the built court, texture command, pictures 06 to 08 (committed about 1:25 AM MT; the commit after e7cab75).
 
 ## Session log
 
@@ -317,3 +330,4 @@ none
 - Dec 10, 11:27 PM to 11:46 PM MT: quality clock set to 36 hours (Brandon). Blender installed and self-tested. Scaffold: Vite, three r187, seeded random, fixed steps, the museum grey-box from the map data, flashlight with a shadow, dust, keyboard and mouse walking on the free grid. Frame interface and capture mode. Helpers: still, determinism, measure, nav, smoke. Determinism PASS, path search parity PASS. 
 - Dec 10, to 11:51 PM MT: the rules moved to `src/sim/night.js`; identical to the frozen simulator night for night, identical in the browser, balance unchanged. Phase 0 gate met (push succeeded, records written). Next: Phase 1, the Sculpture court look sample: film-quality drawing path first (many samples a frame, soft shadows, beam fog, glow, grain), then stone, oak, brass and glass, then the scanned sculpture, then the still, the Play view and the six second clip. The rules still run a whole night in one call; Phase 2 splits that into steps for a real player, guarded by `npm run balance -- --original`.
 - Dec 11, 12:35 AM to about 1:05 AM MT (wake-up run): Phase 1 started. Film drawing path written and checked on the grey-box court; the moon made a real light through real skylights; look numbers moved to the config; 15 free materials fetched and listed; determinism, smoke and gate PASS. The Blender room builder has its first version: the court's shell with skirting, dado rail and cornice, checked under a plain lamp. Next: the game loader that swaps the built room in for its grey-box part (so every later change is seen in the film path), then door surrounds, panelling, glazing bars, materials, the second UV set and the bake, then sculptures, bounce light and reflections.
+- Dec 11, 1:05 AM to about 1:45 AM MT (wake-up run): the built Sculpture court now loads in the game in place of its grey-box part (shared walls split down the middle); one stand-in light that shone through the east wall was found and removed; scanned stone, plaster, marble and painted iron put on the room; determinism, smoke and gate PASS; pictures 06 to 08. Next: the room's second UV set and the light bake (moon bounce, sky light, small lamps), then built plinths, bench, crate and scaffold, then scanned sculptures, door surrounds and wall panelling.

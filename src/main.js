@@ -199,7 +199,12 @@ const ready = installInterface(app);
 
 async function boot() {
   const free = new Uint8Array(await (await fetch(freeUrl)).arrayBuffer());
-  built = await loadRooms(finished, import.meta.env.BASE_URL);
+  // texture size and sharpness follow the setting the page starts in
+  const film = firstTier === 'film';
+  built = await loadRooms(finished, import.meta.env.BASE_URL, {
+    res: film ? '2k' : '1k', plain: params.get('surfaces') === '0',
+    aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : firstTier === 'quest' ? 4 : 8),
+  });
   scene.add(built.group);
   setTier(firstTier);
   if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;

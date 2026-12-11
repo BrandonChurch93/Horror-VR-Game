@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { surfacesFor } from './materials.js';
 
 // Finished rooms, built by pipeline/blender/room.py and listed in data/rooms.json.
 // Each replaces its part of the grey-box: its own floor, ceiling, wall faces and half of every door reveal.
 // The part of a mesh's name after the room id says what it is.
 
-// Stand-in surfaces until the scanned materials and the baked light are in (Phase 1, next steps).
+// Plain surfaces for any part that has no scanned surface in data/materials.json (and for ?surfaces=0).
 const SURFACE = {
   floor: { color: '#4d4740', roughness: 0.38 },
   wall: { color: '#9e9585', roughness: 0.92 },
@@ -26,12 +27,16 @@ function materialFor(part) {
 }
 
 // index: the contents of data/rooms.json. base: where the site's files are served from.
-export async function loadRooms(index, base = './') {
+// res: texture size ('1k' or '2k'); aniso: texture sharpness at a slant; plain: skip the scanned surfaces.
+export async function loadRooms(index, base = './', { res = '1k', aniso = 4, plain = false } = {}) {
   const group = new THREE.Group();
   group.name = 'rooms';
   const loader = new GLTFLoader();
   const ids = Object.keys(index).sort();
-  const files = await Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file)));
+  const [files, surfaces] = await Promise.all([
+    Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file))),
+    Promise.all(ids.map((id) => (plain ? {} : surfacesFor(id, { base, res, aniso })))),
+  ]);
   ids.forEach((id, i) => {
     const room = new THREE.Group();
     room.name = id;
@@ -41,7 +46,13 @@ export async function loadRooms(index, base = './') {
     for (const src of meshes) {
       const part = src.name.startsWith(id + '_') ? src.name.slice(id.length + 1) : src.name;
       src.updateWorldMatrix(true, false);
-      const m = new THREE.Mesh(src.geometry.clone().applyMatrix4(src.matrixWorld), materialFor(part));
+      const geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
+      // the file format counts v downward; turn it back so v is metres upward, as the builder wrote it
+      for (const name of ['uv', 'uv1']) {
+        const uv = geo.getAttribute(name);
+        if (uv) { for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k)); uv.needsUpdate = true; }
+      }
+      const m = new THREE.Mesh(geo, surfaces[i][part] ?? materialFor(part));
       m.name = src.name;
       m.userData.part = part;
       m.userData.flag = FLAG[part] ?? part;

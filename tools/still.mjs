@@ -15,7 +15,7 @@ const browser = await launch();
 try {
   const q = { mode: 'capture', tier: a.tier, take: a.take, w: a.w, h: a.h };
   if (Number(a.samples) > 0) q.samples = a.samples;
-  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms'].includes(k)) q[k] = a[k];
+  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms', 'surfaces'].includes(k)) q[k] = a[k];
   const { page, info, errors } = await openGame(browser, site.url, q);
   const tOpen = Date.now() - T0;
   const t0 = Date.now();

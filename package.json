@@ -16,7 +16,8 @@
     "measure": "node tools/measure.mjs",
     "nav": "node tools/nav.mjs",
     "smoke": "node tools/smoke.mjs",
-    "rules:browser": "node tools/rules-browser.mjs"
+    "rules:browser": "node tools/rules-browser.mjs",
+    "textures": "node pipeline/assets/textures.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
