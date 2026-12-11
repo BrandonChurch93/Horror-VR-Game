@@ -142,5 +142,5 @@ export function makeBody({ free, sight, grid, speeds }) {
   function rig(alpha) {
     return { x: s.prx + (s.rx - s.prx) * alpha, y: s.pry + (s.ry - s.pry) * alpha, z: s.prz + (s.rz - s.prz) * alpha, yaw: s.pyaw + (s.yaw - s.pyaw) * alpha };
   }
-  return { state: s, setHead, place, step, rig, ok, setSight: (g) => { seeGrid = g; } };
+  return { state: s, setHead, place, step, rig, ok, solid, setSight: (g) => { seeGrid = g; } };
 }

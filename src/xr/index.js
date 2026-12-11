@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeSession } from './session.js';
 import { makeInput } from './input.js';
 import { makeBody } from './body.js';
+import { makeHands } from './hands.js';
 import { XR, readOptions } from './numbers.js';
 import sightUrl from '../../data/sight.u8?url';
 
@@ -25,6 +26,7 @@ export function installXR(game) {
   const body = makeBody({ free: game.free, sight: null, grid: game.grid, speeds: game.speeds });
   // which things cannot be seen over (walls, tall cases); until it is read, whatever is not free to walk counts as a wall
   fetch(sightUrl).then((r) => r.arrayBuffer()).then((b) => body.setSight(new Uint8Array(b))).catch(() => {});
+  const hands = makeHands({ rig: session.rig, scene, solid: body.solid });
   const torch = scene.children.find((o) => o.isSpotLight);   // the game's flashlight, read back by the check only
 
   // the darkness: a small black ball about the head, clear until the head goes where the body cannot (body.js)
@@ -38,14 +40,14 @@ export function installXR(game) {
     if (tierBefore !== 'quest') game.setTier('quest');     // straight to the headset, graded inside the materials
   });
   session.on('enter', () => {
-    input.reset(); placed = false;
+    input.reset(); hands.reset(); placed = false;
     wish.flashlight = !!game.player.state.torch;
   });
   session.on('leave', () => {
     if (tierBefore && tierBefore !== 'quest') game.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
-    dark.visible = false;
+    dark.visible = false; hands.reset();
     // the flat player goes on from where the VR body stands, facing the way the head faced
     const p = game.player.state, b = body.state;
     if (placed) { p.x = p.px = b.x; p.z = p.pz = b.z; p.yaw = b.look; p.pitch = 0; p.torch = wish.flashlight; }
@@ -78,11 +80,12 @@ export function installXR(game) {
     }
     if (placed) {
       input.read(session.session, f, space);
-      game.clock.feed(dt, () => body.step(wish));
+      game.clock.feed(dt, () => { body.step(wish); hands.step(wish); });
       const r = body.rig(game.clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
       session.rig.rotation.set(0, r.yaw, 0);
       session.rig.updateMatrixWorld(true);
+      hands.frame(wish, game.clock.seconds + game.clock.alpha / 60);
       flashlight();
       const d = body.state.dark;
       dark.visible = d > 0.001; dark.material.opacity = d;
@@ -162,6 +165,8 @@ export function installXR(game) {
       rig: { x: session.rig.position.x, y: session.rig.position.y, z: session.rig.position.z, yaw: THREE.MathUtils.radToDeg(session.rig.rotation.y) },
       body: { x: b.x, z: b.z, shownX: b.px + (b.x - b.px) * game.clock.alpha, shownZ: b.pz + (b.z - b.pz) * game.clock.alpha, eye: b.eye, standing: b.standing, crouched: b.crouched, pace: b.pace, moving: b.moving, stepped: b.stepped, lean: b.lean, dark: b.dark, look: THREE.MathUtils.radToDeg(b.look), turned: THREE.MathUtils.radToDeg(b.turned), free: body.ok(b.x, b.z) },
       wish: { pace: wish.pace, turn: wish.turn, crouch: wish.crouch, flashlight: wish.flashlight, grab: wish.grab, use: wish.use, tablet: wish.tablet, hands: (wish.hands.left ? 1 : 0) + (wish.hands.right ? 1 : 0) },
+      hands: { near: hands.state.near, held: hands.state.held, flying: !!hands.state.flying, last: hands.state.last, fixFor: hands.state.fixFor, left: hands.state.hand, tabletShown: hands.shapes.tablet.visible, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible },
+      acts: JSON.parse(JSON.stringify(wish.acts)),
       torch: torch ? { on: torch.visible, pos: torch.position.toArray(), aim: torch.target.position.toArray() } : null,
       flat: { x: game.player.state.x, z: game.player.state.z, yaw: THREE.MathUtils.radToDeg(game.player.state.yaw) },
       canvas: { width: renderer.domElement.width, height: renderer.domElement.height },
@@ -174,7 +179,9 @@ export function installXR(game) {
     after: (steps) => new Promise((res) => { const to = game.clock.step + steps; const t = setInterval(() => { if (game.clock.step >= to) { clearInterval(t); res(state()); } }, 5); }),
     place: (x, z, lookDeg = 180) => { body.place(x, z, THREE.MathUtils.degToRad(lookDeg)); return state(); },
     numbers: XR,
+    things: (list) => hands.setThings(list),      // the things a hand can take or use; the game hands its own list over
+    take: () => input.take(),
   };
 
-  return { frame, session };
+  return { frame, session, input, body, hands, setThings: (list) => hands.setThings(list) };
 }

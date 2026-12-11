@@ -22,7 +22,9 @@ export function makeInput() {
     grab: false, use: false,   // held
     tablet: false,
     tune: false,               // the held pair of buttons
-    hands: { left: null, right: null },   // each: { pos: [x, y, z], aim: [x, y, z] (a unit vector), grip: [x, y, z] } in the headset's floor space
+    hands: { left: null, right: null },   // each: { pos, aim (a unit vector), grip, rot (the grip's turn, x y z w) } in the headset's floor space
+    // what the hands did, for the rules to take (hands.js fills these; take() hands them over and empties them):
+    acts: { sw: -1, hide: -1, door: -1, fix: -1, lures: [], throws: [] },
   };
   const was = {};              // last frame's buttons, to find the moment of a press
   let running = false, snapArmed = true;
@@ -42,8 +44,8 @@ export function makeInput() {
           const p = ray.transform.position, q = ray.transform.orientation;
           // the way the controller points: -z turned by its orientation
           const ax = -2 * (q.x * q.z + q.w * q.y), ay = -2 * (q.y * q.z - q.w * q.x), az = -(1 - 2 * (q.x * q.x + q.y * q.y));
-          const g = grip ? grip.transform.position : p;
-          wish.hands[src.handedness] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], grip: [g.x, g.y, g.z] };
+          const g = grip ? grip.transform.position : p, o = grip ? grip.transform.orientation : q;
+          wish.hands[src.handedness] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
         }
       }
     }
@@ -68,6 +70,13 @@ export function makeInput() {
     wish.tune = pressed(R, 4) && pressed(R, 5);
     return wish;
   }
-  function reset() { running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0; wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = false; for (const k in was) delete was[k]; }
-  return { wish, read, reset };
+  function reset() { running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0; wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = false; take(); for (const k in was) delete was[k]; }
+  // the rules' side takes what the hands did since it last asked: a switch pressed, a hiding spot or a door opened,
+  // lures set going, things thrown that have landed ({ i, x, y } on the map). `fix` is the job the hand is on now, or -1.
+  function take() {
+    const a = wish.acts, got = { sw: a.sw, hide: a.hide, door: a.door, fix: a.fix, lures: a.lures, throws: a.throws };
+    a.sw = a.hide = a.door = -1; a.lures = []; a.throws = [];
+    return got;
+  }
+  return { wish, read, reset, take };
 }

@@ -100,7 +100,8 @@ try {
 
   // ---- the body, the sticks, the flashlight ----
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
-  const pad = (hand, f, ...v) => xr(([hand, f, v]) => { window.__headset.controllers[hand][f](...v); }, [hand, f, v]);
+  // the emulator eases a trigger or a grip toward its value over some frames unless it is set at once
+  const pad = (hand, f, ...v) => xr(([hand, f, v]) => { window.__headset.controllers[hand][f === 'updateButtonValue' ? 'setButtonValueImmediate' : f](...v); }, [hand, f, v]);
   const headTo = (x, y, z, yawDeg = 0) => xr(([x, y, z, yawDeg]) => { const d = window.__headset, h = (yawDeg * Math.PI) / 360; d.position.set(x, y, z); d.quaternion.set(0, Math.sin(h), 0, Math.cos(h)); }, [x, y, z, yawDeg]);
   const after = (steps) => xr((n) => window.__gameXR.after(n), steps);
   const place = (x, z, look) => xr(([x, z, look]) => window.__gameXR.place(x, z, look), [x, z, look]);
@@ -248,6 +249,95 @@ try {
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
   const on0 = await after(2); await press('right', 'trigger'); const off1 = await after(2); await press('right', 'trigger'); const on2 = await after(2);
   check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && on2.torch.on === true, `${on0.torch.on} -> ${off1.torch.on} -> ${on2.torch.on}`);
+
+  // ---- the left hand: take and throw, use, hold for a job; the tablet ----
+  // The game will hand VR its own list of things; here the list is read from the map file the rules read.
+  const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
+  const things = [
+    ...nav.noise.map((n, i) => ({ kind: n.throw ? 'throw' : n.kind === 'lure' ? 'lure' : null, i, x: n.x, z: n.y, name: n.name })).filter((t) => t.kind),
+    ...nav.switches.map((n, i) => ({ kind: 'switch', i, x: n.x, z: n.y, name: 'light switch, ' + n.room })),
+    ...nav.doors.map((n, i) => ({ kind: n.kind === 'door' ? 'door' : null, i, x: n.x, z: n.y, name: n.code })).filter((t) => t.kind),
+    ...nav.hides.map((n, i) => ({ kind: 'hide', i, x: n.ex ?? n.x, z: n.ey ?? n.y, name: n.name })),
+    ...nav.jobs.map((n, i) => ({ kind: 'job', i, x: n.x, z: n.y, name: n.what })),
+  ];
+  await xr((t) => window.__gameXR.things(t), things);
+  out.things = things.reduce((c, t) => ({ ...c, [t.kind]: (c[t.kind] ?? 0) + 1 }), {});
+  const frames = async (n) => { let st3; for (let i = 0; i < n; i++) st3 = await after(1); return st3; };
+  // the nearest place the body can stand to a thing
+  const standBy = (t) => { let best = null; for (let dj = -15; dj <= 15; dj++) for (let di = -15; di <= 15; di++) { const x = (Math.floor(t.x / RES) + di + 0.5) * RES, z = (Math.floor(t.z / RES) + dj + 0.5) * RES, d = Math.hypot(x - t.x, z - t.z); if (ok(x, z) && (!best || d < best.d)) best = { x, z, d }; } return best; };
+  const leftTo = (x, y, z) => xr(([x, y, z]) => { window.__headset.controllers.left.position.set(x, y, z); }, [x, y, z]);
+  // stand by a thing with the play space square to the map; the answer places the left hand at a map point
+  const goTo = async (t) => { const sp = standBy(t); await headTo(0, 1.7, 0); await frames(1); await place(sp.x, sp.z, 0); return { sp, hand: (x, z, y = 1.0) => leftTo(x - sp.x, y, z - sp.z) }; };
+  const pick = (kind) => things.filter((t) => t.kind === kind).map((t) => ({ t, sp: standBy(t) })).filter((o) => o.sp).sort((p, q) => p.sp.d - q.sp.d)[0]?.t;
+
+  const shapes = await frames(1);
+  await press('left', 'x-button'); const tabUp = await frames(2); await press('left', 'x-button'); const tabDown = await frames(2);
+  check('the hands are drawn, and X raises the tablet', shapes.hands.leftShown && shapes.hands.rightShown && tabUp.wish.tablet && tabUp.hands.tabletShown && !tabDown.wish.tablet && !tabDown.hands.tabletShown, `left hand shape ${shapes.hands.leftShown}, flashlight shape ${shapes.hands.rightShown}; tablet after X: ${tabUp.hands.tabletShown}; after X again: ${tabDown.hands.tabletShown}`, 'plain shapes for now');
+
+  const th = pick('throw');
+  if (!th) check('a thing to throw was found on the map', false, 'none');
+  else {
+    const g = await goTo(th), away = g.sp.d > 0.05 ? [(g.sp.x - th.x) / g.sp.d, (g.sp.z - th.z) / g.sp.d] : [1, 0];     // from the thing toward the body: open floor
+    // out of reach
+    await g.hand(th.x + away[0] * (N.hand.reach + 0.25), th.z + away[1] * (N.hand.reach + 0.25)); await frames(2);
+    await pad('left', 'updateButtonValue', 'squeeze', 1); const far = await frames(2); await pad('left', 'updateButtonValue', 'squeeze', 0); await frames(2);
+    // within reach
+    await g.hand(th.x + away[0] * 0.1, th.z + away[1] * 0.1); const nearIt = await frames(2);
+    await pad('left', 'updateButtonValue', 'squeeze', 1); const got = await frames(2);
+    check('the left hand takes a thing only within reach', !far.hands.held && nearIt.hands.near?.i === th.i && got.hands.held?.i === th.i, `${th.name}: hand ${r(N.hand.reach + 0.25, 2)} m away, grip: holds ${far.hands.held ? 'it' : 'nothing'}; hand 0.1 m away, grip: holds ${got.hands.held ? got.hands.held.name : 'nothing'} (body ${r(g.sp.d, 2)} m from it)`, `reach ${N.hand.reach} m, measured on the map`);
+    // the throw: the hand swings 0.4 m toward the open floor and up, and lets go
+    await g.hand(th.x + away[0] * 0.3, th.z + away[1] * 0.3, 1.1); await frames(2);
+    await g.hand(th.x + away[0] * 0.7, th.z + away[1] * 0.7, 1.3); await frames(1);
+    await pad('left', 'updateButtonValue', 'squeeze', 0);
+    let fl = await frames(1); for (let i = 0; i < 40 && !(fl.hands.last && fl.hands.last.landed); i++) fl = await frames(1);
+    const L = fl.hands.last;
+    if (!L || !L.landed) check('a thing let go with a moving hand is thrown', false, 'it never landed');
+    else {
+      const hs = Math.hypot(L.v[0], L.v[2]), dir = hs ? (L.v[0] * away[0] + L.v[2] * away[1]) / hs : 0;
+      const tf = (L.v[1] + Math.sqrt(L.v[1] ** 2 + 2 * 9.81 * (L.from[1] - 0.04))) / 9.81, want = [L.from[0] + L.v[0] * tf, L.from[2] + L.v[2] * tf];
+      const off = Math.hypot(L.landed.x - want[0], L.landed.z - want[1]), far2 = Math.hypot(L.landed.x - L.from[0], L.landed.z - L.from[2]);
+      const told = fl.acts.throws.find((t) => t.i === th.i);
+      check('a thing let go with a moving hand is thrown', L.speed > 0.5 && dir > 0.99 && (L.wall || off < 0.1) && !solid(L.landed.x, L.landed.z) && !!told && Math.abs(told.x - L.landed.x) < 1e-9,
+        `let go at ${r(L.speed, 2)} m/s (the hand's own speed), ${r(L.from[1], 2)} m up; it flew ${r(far2, 2)} m the way the hand moved and landed ${r(off * 100, 1)} cm from where a free fall puts it${L.wall ? ' (it met a wall and dropped)' : ''}; the rules are told: thing ${told ? nav.noise[told.i].code : '?'} at ${told ? r(told.x, 2) + ', ' + r(told.y, 2) : '?'}`, 'passes if it lands within 10 cm of the free-fall point, or at the foot of a wall it met');
+      out.throw = { speed: L.speed, flew: far2, offFreeFall: off, wall: L.wall };
+    }
+    // a still hand drops it
+    await xr(() => window.__gameXR.take());
+    await g.hand(th.x + away[0] * 0.1, th.z + away[1] * 0.1); await frames(2);
+    await pad('left', 'updateButtonValue', 'squeeze', 1); await frames(2);
+    await g.hand(th.x + away[0] * 0.5, th.z + away[1] * 0.5, 1.2); await frames(4);
+    await pad('left', 'updateButtonValue', 'squeeze', 0);
+    let dr = await frames(1); for (let i = 0; i < 40 && !(dr.hands.last && dr.hands.last.landed); i++) dr = await frames(1);
+    const dOff = dr.hands.last?.landed ? Math.hypot(dr.hands.last.landed.x - dr.hands.last.from[0], dr.hands.last.landed.z - dr.hands.last.from[2]) : 9;
+    check('a thing let go with a still hand drops', dOff < 0.01 && dr.hands.last.speed < 0.01, `let go at ${r(dr.hands.last?.speed ?? -1, 3)} m/s; it landed ${r(dOff * 100, 2)} cm from under the hand`);
+  }
+
+  // use: a switch, a door, a hiding spot, a lure; and nothing from out of reach
+  await xr(() => window.__gameXR.take());
+  const used = {};
+  for (const kind of ['switch', 'door', 'hide', 'lure']) {
+    const t = pick(kind); if (!t) { used[kind] = 'none on the map'; continue; }
+    const g = await goTo(t), away = g.sp.d > 0.05 ? [(g.sp.x - t.x) / g.sp.d, (g.sp.z - t.z) / g.sp.d] : [1, 0];
+    await g.hand(t.x + away[0] * (N.hand.reach + 0.25), t.z + away[1] * (N.hand.reach + 0.25)); await frames(2);
+    await press('left', 'trigger'); const farUse = await xr(() => window.__gameXR.take());
+    await g.hand(t.x + away[0] * 0.1, t.z + away[1] * 0.1); await frames(2);
+    await press('left', 'trigger'); const nearUse = await xr(() => window.__gameXR.take());
+    const key = { switch: 'sw', door: 'door', hide: 'hide' }[kind];
+    const farHit = key ? farUse[key] : farUse.lures.length ? farUse.lures[0] : -1, nearHit = key ? nearUse[key] : nearUse.lures.length ? nearUse.lures[0] : -1;
+    used[kind] = { name: t.name, i: t.i, far: farHit, near: nearHit, ok: farHit === -1 && nearHit === t.i };
+  }
+  out.used = used;
+  check('the left trigger uses what the hand is near, and only that', Object.values(used).every((u) => u.ok), Object.entries(used).map(([k, u]) => typeof u === 'string' ? `${k}: ${u}` : `${k} (${u.name}): out of reach told ${u.far}, within reach told ${u.near} (it is number ${u.i})`).join('; '), 'the rules are told the thing\'s number; -1 is nothing');
+  const job = pick('job');
+  if (!job) check('a job was found on the map', false, 'none');
+  else {
+    const g = await goTo(job), away = g.sp.d > 0.05 ? [(g.sp.x - job.x) / g.sp.d, (g.sp.z - job.z) / g.sp.d] : [1, 0];
+    await g.hand(job.x + away[0] * 0.1, job.z + away[1] * 0.1); await frames(2);
+    await pad('left', 'updateButtonValue', 'trigger', 1); await frames(2); const j0 = await after(1), j1 = await after(60);
+    await pad('left', 'updateButtonValue', 'trigger', 0); const j2 = await frames(2);
+    const held = j1.hands.fixFor - j0.hands.fixFor, secs = (j1.step - j0.step) / 60;
+    check('holding the left trigger at a job works on it', j1.acts.fix === job.i && Math.abs(held - secs) < 0.02 && j2.acts.fix === -1 && j2.hands.fixFor === 0, `${job.name}: held for ${r(secs, 2)} s of game time, the hand was on the job for ${r(held, 2)} s (the rules are told job ${j1.acts.fix}); let go: ${j2.acts.fix}, ${j2.hands.fixFor} s`);
+  }
 
   // no teleport: nothing but the sticks, the head and (later) the catch moves the body. Left alone, it does not move.
   const rest0 = await after(2), rest1 = await after(60);
