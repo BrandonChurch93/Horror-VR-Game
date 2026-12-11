@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import MATS from '../../data/materials.json';
+import { loadWear, worn } from './wear.js';
 
 // Scanned surfaces for finished rooms. data/materials.json says which texture each part of a room wears;
 // the files come from `npm run textures` (public/tex/<id>/<map>_<1k|2k>.jpg).
@@ -24,9 +25,13 @@ function load(base, id, map, res, aniso) {
 }
 
 // res: '1k' or '2k'. Gives { part: material } for the parts of one room that wear a scanned surface.
-export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4 } = {}) {
+// look: the look numbers; look.wear.level scales the room's wear (data/materials.json, "wear" and each part's "dirt").
+export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, look } = {}) {
   const spec = MATS.rooms[roomId] ?? {};
   const out = {};
+  const wearOf = MATS.wear?.rooms?.[roomId];
+  const wearLevel = look?.wear?.level ?? 1;
+  const wearPics = wearOf && wearLevel > 0 ? await loadWear(base, aniso) : null;
   await Promise.all(Object.keys(spec).sort().map(async (part) => {
     const s = spec[part];
     const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, s.tex, m, res, aniso)));
@@ -38,6 +43,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4 }
       aoMap: arm, aoMapIntensity: 1,
     });
     m.name = `${roomId}_${part}`;
+    if (wearPics) worn(m, s.dirt, wearOf, MATS.wear.dirt, wearLevel, wearPics);
     out[part] = m;
   }));
   return out;

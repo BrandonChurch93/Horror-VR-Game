@@ -36,13 +36,18 @@ function bakedLight(material, sheet, look) {
   if (material.lightMap === sheet) return;
   material.lightMap = sheet;
   material.lightMapIntensity = Math.PI * (look?.bake?.level ?? 1);
-  material.onBeforeCompile = (shader) => {
+  // a material may already carry a change of its own (the room's wear): keep it, and keep its programs apart
+  const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;
+  const ownKey = own && Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '';
+  material.onBeforeCompile = (shader, renderer) => {
+    if (own) own(shader, renderer);
+    if (!shader.fragmentShader.includes('#include <lights_fragment_maps>')) throw new Error('the baked light found no place in the shader of ' + material.name);
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <lights_fragment_maps>',
       '#if defined( RE_IndirectDiffuse )\n\tirradiance = vec3( 0.0 );\n#endif\n#include <lights_fragment_maps>',
     );
   };
-  material.customProgramCacheKey = () => 'baked-light-only';
+  material.customProgramCacheKey = () => (ownKey ? `baked-light-only+${ownKey}` : 'baked-light-only');
 }
 
 // index: the contents of data/rooms.json. base: where the site's files are served from.
@@ -58,7 +63,7 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
   const sky = look?.sky?.radiance ?? [0.049, 0.074, 0.16];
   const [files, surfaces, lights] = await Promise.all([
     Promise.all(ids.map((id) => loader.loadAsync(base + index[id].file))),
-    Promise.all(ids.map((id) => (plain ? {} : surfacesFor(id, { base, res, aniso })))),
+    Promise.all(ids.map((id) => (plain ? {} : surfacesFor(id, { base, res, aniso, look })))),
     Promise.all(ids.map((id) => (baked && index[id].light ? new EXRLoader().loadAsync(base + index[id].light.one) : null))),
   ]);
   ids.forEach((id, i) => {

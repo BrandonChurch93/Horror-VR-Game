@@ -2,7 +2,7 @@
 
 Finished history of the build, moved here word for word from `kit/PROGRESS.md` so that file stays short enough to read in full at the start of every run. Nothing here is read at the start of a run. Open it before changing a piece it describes, or when a number from an earlier run is needed. Each section has the name of the section of `kit/PROGRESS.md` its lines came from. New moves are added at the end of the matching section, with the date of the move.
 
-First move: Dec 11, 2026, 8:25 AM MT (decision of Dec 11, 8:08 AM, in `kit/PROGRESS.md`).
+First move: Dec 11, 2026, 8:24 AM MT (decision of Dec 11, 8:08 AM, in `kit/PROGRESS.md`).
 
 ## Latest pictures (pictures 01 to 45, statuses one to fourteen)
 

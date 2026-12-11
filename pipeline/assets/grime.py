@@ -1,19 +1,21 @@
-# Makes public/tex/grime/grime_1k.png: one tiling picture holding four kinds of dirt, one in each channel.
-#   red    broad blotches (uneven tone, damp patches)
-#   green  specks, and the thin wandering edges old water stains leave
-#   blue   streaks that run down the picture (drips)
-#   alpha  hairline cracks
-# The game's wear shader lays it over a surface at two sizes and lets the room's wear sheet say where each shows.
-# Nothing here is random from run to run: the generator is seeded, and the same command gives the same file.
-#   python3 pipeline/assets/grime.py [--out public/tex/grime/grime_1k.png] [--sheet out/work/grime_sheet.png]
-import sys, os, hashlib
+# Makes the two tiling pictures the wear shader lays over a room's surfaces (src/world/wear.js).
+#   public/tex/grime/grime_1k.png   red    broad blotches (uneven tone, damp patches)
+#                                   green  specks and flecks
+#                                   blue   streaks that run down the picture (drips)
+#   public/tex/grime/marks_1k.png   red    hairline cracks: a few long wandering lines with short branches
+#                                   green  flakes: ragged islands where the top coat has come away
+#                                   blue   scuffs: short strokes, most of them lying along the picture
+# Neither picture has an alpha channel (a browser may spoil colour where alpha is zero).
+# Nothing here is random from run to run: the generator is seeded, and the same command gives the same files.
+#   python3 pipeline/assets/grime.py [--dir public/tex/grime] [--sheet out/work/grime_sheet.png]
+import sys, os, hashlib, math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 N = 1024
 SEED = 18710
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
-out = args.get('--out', 'public/tex/grime/grime_1k.png')
+out_dir = args.get('--dir', 'public/tex/grime')
 rng = np.random.default_rng(SEED)
 fx = np.fft.fftfreq(N)[None, :] * N
 fy = np.fft.fftfreq(N)[:, None] * N
@@ -26,7 +28,7 @@ def spec(beta, kx=1.0, ky=1.0, lo=0.0):
     amp = f ** (-beta / 2.0)
     amp[0, 0] = 0.0
     if lo:
-        amp[f < lo] = 0.0
+        amp[np.sqrt(fx ** 2 + fy ** 2) < lo] = 0.0
     ph = rng.uniform(0.0, 2.0 * np.pi, (N, N))
     return np.real(np.fft.ifft2(amp * np.exp(1j * ph)))
 
@@ -41,56 +43,111 @@ def blur(x, sigma):
     return np.real(np.fft.ifft2(np.fft.fft2(x) * g))
 
 
-# red: blotches, a broad cloud with a finer one inside it
+def strokes(paths, scale=4):
+    """Draws wandering lines, each a list of (x, y, width in px), on a tile that wraps at its edges."""
+    S = N * scale
+    im = Image.new('L', (S, S), 0)
+    dr = ImageDraw.Draw(im)
+    for pts in paths:
+        for (x0, y0, w0), (x1, y1, w1) in zip(pts[:-1], pts[1:]):
+            w = max(1, int(round(0.5 * (w0 + w1) * scale)))
+            for ox in (-N, 0, N):
+                for oy in (-N, 0, N):
+                    a = ((x0 + ox) * scale, (y0 + oy) * scale)
+                    b = ((x1 + ox) * scale, (y1 + oy) * scale)
+                    if max(a[0], b[0]) < -8 or min(a[0], b[0]) > S + 8 or max(a[1], b[1]) < -8 or min(a[1], b[1]) > S + 8:
+                        continue
+                    dr.line([a, b], fill=255, width=w)
+    return np.asarray(im.resize((N, N), Image.LANCZOS), np.float64) / 255.0
+
+
+# ---- grime: blotches, specks, streaks
+# red: a broad cloud with a finer one inside it
 blotch = unit(0.72 * unit(spec(3.2, lo=1.5)) + 0.28 * unit(spec(2.2, lo=4.0)))
 
-# green: specks (the top 1.1 percent of a fine noise, softened by under a pixel) and tide lines (where a second
-# cloud crosses three levels), broken up so no line runs unbroken across the tile
+# green: specks (the top 1.1 percent of a fine noise, softened by under a pixel), thinned out in places,
+# and a scatter of larger flecks two to four pixels across
 fine = spec(0.5)
 dots = blur((fine > np.percentile(fine, 98.9)).astype(float), 0.75)
 dots = np.clip(dots * 2.4, 0.0, 1.0) * unit(spec(2.0, lo=3.0)) ** 0.6
-cloud = unit(spec(3.0, lo=2.0))
-gate = unit(spec(2.4, lo=3.0))
-tide = np.zeros((N, N))
-for level, width in ((0.34, 0.006), (0.52, 0.0045), (0.71, 0.006)):
-    tide = np.maximum(tide, np.clip(1.0 - np.abs(cloud - level) / width, 0.0, 1.0))
-tide = blur(tide, 0.6) * np.clip((gate - 0.35) * 3.0, 0.0, 1.0)
-speck = np.clip(np.maximum(dots, 0.7 * tide), 0.0, 1.0)
+mid = spec(1.0, lo=24.0)
+fleck = blur((mid > np.percentile(mid, 99.72)).astype(float), 1.1)
+fleck = np.clip(fleck * 2.0, 0.0, 1.0) * unit(spec(2.0, lo=3.0)) ** 0.8
+speck = np.clip(np.maximum(dots, fleck), 0.0, 1.0)
 
-# blue: streaks down the picture; slow along y, quick along x, and gathered into runs
-streak = unit(spec(2.3, kx=1.0, ky=16.0)) ** 2.6
-streak = unit(streak * (0.35 + 0.65 * unit(spec(2.6, kx=1.0, ky=3.0, lo=1.0))), 0.0, 99.7)
+# blue: streaks down the picture; slow along y, quick along x, gathered into runs. The runs' gate has no wave
+# longer than a third of the tile, so neither half of the tile is the heavier one.
+streak = unit(spec(2.3, kx=1.0, ky=16.0, lo=2.0)) ** 2.6
+runs = unit(spec(2.4, kx=1.0, ky=3.0, lo=3.0))
+streak = unit(streak * (0.25 + 0.75 * runs), 0.0, 99.7)
 
-# alpha: hairline cracks, the borders between scattered points on a warped plane
-M = 150
-px = rng.uniform(0, N, M)
-py = rng.uniform(0, N, M)
-wx = 14.0 * (unit(spec(3.0, lo=2.0)) - 0.5)
-wy = 14.0 * (unit(spec(3.0, lo=2.0)) - 0.5)
-yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
-qx = (xx + wx).astype(np.float32)
-qy = (yy + wy).astype(np.float32)
-d1 = np.full((N, N), 1e9, np.float32)
-d2 = np.full((N, N), 1e9, np.float32)
-for k in range(M):
-    dx = np.abs(qx - px[k]); dx = np.minimum(dx, N - dx)
-    dy = np.abs(qy - py[k]); dy = np.minimum(dy, N - dy)
-    d = np.sqrt(dx * dx + dy * dy)
-    near = d < d1
-    d2 = np.where(near, d1, np.minimum(d2, d))
-    d1 = np.where(near, d, d1)
-width = 0.25 + 2.3 * unit(spec(2.6, lo=2.0)) ** 2.2          # most borders are too thin to show; a few open up
-keep = np.clip((unit(spec(2.8, lo=1.5)) - 0.42) * 5.0, 0.0, 1.0)   # and whole stretches of the tile have none
-crack = np.clip(1.0 - (d2 - d1) / (2.0 * width), 0.0, 1.0) ** 1.5 * keep
+# ---- marks: cracks, flakes, scuffs
+# red: cracks. Each starts at a point, wanders, kinks now and then, thins toward its end and may throw a branch.
+paths = []
 
-img = np.stack([blotch, speck, streak, crack], axis=-1)
-img8 = np.round(np.clip(img, 0.0, 1.0) * 255.0).astype(np.uint8)
-os.makedirs(os.path.dirname(out), exist_ok=True)
-Image.fromarray(img8, 'RGBA').save(out, optimize=False, compress_level=9)
-h = hashlib.sha256(open(out, 'rb').read()).hexdigest()
-print(out, os.path.getsize(out), 'bytes', 'sha256', h[:16], 'means', [round(float(img8[..., c].mean()) / 255.0, 3) for c in range(4)])
+
+def crack(x, y, heading, length, width, depth=0):
+    pts = [(x, y, width)]
+    n = int(length / 5.0)
+    for i in range(n):
+        heading += rng.normal(0.0, 0.16)
+        if rng.uniform() < 0.07:
+            heading += rng.choice([-1.0, 1.0]) * rng.uniform(0.5, 1.1)          # a kink
+            if depth < 2 and rng.uniform() < 0.55:
+                crack(x, y, heading + rng.choice([-1.0, 1.0]) * rng.uniform(0.7, 1.3), length * rng.uniform(0.2, 0.45),
+                      width * (1.0 - i / n) * 0.7, depth + 1)
+        x += 5.0 * math.cos(heading)
+        y += 5.0 * math.sin(heading)
+        pts.append((x, y, max(0.28, width * (1.0 - 0.8 * (i + 1) / n))))
+    paths.append(pts)
+
+
+for k in range(11):
+    # most cracks run nearer upright than level, as cracks in a wall do
+    crack(rng.uniform(0, N), rng.uniform(0, N), math.pi / 2 + rng.normal(0.0, 0.55) + (math.pi if rng.uniform() < 0.5 else 0.0),
+          rng.uniform(260.0, 760.0), rng.uniform(0.9, 1.7))
+cracks = np.clip(strokes(paths) * 1.35, 0.0, 1.0)
+
+# green: flakes. Ragged islands (a mid-size cloud cut at a level, its edge roughened by a fine one), found only
+# inside broader patches, so whole stretches of the tile have none
+body = unit(spec(2.6, lo=5.0)) + 0.16 * (unit(spec(1.2, lo=40.0)) - 0.5)
+patch = unit(spec(3.0, lo=2.0))
+flake = np.clip((body - 0.70) * 22.0, 0.0, 1.0) * np.clip((patch - 0.52) * 6.0, 0.0, 1.0)
+flake = np.clip(blur(flake, 0.6), 0.0, 1.0)
+
+# blue: scuffs. Short strokes, a little curved, most lying within 20 degrees of level, in a few loose bands
+paths = []
+for k in range(190):
+    x, y = rng.uniform(0, N), rng.uniform(0, N)
+    heading = rng.normal(0.0, 0.32) + (math.pi if rng.uniform() < 0.5 else 0.0)
+    bend = rng.normal(0.0, 0.012)
+    width = rng.uniform(0.5, 1.6)
+    n = int(rng.uniform(6, 34))
+    pts = [(x, y, width * 0.4)]
+    for i in range(n):
+        heading += bend
+        x += 4.0 * math.cos(heading)
+        y += 4.0 * math.sin(heading)
+        pts.append((x, y, width * (0.4 + 0.6 * math.sin(math.pi * (i + 1) / (n + 1)))))
+    paths.append(pts)
+scuff = np.clip(blur(strokes(paths), 0.7) * 1.5, 0.0, 1.0) * (0.35 + 0.65 * unit(spec(2.4, lo=2.0)))
+
+
+def save(name, chans):
+    img8 = np.round(np.clip(np.stack(chans, axis=-1), 0.0, 1.0) * 255.0).astype(np.uint8)
+    path = os.path.join(out_dir, name)
+    Image.fromarray(img8, 'RGB').save(path, optimize=False, compress_level=9)
+    h = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+    print(path, os.path.getsize(path), 'bytes', 'sha256', h[:16], 'means', [round(float(img8[..., c].mean()) / 255.0, 3) for c in range(3)])
+    return img8
+
+
+os.makedirs(out_dir, exist_ok=True)
+a = save('grime_1k.png', [blotch, speck, streak])
+b = save('marks_1k.png', [cracks, flake, scuff])
 if '--sheet' in args:
-    s = Image.new('L', (N * 2, N * 2))
-    for c in range(4):
-        s.paste(Image.fromarray(img8[..., c], 'L'), ((c % 2) * N, (c // 2) * N))
-    s.resize((1400, 1400), Image.LANCZOS).save(args['--sheet'])
+    s = Image.new('L', (N * 3, N * 2))
+    for c in range(3):
+        s.paste(Image.fromarray(a[..., c], 'L'), (c * N, 0))
+        s.paste(Image.fromarray(b[..., c], 'L'), (c * N, N))
+    s.resize((1536, 1024), Image.LANCZOS).save(args['--sheet'])
