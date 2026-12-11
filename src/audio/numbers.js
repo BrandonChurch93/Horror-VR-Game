@@ -45,6 +45,10 @@ export const N = {
       lamp: { type: 'peaking', f: 650, q: 0.6, dB: -14 },
       listener: { type: 'highshelf', f: 1300, dB: -12 },
     },
+    keep: 0.25,            // the share of a layer's own slow swings of level (in dB) that is left in it: what grows is the distance, and nothing else
+    window: 0.5,           // s: the swings are measured over this long, round the loop
+    swing: 1,              // dB: the most a layer's level may differ between any two seconds round its loop (the check)
+    dip: 1,                // dB: the most a creature's music may fall from one second to the next while the creature comes nearer (the check)
     clearTau: 0.08,        // s for the effects to make that room (the music itself comes up over `attack`)
   },
 
