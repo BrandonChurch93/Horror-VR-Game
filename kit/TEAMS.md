@@ -21,6 +21,24 @@ How the helper agents work on Horror VR Game. Written by the lead on Dec 11, 202
 - A helper that needs a change outside its own files does not make it. It writes a line starting `REQUEST:` in its message to the lead. The lead writes it into `kit/REQUESTS.md` and passes it to the owner (rule 48).
 - What a player or the film sees in `?mode=capture` belongs to the quality team. The build team does not change how a capture frame is drawn; it asks.
 
+## Since Dec 11, 12:46 PM MT: the whole game first
+
+By Brandon's order (`kit/addenda/01-whole-game-first.md`) the quality team is empty until the whole night plays, and every helper is on the build team. The table above stays the rule for the two teams when the quality rounds start again. Until then the owners are:
+
+| Owner | Folders and files |
+|---|---|
+| Night builder (`night_builder`, branch `team/night`) | `src/main.js`, `src/game/`, `src/sim/`, `src/creatures/`, `src/film/`, `src/capture/`, `src/core/random.js`, `src/core/time.js`, `config/rules.json`, the rules tables in `data/`, `tools/balance.mjs`, `tools/nav.mjs`, `tools/rules-browser.mjs`, `tools/smoke.mjs`, `tools/human.mjs`, and the tools it adds (`tools/bot.mjs`) |
+| Sound builder (`sound_builder`, branch `team/sound`) | `src/audio/`, and the sound tools it adds |
+| VR builder (`cast_builder`, branch `team/xr`) | `src/xr/`, `tools/xrtest.mjs`, and the VR tools it adds |
+| Play settings builder (`court_finisher`, branch `team/play`) | `src/core/pipeline.js`, `src/core/renderer.js`, `src/core/look.js` and what it adds in `src/core/`; `src/world/`; `public/`; `pipeline/` but for the casts' files; `data/rooms.json`, `data/props.json`, `data/materials.json` but for the `cast` surface; in `config/showcase.json` the parts `tiers` and `look`; `config/judge.json`; `tools/measure.mjs`, `tools/still.mjs`, `tools/judge.mjs`, `tools/clip.mjs`, `tools/clipsheet.py`, `tools/flicker.py`, `tools/standcheck.mjs`, `tools/standcheck.py`, `tools/determinism.mjs`; `ASSETS.md` |
+| Parked for the quality rounds, edited by nobody | The casts' files: `pipeline/blender/statue.py`, `pipeline/casts/`, `pipeline/assets/statues.json`, `src/world/casts.js`, `data/statues.json`, `public/statues/`, the `cast` surface in `data/materials.json`. The cast builder's unfinished rebuild is held as `casts-01.bundle` |
+| Lead | As in the table above |
+
+- Hooks into `src/main.js`. It is the night builder's, and nobody else edits it for good. A helper that needs a few lines there makes them in a commit of its own that touches only that file and whose message starts `HOOK:`, and asks with a `REQUEST:` line; the lead passes it to the night builder, who takes it in or writes it its own way (request R6: one marked place for such hooks).
+- Bundles: `night-NN.bundle`, `sound-NN.bundle`, `xr-NN.bundle`, `play-NN.bundle`. The lead tells the other three when a night bundle is on `build`, so that they merge it before their next bundle.
+- The Film setting is not changed by build work: the five hashes of `npm run determinism -- --samples 2` stay the same from bundle to bundle, and a bundle that changes them says why.
+- The quality clock does not run (rule 7: no quality helper is at work). The lead starts it again when the quality rounds start, and says so.
+
 ## How work comes in
 
 - A build helper works in its own sandbox on a clone of the public repo, on a branch of its own cut from `build`. It never pushes. At each finished step it merges the newest `origin/build` into its branch (merge, never rebase), runs its checks, and sends the lead a git bundle of its new commits with the check results. The lead fetches the bundle into the main clone, merges it into `build`, runs `npm run gate`, the balance checks, `npm run determinism -- --samples 2` and `npm run smoke`, then pushes.

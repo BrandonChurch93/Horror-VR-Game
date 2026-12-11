@@ -22,6 +22,7 @@
     "human": "node tools/human.mjs",
     "bot": "node tools/bot.mjs",
     "flow": "node tools/flow.mjs",
+    "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },
   "dependencies": {

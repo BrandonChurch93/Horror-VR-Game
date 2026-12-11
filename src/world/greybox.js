@@ -246,7 +246,7 @@ export function buildStandIns(M) {
       m.box(-0.29, 1.05, -0.05, -0.21, 2.45, 0.05, '#1b1a1c');     // arms to the knees
       m.box(0.21, 1.05, -0.05, 0.29, 2.45, 0.05, '#1b1a1c');
       m.ball(0, 2.78, 0, 0.13, 0.2, 0.15, '#6e5a3c');              // bronze egg head
-    } else if (c.id === 'lamplighter') {
+    } else if (c.id === 'lamp') {
       m.box(-0.2, 0, -0.14, 0.2, 0.95, 0.14, '#c9c6c0');
       m.rod(0, 0.9, 0, 0, 1.45, -0.42, 0.07, '#c9c6c0');           // long neck, forward
       m.ball(0, 1.5, -0.5, 0.1, 0.11, 0.12, '#c9c6c0');
