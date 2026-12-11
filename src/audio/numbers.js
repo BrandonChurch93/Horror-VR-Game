@@ -168,6 +168,7 @@ export const N = {
     'creature.lamp.whine': -7, 'creature.lamp.breath': -12, 'creature.lamp.foot': -16, 'creature.lamp.neck': -14,
     'creature.listener.click': -11, 'creature.listener.claw': -18, 'creature.listener.ear': -16,
     'creature.statue.scream': -3, 'creature.lamp.scream': -3, 'creature.listener.scream': -3,
+    'creature.listener.wake': -4,   // thin clicks and one lid: at -12 it read 13 dB under the other two wakes from across a room (MEASURED)
     'step.': -19, 'step.wet': -17, 'hide.': -16, 'hand.': -20, 'hand.tablet.static': -14,
     'breath.': -24, 'heart.': -16, 'cloth.': -26,
     'fault.': -9, 'fault.J4': -4, 'fault.J5': -4, 'fault.J9': -4, 'fault.J10': -5, 'fault.J8': -6, 'fault.J2': -6,
