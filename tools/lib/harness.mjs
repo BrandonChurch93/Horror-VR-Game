@@ -25,7 +25,9 @@ export async function serve({ dist = false } = {}) {
     : await createServer({ root: ROOT, logLevel: 'error', server: { host: '127.0.0.1', port: 5179 } });
   if (!dist) await server.listen();
   const url = server.resolvedUrls.local[0];
-  return { url, close: () => (dist ? server.httpServer.close() : server.close()) };
+  // closing the dev server can wait a long time on its file watchers: give it 1.5 s, the caller exits straight after
+  const stop = () => Promise.resolve(dist ? server.httpServer.close() : server.close()).catch(() => {});
+  return { url, close: () => Promise.race([stop(), new Promise((r) => setTimeout(r, 1500))]) };
 }
 
 export async function launch() {

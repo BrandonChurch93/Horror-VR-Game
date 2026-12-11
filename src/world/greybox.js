@@ -43,18 +43,37 @@ export function wallSegments(M) {
   return segs;
 }
 
+const openToSky = (m) => m.name === 'Skylight' || m.name.includes('roof');
+
 export function buildGreybox(M) {
   const RID = Object.fromEntries(M.rooms.map((r) => [r.id, r]));
   const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
   const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
 
+  // Skylights and the glass roof are real openings: the moon is one light that comes through them,
+  // so the patches on the floor and the shafts in the air are drawn, not painted on.
+  const SLAB = 0.5;
   for (const r of M.rooms) for (const [x0, y0, x1, y1] of r.rects) {
     floors.flat(x0, y0, x1, y1, 0, FLOOR[r.floor], true);
-    ceils.flat(x0, y0, x1, y1, r.ceil, '#8d857a', false);
+    const holes = M.moon.filter((m) => m.room === r.id && openToSky(m));
+    if (!holes.length) { ceils.box(x0, r.ceil, y0, x1, r.ceil + SLAB, y1, '#8d857a'); continue; }
+    const xs = [...new Set([x0, x1, ...holes.flatMap((h) => [h.x0, h.x1])])].sort((a, b) => a - b);
+    const ys = [...new Set([y0, y1, ...holes.flatMap((h) => [h.y0, h.y1])])].sort((a, b) => a - b);
+    for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+      const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
+      if (holes.some((h) => cx > h.x0 && cx < h.x1 && cy > h.y0 && cy < h.y1)) continue;
+      ceils.box(xs[i], r.ceil, ys[j], xs[i + 1], r.ceil + SLAB, ys[j + 1], '#8d857a');
+    }
+    for (const h of holes) {
+      // glazing bars across the top of the well
+      const nx = Math.max(2, Math.round((h.x1 - h.x0) / 0.85)), ny = Math.max(2, Math.round((h.y1 - h.y0) / 1.6));
+      for (let k = 1; k < nx; k++) { const x = h.x0 + (h.x1 - h.x0) * k / nx; ceils.box(x - 0.025, r.ceil + SLAB - 0.1, h.y0, x + 0.025, r.ceil + SLAB, h.y1, '#3b3a38'); }
+      for (let k = 1; k < ny; k++) { const y = h.y0 + (h.y1 - h.y0) * k / ny; ceils.box(h.x0, r.ceil + SLAB - 0.12, y - 0.04, h.x1, r.ceil + SLAB, y + 0.04, '#3b3a38'); }
+    }
   }
   for (const m of M.moon) {
-    moon.flat(m.x0, m.y0, m.x1, m.y1, 0.012, '#9db8ff', true);
-    if (m.name.includes('roof') || m.name === 'Skylight') sky.flat(m.x0, m.y0, m.x1, m.y1, RID[m.room].ceil - 0.03, '#b9ceff', false);
+    if (openToSky(m)) sky.flat(m.x0, m.y0, m.x1, m.y1, RID[m.room].ceil + SLAB - 0.02, '#b9ceff', false);
+    else moon.flat(m.x0, m.y0, m.x1, m.y1, 0.012, '#9db8ff', true);
   }
 
   const wallBox = (s, u0, u1, y0, y1, hex, grow = 0) => {
@@ -153,7 +172,7 @@ export function buildGreybox(M) {
     return o;
   };
   put(floors, lit({ roughness: 0.55 }), 'floors', false, true);
-  put(ceils, lit(), 'ceilings', false, true);
+  put(ceils, lit({ shadowSide: THREE.DoubleSide }), 'ceilings', true, true);
   put(walls, lit(), 'walls');
   put(solid, lit({ roughness: 0.8 }), 'things');
   put(glass, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.22, roughness: 0.08, metalness: 0, depthWrite: false }), 'glass', false, false);
@@ -165,6 +184,7 @@ export function buildGreybox(M) {
   const lights = new THREE.Group();
   lights.name = 'moon lights';
   for (const m of M.moon) {
+    if (openToSky(m)) continue;
     const big = (m.x1 - m.x0) * (m.y1 - m.y0);
     const p = new THREE.PointLight(0x9db8ff, Math.min(14, 1.2 + big * 0.12), 22, 1.6);
     p.position.set((m.x0 + m.x1) / 2, Math.min(RID[m.room].ceil - 0.6, 5.2), (m.y0 + m.y1) / 2);

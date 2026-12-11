@@ -5,7 +5,7 @@ The Builder's memory. Read it at the start of every run and after every compacti
 ## Status
 
 - Build: running since Dec 10, 2026 (Brandon: "You may start build everything start to finish")
-- Phase: 1, The look sample (Phase 0 finished Dec 10, 11:51 PM MT)
+- Phase: 1, The look sample (Phase 0 finished Dec 10, 11:51 PM MT). Step now: the Blender room builder for the Sculpture court (see "Phase 1 steps")
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -20,6 +20,8 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - `deliver/Horror VR Game - 01 - Approved creatures and catches the build is held to - 1600x1540.jpg` (sent with the first status, Dec 10)
 - `deliver/Horror VR Game - 02 - Sculpture court grey-box drawn by the frame capture - 1600x900.jpg` (second status, Dec 10)
 - `deliver/Horror VR Game - 03 - Whole museum grey-box drawn from the map data - 1600x900.jpg` (second status, Dec 10)
+- `deliver/Horror VR Game - 04 - Sculpture court grey-box with the new film light and air - 1600x900.jpg` (third status, Dec 11)
+- `deliver/Horror VR Game - 05 - Sculpture court wide view with moonlight through the skylights - 1600x900.jpg` (third status, Dec 11)
 
 ## Clock
 
@@ -55,6 +57,21 @@ The Builder's memory. Read it at the start of every run and after every compacti
 - [x] Blender 4.5.3 LTS at `/home/user/workspace/tools/blender-4.5.3-linux-x64/blender`; `pipeline/blender/selftest.py` bakes light on the processor and exports glTF
 - [x] `npm run nav`: path search on demand (`src/sim/paths.js`), `--rebuild` writes `data/dist.u16`, `--parity` compares with the Round 15 table: PASS, no entry differs
 - [x] Simulator moved to shared modules for browser and Node, results unchanged: `src/sim/night.js` (the rules), `src/sim/paths.js` (distances), `src/sim/presets.js`. The frozen Round 15 files are in `tools/frozen/` and are only used by `npm run balance -- --original`
+
+## Phase 1 steps
+
+- [x] Film drawing path (`src/core/pipeline.js`, `src/core/look.js`): the scene into a floating-point picture with depth; light in the air (flashlight beam and moon shafts, both through their shadow maps); many samples a frame with a sub-pixel shift and a moving point on the lamp face (soft shadow edges, smooth edges); glow; one grade for every setting; grain; dither. Checked on the grey-box court, Dec 11
+- [x] The moon is one real light through real openings (skylights, the Great Hall roof); ceilings are slabs that cast shadows
+- [x] Look numbers in `config/showcase.json` under `look`; `?look.<path>=<n>` and `npm run still -- --look.<path> <n>` to try a value without editing
+- [x] Free scanned materials fetched (Poly Haven, 15 candidates at 2k) and listed in `ASSETS.md`; fetcher `pipeline/assets/polyhaven.mjs`
+- [ ] Blender room builder in `pipeline/` for the Sculpture court: reads `data/map.json`; walls with skirting, panelling, cornice; skylight wells; floor; bevelled edges; first UV set at world scale, second for the light map; bake; export to `public/rooms/`
+- [ ] Game loader: a finished room replaces its grey-box part (inner wall faces and half of each door reveal; the grey-box keeps the other half)
+- [ ] Materials on the room: stone floor, plaster, oak, brass, old glass
+- [ ] Scanned sculptures on the plinths (Smithsonian Open Access or Poly Haven), listed in `ASSETS.md` first
+- [ ] Bounce light where the beam lands; polished-floor reflections; depth of field and motion blur by sample jitter
+- [ ] Play setting: soft beam cone, same grade
+- [ ] Deliver: one 1,600 px still beside the room picture, the same view in the Play setting, a six second flashlight-sweep clip
+- [ ] Score the unit; write "Look lock"
 
 ## Units
 
@@ -120,6 +137,15 @@ MEASURED Dec 10, 2026:
 - Path search: 1.264 ms for one node to all 8,069 (slowest 11.3 ms), in Node
 - Free disk after Blender and packages: 8.5 GB
 
+MEASURED Dec 11, 2026, software renderer, the new film drawing path on the grey-box court (take `court-sweep`):
+
+- 960x540: 4 samples a frame 3.66 s; 8 samples 6.4 to 6.9 s (140 draw calls and 184,406 triangles counted across all samples and passes)
+- 640x360, 1 sample, no air pass: 0.92 s
+- 1600x900, 16 samples a frame: 28.4 s and 29.1 s (two stills, 12:55 AM MT)
+- Tool start-up (server and browser): 1.3 to 1.5 s. `npm run still` end to end at 960x540, 8 samples: 9.0 s
+- 15 Poly Haven materials at 2k (colour, normal, packed occlusion-roughness-metal, height): 99 MB in `assets/src/` (not committed)
+- The Quest's and the gaming PC's speed on this path: UNKNOWN
+
 ## Tool record
 
 MEASURED Dec 10, 2026:
@@ -133,6 +159,9 @@ MEASURED Dec 10, 2026:
 - Tripo: no connector and no key. Route: custom connector at `https://msapi.tripo3d.ai/mcp` (STATED by Tripo)
 - Cloud graphics card: `pplx gpu run`, T4 by default. Not used. Ask before anything larger
 - three r187 is also in `/home/user/workspace/horror-map/vendor/`
+- Dec 11: `npm run still` takes `--samples N`, `--look.<path> <n>`, `--air 0`; `npm run determinism` takes `--samples N`. The test server's close is capped at 1.5 s in `tools/lib/harness.mjs` (it used to hold a tool open for about 90 s)
+- Dec 11: `node pipeline/assets/polyhaven.mjs --res 2k --ids a,b` fetches Poly Haven materials into `assets/src/materials/` and records sizes and hashes in `pipeline/assets/polyhaven.lock.json`. Poly Haven's list of materials: `https://api.polyhaven.com/assets?t=textures` (875 on Dec 11)
+- three r187 facts met on Dec 11: shadow maps are depth textures with a compare function (read as `sampler2DShadow`); `PCFSoftShadowMap` is gone; tone mapping is not applied when drawing into a render target; `SpotLight.map` needs `castShadow`
 
 ## Pinned versions
 
@@ -168,6 +197,13 @@ none
 - Dec 10: path search uses link lengths worked out from the node positions (`nav.json` stores them rounded). With those, searching on demand gives exactly the Round 15 table, so the rules can run in a browser with no 130 MB file and no change to the balance.
 - Dec 10: each setting's drawing numbers live in `config/showcase.json` under `tiers.<name>.draw`.
 - Dec 10: tone mapping (ACES), fog and light levels in the scaffold are placeholders; the look is decided in Phase 1.
+- Dec 11: the film drawing path is our own small pipeline (`src/core/pipeline.js`), not a post-processing package: scene, air, add-up over samples, glow, final grade. Three paths by setting: `direct` (Quest), `post` (desktop), `post` with many samples (film).
+- Dec 11: soft shadows, smooth edges and later depth of field and motion blur all come from adding up many slightly different samples of the same frame. Sample offsets come from fixed sequences turned by the frame number, so a frame is the same every time it is drawn.
+- Dec 11: the moon is one real light coming through real openings, with one shadow map for the whole building. A map fitted to one room lit the next room through the doorway.
+- Dec 11: rooms will be made by Blender scripts from the map data and lit there (baked), then loaded by the game in place of their grey-box part.
+- Dec 11: every look number lives in `config/showcase.json` under `look` (exposure 2.6, air density 0.014, moon direction and strength, flashlight strength and cone). They are first values on the grey-box, to be settled on the finished room and then written under "Look lock".
+- Dec 11: the Quest path applies the same grade inside the materials, so all three settings share one grade.
+- Dec 11: the moon's direction was chosen so the Statue's home plinth stands inside the middle skylight's shaft.
 - Dec 10: creature descriptions in the kit were corrected against the approved pictures (the Statue wears a worn dark suit with a bronze head and hands; the Lamplighter is pale, not black, and has no eye in its mouth). Lesson: look at the pictures before writing or judging anything about a creature; never describe one from memory.
 
 ## Notes from Brandon
@@ -185,7 +221,10 @@ none
 
 ## Open items
 
-none
+- The flashlight beam is faint when seen from the side (take `court-wide`). Settle the air's density and forward lean on the finished room, not on the grey-box.
+- The corners away from the moon and the beam are close to black on the grey-box. Brandon does not want an enemy he cannot see: after the light bake, check that a creature stand-in is readable anywhere in the court with the flashlight off.
+- The moon's shadow edges are stepped when seen close (one map for the whole building). Soften by moving the moon a little per sample or by a wider filter; check on the finished room.
+- Live mode ran 61 steps in 4 s in the test browser (software renderer). Check in Phase 2 that game time keeps pace when frames are slow.
 
 ## Review items not done
 
@@ -236,6 +275,10 @@ none
 - Balance through the game's rules with path search, Dec 10, 11:51 PM MT: careless 4.7, average 54.7, careful 71.2 percent wins over 1,500 nights each (61 s). Round 15: 4.7, 54.7, 71.2. PASS.
 - The Round 15 distance table is symmetric (checked Dec 10), so a distance may be read from either end's row.
 
+- Determinism on the new film drawing path, Dec 11, 12:50 AM MT: frames 0, 45, 123, 240, 359 of `court-sweep` at 960x540, Film setting at 4 samples a frame, in order, reversed, and on a fresh page in a mixed order: all match byte for byte and all five differ. PASS (`out/determinism.json`). The full 16 samples are checked again when the look sample is delivered.
+- Smoke, Dec 11, 12:53 AM MT: live, autopilot and capture all start with no error; the player walks. PASS.
+- Gate, Dec 11, 12:54 AM MT: PASS (23 approved pictures match, no file over 50 MB, no keys, 8.4 GB free, on `build`).
+
 ## Failed QA items
 
 none
@@ -244,6 +287,7 @@ none
 
 - Dec 10, 11:13 PM MT: first status. Plan shared as "Horror VR Game - Master Build Plan" with picture 01. Four decisions asked (quality hours, ElevenLabs cap, Tripo, helpers).
 - Dec 10, 11:46 PM MT: second status. Quality clock confirmed at 36 hours; all Phase 0 steps done; Phase 0 finished; pictures 02 and 03 sent. Three decisions still open (ElevenLabs cap, Tripo, helpers). Next status picture number: 04.
+- Dec 11, about 1:05 AM MT: third status (wake-up run, notification held back: no phase finished, no new decision). Film drawing path working on the grey-box court; pictures 04 and 05 sent. The same three decisions open. Next status picture number: 06.
 
 ## Push log
 
@@ -252,9 +296,12 @@ none
 - Dec 10: `build` at 7a3ad8d (quality clock, clock and gate tools; committed 11:30 PM MT).
 - Dec 10: scaffold, frame interface, helpers and measurements (committed 11:46 PM MT; the commit after 7a3ad8d).
 
+- Dec 11: film drawing path, real moon and skylights, look numbers, material fetcher, Phase 1 steps (committed about 1:00 AM MT).
+
 ## Session log
 
 - Dec 10, 10:38 PM to Dec 10, 2026, 11:07 PM MT: kit written, rules file made and checked, audit done, master plan assembled. Next: repo, wake-up, then the rest of Phase 0.
 - Dec 10, 11:07 PM to 11:27 PM MT: repo pushed, wake-up set, first status, creature descriptions corrected against the approved pictures.
 - Dec 10, 11:27 PM to 11:46 PM MT: quality clock set to 36 hours (Brandon). Blender installed and self-tested. Scaffold: Vite, three r187, seeded random, fixed steps, the museum grey-box from the map data, flashlight with a shadow, dust, keyboard and mouse walking on the free grid. Frame interface and capture mode. Helpers: still, determinism, measure, nav, smoke. Determinism PASS, path search parity PASS. 
 - Dec 10, to 11:51 PM MT: the rules moved to `src/sim/night.js`; identical to the frozen simulator night for night, identical in the browser, balance unchanged. Phase 0 gate met (push succeeded, records written). Next: Phase 1, the Sculpture court look sample: film-quality drawing path first (many samples a frame, soft shadows, beam fog, glow, grain), then stone, oak, brass and glass, then the scanned sculpture, then the still, the Play view and the six second clip. The rules still run a whole night in one call; Phase 2 splits that into steps for a real player, guarded by `npm run balance -- --original`.
+- Dec 11, 12:35 AM to about 1:05 AM MT (wake-up run): Phase 1 started. Film drawing path written and checked on the grey-box court; the moon made a real light through real skylights; look numbers moved to the config; 15 free materials fetched and listed; determinism, smoke and gate PASS. Next: the Blender room builder for the Sculpture court (walls with skirting, panelling and cornice, skylight wells, floor, two UV sets, bake, export), then the loader that swaps it in for the grey-box part, then materials, sculptures, bounce light and reflections.

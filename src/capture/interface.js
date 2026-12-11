@@ -20,6 +20,7 @@ export function installInterface(app) {
     setTier: (name) => app.setTier(name),
     setFormat: (f) => app.setFormat(f),
     loadTake: (name) => app.loadTake(name),
+    setSamples: (n) => app.setSamples(n), // samples averaged per frame in the Film setting
     film: () => app.film(),
     filmState: (n) => app.filmState(n),
     night: () => app.night(),

@@ -9,3 +9,4 @@ tools/vendor/
 *.log
 .DS_Store
 references/drafts/planning/_*
+assets/src/

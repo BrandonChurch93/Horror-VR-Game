@@ -11,6 +11,8 @@ import { buildDust } from './world/dust.js';
 import { makePlayer } from './game/player.js';
 import { TAKES } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
+import { makePipeline } from './core/pipeline.js';
+import { installGrade, makeTorchCookie } from './core/look.js';
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -20,12 +22,23 @@ const seed = Number(params.get('seed') ?? SHOW.seed) >>> 0;
 const note = document.getElementById('note');
 const canvas = document.getElementById('view');
 
+const LOOK = structuredClone(SHOW.look);
+// ?look.exposure=1.4 and the like: try a number without editing the config (the address then says what was drawn)
+for (const [k, v] of params) if (k.startsWith('look.')) {
+  const path = k.slice(5).split('.'); let o = LOOK;
+  for (const p of path.slice(0, -1)) o = o[p];
+  o[path.at(-1)] = v.includes(',') ? v.split(',').map(Number) : Number.isNaN(Number(v)) ? v : Number(v);
+}
+const noAir = params.get('air') === '0';
+const firstTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : 'desktop';
+installGrade();
 const random = new Random(seed);
 const clock = new Clock();
-const renderer = makeRenderer(canvas, { capture });
+const renderer = makeRenderer(canvas, { capture, antialias: SHOW.tiers[firstTier].draw.path === 'direct' });
+const pipeline = makePipeline(renderer);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.FogExp2(0x04060a, 0.018);
+scene.background = null;
+const directFog = new THREE.FogExp2(0x04060a, 0.018); // only where the air is not drawn (Quest)
 const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 140);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
@@ -33,20 +46,47 @@ scene.add(camera);
 const world = buildGreybox(MAP);
 scene.add(world.group);
 scene.add(buildStandIns(MAP));
-const hemi = new THREE.HemisphereLight(0x8fa6c8, 0x1a1612, 0.05);
+const hemi = new THREE.HemisphereLight(LOOK.fill.sky, LOOK.fill.ground, LOOK.fill.level);
 scene.add(hemi);
 
 // the flashlight: in the right hand, a little below and beside the eyes
-const torch = new THREE.SpotLight(0xfff1d6, 90, 32, 0.42, 0.55, 1.5);
+const torch = new THREE.SpotLight(LOOK.torch.color, LOOK.torch.candela, LOOK.torch.reach, LOOK.torch.angle, LOOK.torch.penumbra, 2);
 torch.castShadow = true;
+torch.map = makeTorchCookie(random.fresh('torch lens'));
 torch.shadow.bias = -0.0004;
 torch.shadow.normalBias = 0.02;
-torch.shadow.camera.near = 0.1;
-torch.shadow.camera.far = 34;
+torch.shadow.radius = LOOK.torch.shadowRadius;
+torch.shadow.camera.near = 0.08;
+torch.shadow.camera.far = LOOK.torch.reach;
 scene.add(torch, torch.target);
+
+// the moon: one light for the whole building, through the skylights and the glass roof
+const moon = new THREE.DirectionalLight(LOOK.moon.color, LOOK.moon.lux);
+const moonDir = new THREE.Vector3(...LOOK.moon.dir).normalize();
+moon.castShadow = true;
+moon.shadow.autoUpdate = false;
+moon.shadow.bias = -0.0005;
+moon.shadow.normalBias = 0.03;
+moon.shadow.radius = 2;
+scene.add(moon, moon.target);
+// The moon's shadow map covers the whole building, so no room seen through a doorway is ever lit by mistake.
+// It is drawn once and kept; it is drawn again only when something that moves stands in the moonlight.
+function fitMoon(rect, top) {
+  const [x0, z0, x1, z1] = rect ?? [0, 0, MAP.W, MAP.H];
+  moon.target.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  moon.position.copy(moon.target.position).addScaledVector(moonDir, -60);
+  moon.updateMatrixWorld(true); moon.target.updateMatrixWorld(true);
+  const half = Math.hypot(x1 - x0, z1 - z0) / 2 + (top ?? 12) * 0.35 + 1;
+  const c = moon.shadow.camera;
+  c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = 20; c.far = 75;
+  c.updateProjectionMatrix();
+  moon.shadow.needsUpdate = true;
+}
+fitMoon(null);
+const lights = { torch, moon };
 let dust = null;
 
-let tierName = null, tier = null, take = null, format = { width: 1280, height: 720 };
+let tierName = null, tier = null, take = null, format = { width: 1280, height: 720 }, samplesOverride = null;
 const _dir = new THREE.Vector3(), _off = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 
 function setTier(name) {
@@ -55,6 +95,14 @@ function setTier(name) {
   const d = tier.draw;
   torch.shadow.mapSize.set(d.shadowSize, d.shadowSize);
   if (torch.shadow.map) { torch.shadow.map.dispose(); torch.shadow.map = null; }
+  moon.shadow.mapSize.set(d.moonShadowSize, d.moonShadowSize);
+  if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; }
+  moon.shadow.needsUpdate = true;
+  pipeline.configure(d, LOOK);
+  const direct = d.path === 'direct';
+  scene.fog = direct ? directFog : null;
+  renderer.toneMapping = direct ? THREE.CustomToneMapping : THREE.NoToneMapping;
+  renderer.toneMappingExposure = LOOK.exposure;
   if (dust) { scene.remove(dust); dust.geometry.dispose(); dust.material.dispose(); }
   dust = buildDust(random, d.dust, { x0: 0, x1: MAP.W, z0: 0, z1: MAP.H, h: 4 });
   scene.add(dust);
@@ -70,6 +118,7 @@ function setFormat(f) {
   if (!capture) { canvas.style.width = '100vw'; canvas.style.height = '100vh'; }
   camera.aspect = format.width / format.height;
   camera.updateProjectionMatrix();
+  pipeline.setSize(Math.round(format.width * pr), Math.round(format.height * pr));
   if (dust) dust.material.uniforms.uPx.value = format.height * pr;
   return format;
 }
@@ -80,11 +129,18 @@ function applyView(v) {
   camera.rotation.set(v.pitch, v.yaw, 0);
   if (camera.fov !== v.fov) { camera.fov = v.fov; camera.updateProjectionMatrix(); }
   camera.updateMatrixWorld(true);
-  _off.set(0.22, -0.2, -0.1).applyQuaternion(camera.quaternion);
-  torch.position.copy(camera.position).add(_off);
-  _e.set(v.pitch + v.torch.pitch, v.yaw + v.torch.yaw, 0);
-  _dir.set(0, 0, -1).applyEuler(_e);
+  if (v.torch.pos) {
+    // a flashlight carried by someone the camera is watching
+    torch.position.set(v.torch.pos[0], v.torch.pos[1], v.torch.pos[2]);
+    _dir.set(v.torch.aim[0], v.torch.aim[1], v.torch.aim[2]).sub(torch.position).normalize();
+  } else {
+    _off.set(0.22, -0.2, -0.1).applyQuaternion(camera.quaternion);
+    torch.position.copy(camera.position).add(_off);
+    _e.set(v.pitch + v.torch.pitch, v.yaw + v.torch.yaw, 0);
+    _dir.set(0, 0, -1).applyEuler(_e);
+  }
   torch.target.position.copy(torch.position).addScaledVector(_dir, 10);
+  torch.updateMatrixWorld(true);
   torch.target.updateMatrixWorld(true);
   torch.visible = !!v.torch.on;
   if (dust) {
@@ -99,13 +155,20 @@ function setFlags(f) {
   const hide = f?.hide ?? [];
   for (const o of world.group.children) o.visible = !hide.includes(o.name);
   if (dust) dust.visible = !hide.includes('dust');
-  hemi.intensity = 0.05 + (f?.lift ?? 0);
-  hemi.color.set(f?.lift ? 0xffffff : 0x8fa6c8);
-  hemi.groundColor.set(f?.lift ? 0x8a8a8a : 0x1a1612);
-  scene.fog.density = f?.noFog ? 0 : 0.018;
+  hemi.intensity = LOOK.fill.level + (f?.lift ?? 0);
+  hemi.color.set(f?.lift ? 0xffffff : LOOK.fill.sky);
+  hemi.groundColor.set(f?.lift ? 0x8a8a8a : LOOK.fill.ground);
+  directFog.density = f?.noFog ? 0 : 0.018;
+  moon.visible = !f?.noMoon;
+  flagsNow = f ?? null;
 }
+let flagsNow = null;
 
-function drawView(v) { setFlags(v.flags); applyView(v); renderer.render(scene, camera); }
+// n: the frame number. It seeds the grain and the sample pattern, so the same n always gives the same picture.
+function drawView(v, n = 0) {
+  setFlags(v.flags); applyView(v);
+  pipeline.render(scene, camera, lights, n, { plain: noAir || !!flagsNow?.noFog, samples: samplesOverride ?? undefined });
+}
 
 const app = {
   renderer,
@@ -114,17 +177,24 @@ const app = {
     format, take: take ? { name: take.name, frames: take.frames, fps: take.fps } : null, step: clock.step, gl: glFacts(renderer),
   }),
   setTier, setFormat,
-  loadTake(name) { if (!TAKES[name]) throw new Error('no such take: ' + name); take = TAKES[name]; return { name: take.name, frames: take.frames, fps: take.fps }; },
+  loadTake(name) {
+    if (!TAKES[name]) throw new Error('no such take: ' + name);
+    take = TAKES[name];
+    moon.shadow.needsUpdate = true;
+    return { name: take.name, frames: take.frames, fps: take.fps };
+  },
+  setSamples(n) { samplesOverride = n > 0 ? n : null; return n; },
   film: () => ({ fps: SHOW.film.fps, targetSeconds: SHOW.film.targetSeconds, takes: Object.keys(TAKES), cut: null }),
   filmState(n) { if (!take) throw new Error('load a take first'); return take.view(n); },
   night: () => null, // the rules state, once the rules engine runs in the browser
-  drawFrame(n) { if (!take) throw new Error('load a take first'); drawView(take.view(n)); },
+  drawFrame(n) { if (!take) throw new Error('load a take first'); drawView(take.view(n), n); },
 };
 const ready = installInterface(app);
 
 async function boot() {
   const free = new Uint8Array(await (await fetch(freeUrl)).arrayBuffer());
-  setTier(SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : 'desktop');
+  setTier(firstTier);
+  if (params.get('samples')) samplesOverride = Number(params.get('samples')) || null;
   if (params.get('take')) app.loadTake(params.get('take'));
 
   if (capture) {
@@ -167,7 +237,7 @@ async function boot() {
   const loop = (ms) => {
     clock.feed(last ? (ms - last) / 1000 : 0, () => player.step());
     last = ms;
-    drawView(player.view(clock.alpha, clock.seconds + clock.alpha / 60));
+    drawView(player.view(clock.alpha, clock.seconds + clock.alpha / 60), clock.step);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

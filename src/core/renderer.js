@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 
-export function makeRenderer(canvas, { capture }) {
+export function makeRenderer(canvas, { capture, antialias = false }) {
   const r = new THREE.WebGLRenderer({
-    canvas, antialias: true, alpha: false, stencil: false,
+    canvas, antialias, alpha: false, stencil: false,
     powerPreference: 'high-performance',
     preserveDrawingBuffer: !!capture, // a capture reads the picture back after drawing it
   });
   r.outputColorSpace = THREE.SRGBColorSpace;
-  r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.0;
+  r.autoClear = false; // the drawing path clears what it needs to
+  r.info.autoReset = false; // and counts a whole frame, every pass and sample
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
   return r;

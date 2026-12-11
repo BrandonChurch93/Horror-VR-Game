@@ -32,3 +32,5 @@ try {
   console.table(out.rows);
   console.log('largest', out.largest, '\ncard', out.card);
 } finally { await browser.close(); await site.close(); }
+
+process.exit(0);

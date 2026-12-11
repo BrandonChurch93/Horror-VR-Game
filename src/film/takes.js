@@ -18,11 +18,23 @@ export const TAKES = {
       };
     },
   },
+  // the room's wide view: a fixed camera high in a corner, and a guard's flashlight crossing the floor
+  'court-wide': {
+    name: 'court-wide', frames: 360, fps: 60, room: 'sculpture',
+    view(n) {
+      const t = n / 60, e = ease(Math.min(1, t / 6));
+      const gx = 18.2 - 3.4 * e, gz = 36.9 - 0.7 * e; // the guard's hand, kept clear of the statues so none is lit from a metre away
+      return {
+        t, pos: [19.3, 4.1, 30.8], yaw: yawTo(19.3, 30.8, 8.2, 36.2), pitch: -0.3, fov: 58,
+        torch: { on: true, pos: [gx, 1.3, gz], aim: [9.6 + 1.5 * Math.sin(t * 0.9), 1.9 + 0.5 * Math.sin(t * 1.3), 35.4] },
+      };
+    },
+  },
   // the whole building from above with the ceilings off: a check of the map, never a film shot
   'museum-overview': {
     name: 'museum-overview', frames: 1, fps: 60, room: null,
     view() {
-      return { t: 0, pos: [30, 64, 47], yaw: 0, pitch: -Math.atan2(64, 27), fov: 38, torch: { on: false, yaw: 0, pitch: 0 }, flags: { hide: ['ceilings', 'sky', 'moonlight', 'dust'], lift: 3.4, noFog: true } };
+      return { t: 0, pos: [30, 64, 47], yaw: 0, pitch: -Math.atan2(64, 27), fov: 38, torch: { on: false, yaw: 0, pitch: 0 }, flags: { hide: ['ceilings', 'sky', 'moonlight', 'dust'], lift: 3.4, noFog: true, noMoon: true } };
     },
   },
 };
