@@ -123,6 +123,12 @@ Placed at the listener: the feet land 0.2 m to the left and right in turn.
 | `hand.flashlight.on`, `hand.flashlight.off` | 0.12 | hit | -20 | the state: `player.flashlight` changes | two very short bright clicks 30 ms apart over a small low tick: a slide switch | stand-in |
 | `hand.tablet.up`, `hand.tablet.down` | 0.50 | hit | -20 | the state: `player.tablet` changes | cloth and two short notes (rising for up, falling for down) | stand-in |
 | `hand.tablet.static` | 1.5 | loop | -14 | the state: the tablet is up while `effects.camerasOut` | high-passed noise with 20 small crackles: snow on the screen | stand-in |
+| `breath.calm.in.0`, `breath.calm.in.1` | 1.1 | hit | -24 | no entry of the list asks for a calm breath yet. `breath` with `pace` `calm` (or the feet's `sneak`, `walk`) every step: one breath in and out every 4 s | a band of noise sweeping up (in) or down (out) with a soft swell | stand-in |
+| `breath.hard.in.0`, `breath.hard.in.1` | 0.60 | hit | -24 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `breath`, every step, with `how` `fast` (or `pace` `hard`, `run`): three breaths in four seconds. With `how` `held`: one breath in when the holding starts, and nothing while it lasts | the same, shorter and brighter, with a low band under it | stand-in |
+| `breath.calm.out.0`, `breath.calm.out.1` | 1.4 | hit | -24 | the same entry: the breath out | the same band falling, softer | stand-in |
+| `breath.hard.out.0`, `breath.hard.out.1` | 0.70 | hit | -24 | the same entry: the breath out | the same band falling | stand-in |
+| `heart.beat` | 0.45 | hit | -16 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `heartbeat`, every step it is heard; 64 beats a minute calm to 150 at its hardest, by the entry's `near` (0 to 1; with `hunted` never under 0.6) or `rate`, or with neither by how near the warning music says a creature is. Not placed; not pulled down with the other effects under the music | two low thumps 0.16 s apart (58 and 50 Hz, each with a little of its octave) | stand-in |
+| `cloth.move.0` to `cloth.move.3` (4) | 0.23 to 0.26 | hit | -26 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `cloth`, once for a move, with `why` (`crouch`, `stand`, `hide`, `out`). Also every step with `pace` as for the feet (about one rustle for two footfalls), which no entry asks for yet | a short band of noise with a quick flutter | stand-in |
 
 ## Noise makers
 
@@ -226,7 +232,8 @@ Each creature's sounds come from where its `creature` entry puts it, and move wi
 | `light.dead.resting` | 0.70 | hit | -15 | `dead switch` with why `resting` | a dull clack and a few faint ticks: the breaker still warm | stand-in |
 | `light.snuff` | 1 | hit | -15 | `light put out` (the Lamplighter put the room's light out) | a high ping, a soft breath of low noise and a hum falling away | stand-in |
 | `door.bang` | 1.2 | hit | -5 | `fire door bangs`; placed at the door | a heavy thud, two wooden knocks, a metal ring and a rattle | stand-in |
-| *hour chime, title, the catch hit* | | | | nothing in the list of sounds asks for them yet (see the end of this page) | not made | not made |
+| `hour.chime` | 3.2 | hit | -12 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `hour` (or `hour chime`), once, when the night's clock turns an hour. Not placed: heard wherever the guard is | one stroke of a small bell (392 Hz and four partials) | stand-in |
+| `catch.hit` | 1.6 | hit | -16 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `catch hit` (or `catch`), once, in the scream's step, landing `after` seconds into it. On the creatures' bus, which a scream leaves open; not placed. Its level is set so that the scream and the hit together do not bend the master | a blow with nothing before it: a boom falling from 150 to 42 Hz, a crack of noise, and a low clang dying | stand-in |
 
 ## Film extras
 
@@ -257,7 +264,8 @@ what grows is the distance and nothing else: second by second, a music does not 
 | `music.listener.2` | 8 | loop | -6 | `music`, who `listener`: nearness 0.5 to 1 | four higher tones (2637 to 3520 Hz) the same way, chopped 13 times a second | stand-in |
 | `music.dawn` | 8 | hit | -10 | `dawn` with `chain` true (a win); on the music bus | a wide major chord of seven sawtooth tones opening slowly from dark to bright over 8 s, with a little air | stand-in |
 | `music.dawn.lost` | 6 | hit | -10 | `dawn` with `chain` false (a fault was left broken) | a five-note minor chord closing from bright to dark over 6 s | stand-in |
-| *title, trailer score* | | | | nothing asks for them yet | not made | not made |
+| `music.title` | 16 | loop | -9 | ready and off. Plays while the game shows its title (`game.onScreen`, or `game.phase` in a game without it) once `N.title.on` in `numbers.js` is true; also for a `title` entry every step, which no list gives. On the music bus | a slow low chord of six tones (73 to 294 Hz), each swelling in its own time, a far bell twice in 16 s, and low air | stand-in |
+| *trailer score* | | | | nothing asks for it yet | not made | not made |
 
 ## Speech
 
@@ -278,8 +286,9 @@ a few single reflections ahead of it; no recorded rooms), and a take never repla
 
 ## In the kit's list, not here yet
 
-- The hour chime, the heartbeat, the player's breath and cloth, the title music, the catch hit apart from the scream: no entry of the
-  list of sounds and no part of the state asks for them, so nothing would ever play them.
-- Doors, lockers and curtains apart from getting into and out of a hiding spot: the list gives no door opening or shutting but the
-  fire doors.
+- The hour chime, the heartbeat, breath, cloth and the catch hit are made (see their rows above) and play when the list of sounds
+  gives `hour`, `heartbeat`, `breath`, `cloth` or `catch hit`, which it does from the night builder's `night-05` on (STATED; not on
+  `build` when this was written, so the fields are as the lead passed them on). The title's music is made and switched off.
+- Ordinary doors: a door that the state names in `doors.shut` muffles what is behind it. From `night-05` on the state lists the
+  eight corridor fire doors there while fault J10 lasts (STATED); no other door is ever named.
 - The film extras and the trailer score (see Film extras).

@@ -17,6 +17,7 @@ export const bank = () => (shared ??= makeBank());
 //           ears?: [{ t, x, z, yaw }] the ear between steps (seconds from the start), tail?: seconds after the last step,
 //           beds?: false for no room tone, level?: 0 to 1, fresh?: true to make every cue again }
 // Returns { rate, seconds, dt, ch: 8 Float32Arrays, facts }.
+export const seen = { renders: 0, top: 0 };      // every render so far in this page: how many, and the highest sample of the mix in any of them
 export async function render(script) {
   const dt = RULES.dt, steps = script.steps, seconds = steps.length * dt + (script.tail ?? 1);
   const ctx = new OfflineAudioContext({ numberOfChannels: 8, length: Math.ceil(seconds * RATE), sampleRate: RATE });
@@ -33,7 +34,9 @@ export async function render(script) {
   sound.end(steps.length * dt);
   const buf = await ctx.startRendering();
   const ch = []; for (let i = 0; i < 8; i++) ch.push(buf.getChannelData(i));
-  return { rate: RATE, seconds, dt, ch, facts: sound.facts() };
+  let top = 0; for (const x of [ch[0], ch[1]]) for (let i = 0; i < x.length; i++) { const v = x[i] < 0 ? -x[i] : x[i]; if (v > top) top = v; }
+  seen.renders++; if (top > seen.top) seen.top = top;
+  return { rate: RATE, seconds, dt, ch, top, facts: sound.facts() };
 }
 
 // what the sound takes a map point to be: its room, the room's size and kind of echo
