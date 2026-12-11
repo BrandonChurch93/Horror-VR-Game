@@ -10,6 +10,11 @@
 //   --dist                                draw from the built site instead of src/
 //   --mode capture                        the same points through capture mode (a check that live mode's counts are the drawing path's)
 //   --detail                              each row carries the list of pictures and their computed bytes
+//   --light                               how light each standing point is with the flashlight off: mean level of the picture
+//                                         (0 to 255) and the share of it under 2 of 255. Written to out/measure-light.json,
+//                                         with a sheet of the pictures (out/measure-light-<setting>.jpg needs python3 and Pillow)
+//   --same                                what is behind walls left out against everything drawn: the same picture, byte for byte,
+//                                         and the triangles and draw calls of each. Written to out/measure-same.json
 //   --jobs 3                              pages open at once
 // How a point is counted: the page is opened as ?mode=live&tier=<setting>&take=spot&eye=..&aim=.., so it is live mode's
 // renderer, drawing size and settings; one frame is drawn from the point through the same drawView() the live loop
@@ -25,7 +30,7 @@ const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/measure.json'), '
 const SHOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
 const tiers = a.tier ? String(a.tier).split(',') : CFG.tiers;
 const [W, H] = a.size ? String(a.size).split('x').map(Number) : CFG.size;
-let points = CFG.points.map((p) => ({ fov: CFG.fov, torch: 1, ...p }));
+let points = CFG.points.map((p) => ({ fov: CFG.fov, torch: a.light ? 0 : 1, ...p }));
 if (a.point) points = points.filter((p) => String(a.point).split(',').includes(p.id));
 if (a.search) {
   // the court (0..20 by 30..40): eyes on a grid at standing height, eight headings each
@@ -53,6 +58,52 @@ try {
       out.card = info.gl.card;
       // the first frame from a new point also draws what is drawn once (the moon's shadow map): count the second
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
+      if (a.same) {
+        // the picture with what is behind walls left out against the picture with everything drawn: every byte, and the counts of each
+        const r = await page.evaluate(() => {
+          const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2'), play = globalThis.__play?.unseen;
+          if (!play) return null;
+          const shot = () => {
+            g.renderFrame(0);
+            const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+            const f = g.info().gl.frame;
+            return { px, f: { triangles: f.triangles, calls: f.calls, shadowTriangles: f.shadow.triangles, shadowCalls: f.shadow.calls }, last: play.last() };
+          };
+          const differ = (x, y) => { let n = 0, most = 0; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); if (d) { n++; if (d > most) most = d; } } return { bytes: n, largest: most }; };
+          const cut = shot(), again = shot();
+          play.test(false); const whole = shot(); play.test(true);
+          return { cut: cut.f, whole: whole.f, hidden: cut.last, differs: differ(cut.px, whole.px), control: differ(cut.px, again.px) };
+        });
+        await page.close();
+        if (!r) throw new Error('this build has no switch for what is behind walls (globalThis.__play.unseen)');
+        const row = { tier, point: p.id, samePicture: r.differs.bytes === 0, bytesDifferent: r.differs.bytes, largestDifference: r.differs.largest, controlBytesDifferent: r.control.bytes,
+          unitsHidden: r.hidden?.hidden ?? 0, triangles: r.cut.triangles, trianglesWhole: r.whole.triangles, calls: r.cut.calls, callsWhole: r.whole.calls,
+          shadowTriangles: r.cut.shadowTriangles, shadowTrianglesWhole: r.whole.shadowTriangles };
+        if (errors.length) row.errors = errors;
+        rows.set(p.id, row); console.log(JSON.stringify(row));
+        return;
+      }
+      if (a.light) {
+        // the picture itself, read back straight after it is drawn: luminance is 0.2126 R + 0.7152 G + 0.0722 B of the 8-bit values
+        const l = await page.evaluate(() => {
+          const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2');
+          g.renderFrame(0);
+          const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          let sum = 0, under = 0;
+          for (let i = 0; i < px.length; i += 4) { const v = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; sum += v; if (v < 2) under++; }
+          g.renderFrame(0);
+          return { mean: sum / (w * h), under: under / (w * h), png: c.toDataURL('image/png') };
+        });
+        await page.close();
+        const dir = path.join(ROOT, 'out/measure-light'); fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, `${tier}-${p.id}.png`), Buffer.from(l.png.split(',')[1], 'base64'));
+        const row = { tier, point: p.id, meanLevel: +l.mean.toFixed(2), shareUnder2of255: +l.under.toFixed(4) };
+        if (errors.length) row.errors = errors;
+        rows.set(p.id, row); console.log(JSON.stringify(row));
+        return;
+      }
       await page.close();
       if (!f) throw new Error('this build does not report the counts of a frame (info().gl.frame): ' + errors.join(' | '));
       const row = {
@@ -103,6 +154,22 @@ try {
     await page.close();
   }
 
+  if (a.same) {
+    out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, live mode, flashlight on: the same picture byte for byte, and the counts of each';
+    const file = path.join(ROOT, 'out/measure-same.json');
+    fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
+    console.table(out.rows);
+    console.log('wrote', path.relative(ROOT, file));
+    await browser.close(); await site.close(); process.exit(out.rows.every((r) => r.samePicture) ? 0 : 1);
+  }
+  if (a.light) {
+    out.what = 'how light each standing point is with the flashlight off, live mode: mean level of the picture (0 to 255) and the share of it under 2 of 255';
+    const file = path.join(ROOT, 'out/measure-light.json');
+    fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
+    console.table(out.rows);
+    console.log('wrote', path.relative(ROOT, file), 'and the pictures in out/measure-light/');
+    await browser.close(); await site.close(); process.exit(0);
+  }
   const file = path.join(ROOT, a.search ? 'out/measure-search.json' : 'out/measure.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');

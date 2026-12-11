@@ -1,0 +1,95 @@
+import * as THREE from 'three';
+
+// What the Play settings (quest, desktop) add to a frame so that a player's eyes can always see: the look says
+// "Never fully black. A low blue floor of light keeps every silhouette readable, so a creature in view can always be seen".
+//   floorLight     a low light from everywhere on the grey-box rooms' surfaces, which have no baked light of their own
+//                  and are near black with the flashlight off. A finished room is left alone: its light is its bake.
+//   creatureGlow   a little light on the edges of a creature's body, so that its shape reads against what is behind it
+//                  in the dark without the body itself being made bright.
+// Both are numbers of a setting (config/showcase.json, tiers.<setting>.draw). The Film setting names neither: the two
+// colours below are then black, each shader adds nothing, and the picture is the one it was.
+// The drawing path sets them (pipeline.configure); a material takes one with floorLit() or readable().
+
+export const PLAY = {
+  floor: { value: new THREE.Color(0, 0, 0) },
+  glow: { value: new THREE.Color(0, 0, 0) },
+  edge: { value: new THREE.Vector2(0.12, 2) },   // [share of a box face, from its border in, that glows; sharpness of the rim on anything rounded]
+};
+
+// { level, tint }: tint is a colour as written in the look ('#8fa6c8'), level multiplies it; no entry is black
+const tinted = (c, v) => { if (v && v.level > 0) c.set(v.tint).multiplyScalar(v.level); else c.setRGB(0, 0, 0); };
+
+// draw: the setting's draw numbers
+export function setPlay(draw) {
+  tinted(PLAY.floor.value, draw?.floorLight);
+  tinted(PLAY.glow.value, draw?.creatureGlow);
+  PLAY.edge.value.set(draw?.creatureGlow?.edge ?? 0.12, draw?.creatureGlow?.rim ?? 2);
+  return PLAY;
+}
+
+// adds lines to a standard material's shader, keeping any change the material already carries and its programs apart
+function add(material, key, change) {
+  if (material.userData[key]) return material;
+  material.userData[key] = true;
+  const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;
+  const ownKey = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey : null;
+  material.onBeforeCompile = (shader, renderer) => {
+    if (own) own(shader, renderer);
+    change(shader);
+  };
+  material.customProgramCacheKey = () => key + (ownKey ? '+' + ownKey.call(material) : '');
+  material.needsUpdate = true;
+  return material;
+}
+const swap = (src, from, to) => {
+  if (!src.includes(from)) throw new Error('the Play settings\' light does not fit this version of three: missing "' + from + '"');
+  return src.replace(from, to);
+};
+
+// A grey-box surface: the floor light reaches it from everywhere, a little more from above than from below.
+export function floorLit(material) {
+  return add(material, 'playFloor', (shader) => {
+    shader.uniforms.uPlayFloor = PLAY.floor;
+    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', '#include <common>\nuniform vec3 uPlayFloor;'),
+      '#include <lights_fragment_maps>', [
+        '#if defined( RE_IndirectDiffuse )',
+        '\tirradiance += uPlayFloor * ( 0.75 + 0.25 * inverseTransformDirection( geometryNormal, viewMatrix ).y );',
+        '#endif',
+        '#include <lights_fragment_maps>',
+      ].join('\n'));
+  });
+}
+
+// A creature's body takes the setting's glow on its edges only, so that its shape reads against a dark wall (the edges are
+// lighter than the wall) and against a lit one (its faces stay as dark as the room leaves them); the body is never made
+// bright. Give it the creature's root (every standard material under it is changed) or one material.
+//   a box part: a line along the border of each face, `edge` of the face wide (a box has no rounded edge to catch a rim
+//   light); a part too thin on the screen to show a line takes that share of the glow and no more;
+//   anything else (a ball, a modelled creature): a rim where the surface turns away from the eye, sharper with `rim`.
+export function readable(thing) {
+  if (thing?.isObject3D) {
+    thing.traverse((o) => { if (o.isMesh && o.material?.isMeshStandardMaterial) glowing(o.material, o.geometry?.type === 'BoxGeometry'); });
+    return thing;
+  }
+  return glowing(thing, false);
+}
+function glowing(material, faces) {
+  return add(material, faces ? 'playGlowFaces' : 'playGlowRim', (shader) => {
+    shader.uniforms.uPlayGlow = PLAY.glow;
+    shader.uniforms.uPlayEdge = PLAY.edge;
+    if (faces) {
+      shader.vertexShader = swap(swap(shader.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vPlayUv;'),
+        '#include <begin_vertex>', '#include <begin_vertex>\n\tvPlayUv = uv;');
+    }
+    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', '#include <common>\nuniform vec3 uPlayGlow;\nuniform vec2 uPlayEdge;' + (faces ? '\nvarying vec2 vPlayUv;' : '')),
+      '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (faces ? [
+        '\t{',
+        '\t\tvec2 playD = min( vPlayUv, 1.0 - vPlayUv );                                        // share of the face to its border',
+        '\t\tvec2 playLine = clamp( ( uPlayEdge.x - playD ) / max( fwidth( vPlayUv ), vec2( 1e-6 ) ) + 0.5, 0.0, 1.0 );   // a part thinner than a pixel takes its share of the line, so it never fills',
+        '\t\ttotalEmissiveRadiance += uPlayGlow * max( playLine.x, playLine.y );',
+        '\t}',
+      ] : [
+        '\ttotalEmissiveRadiance += uPlayGlow * pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), uPlayEdge.y );',
+      ]).join('\n'));
+  });
+}
