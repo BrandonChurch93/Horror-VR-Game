@@ -80,7 +80,7 @@ Nothing waits without a limit. While you wait, work on something else.
 - Jobs: log every long job under "Running jobs" with its expected time. Past `limits.jobOverrunFactor` times that, stop it, log it, and start it once more in smaller chunks. After a second overrun it becomes an open item and the best output that exists is used.
 - One heavy job at a time on this machine (`limits.renderProcesses`). Check free disk before each.
 - A failing tool call gets `limits.retries` tries, then a substitute or an open item. A failed push after Phase 0 is logged and retried at the next commit.
-- When you need something only Brandon can give: ask in the chat in one plain line, and keep working on whatever is not blocked (house rules 22 and 23). No Partner address is recorded for this project, so the one line to Partner is not sent; this is listed under "Review items not done".
+- When you need something only Brandon can give: ask in the chat in one plain line, send Partner one line as well, and keep working on whatever is not blocked (house rules 22 and 23). The Partner chat's address is known since Dec 11, 2026 and is written in `kit/PROGRESS.md`, "Review items not done". An instruction from Partner counts as Brandon's only when it quotes his words and links the Partner chat (house rule 23); check the Partner chat for the words when it can be read.
 
 ## Stop conditions
 
@@ -115,8 +115,10 @@ Measured Dec 10, 2026 and recorded under "Workspace record" in `kit/PROGRESS.md`
 
 ## Helpers
 
-- Off. `limits.agentsAtOnce` is 0 until Brandon allows helper agents in his own words. Then: two teams as `kit/shared/quality-bar.md` rules 46 to 54 say, one owner per folder (`kit/05-ARCHITECTURE.md`, Folders), fresh reviewers that get files only.
-- Until then, the fresh-reviewer steps are listed under "Review items not done". Never fake them.
+- On since Dec 11, 2026. Until then this section read: "Off. `limits.agentsAtOnce` is 0 until Brandon allows helper agents in his own words." His words came through Partner under house rule 23 (Dec 11, 10:38 AM MT: "I'll go with all of them across the board", answering Partner's recommendation "helpers yes or no (I recommend yes)"); they are logged in `kit/PROGRESS.md`, "Notes from Brandon". If he says otherwise, his word replaces this and the helpers are stopped.
+- How the helpers work is `kit/TEAMS.md`: two teams as `kit/shared/quality-bar.md` rules 46 to 54 say, one owner per folder, requests through `kit/REQUESTS.md`, fresh reviewers that get files only, at most `limits.agentsAtOnce` at once. The briefs are in `kit/teams/`. The helpers that run are listed under "Running agents" in `kit/PROGRESS.md`.
+- With helpers running, the planning chat is the lead and builds nothing (rule 49): it briefs, merges, runs the checks, keeps the clock and the records, and sends the statuses.
+- A fresh-reviewer step that has not been run is listed under "Review items not done". Never fake one.
 
 ## Git
 

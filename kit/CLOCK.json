@@ -5,19 +5,15 @@
     "pickedOn": "2026-12-10",
     "note": "Picked by Brandon, Dec 10, 2026, 11:27 PM MT: \"Set the quality clock to 36 hours\". Starts when the first unit has no stand-in left. No more than half (18) is used before the build work is finished.",
     "added": [],
-    "usedHours": 2.174,
+    "usedHours": 2.497,
     "startedAt": "2026-12-11T14:06:00.000Z",
-    "running": true,
+    "running": false,
     "buildTeamDone": false,
     "check": "not reached",
-    "segment": {
-      "unit": "Room: Sculpture court",
-      "startedAt": "2026-12-11T17:37:28.508Z",
-      "lastTickAt": "2026-12-11T17:54:16.860Z"
-    }
+    "segment": null
   },
-  "lastTickAt": "2026-12-11T17:54:16.860Z",
-  "lastStatusAt": "2026-12-11T17:54:16.860Z",
+  "lastTickAt": "2026-12-11T18:30:44.153Z",
+  "lastStatusAt": "2026-12-11T18:30:44.153Z",
   "log": [
     {
       "at": "2026-12-11T14:20:04.068Z",
@@ -103,6 +99,25 @@
       "at": "2026-12-11T17:37:28.508Z",
       "event": "begin",
       "unit": "Room: Sculpture court"
+    },
+    {
+      "at": "2026-12-11T17:58:40.919Z",
+      "event": "end",
+      "unit": "Room: Sculpture court",
+      "minutes": 4.4,
+      "usedHours": 2.247
+    },
+    {
+      "at": "2026-12-11T18:06:59.687Z",
+      "event": "begin",
+      "unit": "Room: Sculpture court"
+    },
+    {
+      "at": "2026-12-11T18:22:00.431Z",
+      "event": "end",
+      "unit": "Room: Sculpture court",
+      "minutes": 5.8,
+      "usedHours": 2.497
     }
   ]
 }
