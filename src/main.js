@@ -321,23 +321,30 @@ async function boot() {
   // at most 6 steps go by between pictures, and a picture is always drawn at the step the game changes from one to the next.
   let speed = bot ? Math.max(1, Math.floor(Number(params.get('speed')) || 1)) : 1;
   app.speed = (k) => { if (bot && k >= 1) speed = Math.floor(k); return speed; };
-  let last = 0;
+  let last = 0, xr = null;
   const loop = (ms) => {
+    const dt = last ? (ms - last) / 1000 : 0;
+    last = ms;
+    if (xr && xr.frame(dt)) return;                          // a headset is on: the VR code stepped and drew this picture
     if (speed > 1) {
       const was = game.phase, most = was === 'night' ? speed : Math.min(speed, 6);
       for (let k = 0; k < most && game.phase === was; k++) clock.advance(() => game.step());
       clock.alpha = 0;
-    } else clock.feed(last ? (ms - last) / 1000 : 0, () => game.step());
-    last = ms;
+    } else clock.feed(dt, () => game.step());
     drawView(game.frame(clock.alpha), clock.step);
   };
 
   // ==== HOOKS ==== (R6) The other helpers' lines go here and nowhere else in this file: each is one import at the top,
-  // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: onSounds, source, body, state,
-  // screen, phase), `app` (window.__game), `renderer`, `scene`, `camera`, `canvas`, `clock`, `params`, `tierName`.
-  //   sound:         attachSound(game)                         game.onSounds(fn): see src/game/SOUNDS.md
-  //   VR:            attachXR({ renderer, camera, game })      the input interface: see src/game/input.js
-  //   Play settings: the probe and the loading step
+  // on a line ending `// HOOK`, and one call below. What a hook may use: `game` (src/game/game.js: step, frame, onSounds,
+  // setSource, body, state, screen, phase), `app` (window.__game), `renderer`, `scene`, `camera`, `canvas`, `clock`, `params`.
+  //   sound (src/audio/):  attachSound(game)        game.onSounds(fn): see src/game/SOUNDS.md
+  //   VR (src/xr/, R9), live mode only; its lines wait here until src/xr/ is on `build`:
+  //     if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
+  //       player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
+  //     `player` is now the game's body (game.body.state: x, z, yaw, pitch, eye), not the old src/game/player.js, which is gone.
+  //     In a headset the night must still step: clock.feed(dt, () => game.step()), the view from game.frame(clock.alpha),
+  //     and the sticks reach the body through game.setSource(source) (src/game/input.js), never by moving the body.
+  //   Play settings:       the probe and the loading step
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset
