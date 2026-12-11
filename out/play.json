@@ -2802,6 +2802,288 @@
    ]
   }
  },
- "lines": [],
- "run": null
+ "lines": [
+  {
+   "kind": "flow",
+   "id": "title",
+   "what": "the title is up, with the name",
+   "result": "PASS",
+   "measured": {
+    "phase": "title",
+    "name": true,
+    "startLine": true,
+    "keysListed": "8 of 8"
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "start",
+   "what": "a click starts the night, at the desk in the Security office, flashlight on, tablet down",
+   "result": "PASS",
+   "measured": {
+    "phase": "night",
+    "at": [
+     23,
+     37.4
+    ],
+    "desk": [
+     23,
+     37.4
+    ],
+    "room": "office",
+    "flashlightAtStep1": true,
+    "flashlightNow": true,
+    "tablet": false,
+    "clock": "12:01 AM",
+    "pointerLock": true
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "key-W",
+   "what": "W moves forward",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.57,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     31.62,
+     26.85
+    ],
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "key-S",
+   "what": "S moves back",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.53,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     28.52,
+     26.85
+    ],
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "key-A",
+   "what": "A moves left",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.47,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     25.38
+    ],
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "key-D",
+   "what": "D moves right",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.67,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     28.52
+    ],
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "mouse",
+   "what": "the mouse turns: right turns right, up looks up",
+   "result": "PASS",
+   "measured": {
+    "right200px": {
+     "yaw": -0.44,
+     "degrees": -25.2
+    },
+    "up100px": {
+     "pitch": 0.22,
+     "degrees": 12.6
+    },
+    "pointerLock": true,
+    "before": -1.571
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "speed-walk",
+   "what": "W walks at 2 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 2,
+    "metresASecond": {
+     "mean": 2,
+     "lowest": 2,
+     "highest": 2
+    },
+    "wholeSteps": 10,
+    "paceInState": [
+     "walk"
+    ],
+    "stepsNamingThePaceInSounds": 12,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "speed-run",
+   "what": "Shift runs at 4 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 4,
+    "metresASecond": {
+     "mean": 4,
+     "lowest": 4,
+     "highest": 4
+    },
+    "wholeSteps": 11,
+    "paceInState": [
+     "run"
+    ],
+    "stepsNamingThePaceInSounds": 13,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "speed-sneak",
+   "what": "Ctrl sneaks at 1 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 1,
+    "metresASecond": {
+     "mean": 1,
+     "lowest": 1,
+     "highest": 1
+    },
+    "wholeSteps": 10,
+    "paceInState": [
+     "sneak"
+    ],
+    "stepsNamingThePaceInSounds": 12,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "crouch",
+   "what": "C crouches and stands",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "eyeStanding": 1.62,
+    "eyeCrouched": 1,
+    "eyeStandingAgain": 1.612,
+    "wanted": {
+     "standing": 1.62,
+     "crouched": 1
+    },
+    "crouchedWalkMetresASecond": 1,
+    "stepsToCrouch": 2,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "flashlight",
+   "what": "F turns the flashlight off and on",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "before": true,
+    "stepsToOff": 1,
+    "stepsToOn": 1,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "tablet",
+   "what": "Tab lifts the tablet and lowers it",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "stepsToLift": 2,
+    "onScreenWhenUp": true,
+    "stepsToLower": 1,
+    "onScreenWhenDown": false,
+    "tries": 1
+   }
+  },
+  {
+   "kind": "flow",
+   "id": "errors",
+   "what": "no page errors in the two nights of the flow",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   }
+  }
+ ],
+ "run": {
+  "flow": {
+   "seed": 1,
+   "look": "quick",
+   "places": {
+    "open": {
+     "x": 30.05,
+     "z": 26.85,
+     "room": 3.2,
+     "in": "hall"
+    },
+    "run": {
+     "z": 11.75,
+     "x0": 0.45,
+     "x1": 48.45,
+     "len": 48.1,
+     "room": "corridor"
+    }
+   },
+   "commit": "445ca65",
+   "pass": 14,
+   "fail": 0,
+   "notTested": 0
+  }
+ }
 }

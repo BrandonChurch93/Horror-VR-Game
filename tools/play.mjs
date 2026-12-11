@@ -1,0 +1,37 @@
+// npm run play                              every kind, one line a thing, PASS or FAIL, with what was measured
+// npm run play -- --only flow,cameras       some kinds only (flow, cameras, switches, hides, makers, faults, catch, dawn)
+// npm run play -- --only flow --look full   the same lines drawn as a player gets it (slow in a test browser with no graphics card)
+// npm run play -- --shots                   also keeps the pictures of each kind in out/play/ (not committed)
+// npm run play -- --dev                     from the dev server, not from dist/ (default: `npm run build` first, then dist/)
+//
+// The hand-play check. The tests' own `window.__game.put` stands the player in front of a thing; everything after that is the
+// real keys and the real mouse. What should happen comes from the kit and config/rules.json. Nothing waits on seconds: every
+// wait counts steps of the rules (tools/play-lib.mjs). The record is out/play.json (`lines`), one kind replaced at a time.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { args, ROOT } from './lib/harness.mjs';
+import { openSite, saveLines } from './play-lib.mjs';
+
+const KINDS = ['flow', 'cameras', 'switches', 'hides', 'makers', 'faults', 'catch', 'dawn'];
+const a = args({});
+const only = typeof a.only === 'string' ? a.only.split(',') : KINDS;
+if (!fs.existsSync(path.join(ROOT, 'out/play.json'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/play-list.mjs')], { stdio: 'inherit' });
+if (!a.dev && !a.nobuild) execFileSync('npm', ['run', 'build', '--silent'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
+const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
+const ctx = await openSite({ dist: !a.dev });
+let fail = 0, pass = 0, none = 0;
+try {
+  for (const k of KINDS) {
+    if (!only.includes(k)) continue;
+    const file = path.join(ROOT, 'tools', `play-${k}.mjs`);
+    if (!fs.existsSync(file)) { console.log(`-- ${k}: not written yet`); continue; }
+    console.log(`-- ${k}`);
+    const mod = await import(file);
+    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, seed: a.seed !== undefined ? Number(a.seed) : undefined });
+    for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
+    saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length });
+  }
+} finally { await ctx.close(); }
+console.log(`PLAY ${fail ? 'FAIL' : 'PASS'}: ${pass} pass, ${fail} fail${none ? `, ${none} not tested` : ''}`);
+process.exit(fail ? 1 : 0);
