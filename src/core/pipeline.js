@@ -28,7 +28,7 @@ const AIR = /* glsl */`
   uniform float uSeed, uDensity, uMaxDist;
   uniform vec3 uAmbient;
   uniform vec3 uTPos, uTDir, uTColor; uniform float uTConeCos, uTPenCos, uTTan, uTDist, uTSoft2, uTOn; uniform mat4 uTShadowM; uniform sampler2DShadow tTShadow;
-  uniform vec3 uMDir, uMColor; uniform float uMOn; uniform mat4 uMShadowM; uniform sampler2DShadow tMShadow;
+  uniform vec3 uMDir, uMColor, uMSideA, uMSideB; uniform float uMOn, uMSoft; uniform mat4 uMShadowM; uniform sampler2DShadow tMShadow;
   varying vec2 vUv;
   ${TORCH_PROFILE_GLSL}
   float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -91,9 +91,20 @@ const AIR = /* glsl */`
       vec3 m = vec3(0.0);
       float ph = phase(dot(uMDir, -rd));
       float dt = tMax / float(MOON_STEPS);
+      // The edge of a moon shaft is soft (look.air.moonSoft, metres): each stop asks the shadow map at a point moved
+      // a little sideways, across the moon's direction, inside a disc of that radius. With a hard edge, an eye that
+      // stands in the plane of a shaft's side sees that plane as one dead-straight line from the top of the picture
+      // to the bottom, lit air on one side and none on the other (fault F5).
+      float ja = fract(ign(gl_FragCoord.xy + 37.0) + uSeed * 0.7548776662);
+      float jr = fract(ign(gl_FragCoord.yx + 91.0) + uSeed * 0.5698402910);
       for (int i = 0; i < MOON_STEPS; i++) {
         float t = (float(i) + fract(j + 0.37 + float(i) * 0.5698402910)) * dt;
         vec3 p = uCamPos + rd * t;
+        if (uMSoft > 0.0) {
+          float a = 6.28318531 * fract(ja + float(i) * 0.61803398875);
+          float rr = uMSoft * sqrt(fract(jr + float(i) * 0.7548776662));
+          p += (uMSideA * cos(a) + uMSideB * sin(a)) * rr;
+        }
         m += lit(tMShadow, uMShadowM, p) * exp(-uDensity * t);
       }
       sum += uMColor * m * (ph * dt * uDensity);
@@ -199,7 +210,7 @@ export function makePipeline(renderer) {
       tDepth: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
       uSeed: { value: 0 }, uDensity: { value: 0.03 }, uMaxDist: { value: 60 }, uAmbient: { value: new THREE.Color() },
       uTPos: { value: new THREE.Vector3() }, uTDir: { value: new THREE.Vector3() }, uTColor: { value: new THREE.Color() }, uTConeCos: { value: 0 }, uTPenCos: { value: 0 }, uTTan: { value: 1 }, uTDist: { value: 40 }, uTSoft2: { value: 0.2 }, uTOn: { value: 0 }, uTShadowM: { value: new THREE.Matrix4() }, tTShadow: { value: null },
-      uMDir: { value: new THREE.Vector3() }, uMColor: { value: new THREE.Color() }, uMOn: { value: 0 }, uMShadowM: { value: new THREE.Matrix4() }, tMShadow: { value: null },
+      uMDir: { value: new THREE.Vector3() }, uMColor: { value: new THREE.Color() }, uMSideA: { value: new THREE.Vector3() }, uMSideB: { value: new THREE.Vector3() }, uMSoft: { value: 0 }, uMOn: { value: 0 }, uMShadowM: { value: new THREE.Matrix4() }, tMShadow: { value: null },
     }, { defines: { TORCH_STEPS: draw.airTorchSteps ?? 12, MOON_STEPS: draw.airMoonSteps ?? 12 } });
   }
 
@@ -234,6 +245,10 @@ export function makePipeline(renderer) {
     if (mOn) {
       u.uMDir.value.setFromMatrixPosition(moon.target.matrixWorld).sub(_d.setFromMatrixPosition(moon.matrixWorld)).normalize();
       u.uMColor.value.copy(moon.color).multiplyScalar(moon.intensity * (look.air.moonGain ?? 1));
+      // two directions across the moon's own, for the soft edge of its shafts
+      u.uMSideA.value.crossVectors(u.uMDir.value, Math.abs(u.uMDir.value.y) < 0.9 ? _u.set(0, 1, 0) : _u.set(1, 0, 0)).normalize();
+      u.uMSideB.value.crossVectors(u.uMDir.value, u.uMSideA.value).normalize();
+      u.uMSoft.value = Math.max(0, look.air.moonSoft ?? 0);
       u.uMShadowM.value.copy(moon.shadow.matrix);
       u.tMShadow.value = moon.shadow.map.depthTexture;
     }
