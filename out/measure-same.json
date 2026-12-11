@@ -1,7 +1,7 @@
 {
   "what": "what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, live mode, flashlight on: the same picture byte for byte, and the counts of each",
-  "when": "2026-12-11T22:44:03.731Z",
-  "commit": "43c9eff",
+  "when": "2026-12-11T23:17:15.761Z",
+  "commit": "2b74418",
   "gpu": false,
   "window": "1280x720",
   "rows": [
