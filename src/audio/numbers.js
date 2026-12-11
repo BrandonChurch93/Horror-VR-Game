@@ -108,7 +108,7 @@ export const N = {
     wet: 0.9,              // the splash beside the footfall on a flooded floor
     side: 0.2,             // m: how far left and right of the ear the two feet land
   },
-  // the guard's own body and the screens: the six cues the kit lists that the list of sounds does not name yet (R17)
+  // the guard's own body and the screens: the six cues of the kit that the list of sounds names from `night-05` on (R17)
   heart: {
     rate: [64, 150],       // beats a minute: calm, and at its hardest
     level: [0.5, 1],       // the same two ends. How hard is the entry's `near` or `fear` (0 to 1) or its `rate`; with none, how near the warning music says a creature is
