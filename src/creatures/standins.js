@@ -1,0 +1,155 @@
+import * as THREE from 'three';
+import { BODY_DT } from '../core/time.js';
+
+// The three creature stand-ins for the grey-box night: true size, jointed boxes, moving between the rules' steps and never still
+// (the Statue holds perfectly still while a light is on it, and stands as a statue until it wakes).
+// Heights come from data/map.json (creatures[].tall). Local forward is -z.
+const TAU = Math.PI * 2;
+
+function part(w, h, d, color, glow = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.75, emissive: color, emissiveIntensity: glow }));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+// a limb that hangs from a joint: the joint is the group's origin, the box hangs below it
+function limb(w, len, d, color, glow) {
+  const g = new THREE.Group(), b = part(w, len, d, color, glow);
+  b.position.y = -len / 2; g.add(b);
+  return g;
+}
+function ball(rx, ry, rz, color, glow = 0) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: color, emissiveIntensity: glow }));
+  m.scale.set(rx, ry, rz); m.castShadow = true;
+  return m;
+}
+
+// 3.0 m and far too thin: dark suit, bronze egg head, bronze hands at the knees
+function statue(H) {
+  const root = new THREE.Group(), suit = '#1b1a1c', bronze = '#6e5a3c', hip = H * 0.485, sh = H * 0.84;
+  const body = new THREE.Group(); body.position.y = hip; root.add(body);          // leans and sways from the hips
+  const torso = part(0.36, sh - hip + 0.04, 0.2, suit, 0.05); torso.position.y = (sh - hip) / 2; body.add(torso);
+  const neck = new THREE.Group(); neck.position.y = sh - hip + 0.04; body.add(neck);
+  const head = ball(0.13, 0.2, 0.15, bronze, 0.18); head.position.y = H - sh - 0.24; neck.add(head);
+  const arms = [-1, 1].map((sx) => { const a = limb(0.075, H * 0.47, 0.09, suit, 0.05); a.position.set(sx * 0.225, sh - hip - 0.03, 0); const hand = part(0.07, 0.24, 0.05, bronze, 0.18); hand.position.y = -H * 0.47 - 0.1; a.add(hand); body.add(a); return a; });
+  const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
+  return { root, body, neck, head, arms, legs, stride: 1.5 };
+}
+// 1.7 m, pale and hunched; the neck leads, the bulb sways in front
+function lamplighter(H, lampR) {
+  const root = new THREE.Group(), pale = '#c9c6c0', hip = H * 0.5;
+  const body = new THREE.Group(); body.position.y = hip; root.add(body);
+  const torso = part(0.36, H * 0.3, 0.24, pale, 0.07); torso.position.set(0, H * 0.13, -0.06); torso.rotation.x = -0.35; body.add(torso);
+  // the neck: three links arching up and forward
+  const n1 = new THREE.Group(); n1.position.set(0, H * 0.27, -0.14); body.add(n1);
+  const s1 = part(0.13, 0.3, 0.13, pale, 0.07); s1.position.y = 0.15; n1.add(s1);
+  const n2 = new THREE.Group(); n2.position.y = 0.3; n1.add(n2);
+  const s2 = part(0.12, 0.3, 0.12, pale, 0.07); s2.position.y = 0.15; n2.add(s2);
+  const n3 = new THREE.Group(); n3.position.y = 0.3; n2.add(n3);
+  const head = ball(0.1, 0.11, 0.13, pale, 0.1); head.position.set(0, 0.06, -0.08); n3.add(head);
+  const jaw = part(0.11, 0.05, 0.14, '#8f8a86', 0.05); jaw.position.set(0, -0.06, -0.1); jaw.rotation.x = 0.35; n3.add(jaw);   // the mouth hangs open
+  const stalk = new THREE.Group(); stalk.position.set(0, 0.15, -0.1); n3.add(stalk);
+  const rod = part(0.025, 0.3, 0.025, pale, 0.07); rod.position.set(0, 0.1, -0.1); rod.rotation.x = -0.9; stalk.add(rod);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffb54a' })); bulb.position.set(0, 0.13, -0.27); stalk.add(bulb);
+  const glow = new THREE.PointLight('#ffb54a', 2.2, lampR * 2, 2); glow.position.copy(bulb.position); stalk.add(glow);
+  const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
+  const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
+  return { root, body, neck: n1, n2, n3, head, stalk, arms, legs, glow, stride: 0.95 };
+}
+// 1.0 m to the tips of the ears, on all fours, no eyes
+function listener(H) {
+  const root = new THREE.Group(), pale = '#c9c6c0', back = H * 0.56;
+  const body = new THREE.Group(); body.position.y = back; root.add(body);
+  const trunk = part(0.44, 0.24, 0.95, pale, 0.07); body.add(trunk);
+  const neck = new THREE.Group(); neck.position.set(0, 0.04, -0.5); body.add(neck);
+  const head = ball(0.16, 0.14, 0.19, pale, 0.1); head.position.set(0, 0.06, -0.14); neck.add(head);
+  const jaw = new THREE.Group(); jaw.position.set(0, 0, -0.14); neck.add(jaw);                     // shut until it has you
+  const mouth = part(0.2, 0.05, 0.2, '#3a1012', 0.25); mouth.position.set(0, -0.04, -0.1); jaw.add(mouth);
+  const ears = [-1, 1].map((sx) => { const e = new THREE.Group(); e.position.set(sx * 0.13, 0.14, -0.1); const flap = part(0.05, H * 0.3, 0.16, '#d9a7a7', 0.1); flap.position.y = H * 0.15; e.add(flap); e.rotation.z = -sx * 0.35; neck.add(e); return e; });
+  const legs = [[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]].map(([sx, z]) => { const l = limb(0.07, back, 0.07, pale, 0.07); l.position.set(sx * 0.24, 0, z); l.rotation.z = sx * 0.18; body.add(l); return l; });
+  return { root, body, neck, head, jaw, ears, legs, stride: 0.7 };
+}
+
+const yawTo = (dx, dz) => Math.atan2(-dx, -dz);
+const turnTo = (from, to, most) => { let d = (to - from) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return from + Math.max(-most, Math.min(most, d)); };
+
+// map: data/map.json; rules: config/rules.json
+export function buildCreatures(map, rules) {
+  const group = new THREE.Group(); group.name = 'night creatures';
+  const tall = Object.fromEntries(map.creatures.map((c) => [c.id, c.tall]));
+  const rigs = [statue(tall.statue), lamplighter(tall.lamplighter ?? tall.lamp, rules.lamp.lampR), listener(tall.listener)];
+  // the Statue stands on its plinth until it wakes: the height of whatever it was set on
+  const wake = map.creatures.find((c) => c.id === 'statue').wake;
+  const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
+  const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
+  rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+
+  // One body step. `at` is the three creatures as the night gives them: { awake, mode, lit, x, z, vx, vz }; hear: where the Listener's ears turn (x, z) or null.
+  function step(at, hear) {
+    at.forEach((c, i) => {
+      const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
+      if (!s.has) { s.has = true; s.yaw = i === 0 ? Math.PI : 0; }
+      if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
+      s.t += BODY_DT;
+      s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
+      if (speed > 0.05) { s.yaw = turnTo(s.yaw, yawTo(c.vx, c.vz), 6 * BODY_DT); s.phase += (speed * BODY_DT / r.stride) * TAU; }
+      const w = Math.sin(s.phase), w2 = Math.sin(s.phase * 2), m = s.moving, idle = 1 - m, t = s.t;
+      const hunting = c.mode === 'chase' || c.mode === 'hunt' || c.mode === 'open' ? 1 : 0;
+      if (i === 0) {
+        r.legs[0].rotation.x = w * 0.55 * m; r.legs[1].rotation.x = -w * 0.55 * m;
+        r.arms[0].rotation.x = -w * 0.3 * m + Math.sin(t * 0.9) * 0.05 * idle - hunting * 0.9 * m; r.arms[1].rotation.x = w * 0.3 * m + Math.sin(t * 0.9 + 1.3) * 0.05 * idle - hunting * 0.9 * m;
+        r.body.rotation.x = -0.08 * m - hunting * 0.12 + Math.sin(t * 0.7) * 0.025 * idle; r.body.rotation.z = Math.sin(t * 0.45) * 0.03 * idle + w * 0.03 * m;
+        r.neck.rotation.y = Math.sin(t * 0.6) * 0.5 * idle; r.neck.rotation.z = Math.sin(t * 0.37 + 0.6) * 0.16 * idle + 0.1 * hunting; r.neck.rotation.x = 0.1 + w2 * 0.03 * m;
+      } else if (i === 1) {
+        r.legs[0].rotation.x = w * 0.6 * m; r.legs[1].rotation.x = -w * 0.6 * m;
+        r.arms[0].rotation.x = -w * 0.4 * m - 0.2 + Math.sin(t * 1.3) * 0.08; r.arms[1].rotation.x = w * 0.4 * m - 0.2 + Math.sin(t * 1.3 + 2) * 0.08;
+        r.body.rotation.x = -0.12 - 0.1 * hunting + Math.sin(t * 1.1) * 0.03; r.body.position.y = r.legs[0].position.y + Math.abs(w) * 0.03 * m + Math.sin(t * 1.6) * 0.012;
+        // the neck leads: it reaches forward and weaves, more when it hunts
+        r.neck.rotation.x = -0.5 - 0.25 * hunting + Math.sin(t * 0.9) * 0.1; r.neck.rotation.y = Math.sin(t * 0.55) * (0.45 - 0.2 * hunting);
+        r.n2.rotation.x = -0.55 + Math.sin(t * 0.9 + 0.8) * 0.12; r.n2.rotation.y = Math.sin(t * 0.55 + 0.7) * 0.3;
+        r.n3.rotation.x = -0.35 + Math.sin(t * 1.4) * 0.12; r.stalk.rotation.x = Math.sin(t * 2.1) * 0.25 + w2 * 0.1 * m; r.stalk.rotation.z = Math.sin(t * 1.7) * 0.2;
+        r.glow.intensity = 2.2 + Math.sin(t * 5.3) * 0.25 + Math.sin(t * 13.1) * 0.12;
+      } else {
+        const a = 0.7 * m;
+        r.legs[0].rotation.x = w * a; r.legs[3].rotation.x = w * a; r.legs[1].rotation.x = -w * a; r.legs[2].rotation.x = -w * a;
+        r.body.position.y = r.legs[0].children[0].geometry.parameters.height + Math.abs(w2) * 0.025 * m + Math.sin(t * 2.2) * 0.012 - (c.mode === 'search' ? 0.06 : 0);
+        r.body.rotation.z = w * 0.05 * m + Math.sin(t * 0.8) * 0.03 * idle; r.body.rotation.x = Math.sin(t * 1.1) * 0.03;
+        // the ears turn to a sound before the body does; with nothing to hear they sweep
+        let want = Math.sin(t * 0.8) * 0.9;
+        if (hear) { let d = yawTo(hear[0] - c.x, hear[1] - c.z) - s.yaw; d = ((d + Math.PI) % TAU + TAU) % TAU - Math.PI; want = Math.max(-1.4, Math.min(1.4, d)); }
+        s.ear += (want - s.ear) * 0.2;
+        r.neck.rotation.y = s.ear * 0.6 + Math.sin(t * 1.9) * 0.06; r.neck.rotation.x = Math.sin(t * 1.3) * 0.1 - 0.1 * hunting;
+        r.ears[0].rotation.y = s.ear * 0.5 + Math.sin(t * 3.1) * 0.15; r.ears[1].rotation.y = s.ear * 0.5 + Math.sin(t * 2.7 + 1) * 0.15;
+        r.ears[0].rotation.x = Math.sin(t * 4.3) * 0.08; r.ears[1].rotation.x = Math.sin(t * 3.9 + 0.5) * 0.08;
+      }
+    });
+  }
+  // puts each one where it is for this picture
+  function place(at) {
+    at.forEach((c, i) => {
+      const r = rigs[i], s = st[i];
+      r.root.visible = c.awake || i === 0;                 // the other two wait in their crates until they wake
+      r.root.position.set(c.x, i === 0 ? plinth * (c.awake ? c.up ?? 0 : 1) : 0, c.z);       // up: how much of the step down from the plinth is still to come
+      r.root.rotation.set(0, s.yaw, 0);
+    });
+  }
+  // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake
+  function lunge(i, from, eye, yawToPlayer, k, t) {
+    const r = rigs[i], e = k * k * (3 - 2 * k);
+    const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
+    r.root.visible = true;
+    r.root.rotation.set(0, yawToPlayer, 0);
+    st[i].yaw = yawToPlayer;
+    if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
+    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, 0, 0); }
+    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = -0.9 * e; }       // it rears, the mouth opens
+    // the head ends a forearm from the eyes, whatever the pose: measure where the head is, then move the whole creature
+    r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
+    r.head.getWorldPosition(headAt);
+    const face = rules.stage.catch.reach, hx = eye[0] - (dx / d) * face - headAt.x, hy = eye[1] - headAt.y, hz = eye[2] - (dz / d) * face - headAt.z;
+    r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
+  }
+  const headAt = new THREE.Vector3();
+  const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
+  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); }); }
+  return { group, rigs, step, place, lunge, reset, heights: [0, 1, 2].map(tallOf) };
+}

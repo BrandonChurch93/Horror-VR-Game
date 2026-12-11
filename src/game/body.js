@@ -1,0 +1,192 @@
+import { BODY_DT } from '../core/time.js';
+
+// The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
+// and four times a second tells the rules what it did (human(), the argument of the night's tick).
+// It decides nothing about the night: whether a switch takes, a hiding spot opens or a fault is fixed is the rules' answer.
+//
+// nav: data/nav.json, map: data/map.json, free: data/free.u8, sight: data/sight.u8, rules: config/rules.json
+export function makeBody({ nav, map, free, sight, rules }) {
+  const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
+  const order = { still: 0, sneak: 1, walk: 2, run: 3 };
+  const isFree = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
+  const ok = (x, z) => isFree(x - R, z - R) && isFree(x + R, z - R) && isFree(x - R, z + R) && isFree(x + R, z + R);
+  const blocked = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i < 0 || j < 0 || i >= NX || j >= NY || sight[j * NX + i] !== 0; };
+  function clearLine(x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0, n = Math.max(2, Math.ceil(Math.hypot(dx, dy) / 0.1));
+    for (let i = 1; i < n; i++) { const t = i / n; if (blocked(x0 + dx * t, y0 + dy * t)) return false; }
+    return true;
+  }
+  // the nearest place a body can stand to a point (for things that sit on furniture)
+  function standOff(x, z) {
+    let b = 1e9;
+    for (let j = -30; j <= 30; j++) for (let i = -30; i <= 30; i++) { const px = x + i * 0.05, pz = z + j * 0.05; if (ok(px, pz)) b = Math.min(b, Math.hypot(px - x, pz - z)); }
+    return b;
+  }
+  const byCode = (list) => Object.fromEntries(list.map((o) => [o.code, o]));
+  const mapHide = byCode(map.hides), mapJob = byCode(map.jobs);
+  // everything a hand can act on, with its place in the rules' lists
+  const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
+  const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: h.posture, kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '' }));
+  const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: j.what, fix: mapJob[j.code]?.fix ?? 'Fix it' }));
+  const makers = nav.noise.map((m, i) => {
+    const off = standOff(m.x, m.y);
+    return { i, code: m.code, name: m.name, kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
+      knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush) };
+  });
+
+  // a night starts facing the nearest door of the room it starts in
+  const startYaw = (() => {
+    let best = null, bd = 1e9;
+    for (const d of map.doors) if (d.a === map.start.room || d.b === map.start.room) { const far = Math.hypot(d.x - map.start.x, d.y - map.start.y); if (far < bd - 1e-9) { bd = far; best = d; } }
+    return best ? Math.atan2(-(best.x - map.start.x), -(best.y - map.start.y)) : Math.PI;
+  })();
+  const s = {
+    x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
+    holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false,
+  };
+  let acc = null, useWas = false, hideFrom = null, hideT = 0, flying = [];
+  const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
+
+  function start() {
+    Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
+      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false });
+    for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
+    acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; flying = [];
+  }
+  start();
+
+  const fwd = () => [-Math.sin(s.yaw), -Math.cos(s.yaw)];
+  function say(text) { s.said = text; s.saidUntil = s.steps + 150; }
+
+  // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
+  function findFocus(night) {
+    const [fx, fz] = fwd(); let best = null, bs = 1e9;
+    const consider = (kind, o, x, z, extra) => {
+      const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d > hand.use) return;
+      const facing = d < 0.35 ? 1 : (dx * fx + dz * fz) / d; if (facing < 0.2) return;
+      if (Math.hypot(nav.x[o.node] - s.x, nav.y[o.node] - s.z) > hand.reach || !clearLine(s.x, s.z, nav.x[o.node], nav.y[o.node])) return;
+      const score = d + (1 - facing) * 1.5; if (score < bs) { bs = score; best = { kind, i: o.i, o, ...extra }; }
+    };
+    for (const j of night.jobs) if (j.fixedAt < 0) { const o = jobs.find((q) => q.code === j.code); consider('job', o, o.wx, o.wz, { job: j.idx, left: Math.max(0, j.secs - j.prog) }); }
+    for (const o of switches) consider('switch', o, o.x, o.z);
+    for (const o of hides) consider('hide', o, o.ex, o.ez, { open: night.hideOpen[o.i] === 1 });
+    for (const o of makers) if (o.kind === 'lure') consider('lure', o, o.x, o.z);
+    return best;
+  }
+  function nearestThrowable() {
+    let best = null, bd = hand.use;
+    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
+    return best;
+  }
+  function promptFor(night) {
+    const f = s.focus;
+    if (s.phase === 'hidden') return 'E: get out';
+    if (s.phase !== 'free') return '';
+    if (f?.kind === 'job') return `Hold E: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+    if (f?.kind === 'hide') return f.open ? `E: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
+    if (f?.kind === 'switch') {
+      const r = night.R[f.o.room];
+      return night.roomLit[r] ? 'E: light off' : night.F.dark ? 'E: light switch (the breaker is out)' : night.t < night.coolUntil[r] ? 'E: light switch (the breaker is resting)' : 'E: light on';
+    }
+    if (f?.kind === 'lure') return `E: set it going (${f.o.name})`;
+    if (s.holding >= 0) return `Click: throw (${makers[s.holding].name})`;
+    const t = nearestThrowable(); if (t) return `Click: pick up (${t.name})`;
+    return '';
+  }
+
+  // one body step. `i` is the intent, `night` the rules' night (read only here)
+  function step(i, night) {
+    s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;
+    s.yaw += i.turn[0]; s.pitch = Math.max(-1.45, Math.min(1.45, s.pitch + i.turn[1]));
+    s.torch = !!i.flashlight; s.tablet = !!i.tablet; if (i.cam >= 0) s.cam = i.cam; s.crouch = !!i.crouch;
+    const P = night.P, press = i.use && !useWas; useWas = !!i.use;
+
+    // in, getting into or getting out of a hiding spot: the rules keep the time, the body follows
+    const was = s.phase;
+    s.phase = P.entering > 0 ? 'entering' : P.exiting > 0 ? 'exiting' : P.hidden >= 0 ? 'hidden' : 'free';
+    if (s.phase !== 'free') {
+      const h = hides[P.hidden >= 0 ? P.hidden : P.hideIdx]; s.hidden = h.i;
+      if (s.phase !== was) { hideT = 0; hideFrom = [s.x, s.z]; }
+      hideT += BODY_DT;
+      const low = h.posture === 'crouch' ? hand.crouch : hand.eye;
+      if (s.phase === 'entering') { const k = Math.min(1, hideT / pl.hideEnter); s.x = hideFrom[0] + (h.x - hideFrom[0]) * k; s.z = hideFrom[1] + (h.z - hideFrom[1]) * k; s.eye += (low - s.eye) * 0.2; }
+      else if (s.phase === 'hidden') { s.x = h.x; s.z = h.z; s.eye += (low - s.eye) * 0.2; if (press) acc.leave = true; }
+      else { const k = Math.min(1, hideT / pl.hideExit); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; s.eye += (hand.eye - s.eye) * 0.2; }
+      s.pace = 'still'; s.focus = null; s.prompt = promptFor(night);
+      return;
+    }
+    if (was !== 'free') { const h = hides[s.hidden]; s.x = h.ex; s.z = h.ez; if (!ok(s.x, s.z)) { s.x = nav.x[h.node]; s.z = nav.y[h.node]; } s.px = s.x; s.pz = s.z; s.hidden = -1; }
+
+    // feet
+    let mx = i.move[0], mz = i.move[1]; const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+    const want = s.crouch ? 'sneak' : i.pace === 'run' ? 'run' : i.pace === 'sneak' ? 'sneak' : 'walk';
+    const v = pl[want], sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
+    const dx = (-sin * mz + cos * mx) * v * BODY_DT, dz = (-cos * mz - sin * mx) * v * BODY_DT;
+    const x0 = s.x, z0 = s.z;
+    if (len > 0.01) { if (ok(s.x + dx, s.z)) s.x += dx; if (ok(s.x, s.z + dz)) s.z += dz; }
+    const went = Math.hypot(s.x - x0, s.z - z0);
+    s.pace = went > 1e-4 ? want : 'still';
+    if (order[s.pace] > order[acc.pace]) acc.pace = s.pace;
+    s.eye += ((s.crouch ? hand.crouch : hand.eye) - s.eye) * 0.25;
+
+    // the hand
+    s.focus = findFocus(night);
+    const f = s.focus;
+    if (press && f) {
+      if (f.kind === 'switch') acc.sw = f.i;
+      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(`${f.o.name}: ${f.o.shut}.`); }
+      else if (f.kind === 'lure') acc.lures.push(f.i);
+    }
+    acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
+    if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m) { s.holding = m.i; m.moved = true; } }
+    if (i.throw && s.holding >= 0) {
+      const cp = Math.cos(s.pitch), d = [-sin * cp, Math.sin(s.pitch), -cos * cp];
+      flying.push({ i: s.holding, x: s.x + d[0] * 0.3, y: s.eye - 0.15, z: s.z + d[2] * 0.3, vx: d[0] * hand.throw, vy: d[1] * hand.throw + 1.5, vz: d[2] * hand.throw });
+      s.holding = -1;
+    }
+    if (s.holding >= 0) { const m = makers[s.holding]; m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
+    // things in the air: a fixed-step arc; whatever blocks sight (a wall, a tall cabinet) stops them and they drop
+    for (const p of flying) {
+      p.vy -= hand.gravity * BODY_DT;
+      const nx = p.x + p.vx * BODY_DT, nz = p.z + p.vz * BODY_DT;
+      if (blocked(nx, nz)) { p.vx = 0; p.vz = 0; } else { p.x = nx; p.z = nz; }
+      p.y += p.vy * BODY_DT;
+      const m = makers[p.i]; m.x = p.x; m.z = p.z; m.y = Math.max(0, p.y);
+      if (p.y <= 0) { p.done = true; m.y = 0; if (m.kind === 'shatter') m.broken = true; acc.throws.push({ i: p.i, x: p.x, y: p.z }); }
+    }
+    if (flying.some((p) => p.done)) flying = flying.filter((p) => !p.done);
+    // knocked by the body: only at a walk or a run, never at a sneak or a crouch
+    if (s.pace === 'walk' || s.pace === 'run') for (const m of makers) {
+      if (m.kind === 'lure' || m.moved || m.broken || night.nmDone[m.i] > night.t || acc.bumps.includes(m.i)) continue;
+      if (Math.hypot(m.x - s.x, m.z - s.z) <= m.knock) { acc.bumps.push(m.i); if (m.kind === 'shatter') m.broken = true; }
+    }
+    s.prompt = promptFor(night);
+  }
+
+  // what the rules are told at their next step; the tally starts again
+  function human() {
+    const [fx, fz] = fwd(), a = acc; acc = freshAcc();
+    return { x: s.x, y: s.z, fx, fy: fz, pace: a.pace, flash: s.torch, tablet: s.tablet, hide: a.hide, leave: a.leave, fix: a.fix, sw: a.sw, bumps: a.bumps, throws: a.throws, lures: a.lures };
+  }
+
+  function view(alpha, t) {
+    return {
+      t, pos: [s.px + (s.x - s.px) * alpha, s.peye + (s.eye - s.peye) * alpha, s.pz + (s.z - s.pz) * alpha], yaw: s.yaw, pitch: s.pitch, fov: hand.fov,
+      torch: { on: s.torch, yaw: 0, pitch: 0 },
+    };
+  }
+  // can a body walk the straight line between two places?
+  function walkable(x0, z0, x1, z1) {
+    const dx = x1 - x0, dz = z1 - z0, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1));
+    for (let i = 1; i <= n; i++) if (!ok(x0 + dx * i / n, z0 + dz * i / n)) return false;
+    return true;
+  }
+  // For tests only: stands the body at a place it could walk to, facing a point. A night that uses this is no longer the night of its seed.
+  function put(x, z, faceX, faceZ) {
+    if (s.phase !== 'free' || !ok(x, z)) return false;
+    s.x = s.px = x; s.z = s.pz = z; s.pitch = 0;
+    if (faceX !== undefined && faceZ !== undefined) s.yaw = Math.atan2(-(faceX - x), -(faceZ - z));
+    return true;
+  }
+  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say };
+}
