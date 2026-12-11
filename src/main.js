@@ -20,6 +20,7 @@ import { TAKES, spotTake } from './film/takes.js';
 import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
+import { installXR } from './xr/index.js';
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -307,14 +308,17 @@ async function boot() {
   const player = makePlayer({ start: MAP.start, free, NX: 600, NY: 400, res: 0.1, speeds: RULES.player ?? { walk: 2, run: 4, sneak: 1 } });
   player.bind(canvas);
   note.textContent = 'Click to look. W A S D to walk, Shift to run, Ctrl to sneak, F for the flashlight. Grey-box stand-ins: nothing here is final.';
+  // VR (src/xr): while a headset session runs, xr.frame draws both eyes and the flat drawing below is skipped
+  const xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, player, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player ?? { walk: 2, run: 4, sneak: 1 }, note });
   let last = 0;
   const loop = (ms) => {
-    clock.feed(last ? (ms - last) / 1000 : 0, () => player.step());
+    const dt = last ? (ms - last) / 1000 : 0;
     last = ms;
+    if (xr.frame(dt)) return;
+    clock.feed(dt, () => player.step());
     drawView(player.view(clock.alpha, clock.seconds + clock.alpha / 60), clock.step);
-    requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
+  renderer.setAnimationLoop(loop);   // the page's own frames when flat, the headset's when in VR
   ready();
 }
 boot().catch((e) => { note.textContent = 'Could not start: ' + e.message; console.error(e); });
