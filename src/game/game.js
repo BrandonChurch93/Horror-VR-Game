@@ -147,7 +147,7 @@ export async function makeGame(o) {
       const face = Math.atan2(-(end.from[0] - eye[0]), -(end.from[1] - eye[2])), k = Math.min(1, s / c.turn);
       const l = lunge(s);
       v.yaw = turn(end.yaw0, face, k); v.pitch = end.pitch0 * (1 - k); v.torch.on = l.beam;      // the light catches it
-      if (s <= c.turn + c.face) creatures.lunge(who, end.from, eye, face + Math.PI, l.k, l.t, l.beam);
+      if (s <= c.turn + c.face) creatures.lunge(who, end.from, eye, face + Math.PI, l.k, l.t, l.beam, renderer.xr.isPresenting ? c.weaveHeadset ?? c.weave : c.weave);
       else creatures.dark();                                                              // the black: the flashlight's spill goes out with the picture
       screens.black(s > c.turn + c.face ? 1 : 0);
     }

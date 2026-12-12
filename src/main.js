@@ -176,6 +176,8 @@ function setFormat(f) {
   return format;
 }
 
+// the game's stand-ins' word for the flashlight's spill at a catch; none in a capture
+let catchSpill = null;
 // everything the picture needs for one instant
 function applyView(v) {
   camera.position.set(v.pos[0], v.pos[1], v.pos[2]);
@@ -196,6 +198,7 @@ function applyView(v) {
   torch.updateMatrixWorld(true);
   torch.target.updateMatrixWorld(true);
   torch.visible = !!v.torch.on;
+  catchSpill?.(torch.visible);            // the spill at a catch is the flashlight's: out when the flashlight drawn is out (src/creatures/standins.js)
   if (dust) {
     const u = dust.material.uniforms;
     u.uTime.value = v.t; u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(_dir); u.uOn.value = v.torch.on ? 1 : 0;
@@ -333,6 +336,7 @@ async function boot() {
     },
   });
   standIns.visible = false;                                  // the game has its own, which move
+  catchSpill = game.creatures.flashlightDrawn;
   app.game = game;
   app.night = () => game.state();
   // speed: body steps to a picture in bot mode (1: real time, as a person plays). Outside the night (the catch, dawn, the title)

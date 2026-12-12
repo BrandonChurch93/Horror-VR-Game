@@ -170,7 +170,8 @@ export function buildCreatures(map, rules) {
   // (a stand-in's box of a body is thin; the real creatures bring their own catch), and it does not hold still there: its head weaves
   // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
   // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
-  function lunge(i, from, eye, yawToPlayer, k, t, beam = true) {
+  // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
@@ -184,7 +185,7 @@ export function buildCreatures(map, rules) {
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature
     r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
     r.head.getWorldPosition(headAt);
-    const face = C.reach, w = (C.weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
+    const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
     const hx = eye[0] - (dx / d) * face - (dz / d) * sx - headAt.x, hy = eye[1] + sy - headAt.y, hz = eye[2] - (dz / d) * face + (dx / d) * sx - headAt.z;
     r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
   }
@@ -193,5 +194,9 @@ export function buildCreatures(map, rules) {
   function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
-  return { group, rigs, step, place, lunge, dark, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
+  // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
+  // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
+  // flashlight out of a picture, and the spill then goes with it.
+  function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
+  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
 }
