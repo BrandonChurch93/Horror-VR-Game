@@ -1,9 +1,9 @@
 // The words that tell the player what E does (the prompt), by hand, on the picture the player gets. Two things the lead saw
 // in a scripted night and passed on as R54 (Dec 11, 6:23 PM MT), held here as lines:
 //   light-off-S<n>   at each of the 16 switches with the room's light on, the prompt ("E: light off") can be read on the
-//                    picture. My measure, not the kit's: the reader of words (tesseract) is given the prompt's part of the
-//                    picture as it is, three times bigger and nothing brightened, and must give back the prompt's words (two
-//                    letters wrong allowed). The line also gives how far the ink stands from what is behind it, as a ratio
+//                    picture. My measure, not the kit's: the reader of words (tesseract) is given the plate the words stand
+//                    on as it is, three times bigger and nothing brightened, and must give back the prompt's words (two
+//                    letters wrong allowed). The line also gives how far the words stand from the plate, as a ratio
 //                    (see `ink` in play-lib), with the room dark ("E: light on") and with it lit.
 //   tablet-prompt    stood at an open hiding spot with the tablet lifted, the prompt for E is not on the picture (the lead's
 //                    reading in R54: no prompt while the tablet is up). The line gives what the state says and what the reader
@@ -15,6 +15,12 @@ import { openPage, makeLines, round, rules, map, stepsFor, ink, words, holds, sa
 
 export const kind = 'prompts';
 const BOX = [0.15, 0.79, 0.85, 0.855];
+// Since `night-07` the words stand on a dark plate (MEASURED on pictures of b0b2a30 at 960 by 540: rows 424 to 453, and for
+// "E: light off" columns 430 to 529). The reader of words is given that plate: the middle of the frame, as wide as the words
+// (6.5 pixels a letter and 30 more, of 960). Given the whole strip from 0.15 to 0.85 of the width it gave nothing back at
+// switches 13 and 15 with the room lit (43812e4, desktop), where the plate alone reads at once: wall edges beside the plate
+// throw the reader, not the words. Both readings are in the line; the line holds to the plate's.
+const plateOf = (prompt) => { const w = (prompt.length * 6.5 + 30) / 960 / 2; return [0.5 - w, 0.785, 0.5 + w, 0.84]; };
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
@@ -23,9 +29,10 @@ export async function run(ctx, opt = {}) {
   const seed = opt.seed ?? pick[1].seed, errors = [], nights = [];
   const WHO = opt.who ? opt.who.split(',') : null;
   const readAt = async (P, name) => {
-    const png = await P.png(opt.shots ? name : undefined), prompt = (await P.screen()).prompt, k = await ink(ctx, png, BOX);
-    const text = words(k.png), want = prompt.replace(/^E:\s*/, '');
-    return { prompt, read: text, readsIt: prompt ? holds(text, want) : null, ground: k.ground, ink: k.ink, ratio: k.ratio };
+    const png = await P.png(opt.shots ? name : undefined), prompt = (await P.screen()).prompt, want = prompt.replace(/^E:\s*/, '');
+    const k = await ink(ctx, png, plateOf(prompt || 'E: light off')), text = words(k.png);
+    const wide = words((await ink(ctx, png, BOX)).png);
+    return { prompt, read: text, readsIt: prompt ? holds(text, want) : null, readInTheWholeStrip: wide, theWholeStripReadsIt: prompt ? holds(wide, want) : null, ground: k.ground, ink: k.ink, ratio: k.ratio };
   };
 
   // ---- the 16 switches ----
@@ -69,11 +76,13 @@ export async function run(ctx, opt = {}) {
     const up = await P.until((e) => e.player.tablet === true, null, 12);
     await P.settle(() => true, null, 6);
     const lifted = await readAt(P, 'prompt-tablet-up');
-    const readsOld = holds(lifted.read, down.prompt.replace(/^E:\s*/, '')), readsHide = holds(lifted.read, 'hide in here');
+    lifted.readWhereThePromptWas = words((await ink(ctx, await P.png(null), plateOf(down.prompt))).png);
+    const both = `${lifted.read} ${lifted.readInTheWholeStrip} ${lifted.readWhereThePromptWas}`;
+    const readsOld = holds(both, down.prompt.replace(/^E:\s*/, '')), readsHide = holds(both, 'hide in here');
     line('tablet-prompt', `stood at ${g.code} with the tablet lifted: the prompt for E is not on the picture`, named && !!up && lifted.prompt === '' && !readsOld && !readsHide,
       { seed: hs[1], spot: g.code, tabletDown: down, tabletUp: { ...lifted, stateSaysTablet: !!up, readsThePromptOfBefore: readsOld, readsHideInHere: readsHide } });
     errors.push(...P.errors); await P.close(); nights.push({ seed: hs[1], look: 'full' });
   }
   line('errors', 'no page errors in the nights of the prompts', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { seed, nights, measure: { readsIt: 'mine, not the kit\'s: the reader of words (tesseract) gives back the prompt\'s words from its part of the picture, three times bigger, nothing brightened, two letters wrong allowed', ratio: 'the ink against what is behind it as light (see `ink` in tools/play-lib.mjs); given, not a pass rule' } } };
+  return { lines: L.lines, run: { seed, nights, measure: { readsIt: 'mine, not the kit\'s: the reader of words (tesseract) gives back the prompt\'s words from the plate they stand on (the middle of the frame, as wide as the words), three times bigger, nothing brightened, two letters wrong allowed; what it gives back from the whole strip is in the line too', ratio: 'the words against the plate behind them as light (see `ink` in tools/play-lib.mjs); given, not a pass rule' } } };
 }
