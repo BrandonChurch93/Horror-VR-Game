@@ -8,8 +8,19 @@ export function buildTablet({ map, rules, renderer, camera }) {
   const group = new THREE.Group(); group.name = 'tablet'; group.visible = false;
   const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + 0.05, 0.008), new THREE.MeshBasicMaterial({ color: '#050506' }));
   slab.position.z = -0.005; group.add(slab);
-  const target = new THREE.WebGLRenderTarget(feed.width, feed.height, { type: THREE.HalfFloatType, depthBuffer: true });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: target.texture, color: new THREE.Color(0.5, 0.5, 0.5) }));
+  // The picture keeps its own small copies down to one dot, which is its mean: the camera's gain reads it (below).
+  const target = new THREE.WebGLRenderTarget(feed.width, feed.height, { type: THREE.HalfFloatType, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  // The camera's own gain, as a security camera has in low light (R50): a picture whose mean is under `feed.level` is shown
+  // brighter by as much as brings its mean up to it; a picture over it is left as it is. It is the tablet's picture only:
+  // no room's light and no Film setting is touched, and no rule reads it.
+  const level = { value: feed.level };
+  const picture = new THREE.MeshBasicMaterial({ map: target.texture, color: new THREE.Color(0.5, 0.5, 0.5) });
+  picture.onBeforeCompile = (sh) => {
+    sh.uniforms.feedLevel = level;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float feedLevel;\nvoid main() {').replace('#include <map_fragment>',
+      '#include <map_fragment>\n\t{ float mean = dot( textureLod( map, vec2( 0.5 ), 16.0 ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); diffuseColor.rgb *= max( 1.0, feedLevel / max( mean, 1e-4 ) ); }');
+  };
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), picture);
   screen.position.y = 0.009; group.add(screen);
   // words: a strip under the picture, and a card in place of the picture when there is none
   const canvasFor = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, g: c.getContext('2d'), t, text: null }; };
@@ -18,7 +29,12 @@ export function buildTablet({ map, rules, renderer, camera }) {
   bar.position.y = 0.009 - H / 2 - W * 64 / 1024 - 0.002; group.add(bar);
   const blank = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: card.t, color: new THREE.Color(0.3, 0.3, 0.3) }));
   blank.position.set(0, 0.009, 0.0005); blank.visible = false; group.add(blank);
+  // The tablet is in the hand, in front of everything: it is drawn after the building and over it, so a wall the player stands
+  // against does not cut through it (R51). Its own parts keep their order: slab, picture and words, the card.
+  [slab, screen, bar, blank].forEach((m, k) => { m.material.depthFunc = THREE.AlwaysDepth; m.renderOrder = 1000 + (m === slab ? 0 : m === blank ? 2 : 1); });
   camera.add(group);
+  // made now, not at the first picture in the middle of a night
+  renderer.initRenderTarget?.(target); renderer.initTexture?.(strip.t); renderer.initTexture?.(card.t);
 
   // the nine cameras: where each stands and looks (map.cams: x, y, h, dir in degrees on the map; all aim at a point `cam_target` m up)
   const lens = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(map.cam_fov * Math.PI / 360) * feed.height / feed.width) * 180 / Math.PI, feed.width / feed.height, 0.1, 80);
@@ -30,7 +46,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     lens.updateMatrixWorld(true);
   }
   function write(s, lines, size, color = '#bfe8c8') {
-    const text = lines.join('\n'); if (s.text === text) return; s.text = text;
+    const text = lines.join('\n'); s.lines = lines; if (s.text === text) return; s.text = text;
     s.g.fillStyle = '#020403'; s.g.fillRect(0, 0, s.c.width, s.c.height);
     s.g.fillStyle = color; s.g.font = `${size}px ui-monospace, Menlo, Consolas, monospace`; s.g.textBaseline = 'middle';
     lines.forEach((l, i) => s.g.fillText(l, 18, s.c.height * (i + 0.5) / lines.length));
@@ -70,20 +86,22 @@ export function buildTablet({ map, rules, renderer, camera }) {
   }
 
   let up = 0, since = 1e9, due = false, shown = -1, pictures = 0, last = -1, lastAt = -1e9;
+  let said = null;                                         // the words on the tablet now, for tests and for a board in a headset (R52); null with the tablet down
   const cost = { drawn: 0, calls: 0, triangles: 0 };       // what the camera's picture cost the last time it was drawn, and how many have been drawn
   // One body step. on: the tablet is held up; cam: which camera; session: the night
   function step({ on, cam, session }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
     group.position.set(0, -0.02 - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
-    if (!on) { since = 1e9; due = false; shown = -1; return; }
+    if (!on) { since = 1e9; due = false; shown = -1; said = null; return; }
     const night = session.night, F = night.F, c = map.cams[cam];
     const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
     write(strip, [`${session.clock}    Camera ${cam + 1} of ${map.cams.length}: ${c.name}`, sheet.length > 84 ? sheet.slice(0, 82) + '...' : sheet], 30);
+    said = { clock: session.clock, camera: cam + 1, cameras: map.cams.length, name: c.name, sheet, lines: strip.lines, noPicture: null };
     const dead = F.nocam ? ['No picture.', 'The camera server is down.'] : F.haze ? ['No picture.', 'The cameras see only haze.'] : null;
     blank.visible = !!dead; screen.visible = !dead;
-    if (dead) { write(card, dead, 26, '#d0a070'); due = false; return; }
+    if (dead) { write(card, dead, 26, '#d0a070'); said.noPicture = dead; due = false; return; }
     if (++since >= feed.every || cam !== shown) { since = 0; due = true; shown = cam; }
   }
   // Once a picture, before the view is drawn: draws the camera's picture if one is due, and at most once in `feed.pictures`
@@ -98,6 +116,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     aim(shown);
     const was = hide.map((o) => o?.visible), keep = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, back = scene.background;
     hide.forEach((o) => { if (o) o.visible = false; }); group.visible = false;
+    level.value = rules.stage.feed.level;
     sight.intensity = rules.stage.nightSight; renderer.shadowMap.autoUpdate = false;     // the shadows of the last picture serve: no second shadow pass
     const info = renderer.info, c0 = info.autoReset ? 0 : info.render.calls, t0 = info.autoReset ? 0 : info.render.triangles;
     const eyes = renderer.xr.enabled; renderer.xr.enabled = false;                          // a camera's picture is one flat picture, never the headset's two eyes (R29)
@@ -110,6 +129,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     hide.forEach((o, i) => { if (o) o.visible = was[i]; }); group.visible = true;
     return true;
   }
-  function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; group.visible = false; }
-  return { group, sight, step, draw, reset, lens, aim, sees, cost, get shown() { return shown; } };
+  function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; said = null; group.visible = false; }
+  // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet), lines (the two lines as drawn), noPicture (null, or the two lines of the card) }
+  return { group, sight, step, draw, reset, lens, aim, sees, cost, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }

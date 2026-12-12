@@ -9,8 +9,11 @@ export function buildScreens(projectName) {
   root.id = 'screens';
   const hide = el('div', 'position:absolute;inset:0;opacity:0;background:linear-gradient(#000 0,#000 38%,rgba(0,0,0,.25) 44%,rgba(0,0,0,.25) 56%,#000 62%,#000 100%)');
   const black = el('div', 'position:absolute;inset:0;background:#000;opacity:0');
-  const prompt = el('div', 'position:absolute;left:0;right:0;bottom:16%;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000');
-  const said = el('div', 'position:absolute;left:0;right:0;bottom:22%;text-align:center;color:#e6c79a;text-shadow:0 1px 3px #000,0 0 8px #000');
+  // the two lines under the view stand on a dark ground of their own, so that they can be read on a lit, pale wall too (R54)
+  const GROUND = 'position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;padding:3px 12px;border-radius:4px;background:rgba(0,0,0,0.62);display:none;text-shadow:0 1px 3px #000,0 0 8px #000';
+  const prompt = el('div', GROUND + ';bottom:16%');
+  const said = el('div', GROUND + ';bottom:22%;color:#e6c79a');
+  const show = (e, text) => { set(e, text); e.style.display = text ? 'block' : 'none'; };
   const words = el('div', 'position:absolute;left:0;right:0;top:42%;text-align:center;font-size:26px;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
   const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center');
@@ -30,10 +33,10 @@ export function buildScreens(projectName) {
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source,
-    title(line, fn) { onStart = fn; set(last, line ?? ''); title.style.display = 'flex'; set(prompt, ''); set(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
+    title(line, fn) { onStart = fn; set(last, line ?? ''); title.style.display = 'flex'; show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
-    prompt(text) { set(prompt, text); }, say(text) { set(said, text); },
+    prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k) { hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
     // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
