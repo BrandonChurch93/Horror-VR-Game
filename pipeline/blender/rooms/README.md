@@ -11,12 +11,37 @@ The court (`sculpture`) has no file here; its pieces are written in `room.py` an
 | `MOULDINGS = (...)` | which of `'skirting'`, `'dado'`, `'cornice'`, `'surround'`, `'panels'` the walls carry. Rough rooms get skirting, cornice and door surrounds unless the file says otherwise |
 | `SURFACES = {...}` | a part's surface when it is not the usual one, by its name in `data/materials.json`, `rough`: `{'wood': 'boards'}`. The floor's follows the map's floor type (`floor_stone`, `floor_concrete`, `floor_lino`, `floor_wood`, `floor_tile`) |
 | `PARTS = {...}` | a part that joins another in this room, so that the two are one mesh and one picture call (request R108): `{'iron': 'wood', 'glass': 'case'}`. The joined part takes the surface of the part it joins, in the bake and in the game: iron bars joined to `wood` wear the room's wood, a roof's glass joined to `case` is drawn as the cases' glass (a little denser: 0.22 against 0.12, `src/world/rooms.js`). A part may join only a part that joins no other; the builder stops otherwise. The room's record says `joined` |
+| `OWN_FURNITURE = (...)` | ids of the map's furniture of this room that the room's file shapes itself (requests R160, R163): `OWN_FURNITURE = ('trunk',)`. The builder leaves the plain solid of each out and still lists it in `built`; the room's `pieces(R)` makes it. See "A piece of furniture with a shape of its own" |
 | `def pieces(R)` | the room's own pieces, added after the furniture. `R` holds `room.py`'s names: `R['S'].box('plaster', x0, y0, z0, x1, y1, z1)`, `R['lathe'](...)`, `R['obox'](...)` |
 
 Which surface a piece of furniture joins follows its kind in `data/map.json` (`KIND_PART` in `room.py`): metal, armour,
 gold, grate, rope and rack (the shelving, painted metal in the room's picture of Storage, R101) are `metal`; oak, crate
 and the base of a glass case are `wood`; stone, bone, sheet, fabric
 and partitions are `plaster`.
+
+## A piece of furniture with a shape of its own
+
+A hollow trunk, a locker with a door, a wardrobe that stands open: name the piece's id (as in `data/map.json`, `furn`)
+in `OWN_FURNITURE` and make it in `pieces(R)`.
+
+```python
+OWN_FURNITURE = ('trunk',)
+
+def pieces(R):
+    f = R['furn']('trunk')          # the map's entry: x0, y0, x1, y1 and h (a round piece: cx, cy, r and h)
+    R['S'].box('wood', f['x0'], 0.0, f['y0'], f['x0'] + 0.05, f['h'], f['y1'])      # one side of it, and so on
+```
+
+- The builder makes no plain solid for a named piece. It stays in the record's `built`, so the grey-box's block of
+  it is left out in the game and the bake has no stand-in block for it; the record says the list, `own_furniture`.
+- The piece stays inside the map's outline and height of it: the hiding places, the creatures' paths, the sight table
+  and `tools/standcheck.mjs` rest on that box, and none of them reads the built file.
+- Made of the room's four surfaces it costs no call. A part of its own (`case`, `glow`) is one more call, as for any
+  piece; a lit panel or the glass of a case that the plain solid would have carried is the room's to make.
+- A name that is not a piece of furniture of the room, or a list without `pieces(R)`, stops the build with a line
+  that says which.
+- Nothing changes for a room that does not set it: its built files come out byte for byte (shown on the dock,
+  Dec 12).
 
 ## The budget
 
