@@ -156,19 +156,19 @@ if (a.pace || a.start || a.probe) {
         const at = await page.evaluate(() => ({ loaded: window.__play.loaded(), built: window.__play.built() }));
         const t0 = Date.now();
         let end = null;
-        for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
+        for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null, night: window.__game.nights()?.[0] ?? null, state: window.__game.night() })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
         const row = { tier, samePictures: pics[1].join() === pics[0].join(), cases: at.loaded.cases, passes: at.loaded.passes, programsBefore: at.loaded.programsBefore, programsAtReady: at.built.programs, programsAtDawn: end.built.programs,
-          geometriesAtReady: at.built.geometries, geometriesAtDawn: end.built.geometries, texturesAtReady: at.built.textures, texturesAtDawn: end.built.textures, nightEnded: end.nights >= 1, readyMsWith: readyMs[1], readyMsWithout: readyMs[0], errors: errors.length };
+          geometriesAtReady: at.built.geometries, geometriesAtDawn: end.built.geometries, texturesAtReady: at.built.textures, texturesAtDawn: end.built.textures, nightEnded: end.nights >= 1, loadingStepMs: at.loaded.ms, readyMsWith: readyMs[1], readyMsWithout: readyMs[0], errors: errors.length };
         row.ok = row.samePictures && row.nightEnded && row.programsAtReady === row.programsAtDawn && row.geometriesAtReady === row.geometriesAtDawn && errors.length === 0;
-        out.rows.push({ ...row, pictures: pics[1], errorLines: errors }); ok &&= row.ok;
+        out.rows.push({ ...row, pictures: pics[1], night: end.night, jobs: end.state?.jobs ?? null, errorLines: errors }); ok &&= row.ok;
         await page.close();
       }
-      console.table(out.rows.map(({ pictures, errorLines, ...r }) => r));
+      console.table(out.rows.map(({ pictures, errorLines, night, jobs, ...r }) => r));
     }
     if (a.probe) {
       out.what = 'the probe page on each setting, a short walk; the times are this machine\'s and say nothing about a Quest 3 or a gaming PC';
       for (const tier of tiers) {
-        const { page, errors } = await openGame(browser, site.url, { mode: 'probe', tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
+        const { page, errors } = await openGame(browser, site.url, { mode: 'live', probe: 1, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
         const t0 = Date.now();
         let f = null;
         for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > 600000) break; await wait(1000); }

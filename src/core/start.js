@@ -4,16 +4,17 @@ import { warmUp, loadingScreen, displayMs } from './loading.js';
 import { holdPace } from './pace.js';
 import { runProbe, probeView } from './probe.js';
 
-// The start of the page on the Play settings: one call from src/main.js, after the game is made and the other helpers
-// have put their things in the scene, and before the game's loop starts.
+// The start of the page on the Play settings: one call from src/main.js, last of the hooks: after the game is made and
+// the other helpers have put their things in the scene, and before the game's loop starts.
 //   - Behind a loading screen everything a night can show is drawn once (loading.js).
 //   - Then, in the game (live and bot modes), holding the pace begins (pace.js) and the answer is false: the page
 //     starts its loop.
-//   - With ?mode=probe the probe's fixed walk runs in place of the game's loop (probe.js) and the answer is true: the
-//     page starts nothing else. The game is made but never stepped: its things stand in the scene as they do on the
-//     title screen, so the walk draws what a night draws, and its own screens are put away.
+//   - On a probe page the probe's fixed walk runs in place of the game's loop (probe.js) and the answer is true: the
+//     page starts nothing else. The game is made but never stepped, so the night's own things are in the scene and
+//     the walk draws them; the game's title and words are put away.
+//     A probe page is ?mode=probe once the page lets that mode come this far, and ?mode=live&probe=1 always.
 // The Film setting names neither step, and capture mode never reaches this file.
-// What it needs from the page: renderer, scene, camera, app (window.__game), params, mode, and drawView(view, n), the
+// What it needs from the page: renderer, scene, camera, app (window.__game), params, and drawView(view, n), the
 // page's own way of drawing a view.
 //
 // The loading screen goes up the moment the page's code is read, not when the game is made: the files of the rooms
@@ -23,6 +24,7 @@ import { runProbe, probeView } from './probe.js';
 // (npm run measure -- --start does), and ?warm=0 leaves it out anywhere.
 const params0 = new URLSearchParams(globalThis.location?.search ?? '');
 const mode0 = params0.get('mode') ?? 'live';
+const probing = (params) => (params.get('mode') ?? 'live') === 'probe' || params.get('probe') === '1';
 const tier0 = SHOW.tiers[params0.get('tier')] ?? SHOW.tiers.desktop;
 const wanted = (tier, params) => !!tier?.draw?.warm && params.get('warm') !== '0' && (params.get('warm') === '1' || !globalThis.navigator?.webdriver);
 if (globalThis.document && mode0 !== 'capture' && mode0 !== 'autopilot' && wanted(tier0, params0)) loadingScreen(true);
@@ -40,7 +42,7 @@ async function load({ renderer, scene, camera, app, params, drawView }) {
 
 export async function startPlay(o) {
   const { tier, display, loaded } = await load(o);
-  if (o.mode !== 'probe') {
+  if (!probing(o.params)) {
     holdPace({ renderer: o.renderer, scene: o.scene, params: o.params, display });
     loadingScreen(false);
     return false;
