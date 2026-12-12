@@ -1007,7 +1007,6 @@ try {
     const sr1 = await press('left', 'trigger'), md1 = await modeNow();
     const pu0 = await after(1), pu1 = await after(20);
     await stick('right', 0, 0); await after(1);
-    await shot('snap-row');
     await both2(1); await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
     const c0 = await after(1);
     await stick('right', -1, 0); const c1 = await after(20);       // held to the left: one step only
@@ -1016,7 +1015,9 @@ try {
     await stick('right', 0, 0); await after(1);
     // the board again: it comes up on the same row; pressed again, the turn is smooth again
     await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0);
-    const sr2 = await after(2), sr3 = await press('left', 'trigger'), md2 = await modeNow();
+    const sr2 = await after(2);
+    await shot('snap-row');                                        // the board, put down anew in front of the head, with the row on
+    const sr3 = await press('left', 'trigger'), md2 = await modeNow();
     await both2(1); const sr4 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
     await stick('right', 1, 0); const m0 = await after(2), m1 = await after(30);
     await stick('right', 0, 0); await after(1);
