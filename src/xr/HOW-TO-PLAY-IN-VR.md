@@ -35,7 +35,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Use: a light switch, a hiding spot | Face it, reach to it with the left hand and pull the left trigger. |
 | Get out of a hiding spot | Left trigger. |
 | Fix a fault | Face it, reach to it with the left hand and hold the left trigger until the count is done. |
-| Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It stays on the hand while the grip is held. |
+| Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It hangs from the hand while the grip is held. |
 | Throw | Swing the left hand and let the grip go in the swing. The thing flies the way the hand was moving and as fast as it moved, up to 14 metres a second (the rules' number). |
 | Put a thing down | Hold the hand still and let the grip go. It falls where the hand is, and it makes its noise where it lands. |
 | Tablet up and down | X on the left controller. The tablet stands over your left hand and faces you. Held up in front of you, as you would hold a phone, it is in your hand. With the hand down at your side or behind you it is still drawn where you can see the whole of it, at the edge of your view on the hand's side. |
@@ -68,7 +68,7 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - The title, the prompts and the line on how the night ended are on a board that stands in front of you. It does not ride on your head; if you turn away from it, it is put down in front of you again.
 - If you lean your head through a wall, the picture goes black until you step back. Nothing pushes you.
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
-- In a hiding spot you see through a slit.
+- In a hiding spot it is dark all round you, with one opening on the side you came in by, at the height of your eyes. You are turned to face it as you get in, while the picture is black (add `?xrhideturn=0` to the page's address to get in without being turned; nothing turns you back when you get out). The opening stays where it is: turn your head or lean a little to look across the room through it; turned away from it you see black.
 - When a creature catches you, it is put on your head, so it fills your view wherever you look.
 - If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. The same holds while the Meta menu is up over the game: your hands are the menu's then, so the night waits until you close it. (STATED from how a headset behaves; in the stand-in headset both are checked.)
 
@@ -82,6 +82,8 @@ Add these to the end of the address:
 | `?xrsnap=45` | The size of one step, in degrees. |
 | `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). |
 | `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. |
+| `?xrhideturn=0` | You are not turned to the opening when you get into a hiding spot. |
+| `?probe=1` | Not the game: the measuring walk. The page walks a fixed walk through the museum on the screen and shows its result in words. Press Enter VR on that page and the same walk is walked in the headset, with the result on a board at the end and on the page when the headset is off. THE WALK MOVES YOUR VIEW BY ITSELF for 3,600 pictures (50 seconds if the headset draws 72 a second), round corners: sit down for it, and take the headset off if it makes you feel ill. |
 
 With more than one, join them with `&`: `?xrturn=snap&xrsnap=45`.
 
