@@ -38,6 +38,7 @@ import fs from 'node:fs';
 import { openPage, makeLines, round, rules, map, stepsFor, differ, clearWalk, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
 import { walk } from './play-dock.mjs';
 import { nightOf } from './play-seeds.mjs';
+import { runStood } from './play-hidestood.mjs';
 
 export const kind = 'hidesee';
 const WHOLE = [0, 0, 1, 1], AT = [6, 3], AHEAD = 7.4, MID = 0.8, IN = 0.2, SLOW = 0.4, ROUND = 9, SAFE = 2.4, APART = 5;
@@ -70,6 +71,9 @@ const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Pr
 }), { src: fn.toString(), arg, inc, most });
 
 export async function run(ctx, opt = {}) {
+  // since night-11 (R111) the creature is stood in the view with the game's test-only stand (tools/play-hidestood.mjs); the way
+  // round below, the creature led to the spot by sight, runs only with --led
+  if (!opt.led) return runStood(ctx, opt);
   const L = makeLines(kind), { line, skip } = L, errors = [], nights = [];
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
   const WHO = opt.who ? opt.who.split(',') : null;                             // --who H11,H12: only those spots

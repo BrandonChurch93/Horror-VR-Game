@@ -335,10 +335,10 @@ def hidesee(setting="desktop"):
     codes = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--codes=")), [c for c in by if c != "errors"])
     called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
-    cells = []; commits = set(); CUT = [0, 0.33, 1, 0.67]
+    cells = []; commits = set(); CUT = [0, 0.33, 1, 0.67]; anystood = False
     for c in codes:
         l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
-        near = at.get("3m") or at.get("6m")
+        keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k[:-1])); near = at[keys[0]] if keys else None; stood = bool(m.get("stoodBy")); anystood = anystood or stood
         if not l or not near or not near.get("differs"): continue
         h = names[c.split("-")[0]]; commits.add(l.get("commit") or data.get("commit", "?")); name = who[m.get("creature", "statue")]
         f = os.path.join(ROOT, near["pictures"][0])
@@ -346,14 +346,14 @@ def hidesee(setting="desktop"):
         def said(A):
             d = A["differs"]
             return f"{A['metresFromThePlayer']} m off, {round(A['degreesOffTheMiddleOfTheView'])} degrees from the middle of the view: {d['changed']} squares differ by more than 12 of 255 with it and without it" + (f", by {d['meanDifference']} on average (it {A['itsBrightness']}, behind it {A['behindIt']} of 255)" if d["changed"] else "") + f" ({A['fainter']['moreThan2']['squares']} by more than 2)"
-        both = [said(at[k]) for k in ("6m", "3m") if at.get(k) and at[k].get("differs")]
+        both = [said(at[k]) for k in reversed(keys)]
         box = (near["fainter"]["moreThan2"].get("box") or None)
         where = f" {name} is between {round(box[0] * 100)} and {round(box[2] * 100)} in 100 of the width from the left." if box else ""
-        cells.append({"file": f, "crop": CUT, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']}, {h['room']}), seed {m['seed']}. {name} {near['metresFromThePlayer']} m from the hidden player, coming to the spot; flashlight off, room dark. As the player gets it. " + " ".join(f"At {b}." for b in both) + " Made out means 12 squares or more, by 16 or more."})
+        cells.append({"file": f, "crop": CUT, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']}, {h['room']}), seed {m['seed']}. {name} {near['metresFromThePlayer']} m from the hidden player, {'stood there facing the spot' if stood else 'coming to the spot'}; flashlight off, room dark. As the player gets it. " + " ".join(f"At {b}." for b in both) + " Made out means 12 squares or more, by 16 or more."})
         cells.append({"file": f, "crop": CUT, "gain": 4, "words": "The same picture brightened four times." + where + " The two green bars are the game's."})
     if not cells: print("no pictures for", codes); return
     make({"cols": 2, "title": f"Horror VR Game: a creature seen from inside a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each picture is the middle third of the player's whole view (the rest is the black of the hiding spot). The creature is not stood by the check: it is led to the spot by sight and comes on by its own rules; the clock is stopped for the picture. The measure and its bar are the check's own, not the kit's. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each picture is the middle third of the player's whole view (the rest is the black of the hiding spot). {'The creature is stood in the view by the check, with the test-only stand of the game, facing the spot' if anystood else 'The creature is not stood by the check: it is led to the spot by sight and comes on by its own rules'}; the clock is stopped for the picture. The measure and its bar are the check's own, not the kit's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-hidesee-" + called + tag)
 
 def title(setting="desktop"):
