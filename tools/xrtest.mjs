@@ -510,6 +510,68 @@ try {
     'the words are the page\'s own: E and Click are keys (a REQUEST to the night builder)');
 
 
+  // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----
+  // The Play settings leave out what cannot be seen from the 0.5 m cell the head stands in, and both eyes share that cell.
+  // At three doorways, with the head 0.5 and 0.1 m before the door line and 0.1 and 0.5 m past it and the tablet up, the
+  // first picture after arriving is read as the game draws it, then one with everything drawn, then one as the game draws
+  // it again: each eye of the first is laid over the same eye of the others, pixel by pixel.
+  {
+    const MAPJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+    const unseenHas = await xr(() => !!window.__play?.unseen?.test);
+    const eyesApart = () => xr(async () => {
+      const X = window.__gameXR, U = window.__play?.unseen;
+      const A = await X.picture('image/png'); const leftOut = U?.last?.() ?? null;
+      U?.test?.(false); const B = await X.picture('image/png'); U?.test?.(true);
+      const C = await X.picture('image/png');
+      const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+      const px = async (u) => { const i = await load(u), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return { d: g.getImageData(0, 0, i.width, i.height).data, w: i.width, h: i.height }; };
+      const a = await px(A.url), b = await px(B.url), c = await px(C.url);
+      const apart = (p, q) => {
+        const o = [{ n: 0, max: 0 }, { n: 0, max: 0 }];
+        for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+          const i = (y * p.w + x) * 4, d = Math.max(Math.abs(p.d[i] - q.d[i]), Math.abs(p.d[i + 1] - q.d[i + 1]), Math.abs(p.d[i + 2] - q.d[i + 2])), e = o[x < p.w / 2 ? 0 : 1];
+          if (d > 8) e.n++; if (d > e.max) e.max = d;
+        }
+        return o.map((e) => ({ share: e.n / ((p.w * p.h) / 2), max: e.max }));
+      };
+      return { state: C.state, first: A.state, leftOut, all: apart(a, b), again: apart(a, c) };
+    });
+    const OFF = [-0.5, -0.1, 0.1, 0.5], spots = [], used = [];
+    await headTo(0, HEAD_Y, 0); await leftTo(HOLD);
+    await press('left', 'x-button'); await after(30);
+    for (const code of ['D1', 'D6', 'D11', 'D2', 'D7', 'D21', 'D10', 'D12']) {
+      if (used.length >= 3) break;
+      const d = MAPJ.doors.find((q) => q.code === code); if (!d) continue;
+      const at = (o) => (d.wall === 'h' ? [d.x, d.y + o] : [d.x + o, d.y]);
+      if (!OFF.every((o) => ok(...at(o)))) continue;
+      used.push(`${d.code} (${d.a} to ${d.b})`);
+      await press('left', 'y-button');                              // another camera on the tablet at each doorway
+      for (const o of OFF) {
+        const [px, pz] = at(o), [tx, tz] = at(4);
+        await headTo(0, HEAD_Y, 0);
+        const put = await place(px, pz, lookAt(px, pz, tx, tz));
+        if (!put) { spots.push({ door: d.code, off: o, put: false }); continue; }
+        const q = await eyesApart(); track(q.first); track(q.state);
+        spots.push({ door: d.code, off: o, put: true, cam: q.state.game.cam, tablet: q.state.game.tablet && inAll(q.state), leftOut: q.leftOut?.hidden ?? null, cell: q.leftOut?.cell ?? null, all: q.all, again: q.again });
+        if (Math.abs(o) < 0.2) await shot(`door-${d.code}-${o < 0 ? 'before' : 'past'}`);
+      }
+    }
+    await press('left', 'x-button'); await after(30);
+    await leftTo(leftWas.p, leftWas.q); await after(1);
+    out.doorways = { doors: used, spots };
+    const got = spots.filter((q) => q.put), pc = (v) => `${r(v * 100, 3)} %`;
+    const worst = (k, e) => got.reduce((m, q) => (q[k][e].share > m.share ? { share: q[k][e].share, max: q[k][e].max, where: `${q.door} at ${q.off} m` } : m), { share: -1, max: 0, where: '' });
+    const wl = worst('all', 0), wr = worst('all', 1), nl = worst('again', 0), nr = worst('again', 1);
+    const TOL = 0.0005;                                              // 0.05 % of an eye's pixels over what two pictures of the same view differ by
+    const same = got.every((q) => [0, 1].every((e) => q.all[e].share <= q.again[e].share + TOL));
+    const outs = got.map((q) => q.leftOut).filter((v) => v !== null);
+    check('at a doorway nothing an eye would see is left out, in either eye', got.length === used.length * OFF.length && used.length === 3 && same && got.every((q) => q.tablet),
+      `${used.length} doorways: ${used.join(', ')}; the head ${OFF.filter((o) => o < 0).map((o) => -o).join(' and ')} m before the door line and ${OFF.filter((o) => o > 0).join(' and ')} m past it, looking through, the tablet up and whole in both eyes: ${got.every((q) => q.tablet)} (a new camera at each doorway): ${got.length} places, ${got.length * 3} pictures; `
+        + (unseenHas ? `the Play setting left out ${outs.length ? `${Math.min(...outs)} to ${Math.max(...outs)}` : 'an unknown count of'} parts at these places; the first picture after arriving, as the game draws it, against the next with everything drawn: at worst ${pc(wl.share)} of the left eye's pixels (${wl.where}) and ${pc(wr.share)} of the right eye's (${wr.where}) differ by more than 8 of 255; `
+          + `against the next drawn the game's way again: at worst ${pc(nl.share)} and ${pc(nr.share)}` : 'this build has no switch to draw everything (window.__play.unseen): NOT MEASURED'),
+      `passes when no eye differs by more than ${pc(TOL)} of its pixels over what two pictures of the same view differ by. The night goes on between the pictures (the tablet's clock, a creature walking), which is what the second number shows`);
+  }
+
   // ---- the sound in a headset (R32, R34): the body faces the way the head faces after every body step, and the sound hears from the body ----
   // the sound's own facts are read in the same moment as the headset's state
   const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, at: performance.now(), f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
