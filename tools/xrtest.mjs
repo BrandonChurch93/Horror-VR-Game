@@ -61,8 +61,9 @@ const check = (name, ok, measured, note = '') => {
 };
 // a line that could not be judged: not a pass and not a fail, counted apart, with the reason
 const notJudged = (name, why) => {
-  checks.push({ check: name, pass: null, judged: false, why });
-  console.log(`NOT JUDGED  ${name}: ${why}`);
+  const shown = name.replace(/:$/, '');                       // a name the list ends with a colon is said without it
+  checks.push({ check: shown, listed: name, pass: null, judged: false, why });
+  console.log(`NOT JUDGED  ${shown}: ${why}`);
 };
 // Every line of the check, in the order it is run, by the page it is run on. A name that ends in a colon is finished by a
 // number of the game when it is run ("walk: 1.9 m/s"). When a page stops before its end, the lines it did not reach are
@@ -88,12 +89,13 @@ const LINES = {
     'what a session builds that the screen did not, counted (R62)'],
 };
 const isLine = (name, line) => (line.endsWith(':') ? name.startsWith(line + ' ') : name === line);
+const said = (line) => checks.some((c) => c.listed === line || isLine(c.check, line));
 // a page stopped at `e` before its end: if it was not the game leaving the check's night, the stop itself is a fail; either
 // way the lines of that page not yet reached are named, not judged
 const stopped = (pageName, e) => {
   const why = String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' ');
   if (!(e instanceof NotJudged)) check(`the check ran to the end of its page (${pageName})`, false, why);
-  const left = LINES[pageName].filter((line) => !checks.some((c) => isLine(c.check, line)));
+  const left = LINES[pageName].filter((line) => !said(line));
   for (const line of left) notJudged(line, e instanceof NotJudged ? e.message : `the check stopped before this line (the fail above: ${why.slice(0, 160)})`);
 };
 const r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
@@ -1263,7 +1265,7 @@ try {
 await browser.close(); await site.close();
 
 // a line of the list that was never said (the list is out of date, or a line is said only on some runs) is not judged either
-for (const pageName of Object.keys(LINES)) for (const line of LINES[pageName]) if (!checks.some((c) => isLine(c.check, line))) notJudged(line, 'this line was not reached and no reason was given: the list of lines in tools/xrtest.mjs and the check itself do not agree');
+for (const pageName of Object.keys(LINES)) for (const line of LINES[pageName]) if (!said(line)) notJudged(line, 'this line was not reached and no reason was given: the list of lines in tools/xrtest.mjs and the check itself do not agree');
 out.passed = checks.filter((c) => c.pass === true).length; out.failed = checks.filter((c) => c.pass === false).length; out.notJudged = checks.filter((c) => c.pass === null).length;
 out.pass = out.failed === 0 && out.notJudged === 0; out.verdict = out.failed ? 'FAIL' : out.notJudged ? 'NOT JUDGED' : 'PASS';
 if (shots.length) out.pictures = shots;
