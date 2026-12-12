@@ -20,6 +20,8 @@ import { XR } from './numbers.js';
 //     left stick up and down      to the row above or below (held: it goes on)
 //     left stick left and right   a number down or up by one step (held: it goes on)
 //     left trigger                presses a button row (a preset, a switch, the save)
+//   One row is not the game's but the headset's own: "Snap turn", under the game's switches (R102). A player in a headset cannot
+//   write `?xrturn=snap` into the page's address, so the switch for it is here. Smooth turn is what a visit starts with.
 //   The player does not walk while it is up (the stick is busy); turning, the flashlight and the night go on.
 //
 // The board is put down in front of the head when it comes up and then stays where it is in the world.
@@ -36,6 +38,10 @@ function readPanel(t) {
   if (typeof t.hideTurn === 'function' && R.hideTurn !== undefined) rows.push({ kind: 'check', label: () => bits.checks[1] || 'Turn to the way out on hiding', get: (now) => now.hideTurn, set: (v) => t.hideTurn(v) });
   // the switch that puts the flashlight out once the player is in a hiding spot (R86, night-09): `stage.hide.lightOff`
   if (typeof t.hideLightOff === 'function' && R.hideLightOff !== undefined) rows.push({ kind: 'check', label: () => bits.checks[2] || 'Flashlight off once hidden', get: (now) => now.hideLightOff, set: (v) => t.hideLightOff(v) });
+  // the one switch that is the headset's own (R102): how the right stick turns. It is no rule of the game (the rules do not know
+  // about VR), so it is not in `game.tuning`, not on the page's panel and not in the night's log: it sets XR.turn.mode
+  // (numbers.js), which input.js reads at every picture. It holds until the page is loaded again, as every row of the board does
+  rows.push({ kind: 'check', label: () => `Snap turn (the right stick turns in steps of ${XR.turn.snap} degrees)`, get: () => XR.turn.mode === 'snap', set: (v) => { XR.turn.mode = v ? 'snap' : 'smooth'; } });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
