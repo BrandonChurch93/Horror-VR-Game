@@ -1,0 +1,599 @@
+{
+ "whatIf": null,
+ "skills": {
+  "average": {
+   "played": 1000,
+   "caughtByTheStatue": 193,
+   "share": 19.3,
+   "simulatorCaughtByTheStatue": 158,
+   "notCaughtByTheStatueInTheSimulator": 147,
+   "byLastSecond": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 137,
+     "share": 71,
+     "seeds": [
+      2,
+      13,
+      33
+     ]
+    },
+    {
+     "reason": "getting in",
+     "nights": 11,
+     "share": 5.7,
+     "seeds": [
+      15,
+      22,
+      53
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 7,
+     "share": 3.6,
+     "seeds": [
+      8,
+      20,
+      435
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 17,
+     "share": 8.8,
+     "seeds": [
+      80,
+      108,
+      255
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 6,
+     "share": 3.1,
+     "seeds": [
+      21,
+      388,
+      526
+     ]
+    },
+    {
+     "reason": "looking at a fault",
+     "nights": 8,
+     "share": 4.1,
+     "seeds": [
+      111,
+      173,
+      204
+     ]
+    },
+    {
+     "reason": "the head did not hold it",
+     "nights": 3,
+     "share": 1.6,
+     "seeds": [
+      105,
+      191,
+      317
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 4,
+     "share": 2.1,
+     "seeds": [
+      87,
+      305,
+      594
+     ]
+    }
+   ],
+   "byLastSecondWhereTheSimulatorWasNotCaught": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 104,
+     "share": 70.7,
+     "seeds": [
+      36,
+      38,
+      81
+     ]
+    },
+    {
+     "reason": "getting in",
+     "nights": 8,
+     "share": 5.4,
+     "seeds": [
+      22,
+      53,
+      97
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 5,
+     "share": 3.4,
+     "seeds": [
+      20,
+      435,
+      666
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 13,
+     "share": 8.8,
+     "seeds": [
+      108,
+      259,
+      325
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 6,
+     "share": 4.1,
+     "seeds": [
+      21,
+      388,
+      526
+     ]
+    },
+    {
+     "reason": "looking at a fault",
+     "nights": 5,
+     "share": 3.4,
+     "seeds": [
+      111,
+      173,
+      455
+     ]
+    },
+    {
+     "reason": "the head did not hold it",
+     "nights": 3,
+     "share": 2,
+     "seeds": [
+      105,
+      191,
+      317
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 3,
+     "share": 2,
+     "seeds": [
+      87,
+      594,
+      962
+     ]
+    }
+   ],
+   "byMostOfTheStretch": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 95,
+     "share": 49.2,
+     "seeds": [
+      2,
+      33,
+      36
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 12,
+     "share": 6.2,
+     "seeds": [
+      20,
+      80,
+      158
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 71,
+     "share": 36.8,
+     "seeds": [
+      13,
+      15,
+      22
+     ]
+    },
+    {
+     "reason": "too far",
+     "nights": 1,
+     "share": 0.5,
+     "seeds": [
+      534
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 13,
+     "share": 6.7,
+     "seeds": [
+      8,
+      21,
+      105
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 1,
+     "share": 0.5,
+     "seeds": [
+      962
+     ]
+    }
+   ],
+   "walkedIntoIt": {
+    "nights": 11,
+    "seeds": [
+     20,
+     111,
+     173
+    ]
+   },
+   "darkSecondsMedian": 20.25,
+   "startedAtMetresMedian": 13.3,
+   "whatTheRulesWroteAtTheCatch": {
+    "body": {
+     "hidden": 142,
+     "getting in": 8,
+     "travel": 35,
+     "idle": 1,
+     "fix": 7
+    },
+    "simulator": {
+     "hidden": 129,
+     "getting in": 7,
+     "flee": 22
+    }
+   },
+   "caughtInAHidingSpot": {
+    "nights": 142,
+    "theStatueSawTheBodyGetIn": 120,
+    "ofThoseWithTheFlashlightOn": 50,
+    "ofThoseInLight": 82,
+    "foundLater": 22,
+    "kindsSeen": "shut 91, soft 15, among 11, under 3",
+    "kindsFoundLater": "soft 14, under 8",
+    "seedsSeen": [
+     2,
+     13,
+     22
+    ],
+    "seedsFoundLater": [
+     90,
+     121,
+     122
+    ]
+   }
+  },
+  "careful": {
+   "played": 1000,
+   "caughtByTheStatue": 109,
+   "share": 10.9,
+   "simulatorCaughtByTheStatue": 53,
+   "notCaughtByTheStatueInTheSimulator": 92,
+   "byLastSecond": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 53,
+     "share": 48.6,
+     "seeds": [
+      21,
+      53,
+      60
+     ]
+    },
+    {
+     "reason": "getting in",
+     "nights": 2,
+     "share": 1.8,
+     "seeds": [
+      305,
+      734
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 9,
+     "share": 8.3,
+     "seeds": [
+      72,
+      77,
+      97
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 2,
+     "share": 1.8,
+     "seeds": [
+      366,
+      961
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 10,
+     "share": 9.2,
+     "seeds": [
+      110,
+      288,
+      308
+     ]
+    },
+    {
+     "reason": "looking at a fault",
+     "nights": 20,
+     "share": 18.3,
+     "seeds": [
+      82,
+      111,
+      204
+     ]
+    },
+    {
+     "reason": "looking at a switch",
+     "nights": 3,
+     "share": 2.8,
+     "seeds": [
+      121,
+      234,
+      688
+     ]
+    },
+    {
+     "reason": "the head did not see it",
+     "nights": 1,
+     "share": 0.9,
+     "seeds": [
+      720
+     ]
+    },
+    {
+     "reason": "the head did not hold it",
+     "nights": 3,
+     "share": 2.8,
+     "seeds": [
+      191,
+      628,
+      632
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 6,
+     "share": 5.5,
+     "seeds": [
+      126,
+      500,
+      617
+     ]
+    }
+   ],
+   "byLastSecondWhereTheSimulatorWasNotCaught": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 44,
+     "share": 47.8,
+     "seeds": [
+      21,
+      53,
+      90
+     ]
+    },
+    {
+     "reason": "getting in",
+     "nights": 2,
+     "share": 2.2,
+     "seeds": [
+      305,
+      734
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 8,
+     "share": 8.7,
+     "seeds": [
+      72,
+      77,
+      97
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 2,
+     "share": 2.2,
+     "seeds": [
+      366,
+      961
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 9,
+     "share": 9.8,
+     "seeds": [
+      110,
+      288,
+      308
+     ]
+    },
+    {
+     "reason": "looking at a fault",
+     "nights": 18,
+     "share": 19.6,
+     "seeds": [
+      82,
+      111,
+      204
+     ]
+    },
+    {
+     "reason": "looking at a switch",
+     "nights": 3,
+     "share": 3.3,
+     "seeds": [
+      121,
+      234,
+      688
+     ]
+    },
+    {
+     "reason": "the head did not see it",
+     "nights": 1,
+     "share": 1.1,
+     "seeds": [
+      720
+     ]
+    },
+    {
+     "reason": "the head did not hold it",
+     "nights": 1,
+     "share": 1.1,
+     "seeds": [
+      632
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 4,
+     "share": 4.3,
+     "seeds": [
+      617,
+      648,
+      944
+     ]
+    }
+   ],
+   "byMostOfTheStretch": [
+    {
+     "reason": "in a hiding spot",
+     "nights": 59,
+     "share": 54.1,
+     "seeds": [
+      21,
+      53,
+      60
+     ]
+    },
+    {
+     "reason": "flashlight off, the Lamplighter near",
+     "nights": 10,
+     "share": 9.2,
+     "seeds": [
+      72,
+      77,
+      97
+     ]
+    },
+    {
+     "reason": "flashlight off",
+     "nights": 12,
+     "share": 11,
+     "seeds": [
+      111,
+      305,
+      406
+     ]
+    },
+    {
+     "reason": "too far",
+     "nights": 2,
+     "share": 1.8,
+     "seeds": [
+      286,
+      385
+     ]
+    },
+    {
+     "reason": "a wall between",
+     "nights": 18,
+     "share": 16.5,
+     "seeds": [
+      82,
+      110,
+      115
+     ]
+    },
+    {
+     "reason": "looking at a fault",
+     "nights": 2,
+     "share": 1.8,
+     "seeds": [
+      307,
+      930
+     ]
+    },
+    {
+     "reason": "looking at a switch",
+     "nights": 3,
+     "share": 2.8,
+     "seeds": [
+      121,
+      234,
+      688
+     ]
+    },
+    {
+     "reason": "turning",
+     "nights": 3,
+     "share": 2.8,
+     "seeds": [
+      126,
+      617,
+      648
+     ]
+    }
+   ],
+   "walkedIntoIt": {
+    "nights": 8,
+    "seeds": [
+     77,
+     111,
+     249
+    ]
+   },
+   "darkSecondsMedian": 6.25,
+   "startedAtMetresMedian": 11.8,
+   "whatTheRulesWroteAtTheCatch": {
+    "body": {
+     "hidden": 54,
+     "travel": 34,
+     "fix": 20,
+     "getting in": 1
+    },
+    "simulator": {
+     "flee": 10,
+     "hidden": 35,
+     "avoid": 1,
+     "getting in": 7
+    }
+   },
+   "caughtInAHidingSpot": {
+    "nights": 54,
+    "theStatueSawTheBodyGetIn": 53,
+    "ofThoseWithTheFlashlightOn": 27,
+    "ofThoseInLight": 45,
+    "foundLater": 1,
+    "kindsSeen": "shut 44, among 6, soft 2, under 1",
+    "kindsFoundLater": "under 1",
+    "seedsSeen": [
+     53,
+     60,
+     83
+    ],
+    "seedsFoundLater": [
+     21
+    ]
+   }
+  }
+ }
+}
