@@ -12,11 +12,13 @@ import { XR } from './numbers.js';
 //   left stick   move: light tilt sneaks, full tilt walks, a click runs until the stick is let go
 //   right stick  turn (smooth, or snap as the option); a click crouches and a second click stands
 //   right trigger  flashlight on and off
-//   left trigger use, and hold it to fix a fault      left grip    take a thing; let go to throw it
+//   left trigger use, and hold it to fix a fault      left grip    take a thing; let go and it flies the way the hand was swinging
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
-// What the source adds to the game's intent (src/game/input.js) for the rules to use when they are ready to: `flashlightAim`.
+// The words for these buttons on the title and in the prompts are the game's own (src/game/input.js, WORDS.headset).
+// What the source tells the game of the hands, in the world (map metres, y up): `hand` (the left hand), `beam` (the way the
+// right hand points the flashlight and where it holds it) and, when the left hand opens, `throw` (the hand's own swing).
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -30,19 +32,24 @@ export function makeInput() {
     tune: false,               // the held pair of buttons
     panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
     trigger: false,            // either trigger, held (the title's way to start)
-    hands: { left: null, right: null },   // each: { pos, aim (a unit vector), grip, rot (the grip's turn, x y z w) } in the headset's floor space
+    hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
+    curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
+    swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
-    fresh: { use: false, closed: false, opened: false, cam: false },
+    fresh: { use: false, closed: false, opened: false, cam: false, swing: null },   // swing: the left hand's swing at the picture it opened
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
-  let running = false, snapArmed = true;
+  let running = false, snapArmed = true, now = 0;
+  const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
   const dead = (v) => (Math.abs(v) < XR.stick.dead ? 0 : v);
 
-  function read(session, frame, space) {
+  // dt: seconds since the last picture, as the game's clock counts them (no more than 1)
+  function read(session, frame, space, dt = 0) {
     let L = null, R = null;
+    now += Math.min(Math.max(dt, 0), 1);
     wish.hands.left = wish.hands.right = null;
     for (const src of session.inputSources) {
       if (!src.gamepad) continue;
@@ -54,15 +61,27 @@ export function makeInput() {
           // the way the controller points: -z turned by its orientation
           const ax = -2 * (q.x * q.z + q.w * q.y), ay = -2 * (q.y * q.z - q.w * q.x), az = -(1 - 2 * (q.x * q.x + q.y * q.y));
           const g = grip ? grip.transform.position : p, o = grip ? grip.transform.orientation : q;
-          wish.hands[src.handedness] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
+          wish.hands[src.handedness] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], turn: [q.x, q.y, q.z, q.w], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
         }
       }
     }
+    for (const [name, pad] of [['left', L], ['right', R]]) { wish.curl[name].index = pad?.buttons[0]?.value ?? 0; wish.curl[name].rest = pad?.buttons[1]?.value ?? 0; }
+    // The left hand's swing: from where it was `swing.over` seconds ago to where it is now (with slow pictures: from the
+    // picture before). Read at every picture; kept at the picture the hand opens, for the throw.
+    const S = wish.swing, hl = wish.hands.left;
+    if (hl) {
+      trail.push({ t: now, p: hl.grip });
+      while (trail.length > 2 && trail[1].t <= now - XR.swing.over) trail.shift();
+      const a = trail[0], b = trail[trail.length - 1], over = b.t - a.t;
+      S.far = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]); S.over = over;
+      S.v = over > 1e-6 && trail.length > 1 ? [(b.p[0] - a.p[0]) / over, (b.p[1] - a.p[1]) / over, (b.p[2] - a.p[2]) / over] : [0, 0, 0];
+      S.speed = Math.hypot(S.v[0], S.v[1], S.v[2]);
+    } else { trail.length = 0; S.v = [0, 0, 0]; S.speed = S.far = S.over = 0; }
     // left stick: move
     const mx = dead(L?.axes[2] ?? 0), my = dead(-(L?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
-    P.x = mx; P.y = my; P.press = edge('panel', P.on && pressed(L, 0));
+    P.x = mx; P.y = my; { const pulled = edge('panel', pressed(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
     if (P.on || !tilt) { running = false; was.run = pressed(L, 3); } else if (edge('run', pressed(L, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
@@ -77,7 +96,7 @@ export function makeInput() {
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
     if (grab && !wish.grab) wish.fresh.closed = true;
-    if (!grab && wish.grab) wish.fresh.opened = true;
+    if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
     if (use) wish.fresh.use = true;
     wish.grab = grab; wish.use = use;
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
@@ -91,7 +110,8 @@ export function makeInput() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
-    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false });
+    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null });
+    trail.length = 0;
     for (const k in was) delete was[k];
   }
   return { wish, read, reset };
@@ -100,35 +120,46 @@ export function makeInput() {
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
 export function makeSource({ input, body, hands, onStart }) {
   const wish = input.wish;
-  let asked = 0, last = null;
+  let asked = 0, last = null, thrown = null, owed = null;
   return {
     name: 'VR sticks and hands',
+    words: 'headset',          // the title and the prompts name the triggers and the grip (src/game/input.js, WORDS.headset)
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false }); onStart?.(seed); },
+    start(seed) { wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null }); onStart?.(seed); },
     stop() {},
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
       const f = wish.fresh, a = body.ask(wish, b);
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
       const use = (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b));
+      // the headset's floor space to the world (map metres, y up): a place, and a way
+      const s = body.state, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+      const place = (p) => [s.rx + c * p[0] + n * p[2], p[1] + s.ry, s.rz - n * p[0] + c * p[2]], way = (v) => [c * v[0] + n * v[2], v[1], -n * v[0] + c * v[2]];
+      const L = wish.hands.left, R = wish.hands.right;
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: f.opened && b.holding >= 0,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
+        // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
+        hand: L ? place(L.grip) : null,
+        // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
+        // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
+        beam: R ? { dir: way(R.aim), from: place(R.pos) } : null,
       };
-      // The flashlight's aim (R27): the light is in the right hand, so the beam goes where that hand points and not where
-      // the body faces. On the map: yaw as the body's own (0 looks along -z, left is positive), pitch up positive, and
-      // where the light is. Left out when there is no right hand: the beam then goes the way the body faces.
-      const R = wish.hands.right, s = body.state;
-      if (R) {
-        const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
-        i.flashlightAim = { yaw: Math.atan2(Math.sin(s.yaw + Math.atan2(-R.aim[0], -R.aim[2])), Math.cos(s.yaw + Math.atan2(-R.aim[0], -R.aim[2]))), pitch: Math.asin(Math.max(-1, Math.min(1, R.aim[1]))),
-          from: [s.rx + c * R.pos[0] + n * R.pos[2], R.pos[1] + s.ry, s.rz - n * R.pos[0] + c * R.pos[2]] };
+      // The throw is the hand's own swing (R26): the thing leaves the way the hand was moving and as fast (times `swing.gain`),
+      // and the game cuts the speed to the rules' own most (hand.throwMax). A hand that opens without moving lets the thing fall.
+      // (a hand that closed and opened again between two steps of the game: the thing is taken in this step and let go in the next)
+      const still = { v: [0, 0, 0], far: 0, over: 0 }, open = owed ?? (f.opened ? f.swing ?? still : null);
+      owed = f.opened && i.grab ? f.swing ?? still : null;
+      if (open && b.holding >= 0) {
+        const w = open, speed = Math.hypot(w.v[0], w.v[1], w.v[2]) * XR.swing.gain;
+        i.throw = speed > 1e-3 ? { dir: way(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
+        thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
       }
-      f.use = f.closed = f.opened = f.cam = false;
+      f.use = f.closed = f.opened = f.cam = false; f.swing = null;
       asked++; last = i;
       return i;
     },
-    get asked() { return asked; }, get last() { return last; },
+    get asked() { return asked; }, get last() { return last; }, get thrown() { return thrown; },     // thrown: the last throw given to the game (for the check)
   };
 }
