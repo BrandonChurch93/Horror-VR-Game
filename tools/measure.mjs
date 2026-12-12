@@ -162,6 +162,11 @@ if (a.pace || a.start || a.probe) {
           const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, warm }, { width: W, height: H });
           readyMs[warm] = Date.now() - t0;
           console.log(`${tier}: the page was ready ${warm ? 'with' : 'without'} the loading step after ${readyMs[warm]} ms`);   // said as it goes: a run that is stopped shows how far it came
+          // The pictures are taken once the game has made its first body step, on both pages. The Statue's stand-in turns to
+          // face into the court at that step (src/creatures/standins.js, R95) and stands the other way before it; whether
+          // the step has run when a page says it is ready is a matter of timing, and the two pages then differed by the
+          // Statue alone (MEASURED on 2d74dd7, desktop: 3,960 and 2,288 pixels of 640x360), which is not the loading step's doing.
+          await page.waitForFunction(() => window.__game.clock().steps > 0);
           pics[warm] = await page.evaluate(async () => { const g = window.__game, h = []; g.loadTake('court-sweep'); for (const n of [45, 240]) { g.renderFrame(n); h.push((await g.hash()).sha256.slice(0, 16)); } return h; });
           if (errors.length) { ok = false; console.log(tier, 'errors', errors); }
           await page.close();

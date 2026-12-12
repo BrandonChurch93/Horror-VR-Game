@@ -603,6 +603,21 @@ def cornice(top):
 SURROUND = 0.28        # width of the surround of an arch; skirting and dado stop against it
 
 
+FIRE_LEAF, FIRE_CLEAR = 1.4, 0.2
+
+
+def fire_leaf(w, z):
+    """Where a fire door's leaf, held open, lies along the wall at z: FIRE_LEAF m east of the map's mark, or west of
+    it when a door of that wall (its opening and FIRE_CLEAR m each side) would stand behind it: the leaf at x 20 on
+    the corridor's north wall covered 1.1 m of D2's opening (request R120). The same rule, with the same two
+    numbers, as src/world/greybox.js (fireLeaf), which draws the leaf."""
+    def hit(a, b):
+        return any(d['wall'] == 'h' and d['y'] == z and a < d['x'] + d['w'] / 2 + FIRE_CLEAR and b > d['x'] - d['w'] / 2 - FIRE_CLEAR
+                   for d in M['doors'])
+    x = w['x0']
+    return (x - FIRE_LEAF, x) if hit(x, x + FIRE_LEAF) and not hit(x - FIRE_LEAF, x) else (x, x + FIRE_LEAF)
+
+
 def slabs(r):
     """The stretches of run r where the grey-box stands a flat door against the wall on this room's side: the dock's
     roller door, the front doors, the corridor's fire doors held open (src/world/greybox.js, the map's wallmarks).
@@ -619,7 +634,7 @@ def slabs(r):
             at = w['x0'] if o == 'v' else w['y0']
             spans = [(o, at, 1 if at < 1e-6 else -1, *((w['y0'], w['y1']) if o == 'v' else (w['x0'], w['x1'])))]
         elif w['kind'] == 'firedoor':
-            spans = [('h', w['y0'], 1, w['x0'], w['x0'] + 1.4), ('h', w['y1'], -1, w['x0'], w['x0'] + 1.4)]
+            spans = [('h', w['y0'], 1, *fire_leaf(w, w['y0'])), ('h', w['y1'], -1, *fire_leaf(w, w['y1']))]
         else:
             continue
         lo, hi = ends(r)

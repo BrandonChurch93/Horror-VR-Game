@@ -84,14 +84,27 @@ export function floorLit(material, { under = false } = {}) {
 //   A stand-in light is known in the shader by its fall-off: under STAND_IN_DECAY (the night's lamps, beacon and strobe
 //   fall off by 2 and are left alone). world/greybox.js makes them and checks its own numbers against this one.
 //   rects: the room's rectangles on the map, [x0, z0, x1, z1] each; two at most are read (no room has more).
-export const STAND_IN_DECAY = 1.9;
-export function ownStandIns(material, rects) {
+//   windows: false for a room whose baked light holds the night sky through its own outside windows (data/rooms.json,
+//   `outside_windows`), with the moon's own light drawn live through them. The stand-in light under such a window
+//   (they fall off by less than STAND_IN_WINDOW; a glowing thing's stand-in by more) would be that window's light a
+//   second time, so the room does not take it. MEASURED Dec 12 with the corridor folded, from its west end looking
+//   east, flashlight off: mean luma 54.4 of 255 and 92.9 % of the picture over 16 with the stand-in light of the
+//   window 0.3 m from the eye, 13.6 and 14.6 % without (the lead's finding on the corridor's status picture).
+export const STAND_IN_DECAY = 1.9, STAND_IN_WINDOW = 1.7;
+export function ownStandIns(material, rects, { windows = true } = {}) {
   if (rects.length > 2) throw new Error('a room of more than two rectangles: core/play.js reads two');
   const own = { value: [0, 1].map((k) => new THREE.Vector4(...(rects[k] ?? [0, 0, 0, 0]))) };
-  return add(material, 'playOwnStandIns', (shader) => {
+  const takes = windows ? 'playOwn( pointLights[ k ].position )' : `( pointLights[ k ].decay >= ${STAND_IN_WINDOW.toFixed(2)} && playOwn( pointLights[ k ].position ) )`;
+  return add(material, windows ? 'playOwnStandIns' : 'playOwnStandInsNoWindows', (shader) => {
     shader.uniforms.uPlayOwn = own;
-    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
-      '#include <common>',
+    // Which point lights this room takes does not depend on the pixel, so it is worked out once for each corner of a
+    // triangle and handed on whole (flat), a bit for each light. Before, every pixel of a rough room worked it out
+    // again for every light (14 point lights in a night's scene): MEASURED Dec 12 on this machine's software drawing,
+    // 640x360, the Quest setting, 13 rooms, two runs before and one after: 302 and 298 ms a picture before and 214
+    // after at the Great Hall's arch, 783 and 794 before and 705 after across the court, 402 and 405 and 318 down
+    // the corridor, 470 and 459 and 337 in Storage; the same pictures byte for byte at 24 views.
+    // One bit a light: more than 31 point lights in a scene stops the program with these words, not with a wrong picture.
+    const pars = [
       'uniform vec4 uPlayOwn[ 2 ];',
       '// at: a light\'s place as the eye sees it; is that place inside this room?',
       'bool playOwn( vec3 at ) {',
@@ -99,10 +112,32 @@ export function ownStandIns(material, rects) {
       '\treturn ( w.x > uPlayOwn[ 0 ].x && w.z > uPlayOwn[ 0 ].y && w.x < uPlayOwn[ 0 ].z && w.z < uPlayOwn[ 0 ].w )',
       '\t\t|| ( w.x > uPlayOwn[ 1 ].x && w.z > uPlayOwn[ 1 ].y && w.x < uPlayOwn[ 1 ].z && w.z < uPlayOwn[ 1 ].w );',
       '}',
+    ];
+    shader.vertexShader = swap(swap(shader.vertexShader, '#include <common>', [
+      '#include <common>',
+      'flat varying int vPlayOwn;',
+      '#if NUM_POINT_LIGHTS > 31',
+      '#error a rough room knows its stand-in lights by one bit each: more than 31 point lights (core/play.js, ownStandIns)',
+      '#endif',
+      '#if NUM_POINT_LIGHTS > 0',
+      'struct PointLight { vec3 position; vec3 color; float distance; float decay; };',
+      'uniform PointLight pointLights[ NUM_POINT_LIGHTS ];',
+      ...pars,
+      '#endif',
+    ].join('\n')), '#include <project_vertex>', [
+      '#include <project_vertex>',
+      'vPlayOwn = 0;',
+      '#if NUM_POINT_LIGHTS > 0',
+      `for ( int k = 0; k < NUM_POINT_LIGHTS; k ++ ) if ( pointLights[ k ].decay >= ${STAND_IN_DECAY.toFixed(2)} || ${takes} ) vPlayOwn |= ( 1 << k );`,
+      '#endif',
+    ].join('\n'));
+    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
+      '#include <common>',
+      'flat varying int vPlayOwn;',
     ].join('\n')), '#include <lights_fragment_begin>', swap(THREE.ShaderChunk.lights_fragment_begin,
       'getPointLightInfo( pointLight, geometryPosition, directLight );', [
         'getPointLightInfo( pointLight, geometryPosition, directLight );',
-        `\t\tif ( pointLight.decay < ${STAND_IN_DECAY.toFixed(2)} && ! playOwn( pointLight.position ) ) directLight.color = vec3( 0.0 );`,
+        '\t\tdirectLight.color *= float( ( vPlayOwn >> UNROLLED_LOOP_INDEX ) & 1 );',
       ].join('\n')));
   });
 }
