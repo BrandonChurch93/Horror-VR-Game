@@ -244,8 +244,9 @@ export function installXR(o) {
       // Getting into a hiding spot: under the black of that cut the head is turned to the way out, as a person turns round
       // getting into a cupboard. The player used the spot facing it, and would else stand in there looking at its back.
       const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
-      // One switch (XR.hide.turn, on unless ?xrhideturn=0). Getting out turns nothing back.
-      if (spot && hidWas === 'free') { if (XR.hide.turn) body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
+      // The switch is the game's own field `stage.hide.turn` (config/rules.json; the row "Turn to the way out on hiding" of the tuning
+      // panel; R66, R73), which the page reads too; ?xrhideturn=0 (XR.hide.turn) turns it off for a visit. Getting out turns nothing back.
+      if (spot && hidWas === 'free') { if (XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
       hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
@@ -419,6 +420,9 @@ export function installXR(o) {
     // Off for a player, always: nothing in the game calls this, and it does nothing on a page that does not carry the check's
     // emulated headset (`window.__headset`, which tools/xrtest.mjs puts into its own test browser before the page loads).
     hold: (on = true, per = 10) => { if (window.__headset) { test.hold = !!on; test.per = Math.min(60, Math.max(1, Math.round(per))); } return state(); },
+    // for the check only: the parts of a creature's stand-in are left out of the drawing, or put back (its lights stay). The game's own
+    // door for that (game.leaveOut) does not reach a catch, where the lunge shows the creature again in every picture. Answers how many parts.
+    leaveOut: (who, out = true) => { let k = 0; G.creatures.rigs[who]?.root.traverse((q) => { if (q.isLight) return; if (out) { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); } else if (q.userData.xrMask !== undefined) { q.layers.mask = q.userData.xrMask; delete q.userData.xrMask; } k++; }); return k; },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
