@@ -174,6 +174,7 @@ class Shell:
         self.open = None
         self.named = {}        # (name, material) -> a patch that quads from anywhere may join
         self.kind = {}         # (part, first corner index) -> the name the quad was added under (close_edges)
+        self.written = {}      # (part, first corner index) -> a lamp's number: a quad of that lamp's lens (lantern)
 
     def patch(self):
         self.open = {}
@@ -181,11 +182,13 @@ class Shell:
     def done(self):
         self.open = None
 
-    def quad(self, mat, pts, uvs, want, ns=None, lay=None, patch=None, kind=None):
+    def quad(self, mat, pts, uvs, want, ns=None, lay=None, patch=None, kind=None, write=None):
         """ns: a normal for each corner, for a curved surface; left out, the quad is flat.
         lay: where the quad lies in its patch of the light sheet (metres), when that is not its first UVs. A quad
         whose lay has no area (an eased edge) takes the light at that line of its patch.
-        patch: the name of a patch to join, whatever is open: every board of a boarded wall lies in one patch."""
+        patch: the name of a patch to join, whatever is open: every board of a boarded wall lies in one patch.
+        write: the number of the lamp (in LAMPS) whose lens this quad is. Such a quad does not stand in the bake;
+        its texels of the light sheet are written with the lamp's own colour at look.lamps.<kind>.lens."""
         kind = kind or mat
         mat = PART.get(mat, mat)
         a, b, c = pts[0], pts[1], pts[3]
@@ -203,6 +206,8 @@ class Shell:
         p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': [], 'n': [], 'lay': []})
         k = len(p['v'])
         self.kind[(mat, k)] = kind
+        if write is not None:
+            self.written[(mat, k)] = write
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
         p['n'] += [unit(q) for q in ns] if ns else [flat] * 4
         p['lay'] += lay if lay else uvs
@@ -384,7 +389,9 @@ def windows(r):
                           says `windows_through`.
       the front doors     kind 'exit' ('out', 'leaf'): the two panes of glass in the doors, cut so that the bake lets
                           the sky in where the game shows glass. The doors themselves are still the grey-box's and
-                          stand in front of the cut, so nothing is fitted here and the cut has no reveal.
+                          stand in front of the cut, so nothing is fitted here and the cut has no reveal. What
+                          keeps the moon that comes in at the cut out of the wall's body is in wall_face (the
+                          skin, request R127).
     The bare building of a bake holds every room's cuts, so a room is baked in the building as it stands: what
     the sky sends through the corridor's window reaches the rooms off the corridor through their doorways."""
     if not ROUGH:
@@ -500,10 +507,48 @@ def wall_face(r, mat='wall'):
         for h in (CEIL, CEIL + ROOF):
             for sa, sb, da, db in strips:
                 S.quad(mat, [P(r, sa, db, h), P(r, sb, db, h), P(r, sb, da, h), P(r, sa, da, h)], [(sa, -db), (sb, -db), (sb, -da), (sa, -da)], N(r, 0, -1), lay=top, kind='jacket')
+        # Where a lower room stands across the wall, this wall is one face thick over that room's roof, and its body
+        # stood open towards it: the moon came in over the lower roof and down the body, and where two walls of
+        # this room meet there, past the end of the face that shades the corner: a pale upright strip beside the
+        # corner on the other wall, when that one looks towards the moon (request R138: the Lobby's west wall
+        # beside the Security office, and two corners of the Great Hall over the roofs beside it, MEASURED Dec 12).
+        # So the wall's body is closed there as an outside wall's is: its far face from the lower room's ceiling up
+        # to this room's, facing this room. Never seen: the lower room's ceiling is under it and this wall's own
+        # face in front of it. (The lower room's lid and roof still stop at the wall's middle, request R104.)
+        low = [(q, room['ceil']) for room in M['rooms'] if room['id'] != RID and room['ceil'] < CEIL - 1e-6 for q in room['rects']]
+        back = []
+        marks = sorted({s0, s1, *[v for q, _ in low for v in ((q[0], q[2]) if r['o'] == 'h' else (q[1], q[3])) if s0 < v < s1]})
+        for sa, sb in zip(marks, marks[1:]):
+            x, _, z = P(r, (sa + sb) / 2, -3 * T, 0)
+            under = [c for (x0, z0, x1, z1), c in low if x0 < x < x1 and z0 < z < z1]
+            if not under:
+                continue
+            if back and abs(back[-1][1] - sa) < 1e-9 and back[-1][2] == under[0]:
+                back[-1] = (back[-1][0], sb, under[0])
+            else:
+                back.append((sa, sb, under[0]))
+        for sa, sb, h0 in back:
+            S.quad(mat, [P(r, sa, -2 * T, h0), P(r, sb, -2 * T, h0), P(r, sb, -2 * T, CEIL), P(r, sa, -2 * T, CEIL)], [(sa, h0), (sb, h0), (sb, CEIL), (sa, CEIL)], N(r), lay=top, kind='jacket')
         if r['at'] in (0, M['W'] if r['o'] == 'v' else M['H']):
             for a, b, h0, h1 in plain:
                 a, b = (s0 if a == lo else a), (s1 if b == hi else b)
                 S.quad(mat, [P(r, a, -2 * T, h0), P(r, b, -2 * T, h0), P(r, b, -2 * T, h1), P(r, a, -2 * T, h1)], [(a, h0), (b, h0), (b, h1), (a, h1)], N(r), lay=top, kind='jacket')
+            # The skin has the inner face's cuts, so the moon comes in at a cut right through this wall (a window,
+            # the front doors' glass). What of it goes on sideways or downward inside the wall meets the reveal
+            # from its front, and the reveal throws no shadow that way; it went on to the back of the wall's inside
+            # face, and whatever stands a few centimetres in front of that face (the skirting, a board) had only
+            # the face itself to shade it: a pale speckled strip on the skirting beside the Lobby's front doors
+            # (request R127). So the wall's body is closed round each such cut, 1 cm behind the reveal and facing
+            # away from the cut: these throw the shadow.
+            g = 0.01
+            for o in cut:
+                if not o.get('out'):
+                    continue
+                sill, head = o.get('sill', 0) - g, o['head'] + g
+                for s, sign in ((o['a'] - g, -1), (o['b'] + g, 1)):
+                    S.quad(mat, [P(r, s, -2 * T, sill), P(r, s, 0, sill), P(r, s, 0, head), P(r, s, -2 * T, head)], [(0, sill), (2 * T, sill), (2 * T, head), (0, head)], N(r, 0, 0, sign), lay=top, kind='jacket')
+                for h, up in ((sill, -1), (head, 1)):
+                    S.quad(mat, [P(r, o['a'] - g, -2 * T, h), P(r, o['b'] + g, -2 * T, h), P(r, o['b'] + g, 0, h), P(r, o['a'] - g, 0, h)], [(o['a'], 0), (o['b'], 0), (o['b'], 2 * T), (o['a'], 2 * T)], N(r, 0, up), lay=top, kind='jacket')
     S.done()
     for o in cut:
         if o.get('leaf'):      # the glass of the front doors: the grey-box's door stands in front, no reveal is seen
@@ -1525,9 +1570,21 @@ if ROUGH:
 # glass: a plain hooded lantern on a bracket from the wall's outer face. The hood is what keeps its light a pool:
 # its rim hangs HOOD[1] under the light, so nothing leaves it flatter than atan(HOOD[1] / HOOD[0]) under level.
 
+SCOOP = (0.12, 0.09, 0.45, 0.09)      # an inside lamp's shade: half its width, how far its rim hangs under the light on the room's side and on the wall's side, how far its top stands over it
+SCOOP_PLATE = (0.04, 0.06, 0.1)       # its wall plate: how far it stands past the shade to each side, under its wall side and over its top
+
+
 def lamp_place(l):
     """Where a lamp of the room's file stands: its own 'at', or over the middle of the door it names ('door': a
-    door's code on the map), look.lamps.<kind>.above over the door's head and .off out from this room's wall face."""
+    door's code on the map), look.lamps.<kind>.above over the door's head and .off out from this room's wall face.
+
+    Under a low ceiling (request R134: over a 2.1 m door in a room 3.0 m high the light stood at the ceiling's
+    height and its shade's top over the ceiling) the light stands lower: so low that its wall plate's top stays
+    look.lamps.<kind>.under below the ceiling. Where the door has a surround it then stands BESIDE the door and
+    not over it, its plate look.lamps.<kind>.beside clear of the surround: lowered over the door, the shade would
+    stand in the surround's cap, with the cap's top a hand's breadth under the light. The side is the room's
+    file's ('side': 'lo' or 'hi' along the wall), or else the side with more wall; the other side when the plate
+    does not fit between the surround and the next opening or the corner."""
     if 'at' in l:
         return tuple(float(v) for v in l['at'])
     d = next(d for d in M['doors'] if d['code'] == l['door'])
@@ -1535,21 +1592,50 @@ def lamp_place(l):
     for r in runs():
         along, across = (d['x'], d['y']) if r['o'] == 'h' else (d['y'], d['x'])
         if (r['o'] == 'h') == (d['wall'] == 'h') and abs(across - r['at']) < 1e-6 and r['lo'] < along < r['hi']:
-            return tuple(round(v, 4) for v in P(r, along, spec['off'], (M['arch_h'] if d['kind'] == 'arch' else M['door_h']) + spec['above']))
+            high = (M['arch_h'] if d['kind'] == 'arch' else M['door_h']) + spec['above']
+            fits = CEIL - spec['under'] - SCOOP[3] - SCOOP_PLATE[2]
+            if high <= fits + 1e-9:
+                return tuple(round(v, 4) for v in P(r, along, spec['off'], high))
+            if 'surround' not in MOULD:
+                return tuple(round(v, 4) for v in P(r, along, spec['off'], fits))
+            ops = openings(r)
+            o = next(o for o in ops if o['d'] is d)
+            half = SCOOP[0] + SCOOP_PLATE[0]
+            reach = lambda q: q['sur'] + 0.07 * (1.0 if q['arch'] else 0.72)      # a surround's cap, past the opening (surround)
+            lo, hi = ends(r)
+            spots = {'lo': o['a'] - reach(o) - spec['beside'] - half, 'hi': o['b'] + reach(o) + spec['beside'] + half}
+            taken = [(q['a'] - reach(q), q['b'] + reach(q)) for q in ops] + [(q['a'] - 0.06, q['b'] + 0.06) for q in windows(r)]
+            free = {k: s - half >= lo and s + half <= hi and not any(a < s + half and b > s - half for a, b in taken) for k, s in spots.items()}
+            order = [l['side'], 'hi' if l['side'] == 'lo' else 'lo'] if 'side' in l else (['lo', 'hi'] if o['a'] - lo >= hi - o['b'] else ['hi', 'lo'])
+            for k in order:
+                if free[k]:
+                    return tuple(round(v, 4) for v in P(r, spots[k], spec['off'], fits))
+            raise SystemExit(f"lamp: no place beside door {l['door']} under this room's ceiling")
     raise SystemExit(f"lamp: door {l['door']} is not in a wall of this room")
 
 
 LAMPS = [{'kind': l['kind'], 'at': lamp_place(l), **({'door': l['door']} if 'door' in l else {})} for l in OWN.get('LAMPS', [])] if ROUGH else []
-TRY_LAMPS = [k for k in ('lamp', 'lamp-color', 'lamp-candela', 'lamp-back-samples', 'lamp-clamp') if k in opt]
+TRY_LAMPS = [k for k in ('lamp', 'lamp-color', 'lamp-candela', 'lamp-back-samples', 'lamp-clamp', 'lamp-lens') if k in opt]
 if TRY_LAMPS and os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     raise SystemExit('--' + TRY_LAMPS[0] + " is for a try into another folder (--out): a built room's lamps stand in its own file (LAMPS)")
 for word in filter(None, opt.get('lamp', '').split(';')):
-    kind_, at_ = word.split(':')
-    LAMPS.append({'kind': kind_, 'at': tuple(float(v) for v in at_.split(','))})
+    kind_, at_ = word.split(':')      # kind:x,y,z, or kind:<a door's code> (with /lo or /hi for the side beside it)
+    if ',' in at_:
+        LAMPS.append({'kind': kind_, 'at': tuple(float(v) for v in at_.split(','))})
+    else:
+        door_, _, side_ = at_.partition('/')
+        l_ = {'kind': kind_, 'door': door_, **({'side': side_} if side_ else {})}
+        LAMPS.append({'kind': kind_, 'at': lamp_place(l_), 'door': door_})
 HOOD = (0.12, 0.09, 0.09)      # half its width, how far its rim hangs under the light, how far its top stands over it
+LENS = (0.05, 0.10, 0.5)       # a lantern's lens: half its width, how far it hangs under the hood's rim, the side of its square on the light sheet
 
 
-SCOOP = (0.12, 0.09, 0.45, 0.09)      # an inside lamp's shade: half its width, how far its rim hangs under the light on the room's side and on the wall's side, how far its top stands over it
+def lamp_lens(l):
+    """What a lamp's lens is written with on the light sheet (the sheet's own units; 0: the kind has no lens).
+    --lamp-lens is for a try into another folder."""
+    if 'lamp-lens' in opt:
+        return float(opt['lamp-lens'])
+    return float(json.load(open(os.path.join(ROOT, 'config', 'showcase.json')))['look']['lamps'][l['kind']].get('lens', 0.0))
 
 
 def wall_lamp(l):
@@ -1589,7 +1675,7 @@ def wall_lamp(l):
         face([(S_, d0 - w, lo_w), (S_, d0 + w, lo_r), (S_, d0 + w, hi), (S_, d0 - w, hi)], (sg, 0, 0),
              [(S_ - sg * e, d0 - w, lo_w), (S_ - sg * e, d0 + w, lo_r), (S_ - sg * e, d0 + w, hi), (S_ - sg * e, d0 - w, hi)])
     # the plate on the wall, and the stub that carries the shade
-    a0, a1, b0, b1 = s0 - w - 0.04, s0 + w + 0.04, lo_w - 0.06, hi + 0.1
+    a0, a1, b0, b1 = s0 - w - SCOOP_PLATE[0], s0 + w + SCOOP_PLATE[0], lo_w - SCOOP_PLATE[1], hi + SCOOP_PLATE[2]
     S.quad(mat, [P(r, a0, 0.02, b0), P(r, a1, 0.02, b0), P(r, a1, 0.02, b1), P(r, a0, 0.02, b1)], [(0, 0), (a1 - a0, 0), (a1 - a0, b1 - b0), (0, b1 - b0)], N(r))
     for sa, sb, ha, hb, n in ((a0, a0, b0, b1, (-1, 0, 0)), (a1, a1, b0, b1, (1, 0, 0)), (a0, a1, b0, b0, (0, 0, -1)), (a0, a1, b1, b1, (0, 0, 1))):
         S.quad(mat, [P(r, sa, 0, ha), P(r, sb, 0, ha if sa == sb else hb), P(r, sb, 0.02, hb), P(r, sa, 0.02, hb if sa == sb else ha)], [(0, 0), (0.02, 0), (0.02, 0.02), (0, 0.02)], N(r, 0, n[2], n[0]))
@@ -1616,6 +1702,23 @@ def lantern(l):
     for Z, want in ((z - w + e, (0, 0, 1)), (z + w - e, (0, 0, -1))):
         S.quad(mat, [(x - w, y0, Z), (x + w, y0, Z), (x + w, y1, Z), (x - w, y1, Z)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want)
     S.quad(mat, [(x - w, y1, z - w), (x + w, y1, z - w), (x + w, y1, z + w), (x - w, y1, z + w)], [(0, 0), (2 * w, 0), (2 * w, 2 * w), (0, 2 * w)], (0, -1, 0))
+    if lamp_lens(l) > 0:
+        # The lens (request R128): a small glass under the hood's mouth, so that the pool on the floor has a source
+        # a player can see through the window; the hood alone showed as a small dark box. Nothing of it is live
+        # and it costs no draw call: it is five quads of the room's plaster, left out of the bake (the lamp's light
+        # passes where it hangs), whose texels of the light sheet are written with the lamp's colour at
+        # look.lamps.<kind>.lens. All five lie on one square of the sheet, LENS[2] m a side, so that the square
+        # holds whole texels at any size of sheet.
+        lw, drop, lay = LENS
+        la = [(0, 0), (lay, 0), (lay, lay), (0, lay)]
+        b0, b1 = y - rim - drop, y - rim + 0.02
+        n_ = LAMPS.index(l)
+        for (xa, za), (xb, zb), want in (((x - lw, z - lw), (x + lw, z - lw), (0, 0, -1)), ((x + lw, z - lw), (x + lw, z + lw), (1, 0, 0)),
+                                        ((x + lw, z + lw), (x - lw, z + lw), (0, 0, 1)), ((x - lw, z + lw), (x - lw, z - lw), (-1, 0, 0))):
+            S.quad('wall', [(xa, b0, za), (xb, b0, zb), (xb, b1, zb), (xa, b1, za)], [(0, 0), (2 * lw, 0), (2 * lw, b1 - b0), (0, b1 - b0)], want,
+                   lay=la, patch=f'lens{n_}', kind='lens', write=n_)
+        S.quad('wall', [(x - lw, b0, z - lw), (x + lw, b0, z - lw), (x + lw, b0, z + lw), (x - lw, b0, z + lw)], [(0, 0), (2 * lw, 0), (2 * lw, 2 * lw), (0, 2 * lw)], (0, -1, 0),
+               lay=la, patch=f'lens{n_}', kind='lens', write=n_)
     # the bracket: an arm from the wall's outer face to over the hood, and a plate on the wall
     face = (0 if sign < 0 else (M['W'] if axis == 'x' else M['H'])) + sign * T
     a0, a1 = sorted((face, x if axis == 'x' else z))
@@ -2393,8 +2496,9 @@ if opt.get('bake') or opt.get('wear'):
             q = shell.parts[part]
             k0 = len(v)
             v += [(x, -z, y) for x, y, z in q['v']]
-            f += [tuple(k + k0 for k in face) for face in q['f']]
-            uv += q['uv']; slot += [i] * len(q['f'])
+            faces = [face for face in q['f'] if not (lit and (part, face[0]) in shell.written)]      # a lens does not stand in the bake
+            f += [tuple(k + k0 for k in face) for face in faces]
+            uv += q['uv']; slot += [i] * len(faces)
             if lit:
                 lm += q['lm']
         me = bpy.data.meshes.new(name)
@@ -2736,6 +2840,18 @@ if opt.get('bake') or opt.get('wear'):
             soft_lamps, _ = soften(lamplight, float(opt.get('bake-soft-lamps', 0.04)))
             soft_back, _ = soften(lampback, float(opt.get('bake-soft-bounce', 0.15)))
             one = one + soft_lamps + soft_back
+        # a lamp's lens: its square of the sheet is written, not baked (request R128)
+        pid_of = {}
+        for pid, (mat, ks) in enumerate([q for q in S.patches if q[0] in LIT]):
+            for k in ks:
+                pid_of[(mat, k)] = pid
+        for pid, li in sorted({(pid_of[q], li) for q, li in S.written.items()}):
+            spec = LOOK['lamps'][LAMPS[li]['kind']]
+            y0, y1, x0, x1 = crops[pid]
+            mine = (label[y0:y1, x0:x1] == pid) | (label[y0:y1, x0:x1] == -1)
+            rgb = np.array(colour('#' + opt['lamp-color'].lstrip('#') if opt.get('lamp-color') else spec['color'], lamp_lens(LAMPS[li])), dtype=np.float32)
+            one[y0:y1, x0:x1][mine] = rgb
+            have[y0:y1, x0:x1] |= mine
         # past the edge of each piece, so that a blend with the next texel never reaches into black
         one, _ = spread(one, have, np.ones((n, n), dtype=bool), 4 * max(1, n // LAYOUT['size']) + 2)
 

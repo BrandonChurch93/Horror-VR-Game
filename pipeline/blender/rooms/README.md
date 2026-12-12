@@ -30,7 +30,7 @@ call more in the picture and none more in a shadow map, since the panel is drawn
 the four lit surfaces nor the glass. So the most a rough room draws is 6 in the picture and 1 in a shadow map: the
 four surfaces, `case` and `glow`. The Staff room (5 and 1) and the Security office (6 and 1) are taken as built on the
 lead's lean of Dec 12, 4:57 AM MT, until it is ruled. How the panel could cost no call, not built yet: as a patch of
-the light sheet in `plaster`, its texels written bright by the bake, the way a lamp's lens is to be made.
+the light sheet in `plaster`, its texels written bright by the bake, the way the yard lantern's lens is made (Lamps).
 The working budget of a frame of two eyes on `quest` is 200 calls, and every part of a room is drawn twice wherever
 the room is in sight: a room of 4 and 1 costs 9 calls of the 200 where it is seen, one of 6 and 1 costs 13.
 
@@ -48,6 +48,18 @@ shared builder too, through the whole wall: 1.0 to 2.4 m up in a west or east wa
 (`case`) and boards. The glass of the lobby's front doors (two panes, 0.9 to 2.9 m up) is cut the same way without a
 reveal or a pane: the grey-box's door and its glass stand in front of it. The grey-box moves its pale pane to the
 wall's middle behind a rough room's glass. Nothing is set in the room's file for any of this.
+
+Round every cut right through an outside wall the wall's body is closed, 1 cm behind the reveal, by faces that are
+never seen (request R127). The moon is live and comes in at the cut; what of it went on sideways or downward inside
+the wall reached the back of the wall's inside face, and the skirting in front of that face showed a pale speckled
+strip (beside the Lobby's front doors). A room with such a cut has to be built again for it: the Lobby, the
+Paintings gallery, the corridor.
+
+Where a lower room stands across a wall, the wall's far face is built from that room's ceiling up to this room's,
+never seen (request R138). Over the lower roof the wall was one face thick and its body stood open; the moon came
+down it, and beside a corner of the taller room a pale upright strip showed on the wall that looks towards the moon
+(the Lobby's west wall beside the Security office; two corners of the Great Hall). The taller room is the one built
+again for it. The Sculpture court is not built by these rules and its files stay as they are.
 
 In the bake every outside window of the whole building stands open, whichever room is being built, the rest of the
 wall's thickness stands round each cut, and the ground lies outside. So the night sky and the moon's bounce off the
@@ -116,7 +128,7 @@ LAMPS = [{'kind': 'night', 'door': 'D15'}]       # over that door of the room, p
 
 Each is baked into the room's light sheet and air as a third pass, with its shadows. Nothing of it is live and it
 costs no draw call. A kind's colour and strength are in `config/showcase.json`, `look.lamps`; a room never sets its
-own. `--lamp kind:x,y,z`, `--lamp-color`, `--lamp-candela`, `--lamp-back-samples` and `--lamp-clamp` are for a try into
+own. `--lamp kind:x,y,z` (or `--lamp night:D9`, `--lamp night:D9/hi`: placed at that door as the room's file would), `--lamp-lens`, `--lamp-color`, `--lamp-candela`, `--lamp-back-samples` and `--lamp-clamp` are for a try into
 another folder (`--out`) and are refused for `public/rooms`.
 
 What comes back off the room from a lamp is grainy at the bake's own 64 paths a texel: single bright hits stood on
@@ -135,6 +147,12 @@ keeps the light a pool under the window, not a fill. Three things go with it, al
   says `windows_through`, and the grey-box then stands the night sky 1.6 m out from the wall instead of in it.
 - The record lists the room's `lamps`. A window with a lantern outside it loses the grey-box's stand-in light
   (`src/world/greybox.js`); the room's other stand-in lights stay as they are.
+- The lantern has a lens (request R128): a small glass under the hood's mouth, 10 cm wide and 12 cm high, so that
+  the pool on the floor has a source a player can see through the window. It is five quads of the room's `plaster`
+  that the bake leaves out (the lamp's light passes where it hangs) and whose texels of the light sheet are written
+  with the lamp's colour at `look.lamps.yard.lens`. Nothing of it is live and it costs no draw call. A kind without
+  `lens` has none. Its place on the sheet moves the other pieces by parts of a texel; a piece a few texels
+  wide (the hood's own faces, 24 cm at 15 texels a metre) may change its shade by that.
 - One duty for whoever builds the room: with the stand-in light gone the room is darker away from the pool. Bring
   the stand-in sheet for it (the three stand-ins at about 5 m, flashlight off, as drawn and brightened four times).
 
@@ -146,7 +164,12 @@ over a door, for a room without a window. Name the door by its code on the map (
 the light over the door's middle, `above` metres over its head and `off` metres out from the room's own wall face,
 and makes the shade and its wall plate in the room's `metal` part. Its strength is set by what it gives the floor
 straight under it (`look.lamps.night.floor`), so a lamp over a 3.5 m arch throws the same pool as one over a 2.1 m
-door. The shade is open downward and to the room, so the light is a pool in front of the door and a patch on the
+door. Under a low ceiling the light stands lower, so that the top of its wall plate stays `under` metres below
+the ceiling (request R134: over a 2.1 m door in a room 3.0 m high it stood at the ceiling's height, the shade's top
+over the ceiling). Where the door has a surround it then stands BESIDE the door, its plate `beside` metres clear of
+the surround, on the side with more wall: lowered over the door its shade would stand in the surround's cap. A room's
+file may name the side: `{'kind': 'night', 'door': 'D9', 'side': 'lo'}` (`lo` or `hi` along the wall, by the map's x
+or y). The shade is open downward and to the room, so the light is a pool in front of the door and a patch on the
 door's head, and the far walls and the ceiling get next to nothing. One a room; choose the door by where a creature
 comes in and by what the hides look at. The pool ends at the middle of the wall under the door: the neighbour's half
 of the threshold is the neighbour's sheet and has none of it.
