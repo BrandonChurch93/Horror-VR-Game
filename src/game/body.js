@@ -32,7 +32,9 @@ export function makeBody({ nav, map, free, sight, rules }) {
   const makers = nav.noise.map((m, i) => {
     const off = standOff(m.x, m.y);
     return { i, code: m.code, name: m.name, kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
-      knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush) };
+      knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
+      // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
+      take: Math.max(hand.use, off + hand.lean) };
   });
 
   // a night starts facing the nearest door of the room it starts in
@@ -75,8 +77,8 @@ export function makeBody({ nav, map, free, sight, rules }) {
     return best;
   }
   function nearestThrowable() {
-    let best = null, bd = hand.use;
-    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
+    let best = null, bd = 1e9;
+    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= m.take && d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
     return best;
   }
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
