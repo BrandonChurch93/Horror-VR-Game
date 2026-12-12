@@ -63,11 +63,13 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
   const buffers = new Map(), missing = new Set();
   let dropped = 0;
   function buffer(name) {
-    if (buffers.has(name)) return buffers.get(name);
-    const cue = bank.get(name);
+    // held by the cue the bank gives: a kept take that is read after its stand-in was first played takes its place
+    // the next time the cue is started
+    const cue = bank.get(name), had = buffers.get(name);
+    if (had !== undefined && (had ? had.cue === cue : !cue)) return had;
     let b = null;
     if (!cue) missing.add(name);
-    else { b = ctx.createBuffer(cue.ch.length, cue.ch[0].length, bank.rate); cue.ch.forEach((c, i) => b.copyToChannel(c, i)); b.looped = !!cue.loop; b.gain = cue.gain ?? 1; }
+    else { b = ctx.createBuffer(cue.ch.length, cue.ch[0].length, bank.rate); cue.ch.forEach((c, i) => b.copyToChannel(c, i)); b.looped = !!cue.loop; b.gain = cue.gain ?? 1; b.cue = cue; }
     buffers.set(name, b);
     return b;
   }
