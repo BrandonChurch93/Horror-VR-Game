@@ -22,7 +22,7 @@ export async function makeGame(o) {
   const body = makeBody({ nav, map, free: o.free, sight, rules: live });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
-  const keys = brain ? null : makeKeyboardMouse(canvas);     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  const keys = brain ? null : makeKeyboardMouse(canvas, { hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
   function setSource(next) {
@@ -202,7 +202,7 @@ export async function makeGame(o) {
     onScreen(fn) { screenListeners.push(fn); fn(phase); },
     // the tuning panel without the page (R46), or null when none was made (tune=0): rows() is what it shows, apply(path, value) sets one number as a
     // hand at the panel does, preset('easy' | 'balanced' | 'hard') and firstNight(true | false) are its buttons, show(true | false) shows or hides it
-    get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, show: tuning.show } : null; },
+    get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, show: tuning.show } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
   };
 }

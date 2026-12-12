@@ -6,9 +6,13 @@ import { WORDS } from './input.js';
 // It decides nothing about the night: whether a switch takes, a hiding spot opens or a fault is fixed is the rules' answer.
 //
 // nav: data/nav.json, map: data/map.json, free: data/free.u8, sight: data/sight.u8, rules: config/rules.json
-// anyFace and keepHold are what-ifs of tools/bot.mjs (--anyface, --hold); they do not ship. keepHold: once the use key holds a fault,
-// the hold goes on while the key is down and the body stands still in reach, wherever the view points.
-export function makeBody({ nav, map, free, sight, rules, anyFace = false, keepHold = false }) {
+// The hold (the lead's ruling of Dec 11, 8:46 PM MT): a thing has to be looked at to be taken. Once the use key holds a fault, an
+// intent that says `keep` (the keyboard and mouse, the scripted player) keeps that hold while the key is down and the feet stand
+// still in reach, wherever the view points: the view is free to go back to the Statue. An intent without it (a headset, whose beam
+// is in the hand and not tied to the view) holds a fault only while the view is on it, as before. No rule is in this: the rules
+// are told "this fault is being fixed" (human().fix) in both ways, and ask for reach and a clear line themselves.
+// anyFace is a what-if of tools/bot.mjs (--anyface); it does not ship.
+export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const isFree = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
@@ -64,7 +68,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, keepHo
   function say(text) { s.said = text; s.saidUntil = s.steps + 150; }
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
-  let held = -1;                               // keepHold: the fault the use key holds (its index in jobs), or -1
+  let held = -1, keeping = false;              // the fault the use key holds (its index in jobs), or -1; keeping: the intent keeps a hold (see the top)
   function findFocus(night, keep = -1) {
     const [fx, fz] = fwd(); let best = null, bs = 1e9;
     const consider = (kind, o, x, z, extra) => {
@@ -90,7 +94,11 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, keepHo
     const f = s.focus;
     if (s.phase === 'hidden') return `${W.use}: get out`;
     if (s.phase !== 'free') return '';
-    if (f?.kind === 'job') return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+    if (f?.kind === 'job') {
+      // while a kept hold is on, the words say what keeps it: the key down and the feet still; the view is free (W.keep, input.js)
+      if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+      return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+    }
     if (f?.kind === 'hide') return f.open ? `${W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
@@ -140,7 +148,8 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false, keepHo
     s.eye += ((s.crouch ? hand.crouch : hand.eye) - s.eye) * 0.25;
 
     // the hand
-    s.focus = findFocus(night, keepHold && i.use && s.pace === 'still' ? held : -1);
+    keeping = !!i.keep;
+    s.focus = findFocus(night, keeping && i.use && s.pace === 'still' ? held : -1);
     const f = s.focus;
     held = i.use && f?.kind === 'job' && s.pace === 'still' ? f.i : -1;
     if (press && f) {

@@ -15,14 +15,18 @@ import { makeWalker } from './walk.js';
 // soon as it stands at the fault and until the fault is fixed or its head wants something else (its head, the Round 15 scripted
 // player, decides when to leave a fault). stare (off; `npm run bot -- --dry N --stare`, a what-if that does not ship) is the old
 // way: its eyes stay on the Statue, so a fault to one side of its view is never taken and it stands there for minutes.
-// back and near are what-ifs of tools/bot.mjs (--hold, --near); they do not ship. back: with a body that keeps a hold wherever the
-// view points, it looks at the fault to take it and then puts its eyes and beam back on the Statue. near: it does not look at the
-// fault while the Statue is awake, held by its beam, and near enough to reach it before the fault is fixed (the Statue's chase
-// speed times the seconds the fault still needs and half a second more); it holds the Statue instead and fixes nothing.
-export function makeBot({ sim, nav, body, skill, rules, stare = false, back = false, near: nearStatue = false }) {
+// keep (on; the game's way on keyboard and mouse since night-08): its intent says `keep`, so the body keeps a hold on a fault
+// wherever the view points (body.js). It looks at the fault to take it, and once the rules have the fault in hand it puts its eyes
+// and beam back on the Statue while its head means to hold the Statue. Off (`npm run bot -- --dry N --nohold`, the way before
+// night-08 and the headset's way, which does not ship on a keyboard): it looks at the fault for as long as it fixes it.
+// near is a what-if of tools/bot.mjs (--near); it does not ship: it does not look at the fault while the Statue is awake, held by
+// its beam, and near enough to reach it before the fault is fixed (the Statue's chase speed times the seconds the fault still
+// needs and half a second more); it holds the Statue instead and fixes nothing.
+export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = true, near: nearStatue = false }) {
   const TURN = 9 * BODY_DT, hand = rules.hand;                 // how fast the body turns (radians a body step)
   const walker = makeWalker(body, nav);
   let dice = null, cool = 0, near = new Map(), camT = 0;
+  let eyes = 'ahead';                                          // where it looked in its last step, for tests (tools/why.mjs): 'creature', a thing's kind ('job', 'switch', 'hide', 'lure'), 'way' or 'ahead'
   const X = nav.x, Y = nav.y;
   const yawTo = (dx, dz) => Math.atan2(-dx, -dz);
   const wrap = (a) => { a %= Math.PI * 2; if (a > Math.PI) a -= Math.PI * 2; if (a < -Math.PI) a += Math.PI * 2; return a; };
@@ -31,10 +35,12 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, back = fa
 
   return {
     name: 'scripted player',
+    get eyes() { return eyes; },
     start(seed) { dice = new Random(seed >>> 0).stream('scripted feet'); cool = 0; near = new Map(); camT = 0; },
     stop() {},
     read(b, session) {
       const i = blankIntent(), night = session.night, w = night.wish, P = night.P;
+      i.keep = keep;
       if (cool > 0) cool--;
       i.flashlight = !!w.flash; i.tablet = !!w.tablet;
       if (w.tablet) { camT++; i.cam = Math.floor(camT / 90) % 9; }
@@ -62,12 +68,13 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, back = fa
       const quick = want && want.kind !== 'job' && !have && dGoal < hand.use && cool === 0;   // a glance away to press a switch or open a hiding spot
       let fixing = !stare && want && want.kind === 'job' && dGoal < hand.use;                     // eyes on the fault while it is fixed
       if (fixing && w.aim >= 0 && night.C[w.aim].awake) {
-        if (back && have && P.fixing >= 0) fixing = false;
+        if (keep && have && P.fixing >= 0) fixing = false;
         if (nearStatue) { const c = session.creature(w.aim, 1), j = night.jobs[w.fix]; if (Math.hypot(c.x - b.x, c.z - b.z) <= rules.statue.chase * (j.secs - j.prog + 0.5)) fixing = false; }
       }
-      if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; }
-      else if (want && dGoal < hand.use) look = face;
-      else if (to) look = to;
+      if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; eyes = 'creature'; }
+      else if (want && dGoal < hand.use) { look = face; eyes = want.kind; }
+      else if (to) { look = to; eyes = 'way'; }
+      else eyes = 'ahead';
       if (look && Math.hypot(look[0] - b.x, look[1] - b.z) > 0.05) { const d = wrap(yawTo(look[0] - b.x, look[1] - b.z) - b.yaw); i.turn[0] = Math.max(-TURN, Math.min(TURN, d)); }
       i.turn[1] = Math.max(-TURN, Math.min(TURN, -b.pitch));
 
