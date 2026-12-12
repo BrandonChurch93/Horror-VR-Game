@@ -12,6 +12,8 @@
 //                then the player stands still and silent
 //   throw        stood at the thing; a click picks it up; the player is turned (with `put`, at the same place) to the longest
 //                clear run of floor from there; a click throws it; a step's list has `landed`; the player stands still
+//   lure         stood at the radio (a lure that sounds for 15 s); the prompt; E; a step's list has `lure starts`; the player
+//                stands still. The player's feet make no sound here, so the radio may be near the Listener.
 //   where it     from the step of the noise, step by step: where the Listener is, how far from the place of the noise and from
 //   goes         the player, its speed, the warning music, and whether the night ended
 //   the quiet    the same night again with the same puts and no key and no click: where the Listener is at the same step.
@@ -27,6 +29,11 @@
 //   at its speed    the middle one of its speeds, step by step, on the way is within 0.2 m/s of one of the two speeds the
 //                   kit gives it for going somewhere in a hurry ("to a sound 2.6, charge 5.0"); the line says which. The kit
 //                   does not say which noise gets which.
+//   the sting       the lead's ruling of Dec 11, 9:59 PM MT, on kit/02's "A sting plays when a hunt starts within 30 m" (a hunt
+//                   of the player): a knocked thing within 30 m gives `sting` and `hunt starts` in the step of the knock; a
+//                   thrown thing gives neither, and the Listener goes where the thing landed and not to the player (held
+//                   here as: at its nearest to the landing place it is nearer to it than to the player). For the radio
+//                   the two are given and not held to anything.
 //   not taken       the kit's rule is "Takes you only within 2.5 s of your last sound": the line counts the steps in which
 //                   the Listener is within the catch's 1.0 m of the player later than 2.5 s after the player's last sound
 //                   (feet, cloth, the knock itself; a thrown thing landing somewhere else is not counted as the player's),
@@ -66,7 +73,8 @@ export async function run(ctx, opt = {}) {
   const med = (a) => { const s = [...a].sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
   // which thing: see the head of this file
-  const pick = (thrown) => map.noise.filter((n) => ['shatter', 'clang', 'clatter'].includes(n.kind) && (!thrown || n.throw) && isFree(n.x, n.y))
+  const pick = (thrown, lure) => lure ? map.noise.filter((n) => n.kind === 'lure' && H.lure[n.code] > DT).map((n) => ({ ...n, reachMetres: rules.noise[n.reach], seconds: H.lure[n.code], walkFromItsWakingPlace: fromWake(n.x, n.y), straightFromItsWakingPlace: round(Math.hypot(n.x - wake.x, n.y - wake.y), 1) })).filter((n) => n.straightFromItsWakingPlace < n.reachMetres - 5).sort((a, b) => a.straightFromItsWakingPlace - b.straightFromItsWakingPlace)[0] ?? null
+    : map.noise.filter((n) => ['shatter', 'clang', 'clatter'].includes(n.kind) && (!thrown || n.throw) && isFree(n.x, n.y))
     .map((n) => ({ ...n, reachMetres: rules.noise[n.reach], walkFromItsWakingPlace: fromWake(n.x, n.y), straightFromItsWakingPlace: round(Math.hypot(n.x - wake.x, n.y - wake.y), 1) }))
     .filter((n) => n.walkFromItsWakingPlace > LI.hearWalk + 3 && n.walkFromItsWakingPlace < n.reachMetres - 5).sort((a, b) => a.walkFromItsWakingPlace - b.walkFromItsWakingPlace)[0] ?? null;
   // where to stand to use a thing by hand: as near as a body can stand without knocking it (as in the kind `makers`)
@@ -100,6 +108,16 @@ export async function run(ctx, opt = {}) {
           o.sound = noise ? list(noise.sounds.knocked).find((k) => k.thing === n.code) : null;
         }
         place = [n.x, n.y];
+      } else if (how === 'lure') {
+        const A = standAt(n.x, n.y, H.bump + 0.1, H.use - 0.2); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
+        const s0 = await P.stepNow(); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step;
+        if (!quiet) {
+          await P.screenIs((name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m);
+          o.prompt = (await P.screen()).prompt; await P.tap('KeyE');
+          noise = await P.until((e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m, s0);
+          o.sound = noise ? list(noise.sounds['lure starts']).find((k) => k.thing === n.code) : null;
+        }
+        place = [n.x, n.y];
       } else {
         const A = standAt(n.x, n.y, H.bump + 0.1, H.bump + 0.5); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
         const s0 = await P.stepNow(), run = longest(A.x, A.z); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step; o.clearRunMetres = run.d;
@@ -116,7 +134,7 @@ export async function run(ctx, opt = {}) {
           place = o.sound ? [o.sound.x, o.sound.z] : null;
         } else { await P.put(A.x, A.z, run.fx, run.fz); place = opt.__place ?? null; }
       }
-      if (!quiet && !noise) return { ...o, note: how === 'knock' ? 'no step\'s list had `knocked` with it' : 'no step\'s list had `landed` with it' };
+      if (!quiet && !noise) return { ...o, note: `no step's list had \`${how === 'knock' ? 'knocked' : how === 'lure' ? 'lure starts' : 'landed'}\` with it` };
       // from the step of the noise (in the quiet night: the same number of steps after the wake) for as long as the walk takes
       const at = quiet ? woke.step + quiet.noiseStepAfterTheWake : noise.step;
       o.noiseStepAfterTheWake = at - woke.step;
@@ -141,10 +159,11 @@ export async function run(ctx, opt = {}) {
     finally { errors.push(...P.errors); await P.close(); }
   }
 
-  for (const how of ['knock', 'throw']) {
+  const DID = { knock: 'knocked', throw: 'thrown', lure: 'set going with E' };
+  for (const how of ['knock', 'throw', 'lure']) {
     if (opt.who && !opt.who.split(',').includes(how)) continue;
-    const n = pick(how === 'throw');
-    if (!n) { line(how, `the Listener awake, a thing ${how === 'knock' ? 'knocked' : 'thrown'}: it goes to the noise`, false, { note: 'no thing on the map fits the rule for choosing one' }); continue; }
+    const n = pick(how === 'throw', how === 'lure');
+    if (!n) { line(how, `the Listener awake, a thing ${DID[how]}: it goes to the noise`, false, { note: 'no thing on the map fits the rule for choosing one' }); continue; }
     let a = null, q = null, sum = null, tries = 0;
     for (let k = 0; k < 3; k++) {
       tries = k + 1; a = await night(n, how, null, 2 ** k);
@@ -161,18 +180,20 @@ export async function run(ctx, opt = {}) {
           ok: { theNoise: !!a.sound && a.sound.thing === n.code, inReach: a.atTheNoise.walkingMetres <= n.reachMetres && a.atTheNoise.straightMetres <= n.reachMetres, itComes: arrive >= 0 && arrive <= most, notInTheQuietNight: !!qa && qa.fromThePlace - a.track[arrive].fromThePlace >= 5 } };
         sum.whichSpeed = sum.speedOnTheWay === null ? null : Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 ? `to a sound (${LI.investigate} m/s)` : Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2 ? `charge (${LI.charge} m/s)` : 'neither of the kit\'s two';
         sum.ok.atItsSpeed = sum.speedOnTheWay !== null && (Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 || Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2);
+        if (how === 'knock') sum.ok.stingAndHuntStartsInTheStepOfTheKnock = a.atTheNoise.straightMetres > rules.sting || (a.began.stingAtStep === 0 && a.began.huntStartsAtStep === 0);
+        if (how === 'throw') { const near = a.track.reduce((p, f) => (f.fromThePlace < p.fromThePlace ? f : p)); sum.atItsNearestToThePlace = { fromThePlace: near.fromThePlace, fromThePlayer: near.fromThePlayer }; sum.ok.noStingAndNoHuntOfThePlayer = a.began.stingAtStep === null && a.began.huntStartsAtStep === null; sum.ok.toThePlaceNotToThePlayer = near.fromThePlace < near.fromThePlayer; }
         const late = a.playersLastSoundStep + stepsFor(LI.memory);
         sum.still = { playersLastSoundAtStep: a.playersLastSoundStep, stepsWithinAMetreLaterThanTheKitsSeconds: a.track.filter((f) => f.step > late && f.fromThePlayer <= rules.catchR).length, firstStepWithinAMetre: a.track.find((f) => f.fromThePlayer <= rules.catchR)?.step ?? null };
         if (Object.values(sum.ok).every(Boolean)) break;
       } else sum = null;
     }
-    const thing = { code: n.code, name: n.name, kind: n.kind, room: n.room, at: [n.x, n.y], reach: n.reach, reachMetres: n.reachMetres, walkFromItsWakingPlace: n.walkFromItsWakingPlace, straightFromItsWakingPlace: n.straightFromItsWakingPlace };
+    const thing = { code: n.code, name: n.name, kind: n.kind, room: n.room, at: [n.x, n.y], ...(n.seconds ? { soundsForSeconds: n.seconds } : {}), reach: n.reach, reachMetres: n.reachMetres, walkFromItsWakingPlace: n.walkFromItsWakingPlace, straightFromItsWakingPlace: n.straightFromItsWakingPlace };
     const slow = tries > 1 ? { slow: sum && Object.values(sum.ok).every(Boolean) ? 'passed only in a later night with longer waits: a slow machine, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {};
     const every = (t) => (t ? t.filter((f, k) => k % 4 === 0 || f.over).map((f) => [f.step, f.x, f.z, f.mode, f.fromThePlace, f.fromThePlayer, f.speed]) : null);
-    line(how, `the Listener awake, ${n.code} (${n.name}) ${how === 'knock' ? 'knocked' : 'thrown'}: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise`, !!sum && Object.values(sum.ok).every(Boolean),
-      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
+    line(how, `the Listener awake, ${n.code} (${n.name}) ${DID[how]}: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise`, !!sum && Object.values(sum.ok).every(Boolean),
+      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : how === 'lure' ? 'E, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
         everySecond: { what: '[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]', withTheNoise: every(a.track), quietNight: every(q?.track) }, quietNightNote: q?.note ?? q?.error, tries, ...slow });
-    const what = `the Listener awake, ${n.code} ${how === 'knock' ? 'knocked' : 'thrown'}: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)`;
+    const what = `the Listener awake, ${n.code} ${DID[how]}: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)`;
     if (sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught`);
     else line(`${how}-not-taken`, what, !!sum && sum.ok.itComes && !sum.caught && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds > 0,
       { seed, thing: n.code, itCame: !!sum?.ok.itComes, ...(sum?.still ?? {}), playerSoundsAfterTheNoise: a.playerSounds ?? null, secondsWatchedAfterItArrived: sum?.secondsWatchedAfterItArrived ?? null, nearestItCameToThePlayer: sum?.nearestItCameToThePlayer ?? null, caught: sum?.caught ?? null, result: sum?.result ?? null, ...(sum && !sum.ok.itComes ? { note: 'cannot tell: the Listener did not come' } : {}) });
