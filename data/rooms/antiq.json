@@ -41,6 +41,7 @@
   "wall_cases"
  ],
  "bytes": 101200,
+ "cover": 0.3,
  "file": "rooms/antiq.glb",
  "light": {
   "bytes": 913936,

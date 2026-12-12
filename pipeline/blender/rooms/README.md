@@ -56,6 +56,13 @@ height, and an outside wall has an outer skin with the same cuts as its inner fa
 texels of the light sheet and are never in sight from inside. Before them a band of moonlight ran along the top of
 a wall that faces the moon (the Restrooms' west wall, MEASURED Dec 12: 989 pixels of one still, 32.4 -> 17.3 of 255).
 
+The lid and the ceiling are made once more 0.3 m higher (the roof), which cures the last bright line under the
+ceiling. That roof stands above the room's ceiling, and the game never leaves out a part that rises above its
+room's ceiling when the room is behind walls; so the room's record says how high its roof stands (`cover`, written
+by the builder) and `src/world/visible.js` lets that much pass. A record without `cover` is a room built before
+this: it has no roof and nothing changes for it. In the same way the record says `outside_windows` when windows
+were cut into its outside walls, and only then does the grey-box move their night sky into the middle of the wall.
+
 ## No edge with another piece's corner inside it
 
 Every piece of wall in a rough room is cut at the height of every sill and head in the room, the floor and the

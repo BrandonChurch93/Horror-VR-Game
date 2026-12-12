@@ -60,6 +60,8 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   // the rooms of the rough pass among the finished ones (the Play settings only: the Film setting loads none)
   const roughRoom = (r) => !!r && done.has(r.id) && !!ROOMS[r.id]?.rough;
   const inRough = (x, z) => M.rooms.some((r) => roughRoom(r) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+  // a rough room whose file was built with its outside windows cut (data/rooms.json, `outside_windows`)
+  const inCut = (x, z) => M.rooms.some((r) => roughRoom(r) && ROOMS[r.id].outside_windows > 0 && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
   const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
   const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
 
@@ -165,11 +167,12 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       // the night sky in a window of an outside wall: a pale pane on the wall's inside face. A rough room cuts the
       // window into its own wall as far as the wall's middle and glazes it (pipeline/blender/room.py, windows), so
       // there the pane stands in the middle of the wall, behind the room's glass (request R92).
+      // A rough room's file built before that has no cut: its pane stays on the wall's inside face until it is built again.
       if (w.x0 === w.x1) {
         const west = w.x0 === 0, zc = (w.y0 + w.y1) / 2;
-        if (inRough(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -0.03 : M.W, 1.0, w.y0, west ? 0 : M.W + 0.03, 2.4, w.y1, '#b9ceff');
+        if (inCut(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -0.03 : M.W, 1.0, w.y0, west ? 0 : M.W + 0.03, 2.4, w.y1, '#b9ceff');
         else sky.box(west ? 0.15 : M.W - 0.18, 1.0, w.y0, west ? 0.18 : M.W - 0.15, 2.4, w.y1, '#b9ceff');
-      } else if (inRough((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
+      } else if (inCut((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
       else sky.box(w.x0, 1.2, M.H - 0.18, w.x1, 2.6, M.H - 0.15, '#b9ceff');
     } else if (w.kind === 'firedoor') {
       solid.box(w.x0, 0, w.y0 + 0.15, w.x0 + 1.4, 2.1, w.y0 + 0.21, '#6b3b33');

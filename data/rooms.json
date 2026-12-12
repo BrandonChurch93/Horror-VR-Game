@@ -42,6 +42,7 @@
    "wall_cases"
   ],
   "bytes": 101200,
+  "cover": 0.3,
   "file": "rooms/antiq.glb",
   "light": {
    "bytes": 913936,
@@ -133,6 +134,7 @@
    "wsuit4"
   ],
   "bytes": 94696,
+  "cover": 0.3,
   "file": "rooms/armour.glb",
   "light": {
    "bytes": 1033247,
@@ -214,6 +216,7 @@
    "van"
   ],
   "bytes": 31804,
+  "cover": 0.3,
   "file": "rooms/dock.glb",
   "light": {
    "bytes": 187478,

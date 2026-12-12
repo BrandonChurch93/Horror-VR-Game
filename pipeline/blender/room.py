@@ -2045,6 +2045,14 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
         'cornice': round(min(h for _, h in cornice(CEIL)), 4), 'ceil': CEIL,
         'box': [round(min(r[0] for r in ROOM['rects']) + T, 4), round(min(r[1] for r in ROOM['rects']) + T, 4),
                 round(max(r[2] for r in ROOM['rects']) - T, 4), round(max(r[3] for r in ROOM['rects']) - T, 4)]}
+    if ROUGH:
+        # The roof over a rough room (what is never seen and keeps the moon out) stands this far above its ceiling.
+        # The game leaves a room out when it is behind walls, but never a part that rises above its room's ceiling
+        # (src/world/visible.js): this much it lets pass, since that roof faces down and is seen from nowhere.
+        entry['cover'] = ROOF
+        cut = sum(1 for r in runs() for o in windows(r) if o.get('out') and not o.get('leaf'))
+        if cut:     # windows cut into its outside walls: there the grey-box stands the night sky in the wall's middle
+            entry['outside_windows'] = cut
     # the command that makes the room file again, and with it the baked light, the air and the wear sheet when kept
     entry['recipe'] = recipe_for(entry)
     index_write(entry)
