@@ -15364,27 +15364,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 6,
+    "litAt": 5.75,
     "soundOn": {
-     "step": 25,
-     "t": 6,
+     "step": 24,
+     "t": 5.75,
      "what": "light on",
      "room": "dock"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 125,
-     "t": 31,
+     "step": 124,
+     "t": 30.75,
      "what": "breaker pops",
      "room": "dock"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 23.25,
+     "secondsOfRestLeft": 23,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 216,
-      "t": 53.75,
+      "step": 217,
+      "t": 54,
       "what": "dead switch",
       "room": "dock",
       "why": "resting"
@@ -15397,15 +15397,15 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 77.5
+     "t": 79.25
     },
     "picture": {
-     "nightAt": 3.5,
+     "nightAt": 4.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 19.2,
-      "shareBrighterThan16": 0.602
+      "shareBrighterThan16": 0.603
      },
      "after": {
       "prompt": "E: light off",
@@ -15418,7 +15418,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15439,23 +15439,23 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 7,
+    "litAt": 6.5,
     "soundOn": {
-     "step": 29,
-     "t": 7,
+     "step": 27,
+     "t": 6.5,
      "what": "light on",
      "room": "storage"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 129,
-     "t": 32,
+     "step": 127,
+     "t": 31.5,
      "what": "breaker pops",
      "room": "storage"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 22.5,
+     "secondsOfRestLeft": 21.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
       "step": 224,
@@ -15472,28 +15472,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 78
+     "t": 80
     },
     "picture": {
-     "nightAt": 15.75,
+     "nightAt": 2.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 15.9,
-      "shareBrighterThan16": 0.444
+      "shareBrighterThan16": 0.442
      },
      "after": {
       "prompt": "E: light off",
       "mean": 118,
       "shareBrighterThan16": 0.971
      },
-     "shareChanged": 0.976,
+     "shareChanged": 0.974,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15514,27 +15514,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 7.75,
+    "litAt": 7.25,
     "soundOn": {
-     "step": 32,
-     "t": 7.75,
+     "step": 30,
+     "t": 7.25,
      "what": "light on",
      "room": "workshop"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 132,
-     "t": 32.75,
+     "step": 130,
+     "t": 32.25,
      "what": "breaker pops",
      "room": "workshop"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 21.5,
+     "secondsOfRestLeft": 20.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 230,
-      "t": 57.25,
+      "step": 232,
+      "t": 57.75,
       "what": "dead switch",
       "room": "workshop",
       "why": "resting"
@@ -15547,28 +15547,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 78.75
+     "t": 80.5
     },
     "picture": {
-     "nightAt": 25.5,
+     "nightAt": 2.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 19.2,
-      "shareBrighterThan16": 0.548
+      "mean": 19,
+      "shareBrighterThan16": 0.543
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 125.4,
-      "shareBrighterThan16": 0.985
+      "mean": 125.3,
+      "shareBrighterThan16": 0.984
      },
-     "shareChanged": 0.983,
+     "shareChanged": 0.984,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15589,27 +15589,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 8.75,
+    "litAt": 8.25,
     "soundOn": {
-     "step": 36,
-     "t": 8.75,
+     "step": 34,
+     "t": 8.25,
      "what": "light on",
      "room": "staff"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 136,
-     "t": 33.75,
+     "step": 134,
+     "t": 33.25,
      "what": "breaker pops",
      "room": "staff"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 20.75,
+     "secondsOfRestLeft": 19.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 237,
-      "t": 59,
+      "step": 240,
+      "t": 59.75,
       "what": "dead switch",
       "room": "staff",
       "why": "resting"
@@ -15622,20 +15622,20 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 79.5
+     "t": 81.5
     },
     "picture": {
-     "nightAt": 34,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 19.7,
-      "shareBrighterThan16": 0.543
+      "mean": 18.8,
+      "shareBrighterThan16": 0.535
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 132.1,
-      "shareBrighterThan16": 0.994
+      "mean": 131.8,
+      "shareBrighterThan16": 0.993
      },
      "shareChanged": 0.984,
      "seen": true
@@ -15643,7 +15643,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15664,27 +15664,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 10,
+    "litAt": 8.75,
     "soundOn": {
-     "step": 41,
-     "t": 10,
+     "step": 36,
+     "t": 8.75,
      "what": "light on",
      "room": "plant"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 141,
-     "t": 35,
+     "step": 136,
+     "t": 33.75,
      "what": "breaker pops",
      "room": "plant"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 20.25,
+     "secondsOfRestLeft": 18.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 244,
-      "t": 60.75,
+      "step": 247,
+      "t": 61.5,
       "what": "dead switch",
       "room": "plant",
       "why": "resting"
@@ -15697,28 +15697,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 80.75
+     "t": 82.5
     },
     "picture": {
-     "nightAt": 42.5,
+     "nightAt": 2.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 26.6,
-      "shareBrighterThan16": 0.691
+      "mean": 22.2,
+      "shareBrighterThan16": 0.633
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 116.2,
-      "shareBrighterThan16": 0.977
+      "mean": 115,
+      "shareBrighterThan16": 0.972
      },
-     "shareChanged": 0.896,
+     "shareChanged": 0.898,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15739,27 +15739,27 @@
      12.8
     ],
     "prompt": "E: light on",
-    "litAt": 10.5,
+    "litAt": 9.5,
     "soundOn": {
-     "step": 43,
-     "t": 10.5,
+     "step": 39,
+     "t": 9.5,
      "what": "light on",
      "room": "corridor"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 143,
-     "t": 35.5,
+     "step": 139,
+     "t": 34.5,
      "what": "breaker pops",
      "room": "corridor"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 19,
+     "secondsOfRestLeft": 17.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 251,
-      "t": 62.5,
+      "step": 252,
+      "t": 62.75,
       "what": "dead switch",
       "room": "corridor",
       "why": "resting"
@@ -15772,15 +15772,15 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 81.5
+     "t": 83
     },
     "picture": {
-     "nightAt": 50.75,
+     "nightAt": 4.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 33.4,
-      "shareBrighterThan16": 0.91
+      "shareBrighterThan16": 0.909
      },
      "after": {
       "prompt": "E: light off",
@@ -15793,7 +15793,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15814,27 +15814,27 @@
      12.8
     ],
     "prompt": "E: light on",
-    "litAt": 6,
+    "litAt": 5.75,
     "soundOn": {
-     "step": 25,
-     "t": 6,
+     "step": 24,
+     "t": 5.75,
      "what": "light on",
      "room": "corridor"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 125,
-     "t": 31,
+     "step": 124,
+     "t": 30.75,
      "what": "breaker pops",
      "room": "corridor"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 23.25,
+     "secondsOfRestLeft": 23,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 215,
-      "t": 53.5,
+      "step": 217,
+      "t": 54,
       "what": "dead switch",
       "room": "corridor",
       "why": "resting"
@@ -15847,10 +15847,10 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 76.25
+     "t": 76
     },
     "picture": {
-     "nightAt": 3.5,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
@@ -15868,7 +15868,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15889,27 +15889,27 @@
      12.8
     ],
     "prompt": "E: light on",
-    "litAt": 6,
+    "litAt": 5.5,
     "soundOn": {
-     "step": 25,
-     "t": 6,
+     "step": 23,
+     "t": 5.5,
      "what": "light on",
      "room": "corridor"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 125,
-     "t": 31,
+     "step": 123,
+     "t": 30.5,
      "what": "breaker pops",
      "room": "corridor"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 23.25,
+     "secondsOfRestLeft": 22.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 215,
-      "t": 53.5,
+      "step": 217,
+      "t": 54,
       "what": "dead switch",
       "room": "corridor",
       "why": "resting"
@@ -15922,20 +15922,20 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 76.25
+     "t": 75.75
     },
     "picture": {
-     "nightAt": 4.5,
+     "nightAt": 4.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 27.1,
-      "shareBrighterThan16": 0.732
+      "shareBrighterThan16": 0.733
      },
      "after": {
       "prompt": "E: light off",
       "mean": 204.9,
-      "shareBrighterThan16": 0.983
+      "shareBrighterThan16": 0.982
      },
      "shareChanged": 0.979,
      "seen": true
@@ -15943,7 +15943,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -15964,27 +15964,27 @@
      19.7
     ],
     "prompt": "E: light on",
-    "litAt": 11.25,
+    "litAt": 10,
     "soundOn": {
-     "step": 46,
-     "t": 11.25,
+     "step": 41,
+     "t": 10,
      "what": "light on",
      "room": "armour"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 146,
-     "t": 36.25,
+     "step": 141,
+     "t": 35,
      "what": "breaker pops",
      "room": "armour"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 17.75,
+     "secondsOfRestLeft": 16.25,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 259,
-      "t": 64.5,
+      "step": 261,
+      "t": 65,
       "what": "dead switch",
       "room": "armour",
       "why": "resting"
@@ -15997,19 +15997,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 82.25
+     "t": 83.75
     },
     "picture": {
-     "nightAt": 15.25,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 27.6,
-      "shareBrighterThan16": 0.877
+      "mean": 26.2,
+      "shareBrighterThan16": 0.876
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 203.8,
+      "mean": 203.6,
       "shareBrighterThan16": 1
      },
      "shareChanged": 1,
@@ -16018,7 +16018,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16039,27 +16039,27 @@
      29.8
     ],
     "prompt": "E: light on",
-    "litAt": 11.75,
+    "litAt": 10.75,
     "soundOn": {
-     "step": 48,
-     "t": 11.75,
+     "step": 44,
+     "t": 10.75,
      "what": "light on",
      "room": "hall"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 148,
-     "t": 36.75,
+     "step": 144,
+     "t": 35.75,
      "what": "breaker pops",
      "room": "hall"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 16.75,
+     "secondsOfRestLeft": 15,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 265,
-      "t": 66,
+      "step": 268,
+      "t": 66.75,
       "what": "dead switch",
       "room": "hall",
       "why": "resting"
@@ -16072,15 +16072,15 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 82.75
+     "t": 84.25
     },
     "picture": {
-     "nightAt": 24.75,
+     "nightAt": 4.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 32.1,
-      "shareBrighterThan16": 0.866
+      "shareBrighterThan16": 0.867
      },
      "after": {
       "prompt": "E: light off",
@@ -16093,7 +16093,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16114,27 +16114,27 @@
      19.7
     ],
     "prompt": "E: light on",
-    "litAt": 12.5,
+    "litAt": 11.5,
     "soundOn": {
-     "step": 51,
-     "t": 12.5,
+     "step": 47,
+     "t": 11.5,
      "what": "light on",
      "room": "antiq"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 151,
-     "t": 37.5,
+     "step": 147,
+     "t": 36.5,
      "what": "breaker pops",
      "room": "antiq"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 15.75,
+     "secondsOfRestLeft": 14,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 273,
-      "t": 68,
+      "step": 274,
+      "t": 68.25,
       "what": "dead switch",
       "room": "antiq",
       "why": "resting"
@@ -16147,19 +16147,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 83.25
+     "t": 85
     },
     "picture": {
-     "nightAt": 34.25,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 34.3,
+      "mean": 33.3,
       "shareBrighterThan16": 0.899
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 204.9,
+      "mean": 204.7,
       "shareBrighterThan16": 1
      },
      "shareChanged": 0.995,
@@ -16168,7 +16168,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16189,27 +16189,27 @@
      34.3
     ],
     "prompt": "E: light on",
-    "litAt": 13.25,
+    "litAt": 12,
     "soundOn": {
-     "step": 54,
-     "t": 13.25,
+     "step": 49,
+     "t": 12,
      "what": "light on",
      "room": "sculpture"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 154,
-     "t": 38.25,
+     "step": 149,
+     "t": 37,
      "what": "breaker pops",
      "room": "sculpture"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 14.5,
+     "secondsOfRestLeft": 13,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 280,
-      "t": 69.75,
+      "step": 283,
+      "t": 70.5,
       "what": "dead switch",
       "room": "sculpture",
       "why": "resting"
@@ -16222,15 +16222,15 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 84.25
+     "t": 85.5
     },
     "picture": {
-     "nightAt": 2.5,
-     "goes": 2,
+     "nightAt": 3.5,
+     "goes": 1,
      "before": {
       "prompt": "E: light on",
       "mean": 18.4,
-      "shareBrighterThan16": 0.383
+      "shareBrighterThan16": 0.385
      },
      "after": {
       "prompt": "E: light off",
@@ -16243,7 +16243,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16264,27 +16264,27 @@
      36.5
     ],
     "prompt": "E: light on",
-    "litAt": 14,
+    "litAt": 13.5,
     "soundOn": {
-     "step": 57,
-     "t": 14,
+     "step": 55,
+     "t": 13.5,
      "what": "light on",
      "room": "lobby"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 157,
-     "t": 39,
+     "step": 155,
+     "t": 38.5,
      "what": "breaker pops",
      "room": "lobby"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 13.25,
+     "secondsOfRestLeft": 11.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 288,
-      "t": 71.75,
+      "step": 294,
+      "t": 73.25,
       "what": "dead switch",
       "room": "lobby",
       "why": "resting"
@@ -16297,20 +16297,20 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 85.25
+     "t": 86.25
     },
     "picture": {
-     "nightAt": 12.5,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 20.5,
-      "shareBrighterThan16": 0.611
+      "mean": 20.3,
+      "shareBrighterThan16": 0.605
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 172.8,
-      "shareBrighterThan16": 0.987
+      "mean": 172.7,
+      "shareBrighterThan16": 0.988
      },
      "shareChanged": 0.99,
      "seen": true
@@ -16318,7 +16318,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16339,27 +16339,27 @@
      38.5
     ],
     "prompt": "E: light on",
-    "litAt": 14.5,
+    "litAt": 14.25,
     "soundOn": {
-     "step": 59,
-     "t": 14.5,
+     "step": 58,
+     "t": 14.25,
      "what": "light on",
      "room": "office"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 159,
-     "t": 39.5,
+     "step": 158,
+     "t": 39.25,
      "what": "breaker pops",
      "room": "office"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 12,
+     "secondsOfRestLeft": 10.25,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 294,
-      "t": 73.25,
+      "step": 300,
+      "t": 74.75,
       "what": "dead switch",
       "room": "office",
       "why": "resting"
@@ -16372,28 +16372,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 86
+     "t": 87
     },
     "picture": {
-     "nightAt": 24.5,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 116.3,
-      "shareBrighterThan16": 0.941
+      "mean": 31.1,
+      "shareBrighterThan16": 0.563
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 195,
-      "shareBrighterThan16": 1
+      "mean": 173.8,
+      "shareBrighterThan16": 0.997
      },
-     "shareChanged": 0.938,
+     "shareChanged": 0.993,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16430,11 +16430,11 @@
      "room": "rest"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 11,
+     "secondsOfRestLeft": 9.25,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 300,
-      "t": 74.75,
+      "step": 305,
+      "t": 76,
       "what": "dead switch",
       "room": "rest",
       "why": "resting"
@@ -16447,28 +16447,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 86.25
+     "t": 88
     },
     "picture": {
-     "nightAt": 32.25,
+     "nightAt": 3.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 88.8,
-      "shareBrighterThan16": 0.924
+      "mean": 16.2,
+      "shareBrighterThan16": 0.432
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 162.5,
-      "shareBrighterThan16": 1
+      "mean": 127.8,
+      "shareBrighterThan16": 0.849
      },
-     "shareChanged": 0.731,
+     "shareChanged": 0.807,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16505,11 +16505,11 @@
      "room": "paintings"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 10.25,
+     "secondsOfRestLeft": 8.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 306,
-      "t": 76.25,
+      "step": 314,
+      "t": 78.25,
       "what": "dead switch",
       "room": "paintings",
       "why": "resting"
@@ -16522,19 +16522,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 86.75
+     "t": 88.75
     },
     "picture": {
-     "nightAt": 40.75,
+     "nightAt": 3.75,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 28.2,
-      "shareBrighterThan16": 0.872
+      "mean": 25.8,
+      "shareBrighterThan16": 0.867
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 196.1,
+      "mean": 195.1,
       "shareBrighterThan16": 1
      },
      "shareChanged": 1,
@@ -16543,7 +16543,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16555,7 +16555,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16576,23 +16576,23 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 5.25,
+    "litAt": 5.75,
     "soundOn": {
-     "step": 22,
-     "t": 5.25,
+     "step": 24,
+     "t": 5.75,
      "what": "light on",
      "room": "dock"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 122,
-     "t": 30.25,
+     "step": 124,
+     "t": 30.75,
      "what": "breaker pops",
      "room": "dock"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 22.5,
+     "secondsOfRestLeft": 23,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
       "step": 215,
@@ -16609,7 +16609,7 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 76
+     "t": 76.25
     },
     "picture": {
      "nightAt": 5.25,
@@ -16630,7 +16630,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16651,27 +16651,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 6,
+    "litAt": 6.25,
     "soundOn": {
-     "step": 25,
-     "t": 6,
+     "step": 26,
+     "t": 6.25,
      "what": "light on",
      "room": "storage"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 125,
-     "t": 31,
+     "step": 126,
+     "t": 31.25,
      "what": "breaker pops",
      "room": "storage"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 21.75,
+     "secondsOfRestLeft": 22,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 223,
-      "t": 55.5,
+      "step": 221,
+      "t": 55,
       "what": "dead switch",
       "room": "storage",
       "why": "resting"
@@ -16684,10 +16684,10 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 76.5
+     "t": 76.75
     },
     "picture": {
-     "nightAt": 13.75,
+     "nightAt": 4.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
@@ -16705,7 +16705,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16726,27 +16726,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 6.5,
+    "litAt": 7.25,
     "soundOn": {
-     "step": 27,
-     "t": 6.5,
+     "step": 30,
+     "t": 7.25,
      "what": "light on",
      "room": "workshop"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 127,
-     "t": 31.5,
+     "step": 130,
+     "t": 32.25,
      "what": "breaker pops",
      "room": "workshop"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 20.25,
+     "secondsOfRestLeft": 21.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 230,
-      "t": 57.25,
+      "step": 227,
+      "t": 56.5,
       "what": "dead switch",
       "room": "workshop",
       "why": "resting"
@@ -16759,19 +16759,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 77
+     "t": 77.5
     },
     "picture": {
-     "nightAt": 19.75,
+     "nightAt": 4.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 23.6,
-      "shareBrighterThan16": 0.645
+      "mean": 23.3,
+      "shareBrighterThan16": 0.644
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 141.2,
+      "mean": 141.1,
       "shareBrighterThan16": 0.986
      },
      "shareChanged": 0.984,
@@ -16780,7 +16780,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16801,27 +16801,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 7.25,
+    "litAt": 7.75,
     "soundOn": {
-     "step": 30,
-     "t": 7.25,
+     "step": 32,
+     "t": 7.75,
      "what": "light on",
      "room": "staff"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 130,
-     "t": 32.25,
+     "step": 132,
+     "t": 32.75,
      "what": "breaker pops",
      "room": "staff"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 19.5,
+     "secondsOfRestLeft": 20.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 236,
-      "t": 58.75,
+      "step": 234,
+      "t": 58.25,
       "what": "dead switch",
       "room": "staff",
       "why": "resting"
@@ -16834,19 +16834,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 77.75
+     "t": 78
     },
     "picture": {
-     "nightAt": 24.5,
+     "nightAt": 4.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 23.9,
-      "shareBrighterThan16": 0.648
+      "mean": 22.8,
+      "shareBrighterThan16": 0.645
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 146.2,
+      "mean": 145.8,
       "shareBrighterThan16": 1
      },
      "shareChanged": 0.993,
@@ -16855,7 +16855,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16876,27 +16876,27 @@
      9.8
     ],
     "prompt": "E: light on",
-    "litAt": 8,
+    "litAt": 8.25,
     "soundOn": {
-     "step": 33,
-     "t": 8,
+     "step": 34,
+     "t": 8.25,
      "what": "light on",
      "room": "plant"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 133,
-     "t": 33,
+     "step": 134,
+     "t": 33.25,
      "what": "breaker pops",
      "room": "plant"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 18.75,
+     "secondsOfRestLeft": 19.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 241,
-      "t": 60,
+      "step": 239,
+      "t": 59.5,
       "what": "dead switch",
       "room": "plant",
       "why": "resting"
@@ -16909,19 +16909,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 78.5
+     "t": 78.75
     },
     "picture": {
-     "nightAt": 29.5,
+     "nightAt": 5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 33.4,
-      "shareBrighterThan16": 0.714
+      "mean": 28.1,
+      "shareBrighterThan16": 0.694
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 129.3,
+      "mean": 127.9,
       "shareBrighterThan16": 0.992
      },
      "shareChanged": 0.898,
@@ -16930,7 +16930,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -16967,11 +16967,11 @@
      "room": "corridor"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 17.75,
+     "secondsOfRestLeft": 18.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 247,
-      "t": 61.5,
+      "step": 245,
+      "t": 61,
       "what": "dead switch",
       "room": "corridor",
       "why": "resting"
@@ -16984,14 +16984,14 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 78.75
+     "t": 79
     },
     "picture": {
-     "nightAt": 33.25,
+     "nightAt": 5.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 45.2,
+      "mean": 40.4,
       "shareBrighterThan16": 1
      },
      "after": {
@@ -17005,7 +17005,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17062,7 +17062,7 @@
      "t": 76
     },
     "picture": {
-     "nightAt": 4.25,
+     "nightAt": 5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
@@ -17080,7 +17080,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17101,27 +17101,27 @@
      12.8
     ],
     "prompt": "E: light on",
-    "litAt": 6,
+    "litAt": 5.5,
     "soundOn": {
-     "step": 25,
-     "t": 6,
+     "step": 23,
+     "t": 5.5,
      "what": "light on",
      "room": "corridor"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 125,
-     "t": 31,
+     "step": 123,
+     "t": 30.5,
      "what": "breaker pops",
      "room": "corridor"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 23.25,
+     "secondsOfRestLeft": 22.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 215,
-      "t": 53.5,
+      "step": 216,
+      "t": 53.75,
       "what": "dead switch",
       "room": "corridor",
       "why": "resting"
@@ -17134,10 +17134,10 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 76.25
+     "t": 75.75
     },
     "picture": {
-     "nightAt": 4,
+     "nightAt": 5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
@@ -17155,7 +17155,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17176,27 +17176,27 @@
      19.7
     ],
     "prompt": "E: light on",
-    "litAt": 9,
+    "litAt": 9.25,
     "soundOn": {
-     "step": 37,
-     "t": 9,
+     "step": 38,
+     "t": 9.25,
      "what": "light on",
      "room": "armour"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 137,
-     "t": 34,
+     "step": 138,
+     "t": 34.25,
      "what": "breaker pops",
      "room": "armour"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 17,
+     "secondsOfRestLeft": 17.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 253,
-      "t": 63,
+      "step": 251,
+      "t": 62.5,
       "what": "dead switch",
       "room": "armour",
       "why": "resting"
@@ -17209,19 +17209,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 79.25
+     "t": 79.75
     },
     "picture": {
-     "nightAt": 11,
+     "nightAt": 5.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 34.6,
+      "mean": 33.3,
       "shareBrighterThan16": 1
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 216.6,
+      "mean": 216.4,
       "shareBrighterThan16": 1
      },
      "shareChanged": 1,
@@ -17230,7 +17230,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17251,27 +17251,27 @@
      29.8
     ],
     "prompt": "E: light on",
-    "litAt": 9.5,
+    "litAt": 10,
     "soundOn": {
-     "step": 39,
-     "t": 9.5,
+     "step": 41,
+     "t": 10,
      "what": "light on",
      "room": "hall"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 139,
-     "t": 34.5,
+     "step": 141,
+     "t": 35,
      "what": "breaker pops",
      "room": "hall"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 15.75,
+     "secondsOfRestLeft": 16.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 259,
-      "t": 64.5,
+      "step": 257,
+      "t": 64,
       "what": "dead switch",
       "room": "hall",
       "why": "resting"
@@ -17284,10 +17284,10 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 80
+     "t": 80.5
     },
     "picture": {
-     "nightAt": 18.25,
+     "nightAt": 5.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
@@ -17305,7 +17305,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17326,27 +17326,27 @@
      19.7
     ],
     "prompt": "E: light on",
-    "litAt": 10,
+    "litAt": 10.25,
     "soundOn": {
-     "step": 41,
-     "t": 10,
+     "step": 42,
+     "t": 10.25,
      "what": "light on",
      "room": "antiq"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 141,
-     "t": 35,
+     "step": 142,
+     "t": 35.25,
      "what": "breaker pops",
      "room": "antiq"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 14.75,
+     "secondsOfRestLeft": 15.75,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 265,
-      "t": 66,
+      "step": 263,
+      "t": 65.5,
       "what": "dead switch",
       "room": "antiq",
       "why": "resting"
@@ -17359,19 +17359,19 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 80.5
+     "t": 81
     },
     "picture": {
-     "nightAt": 25.25,
+     "nightAt": 4.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 42.2,
+      "mean": 40.6,
       "shareBrighterThan16": 1
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 217.6,
+      "mean": 217.3,
       "shareBrighterThan16": 1
      },
      "shareChanged": 0.991,
@@ -17380,7 +17380,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17401,27 +17401,27 @@
      34.3
     ],
     "prompt": "E: light on",
-    "litAt": 10.5,
+    "litAt": 11,
     "soundOn": {
-     "step": 43,
-     "t": 10.5,
+     "step": 45,
+     "t": 11,
      "what": "light on",
      "room": "sculpture"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 143,
-     "t": 35.5,
+     "step": 145,
+     "t": 36,
      "what": "breaker pops",
      "room": "sculpture"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 13.75,
+     "secondsOfRestLeft": 15,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 272,
-      "t": 67.75,
+      "step": 268,
+      "t": 66.75,
       "what": "dead switch",
       "room": "sculpture",
       "why": "resting"
@@ -17434,20 +17434,20 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 81
+     "t": 81.5
     },
     "picture": {
-     "nightAt": 33.75,
+     "nightAt": 5.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 36.6,
-      "shareBrighterThan16": 0.842
+      "mean": 22.6,
+      "shareBrighterThan16": 0.572
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 168.3,
-      "shareBrighterThan16": 1
+      "mean": 167,
+      "shareBrighterThan16": 0.996
      },
      "shareChanged": 0.998,
      "seen": true
@@ -17455,7 +17455,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17476,27 +17476,27 @@
      36.5
     ],
     "prompt": "E: light on",
-    "litAt": 11.25,
+    "litAt": 11.5,
     "soundOn": {
-     "step": 46,
-     "t": 11.25,
+     "step": 47,
+     "t": 11.5,
      "what": "light on",
      "room": "lobby"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 146,
-     "t": 36.25,
+     "step": 147,
+     "t": 36.5,
      "what": "breaker pops",
      "room": "lobby"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 12.75,
+     "secondsOfRestLeft": 14,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 279,
-      "t": 69.5,
+      "step": 274,
+      "t": 68.25,
       "what": "dead switch",
       "room": "lobby",
       "why": "resting"
@@ -17512,16 +17512,16 @@
      "t": 82
     },
     "picture": {
-     "nightAt": 42.75,
+     "nightAt": 4.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 25.5,
-      "shareBrighterThan16": 0.804
+      "mean": 25,
+      "shareBrighterThan16": 0.803
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 186.1,
+      "mean": 186,
       "shareBrighterThan16": 0.976
      },
      "shareChanged": 0.988,
@@ -17530,7 +17530,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17551,27 +17551,27 @@
      38.5
     ],
     "prompt": "E: light on",
-    "litAt": 11.75,
+    "litAt": 12.25,
     "soundOn": {
-     "step": 48,
-     "t": 11.75,
+     "step": 50,
+     "t": 12.25,
      "what": "light on",
      "room": "office"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 148,
-     "t": 36.75,
+     "step": 150,
+     "t": 37.25,
      "what": "breaker pops",
      "room": "office"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 11.5,
+     "secondsOfRestLeft": 13.25,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 285,
-      "t": 71,
+      "step": 280,
+      "t": 69.75,
       "what": "dead switch",
       "room": "office",
       "why": "resting"
@@ -17584,28 +17584,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 82.25
+     "t": 82.75
     },
     "picture": {
-     "nightAt": 51.5,
+     "nightAt": 4.25,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 131,
-      "shareBrighterThan16": 1
+      "mean": 34.1,
+      "shareBrighterThan16": 0.644
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 205.6,
-      "shareBrighterThan16": 1
+      "mean": 182.5,
+      "shareBrighterThan16": 0.999
      },
-     "shareChanged": 0.934,
+     "shareChanged": 0.997,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17626,27 +17626,27 @@
      38.5
     ],
     "prompt": "E: light on",
-    "litAt": 12,
+    "litAt": 12.75,
     "soundOn": {
-     "step": 49,
-     "t": 12,
+     "step": 52,
+     "t": 12.75,
      "what": "light on",
      "room": "rest"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 149,
-     "t": 37,
+     "step": 152,
+     "t": 37.75,
      "what": "breaker pops",
      "room": "rest"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 10.5,
+     "secondsOfRestLeft": 12.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 290,
-      "t": 72.25,
+      "step": 284,
+      "t": 70.75,
       "what": "dead switch",
       "room": "rest",
       "why": "resting"
@@ -17659,28 +17659,28 @@
     "litAgain": {
      "prompt": "E: light on",
      "lit": true,
-     "t": 82.75
+     "t": 83
     },
     "picture": {
-     "nightAt": 55.25,
+     "nightAt": 4.5,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 103.4,
-      "shareBrighterThan16": 0.881
+      "mean": 17.2,
+      "shareBrighterThan16": 0.462
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 176.5,
-      "shareBrighterThan16": 1
+      "mean": 134.3,
+      "shareBrighterThan16": 0.781
      },
-     "shareChanged": 0.726,
+     "shareChanged": 0.79,
      "seen": true
     },
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17701,27 +17701,27 @@
      34.3
     ],
     "prompt": "E: light on",
-    "litAt": 12.5,
+    "litAt": 13,
     "soundOn": {
-     "step": 51,
-     "t": 12.5,
+     "step": 53,
+     "t": 13,
      "what": "light on",
      "room": "paintings"
     },
     "heldSeconds": 25,
     "wantedHold": 25,
     "soundDark": {
-     "step": 151,
-     "t": 37.5,
+     "step": 153,
+     "t": 38,
      "what": "breaker pops",
      "room": "paintings"
     },
     "pressedWhileResting": {
-     "secondsOfRestLeft": 9.75,
+     "secondsOfRestLeft": 11.5,
      "prompt": "E: light switch (the breaker is resting)",
      "sound": {
-      "step": 295,
-      "t": 73.5,
+      "step": 290,
+      "t": 72.25,
       "what": "dead switch",
       "room": "paintings",
       "why": "resting"
@@ -17737,16 +17737,16 @@
      "t": 83.25
     },
     "picture": {
-     "nightAt": 60.25,
+     "nightAt": 6,
      "goes": 1,
      "before": {
       "prompt": "E: light on",
-      "mean": 34.5,
+      "mean": 32.6,
       "shareBrighterThan16": 1
      },
      "after": {
       "prompt": "E: light off",
-      "mean": 210.2,
+      "mean": 209.2,
       "shareBrighterThan16": 1
      },
      "shareChanged": 1,
@@ -17755,7 +17755,7 @@
     "seed": 5,
     "tries": 1
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -17767,7 +17767,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "1e51f24"
+   "commit": "8652506"
   }
  ],
  "run": {
@@ -18198,15 +18198,15 @@
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 86.75,
+     "endedAt": 88.75,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
        "mode": "goto",
-       "room": "hall",
-       "far": 25.63
+       "room": "corridor",
+       "far": 31.24
       }
      ],
      "cut": []
@@ -18223,15 +18223,15 @@
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 76.25,
+     "endedAt": 76,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
        "mode": "patrol",
-       "room": "hall",
-       "far": 15.34
+       "room": "armour",
+       "far": 15.64
       }
      ],
      "cut": []
@@ -18242,27 +18242,27 @@
      "switches": [
       8
      ],
-     "lightingDoneAt": 6,
+     "lightingDoneAt": 5.5,
      "atDeskBeforeTheFault": true,
      "fault": {
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 76.25,
+     "endedAt": 75.75,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
        "mode": "patrol",
-       "room": "hall",
-       "far": 37.91
+       "room": "armour",
+       "far": 38.51
       }
      ],
      "cut": []
     }
    ],
-   "commit": "1e51f24",
+   "commit": "8652506",
    "pass": 17,
    "fail": 0,
    "notTested": 0
@@ -18298,7 +18298,7 @@
       15,
       16
      ],
-     "lightingDoneAt": 12.5,
+     "lightingDoneAt": 13.25,
      "atDeskBeforeTheFault": true,
      "fault": {
       "code": "J7",
@@ -18311,8 +18311,8 @@
       {
        "id": "statue",
        "mode": "goto",
-       "room": "lobby",
-       "far": 10.04
+       "room": "armour",
+       "far": 30.55
       }
      ],
      "cut": []
@@ -18329,15 +18329,15 @@
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 76,
+     "endedAt": 76.25,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
        "mode": "patrol",
-       "room": "armour",
-       "far": 15.64
+       "room": "hall",
+       "far": 15.34
       }
      ],
      "cut": []
@@ -18348,27 +18348,27 @@
      "switches": [
       8
      ],
-     "lightingDoneAt": 6.25,
+     "lightingDoneAt": 5.75,
      "atDeskBeforeTheFault": true,
      "fault": {
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 76.25,
+     "endedAt": 75.75,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
        "mode": "patrol",
-       "room": "hall",
-       "far": 37.91
+       "room": "armour",
+       "far": 38.51
       }
      ],
      "cut": []
     }
    ],
-   "commit": "1e51f24",
+   "commit": "8652506",
    "pass": 17,
    "fail": 0,
    "notTested": 0
