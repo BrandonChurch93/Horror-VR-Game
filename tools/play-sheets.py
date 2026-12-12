@@ -133,6 +133,24 @@ def hides(setting="desktop"):
           "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, {ran_on()}. {len(walls)} of 23 spots, room's light on, the band of the view only (from inside, the rest of the frame is black). Left of each pair: as the game leaves the view. Right: turned half round. 'Squares differ': of the 8-pixel squares in the band, how many in 100 differ from the one beside by more than 8 of 255; under 2 is counted as one flat wall (my measure). Below: two of them with the room dark, flashlight on, each beside the same picture brightened four times. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-hides-walls" + tag)
 
+def switches(setting="desktop"):
+    """The 16 light switches: stood at each, the picture before E and the picture after the state says the room is lit."""
+    tag = "" if setting == "desktop" else "-" + setting
+    run = PLAY["run"]["switches" + ("" if setting == "desktop" else "@" + setting)]
+    cells = []; commits = set()
+    for n in range(1, 17):
+        l = BY.get(("switches", f"S{n}", setting))
+        if not l or not isinstance(l["measured"].get("picture"), dict) or not os.path.exists(pic(f"switch-{n}-lit{tag}")): continue
+        m = l["measured"]; p = m["picture"]; commits.add(l.get("commit", "?"))
+        room = l["what"].split(":")[0].split(", ", 1)[1]
+        cells += [
+            {"file": pic(f"switch-{n}-dark{tag}"), "words": f"{l['result']}. Switch {n}, {room}, before E. The game's words: '{p['before']['prompt']}'. Mean brightness {p['before']['mean']} of 255."},
+            {"file": pic(f"switch-{n}-lit{tag}"), "words": f"After E: mean {p['after']['mean']} of 255. Dark again after {m['heldSeconds']} s, lit again after {m['cooledSeconds']} s more. The game's words now: '{p['after']['prompt']}'."},
+        ]
+    make({"cols": 6, "size": 15, "title": f"Horror VR Game: the 16 light switches, before and after E ({setting} setting)",
+          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The player is stood at each switch; left, the view before E; right, the view once the state says the room is lit. The words at the foot of each picture are the game's. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-switches" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest")}[k]()
+        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest")}[k]()

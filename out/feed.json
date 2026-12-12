@@ -1,0 +1,251 @@
+{
+ "what": "the tablet's camera pictures in a dark building",
+ "seed": 1,
+ "tier": "desktop",
+ "window": "960x540",
+ "feed": {
+  "width": 480,
+  "height": 270,
+  "every": 6,
+  "pictures": 3,
+  "level": 0.04
+ },
+ "cameras": [
+  {
+   "camera": 1,
+   "name": "Lobby",
+   "mean": 87.1,
+   "over16": 98.8
+  },
+  {
+   "camera": 2,
+   "name": "Great Hall",
+   "mean": 83.7,
+   "over16": 99.9
+  },
+  {
+   "camera": 3,
+   "name": "Armour hall",
+   "mean": 71.5,
+   "over16": 98.2
+  },
+  {
+   "camera": 4,
+   "name": "Sculpture court",
+   "mean": 50.4,
+   "over16": 95.7,
+   "statueSquares": 14,
+   "squares": 3520
+  },
+  {
+   "camera": 5,
+   "name": "Antiquities",
+   "mean": 80.1,
+   "over16": 99.7
+  },
+  {
+   "camera": 6,
+   "name": "Paintings",
+   "mean": 85.8,
+   "over16": 99.7
+  },
+  {
+   "camera": 7,
+   "name": "Service corridor",
+   "mean": 111.1,
+   "over16": 99.9
+  },
+  {
+   "camera": 8,
+   "name": "Storage",
+   "mean": 60.9,
+   "over16": 99.9
+  },
+  {
+   "camera": 9,
+   "name": "Loading dock",
+   "mean": 73.4,
+   "over16": 99.7
+  }
+ ],
+ "level": 0.04,
+ "wall": [
+  {
+   "i": 0,
+   "room": "dock",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 1,
+   "room": "storage",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 2,
+   "room": "workshop",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 3,
+   "room": "staff",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 4,
+   "room": "plant",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 5,
+   "room": "corridor",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 6,
+   "room": "corridor",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 7,
+   "room": "corridor",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 8,
+   "room": "armour",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 9,
+   "room": "hall",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 10,
+   "room": "antiq",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 11,
+   "room": "sculpture",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 12,
+   "room": "lobby",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 13,
+   "room": "office",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 14,
+   "room": "rest",
+   "differs": 0,
+   "prompt": ""
+  },
+  {
+   "i": 15,
+   "room": "paintings",
+   "differs": 0,
+   "prompt": ""
+  }
+ ],
+ "checks": [
+  {
+   "check": "every camera has half its picture or more brighter than 16 of 255, the room dark",
+   "ok": true,
+   "over16": [
+    98.8,
+    99.9,
+    98.2,
+    95.7,
+    99.7,
+    99.7,
+    99.9,
+    99.9,
+    99.7
+   ],
+   "means": [
+    87.1,
+    83.7,
+    71.5,
+    50.4,
+    80.1,
+    85.8,
+    111.1,
+    60.9,
+    73.4
+   ]
+  },
+  {
+   "check": "the Statue on its plinth changes twelve squares or more of the picture of the camera that looks at it",
+   "ok": true,
+   "cameras": [
+    {
+     "camera": 4,
+     "squares": 14,
+     "of": 3520
+    }
+   ]
+  },
+  {
+   "check": "the tablet's words can be read from the page: the clock, each camera's name, the job sheet",
+   "ok": true,
+   "first": {
+    "clock": "12:08 AM",
+    "camera": 1,
+    "name": "Lobby",
+    "sheet": "Nothing broken yet.",
+    "lines": [
+     "12:08 AM    Camera 1 of 9: Lobby",
+     "Nothing broken yet."
+    ]
+   }
+  },
+  {
+   "check": "at every light switch the lifted tablet is whole: under 2 % of its picture differs from the same picture in the open",
+   "ok": true,
+   "camera": 9,
+   "worst": {
+    "i": 0,
+    "room": "dock",
+    "differs": 0,
+    "prompt": ""
+   },
+   "over1": []
+  },
+  {
+   "check": "no prompt shows under the lifted tablet",
+   "ok": true,
+   "shown": []
+  },
+  {
+   "check": "with the tablet down the prompt is back",
+   "ok": true,
+   "prompt": "E: light on"
+  },
+  {
+   "check": "no page errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

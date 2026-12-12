@@ -174,7 +174,9 @@ function createSim(W) {
     let ev = [];           // sounds made during this step
     let exitPhase = false, done = false, quietT = 0;
 
-    function hopOf(ag) { if (ag.tgt === undefined || ag.tgt === ag.node || ag.budget <= 0) return null; const nh = nextHop(ag.node, ag.tgt); return [nh, hopW, Math.min(ag.budget, hopW)]; }
+    function hopOf(ag) {
+      if (ag.hop !== undefined) return ag.hop;                // a real body: the link it stands on, found from its own place (humanStep)
+      if (ag.tgt === undefined || ag.tgt === ag.node || ag.budget <= 0) return null; const nh = nextHop(ag.node, ag.tgt); return [nh, hopW, Math.min(ag.budget, hopW)]; }
     function sync() {                      // true distances, counting the part of a step each has already taken
       const hp = hopOf(P); P.px = hp ? X[P.node] + (X[hp[0]] - X[P.node]) * hp[2] / hp[1] : X[P.node]; P.py = hp ? Y[P.node] + (Y[hp[0]] - Y[P.node]) * hp[2] / hp[1] : Y[P.node];
       if (P.human) { P.px = P.hx; P.py = P.hy; }            // a real body is where it is, not on a point of the graph
@@ -192,9 +194,11 @@ function createSim(W) {
     const playerLit = () => P.flash || P.tablet || roomLitEff(ROOM[P.node]) || MOON[P.node] === 1;
     function beamOn(c) {
       if (!P.flash || P.hidden >= 0) return false;
-      const dx = X[c.node] - X[P.node], dy = Y[c.node] - Y[P.node], e = Math.hypot(dx, dy);
-      if (e > cfg.flash.range || !los(c.node, P.node)) return false;
-      if (P.aim === c.i) return true;
+      // A body with a place of its own (the game's): the beam goes from where the body is to where the creature is, the way the
+      // flashlight really points. What the player sees lit is what counts as lit; a scripted head's "I hold it on that one" lights nothing.
+      const own = P.own === true, dx = own ? c.px - P.hx : X[c.node] - X[P.node], dy = own ? c.py - P.hy : Y[c.node] - Y[P.node], e = Math.hypot(dx, dy);
+      if (e > cfg.flash.range || !(own ? clearLine(P.hx, P.hy, c.px, c.py) : los(c.node, P.node))) return false;
+      if (P.aim === c.i && !own) return true;
       if (e < 0.01) return true;
       if (P.fup != null) {      // a beam held in a hand (a headset): its rise counts too. It is on a creature if some height of the creature's body is in the cone.
         const along = dx * P.fx + dy * P.fy, up = Math.min(P.ftall?.[c.i] ?? 0, Math.max(0, P.fh + P.fup * along)) - P.fh;
@@ -404,6 +408,17 @@ function createSim(W) {
       const before = P.node, n = h.node >= 0 ? h.node : nodeNear(h.x, h.y, P.node);
       if (n !== P.node) { P.prev = P.node; P.node = n; }
       P.hx = h.x; P.hy = h.y; P.tgt = h.along ? h.along[0] : undefined; P.budget = h.along ? h.along[1] : 0;
+      // A body with a place of its own is counted part of the way along the link of the graph it stands nearest, as every walker
+      // of the rules is, and not at the link's end: the walking distance to it is then the true one, and so is what hears it.
+      P.own = !scripted; P.hop = scripted ? undefined : null;
+      if (!scripted) {
+        const ax = h.x - X[n], ay = h.y - Y[n]; let bd = ax * ax + ay * ay;
+        for (let k = IP[n]; k < IP[n + 1]; k++) {
+          const m = IX[k], ux = X[m] - X[n], uy = Y[m] - Y[n], l2 = ux * ux + uy * uy; if (l2 < 1e-9) continue;
+          const t = Math.min(1, (ax * ux + ay * uy) / l2); if (t <= 0) continue;
+          const d = (ax - ux * t) ** 2 + (ay - uy * t) ** 2; if (d < bd - 1e-12) { bd = d; P.hop = [m, WT[k], t * WT[k]]; }
+        }
+      }
       const pace = h.pace === 'run' || h.pace === 'walk' || h.pace === 'sneak' ? h.pace : 'still';
       // a light switch: on if the breaker will take it, off by hand (and then it rests as if it had popped), or only a click
       if (h.sw >= 0 && nav.switches[h.sw] && inReach(h.x, h.y, nav.switches[h.sw].node)) {
@@ -425,7 +440,7 @@ function createSim(W) {
         if (door && door.corridor && fireDone[door.i] < st.t) bang(door); }
       // getting into a hiding spot: the body goes to the spot and the feet stop
       if (h.hide >= 0 && hides[h.hide] && hideOpen[h.hide] && inReach(h.x, h.y, hides[h.hide].node)) {
-        const hn = hides[h.hide].node; if (hn !== P.node) { P.prev = P.node; P.node = hn; } P.hx = X[hn]; P.hy = Y[hn]; P.tgt = undefined; P.budget = 0;
+        const hn = hides[h.hide].node; if (hn !== P.node) { P.prev = P.node; P.node = hn; } P.hx = X[hn]; P.hy = Y[hn]; P.tgt = undefined; P.budget = 0; if (P.hop) P.hop = null;
         if (pace !== 'still') { P.mode = pace; P.moved = true; if (pace === 'run') M.runTime += dt; stepNoise(); }
         P.hideIdx = h.hide; P.entering = pl.hideEnter; P.mode = 'still'; bs.act = 'hide'; P.fixing = -1; return;
       }
@@ -668,8 +683,8 @@ function createSim(W) {
     /* ---- run the night ---- */
     sync();
     const maxT = cfg.night + (cfg.exit ? 240 : 0); let ji = 0, step = 0;
-    function tick(human) {
-      if (done) return false;
+    // what the building does at the top of a step, before anybody thinks: creatures wake, things break, lights go out
+    function opening() {
       st.t = step * dt; ev = []; if (told) told = [];
       for (const c of C) if (!c.awake && st.t >= c.wakeAt) {
         const dW = c.dP === undefined ? dist(c.node, P.node) : c.dP, near = cfg.wakeClear > 0 && dW <= cfg.wakeClear;
@@ -684,12 +699,25 @@ function createSim(W) {
         jobs.push({ idx: jobs.length, code: j.code, node: j.node, secs: j.secs, loud: j.loud, brokeAt: st.t, fixedAt: -1, prog: 0, walk: dist(P.node, j.node) }); M.jobsBroken++; refreshFaults(); log('break', { job: j.code, walk: +dist(P.node, j.node).toFixed(1) }); ji++;
       }
       for (let r = 0; r < NR; r++) if (roomLit[r] && st.t >= litUntil[r]) { roomLit[r] = 0; coolUntil[r] = st.t + cfg.lights.cool; log('lightout', { room: nav.rooms[r].id }); }
-      if (human && wish) {                 // a scripted head with a real body: it thinks, and what it wants is left in `wish` for the body's driver
-        wish.sw = -1; wish.leave = false; botStep();
-        wish.target = P.target; wish.mode = P.mode; wish.flash = P.flash; wish.tablet = P.tablet; wish.aim = P.aim; wish.hide = P.wantHide; wish.fix = P.fixing >= 0 ? P.fixing : P.wantFix; wish.act = bs.act;
-        humanStep(typeof human === 'function' ? human(wish) : human);      // a function is asked what the body does once the head has thought (tools/ladder.mjs only: no body in the game can know the wish before it is thought)
+    }
+    // A scripted head with a real body thinks here, and what it wants is left in `wish` for the body's driver. The game calls this
+    // right after a step (src/game/session.js), so the body spends the quarter second before the next step doing what was thought
+    // for that step: the head thinks, the body acts, the creatures move, in the order the simulator's own player has. Called by
+    // nobody, the thinking is done at the top of tick() and the body is one step behind its head.
+    let thought = false;
+    function think() {
+      if (done || !wish || thought) return false;
+      opening(); wish.sw = -1; wish.leave = false; botStep();
+      wish.target = P.target; wish.mode = P.mode; wish.flash = P.flash; wish.tablet = P.tablet; wish.aim = P.aim; wish.hide = P.wantHide; wish.fix = P.fixing >= 0 ? P.fixing : P.wantFix; wish.act = bs.act;
+      thought = true; return true;
+    }
+    function tick(human) {
+      if (done) return false;
+      if (human && wish) {
+        think(); thought = false;
+        humanStep(typeof human === 'function' ? human(wish) : human);      // a function is asked what the body does once the head has thought (tools/ladder.mjs only)
       }
-      else if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); }
+      else { opening(); if (human) { senses(); humanStep(human); } else { botStep(); playerStep(); } }
       sync();
       if (S.awake && st.t >= S.graceUntil) statueStep(S);
       if (L.awake && st.t >= L.graceUntil) lampStep(L);
@@ -749,7 +777,7 @@ function createSim(W) {
       tick, cfg, seed, P, C, F, jobs, jobTimes, hideOpen, openHides, roomLit, litUntil, coolUntil, order, bs, nmDone,
       get t() { return st.t; }, get step() { return step; }, get done() { return done; }, get result() { return M; },
       get sounds() { return ev; }, get told() { return told; }, get exitPhase() { return exitPhase; },
-      posOf, roomLitEff, beamOn, playerLit, musicR, wish,
+      posOf, roomLitEff, beamOn, playerLit, musicR, wish, think,
       get stingUntil() { return bs.sting; }, get aware() { return bs.aw; },
     };
   }

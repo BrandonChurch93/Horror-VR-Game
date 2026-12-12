@@ -27,89 +27,53 @@
     "knocksANight": 0,
     "hidesANight": 4.1
    },
-   "feet and hands late": {
-    "wins": 316,
-    "share": 63.2,
-    "fromTheSimulator": -5.4,
-    "caughtByTheStatue": 14.4,
-    "caughtByTheLamplighter": 4.4,
-    "caughtByTheListener": 15.6,
-    "dawnWithAFaultLeft": 2.4,
-    "faultsFixedANight": 2.54,
-    "knocksANight": 0,
-    "hidesANight": 4.05
-   },
-   "flashlight late": {
-    "wins": 336,
-    "share": 67.2,
-    "fromTheSimulator": -1.4,
+   "on time and placed": {
+    "wins": 365,
+    "share": 73,
+    "fromTheSimulator": 4.4,
     "caughtByTheStatue": 7.4,
-    "caughtByTheLamplighter": 6.8,
-    "caughtByTheListener": 14.4,
+    "caughtByTheLamplighter": 4.2,
+    "caughtByTheListener": 12.4,
+    "dawnWithAFaultLeft": 3,
+    "faultsFixedANight": 2.65,
+    "knocksANight": 0,
+    "hidesANight": 4.17
+   },
+   "on time and turns": {
+    "wins": 342,
+    "share": 68.4,
+    "fromTheSimulator": -0.2,
+    "caughtByTheStatue": 7.2,
+    "caughtByTheLamplighter": 6.2,
+    "caughtByTheListener": 14,
     "dawnWithAFaultLeft": 4.2,
-    "faultsFixedANight": 2.59,
+    "faultsFixedANight": 2.62,
     "knocksANight": 0,
     "hidesANight": 4.12
    },
-   "late": {
-    "wins": 303,
-    "share": 60.6,
-    "fromTheSimulator": -8,
-    "caughtByTheStatue": 16.6,
-    "caughtByTheLamplighter": 4.6,
+   "on time and knocks": {
+    "wins": 334,
+    "share": 66.8,
+    "fromTheSimulator": -1.8,
+    "caughtByTheStatue": 7.2,
+    "caughtByTheLamplighter": 6.8,
     "caughtByTheListener": 15,
-    "dawnWithAFaultLeft": 3.2,
-    "faultsFixedANight": 2.52,
-    "knocksANight": 0,
-    "hidesANight": 4.01
+    "dawnWithAFaultLeft": 4.2,
+    "faultsFixedANight": 2.6,
+    "knocksANight": 0.02,
+    "hidesANight": 4.1
    },
-   "late, placed": {
-    "wins": 311,
-    "share": 62.2,
-    "fromTheSimulator": -6.4,
-    "caughtByTheStatue": 14.6,
-    "caughtByTheLamplighter": 5.8,
-    "caughtByTheListener": 13.8,
-    "dawnWithAFaultLeft": 3.6,
-    "faultsFixedANight": 2.54,
-    "knocksANight": 0,
-    "hidesANight": 4.03
-   },
-   "late, turns": {
-    "wins": 307,
-    "share": 61.4,
-    "fromTheSimulator": -7.2,
-    "caughtByTheStatue": 16.8,
+   "on time with all three": {
+    "wins": 359,
+    "share": 71.8,
+    "fromTheSimulator": 3.2,
+    "caughtByTheStatue": 8.4,
     "caughtByTheLamplighter": 4,
-    "caughtByTheListener": 14.6,
-    "dawnWithAFaultLeft": 3.2,
-    "faultsFixedANight": 2.53,
-    "knocksANight": 0,
-    "hidesANight": 4.02
-   },
-   "late, knocks": {
-    "wins": 303,
-    "share": 60.6,
-    "fromTheSimulator": -8,
-    "caughtByTheStatue": 16.6,
-    "caughtByTheLamplighter": 4.6,
-    "caughtByTheListener": 15,
-    "dawnWithAFaultLeft": 3.2,
-    "faultsFixedANight": 2.52,
+    "caughtByTheListener": 12.8,
+    "dawnWithAFaultLeft": 3,
+    "faultsFixedANight": 2.63,
     "knocksANight": 0.03,
-    "hidesANight": 4.01
-   },
-   "late, placed, turns, knocks": {
-    "wins": 302,
-    "share": 60.4,
-    "fromTheSimulator": -8.2,
-    "caughtByTheStatue": 16.2,
-    "caughtByTheLamplighter": 5.8,
-    "caughtByTheListener": 14.2,
-    "dawnWithAFaultLeft": 3.4,
-    "faultsFixedANight": 2.51,
-    "knocksANight": 0.03,
-    "hidesANight": 3.99
+    "hidesANight": 4.14
    }
   }
  },
@@ -135,77 +99,47 @@
     "bumps": 0,
     "hides": 2048
    },
-   "feet and hands late": {
-    "wins": 316,
-    "statue": 72,
-    "lamp": 22,
-    "listener": 78,
-    "left": 12,
-    "fixed": 1272,
-    "bumps": 0,
-    "hides": 2026
-   },
-   "flashlight late": {
-    "wins": 336,
+   "on time and placed": {
+    "wins": 365,
     "statue": 37,
-    "lamp": 34,
-    "listener": 72,
+    "lamp": 21,
+    "listener": 62,
+    "left": 15,
+    "fixed": 1326,
+    "bumps": 0,
+    "hides": 2087
+   },
+   "on time and turns": {
+    "wins": 342,
+    "statue": 36,
+    "lamp": 31,
+    "listener": 70,
     "left": 21,
-    "fixed": 1295,
+    "fixed": 1311,
     "bumps": 0,
-    "hides": 2059
+    "hides": 2060
    },
-   "late": {
-    "wins": 303,
-    "statue": 83,
-    "lamp": 23,
+   "on time and knocks": {
+    "wins": 334,
+    "statue": 36,
+    "lamp": 34,
     "listener": 75,
-    "left": 16,
-    "fixed": 1258,
-    "bumps": 0,
-    "hides": 2005
+    "left": 21,
+    "fixed": 1302,
+    "bumps": 11,
+    "hides": 2048
    },
-   "late, placed": {
-    "wins": 311,
-    "statue": 73,
-    "lamp": 29,
-    "listener": 69,
-    "left": 18,
-    "fixed": 1269,
-    "bumps": 0,
-    "hides": 2013
-   },
-   "late, turns": {
-    "wins": 307,
-    "statue": 84,
+   "on time with all three": {
+    "wins": 359,
+    "statue": 42,
     "lamp": 20,
-    "listener": 73,
-    "left": 16,
-    "fixed": 1263,
-    "bumps": 0,
-    "hides": 2011
-   },
-   "late, knocks": {
-    "wins": 303,
-    "statue": 83,
-    "lamp": 23,
-    "listener": 75,
-    "left": 16,
-    "fixed": 1258,
-    "bumps": 17,
-    "hides": 2005
-   },
-   "late, placed, turns, knocks": {
-    "wins": 302,
-    "statue": 81,
-    "lamp": 29,
-    "listener": 71,
-    "left": 17,
-    "fixed": 1257,
-    "bumps": 17,
-    "hides": 1993
+    "listener": 64,
+    "left": 15,
+    "fixed": 1315,
+    "bumps": 15,
+    "hides": 2068
    }
   }
  },
- "seconds": 451.7
+ "seconds": 454
 }
