@@ -50,5 +50,8 @@ A try of a room that has no file yet, without touching the game: `... -- --room 
 - The stand-in lights under windows and at glowing things stay as the grey-box had them. They shine through walls,
   and leaving one out changes the Film setting's pictures of the court (measured Dec 11).
 - On the Play settings its surfaces never go under the floor light (`tiers.<setting>.draw.floorLight`): each takes
-  the larger of its bake and that light. On the Film setting the bake stands alone, and a room with no window is black
-  without the flashlight.
+  the larger of its bake and that light. On the Film setting the bake stands alone beside the stand-in lights: in a
+  room with no window the furniture away from those lights cannot be told from the walls without the flashlight
+  (measured in the dock, flashlight off: the picture's mean 9.96 of 255, the grey-box's 11.23).
+- What takes its light from the room's air (a creature, a stand-in) takes the rough room's own air now, not the flat
+  fill. A room with no window bakes no air, so there it is a dark shape against the room (measured in the dock).
