@@ -10,7 +10,8 @@ export const N = {
 
   master: {
     level: 0.9,            // the one master level (times ?level=, 0 to 1)
-    knee: 0.9,             // above this the master bends instead of clipping; the check asks that it is never reached
+    knee: 0.8,             // above this the master bends instead of clipping; the check asks that a night never reaches it, so a scream is never bent
+    top: 0.89,             // and it bends towards this, which it never reaches: 1 dB under full scale. No sample of the game's output is ever higher
   },
   bus: { music: 1, effects: 1, creatures: 1 },
   live: {
@@ -107,6 +108,46 @@ export const N = {
     wet: 0.9,              // the splash beside the footfall on a flooded floor
     side: 0.2,             // m: how far left and right of the ear the two feet land
   },
+  // the guard's own body and the screens: the six cues of the kit that the list of sounds names from `night-05` on (R17)
+  heart: {
+    rate: [64, 150],       // beats a minute: calm, and at its hardest
+    level: [0.5, 1],       // the same two ends. How hard is the entry's `near` or `fear` (0 to 1) or its `rate`; with none, how near the warning music says a creature is
+    hunted: 0.6,           // a hunted heart (the entry's `hunted`) is never calmer than this, 0 to 1
+  },
+  breath: {
+    calm: { rate: 0.25, level: 0.6 }, hard: { rate: 0.75, level: 1 },   // breaths a second (one in and one out), and level
+    held: { rate: 0, level: 0.7 },                                      // a breath taken in once and held: nothing after it
+    of: { fast: 'hard', held: 'held', calm: 'calm', hard: 'hard', sneak: 'calm', walk: 'calm', run: 'hard' },   // the entry's `how` (the list's words: `fast`, `held`) or `pace`
+  },
+  cloth: {
+    sneak: { rate: 1, level: 0.5 }, walk: { rate: 1.35, level: 0.8 }, run: { rate: 1.8, level: 1 },   // rustles a second by `pace`: one for two footfalls
+    crouch: { rate: 1, level: 0.8 }, stand: { rate: 1, level: 0.8 }, hide: { rate: 1, level: 1 }, out: { rate: 1, level: 1 },   // one rustle for a move, by the entry's `why`
+  },
+  title: {
+    on: false,             // true: the title's music plays while the game shows its title (`game.onScreen`, or `game.phase` in a game without it; no rules step happens there, so no list can ask for it). Off until the lead says
+    attack: 2, release: 1.5,   // s for it to come up, and to go under a night's first step
+  },
+  // the check "can be read": every entry of the list of sounds, measured where it is meant to be heard from
+  heard: {
+    floor: -50,            // dBFS, the loudest tenth of a second of what the entry adds at the ear. Under this it is taken as not readable
+    window: 0.1, hold: 4,  // s: that tenth of a second, and how long an entry that comes every step is held for the measure
+    creature: 1,           // a creature's own sound is measured at this share of the reach of its music (config/rules.json, `music`)
+    // where each kind of entry is meant to be heard from. `ear`: at the guard (the body's own sounds, and what is not placed);
+    // `hands`: as far as the hands reach (`hand.use`); `thrown`: as far as a thing can be thrown (`hand.throw` squared over
+    // `hand.gravity`); `room`: from the far end of its room, and no further than a noise carries in a room (`noise.room`);
+    // `creature`: see above
+    from: {
+      music: 'ear', sting: 'ear', steps: 'ear', 'in hiding': 'ear', 'out of hiding': 'ear', 'hunt starts': 'ear', 'hunt ends': 'ear', scream: 'ear', dawn: 'ear', 'doors unchain': 'ear',
+      hour: 'ear', 'hour chime': 'ear', heartbeat: 'ear', breath: 'ear', cloth: 'ear', title: 'ear', 'catch hit': 'ear', catch: 'ear',
+      fixing: 'hands', 'fault fixed': 'hands', 'light on': 'hands', 'light off': 'hands', 'dead switch': 'hands', knocked: 'hands', 'lure starts': 'hands',
+      landed: 'thrown',
+      fault: 'room', 'fault starts': 'room', lure: 'room', 'breaker pops': 'room', 'light put out': 'room', 'fire door bangs': 'room', wake: 'room',
+      creature: 'creature',
+    },
+    held: ['music', 'creature', 'steps', 'fault', 'fixing', 'lure', 'heartbeat', 'breath', 'cloth', 'title'],   // entries that come every step
+    // entries that are meant to be under the floor, by the start of their label in the check, and why
+    quiet: {},
+  },
   everywhere: { J9: true },  // faults that come from every speaker in the building, so from no place: the PA
   hide: { noisy: 1.4 },    // a noisy spot beside a quiet one
   fix: { quiet: 0.6, loud: 1 },
@@ -122,12 +163,14 @@ export const N = {
     'music.': -3, 'music.statue.0': -1, 'music.statue.1': -3, 'music.statue.2': -6,
     'music.lamp.0': -4, 'music.lamp.1': -1, 'music.lamp.2': -5,
     'music.listener.0': -3, 'music.listener.1': -3, 'music.listener.2': -6,
-    'music.dawn': -10, 'sting.': -7,
+    'music.dawn': -10, 'music.title': -9, 'sting.': -7, 'hour.': -12, 'catch.': -16,
     'creature.': -12, 'creature.statue.footfall': -9, 'creature.statue.grind': -6,
     'creature.lamp.whine': -7, 'creature.lamp.breath': -12, 'creature.lamp.foot': -16, 'creature.lamp.neck': -14,
     'creature.listener.click': -11, 'creature.listener.claw': -18, 'creature.listener.ear': -16,
     'creature.statue.scream': -3, 'creature.lamp.scream': -3, 'creature.listener.scream': -3,
+    'creature.listener.wake': -4,   // thin clicks and one lid: at -12 it read 13 dB under the other two wakes from across a room (MEASURED)
     'step.': -19, 'step.wet': -17, 'hide.': -16, 'hand.': -20, 'hand.tablet.static': -14,
+    'breath.': -24, 'heart.': -16, 'cloth.': -26,
     'fault.': -9, 'fault.J4': -4, 'fault.J5': -4, 'fault.J9': -4, 'fault.J10': -5, 'fault.J8': -6, 'fault.J2': -6,
     'fault.J1': -14, 'fault.J11': -14, 'fault.J12': -10, 'fault.J7': -10, 'fault.J3': -8, 'fault.J6': -9,
     'fix.': -14, 'fix.J4': -8, 'fix.J5': -8,

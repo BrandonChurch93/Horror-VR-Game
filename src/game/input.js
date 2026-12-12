@@ -10,20 +10,45 @@
 //   use         true while the use button is held: a press acts on the thing in front (a switch, a hiding spot, a lure);
 //               a hold with the feet still works on a fault
 //   grab        true in the step the hand closes on a thing that can be thrown
-//   throw       true in the step the hand lets it fly
+//   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
+//               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
+//   hand        null, or [x, y, z]: where the hand that holds a thing is, in the world. The held thing is drawn there and
+//               is thrown from there (R26)
+//   beam        null: the flashlight points where the view looks. Or { dir: [x, y, z], from: [x, y, z] }: the way the
+//               flashlight points and where it is held, in the world (from may be left out): a headset's right hand.
+//               The beam is drawn from there, and the rules test the Statue against it and not against the view (R27)
+//               In the world: map metres, y up, as body.x and body.z; a direction may be of any length.
 //   tablet      true while the tablet is up
 //   cam         the camera the tablet should show, 0 to 8, or -1 to leave it as it is
 //
 // `body` (what read is given) tells the source what it may need to know: body.holding (the thing in the hand, or -1),
 // body.hidden, body.yaw, body.pitch, body.x, body.z.
 //
-// A source is { name, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// A source is { name, words, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// `words` is optional: the names of its keys or buttons for the prompts and the title (WORDS below).
 // Three sources fill this: the keyboard and mouse (below), the scripted player (bot.js), and later the VR sticks.
-// A new source takes over with game.setSource(source) (src/game/game.js), at the title or in the middle of a night.
+// A new source takes over with game.setSource(source) (src/game/game.js), at the title or in the middle of a night;
+// game.setSource(null) gives the intent back to the keyboard and mouse.
 // Nothing else in the game reads a key, a button or a stick.
 
+// The words for what the hand does are the source's own (R23): a keyboard says "E" and "Click", a headset "left trigger" and
+// "left grip". A source may carry `words`: one of the names below, or a table of its own with the same six lines. With none,
+// the keyboard's words are shown. use: the press that acts; hold: the same, held; grab: the pick up and the throw;
+// start: the title's line; help: the lines under it.
+export const WORDS = {
+  keys: {
+    use: 'E', hold: 'Hold E', grab: 'Click', start: 'Click to start the night',
+    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
+  },
+  headset: {
+    use: 'Left trigger', hold: 'Hold the left trigger', grab: 'Left grip', start: 'Pull a trigger to start the night',
+    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use, and hold it to fix.  Left grip: pick up, then throw.  X: tablet.'],
+  },
+};
+export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
+
 export function blankIntent() {
-  return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, grab: false, throw: false, tablet: false, cam: -1 };
+  return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, grab: false, throw: false, tablet: false, cam: -1, hand: null, beam: null };
 }
 
 // Keyboard and mouse: W A S D, mouse look, Shift runs, Ctrl sneaks, C crouches (press to go down, press to stand), F flashlight,
@@ -57,7 +82,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022 } = {}) {
   addEventListener('mousemove', move); canvas.addEventListener('mousedown', press);
 
   return {
-    name: 'keyboard and mouse',
+    name: 'keyboard and mouse', words: 'keys',
     // a night starts with the flashlight on, the tablet down, standing
     start() { on = true; try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* no mouse to take: the next click asks again */ } keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; },
     stop() { on = false; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },

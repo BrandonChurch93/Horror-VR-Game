@@ -152,7 +152,50 @@ export const PLAY = {
     c.e.shot(s.chain ? 'music.dawn' : 'music.dawn.lost', { bus: 'music', when: c.when });
   },
   'doors unchain'(c) { c.e.shot('doors.unchain', { at: c.frontDoors, when: c.when }); },
+
+  // ---- The six cues of the kit that the list of sounds names from `night-05` on (request R17: `hour`, `heartbeat`,
+  // `breath`, `cloth`, `catch hit`; the title's music goes by `game.onScreen`). Each plays when an entry with its `what`
+  // comes; the fields are read if they are there, and none is needed.
+  // once, when the night's clock turns an hour. Not placed: it is heard wherever the guard is
+  'hour chime'(c) { c.e.shot('hour.chime', { when: c.when }); },
+  // every step the heart is heard. `rate` (beats a minute) or `fear` (0 to 1) says how hard; with neither, it follows
+  // how near the warning music said a creature was in the step before
+  // The list gives `near` (0 to 1) and `hunted`: `near` is taken as how hard, and a hunted heart is never calmer than N.heart.hunted
+  heartbeat(c, s) {
+    const H = N.heart, k0 = clamp(s.fear ?? s.near ?? (s.rate != null ? (s.rate - H.rate[0]) / (H.rate[1] - H.rate[0]) : c.mem.near ?? 0)), k = s.hunted ? Math.max(k0, H.hunted) : k0;
+    const m = c.mem.heart ??= { acc: 1, n: -9 }; if (m.n !== c.n - 1) m.acc = 1;
+    m.n = c.n;
+    for (const f of beats(m, (s.rate ?? lerp(H.rate[0], H.rate[1], k)) / 60 * c.dt)) c.e.shot('heart.beat', { when: c.when + f * c.dt, level: lerp(H.level[0], H.level[1], k) / (c.mem.under ?? 1) });   // the effects fall back under the music; the heart must not fall as a creature nears
+  },
+  // every step the guard's breath is heard: in and out in turn. `how` (the list's word): `fast`, or `held`: one breath taken
+  // in and then nothing for as long as it is held. Also `pace`: `calm` or `hard` (or the feet's `sneak`, `walk`, `run`)
+  breath(c, s) {
+    const kind = N.breath.of[s.how ?? s.pace] ?? 'calm', B = N.breath[kind];
+    const m = c.mem.breath ??= { acc: 1, n: -9, out: true, kind: null }, fresh = m.n !== c.n - 1 || m.kind !== kind;
+    if (fresh) { m.acc = 1; m.out = true; }
+    m.n = c.n; m.kind = kind;
+    if (kind === 'held') { if (fresh) c.e.shot(take(c, 'breath.hard.in', 2, 0), { at: 'self', when: c.when, level: B.level }); return; }
+    for (const f of beats(m, B.rate * 2 * c.dt)) {
+      m.out = !m.out;
+      c.e.shot(take(c, `breath.${kind}.${m.out ? 'out' : 'in'}`, 2, f * 97), { at: 'self', when: c.when + f * c.dt, level: B.level });
+    }
+  },
+  // the guard's clothes moving with the body: once for a move (`why`, the list's word: `crouch`, `stand`, `hide`, `out`), or
+  // every step with `pace` as for the feet
+  cloth(c, s) {
+    const P = N.cloth[s.why ?? s.pace] ?? N.cloth.walk;
+    const m = c.mem.cloth ??= { acc: 1, n: -9 }; if (m.n !== c.n - 1) m.acc = 1;
+    m.n = c.n;
+    for (const f of beats(m, P.rate * c.dt)) c.e.shot(take(c, 'cloth.move', 4, f * 97), { at: 'self', when: c.when + f * c.dt, level: P.level });
+  },
+  // every step the title's music plays (the title has no rules step today: see N.title.on and index.js)
+  title(c) { c.e.loop('title', 'music.title', { bus: 'music', when: c.when, attack: N.title.attack, release: N.title.release }); },
+  // once, the catch hit, apart from the scream. On the creatures' bus, which a scream leaves open; in the face
+  // `after`: how many seconds into the step it lands (the list gives it with the scream of the same step)
+  'catch hit'(c, s) { c.e.shot('catch.hit', { bus: 'creatures', when: c.when + Math.max(0, s.after ?? 0) }); },
 };
+PLAY.catch = PLAY['catch hit'];       // the names this table listened for before the list gave its own
+PLAY.hour = PLAY['hour chime'];
 const P_SIDE = N.steps.side;
 
 // a creature's voice at its own place (its `creature` entry of the same step), or at the ear if it has none
@@ -174,7 +217,10 @@ export function standing(c, state) {
     c.mem.hand = now;
     if (now.tablet && fx.camerasOut) e.loop('tablet static', 'hand.tablet.static', { when: c.when });      // the cameras are out: snow on the tablet
     if (state.lit) { c.lit.clear(); for (const id of listOf(state.lit)) c.lit.add(id); }
-    e.setShut(fx.fireDoors ? c.fireDoor : null);                 // the fire doors swing shut while the fire panel faults
+    // doors: the fire doors swing shut while the fire panel faults; and any door the state says is shut (request R18:
+    // `doors.shut`, a list of door codes, as `hides.shut` is; a plain list of codes is taken as the shut ones too)
+    const shut = shutOf(state.doors);
+    e.setShut(fx.fireDoors || shut ? (d) => (!!fx.fireDoors && c.fireDoor(d)) || (!!shut && shut.has(d.code)) : null);
     if (fx.haze) e.loop('haze', 'bed.haze', { when: c.when, attack: N.bed.fade, release: N.bed.fade });
     for (const id of listOf(fx.water)) { const r = c.places.byId[id]; if (r) e.loop(`water ${id}`, 'bed.water', { at: c.places.nearestIn(r, c.ear.x, c.ear.z), when: c.when, attack: N.bed.fade, release: N.bed.fade }); }
   }
@@ -182,14 +228,21 @@ export function standing(c, state) {
   for (const id of c.lit) { const r = c.places.byId[id]; if (r) e.loop(`hum ${id}`, 'light.hum', { at: c.places.nearestIn(r, c.ear.x, c.ear.z), when: c.when, level: N.hum }); }
   // the tone of the room the ear is in: one bed at a time, crossing over at a doorway
   if (c.beds && room) e.loop('bed', `bed.${N.bed.of[room.id] ?? 'back'}`, { when: c.when, attack: N.bed.fade, release: N.bed.fade });
+  c.mem.near = c.nearest ?? 0;                                   // for the heart, a step later
   // the effects fall back under a warning music and under a sting, so that neither is covered
   const M = N.music, under = c.nearest == null ? 1 : 1 - lerp(M.duck[0], M.duck[1], c.nearest);
+  c.mem.under = under;
   const duck = Math.min(under, c.when < (c.mem.stingUntil ?? -1) ? M.stingDuck : 1);
   if (duck !== c.mem.duck) { e.setDuck(duck, c.when, M.duckTau); c.mem.duck = duck; }
   for (const who of Object.keys(M.clear)) {
     const dB = who in c.playing ? M.clear[who].dB : 0;
     if (dB !== (c.mem.clear[who] ?? 0)) { e.setClear(who, dB, c.when, M.clearTau); c.mem.clear[who] = dB; }
   }
+}
+// the shut doors of the state, as a set of codes; null if the state does not say
+function shutOf(doors) {
+  const list = Array.isArray(doors) ? doors : doors && (Array.isArray(doors.shut) || doors.shut instanceof Set) ? [...doors.shut] : null;
+  return list ? new Set(list.map((d) => (typeof d === 'string' ? d : d?.code))) : null;
 }
 // rooms as a list, however the state holds them: ['hall'], a Set, or { hall: true }
 function listOf(v) { return !v ? [] : Array.isArray(v) ? v : v instanceof Set ? [...v] : typeof v === 'object' ? Object.keys(v).filter((k) => v[k]) : []; }

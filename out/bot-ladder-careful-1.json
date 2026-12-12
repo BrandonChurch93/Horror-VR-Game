@@ -1,0 +1,211 @@
+{
+ "nights": 500,
+ "firstSeed": 1,
+ "players": {
+  "careful": {
+   "simulator": {
+    "wins": 360,
+    "share": 72,
+    "fromTheSimulator": 0,
+    "caughtByTheStatue": 4.4,
+    "caughtByTheLamplighter": 4.4,
+    "caughtByTheListener": 16.2,
+    "dawnWithAFaultLeft": 3,
+    "faultsFixedANight": 2.67,
+    "knocksANight": 0.06,
+    "hidesANight": 4.17
+   },
+   "on time": {
+    "wins": 345,
+    "share": 69,
+    "fromTheSimulator": -3,
+    "caughtByTheStatue": 8,
+    "caughtByTheLamplighter": 3.8,
+    "caughtByTheListener": 14.2,
+    "dawnWithAFaultLeft": 5,
+    "faultsFixedANight": 2.62,
+    "knocksANight": 0,
+    "hidesANight": 4.17
+   },
+   "feet and hands late": {
+    "wins": 289,
+    "share": 57.8,
+    "fromTheSimulator": -14.2,
+    "caughtByTheStatue": 19.4,
+    "caughtByTheLamplighter": 4,
+    "caughtByTheListener": 14.4,
+    "dawnWithAFaultLeft": 4.4,
+    "faultsFixedANight": 2.43,
+    "knocksANight": 0,
+    "hidesANight": 3.99
+   },
+   "flashlight late": {
+    "wins": 351,
+    "share": 70.2,
+    "fromTheSimulator": -1.8,
+    "caughtByTheStatue": 9.8,
+    "caughtByTheLamplighter": 3.4,
+    "caughtByTheListener": 12.2,
+    "dawnWithAFaultLeft": 4.4,
+    "faultsFixedANight": 2.61,
+    "knocksANight": 0,
+    "hidesANight": 4.15
+   },
+   "late": {
+    "wins": 282,
+    "share": 56.4,
+    "fromTheSimulator": -15.6,
+    "caughtByTheStatue": 22,
+    "caughtByTheLamplighter": 2.8,
+    "caughtByTheListener": 15.2,
+    "dawnWithAFaultLeft": 3.6,
+    "faultsFixedANight": 2.41,
+    "knocksANight": 0,
+    "hidesANight": 3.91
+   },
+   "late, placed": {
+    "wins": 286,
+    "share": 57.2,
+    "fromTheSimulator": -14.8,
+    "caughtByTheStatue": 18.6,
+    "caughtByTheLamplighter": 3.6,
+    "caughtByTheListener": 17,
+    "dawnWithAFaultLeft": 3.6,
+    "faultsFixedANight": 2.44,
+    "knocksANight": 0,
+    "hidesANight": 3.88
+   },
+   "late, turns": {
+    "wins": 283,
+    "share": 56.6,
+    "fromTheSimulator": -15.4,
+    "caughtByTheStatue": 21.6,
+    "caughtByTheLamplighter": 2.8,
+    "caughtByTheListener": 15.4,
+    "dawnWithAFaultLeft": 3.6,
+    "faultsFixedANight": 2.4,
+    "knocksANight": 0,
+    "hidesANight": 3.9
+   },
+   "late, knocks": {
+    "wins": 281,
+    "share": 56.2,
+    "fromTheSimulator": -15.8,
+    "caughtByTheStatue": 22,
+    "caughtByTheLamplighter": 2.8,
+    "caughtByTheListener": 15.4,
+    "dawnWithAFaultLeft": 3.6,
+    "faultsFixedANight": 2.41,
+    "knocksANight": 0.03,
+    "hidesANight": 3.91
+   },
+   "late, placed, turns, knocks": {
+    "wins": 283,
+    "share": 56.6,
+    "fromTheSimulator": -15.4,
+    "caughtByTheStatue": 20.2,
+    "caughtByTheLamplighter": 3.2,
+    "caughtByTheListener": 15.8,
+    "dawnWithAFaultLeft": 4.2,
+    "faultsFixedANight": 2.43,
+    "knocksANight": 0.03,
+    "hidesANight": 3.89
+   }
+  }
+ },
+ "counts": {
+  "careful": {
+   "simulator": {
+    "wins": 360,
+    "statue": 22,
+    "lamp": 22,
+    "listener": 81,
+    "left": 15,
+    "fixed": 1334,
+    "bumps": 30,
+    "hides": 2083
+   },
+   "on time": {
+    "wins": 345,
+    "statue": 40,
+    "lamp": 19,
+    "listener": 71,
+    "left": 25,
+    "fixed": 1311,
+    "bumps": 0,
+    "hides": 2084
+   },
+   "feet and hands late": {
+    "wins": 289,
+    "statue": 97,
+    "lamp": 20,
+    "listener": 72,
+    "left": 22,
+    "fixed": 1213,
+    "bumps": 0,
+    "hides": 1994
+   },
+   "flashlight late": {
+    "wins": 351,
+    "statue": 49,
+    "lamp": 17,
+    "listener": 61,
+    "left": 22,
+    "fixed": 1305,
+    "bumps": 0,
+    "hides": 2077
+   },
+   "late": {
+    "wins": 282,
+    "statue": 110,
+    "lamp": 14,
+    "listener": 76,
+    "left": 18,
+    "fixed": 1205,
+    "bumps": 0,
+    "hides": 1956
+   },
+   "late, placed": {
+    "wins": 286,
+    "statue": 93,
+    "lamp": 18,
+    "listener": 85,
+    "left": 18,
+    "fixed": 1219,
+    "bumps": 0,
+    "hides": 1938
+   },
+   "late, turns": {
+    "wins": 283,
+    "statue": 108,
+    "lamp": 14,
+    "listener": 77,
+    "left": 18,
+    "fixed": 1200,
+    "bumps": 0,
+    "hides": 1952
+   },
+   "late, knocks": {
+    "wins": 281,
+    "statue": 110,
+    "lamp": 14,
+    "listener": 77,
+    "left": 18,
+    "fixed": 1204,
+    "bumps": 14,
+    "hides": 1955
+   },
+   "late, placed, turns, knocks": {
+    "wins": 283,
+    "statue": 101,
+    "lamp": 16,
+    "listener": 79,
+    "left": 21,
+    "fixed": 1216,
+    "bumps": 15,
+    "hides": 1944
+   }
+  }
+ },
+ "seconds": 448.9
+}

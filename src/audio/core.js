@@ -62,8 +62,15 @@ export function makeSound(ctx, { map, rules, level = 1, stems = false, beds = tr
   // the game has left the night, or the page is hidden: every loop is let go (index.js says when; never the clock on the wall)
   function end(when = ctx.currentTime, release) { e.end(when, release); c.n = -1; c.over = true; }
 
+  // the title's music, where no night is running and so no step can ask for it (index.js says when, from the game's
+  // phase); a night's first step lets it go like any other loop
+  function title(on, when = ctx.currentTime) {
+    if (on) e.loop('title', 'music.title', { bus: 'music', when, attack: N.title.attack, release: N.title.release });
+    else e.drop('title', when, N.title.release);
+  }
+
   return {
-    ctx, step, listener: hear, end, bank, places, dt,
+    ctx, step, listener: hear, end, title, bank, places, dt,
     setLevel: (v, when = ctx.currentTime) => e.setMaster(v, when),
     facts: () => ({ ...e.facts(), step: c.n, unknown: [...unknown], ear: c.ear }),
   };

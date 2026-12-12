@@ -10,12 +10,12 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
   };
   // ---- buses
   const master = node.gain(level * N.master.level);
-  const safety = ctx.createWaveShaper();            // never acts below the knee; above it, it bends instead of clipping
+  const safety = ctx.createWaveShaper();            // never acts below the knee; above it, it bends towards N.master.top instead of clipping
   {
-    const n = 2049, knee = N.master.knee, curve = new Float32Array(n);
+    const n = 2049, knee = N.master.knee, top = N.master.top, curve = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const x = (i / (n - 1)) * 4 - 2, a = Math.abs(x);     // the curve spans -2..2 (see the gain pair below)
-      const y = a <= knee ? a : knee + (1 - knee) * Math.tanh((a - knee) / (1 - knee));
+      const y = a <= knee ? a : knee + (top - knee) * Math.tanh((a - knee) / (top - knee));
       curve[i] = Math.sign(x) * y;
     }
     safety.curve = curve;
@@ -242,6 +242,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
     ctx, bus, outOf, buffer, placer, listener, shot, group, loop, sweep, end, missing,
     has: (name) => bank.has(name), groupOf: (key) => groups.get(key) ?? null,
     hasLoop: (k) => loops.has(k),
+    drop: (k, when, release) => { const l = loops.get(k); if (l) let2go(k, l, when, release); },
     setDuck: (v, when, tau) => duck.gain.setTargetAtTime(v, when, tau),
     setClear: (who, dB, when, tau) => clear[who]?.gain.setTargetAtTime(dB, when, tau),
     setBus: (name, v, when, tau) => bus[name].gain.setTargetAtTime(v * N.bus[name], when, tau),
