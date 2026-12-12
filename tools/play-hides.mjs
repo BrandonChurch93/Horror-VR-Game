@@ -172,7 +172,7 @@ export async function run(ctx, opt = {}) {
           // the game counts its angle is not taken from its code: the nearer of the two is given.
           {
             const m = map.hides.find((q) => q.code === h.code), wrap = (r) => Math.abs(Math.atan2(Math.sin(r), Math.cos(r))), deg = (r) => round(r * 180 / Math.PI, 1);
-            const ix = g.x - g.node[0], iz = g.z - g.node[1], ox = m.ex - m.x, oz = m.ey - m.y, al = Math.atan2(ix * oz - iz * ox, ix * ox + iz * oz);
+            const ix = g.x - g.node[0], iz = g.z - g.node[1], ox = (Array.isArray(m.look) ? m.look[0] : m.ex) - m.x, oz = (Array.isArray(m.look) ? m.look[1] : m.ey) - m.y, al = Math.atan2(ix * oz - iz * ox, ix * ox + iz * oz);
             v.onGettingIn = { configTurn: rules.stage?.hide?.turn ?? null, wayIn: [round(ix), round(iz)], wayOut: [round(ox), round(oz)], wayOutIsDegreesFromTheWayIn: deg(Math.abs(al)), turnedDegrees: deg(wrap(sa.yaw - v.yawAtThePut)),
               degreesOffTheWayOut: deg(Math.min(wrap(sa.yaw - v.yawAtThePut - al), wrap(sa.yaw - v.yawAtThePut + al))), viewTippedDegrees: deg(sa.pitch ?? 0) };
           }
