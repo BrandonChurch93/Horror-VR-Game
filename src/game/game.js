@@ -63,7 +63,7 @@ export async function makeGame(o) {
     const M = session.night.result;
     lastLine = lineFor(M);
     end = { caught: M.reason === 'caught', win: !!M.win, who: ['statue', 'lamp', 'listener'].indexOf(M.caughtBy), yaw0: body.state.yaw, pitch0: body.state.pitch, from: null };
-    nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: clockText(M.endT, session.cfg.night), jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
+    nights.push({ night: nightNo, seed: session.seed, win: !!M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, clock: session.clock, jobs: M.jobs, jobsFixed: M.jobsFixed, order: M.order, shut: M.shut, line: lastLine });
     tuning?.closed(session, nightNo, lastLine);
     source.stop?.();
     T = 0; screens.dot(0); show(end.caught ? 'caught' : 'dawn');
@@ -137,17 +137,18 @@ export async function makeGame(o) {
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
     things.show(session, nt, drop);
-    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on); o.cameraPicture?.(on); } });
+    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
     screens.prompt(phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
-    screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0);
+    screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {
       const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
       const face = Math.atan2(-(end.from[0] - eye[0]), -(end.from[1] - eye[2])), k = Math.min(1, s / c.turn);
       const l = lunge(s);
       v.yaw = turn(end.yaw0, face, k); v.pitch = end.pitch0 * (1 - k); v.torch.on = l.beam;      // the light catches it
-      if (s <= c.turn + c.face) creatures.lunge(who, end.from, eye, face + Math.PI, l.k, l.t);
+      if (s <= c.turn + c.face) creatures.lunge(who, end.from, eye, face + Math.PI, l.k, l.t, l.beam, renderer.xr.isPresenting ? c.weaveHeadset ?? c.weave : c.weave);
+      else creatures.dark();                                                              // the black: the flashlight's spill goes out with the picture
       screens.black(s > c.turn + c.face ? 1 : 0);
     }
     if (phase === 'dawn') {
@@ -189,7 +190,8 @@ export async function makeGame(o) {
       hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, spot: [o.x, o.z], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o) })),
+      // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i) })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
@@ -204,7 +206,8 @@ export async function makeGame(o) {
     onScreen(fn) { screenListeners.push(fn); fn(phase); },
     // the tuning panel without the page (R46), or null when none was made (tune=0): rows() is what it shows, apply(path, value) sets one number as a
     // hand at the panel does, preset('easy' | 'balanced' | 'hard') and firstNight(true | false) are its buttons, show(true | false) shows or hides it
-    get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, hideLightOff: tuning.setHideLightOff, show: tuning.show } : null; },
+    // save() saves the night's log as the panel's button does and gives back the line under the button (R77)
+    get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, hideLightOff: tuning.setHideLightOff, show: tuning.show, save: tuning.save } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
   };
 }
