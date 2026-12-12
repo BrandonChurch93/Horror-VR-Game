@@ -15344,6 +15344,2430 @@
     "errors": []
    },
    "commit": "0b32b89"
+  },
+  {
+   "kind": "switches",
+   "id": "S1",
+   "setting": "desktop",
+   "what": "switch 1, Loading dock: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     6.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6,
+    "soundOn": {
+     "step": 25,
+     "t": 6,
+     "what": "light on",
+     "room": "dock"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 125,
+     "t": 31,
+     "what": "breaker pops",
+     "room": "dock"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 216,
+      "t": 53.75,
+      "what": "dead switch",
+      "room": "dock",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 77.5
+    },
+    "picture": {
+     "nightAt": 3.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 19.2,
+      "shareBrighterThan16": 0.602
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 124,
+      "shareBrighterThan16": 0.984
+     },
+     "shareChanged": 0.976,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S2",
+   "setting": "desktop",
+   "what": "switch 2, Storage: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     21.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 7,
+    "soundOn": {
+     "step": 29,
+     "t": 7,
+     "what": "light on",
+     "room": "storage"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 129,
+     "t": 32,
+     "what": "breaker pops",
+     "room": "storage"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 22.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 224,
+      "t": 55.75,
+      "what": "dead switch",
+      "room": "storage",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 78
+    },
+    "picture": {
+     "nightAt": 15.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 15.9,
+      "shareBrighterThan16": 0.444
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 118,
+      "shareBrighterThan16": 0.971
+     },
+     "shareChanged": 0.976,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S3",
+   "setting": "desktop",
+   "what": "switch 3, Workshop: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     36.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 7.75,
+    "soundOn": {
+     "step": 32,
+     "t": 7.75,
+     "what": "light on",
+     "room": "workshop"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 132,
+     "t": 32.75,
+     "what": "breaker pops",
+     "room": "workshop"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 21.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 230,
+      "t": 57.25,
+      "what": "dead switch",
+      "room": "workshop",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 78.75
+    },
+    "picture": {
+     "nightAt": 25.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 19.2,
+      "shareBrighterThan16": 0.548
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 125.4,
+      "shareBrighterThan16": 0.985
+     },
+     "shareChanged": 0.983,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S4",
+   "setting": "desktop",
+   "what": "switch 4, Staff room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     46.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 8.75,
+    "soundOn": {
+     "step": 36,
+     "t": 8.75,
+     "what": "light on",
+     "room": "staff"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 136,
+     "t": 33.75,
+     "what": "breaker pops",
+     "room": "staff"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 20.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 237,
+      "t": 59,
+      "what": "dead switch",
+      "room": "staff",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 79.5
+    },
+    "picture": {
+     "nightAt": 34,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 19.7,
+      "shareBrighterThan16": 0.543
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 132.1,
+      "shareBrighterThan16": 0.994
+     },
+     "shareChanged": 0.984,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S5",
+   "setting": "desktop",
+   "what": "switch 5, Plant room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     55.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 10,
+    "soundOn": {
+     "step": 41,
+     "t": 10,
+     "what": "light on",
+     "room": "plant"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 141,
+     "t": 35,
+     "what": "breaker pops",
+     "room": "plant"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 20.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 244,
+      "t": 60.75,
+      "what": "dead switch",
+      "room": "plant",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 80.75
+    },
+    "picture": {
+     "nightAt": 42.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 26.6,
+      "shareBrighterThan16": 0.691
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 116.2,
+      "shareBrighterThan16": 0.977
+     },
+     "shareChanged": 0.896,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S6",
+   "setting": "desktop",
+   "what": "switch 6, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     7.2,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 10.5,
+    "soundOn": {
+     "step": 43,
+     "t": 10.5,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 143,
+     "t": 35.5,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 19,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 251,
+      "t": 62.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 81.5
+    },
+    "picture": {
+     "nightAt": 50.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 33.4,
+      "shareBrighterThan16": 0.91
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 245,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S7",
+   "setting": "desktop",
+   "what": "switch 7, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     31,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6,
+    "soundOn": {
+     "step": 25,
+     "t": 6,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 125,
+     "t": 31,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 215,
+      "t": 53.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76.25
+    },
+    "picture": {
+     "nightAt": 3.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 16.8,
+      "shareBrighterThan16": 0.442
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 165.5,
+      "shareBrighterThan16": 0.999
+     },
+     "shareChanged": 0.96,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S8",
+   "setting": "desktop",
+   "what": "switch 8, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     52.6,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6,
+    "soundOn": {
+     "step": 25,
+     "t": 6,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 125,
+     "t": 31,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 215,
+      "t": 53.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76.25
+    },
+    "picture": {
+     "nightAt": 4.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 27.1,
+      "shareBrighterThan16": 0.732
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 204.9,
+      "shareBrighterThan16": 0.983
+     },
+     "shareChanged": 0.979,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S9",
+   "setting": "desktop",
+   "what": "switch 9, Armour hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     16.8,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 11.25,
+    "soundOn": {
+     "step": 46,
+     "t": 11.25,
+     "what": "light on",
+     "room": "armour"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 146,
+     "t": 36.25,
+     "what": "breaker pops",
+     "room": "armour"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 17.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 259,
+      "t": 64.5,
+      "what": "dead switch",
+      "room": "armour",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82.25
+    },
+    "picture": {
+     "nightAt": 15.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 27.6,
+      "shareBrighterThan16": 0.877
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 203.8,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S10",
+   "setting": "desktop",
+   "what": "switch 10, Great Hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     28.2,
+     29.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 11.75,
+    "soundOn": {
+     "step": 48,
+     "t": 11.75,
+     "what": "light on",
+     "room": "hall"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 148,
+     "t": 36.75,
+     "what": "breaker pops",
+     "room": "hall"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 16.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 265,
+      "t": 66,
+      "what": "dead switch",
+      "room": "hall",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82.75
+    },
+    "picture": {
+     "nightAt": 24.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 32.1,
+      "shareBrighterThan16": 0.866
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 164.6,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.991,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S11",
+   "setting": "desktop",
+   "what": "switch 11, Antiquities: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     43.2,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 12.5,
+    "soundOn": {
+     "step": 51,
+     "t": 12.5,
+     "what": "light on",
+     "room": "antiq"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 151,
+     "t": 37.5,
+     "what": "breaker pops",
+     "room": "antiq"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 15.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 273,
+      "t": 68,
+      "what": "dead switch",
+      "room": "antiq",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 83.25
+    },
+    "picture": {
+     "nightAt": 34.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 34.3,
+      "shareBrighterThan16": 0.899
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 204.9,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.995,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S12",
+   "setting": "desktop",
+   "what": "switch 12, Sculpture court: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     19.8,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 13.25,
+    "soundOn": {
+     "step": 54,
+     "t": 13.25,
+     "what": "light on",
+     "room": "sculpture"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 154,
+     "t": 38.25,
+     "what": "breaker pops",
+     "room": "sculpture"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 14.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 280,
+      "t": 69.75,
+      "what": "dead switch",
+      "room": "sculpture",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 84.25
+    },
+    "picture": {
+     "nightAt": 2.5,
+     "goes": 2,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.4,
+      "shareBrighterThan16": 0.383
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 149.1,
+      "shareBrighterThan16": 0.999
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S13",
+   "setting": "desktop",
+   "what": "switch 13, Lobby: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     26.2,
+     36.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 14,
+    "soundOn": {
+     "step": 57,
+     "t": 14,
+     "what": "light on",
+     "room": "lobby"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 157,
+     "t": 39,
+     "what": "breaker pops",
+     "room": "lobby"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 13.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 288,
+      "t": 71.75,
+      "what": "dead switch",
+      "room": "lobby",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 85.25
+    },
+    "picture": {
+     "nightAt": 12.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 20.5,
+      "shareBrighterThan16": 0.611
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 172.8,
+      "shareBrighterThan16": 0.987
+     },
+     "shareChanged": 0.99,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S14",
+   "setting": "desktop",
+   "what": "switch 14, Security office: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     25.8,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 14.5,
+    "soundOn": {
+     "step": 59,
+     "t": 14.5,
+     "what": "light on",
+     "room": "office"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 159,
+     "t": 39.5,
+     "what": "breaker pops",
+     "room": "office"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 12,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 294,
+      "t": 73.25,
+      "what": "dead switch",
+      "room": "office",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 86
+    },
+    "picture": {
+     "nightAt": 24.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 116.3,
+      "shareBrighterThan16": 0.941
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 195,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.938,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S15",
+   "setting": "desktop",
+   "what": "switch 15, Restrooms: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     34.2,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 14.75,
+    "soundOn": {
+     "step": 60,
+     "t": 14.75,
+     "what": "light on",
+     "room": "rest"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 160,
+     "t": 39.75,
+     "what": "breaker pops",
+     "room": "rest"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 11,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 300,
+      "t": 74.75,
+      "what": "dead switch",
+      "room": "rest",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 86.25
+    },
+    "picture": {
+     "nightAt": 32.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 88.8,
+      "shareBrighterThan16": 0.924
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 162.5,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.731,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S16",
+   "setting": "desktop",
+   "what": "switch 16, Paintings: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     40.2,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 15.5,
+    "soundOn": {
+     "step": 63,
+     "t": 15.5,
+     "what": "light on",
+     "room": "paintings"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 163,
+     "t": 40.5,
+     "what": "breaker pops",
+     "room": "paintings"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 10.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 306,
+      "t": 76.25,
+      "what": "dead switch",
+      "room": "paintings",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 86.75
+    },
+    "picture": {
+     "nightAt": 40.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 28.2,
+      "shareBrighterThan16": 0.872
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 196.1,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the switches",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 3
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S1",
+   "setting": "quest",
+   "what": "switch 1, Loading dock: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     6.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 5.25,
+    "soundOn": {
+     "step": 22,
+     "t": 5.25,
+     "what": "light on",
+     "room": "dock"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 122,
+     "t": 30.25,
+     "what": "breaker pops",
+     "room": "dock"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 22.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 215,
+      "t": 53.5,
+      "what": "dead switch",
+      "room": "dock",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76
+    },
+    "picture": {
+     "nightAt": 5.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 24.2,
+      "shareBrighterThan16": 0.664
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 140.4,
+      "shareBrighterThan16": 0.986
+     },
+     "shareChanged": 0.981,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S2",
+   "setting": "quest",
+   "what": "switch 2, Storage: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     21.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6,
+    "soundOn": {
+     "step": 25,
+     "t": 6,
+     "what": "light on",
+     "room": "storage"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 125,
+     "t": 31,
+     "what": "breaker pops",
+     "room": "storage"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 21.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 223,
+      "t": 55.5,
+      "what": "dead switch",
+      "room": "storage",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76.5
+    },
+    "picture": {
+     "nightAt": 13.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.7,
+      "shareBrighterThan16": 0.523
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 132.1,
+      "shareBrighterThan16": 0.966
+     },
+     "shareChanged": 0.976,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S3",
+   "setting": "quest",
+   "what": "switch 3, Workshop: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     36.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6.5,
+    "soundOn": {
+     "step": 27,
+     "t": 6.5,
+     "what": "light on",
+     "room": "workshop"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 127,
+     "t": 31.5,
+     "what": "breaker pops",
+     "room": "workshop"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 20.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 230,
+      "t": 57.25,
+      "what": "dead switch",
+      "room": "workshop",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 77
+    },
+    "picture": {
+     "nightAt": 19.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 23.6,
+      "shareBrighterThan16": 0.645
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 141.2,
+      "shareBrighterThan16": 0.986
+     },
+     "shareChanged": 0.984,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S4",
+   "setting": "quest",
+   "what": "switch 4, Staff room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     46.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 7.25,
+    "soundOn": {
+     "step": 30,
+     "t": 7.25,
+     "what": "light on",
+     "room": "staff"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 130,
+     "t": 32.25,
+     "what": "breaker pops",
+     "room": "staff"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 19.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 236,
+      "t": 58.75,
+      "what": "dead switch",
+      "room": "staff",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 77.75
+    },
+    "picture": {
+     "nightAt": 24.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 23.9,
+      "shareBrighterThan16": 0.648
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 146.2,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.993,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S5",
+   "setting": "quest",
+   "what": "switch 5, Plant room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     55.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 8,
+    "soundOn": {
+     "step": 33,
+     "t": 8,
+     "what": "light on",
+     "room": "plant"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 133,
+     "t": 33,
+     "what": "breaker pops",
+     "room": "plant"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 18.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 241,
+      "t": 60,
+      "what": "dead switch",
+      "room": "plant",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 78.5
+    },
+    "picture": {
+     "nightAt": 29.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 33.4,
+      "shareBrighterThan16": 0.714
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 129.3,
+      "shareBrighterThan16": 0.992
+     },
+     "shareChanged": 0.898,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S6",
+   "setting": "quest",
+   "what": "switch 6, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     7.2,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 8.5,
+    "soundOn": {
+     "step": 35,
+     "t": 8.5,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 135,
+     "t": 33.5,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 17.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 247,
+      "t": 61.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 78.75
+    },
+    "picture": {
+     "nightAt": 33.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 45.2,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 247.2,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S7",
+   "setting": "quest",
+   "what": "switch 7, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     31,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 5.75,
+    "soundOn": {
+     "step": 24,
+     "t": 5.75,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 124,
+     "t": 30.75,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 215,
+      "t": 53.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76
+    },
+    "picture": {
+     "nightAt": 4.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.5,
+      "shareBrighterThan16": 0.441
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 177.9,
+      "shareBrighterThan16": 0.996
+     },
+     "shareChanged": 0.96,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S8",
+   "setting": "quest",
+   "what": "switch 8, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     52.6,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6,
+    "soundOn": {
+     "step": 25,
+     "t": 6,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 125,
+     "t": 31,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 215,
+      "t": 53.5,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76.25
+    },
+    "picture": {
+     "nightAt": 4,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 31.7,
+      "shareBrighterThan16": 0.803
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 211.8,
+      "shareBrighterThan16": 0.962
+     },
+     "shareChanged": 0.96,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S9",
+   "setting": "quest",
+   "what": "switch 9, Armour hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     16.8,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 9,
+    "soundOn": {
+     "step": 37,
+     "t": 9,
+     "what": "light on",
+     "room": "armour"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 137,
+     "t": 34,
+     "what": "breaker pops",
+     "room": "armour"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 17,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 253,
+      "t": 63,
+      "what": "dead switch",
+      "room": "armour",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 79.25
+    },
+    "picture": {
+     "nightAt": 11,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 34.6,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 216.6,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S10",
+   "setting": "quest",
+   "what": "switch 10, Great Hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     28.2,
+     29.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 9.5,
+    "soundOn": {
+     "step": 39,
+     "t": 9.5,
+     "what": "light on",
+     "room": "hall"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 139,
+     "t": 34.5,
+     "what": "breaker pops",
+     "room": "hall"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 15.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 259,
+      "t": 64.5,
+      "what": "dead switch",
+      "room": "hall",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 80
+    },
+    "picture": {
+     "nightAt": 18.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 38.7,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 182.9,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.99,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S11",
+   "setting": "quest",
+   "what": "switch 11, Antiquities: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     43.2,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 10,
+    "soundOn": {
+     "step": 41,
+     "t": 10,
+     "what": "light on",
+     "room": "antiq"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 141,
+     "t": 35,
+     "what": "breaker pops",
+     "room": "antiq"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 14.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 265,
+      "t": 66,
+      "what": "dead switch",
+      "room": "antiq",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 80.5
+    },
+    "picture": {
+     "nightAt": 25.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 42.2,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 217.6,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.991,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S12",
+   "setting": "quest",
+   "what": "switch 12, Sculpture court: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     19.8,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 10.5,
+    "soundOn": {
+     "step": 43,
+     "t": 10.5,
+     "what": "light on",
+     "room": "sculpture"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 143,
+     "t": 35.5,
+     "what": "breaker pops",
+     "room": "sculpture"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 13.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 272,
+      "t": 67.75,
+      "what": "dead switch",
+      "room": "sculpture",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 81
+    },
+    "picture": {
+     "nightAt": 33.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 36.6,
+      "shareBrighterThan16": 0.842
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 168.3,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S13",
+   "setting": "quest",
+   "what": "switch 13, Lobby: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     26.2,
+     36.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 11.25,
+    "soundOn": {
+     "step": 46,
+     "t": 11.25,
+     "what": "light on",
+     "room": "lobby"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 146,
+     "t": 36.25,
+     "what": "breaker pops",
+     "room": "lobby"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 12.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 279,
+      "t": 69.5,
+      "what": "dead switch",
+      "room": "lobby",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82
+    },
+    "picture": {
+     "nightAt": 42.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 25.5,
+      "shareBrighterThan16": 0.804
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 186.1,
+      "shareBrighterThan16": 0.976
+     },
+     "shareChanged": 0.988,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S14",
+   "setting": "quest",
+   "what": "switch 14, Security office: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     25.8,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 11.75,
+    "soundOn": {
+     "step": 48,
+     "t": 11.75,
+     "what": "light on",
+     "room": "office"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 148,
+     "t": 36.75,
+     "what": "breaker pops",
+     "room": "office"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 11.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 285,
+      "t": 71,
+      "what": "dead switch",
+      "room": "office",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82.25
+    },
+    "picture": {
+     "nightAt": 51.5,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 131,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 205.6,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.934,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S15",
+   "setting": "quest",
+   "what": "switch 15, Restrooms: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     34.2,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 12,
+    "soundOn": {
+     "step": 49,
+     "t": 12,
+     "what": "light on",
+     "room": "rest"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 149,
+     "t": 37,
+     "what": "breaker pops",
+     "room": "rest"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 10.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 290,
+      "t": 72.25,
+      "what": "dead switch",
+      "room": "rest",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82.75
+    },
+    "picture": {
+     "nightAt": 55.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 103.4,
+      "shareBrighterThan16": 0.881
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 176.5,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.726,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "S16",
+   "setting": "quest",
+   "what": "switch 16, Paintings: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     40.2,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 12.5,
+    "soundOn": {
+     "step": 51,
+     "t": 12.5,
+     "what": "light on",
+     "room": "paintings"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 151,
+     "t": 37.5,
+     "what": "breaker pops",
+     "room": "paintings"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 9.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 295,
+      "t": 73.5,
+      "what": "dead switch",
+      "room": "paintings",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 83.25
+    },
+    "picture": {
+     "nightAt": 60.25,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 34.5,
+      "shareBrighterThan16": 1
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 210.2,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "1e51f24"
+  },
+  {
+   "kind": "switches",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the switches",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 3
+   },
+   "commit": "1e51f24"
   }
  ],
  "run": {
@@ -15734,6 +18158,218 @@
    "firstWake": 30,
    "commit": "0b32b89",
    "pass": 5,
+   "fail": 0,
+   "notTested": 0
+  },
+  "switches": {
+   "setting": "desktop",
+   "seed": 5,
+   "look": "quick",
+   "measure": {
+    "seenInThePicture": "mine, not the kit's: stood at the switch, the whole view's mean brightness rises by 10 of 255 or more from the picture before E to the picture after, and a quarter of the view or more changes by more than 12 of 255"
+   },
+   "firstFaultSaid": {
+    "code": "J7",
+    "at": 52.75
+   },
+   "nights": [
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "lightingDoneAt": 15.5,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 86.75,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "goto",
+       "room": "hall",
+       "far": 25.63
+      }
+     ],
+     "cut": []
+    },
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      7
+     ],
+     "lightingDoneAt": 6,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 76.25,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "patrol",
+       "room": "hall",
+       "far": 15.34
+      }
+     ],
+     "cut": []
+    },
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      8
+     ],
+     "lightingDoneAt": 6,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 76.25,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "patrol",
+       "room": "hall",
+       "far": 37.91
+      }
+     ],
+     "cut": []
+    }
+   ],
+   "commit": "1e51f24",
+   "pass": 17,
+   "fail": 0,
+   "notTested": 0
+  },
+  "switches@quest": {
+   "setting": "quest",
+   "seed": 5,
+   "look": "quick",
+   "measure": {
+    "seenInThePicture": "mine, not the kit's: stood at the switch, the whole view's mean brightness rises by 10 of 255 or more from the picture before E to the picture after, and a quarter of the view or more changes by more than 12 of 255"
+   },
+   "firstFaultSaid": {
+    "code": "J7",
+    "at": 52.75
+   },
+   "nights": [
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "lightingDoneAt": 12.5,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 83.25,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "goto",
+       "room": "lobby",
+       "far": 10.04
+      }
+     ],
+     "cut": []
+    },
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      7
+     ],
+     "lightingDoneAt": 5.75,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 76,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "patrol",
+       "room": "armour",
+       "far": 15.64
+      }
+     ],
+     "cut": []
+    },
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      8
+     ],
+     "lightingDoneAt": 6.25,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 76.25,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "patrol",
+       "room": "hall",
+       "far": 37.91
+      }
+     ],
+     "cut": []
+    }
+   ],
+   "commit": "1e51f24",
+   "pass": 17,
    "fail": 0,
    "notTested": 0
   }
