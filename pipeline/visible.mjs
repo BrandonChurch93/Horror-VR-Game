@@ -39,7 +39,7 @@ let cleared = 0;
 for (const f of M.furn) {
   const r = RID[f.room];
   if (!r || f.h >= r.ceil) continue;
-  const box = f.shape === 'circle' ? [f.x - f.r, f.y - f.r, f.x + f.r, f.y + f.r] : [f.x0, f.y0, f.x1, f.y1];
+  const box = f.shape === 'circle' ? [f.cx - f.r, f.cy - f.r, f.cx + f.r, f.cy + f.r] : [f.x0, f.y0, f.x1, f.y1];
   cells(box[0] - RES, box[1] - RES, box[2] + RES, box[3] + RES, (k, x, z) => { if (block[k] && inRoom(r, x, z, M.wall / 2)) { block[k] = 0; cleared++; } });
 }
 // a window between two rooms is open to the eye
