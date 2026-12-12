@@ -1306,6 +1306,7 @@ try {
       // in the first picture; and the share that differ at all (by more than 1 of 255), which is nearer to the stand-in's outline where it is dark
       const apart = (P, Q) => P.map((A, e) => { const B = Q[e]; let n = 0, s = 0, any = 0; for (let k = 0; k < A.v.length; k++) { const d = Math.abs(A.v[k] - B.v[k]); if (d > 1) any++; if (d > 8) { n++; s += A.v[k]; } } return { share: n / A.v.length, any: any / A.v.length, mean: n ? s / n : null, w: A.w, h: A.h }; });
       const withIt = await grid(), W = Math.floor(withIt.eyes[0].w / CELL), H = Math.floor(withIt.eyes[0].h / CELL), squares = X.headIn(i, W, H);
+      const pnAt = X.partsNear?.(i) ?? null;
       X.lightOut(true); const dark = await grid(); X.lightOut(false);
       const parts = X.leaveOut(i, true), without = await grid(), again = noise ? await grid() : null;
       X.leaveOut(i, false);
@@ -1318,20 +1319,20 @@ try {
         const n = list.length; return { n, mean: n ? sum / n : null, lit: n ? lit / n : null, meanDark: n ? sumDark / n : null };
       });
       // then `more` steps, a picture for each (the hold is one step a picture through a catch), so that where its head is can be read at every step
-      const brief = (q) => ({ steps: q.catch?.steps ?? -1, shown: !!q.catch?.shown, dark: q.veil.dark, head: q.head, to: q.catch?.head ?? null });
-      const walk = []; let next = more > 0 ? null : await X.state();
+      const brief = (q) => ({ steps: q.catch?.steps ?? -1, shown: !!q.catch?.shown, dark: q.veil.dark, head: q.head, to: q.catch?.head ?? null, pn: X.partsNear?.(i) ?? null });
+      const was = { ...brief(withIt.state), pn: pnAt }, walk = []; let next = more > 0 ? null : await X.state();
       for (let k = 0; k < more; k++) { next = await X.after(1); walk.push(brief(next)); }
-      return { walk, was: brief(withIt.state), s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
+      return { walk, was, s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
     }, [i, more, noise]);
     track(got.next); return got;
   };
   // `n` steps of a catch, a picture for each, and where the two heads are at each
-  const walkOn = async (n) => {
-    const got = await xr(async (n) => {
+  const walkOn = async (n, i) => {
+    const got = await xr(async ([n, i]) => {
       const X = window.__gameXR, walk = []; let next = null;
-      for (let k = 0; k < n; k++) { next = await X.after(1); walk.push({ steps: next.catch?.steps ?? -1, shown: !!next.catch?.shown, dark: next.veil.dark, head: next.head, to: next.catch?.head ?? null }); }
+      for (let k = 0; k < n; k++) { next = await X.after(1); walk.push({ steps: next.catch?.steps ?? -1, shown: !!next.catch?.shown, dark: next.veil.dark, head: next.head, to: next.catch?.head ?? null, pn: X.partsNear?.(i) ?? null }); }
       return { walk, next };
-    }, n);
+    }, [n, i]);
     track(got.next); return got;
   };
   const WHO = ['statue', 'lamp', 'listener'], CALLED = ['Statue', 'Lamplighter', 'Listener'], fills = [];
@@ -1391,7 +1392,7 @@ try {
         const g = await instant(i, first ? 0 : EVERY, first), s1 = g.s1, v = s1.catch ? inView(s1, s1.catch.head) : { far: -1, off: -1 };
         f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step && g.stepDark === s1.step, lightOn: s1.torch?.on === true, lightOut: g.lightOutThere, head: g.headOf, aimOff: s1.torch && s1.catch ? between(s1.torch.pos, s1.torch.aim, s1.catch.head) : null, lightFrom: s1.torch ? Math.hypot(s1.torch.pos[0] - s1.head.x, s1.torch.pos[1] - s1.head.y, s1.torch.pos[2] - s1.head.z) : null, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark, at: [s1.head.x, s1.head.z], look: s1.head.yaw });
         f.eye = [g.e[0].w, g.e[0].h]; cst = g.next; if (!f.walk.length) f.walk.push(g.was); f.walk.push(...g.walk);
-        if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); const w = await walkOn(EVERY); f.walk.push(...w.walk); cst = w.next; }
+        if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); const w = await walkOn(EVERY, i); f.walk.push(...w.walk); cst = w.next; }
       }
       track(await xr(() => window.__gameXR.hold(true, 10)));
       await until((s) => s.phase === 'title' && s.words.screen === 'title', 2400, 10);
@@ -1404,6 +1405,7 @@ try {
     // head at the start, the middle and the end of its lunge, read at those very steps of the catch (the game's own seconds:
     // the lunge begins half the turn in and lasts `face` times `lunge`, for the Statue `face` times `gutter`), and the most from there on.
     const L0 = Math.round((C.turn / 2) * 60), L1 = Math.ceil((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60 - 1e-6), LM = Math.round((L0 + L1) / 2);
+    const nears = f.walk.filter((w) => w.shown && w.dark === 0 && w.pn && w.steps >= 0).map((w) => ({ step: w.steps, eyes: w.pn }));
     const offs = f.walk.filter((w) => w.shown && w.dark === 0 && w.to && w.steps >= 0).map((w) => { const d = [w.to[0] - w.head.x, w.to[1] - w.head.y, w.to[2] - w.head.z];
       return { step: w.steps, ...inView({ head: w.head }, w.to), side: turnApart(w.head.yaw, degOf(Math.atan2(-d[0], -d[2]))), up: degOf(Math.atan2(d[1], Math.hypot(d[0], d[2]))) - w.head.pitch }; });
     const offAt = (n) => offs.find((q) => q.step === n) ?? null, mostOf = (list) => list.reduce((m, q) => (q.off > (m?.off ?? -1) ? q : m), null), leastOf = (list) => list.reduce((m, q) => (q.off < (m?.off ?? 999) ? q : m), null);
@@ -1431,6 +1433,31 @@ try {
       'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. Judged (the lead, Dec 12, 2:25 AM MT, a working bar for the stand-ins): when its lunge has ended its head is at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and the light is on its head. That is one instant; the angle over the whole lunge (its start, middle and end, and every step after) is said, not judged, until its numbers on a tree with night-10 have been seen (the lead, Dec 12, 9:12 AM MT). At the start of its lunge the creature still stands where it caught the player and nothing turns the head to it, so the first angles say where the check\'s head was looking then; the lunge brings it in front of the head. '
       + 'The light is measured the hand-play checker\'s way (squares of 4 pixels, mean brightness, more than 8 of 255), kept to the squares that show the head. What counts as the light being on the head is this check\'s own bar: the flashlight points no more than 2 degrees off the head, and in each eye the head\'s squares are brighter by more than 8 of 255 on the mean with the flashlight than without (at least 20 squares). The share of them that is brighter is said, not judged. PASS also needs the measure taken: the right creature caught, every instant drawn three times at one step, the picture without it standing still. '
       + 'The headset\'s catch is the game\'s own lunge (creatures.lunge, the same seconds and the same distance), moved from in front of the flat view to in front of the head (catchOnHead in src/xr/index.js). The emulated eye is 90 by 90 degrees; what share a Quest 3\'s eye gets is UNKNOWN');
+    // R162 (the lead, Dec 12, 2:22 PM MT): no part of a creature passes through the player's eyes at any step of a catch; every part
+    // stays as far from both eyes as the eye draws from (0.05 m), from the first step of the catch to the last lit one. Read at every
+    // lit step of the catch by the door partsNear of src/xr/index.js, with no picture of its own: the steps are the ones drawn above.
+    {
+      const PART = { head: 'head', jaw: 'jaw', neck: 'neck', n2: 'neck', n3: 'neck', stalk: "lamp's rod", glow: 'lamp', body: 'body', arms: 'arm', legs: 'leg', ears: 'ear' };
+      const pw = (s) => { if (!s) return 'no part'; const k = s.indexOf(' '), key = s.slice(0, k), size = s.slice(k + 1).split(' x ').join(' by '); return `its ${PART[key] ?? key} (a part ${size} m at its true size)`; };
+      const runs = (list) => { const o = []; for (const n of list) { const l = o.at(-1); if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); } return o.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`)).join(', '); };
+      const near0 = nears[0]?.eyes[0]?.near ?? null, fromTo = nears.length ? [nears[0].step, nears.at(-1).step] : [-1, -1];
+      const gaps = nears.length ? fromTo[1] - fromTo[0] + 1 - new Set(nears.map((q) => q.step)).size : 0;
+      const ins = nears.filter((q) => q.eyes.some((e) => e.inside.length)), close = nears.filter((q) => q.eyes.some((e) => e.nearest !== null && e.nearest < e.near)), cuts = nears.filter((q) => q.eyes.some((e) => e.cut > 0));
+      const least = nears.reduce((m, q) => { for (const e of q.eyes) if (e.nearest !== null && e.nearest < (m?.d ?? 99)) m = { d: e.nearest, step: q.step, part: e.part }; return m; }, null);
+      const mostCut = cuts.reduce((m, q) => { for (const e of q.eyes) if (e.cut > (m?.n ?? 0)) m = { n: e.cut, of: e.lines, step: q.step, part: e.cutPart }; return m; }, null);
+      const names = (list, k) => [...new Set(list.flatMap((q) => q.eyes.flatMap((e) => (k === 'inside' ? e.inside : (e.nearest !== null && e.nearest < e.near ? [e.part] : [])))))].map(pw).join(' and ');
+      f.near = { read: nears.length, from: fromTo[0], to: fromTo[1], gaps, inside: ins.map((q) => q.step), close: close.map((q) => q.step), cut: cuts.map((q) => q.step), least, mostCut,
+        steps: nears.map((q) => [q.step, ...q.eyes.map((e) => (e.nearest === null ? null : r(e.nearest, 3))), ...q.eyes.map((e) => e.cut), q.eyes.map((e) => e.inside.join('+')).join('|')]) };   // step, metres left and right, lines cut left and right, inside of
+      check(`the catch, measured: no part of the ${CALLED[i]}'s stand-in comes into the eyes at any step of the catch (R162)`,
+        f.by === WHO[i] && nears.length >= 40 && gaps === 0 && ins.length === 0 && close.length === 0 && cuts.length === 0,
+        nears.length ? `caught by: ${f.by}; ${nears.length} lit steps of the catch read (steps ${fromTo[0]} to ${fromTo[1]}, ${gaps} left out), ${nears[0].eyes[0].parts} parts, both eyes, at the steps drawn for the line above; the eye draws from ${near0} m; `
+          + `an eye is inside a part at ${ins.length} steps${ins.length ? ` (steps ${runs(ins.map((q) => q.step))}: ${names(ins, 'inside')})` : ''}; `
+          + `a part's skin is nearer to an eye than the eye draws from at ${close.length} steps${close.length ? ` (steps ${runs(close.map((q) => q.step))}: ${names(close, 'close')})` : ''}; `
+          + `on ${nears[0].eyes[0].lines} lines through each eye's picture a part is met nearer than the eye draws, so that its face is cut open in the picture, at ${cuts.length} steps${cuts.length ? ` (steps ${runs(cuts.map((q) => q.step))}; at the most ${mostCut.n} of ${mostCut.of} lines of one eye, step ${mostCut.step}, ${pw(mostCut.part)})` : ''}; `
+          + (least ? `the nearest any part comes to an eye in the whole catch: ${r(least.d, 3)} m at step ${least.step}, ${pw(least.part)}` : 'no part was near')
+          : `no step of a catch by it was read (caught by: ${f.by})`,
+        'passes when the right creature caught, 40 or more lit steps were read with none left out between the first and the last, and at none of them an eye is inside a part, a part is nearer to an eye than the eye draws from (all round the eye, seen or not), or a line through the picture meets a part nearer than that. Read from where the parts are, not from the picture: what a player sees at such a step is not judged here. The emulated eyes stand 63 mm apart and the head is level; a real head, and a player who leans, are UNKNOWN');
+    }
   }
   out.catchFills = fills;
   track(await xr(() => window.__gameXR.hold(false)));
