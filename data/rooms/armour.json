@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 64360,
+  "bytes": 63774,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/armour_air.exr",
-  "room_sha256": "79abb1e2b8c61e4b07b77dec697a74b7f1c39eaa7d6c2ef507de8d483f1c08ed",
-  "sha256": "52d019805f9fe637b4df8c67384c01eb598fd9cb73abdb801e001e69d83ae6da",
+  "room_sha256": "dd489c55a4d26be87f8f0174034a0be6d1d414e3500c5a36c487d4ca5239874b",
+  "sha256": "db0358594e0e3fc4a8c87ebcd34d58021838dddcebdfd14057752cdc22537616",
   "size": [
    17,
    6.41667,
@@ -40,15 +40,28 @@
   "wsuit3",
   "wsuit4"
  ],
- "bytes": 94696,
+ "bytes": 99340,
  "cover": 0.3,
  "file": "rooms/armour.glb",
+ "lamps": [
+  {
+   "at": [
+    8.5,
+    4.4,
+    29.69
+   ],
+   "door": "D15",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  }
+ ],
  "light": {
-  "bytes": 1033247,
+  "bytes": 1019834,
   "one": "rooms/armour_light.exr",
-  "room_sha256": "79abb1e2b8c61e4b07b77dec697a74b7f1c39eaa7d6c2ef507de8d483f1c08ed",
+  "room_sha256": "dd489c55a4d26be87f8f0174034a0be6d1d414e3500c5a36c487d4ca5239874b",
   "samples": 64,
-  "sha256": "7394e36885b2d9266294b1c24153bf3c1fcc6891e909b28dc20db5029f60ec32",
+  "sha256": "d82a1a189f819752c4b6682f1b48bf532f9bbac34036ba01598a5e3fc44664a2",
   "size": 512
  },
  "parts": [
@@ -70,7 +83,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "79abb1e2b8c61e4b07b77dec697a74b7f1c39eaa7d6c2ef507de8d483f1c08ed",
+ "sha256": "dd489c55a4d26be87f8f0174034a0be6d1d414e3500c5a36c487d4ca5239874b",
  "shape": {
   "box": [
    0.15,

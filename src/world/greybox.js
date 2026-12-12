@@ -46,6 +46,9 @@ export function wallSegments(M) {
   return segs;
 }
 
+// The night sky behind a window that is cut through its wall: how far outside the wall line the pale pane stands
+// (a lantern hangs between), and how far it runs past the window's sides, above it and below.
+const SKY_OUT = 1.6, SKY_WIDE = 9;
 const openToSky = (m) => m.name === 'Skylight' || m.name.includes('roof');
 
 // built: ids of the furniture those files hold (data/rooms.json, `built`).
@@ -62,6 +65,13 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   const inRough = (x, z) => M.rooms.some((r) => roughRoom(r) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
   // a rough room whose file was built with its outside windows cut (data/rooms.json, `outside_windows`)
   const inCut = (x, z) => M.rooms.some((r) => roughRoom(r) && ROOMS[r.id].outside_windows > 0 && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+  // and one whose file cuts them through the whole wall (`windows_through`, ruled Dec 12, request R92): what stands
+  // outside is seen through the glass, so the night sky stands out from the wall, behind the lantern
+  const inThrough = (x, z) => M.rooms.some((r) => roughRoom(r) && ROOMS[r.id].windows_through && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+  // a window of a rough room that has a lantern hung outside it (the room's record, `lamps`): the lantern is in the
+  // room's baked light, so the stand-in light of that window is left out (the same ruling)
+  const lantern = (m) => roughRoom(RID[m.room]) && (ROOMS[m.room].lamps ?? []).some((l) => l.outside &&
+    Math.hypot(Math.max(m.x0 - l.at[0], 0, l.at[0] - m.x1), Math.max(m.y0 - l.at[2], 0, l.at[2] - m.y1)) < SKY_OUT);
   const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
   const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
 
@@ -168,11 +178,15 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       // window into its own wall as far as the wall's middle and glazes it (pipeline/blender/room.py, windows), so
       // there the pane stands in the middle of the wall, behind the room's glass (request R92).
       // A rough room's file built before that has no cut: its pane stays on the wall's inside face until it is built again.
+      // A rough room whose window is cut through the whole wall (inThrough): the pane stands SKY_OUT outside the wall
+      // line and is wide and tall enough to fill the window from any place in the room.
       if (w.x0 === w.x1) {
         const west = w.x0 === 0, zc = (w.y0 + w.y1) / 2;
-        if (inCut(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -0.03 : M.W, 1.0, w.y0, west ? 0 : M.W + 0.03, 2.4, w.y1, '#b9ceff');
+        if (inThrough(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -SKY_OUT - 0.03 : M.W + SKY_OUT, -SKY_WIDE, w.y0 - SKY_WIDE, west ? -SKY_OUT : M.W + SKY_OUT + 0.03, SKY_WIDE, w.y1 + SKY_WIDE, '#b9ceff');
+        else if (inCut(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -0.03 : M.W, 1.0, w.y0, west ? 0 : M.W + 0.03, 2.4, w.y1, '#b9ceff');
         else sky.box(west ? 0.15 : M.W - 0.18, 1.0, w.y0, west ? 0.18 : M.W - 0.15, 2.4, w.y1, '#b9ceff');
-      } else if (inCut((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
+      } else if (inThrough((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0 - SKY_WIDE, -SKY_WIDE, M.H + SKY_OUT, w.x1 + SKY_WIDE, SKY_WIDE, M.H + SKY_OUT + 0.03, '#b9ceff');
+      else if (inCut((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
       else sky.box(w.x0, 1.2, M.H - 0.18, w.x1, 2.6, M.H - 0.15, '#b9ceff');
     } else if (w.kind === 'firedoor') {
       solid.box(w.x0, 0, w.y0 + 0.15, w.x0 + 1.4, 2.1, w.y0 + 0.21, '#6b3b33');
@@ -268,7 +282,7 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   const reaches = (x, z, R) => M.rooms.some((r) => fine.has(r.id) && r.rects.some(([x0, z0, x1, z1]) =>
     Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) < R * 0.6));
   for (const m of M.moon) {
-    if (openToSky(m)) continue;
+    if (openToSky(m) || lantern(m)) continue;
     const big = (m.x1 - m.x0) * (m.y1 - m.y0);
     const x = (m.x0 + m.x1) / 2, z = (m.y0 + m.y1) / 2;
     if (reaches(x, z, 22)) continue;

@@ -29,7 +29,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Walk | Left stick. Forward is the way you are looking. |
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |
-| Turn | Right stick, left and right. Smooth by default. |
+| Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below). |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a hiding spot | Face it, reach to it with the left hand and pull the left trigger. |
@@ -52,11 +52,13 @@ Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of
 
 Hold A and B together and the tuning panel comes up on a board in front of you. It is the flat page's own panel, with the same rows and the same numbers: a change made in the headset is a change in the game, and it is written in the night's log like any other.
 
+One row is the headset's own and is not on the flat page: "Snap turn (the right stick turns in steps of 30 degrees)", under the game's switches. Press it with the left trigger and the right stick turns you one step at each push; let the stick come back to the middle before the next step. Press it again and the turn is smooth again. It holds until the page is loaded again: every visit starts with smooth turn. It is not a rule of the game, so it is not written in the night's log.
+
 | What | How |
 |---|---|
 | To the row above or below | Left stick up or down. Hold it to go on. |
 | A number down or up | Left stick left or right. Hold it to go on. |
-| Press a row that is a button (Easy, Balanced, Hard, the first-night switch, the save) | Left trigger. |
+| Press a row that is a button (Easy, Balanced, Hard, a switch such as the first night or "Snap turn", the save) | Left trigger. |
 | Away with it | Hold A and B together again. |
 
 While the panel is up the left hand is the panel's: you do not walk, and the left trigger uses nothing in the museum. You can still turn, and the night goes on around you, so bring it up somewhere safe. "Save this night's log" asks the browser to download a file; whether the Quest Browser does that while you are in VR is UNKNOWN until it is tried.
@@ -79,7 +81,7 @@ Add these to the end of the address:
 
 | Add | What it does |
 |---|---|
-| `?xrturn=snap` | The right stick turns in steps of 30 degrees instead of smoothly. |
+| `?xrturn=snap` | The right stick turns in steps of 30 degrees instead of smoothly, from the start of the visit. In the headset the row "Snap turn" of the tuning panel does the same and can be switched back. |
 | `?xrsnap=45` | The size of one step, in degrees. |
 | `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). |
 | `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. |
