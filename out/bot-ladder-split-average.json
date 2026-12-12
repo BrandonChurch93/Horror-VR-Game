@@ -1,0 +1,101 @@
+{
+ "nights": 600,
+ "firstSeed": 1,
+ "players": {
+  "average": {
+   "simulator": {
+    "wins": 320,
+    "share": 53.3,
+    "fromTheSimulator": 0,
+    "caughtByTheStatue": 16.7,
+    "caughtByTheLamplighter": 6.8,
+    "caughtByTheListener": 19.2,
+    "dawnWithAFaultLeft": 4,
+    "faultsFixedANight": 2.42,
+    "knocksANight": 0.3,
+    "hidesANight": 5.73
+   },
+   "on time": {
+    "wins": 297,
+    "share": 49.5,
+    "fromTheSimulator": -3.8,
+    "caughtByTheStatue": 19.2,
+    "caughtByTheLamplighter": 7,
+    "caughtByTheListener": 18.8,
+    "dawnWithAFaultLeft": 5.5,
+    "faultsFixedANight": 2.36,
+    "knocksANight": 0,
+    "hidesANight": 5.67
+   },
+   "walking late": {
+    "wins": 295,
+    "share": 49.2,
+    "fromTheSimulator": -4.1,
+    "caughtByTheStatue": 16,
+    "caughtByTheLamplighter": 9.5,
+    "caughtByTheListener": 21.7,
+    "dawnWithAFaultLeft": 3.7,
+    "faultsFixedANight": 2.39,
+    "knocksANight": 0,
+    "hidesANight": 5.74
+   },
+   "hands late": {
+    "wins": 287,
+    "share": 47.8,
+    "fromTheSimulator": -5.5,
+    "caughtByTheStatue": 21.2,
+    "caughtByTheLamplighter": 6.7,
+    "caughtByTheListener": 19.2,
+    "dawnWithAFaultLeft": 5.2,
+    "faultsFixedANight": 2.36,
+    "knocksANight": 0,
+    "hidesANight": 5.59
+   }
+  }
+ },
+ "counts": {
+  "average": {
+   "simulator": {
+    "wins": 320,
+    "statue": 100,
+    "lamp": 41,
+    "listener": 115,
+    "left": 24,
+    "fixed": 1452,
+    "bumps": 183,
+    "hides": 3437
+   },
+   "on time": {
+    "wins": 297,
+    "statue": 115,
+    "lamp": 42,
+    "listener": 113,
+    "left": 33,
+    "fixed": 1416,
+    "bumps": 0,
+    "hides": 3405
+   },
+   "walking late": {
+    "wins": 295,
+    "statue": 96,
+    "lamp": 57,
+    "listener": 130,
+    "left": 22,
+    "fixed": 1432,
+    "bumps": 0,
+    "hides": 3442
+   },
+   "hands late": {
+    "wins": 287,
+    "statue": 127,
+    "lamp": 40,
+    "listener": 115,
+    "left": 31,
+    "fixed": 1418,
+    "bumps": 0,
+    "hides": 3353
+   }
+  }
+ },
+ "seconds": 381.2
+}

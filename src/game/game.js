@@ -2,7 +2,7 @@ import { BODY_DT, BODY_HZ } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
-import { makeKeyboardMouse } from './input.js';
+import { makeKeyboardMouse, wordsOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
@@ -22,9 +22,16 @@ export async function makeGame(o) {
   const body = makeBody({ nav, map, free: o.free, sight, rules: live });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
-  let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : makeKeyboardMouse(canvas), seedNow = seed;
+  const keys = brain ? null : makeKeyboardMouse(canvas);     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
-  function setSource(next) { if (brain || !next?.read) return false; if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; return true; }
+  function setSource(next) {
+    next ??= keys;
+    if (brain || !next?.read) return false;
+    if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
+    body.words(wordsOf(filler)); screens.source(wordsOf(filler));          // the prompts and the title name this source's keys or buttons
+    return true;
+  }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project);
   scene.add(creatures.group, things.group, tablet.sight);
@@ -108,6 +115,15 @@ export async function makeGame(o) {
     const done = (n + (dark ? (into - c.lit) / (1 - c.lit) : 0)) / c.flickers;
     return { k: done, beam: !dark, t: done * len };
   }
+  // The catch, while it is on the screen (null at any other time). who: 'statue', 'lamp' or 'listener'; name: its name; from: [x, z],
+  // where it stood when it caught you; far: how far that was from you (m); since: seconds into the catch; k: 0 to 1, how far its
+  // lunge has come; beam: is the flashlight on it (the Statue's gutters); black: has the picture gone black
+  function caught() {
+    if (phase !== 'caught' || !end?.from) return null;
+    const c = live.stage.catch, s = secs(T), l = lunge(s), b = body.state;
+    return { who: ['statue', 'lamp', 'listener'][end.who], name: names[end.who], from: [+end.from[0].toFixed(2), +end.from[1].toFixed(2)], far: +Math.hypot(end.from[0] - b.x, end.from[1] - b.z).toFixed(2),
+      since: +s.toFixed(3), k: +l.k.toFixed(3), beam: l.beam, black: s > c.turn + c.face };
+  }
   const turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   // the view for this picture. alpha: how far between the last two body steps
   function frame(alpha) {
@@ -160,7 +176,8 @@ export async function makeGame(o) {
     step, frame, start: startNight,
     get phase() { return phase; }, get session() { return session; }, get nights() { return nights; },
     // the rules state of the night in play (or of the last one), with where the game is
-    state() { return session ? { phase, night: nightNo, ...session.state() } : { phase, night: 0 }; },
+    state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
+    caught,
     // what is on the screen in words, for tests
     screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
