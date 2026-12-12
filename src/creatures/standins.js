@@ -153,6 +153,8 @@ export function buildCreatures(map, rules) {
       else m.color.copy(own[i]);
     });
   }
+  // for tests only (R111): turns creature i to face along dx, dz, where it stands
+  const face = (i, dx, dz) => { if (Math.hypot(dx, dz) > 1e-6) { st[i].yaw = yawTo(dx, dz); st[i].has = true; } };
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
   // puts each one where it is for this picture
@@ -198,5 +200,5 @@ export function buildCreatures(map, rules) {
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
   function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
-  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, face, onCamera, heights: [0, 1, 2].map(tallOf) };
 }

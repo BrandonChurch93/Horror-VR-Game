@@ -48,7 +48,7 @@ export async function makeGame(o) {
     nightNo++;
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
-    creatures.reset(); tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
+    creatures.reset(); stood.fill(null); tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
     T = 0; end = null; drop = 0; show('night');
   }
   // the one line on how the night went
@@ -71,12 +71,31 @@ export async function makeGame(o) {
   }
   function toTitle() { T = 0; show('title'); at = wakeAt; creatures.reset(); tablet.reset(); screens.black(0); screens.hidden(0); screens.words('', 0); screens.title(lastLine, startNight); if (brain && nightNo < (o.nights ?? 1)) startNight(); }
 
+  // For tests only (R111): a creature's stand-in stood at a place, facing a point, for the checks that need one in a view (each
+  // creature at 3 m and at 6 m in the view of every hiding spot). It is drawn as the night draws one that stands in one place:
+  // it sways, the Lamplighter's lamp burns, the Listener's ears sweep. It does not hunt and does not catch: only a creature the
+  // rules have not yet woken can be stood, and its wake is put off past the end of the night, so the rules never move it and
+  // never have it anywhere but where it waits (they are not told of the stood place: nothing hears it, no camera lists it, and
+  // the stood Statue sways under a flashlight too). stand(id) with no place lets it go: it is drawn where it waits again, and
+  // stays asleep for the rest of that night. id: 0, 1, 2 or 'statue', 'lamp', 'listener'. Gives true when it stands (or was let go).
+  const stood = [null, null, null];
+  function stand(id, x, z, faceX, faceZ) {
+    const i = typeof id === 'number' ? id : ['statue', 'lamp', 'listener'].indexOf(id === 'lamplighter' ? 'lamp' : id);
+    if (phase !== 'night' || !(i >= 0 && i <= 2)) return false;
+    if (!Number.isFinite(x) || !Number.isFinite(z)) { stood[i] = null; return true; }
+    const c = session.night.C[i]; if (c.awake) return false;
+    c.wakeAt = 1e9; stood[i] = { x, z };
+    if (Number.isFinite(faceX) && Number.isFinite(faceZ)) creatures.face(i, faceX - x, faceZ - z);
+    return true;
+  }
+  const standing = (c, i) => (stood[i] ? { ...c, awake: true, lit: false, x: stood[i].x, z: stood[i].z, vx: 0, vz: 0, up: 0 } : c);
+
   // one body step
   function step() {
     steps++; T++;
     if (phase === 'night') {
       session.step();
-      at = [0, 1, 2].map((i) => session.creature(i, 1));
+      at = [0, 1, 2].map((i) => standing(session.creature(i, 1), i));
       const h = at[2].heard >= 0 ? [nav.x[at[2].heard], nav.y[at[2].heard]] : null;
       creatures.step(at, h);
       const b = body.state;
@@ -135,7 +154,7 @@ export async function makeGame(o) {
       return v;
     }
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
-    creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
+    creatures.place(phase === 'night' ? [0, 1, 2].map((i) => standing(session.creature(i, alpha), i)) : at);
     things.show(session, nt, drop);
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
@@ -223,6 +242,8 @@ export async function makeGame(o) {
     look: () => ({ yaw: body.state.yaw, pitch: body.state.pitch }),
     // for tests only: leaves creature i (0 the Statue, 1 the Lamplighter, 2 the Listener) out of every picture, or puts it back
     leaveOut: (i, out = true) => creatures.leaveOut(i, out),
+    // for tests only (R111): stands a creature's stand-in at a place, facing a point; it neither hunts nor catches (see `stood` above)
+    stand,
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
     // fn(phase) at every change of screen ('title', 'night', 'caught', 'dawn'), and once now with the screen that is up
