@@ -87,7 +87,10 @@ export function buildCreatures(map, rules) {
   // the Statue stands on its plinth until it wakes: the height of whatever it was set on
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
-  const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
+  // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
+  // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
+  const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
+  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the Statue,
@@ -105,7 +108,7 @@ export function buildCreatures(map, rules) {
   function step(at, hear) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
-      if (!s.has) { s.has = true; s.yaw = i === 0 ? yawTo(...rules.stage.plinthFaces) : 0; }                // on its plinth the Statue faces into the court (R95)
+      if (!s.has) { s.has = true; s.yaw = faces0(i); }                // read again at the first step, so the tuning panel's number holds
       if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
       s.t += BODY_DT;
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
@@ -189,16 +192,22 @@ export function buildCreatures(map, rules) {
     if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); }                     // the head turns from side to side on its neck
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
-    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature
-    r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
-    r.head.getWorldPosition(headAt);
+    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
+    // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
+    // comes, and a head carried on a neck that grows swings out ahead of the body, past the player's own head and back, when
+    // only the body's place is moved. So the head is measured twice, at its true size and at the size it is drawn at now.
+    const grown = r.root.scale.x;
+    r.root.position.set(from[0], 0, from[1]);
+    r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
+    r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
-    const hx = eye[0] - (dx / d) * face - (dz / d) * sx - headAt.x, hy = eye[1] + sy - headAt.y, hz = eye[2] - (dz / d) * face + (dx / d) * sx - headAt.z;
-    r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
+    const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
+    const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
+    r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
   }
-  const headAt = new THREE.Vector3();
+  const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
