@@ -151,6 +151,63 @@ def switches(setting="desktop"):
           "note": f"Hand-play check, seed {run['seed']}, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The player is stood at each switch; left, the view before E; right, the view once the state says the room is lit. The words at the foot of each picture are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-switches" + tag)
 
+def catch(setting="desktop", way="seen"):
+    """The frames of a catch in a row, one creature a band of rows: each lit frame the check took, then the black, then the title."""
+    tag = "" if setting == "desktop" else "-" + setting
+    NAMES = [("statue", "the Statue"), ("lamp", "the Lamplighter"), ("listener", "the Listener")]
+    cells = []; commits = set(); ends = []
+    for cid, name in NAMES:
+        l = BY.get(("catch", f"{cid}-{way}", setting))
+        if not l or not l["measured"].get("frames"): continue
+        m = l["measured"]; commits.add(l.get("commit", "?")); lit = [(i, f) for i, f in enumerate(m["frames"]) if not f["black"]]
+        for k, (i, f) in enumerate(lit):
+            head = f"{l['result']}. {name[0].upper() + name[1:]}, seed {m['seed']}. " if k == 0 else ""
+            cells.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{head}{f['since']:.2f} s into the catch: it covers {pct(f['covers'])} of the frame. Mean brightness {f['brightness']} of 255."})
+        while len(cells) % 5: cells.append({"blank": True})
+        dark = [(i, f) for i, f in enumerate(m["frames"]) if f["black"]]
+        if dark:
+            i, f = dark[0]; ends.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{name[0].upper() + name[1:]}: the black, {f['since']:.2f} s into the catch. {pct(f['shareBrighterThan16'])} of the picture is brighter than 16 of 255."})
+        t = m.get("title") or {}
+        ends.append({"file": pic(f"catch-{cid}-{way}-title{tag}"), "words": f"Then the title. Its line on the night, the game's words: '{t.get('lineOnTheNight')}'. Read from the picture: {'yes' if t.get('readFromThePicture') is True else t.get('readFromThePicture')}."})
+    cells += ends[:5] if way == "seen" else ends[:5]
+    run = PLAY["run"].get("catch" + ("" if setting == "desktop" else "@" + setting), {})
+    how = "the player faces the creature" if way == "seen" else "the player's back is to the creature (a catch from out of view)"
+    make({"cols": 5, "size": 15, "title": f"Horror VR Game: the frames of a catch in a row ({setting} setting, {how})",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Nobody here can watch video: the check stops the game's clock in the picture the catch begins in and steps it on 0.15 s a frame. Each frame was drawn twice, once with the creature left out; the squares that differ are what it covers. 'Fills the view' is held to half the frame or more at its most: that measure is the check's own, not the kit's. Nothing is drawn over a picture.",
+          "cells": cells}, f"sheet-catch-{way}" + tag)
+
+def meets(setting="desktop"):
+    """The twelve faults as the player meets them: from back, and stood at it with the game's words for E."""
+    tag = "" if setting == "desktop" else "-" + setting
+    cells = []; commits = set()
+    for n in range(1, 13):
+        l = BY.get(("meets", f"meet-J{n}", setting))
+        if not l or not isinstance(l["measured"].get("atIt"), dict): continue
+        m = l["measured"]; commits.add(l.get("commit", "?")); at = m["atIt"]; fb = m.get("fromBack")
+        what = l["what"].split(": ", 1)[1].split(": met once")[0]
+        if isinstance(fb, dict) and os.path.exists(pic(f"fault-J{n}-back{tag}")):
+            cells.append({"file": pic(f"fault-J{n}-back{tag}"), "words": f"{l['result']}. {what}, seed {m['seed']}, broken at {m['broke']['at']} s. From {fb['metresFromTheFault']} m off. Mean brightness {fb['brightness']} of 255."})
+        else:
+            cells.append({"file": pic(f"fault-J{n}-at{tag}"), "words": f"{l['result']}. {what}. No picture from back: {fb}."})
+        cells.append({"file": pic(f"fault-J{n}-at{tag}"), "words": f"Stood at it, {at['metresFromTheFault']} m off. The game's words: '{at['prompt']}'. Read from the picture: {'yes' if at['readsIt'] is True else 'NO' if at['readsIt'] is False else at['readsIt']}. Mean brightness {at['brightness']} of 255."})
+    make({"cols": 6, "size": 15, "title": f"Horror VR Game: the twelve faults as the player meets them ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each fault in the night in which it breaks first. Left, the player stood back from it, facing it; right, stood where the game stands a player at it. The words at the foot of each picture are the game's. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-faults" + tag)
+
+def dawn(setting="desktop"):
+    """Dawn: the frames of the dawn in a row (0.5 s a frame), then the title with its line."""
+    tag = "" if setting == "desktop" else "-" + setting
+    l = BY.get(("dawn", "win", setting)); m = l["measured"]; cells = []
+    for i, f in enumerate(m.get("frames", [])):
+        if not os.path.exists(pic(f"dawn-{i:02d}{tag}")): continue
+        ch = f.get("chain") or {}
+        cells.append({"file": pic(f"dawn-{i:02d}{tag}"), "words": (f"{l['result']}. " if i == 0 else "") + f"{f['seconds']:.1f} s into the dawn. Mean brightness {f['brightness']} of 255." + (f" The game's closing words: '{f['closingWords']}'." if f.get("closingWords") else "") + (f" The chain is {'drawn' if ch.get('visible') else 'not drawn'}." if ch else "")})
+    t = m.get("title") or {}
+    cells.append({"file": pic(f"dawn-title{tag}"), "words": f"Then the title. Its line on the night, the game's words: '{t.get('lineOnTheNight')}'. Read from the picture: {'yes' if t.get('readFromThePicture') is True else t.get('readFromThePicture')}."})
+    make({"cols": 4, "size": 16, "title": f"Horror VR Game: dawn ({setting} setting)",
+          "note": f"Hand-play check, seed {m.get('seed')}, 960 by 540, commit {l.get('commit', '?')}. The walking was the night builder's scripted player ({m.get('player')}, speed {m.get('speed')}), not a person's keys. The check stops the game's clock in the picture the dawn begins in and steps it on 0.5 s a frame. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-dawn" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest")}[k]()
+        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()

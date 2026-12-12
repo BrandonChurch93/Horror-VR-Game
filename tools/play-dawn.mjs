@@ -41,6 +41,10 @@ export async function run(ctx, opt = {}) {
       const hours = rec.flatMap((e) => list(e.sounds.hour).map((h) => ({ hour: h.hour, t: e.t })));
       o.hours = hours; o.dawnSound = list(last?.sounds.dawn).map((d) => ({ chain: d.chain }));
       o.faults = last ? last.faults.filter((f) => f.brokeAt >= 0).map((f) => ({ code: f.code, brokeAt: f.brokeAt, fixedAt: f.fixedAt })) : [];
+      // where the scripted player looks while it fixes (the lead, Dec 11, 9:14 PM MT: with night-07 it looks at the fault it fixes):
+      // for every step whose list has `fixing`, the degrees between the way the body faces and the way to the fault's place
+      { const by = {}; for (const e of rec) for (const f of list(e.sounds.fixing)) { const dx = f.x - e.x, dz = f.z - e.z, r = Math.hypot(dx, dz); if (r < 0.05) continue; const cos = (-Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz) / r; (by[f.job] ??= []).push(Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI); }
+        o.looksAtTheFault = Object.entries(by).map(([job, a]) => ({ job, stepsFixing: a.length, degreesOffAtMost: round(Math.max(...a), 0), degreesOffInTheMiddle: round([...a].sort((p, q) => p - q)[Math.floor(a.length / 2)], 0) })); }
       if (!(await F.held())) { o.end = `no dawn: the game is at ${phase}`; o.line = (await P.screen()).last; tried.push(o); say(SETTING, 'seed', seed, o.end, o.line); continue; }
       // the dawn, frame by frame
       await P.page.setViewportSize(P.size); await F.wait(3);
