@@ -290,6 +290,12 @@ a few single reflections ahead of it; no recorded rooms), and a take never repla
 | `echo.slap` | the service corridor (with its two walls answering each other every 17.5 ms) | 0.55 s | see the line "echo" of the check |
 | `echo.close` | the back rooms, the office, the restrooms | 0.38 s | see the line "echo" of the check |
 
+Live, an echo plays through a node that is dear to make: MEASURED in the test browser (`npm run sound:check`, the second line
+starting `live: an echo`), giving the long echo to its node holds the page for 25 to 38 ms, longer than a live step lies
+ahead (`N.live.lead`), so what that step started came a block late. So the first node of each kind is made when the
+sound starts, before any step, and `N.live.echoes` of each kind in all, one a turn of the timer after it; a creature's own
+echo nodes are used again once they have rung out. Which node an echo plays through changes no sample; offline nothing is made ahead.
+
 ## The kit's list: what came late, and what is not here yet
 
 - The hour chime, the heartbeat, breath, cloth and the catch hit play when the list of sounds gives `hour`, `heartbeat`,

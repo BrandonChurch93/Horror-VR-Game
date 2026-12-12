@@ -60,6 +60,15 @@ function bakedLight(material, sheet, look) {
   material.customProgramCacheKey = () => (ownKey ? `baked-light-only+${ownKey}` : 'baked-light-only');
 }
 
+// The rooms that stand in place of their grey-box on a setting. A room of the rough pass does so only where the
+// setting says so (`tiers.<setting>.draw.rough`, the Play settings). The Film setting does not: its pictures of the
+// court were judged with the grey-box next door, and a rough room in sight of the court changes them (MEASURED
+// Dec 11 with the Armour hall: all five pictures of the determinism check).
+// index: the contents of data/rooms.json. draw: the drawing numbers of the setting the page starts on.
+export function roomsOf(index, draw) {
+  return Object.fromEntries(Object.entries(index).filter(([, r]) => !r.rough || !!draw?.rough));
+}
+
 // index: the contents of data/rooms.json. base: where the site's files are served from.
 // res: texture size ('1k' or '2k'); aniso: texture sharpness at a slant; plain: skip the scanned surfaces.
 // look: the look numbers (config/showcase.json). baked: false leaves the baked light out, to compare.

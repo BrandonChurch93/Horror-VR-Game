@@ -12,6 +12,8 @@ import { N } from './numbers.js';
 // Returns { on, ready, facts(), level(v), rest(on), stop() }; the same thing is window.__sound, for tests and for the VR code.
 // In facts(): `takes` lists the cues that play a kept take (a .wav of src/audio/kept/) in place of their stand-in, `takesRead`
 // says that every such file has been read, `refused` names the files that could not be taken, and why.
+// In facts(): `lateSteps` counts the steps whose work ended after the time they were played at, `echoes` the echo nodes made
+// and to spare, `warming` says that some are still being made ahead.
 // In facts(): `earSteps` counts the ear's moves made by a step of the game, `earMoves` those made between steps by a
 // picture or the timer (60 a second where the page is free; one a picture where drawing takes all its time).
 export function attachSound(game, { params = new URLSearchParams(globalThis.location?.search ?? ''), target = globalThis.window } = {}) {
@@ -28,6 +30,8 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   let read = false; bank.load(KEPT).then(() => { read = true; });                   // and the kept takes, where there are any, are read: no file, nothing read
   let ctx = null, sound = null, session = null, steps = 0, raf = 0, timer = 0, stopped = false;
   let head = -1;            // the context time the last step was played at
+  let late = 0;             // steps whose work was still going on when their time came (what they started came late by that much)
+  let warming = true;       // echo nodes are still being made ahead, one a turn of the timer
   let held = false;         // loops may be sounding: steps have been played since they were last let go
   let pictures = 0;         // pictures drawn since the last step
   let ticked = -1, moves = 0;   // `moves`: how often a picture or the timer moved the ear
@@ -46,8 +50,9 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
       // at the rate the stand-ins are made at, where the browser allows it (the engine copes where it does not)
       try { ctx = new AC({ latencyHint: 'interactive', sampleRate: bank.rate }); } catch { ctx = new AC({ latencyHint: 'interactive' }); }
       sound = makeSound(ctx, { map: MAP, rules: RULES, level, bank });
+      sound.warm(1);                                // the first echo node of each kind is made here, before any step can come: no step waits for one
       raf = target.requestAnimationFrame(frame);
-      timer = target.setInterval(() => tick(false), 1000 / N.live.follow);      // in a headset the page's own pictures may stop: the ear is followed all the same
+      timer = target.setInterval(() => { tick(false); if (warming) warming = sound.warm(N.live.echoes, 1) > 0; }, 1000 / N.live.follow);      // in a headset the page's own pictures may stop: the ear is followed all the same
     }
     if (ctx.state === 'suspended' && !target.document?.hidden && !resting) ctx.resume();
   }
@@ -77,6 +82,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     // neither a picture nor the timer comes between its steps still turns the ear four times a second, a step apart
     const ear = earOf(session); if (ear) stepMoves++;
     sound.step(sounds ?? [], { n: ++steps, when: head, listener: ear ?? undefined, state: stateOf() });
+    if (ctx.currentTime > head) late++;
   });
 
   // The loops are let go by the game, never by the clock on the wall: a late picture lets nothing go. They go when a
@@ -107,7 +113,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   return target.__sound = {
     on: true,
     ready: () => !!sound && ctx.state === 'running',
-    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), takes: bank.kept(), takesRead: read, refused: bank.refused(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, letGo: { ...let_ }, earMoves: moves, earSteps: stepMoves, ...(sound ? sound.facts() : {}) }),
+    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), takes: bank.kept(), takesRead: read, refused: bank.refused(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, lateSteps: late, warming: !!sound && warming, letGo: { ...let_ }, earMoves: moves, earSteps: stepMoves, ...(sound ? sound.facts() : {}) }),
     level(v) { level = Math.min(1, Math.max(0, v)); if (sound) sound.setLevel(level); },
     // For whoever knows the game has stopped when its state does not say so (the VR code, when the headset is taken
     // off): rest(true) lets every loop go and stops the sound's clock; rest(false) starts it again.

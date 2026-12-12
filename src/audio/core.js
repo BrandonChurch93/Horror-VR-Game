@@ -71,6 +71,8 @@ export function makeSound(ctx, { map, rules, level = 1, stems = false, beds = tr
 
   return {
     ctx, step, listener: hear, end, title, bank, places, dt,
+    // live only: echo nodes made ahead of the steps that need them (engine.js, `warm`)
+    warm: (each, most) => e.warm(each, most),
     setLevel: (v, when = ctx.currentTime) => e.setMaster(v, when),
     facts: () => ({ ...e.facts(), step: c.n, unknown: [...unknown], ear: c.ear }),
   };

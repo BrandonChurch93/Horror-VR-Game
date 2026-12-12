@@ -13,6 +13,7 @@
     { "id": "hall-corner", "what": "the Great Hall from its north-west corner, corner to corner", "eye": [17.8, 1.62, 13.8], "aim": [43, 2, 30] },
     { "id": "corridor", "what": "the service corridor from its west end: 60 m, the longest straight sight line", "eye": [0.8, 1.62, 11.5], "aim": [60, 1.5, 11.5] },
     { "id": "dock", "what": "the loading dock from its south-east corner, corner to corner", "eye": [11.2, 1.62, 9.2], "aim": [0, 1.5, 0] },
+    { "id": "armour", "what": "the Armour hall from its north-west corner, corner to corner, the arches to the Great Hall and to the court both in sight", "eye": [0.8, 1.62, 13.8], "aim": [17, 1.5, 30] },
     { "id": "line-galleries", "what": "armour, Great Hall and antiquities in one line through both arches (59 m)", "eye": [0.8, 1.62, 21.5], "aim": [60, 1.6, 21.5] },
     { "id": "line-court", "what": "paintings, lobby and the court in one line through both arches (59 m), the court's casts at the far end", "eye": [59.2, 1.62, 32.5], "aim": [0, 1.6, 32.5] },
     { "id": "line-north", "what": "the lobby's south end, north through the arch, the Great Hall and the corridor door (27 m)", "eye": [30, 1.62, 39.2], "aim": [30, 1.6, 10] }
