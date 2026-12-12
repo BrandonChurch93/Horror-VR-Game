@@ -98,10 +98,19 @@ if (ladder) {
     const body = { won: share((e) => e.win), statue: share((e) => !e.win && e.reason === 'caught' && e.by === 'statue'), lamp: share((e) => !e.win && e.reason === 'caught' && e.by === 'lamp'),
       listener: share((e) => !e.win && e.reason === 'caught' && e.by === 'listener'), left: share((e) => !e.win && e.reason !== 'caught') };
     const simSame = share((e) => e.simulator.win), gap = +(body.won - simSame).toFixed(1);
-    const d = (a, b) => +(L[a].share - L[b].share).toFixed(1), full = L['late, placed, turns, knocks'], sum = +(full.share - L.simulator.share).toFixed(1);
+    const now = !!L['on time with all three'];           // the ladder as it is run since night-07: the scripted body acts in the step its head thinks in
+    const d = (a, b) => +(L[a].share - L[b].share).toFixed(1), full = L[now ? 'on time with all three' : 'late, placed, turns, knocks'], sum = +(full.share - L.simulator.share).toFixed(1);
     const moved = (a, b) => `Statue ${(L[a].caughtByTheStatue - L[b].caughtByTheStatue).toFixed(1)}, Lamplighter ${(L[a].caughtByTheLamplighter - L[b].caughtByTheLamplighter).toFixed(1)}, Listener ${(L[a].caughtByTheListener - L[b].caughtByTheListener).toFixed(1)}, 6 AM with a fault left ${(L[a].dawnWithAFaultLeft - L[b].dawnWithAFaultLeft).toFixed(1)}`;
-    const one = +(d('late, placed', 'late') + d('late, turns', 'late') + d('late, knocks', 'late')).toFixed(1);
-    const rows = [
+    const one = now ? +(d('on time and placed', 'on time') + d('on time and turns', 'on time') + d('on time and knocks', 'on time')).toFixed(1) : +(d('late, placed', 'late') + d('late, turns', 'late') + d('late, knocks', 'late')).toFixed(1);
+    const rows = now ? [
+      { cause: 'the Statue: the beam has to be pointed', points: d('on time', 'simulator'), losses: moved('on time', 'simulator'), realPlayer: 'meets it too',
+        why: 'the simulator\'s player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam' },
+      { cause: 'the body has a place of its own, between the points of the walking graph', points: d('on time and placed', 'on time'), losses: moved('on time and placed', 'on time'), realPlayer: 'meets it too',
+        why: 'the body is told to the rules by where it is: they count it part of the way along the link it stands nearest, and test the beam from its own place to the creature\'s own place' },
+      { cause: 'the Statue: how fast the beam comes round', points: d('on time and turns', 'on time'), losses: moved('on time and turns', 'on time'), realPlayer: 'meets it too (a hand turns faster than the scripted body)', why: 'the scripted body turns at 9 radians a second' },
+      { cause: 'knocks', points: d('on time and knocks', 'on time'), losses: moved('on time and knocks', 'on time'), realPlayer: 'meets them too, and so does the simulator\'s player', why: 'the point body knocks by the scripted player\'s own chances' },
+      { cause: 'the last three together are not their sum', points: +(sum - d('on time', 'simulator') - one).toFixed(1), losses: '', realPlayer: '', why: 'a night lost to two causes is counted once' },
+    ] : [
       { cause: 'the Statue: the beam has to be pointed', points: d('on time', 'simulator'), losses: moved('on time', 'simulator'), realPlayer: 'meets it too',
         why: 'the simulator\'s player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam, tested from the body\'s point of the walking graph' },
       { cause: 'feet and hands one rules step late', points: d('feet and hands late', 'on time'), losses: moved('feet and hands late', 'on time'), realPlayer: 'only the scripted player',
