@@ -95,6 +95,16 @@ wedge of 27 by 28 pixels at the left foot of the Lobby's front doors, MEASURED D
 and `stops` in `room.py`). A room with such a door has to be built again for it: the dock, the Lobby, and the corridor
 once it is a rough room. No other room's geometry changes.
 
+## A taller room beside a room with a night sky
+
+A room with a skylight carries its night sky as one sheet above its roof, wider than the room (the part `sky`). The
+court's stands 9.4 m up and reaches from x -14 to 34 and z 16 to 54, so it crossed the Great Hall (12 m high) and hid
+the hall's roof from below west of x 34. Nothing in a room's file is needed for this: where a rough room in the game
+stands taller than another room's sheet, the game cuts that sheet at the taller room's wall lines and turns it down
+along the cut to the lower room's ceiling height (`cutSheet` in `src/world/rooms.js`). The built files do not change,
+and the Film setting, which loads no rough room, draws the sheet whole as before. MEASURED Dec 12 with the hall
+folded in scratch: the hall's roof is seen; five views up the court's wells differ from before by 3 of 255 at most.
+
 ## Lamps
 
 A room's file may ask for small lamps:
