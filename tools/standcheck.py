@@ -42,8 +42,13 @@ elif cmd == 'measure':
         'behindItMeanLuminance': round(float(le[m].mean()), 2) if m.any() else None,
         'meanDifference': round(float(d.mean()), 2),
         'medianDifference': round(float(np.median(d)), 2),
-        'shareOfFigureDifferingBy2OrMore': round(float((dc >= 2).mean()), 3),
-        'shareOfFigureDifferingBy6OrMore': round(float((dc >= 6).mean()), 3),
+        # the two shares are by luminance, the same measure as the mean and the median (request R94). Until Dec 12
+        # they were counted on the colour channel that differs most, which reads higher: those are kept under
+        # their own names.
+        'shareOfFigureDifferingBy2OrMore': round(float((d >= 2).mean()), 3),
+        'shareOfFigureDifferingBy6OrMore': round(float((d >= 6).mean()), 3),
+        'inTheColourChannelThatDiffersMost': {'shareBy2OrMore': round(float((dc >= 2).mean()), 3), 'shareBy6OrMore': round(float((dc >= 6).mean()), 3),
+                                              'meanDifference': round(float(dc.mean()), 2)},
         'shareOfFrameUnder2of255Empty': round(float((le < 2).mean()), 4),
         'shareOfFrameUnder2of255WithFigure': round(float((lw < 2).mean()), 4),
         'picture': out,

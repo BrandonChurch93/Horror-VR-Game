@@ -60,6 +60,8 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   // the rooms of the rough pass among the finished ones (the Play settings only: the Film setting loads none)
   const roughRoom = (r) => !!r && done.has(r.id) && !!ROOMS[r.id]?.rough;
   const inRough = (x, z) => M.rooms.some((r) => roughRoom(r) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+  // a rough room whose file was built with its outside windows cut (data/rooms.json, `outside_windows`)
+  const inCut = (x, z) => M.rooms.some((r) => roughRoom(r) && ROOMS[r.id].outside_windows > 0 && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
   const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
   const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
 
@@ -162,7 +164,15 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       sky.box(w.x0 + 0.2, 0.9, M.H - 0.23, (w.x0 + w.x1) / 2 - 0.1, 2.9, M.H - 0.2, '#b9ceff');
       sky.box((w.x0 + w.x1) / 2 + 0.1, 0.9, M.H - 0.23, w.x1 - 0.2, 2.9, M.H - 0.2, '#b9ceff');
     } else if (w.kind === 'window' && w.name !== 'Office window onto the lobby') {
-      if (w.x0 === w.x1) sky.box(w.x0 === 0 ? 0.15 : M.W - 0.18, 1.0, w.y0, w.x0 === 0 ? 0.18 : M.W - 0.15, 2.4, w.y1, '#b9ceff');
+      // the night sky in a window of an outside wall: a pale pane on the wall's inside face. A rough room cuts the
+      // window into its own wall as far as the wall's middle and glazes it (pipeline/blender/room.py, windows), so
+      // there the pane stands in the middle of the wall, behind the room's glass (request R92).
+      // A rough room's file built before that has no cut: its pane stays on the wall's inside face until it is built again.
+      if (w.x0 === w.x1) {
+        const west = w.x0 === 0, zc = (w.y0 + w.y1) / 2;
+        if (inCut(west ? 0.5 : M.W - 0.5, zc)) sky.box(west ? -0.03 : M.W, 1.0, w.y0, west ? 0 : M.W + 0.03, 2.4, w.y1, '#b9ceff');
+        else sky.box(west ? 0.15 : M.W - 0.18, 1.0, w.y0, west ? 0.18 : M.W - 0.15, 2.4, w.y1, '#b9ceff');
+      } else if (inCut((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
       else sky.box(w.x0, 1.2, M.H - 0.18, w.x1, 2.6, M.H - 0.15, '#b9ceff');
     } else if (w.kind === 'firedoor') {
       solid.box(w.x0, 0, w.y0 + 0.15, w.x0 + 1.4, 2.1, w.y0 + 0.21, '#6b3b33');
@@ -204,7 +214,20 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       solid.ball(cx, 2.31, cz, 0.11, 0.13, 0.11, '#b5ad9f');
     } else {
       solid.box(x0, 0, z0, x1, h, z1, hex);
-      if (f.glow) glow.box(x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, '#bfe3ff');
+      if (f.glow) {
+        // the lit panel: on each of the two long faces that looks into the room; a face that stands against a wall
+        // has none (the Staff room's vending machine: its 1.4 m front, not its two narrow ends; request R91).
+        // pipeline/blender/room.py places it by the same rule.
+        const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+        const open = (x, z) => RID[f.room].rects.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+        if (z1 - z0 > x1 - x0) {
+          const lo = open(x0 - 0.3, cz), hi = open(x1 + 0.3, cz);
+          if (lo || hi) glow.box(lo ? x0 - 0.01 : cx, h * 0.55, z0 + 0.1, hi ? x1 + 0.01 : cx, h * 0.95, z1 - 0.1, '#bfe3ff');
+        } else {
+          const lo = open(cx, z0 - 0.3), hi = open(cx, z1 + 0.3);
+          if (lo || hi) glow.box(x0 + 0.1, h * 0.55, lo ? z0 - 0.01 : cz, x1 - 0.1, h * 0.95, hi ? z1 + 0.01 : cz, '#bfe3ff');
+        }
+      }
     }
   }
 
