@@ -90,8 +90,13 @@ export function ownStandIns(material, rects) {
   const own = { value: [0, 1].map((k) => new THREE.Vector4(...(rects[k] ?? [0, 0, 0, 0]))) };
   return add(material, 'playOwnStandIns', (shader) => {
     shader.uniforms.uPlayOwn = own;
-    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
-      '#include <common>',
+    // Which point lights this room takes does not depend on the pixel, so it is worked out once for each corner of a
+    // triangle and handed on whole (flat), a bit for each light. Before, every pixel of a rough room worked it out
+    // again for every light: MEASURED Dec 12 on this machine's software drawing, 640x360, the Quest setting, 13 rooms:
+    // 302 ms a picture before and 214 after at the Great Hall's arch, 794 and 705 across the court, 405 and 318 down the
+    // corridor, 459 and 337 in Storage; the same pictures byte for byte at 24 views.
+    // One bit a light: more than 31 point lights in a scene stops the program with these words, not with a wrong picture.
+    const pars = [
       'uniform vec4 uPlayOwn[ 2 ];',
       '// at: a light\'s place as the eye sees it; is that place inside this room?',
       'bool playOwn( vec3 at ) {',
@@ -99,10 +104,32 @@ export function ownStandIns(material, rects) {
       '\treturn ( w.x > uPlayOwn[ 0 ].x && w.z > uPlayOwn[ 0 ].y && w.x < uPlayOwn[ 0 ].z && w.z < uPlayOwn[ 0 ].w )',
       '\t\t|| ( w.x > uPlayOwn[ 1 ].x && w.z > uPlayOwn[ 1 ].y && w.x < uPlayOwn[ 1 ].z && w.z < uPlayOwn[ 1 ].w );',
       '}',
+    ];
+    shader.vertexShader = swap(swap(shader.vertexShader, '#include <common>', [
+      '#include <common>',
+      'flat varying int vPlayOwn;',
+      '#if NUM_POINT_LIGHTS > 31',
+      '#error a rough room knows its stand-in lights by one bit each: more than 31 point lights (core/play.js, ownStandIns)',
+      '#endif',
+      '#if NUM_POINT_LIGHTS > 0',
+      'struct PointLight { vec3 position; vec3 color; float distance; float decay; };',
+      'uniform PointLight pointLights[ NUM_POINT_LIGHTS ];',
+      ...pars,
+      '#endif',
+    ].join('\n')), '#include <project_vertex>', [
+      '#include <project_vertex>',
+      'vPlayOwn = 0;',
+      '#if NUM_POINT_LIGHTS > 0',
+      `for ( int k = 0; k < NUM_POINT_LIGHTS; k ++ ) if ( pointLights[ k ].decay >= ${STAND_IN_DECAY.toFixed(2)} || playOwn( pointLights[ k ].position ) ) vPlayOwn |= ( 1 << k );`,
+      '#endif',
+    ].join('\n'));
+    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
+      '#include <common>',
+      'flat varying int vPlayOwn;',
     ].join('\n')), '#include <lights_fragment_begin>', swap(THREE.ShaderChunk.lights_fragment_begin,
       'getPointLightInfo( pointLight, geometryPosition, directLight );', [
         'getPointLightInfo( pointLight, geometryPosition, directLight );',
-        `\t\tif ( pointLight.decay < ${STAND_IN_DECAY.toFixed(2)} && ! playOwn( pointLight.position ) ) directLight.color = vec3( 0.0 );`,
+        '\t\tdirectLight.color *= float( ( vPlayOwn >> UNROLLED_LOOP_INDEX ) & 1 );',
       ].join('\n')));
   });
 }
