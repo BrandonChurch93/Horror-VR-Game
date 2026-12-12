@@ -181,7 +181,9 @@ export function buildCreatures(map, rules) {
   // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
   // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
   // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
-  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave) {
+  // lead: 0 to 1 through the time before the lunge starts (the first half of the turn), in which a body that stands too near backs off
+  // (the Statue's is not read: see below).
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
@@ -196,9 +198,17 @@ export function buildCreatures(map, rules) {
     // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
     // comes, and a head carried on a neck that grows swings out ahead of the body, past the player's own head and back, when
     // only the body's place is moved. So the head is measured twice, at its true size and at the size it is drawn at now.
+    // A catch can come from very near (the rules catch inside a metre), and a head that reaches out ahead of its body (the
+    // Lamplighter's) then stands at the player's eyes or behind them before the lunge starts: a line from there to its end place
+    // would pass through the eyes. So before it lunges the body backs off, straight away from the player, until its head at its
+    // true size is no nearer along that line than where it ends (stage.catch.reach); lead: 0 to 1 through that backing off.
+    if (i === 0) lead = Math.min(1, e * 4);       // the Statue moves only in the dark (kit/13 item 5): its backing off goes with its lunge, which does
     const grown = r.root.scale.x;
     r.root.position.set(from[0], 0, from[1]);
     r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
+    const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), back = Math.max(0, C.reach - short) * lead * lead * (3 - 2 * lead);
+    from = [from[0] - (dx / d) * back, from[1] - (dz / d) * back]; headTrue.x -= (dx / d) * back; headTrue.z -= (dz / d) * back;
+    r.root.position.set(from[0], 0, from[1]);
     r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
     const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
