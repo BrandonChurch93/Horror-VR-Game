@@ -44,7 +44,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Start the night | Either trigger, at the title. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
 
-The words on the boards are the game's own. With the headset on they name the headset's buttons: "Pull a trigger to start the night", "Left trigger: light on", "Hold the left trigger: ..." at a fault, "Left grip: pick up" and "Left grip: throw". Back on the flat page they name the keys again.
+The words on the boards are the game's own. With the headset on they name the headset's buttons: "Pull a trigger to start the night", "Left trigger: light on", "Left trigger, held: ..." at a fault, "Left grip: pick up" and "Left grip: throw". Back on the flat page they name the keys again.
 
 Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of wrist, and in the right hand a flashlight with its lens at a right angle to its grip. The first finger closes as you pull the trigger and the other three as you pull the grip. The left hand lights a little when it is near enough to something to take it or use it. They are stand-ins and will be replaced. Whether they sit where your own hands are is UNKNOWN until you look.
 
