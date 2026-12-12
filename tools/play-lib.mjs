@@ -233,6 +233,57 @@ export async function read(ctx, png, parts, grow = {}) {
     return out;
   }, { b64: png.toString('base64'), parts, grow });
 }
+// The view through a gap (a hiding spot's view is a band across the frame, the rest masked black). rows: [first, last + 1] of
+// the band in pixels, or null to find it in this picture (the rows where three points in ten or more are brighter than 16:
+// use a picture with the room's light on). Measured in the middle half of the band, away from its soft edges: the mean
+// brightness, the share of points brighter than 16, and `edges`: of all pairs of squares of 8 pixels side by side, the share
+// whose brightness differs by more than 8 of 255 (one flat wall gives none).
+export async function band(ctx, png, rows = null) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ b64, rows }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const W = img.width, H = img.height, d = g.getImageData(0, 0, W, H).data, l = new Float32Array(W * H);
+    for (let k = 0; k < W * H; k++) l[k] = 0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2];
+    if (!rows) {
+      let y0 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) if (l[y * W + x] > 16) n++; if (n >= 0.3 * W) { if (y0 < 0) y0 = y; y1 = y + 1; } }
+      if (y0 < 0) return { rows: null };
+      rows = [y0, y1];
+    }
+    const q = Math.floor((rows[1] - rows[0]) / 4), a = rows[0] + q, b = rows[1] - q;
+    let sum = 0, over = 0, n = 0;
+    for (let y = a; y < b; y++) for (let x = 0; x < W; x++) { const v = l[y * W + x]; sum += v; if (v > 16) over++; n++; }
+    const C = 8, SW = Math.floor(W / C), SH = Math.floor((b - a) / C), sq = new Float32Array(SW * SH);
+    for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) { let t = 0; for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) t += l[(a + j * C + y) * W + i * C + x]; sq[j * SW + i] = t / (C * C); }
+    let pairs = 0, edge = 0;
+    for (let j = 0; j < SH; j++) for (let i = 0; i + 1 < SW; i++) { pairs++; if (Math.abs(sq[j * SW + i] - sq[j * SW + i + 1]) > 8) edge++; }
+    return { rows, shareOfTheFrame: +((rows[1] - rows[0]) / H).toFixed(3), mean: +(sum / n).toFixed(1), brighterThan16: +(over / n).toFixed(3), edges: pairs ? +(edge / pairs).toFixed(3) : 0 };
+  }, { b64: png.toString('base64'), rows });
+}
+// Words drawn on the picture, in one part of the frame: how far their ink stands from what is behind them. The ground is the
+// middle value of the part's brightness; the ink is the mean of the 3 points in 100 furthest from it; the ratio is that of
+// the two as light (the sRGB curve taken off, 0.05 added to each, the brighter over the darker: the ratio the web's
+// accessibility rules use, where 4.5 to 1 is asked of small words). Also gives the part back three times bigger, for the reader of words.
+export async function ink(ctx, png, part) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ b64, part }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const x0 = Math.round(part[0] * img.width), y0 = Math.round(part[1] * img.height), w = Math.round((part[2] - part[0]) * img.width), h = Math.round((part[3] - part[1]) * img.height);
+    const d = g.getImageData(x0, y0, w, h).data, l = new Float32Array(w * h);
+    for (let k = 0; k < w * h; k++) l[k] = 0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2];
+    const sorted = Float32Array.from(l).sort(), ground = sorted[Math.floor(sorted.length / 2)];
+    const far = Array.from(l, (v) => Math.abs(v - ground)).sort((a, b) => b - a), cut = far[Math.floor(far.length * 0.03)];
+    let sum = 0, n = 0; for (const v of l) if (Math.abs(v - ground) >= cut && cut > 0) { sum += v; n++; }
+    const inkLevel = n ? sum / n : ground, lin = (v) => { const u = v / 255; return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; };
+    const a = lin(inkLevel) + 0.05, b = lin(ground) + 0.05;
+    const c2 = document.createElement('canvas'); c2.width = w * 3; c2.height = h * 3; const g2 = c2.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(c, x0, y0, w, h, 0, 0, w * 3, h * 3);
+    return { ground: +ground.toFixed(1), ink: +inkLevel.toFixed(1), ratio: +(Math.max(a, b) / Math.min(a, b)).toFixed(2), png: c2.toDataURL('image/png').split(',')[1] };
+  }, { b64: png.toString('base64'), part });
+}
 // What differs between two pictures of the same view, in one part of the frame: both are reduced to squares of `cell` pixels
 // (the tablet's picture has grain, which a square's mean smooths away) and a square counts as changed when its brightness
 // differs by more than `by` of 255. Gives the share of the part that changed, the box round the changed squares (parts of the

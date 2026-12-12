@@ -4,7 +4,14 @@
 // functions that count it. `npm run sound:takes` prints the count and writes the same table as src/audio/TAKES.md.
 //
 // Labels: STATED = written in the kit, or by ElevenLabs on its own pages; UNKNOWN = nobody knows yet. No credit is guessed
-// here: the only credit numbers repeated are the ones kit/11-SOUND.md states.
+// here: the only credit numbers are the ones kit/11-SOUND.md states, and sums of seconds times the rates it states. Such
+// a sum is STATED by the kit's rates and is not a price.
+//
+// The kit's list has no line for 42 cues the game plays. GAPS, below the table, holds an answer for each of them: cut
+// from a take that is bought anyway, a take of its own, or left out. All of them are in the plan. The answers marked
+// 'mine' are the sound builder's; the ones marked 'lead' are the lead's choice (Dec 11, 2026, on the sound builder's
+// recommendation), kept as rows with their other way so that Brandon's ear can call for it in Phase 6. Four of the
+// lead's answers add a take to the kit's list (flag `added`): the plan is the kit's list and those four.
 
 // ---- what is STATED, and where
 export const STATED = {
@@ -12,6 +19,7 @@ export const STATED = {
     file: 'kit/11-SOUND.md',
     effectsSeconds: 632.5, musicSeconds: 345,                       // "632.5 s at 40 a second", "5.75 minutes"
     groups: { 'Ambient beds': 160, Faults: 126, 'The player': 102, 'Noise makers': 39, Creatures: 137.5, 'Stings and screens': 38, 'Film extras': 30, Music: 345 },
+    rate: { effect: 40, musicMinute: 900, character: 1 }, voiceCredits: 2250, capRecommended: 45000, capLean: 33000,   // the same rates and the kit's estimate for the voice, as numbers
     rates: 'a sound effect of set length 40 credits a second, music about 900 a minute, speech 1 a character (STATED by ElevenLabs as the kit read it; the music rate varies by plan)',
     estimate: 'effects 25,300; music 5,175; the PA voice 2,250; total about 32,700 (the kit\'s own estimate)',
     caps: 'recommended 45,000, lean 33,000 (first takes only); 0 until Brandon gives a number in his own words (`sound.elevenLabsCap` in config/showcase.json)',
@@ -65,6 +73,8 @@ const beds = [
   ['bed.rest', 'Room tone of a tiled public restroom at night: a cistern hissing faintly as it fills, a slow drip into a basin every few seconds, hard close tiles.'],
 ];
 for (const [id, p] of beds) add(1, 'Ambient beds', id, 20, p + BED, [id], { loop: true });
+// the ninth bed is not in the kit's list: added by the lead's choice (GAPS)
+add(1, 'Ambient beds', 'bed.water', 10, 'Shallow water lying over the hard floor of a flooded room at night: a slow, soft lapping against the walls and a few drips falling into it.' + BED, ['bed.water'], { loop: true, gap: true, added: true });
 
 // ---- 2. Key events: faults (12 of 8 s, 12 fixes of 2.5 s), breaks (13 of 3 s), stings and screens (STATED: 38 s)
 const faults = [
@@ -93,15 +103,16 @@ const noise = [
   ['noise.clay', 'A large clay pot falling from a stand on to a stone floor: a hollow, thick-walled smash and heavy shards rocking to a stop.', things('N22', 'N23')],
   ['noise.steel', 'A loaded steel tool trolley struck and jolted across a concrete floor: a loud iron clang, tools jumping in its trays, wheels rattling.', things('N1', 'N6', 'N11')],
   ['noise.drum', 'An empty steel oil drum knocked over on a concrete floor: a deep booming clang, then the drum rolling and rocking to a stop.', things('N2', 'N14', 'N33')],
-  ['noise.armour', 'A table of steel helmets and a shield knocked to a stone floor: ringing clangs of plate metal bouncing and spinning down.', things('N16', 'N17')],
-  ['noise.poles', 'A rack of long pole weapons with steel heads falling over on to a stone floor: a clatter of wooden shafts and a long ring of blades.', things('N15')],
+  ['noise.armour', 'A rack of halberds and a table of steel helmets going over on to a stone floor: wooden shafts clattering, plate metal clanging, blades and helmets ringing and spinning down.', things('N15', 'N16', 'N17')],
   ['noise.wood', 'A wooden chair knocked over on to a hard floor: a sharp clatter of legs and back, one bounce, then still.', things('N5', 'N9', 'N13', 'N24', 'N30')],
   ['noise.tins', 'A stack of metal paint tins knocked over: a hollow clatter of tin, lids popping, tins rolling away across a hard floor.', things('N7', 'N12', 'N18', 'N25', 'N28')],
   ['noise.coins', 'A wooden donation box full of coins knocked to a stone floor: a thump and a burst of coins spilling and rolling.', things('N29')],
+  // the thirteenth take: the hand dryer, which had none (GAPS). The halberds (N15) share the armour's take for it
+  ['noise.dryer', 'An old electric hand dryer on a wall switched on: a motor winding up in half a second to a loud rush of warm air, held for two seconds, then winding down.', things('N32'), { gap: true }],
   ['noise.radio', 'A small old transistor radio switched on: a click, a sweep of static between stations, then steady thin hiss and crackle from a tiny speaker.', ['lure.N8.start', 'lure.N8']],
   ['noise.bell', 'A brass counter bell on a desk struck once, firmly: a bright clear ding that rings on for three seconds.', ['lure.N27.start']],
 ];
-for (const [id, p, r] of noise) add(2, 'Noise makers', id, 3, p + DRY, r);
+for (const [id, p, r, o = {}] of noise) add(2, 'Noise makers', id, 3, p + DRY, r, o);
 
 const NOVOICE = ' No voice.';
 add(2, 'Stings and screens', 'sting.statue', 4, 'A horror sting: a huge low bronze bell struck once with a shriek of bowed metal on top, sudden, then dying away over three seconds.' + NOVOICE, ['sting.statue']);
@@ -149,6 +160,11 @@ M('music.lamp.0', 30, 'A bed of mains hum for a horror game, with no rhythm and 
 M('music.lamp.1', 30, 'A detuned music box for a horror game: a slow, simple lullaby in D minor played by an old music box with bent teeth, some notes flat, two notes a second, no other instrument and no percussion.' + LOOPS, ['music.lamp.1']);
 M('music.listener.0', 30, 'Breath as music for a horror game, with no rhythm, no melody and no percussion: slow breaths of air blown through flutes without a tone, a cold high sound of air that comes and goes.' + LOOPS, ['music.listener.0']);
 M('music.listener.1', 30, 'High scraped strings for a horror game, with no rhythm and no percussion: violins bowed harshly near the bridge in a tight high cluster around the note D, gritty and catching, restless, with no tune.' + LOOPS, ['music.listener.1']);
+// the third and nearest layer of each warning music is not in the kit's list: added by the lead's choice (GAPS)
+const ADDED = { gap: true, added: true };
+M('music.statue.2', 30, 'Bowed metal close to breaking, for a horror game, with no percussion and no tune: bronze plates bowed hard an octave above low D, in close sour pairs that beat against each other and shudder about six times a second.' + LOOPS, ['music.statue.2'], ADDED);
+M('music.lamp.2', 30, 'A detuned music box running too fast, for a horror game: a simple lullaby in D minor played high, four notes a second, by an old music box with bent teeth, the pitch wavering as if its spring were slipping, no other instrument and no percussion.' + LOOPS, ['music.lamp.2'], ADDED);
+M('music.listener.2', 30, 'Very high scraped strings in a fast tremolo, for a horror game, with no percussion and no tune: violins near the top of their range around the note D, bowed in a hard shiver about thirteen times a second, thin and urgent.' + LOOPS, ['music.listener.2'], ADDED);
 M('music.title', 45, 'Title music for a horror game set in an old grand museum at night: a slow, low chord of strings and a far bell, wide and empty, sad more than frightening, with no percussion and no tune that draws the ear.' + LOOPS, ['music.title']);
 M('music.dawn', 20, 'Music for dawn after a night of fear: a wide major chord of strings opening slowly from dark to bright, warm and relieved, with one soft bell at the end. No percussion. Instrumental.', ['music.dawn']);
 M('music.trailer', 100, 'Score for a 90 second trailer of a horror game set in a museum at night. It begins near silence with a low drone and a detuned music box. From 30 seconds a slow pulse and bowed metal build. From 60 seconds high scraped strings and heavy hits drive to a peak at 85 seconds. Then one last low hit and a tail of silence. No vocals. Instrumental.', [], { note: 'only if Brandon supplies no track for the film (STATED, kit/12-FILM.md)' });
@@ -174,7 +190,7 @@ const short = [
   ['hide.in.among', 'A person squeezing in between wooden crates: the scrape of a boot, a sleeve brushing rough wood, one small knock.'],
   ['hide.in.under', 'A person dropping to hands and knees and sliding under a wooden desk: knees and palms on a hard floor, a brush of cloth, a soft bump.'],
   ['hide.out', 'A person coming out of a hiding place and standing up: a locker door eased open with a small creak, then a shuffle of boots.'],
-  ['light.on', 'An old wall light switch snapped on, then fluorescent tubes flickering alight with two pings and a buzz.'],
+  ['light.on', 'An old wall light switch snapped on and fluorescent tubes flickering alight with two pings in the first second, then their steady buzz held to the end.'],
   ['light.off', 'One dry click of an old plastic wall light switch.', { replaces: ['light.off', 'light.dead.breaker'] }],
   ['light.pop', 'A fluorescent tube failing: a sharp electric pop, a tinkle, and the buzz of the lights dying away.'],
   ['light.dead.resting', 'A wall light switch flipped on and off three times with nothing happening: three dry clicks and a faint tick of hot metal cooling.'],
@@ -213,15 +229,70 @@ export const TAKES = T.map((t, i) => ({ n: i + 1, ...t }));
 // a name of the bank is replaced by a take that names it, or names its start with a star
 const hits = (pattern, name) => (pattern.endsWith('*') ? name.startsWith(pattern.slice(0, -1)) : name === pattern);
 
+// ---- the cues of the game the kit's list has no line for: one answer each, of three ways.
+//   cut : made in code from a take that is bought anyway (costs nothing)
+//   own : a take of its own (`from` names it, in the table above; a take flagged `added` adds a call to the kit's list)
+//   out : left out; `does` says what the player then hears
+// mark 'mine': the sound builder's. mark 'lead': the lead's choice, because the player hears less or other in kind than
+// today, or because it adds a call. `own` is what a take of its own would be, whichever way is taken (seconds are the
+// sound builder's proposal); null where nothing would be bought in any case.
+const G = [];
+const gap = (cue, way, mark, from, does, other, own) => G.push({ cue, way, mark, from, does, other, own });
+const HIT = { kind: 'effect', seconds: 1.5, loop: false };
+const fixEnd = { J1: 'the clunk and the hum rising', J2: 'the handset hung up', J3: 'the dial clicked back', J4: 'the spray choking off to a drip', J5: 'the thud of the door on the floor', J6: 'the accepting tone',
+  J7: 'the key turned in the lock', J8: 'the latch dropping', J9: 'the hum dropping away', J10: 'the reset click and two beeps', J11: 'the start-up beep', J12: 'the two last drips' };
+for (const [j, end] of Object.entries(fixEnd)) gap(`fault.${j}.fixed`, 'cut', 'mine', [`fix.${j}`],
+  `the take \`fix.${j}\` is cut in two in code: its end (${end}) is this cue, what comes before it is the sound of the fixing. The prompt already ends on the moment the thing is done. Whether a take puts that moment clear of the rest: UNKNOWN until one exists`,
+  'left out: the fixing sound and the fault\'s sound stop, and that is all', HIT);
+gap('fault.J1.start', 'cut', 'mine', ['light.pop'], 'the whole take `light.pop` (an electric pop and the buzz of the lights dying) played at the panel. The stand-in has a lever dropping out with a metal clank; the take has none', 'a take of its own', HIT);
+gap('fault.J8.start', 'cut', 'mine', ['fault.J8'], 'one bang of the window cut out of the take `fault.J8` (three bangs at uneven moments, not a loop)', 'left out: the banging begins with the fault\'s own sound', HIT);
+gap('fault.J10.start', 'cut', 'mine', ['door.bang'], 'the take `door.bang` (a fire door slamming shut) played twice, a third of a second apart: the corridor doors swinging shut. The stand-in\'s short buzz before them is dropped; the bell (`fault.J10`) starts in the same step', 'a take of its own', HIT);
+gap('fault.J12.start', 'cut', 'mine', ['fix.J12'], 'the squeak of the tap at the head of the take `fix.J12`, then the running water (`fault.J12`) comes in. Whether the squeak stands clear of the water in a take: UNKNOWN until one exists', 'left out: the water begins with the fault\'s own sound', HIT);
+const startOut = { J2: 'the bell\'s first ring', J3: 'the alarm\'s first beeps', J4: 'the spray, with no crack of the pipe before it', J5: 'the siren', J6: 'the first click and chirp', J7: 'the chirps, with no squeak of the case door swinging open before them',
+  J9: 'the chime, hiss and hum, with no thud of the amplifier coming on before them', J11: 'the clicking and the static' };
+for (const [j, hears] of Object.entries(startOut)) gap(`fault.${j}.start`, 'out', 'lead', [],
+  `no first sound of its own. In the step the fault starts the player hears its standing sound (\`fault.${j}\`) begin: ${hears}`, 'a take of its own', HIT);
+const OWN3 = { kind: 'effect', seconds: 3, loop: false };
+gap('creature.statue.hunt', 'cut', 'mine', ['statue.footfalls', 'statue.grind'], 'one footfall of `statue.footfalls` with `statue.grind` swelling in under it', 'a take of its own', OWN3);
+gap('creature.statue.lost', 'cut', 'mine', ['statue.grind', 'statue.footfalls'], '`statue.grind` dying away, then one footfall of `statue.footfalls` played softer', 'a take of its own', OWN3);
+gap('creature.lamp.hunt', 'cut', 'mine', ['lamp.whine', 'lamp.breath'], '`lamp.whine` played rising in pitch over half a second, with one breath in cut from `lamp.breath`. How a take sounds played faster: UNKNOWN', 'a take of its own', OWN3);
+gap('creature.lamp.lost', 'cut', 'mine', ['lamp.whine'], '`lamp.whine` played falling in pitch and dying away', 'a take of its own', OWN3);
+gap('creature.listener.hunt', 'cut', 'mine', ['listener.clicks'], 'a run of single clicks of `listener.clicks` coming faster and faster. The stand-in\'s short screech before them is dropped', 'a take of its own', OWN3);
+gap('creature.listener.lost', 'cut', 'mine', ['listener.clicks'], 'a run of single clicks of `listener.clicks` slowing down', 'a take of its own', OWN3);
+const M2 = { kind: 'music', seconds: 30, loop: true };
+for (const [who, name] of [['statue', 'the Statue'], ['lamp', 'the Lamplighter'], ['listener', 'the Listener']]) gap(`music.${who}.2`, 'own', 'lead', [`music.${who}.2`],
+  `the third layer of ${name}'s warning music, the one that comes in over the last half of the way to the creature (nearness 0.5 to 1): "nearer is more". Made right after the six layers of the kit`,
+  `cut: the take \`music.${who}.1\` played twice as fast, so an octave up, and chopped in code (costs nothing; how that sounds: UNKNOWN). Or left out: two layers, and the last half of the way only louder`, M2);
+gap('music.dawn.lost', 'cut', 'lead', ['music.dawn'], 'the dark first 8 s of the take `music.dawn`, faded out before the chord opens. The stand-in is another chord (minor, closing from bright to dark); the cut is the dawn that never comes up', 'a take of its own', { kind: 'music', seconds: 10, loop: false });
+gap('bed.water', 'own', 'lead', ['bed.water'], 'water lying on the floor of a flooded room, heard from the room next to it before a step lands in it (a step in water is 1.5 times as loud to the creatures)', 'left out: the player hears the fault\'s own water from its room, and each step splash', { kind: 'effect', seconds: 10, loop: true });
+gap('bed.haze', 'out', 'lead', [], 'mist makes no sound. The player sees it and hears the climate alarm (`fault.J3`) that makes it', 'a take of its own: a thin hiss', { kind: 'effect', seconds: 10, loop: true });
+gap('light.hum', 'cut', 'mine', ['light.on'], 'the steady buzz of the last second of the take `light.on`, looped in code with its ends crossed over. The prompt of `light.on` asks for that buzz. Whether a second of buzz loops without a seam that is heard: UNKNOWN until Brandon hears it', 'a take of its own', { kind: 'effect', seconds: 5, loop: true });
+gap('knock.N32', 'own', 'mine', ['noise.dryer'], 'the hand dryer has a take inside the kit\'s thirteen of the noise makers: `noise.dryer`. To make room, the rack of halberds (N15) shares the take of the helmets and the shield (`noise.armour`), which is asked to hold both. It cannot be left out: what the Listener hears is exactly what plays',
+  'a fourteenth take of 3 s, and the halberds keep a take of their own', OWN3);
+for (const n of ['breath.calm.in.0', 'breath.calm.in.1', 'breath.calm.out.0', 'breath.calm.out.1']) gap(n, 'out', 'mine', [], 'nothing in the game asks for a calm breath (R41): the player hears no difference. The name leaves the bank in Phase 6', 'none', null);
+export const GAPS = G;
+
+// which take a cue of the bank gets, in a few words: for the page of cues
+export function takeOf(name) {
+  const own = TAKES.filter((t) => t.replaces.some((p) => hits(p, name))).map((t) => `\`${t.id}\``);
+  if (own.length) return own.join(', ');
+  const g = GAPS.find((x) => x.cue === name);
+  if (!g) return 'none';
+  return g.way === 'cut' ? `cut from ${g.from.map((f) => `\`${f}\``).join(' and ')}` : 'left out';
+}
+
 // counts the table, and holds it to what is STATED. `names`: the names of the bank (makeBank().names), if they are at hand
 export function count(names = null) {
   const by = (kind) => TAKES.filter((t) => t.kind === kind), sum = (list) => +list.reduce((a, t) => a + t.seconds * t.takes, 0).toFixed(3);
-  const effects = by('effect'), music = by('music'), speech = by('speech'), groups = {}, bad = [];
+  const effects = by('effect'), music = by('music'), speech = by('speech'), groups = {}, kitGroups = {}, bad = [];
+  // the kit's list is the table without the takes flagged `added`; it is held to the kit's seconds, the plan is counted
+  const KIT = TAKES.filter((t) => !t.added), ADDED = TAKES.filter((t) => t.added);
   for (const t of TAKES) if (t.seconds) groups[t.group] = +((groups[t.group] ?? 0) + t.seconds * t.takes).toFixed(3);
+  for (const t of KIT) if (t.seconds) kitGroups[t.group] = +((kitGroups[t.group] ?? 0) + t.seconds * t.takes).toFixed(3);
   const E = STATED.elevenLabs;
-  for (const [g, s] of Object.entries(STATED.kit.groups)) if (groups[g] !== s) bad.push(`${g}: ${groups[g]} s here, ${s} s in the kit`);
-  if (sum(effects) !== STATED.kit.effectsSeconds) bad.push(`effects: ${sum(effects)} s here, ${STATED.kit.effectsSeconds} s in the kit`);
-  if (sum(music) !== STATED.kit.musicSeconds) bad.push(`music: ${sum(music)} s here, ${STATED.kit.musicSeconds} s in the kit`);
+  for (const [g, s] of Object.entries(STATED.kit.groups)) if (kitGroups[g] !== s) bad.push(`${g}: ${kitGroups[g]} s in the kit's list here, ${s} s in the kit`);
+  if (sum(KIT.filter((t) => t.kind === 'effect')) !== STATED.kit.effectsSeconds) bad.push(`effects: ${sum(KIT.filter((t) => t.kind === 'effect'))} s in the kit's list here, ${STATED.kit.effectsSeconds} s in the kit`);
+  if (sum(KIT.filter((t) => t.kind === 'music')) !== STATED.kit.musicSeconds) bad.push(`music: ${sum(KIT.filter((t) => t.kind === 'music'))} s in the kit's list here, ${STATED.kit.musicSeconds} s in the kit`);
   for (const t of effects) { if (t.seconds < E.effect.seconds[0] || t.seconds > E.effect.seconds[1]) bad.push(`${t.id}: ${t.seconds} s is outside ${E.effect.seconds.join(' to ')} s`); if (t.prompt.length > E.effect.promptChars) bad.push(`${t.id}: a prompt of ${t.prompt.length} characters`); }
   for (const t of music) { if (t.seconds < E.music.seconds[0] || t.seconds > E.music.seconds[1]) bad.push(`${t.id}: ${t.seconds} s is outside ${E.music.seconds.join(' to ')} s`); if (t.prompt.length > E.music.promptChars) bad.push(`${t.id}: a prompt of ${t.prompt.length} characters`); }
   if (new Set(TAKES.map((t) => t.id)).size !== TAKES.length) bad.push('two takes have one name');
@@ -232,30 +303,55 @@ export function count(names = null) {
   if (names) {
     const cues = names.filter((n) => !n.startsWith('echo.'));                       // the echoes are not cues: no take ever replaces them
     wrong = TAKES.flatMap((t) => t.replaces.filter((p) => !cues.some((n) => hits(p, n))).map((p) => `${t.id} names ${p}`));
-    none = cues.filter((n) => !TAKES.some((t) => t.replaces.some((p) => hits(p, n))));
+    none = cues.filter((n) => !TAKES.some((t) => !t.gap && t.replaces.some((p) => hits(p, n))));   // a take flagged `gap` is an answer below, not a line of the kit
     if (wrong.length) bad.push(`not in the bank: ${wrong.join(', ')}`);
+    for (const n of none) if (GAPS.filter((g) => g.cue === n).length !== 1) bad.push(`${n} has no take and ${GAPS.filter((g) => g.cue === n).length} answers`);
+    for (const g of GAPS) if (!none.includes(g.cue)) bad.push(`an answer for ${g.cue}, which has a take or is not in the bank`);
   }
+  // the answers hold together: a cut names takes of the plan, a take of its own is in the plan and flagged, and only
+  // an answer that is the lead's adds a take to the kit's list
+  const ids = new Set(TAKES.map((t) => t.id));
+  for (const g of GAPS) {
+    if (!['cut', 'own', 'out'].includes(g.way) || !['mine', 'lead'].includes(g.mark)) bad.push(`${g.cue}: a way or a mark that is not one of the three and the two`);
+    if (g.way === 'cut' && (!g.from.length || g.from.some((f) => !ids.has(f)))) bad.push(`${g.cue}: cut from a take that is not in the plan`);
+    if (g.way === 'own' && !TAKES.some((t) => t.gap && t.id === g.from[0] && t.replaces.includes(g.cue) && !!t.added === (g.mark === 'lead'))) bad.push(`${g.cue}: its own take is not in the plan as its mark says`);
+    if (g.way === 'out' && g.from.length) bad.push(`${g.cue}: left out, and yet cut from something`);
+  }
+  for (const t of ADDED) if (!GAPS.some((g) => g.way === 'own' && g.mark === 'lead' && g.from[0] === t.id)) bad.push(`${t.id} is added to the kit's list and no answer of the lead's asks for it`);
+  // three sums: the kit's list as it is; the plan (the kit's list and the takes added); and the most, every cue a take of its own.
+  // Credits are seconds times the rates the kit states, and the kit's own estimate for the voice: STATED, not a price.
+  const R = STATED.kit.rate, credits = (es, ms) => { const e = Math.round(es * R.effect), m = Math.round(ms / 60 * R.musicMinute); return { effects: e, music: m, voice: STATED.kit.voiceCredits, total: e + m + STATED.kit.voiceCredits }; };
+  const tot = (list, label) => {
+    const e = list.filter((t) => t.kind === 'effect'), m = list.filter((t) => t.kind === 'music'), g = {};
+    for (const t of list) if (t.seconds && t.group) g[t.group] = +((g[t.group] ?? 0) + t.seconds).toFixed(3);
+    return { label, calls: list.length, effects: { calls: e.length, seconds: sum(e), loops: e.filter((t) => t.loop).length }, music: { calls: m.length, seconds: sum(m) }, speech: speech.length, groups: g, credits: credits(sum(e), sum(m)) };
+  };
+  const one = (t) => ({ takes: 1, ...t });
+  const sums = {
+    kit: tot(KIT, 'the kit\'s list as it is'),
+    plan: tot(TAKES, 'the plan: the kit\'s list and the takes added'),
+    most: tot([...KIT, ...GAPS.filter((g) => g.own).map((g) => one({ ...g.own, group: null, id: g.cue }))], 'the most: each of them a take of its own'),
+  };
+  const ways = {}; for (const g of GAPS) { ways[g.way] = (ways[g.way] ?? 0) + 1; ways[g.mark] = (ways[g.mark] ?? 0) + 1; }
   return { calls: TAKES.length, effects: { calls: effects.length, seconds: sum(effects), loops: effects.filter((t) => t.loop).length }, music: { calls: music.length, seconds: sum(music) },
     speech: { calls: speech.length, characters: speech.reduce((a, t) => a + t.chars, 0), line: LINE.length, sample: SAMPLE.length }, groups,
-    stages: Object.fromEntries(Object.keys(STAGES).map((s) => [s, TAKES.filter((t) => t.stage === +s).length])), longest: Math.max(...effects.map((t) => t.prompt.length)), none, bad };
+    stages: Object.fromEntries(Object.keys(STAGES).map((s) => [s, TAKES.filter((t) => t.stage === +s).length])), longest: Math.max(...effects.map((t) => t.prompt.length)), none, sums, ways, added: ADDED.map((t) => t.id), bad };
 }
-
-// why a cue of the game has no take: the kit's list does not hold it
-const WHY = [
-  [/^fault\.J\d+\.(start|fixed)$/, 'the moment a fault starts and the moment it is fixed: the kit lists one fault sound and one fix sound a fault'],
-  [/^creature\.\w+\.(hunt|lost)$/, 'each creature\'s own sound as its hunt starts and ends: the kit lists the hunt stings, a wake-up and the screams'],
-  [/^music\.\w+\.2$/, 'the third and nearest layer of each warning music: the kit lists six layers, two a creature, and the stand-in has three'],
-  [/^music\.dawn\.lost$/, 'the dawn of a lost night: the kit lists one dawn'],
-  [/^(bed\.water|bed\.haze|light\.hum)$/, 'standing water, the mist\'s hiss and the hum of a lit room: not among the kit\'s eight beds'],
-  [/^knock\.N32$/, 'the hand dryer: the thirteen takes of the noise makers leave no like sound for it'],
-  [/^breath\.calm\./, 'a calm breath: nothing in the game asks for one (R41), so none is planned'],
-];
 
 // the same table as a page: src/audio/TAKES.md (written by `npm run sound:takes -- --write`)
 export function page(names) {
   const c = count(names), E = STATED.elevenLabs, K = STATED.kit, cell = (s) => String(s).replace(/\|/g, '/');
-  const row = (t) => `| ${t.n} | ${t.stage} | ${t.group} | \`${t.id}\` | ${t.kind} | ${t.kind === 'speech' ? `${t.chars} characters` : `${t.seconds} s`} | ${t.loop ? 'yes' : 'no'} | ${t.takes} | ${cell(t.prompt)}${t.direction ? ` (said as: ${cell(t.direction)})` : ''} | ${t.replaces.length ? t.replaces.map((r) => `\`${r}\``).join(', ') : 'nothing in the game'}${t.note ? `; ${cell(t.note)}` : ''} |`;
-  const none = c.none ?? [], groups = WHY.map(([re, why]) => ({ why, list: none.filter((n) => re.test(n)) })).filter((g) => g.list.length), rest = none.filter((n) => !WHY.some(([re]) => re.test(n)));
+  const row = (t) => `| ${t.n} | ${t.stage} | ${t.group} | \`${t.id}\` | ${t.kind} | ${t.kind === 'speech' ? `${t.chars} characters` : `${t.seconds} s`} | ${t.loop ? 'yes' : 'no'} | ${t.takes} | ${cell(t.prompt)}${t.direction ? ` (said as: ${cell(t.direction)})` : ''} | ${t.replaces.length ? t.replaces.map((r) => `\`${r}\``).join(', ') : 'nothing in the game'}${t.note ? `; ${cell(t.note)}` : ''}${cutFor(t.id)}${t.added ? '; not in the kit\'s list: added by the lead\'s choice' : ''} |`;
+  // the cues cut in code from a take, shown beside that take
+  const cutFor = (id) => { const l = GAPS.filter((g) => g.way === 'cut' && g.from.includes(id)).map((g) => `\`${g.cue}\``); return l.length ? `; cut from it in code: ${l.join(', ')}` : ''; };
+  const none = c.none ?? [], S = c.sums, n = (v) => v.toLocaleString('en-US'), WAY = { cut: 'cut', own: 'a take of its own', out: 'left out' };
+  const by = (o) => Math.round(o.kind === 'music' ? o.seconds / 60 * K.rate.musicMinute : o.seconds * K.rate.effect);
+  const what = (o) => (o ? `${o.kind === 'music' ? 'music' : 'effect'}, ${o.seconds} s, ${o.loop ? (o.kind === 'music' ? 'its prompt asks that it can loop' : 'loops') : 'no loop'} (${n(by(o))})` : 'none: nothing would be bought');
+  const grow = (g) => `| \`${g.cue}\` | ${WAY[g.way]} | ${g.way === 'out' ? 'nothing' : g.from.map((f) => `\`${f}\``).join(', ')} | ${cell(g.does)} | ${cell(g.other)} | ${what(g.own)} | ${g.mark === 'lead' ? 'the lead\'s choice' : 'the sound builder\'s'} |`;
+  const srow = (x) => `| ${x.label} | ${x.calls} | ${x.effects.calls} of ${x.effects.seconds} s (${x.effects.loops} loops) | ${x.music.calls} of ${x.music.seconds} s | ${x.speech} | ${n(x.credits.effects)} | ${n(x.credits.music)} | ${n(x.credits.voice)} | ${n(x.credits.total)} |`;
+  const names3 = Object.keys(STATED.kit.groups), grp = (x) => names3.map((g) => x.groups[g] ?? 0).join(' | ');
+  const tally = (way) => { const l = GAPS.filter((g) => g.way === way); return `${l.length} (${l.filter((g) => g.mark === 'lead').length} of them the lead's choice)`; };
+  const A = TAKES.filter((t) => t.added), list = (l) => l.map((t) => `\`${t.id}\``).join(', ');
   return `# The ElevenLabs plan of Horror VR Game
 
 **No call has been made, not even a test.** Until Brandon gives this project a number of credits in his own words, none is made
@@ -270,8 +366,10 @@ they are. How any take sounds is UNKNOWN until Brandon has heard it.
 
 - ${c.calls} calls for one take of everything: ${c.effects.calls} sound effects (${c.effects.seconds} s, ${c.effects.loops} of them asked to loop), ${c.music.calls} pieces of music (${c.music.seconds} s) and ${c.speech.calls} of speech (${c.speech.characters} characters).
 - By stage, in the order they are made: ${Object.entries(c.stages).map(([s, n]) => `${s}. ${STAGES[s]}: ${n}`).join('; ')}. Then second takes of failures only.
-- By group of the kit, seconds: ${Object.entries(c.groups).map(([g, s]) => `${g} ${s}`).join(', ')}. Each is the kit's own number.
+- Of these, ${S.kit.calls} are the kit's list and ${A.length} are added to it by the lead's choice of Dec 11, 2026: ${list(A)} (see the foot of this page).
+- By group of the kit, seconds: ${Object.entries(c.groups).map(([g, s]) => `${g} ${s}`).join(', ')}. Without the ${A.length} added takes each is the kit's own number (${names3.filter((g) => S.kit.groups[g] !== c.groups[g]).map((g) => `${g} ${S.kit.groups[g]}`).join(', ')}).
 - Credits: none is guessed here. STATED by the kit: ${K.rates}. Its estimate: ${K.estimate}. Its caps: ${K.caps}.
+- ${none.length} cues of the game have no line in the kit's list. Each has an answer at the foot of this page: cut in code from a take above ${tally('cut')}, a take of their own ${tally('own')}, left out ${tally('out')}. All of them are in the plan: ${c.ways.mine} are the sound builder's, ${c.ways.lead} the lead's choice.
 
 ## What is STATED
 
@@ -299,13 +397,47 @@ ${UNKNOWN.map((u) => `- ${u}`).join('\n')}
 |---|---|---|---|---|---|---|---|---|---|
 ${TAKES.map(row).join('\n')}
 
-## Cues of the game that the kit's list does not hold
+## The ${none.length} cues the kit's list has no line for
 
-${none.length} of the game's cues have no take in this plan, because the kit's list has no line for them. A stand-in never ships, so
-each needs a decision: cut it from a take that is bought anyway, buy one more take, or leave the sound out. That decision is not made
-here, and no call is counted for them above.
+The kit's list is a list of groups and seconds. ${none.length} cues the game plays today fit none of its lines. A stand-in never ships, so each
+gets one of three answers: **cut** in code from a take that is bought anyway (costs nothing), **a take of its own**, or **left out**
+(and then the row says what the player hears). The last column says whose the answer is. "The lead's choice" stands where, with this
+answer, the player hears less, or another kind of sound, than the game makes today, or where the answer adds a call: the lead chose
+these on Dec 11, 2026, as the sound builder recommended. Each keeps its other way in its row, so that Brandon's ear can call for it
+in Phase 6, when he hears the real sound. How any of it sounds is UNKNOWN: nobody has heard a take. The column "A take of its own
+would be" holds, for every row, what buying the cue as a take of its own would ask for (the lengths are the sound builder's
+proposal), and in brackets its seconds times the kit's rate: STATED by the kit's rates and not a price.
 
-${groups.map((g) => `- ${g.list.length}: ${g.why}. ${g.list.map((n) => `\`${n}\``).join(', ')}`).join('\n')}${rest.length ? `\n- ${rest.length} more: ${rest.map((n) => `\`${n}\``).join(', ')}` : ''}
+| Cue | Way | From which take | What is done, and what the player then hears | The other way | A take of its own would be | Whose |
+|---|---|---|---|---|---|---|
+${GAPS.map(grow).join('\n')}
+
+By way: cut ${tally('cut')}, a take of their own ${tally('own')}, left out ${tally('out')}. ${c.ways.mine} are the sound builder's, ${c.ways.lead} the lead's choice.
+
+${A.length} of the answers add a take to the kit's list: ${list(A)}. They stand in the table above in the stage of their group (the bed
+after the eight beds, the three layers right after the six layers of the kit), each with its exact prompt.
+
+### The sums, side by side
+
+Seconds and calls are counted from the tables on this page. **Every credit number below is STATED by the kit's rates and is not a
+price**: seconds times ${K.rate.effect} for an effect, minutes times ${K.rate.musicMinute} for music, and the kit's own ${n(K.voiceCredits)} for the voice (the words proposed
+here have ${n(c.speech.characters)} characters in all). What a call costs on the day is UNKNOWN and is read from the account, call by call.
+
+| | Calls | Sound effects | Music | Speech | Effects, by the kit's rate | Music, by the kit's rate | Voice, the kit's estimate | Sum |
+|---|---|---|---|---|---|---|---|---|
+${[S.kit, S.plan, S.most].map(srow).join('\n')}
+
+Seconds by group of the kit:
+
+| | ${names3.join(' | ')} |
+|---|${names3.map(() => '---').join('|')}|
+| ${S.kit.label} | ${grp(S.kit)} |
+| ${S.plan.label} | ${grp(S.plan)} |
+
+- The ${A.length} added takes are ${S.plan.calls - S.kit.calls} calls and ${n(S.plan.credits.total - S.kit.credits.total)} by the kit's rates (${S.plan.effects.seconds - S.kit.effects.seconds} s of effects, ${S.plan.music.seconds - S.kit.music.seconds} s of music).
+- Against the kit's lean cap of ${n(K.capLean)} (first takes only): the kit's list as it is comes to ${n(S.kit.credits.total)}, ${n(K.capLean - S.kit.credits.total)} under it; the plan to ${n(S.plan.credits.total)}, ${n(S.plan.credits.total - K.capLean)} over it.
+- Against the kit's recommended cap of ${n(K.capRecommended)}: the kit's list as it is leaves ${n(K.capRecommended - S.kit.credits.total)} for second takes; the plan ${n(K.capRecommended - S.plan.credits.total)}; the most ${n(K.capRecommended - S.most.credits.total)}.
+- "The most" is every one of the ${GAPS.filter((g) => g.own).length} cues the game asks for bought as a take of its own, at the lengths in the column "A take of its own would be" (the sound builder's proposal): ${S.most.calls - S.kit.calls} more calls. It is the upper end, not a plan. The ${GAPS.filter((g) => !g.own).length} calm breaths are bought in no case.
 
 The four echoes are made in code and stay so: no take replaces a room.
 `;

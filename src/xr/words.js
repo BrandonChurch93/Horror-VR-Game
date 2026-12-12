@@ -11,9 +11,9 @@ import { XR } from './numbers.js';
 
 const PX = 1024;                                    // the board's drawing is PX wide; its height follows its shape
 
-function makeBoard(scene, { width, height, name }) {
+function makeBoard(scene, { width, height, name, px = PX }) {
   const canvas = document.createElement('canvas');
-  canvas.width = PX; canvas.height = Math.round(PX * height / width);
+  canvas.width = px; canvas.height = Math.round(px * height / width);
   const g = canvas.getContext('2d');
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
@@ -74,6 +74,10 @@ export function makeWords({ scene }) {
   const W = XR.words;
   const big = makeBoard(scene, { width: W.screen.width, height: W.screen.height, name: 'xr words screen' });
   const small = makeBoard(scene, { width: W.prompt.width, height: W.prompt.height, name: 'xr words prompt' });
+  // a larger board for a long text (the probe's result, probe.js): made the first time it is asked for, so that a game
+  // that never shows one has nothing of it in the scene
+  let wide = null;
+  const wideBoard = () => (wide ??= makeBoard(scene, { width: W.long.width, height: W.long.height, name: 'xr words long', px: 2048 }));
   const state = { screen: null, prompt: null, screenLines: [], promptLines: [] };   // what is up now, for the check
 
   function put(board, n, head, yaw) {
@@ -98,28 +102,31 @@ export function makeWords({ scene }) {
     return true;
   }
 
-  // once a frame. screen: { key, lines } or null; prompt: { lines } or null; head [x, y, z] in the world, yaw of the head
+  // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
+  // head [x, y, z] in the world, yaw of the head
   function frame({ screen, prompt, head, yaw }) {
-    const hadScreen = big.mesh.visible, hadPrompt = small.mesh.visible;
+    const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
+    const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
+    if (off) { off.mesh.visible = false; off.key = null; }
     if (screen && screen.lines.length) {
       const fresh = state.screen !== screen.key;
-      show(big, null, screen.lines, true);
-      if (fresh || !hadScreen) big.placed = false;
+      show(on, null, screen.lines, true);
+      if (fresh || !hadScreen) on.placed = false;
       state.screen = screen.key; state.screenLines = screen.lines.map((l) => l.text);
-    } else { big.mesh.visible = false; big.key = null; state.screen = null; state.screenLines = []; }
-    if (prompt && prompt.lines.length && !big.mesh.visible) {
+    } else { on.mesh.visible = false; on.key = null; state.screen = null; state.screenLines = []; }
+    if (prompt && prompt.lines.length && !on.mesh.visible) {
       show(small, null, prompt.lines, false);
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
-    keep(big, W.screen, head, yaw); keep(small, W.prompt, head, yaw);
+    keep(on, screen?.long ? W.long : W.screen, head, yaw); keep(small, W.prompt, head, yaw);
   }
-  function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }
+  function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; if (wide) { wide.mesh.visible = false; wide.key = null; } state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }
   // for the check: where a board is and how much of it is in front of the head
   function where() {
     // fits: every line is inside the board; small: how much smaller than its set size the writing had to be (1 = not at all)
     const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small } : null);
-    return { screen: one(big), prompt: one(small) };
+    return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
   return { frame, hide, state, where, boards: { big, small } };
 }

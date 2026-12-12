@@ -204,6 +204,23 @@ export function makePipeline(renderer) {
     lightCopies(true);
     try { return drawMaps.call(this, lights, scene, camera); } finally { lightCopies(false); }
   };
+  // A setting that names `dither` (tiers.quest.draw.dither) has three.js's own dither switched on in every solid material
+  // it draws. The Quest setting draws straight to the screen with no grain over it, so a slow fall of light (the
+  // flashlight's beam on a wall) shows each step of 1 in 255 as a clean line; the dither moves each pixel by at most half
+  // a step, up or down by a fixed pattern of the pixel's place, and the lines go. Nothing random, nothing timed.
+  // It is switched here, at the one place every thing passes on its way to being drawn, so that a material made later
+  // by anyone (a creature, a night thing) gets it too, and so that a page that changes setting takes it off again.
+  // See-through materials are left alone: one that only adds light would be lifted by the half step it cannot go down.
+  // The Film setting and the desktop setting do not name it and nothing of theirs is touched.
+  const dithered = new WeakSet(), drawThing = renderer.renderBufferDirect;
+  renderer.renderBufferDirect = function (cam, sc, geometry, material, object, group) {
+    const want = draw?.dither === true && !material.transparent && !material.isMeshDepthMaterial && !material.isMeshDistanceMaterial;
+    if (want ? material.dithering !== true : dithered.has(material)) {
+      if (want) dithered.add(material); else dithered.delete(material);
+      material.dithering = want; material.needsUpdate = true;
+    }
+    return drawThing.call(this, cam, sc, geometry, material, object, group);
+  };
   let last = null;
   renderer.counts = () => counts.read(last?.scene, { targets: [sceneRT, airRT, accRT, ...glow.flat()], lights: Object.values(last?.lights ?? {}) });
 
