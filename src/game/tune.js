@@ -7,7 +7,7 @@ import { WORDS } from './input.js';
 // log of the night to send back. Every change is written in the log with the step it was made at, so the night can be replayed.
 const KNOBS = [
   ['Wakes', [['wakes.0', 'First wake (seconds into the night)'], ['wakes.1', 'Second wake'], ['wakes.2', 'Third wake']]],
-  ['Music', [['music', 'Warning music starts this near (m, walking distance)'], ['sting', 'Hunt sting heard this far (m)']]],
+  ['Music', [['music', 'Warning music starts this near (m, walking distance)'], ['sting', 'Hunt sting heard this far (m, walking distance)']]],
   ['Your speeds (m/s)', [['player.sneak', 'Sneak'], ['player.walk', 'Walk'], ['player.run', 'Run']]],
   ['Their speeds (m/s)', [['statue.patrol', 'Statue, patrol'], ['statue.chase', 'Statue, chase'], ['lamp.patrol', 'Lamplighter, patrol'], ['lamp.chase', 'Lamplighter, chase'],
     ['listener.patrol', 'Listener, patrol'], ['listener.investigate', 'Listener, to a sound'], ['listener.charge', 'Listener, charge']]],
@@ -41,6 +41,8 @@ export function buildTuning(c) {
     }
     changes.push({ night: c.night, step: stepNow(), path, value: v, why });
     if (fields[path]) fields[path].value = String(v);
+    // a number of the panel set by hand, at the page's field or through game.tuning.apply (the headset's board, R78): no preset is in force any more
+    if (why === 'by hand' && fields[path]) { preset = 'by hand'; mark(); }
   }
   function usePreset(k) {
     const p = presetOf(k); preset = k;
@@ -49,35 +51,39 @@ export function buildTuning(c) {
   }
   const row = el('div', 'display:flex;gap:6px;margin:6px 0');
   const buttons = {};
-  for (const [k, label] of [['easy', 'Easy'], ['balanced', 'Balanced'], ['hard', 'Hard']]) { const b = el('button', 'flex:1;padding:4px;background:#222;color:inherit;border:1px solid #555;cursor:pointer', label); b.onclick = () => usePreset(k); buttons[k] = b; row.append(b); }
+  const PRESETS = [['easy', 'Easy'], ['balanced', 'Balanced'], ['hard', 'Hard']];
+  // the panel's own words, kept here so that the page and the headset's board show the same ones (R77)
+  const SAYS = { firstNight: 'First night: the second and third wake come a minute later', hideTurn: 'Turn to the way out on hiding', hideLightOff: 'Flashlight off once hidden',
+    save: 'Save this night\'s log', note: 'The log holds the seed, the settings, every change made here, what happened and what you did, step by step.' };
+  for (const [k, label] of PRESETS) { const b = el('button', 'flex:1;padding:4px;background:#222;color:inherit;border:1px solid #555;cursor:pointer', label); b.onclick = () => usePreset(k); buttons[k] = b; row.append(b); }
   panel.append(row);
   const mark = () => { for (const k of Object.keys(buttons)) buttons[k].style.borderColor = k === preset ? '#e6c79a' : '#555'; };
   const fn = el('label', 'display:block;margin:6px 0'); const fb = document.createElement('input'); fb.type = 'checkbox';
   fb.onchange = () => { const d = fb.checked ? late : -late; firstNight = fb.checked; for (const p of ['wakes.1', 'wakes.2']) apply(p, get(c.live, p) + d, 'first night'); };
   const setFirstNight = (on) => { if (!!on !== fb.checked) { fb.checked = !!on; fb.onchange(); } return fb.checked; };
-  fn.append(fb, ' First night: the second and third wake come a minute later'); panel.append(fn);
+  fn.append(fb, ' ' + SAYS.firstNight); panel.append(fn);
   // one switch that is not a rule (R66): on getting into a hiding spot the view is turned to the spot's way out. The page and the headset read it.
   const hn = el('label', 'display:block;margin:6px 0'); const hb = document.createElement('input'); hb.type = 'checkbox'; hb.checked = c.live.stage.hide.turn !== false;
   hb.onchange = () => apply('stage.hide.turn', hb.checked, 'hiding switch');
   const setHideTurn = (on) => { if (!!on !== hb.checked) { hb.checked = !!on; hb.onchange(); } return hb.checked; };
-  hn.append(hb, ' Turn to the way out on hiding'); panel.append(hn);
+  hn.append(hb, ' ' + SAYS.hideTurn); panel.append(hn);
   // and one more of the same kind: once in a hiding spot the flashlight is switched off (F switches it on again, at the player's own risk)
   const ln = el('label', 'display:block;margin:6px 0'); const lb = document.createElement('input'); lb.type = 'checkbox'; lb.checked = c.live.stage.hide.lightOff !== false;
   lb.onchange = () => apply('stage.hide.lightOff', lb.checked, 'hiding switch');
   const setHideLightOff = (on) => { if (!!on !== lb.checked) { lb.checked = !!on; lb.onchange(); } return lb.checked; };
-  ln.append(lb, ' Flashlight off once hidden'); panel.append(ln);
+  ln.append(lb, ' ' + SAYS.hideLightOff); panel.append(ln);
   for (const [head, rows] of KNOBS) {
     panel.append(el('div', 'margin-top:8px;color:#e6c79a', head));
     for (const [path, label] of rows) {
       const r = el('label', 'display:flex;justify-content:space-between;gap:8px;margin:2px 0'); r.append(el('span', '', label));
       const i = document.createElement('input'); i.type = 'number'; i.step = 'any'; i.value = String(get(c.live, path)); i.style.cssText = 'width:64px;background:#111;color:inherit;border:1px solid #555';
-      i.onchange = () => { const v = Number(i.value); if (Number.isFinite(v)) { preset = 'by hand'; apply(path, v); mark(); } else i.value = String(get(c.live, path)); };
+      i.onchange = () => { const v = Number(i.value); if (Number.isFinite(v)) apply(path, v); else i.value = String(get(c.live, path)); };
       i.onkeydown = (e) => e.stopPropagation();
       fields[path] = i; r.append(i); panel.append(r);
     }
   }
-  const save = el('button', 'margin-top:10px;width:100%;padding:6px;background:#222;color:inherit;border:1px solid #555;cursor:pointer', 'Save this night\'s log');
-  const note = el('div', 'margin-top:6px;color:#9a958a', 'The log holds the seed, the settings, every change made here, what happened and what you did, step by step.');
+  const save = el('button', 'margin-top:10px;width:100%;padding:6px;background:#222;color:inherit;border:1px solid #555;cursor:pointer', SAYS.save);
+  const note = el('div', 'margin-top:6px;color:#9a958a', SAYS.note);
   panel.append(save, note);
   document.body.append(panel); mark();
   // ` shows and hides it. Showing it gives the mouse back to the page so the panel can be clicked; a click on the view takes it again.
@@ -92,16 +98,20 @@ export function buildTuning(c) {
       result: s.over ? { win: M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, jobs: M.jobs, jobsFixed: M.jobsFixed, faultsAtEnd: M.faultsAtEnd, order: M.order, shut: M.shut, hides: M.hides, bumps: M.bumps, lightsOn: M.lightsOn, chases: M.chases, closeCalls: M.closeCalls } : null,
       story: s.story, inputs: s.inputs };
   }
-  save.onclick = () => {
-    const l = log(); if (!l) { note.textContent = 'No night to save yet.'; return; }
+  // saves the log as the button does (the page's button and the headset's board, R77); gives back the line under the button
+  function saveLog() {
+    const l = log(); if (!l) { note.textContent = 'No night to save yet.'; return note.textContent; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(l)], { type: 'application/json' }));
     a.download = `${c.project} - night ${l.night} - seed ${l.seed}.json`; a.click(); URL.revokeObjectURL(a.href);
     note.textContent = `Saved: ${a.download}`;
-  };
+    return note.textContent;
+  }
+  save.onclick = saveLog;
   return {
-    panel, log, apply, usePreset, setFirstNight, setHideTurn, setHideLightOff,
-    // what the panel shows, without the page: its title, the presets and the one in force, the first-night switch, and every number in its groups
-    rows: () => ({ title: title.textContent, presets: Object.keys(buttons), preset, firstNight, hideTurn: c.live.stage.hide.turn !== false, hideLightOff: c.live.stage.hide.lightOff !== false, shown: panel.style.display !== 'none',
+    panel, log, apply, usePreset, setFirstNight, setHideTurn, setHideLightOff, save: saveLog,
+    // what the panel shows, without the page: its title, the presets and the one in force, the first-night switch, and every number in its groups;
+    // and its own words (R77): presetLabels by preset, says.firstNight, says.hideTurn, says.hideLightOff, says.save (the button), note (the line under it, as it reads now)
+    rows: () => ({ title: title.textContent, presets: Object.keys(buttons), presetLabels: Object.fromEntries(PRESETS), says: { firstNight: SAYS.firstNight, hideTurn: SAYS.hideTurn, hideLightOff: SAYS.hideLightOff, save: SAYS.save }, note: note.textContent, preset, firstNight, hideTurn: c.live.stage.hide.turn !== false, hideLightOff: c.live.stage.hide.lightOff !== false, shown: panel.style.display !== 'none',
       groups: KNOBS.map(([head, rows]) => ({ head, rows: rows.map(([path, label]) => ({ path, label, value: get(c.live, path) })) })) }),
     show(on = true) { panel.style.display = on ? 'block' : 'none'; return on; },
     source(words) { title.textContent = words?.tune ?? 'Tuning'; },

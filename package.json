@@ -35,6 +35,8 @@
     "tablet": "node tools/tablet.mjs",
     "feed": "node tools/feed.mjs",
     "why": "node tools/why.mjs",
+    "hidekinds": "node tools/hidekinds.mjs",
+    "catchlook": "node tools/catchlook.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },

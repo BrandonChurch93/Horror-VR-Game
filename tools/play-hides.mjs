@@ -19,7 +19,12 @@
 //   shows the room   with the light on, in one direction: a twentieth of the whole view or more changes by more than 12 of
 //                    255, and the band holds more than one flat surface (2 in 100 pairs of 8-pixel squares differ by > 8)
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say, roomShare } from './play-lib.mjs';
+
+// The lead's ruling of Dec 12, 8:17 AM MT, (a): "The share brighter than 16 is counted without the hide's own two green bars and
+// without the words, so that no line passes on them. Keep the old count beside it in the record", "from your first whole run of
+// the hides on a tree with `play-14`". Until then both counts are in each line and the old one holds the line.
+const WITHOUT_THE_BARS = true;    // since the first whole run on a tree with play-14 (746e538, Dec 12): the count without the bars and the words holds the line
 
 export const kind = 'hides';
 export async function run(ctx, opt = {}) {
@@ -223,8 +228,9 @@ export async function run(ctx, opt = {}) {
       const thumbs = {};
       for (const [lightName, o] of [['dark', v.dark], ['lit', v.lit]]) for (const way of ['asLeft', 'turnedRound']) {
         const r = (await read(ctx, o[way].png, whole)).parts.view, inBand = found ? await band(ctx, o[way].png, found.rows) : null;
+        const split = await roomShare(ctx, o[way].png);
         thumbs[lightName + way] = r.thumb;
-        o[way] = { ...(o[way].turned !== undefined ? { turnedRadians: o[way].turned } : {}), ...(o[way].roomLit !== undefined ? { roomLit: o[way].roomLit } : {}), ...(o[way].takenAgain ? { takenAgain: o[way].takenAgain } : {}), wholeView: { mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95 }, inTheBand: inBand && { mean: inBand.mean, brighterThan16: inBand.brighterThan16, edges: inBand.edges } };
+        o[way] = { ...(o[way].turned !== undefined ? { turnedRadians: o[way].turned } : {}), ...(o[way].roomLit !== undefined ? { roomLit: o[way].roomLit } : {}), ...(o[way].takenAgain ? { takenAgain: o[way].takenAgain } : {}), wholeView: { mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95, split }, inTheBand: inBand && { mean: inBand.mean, brighterThan16: inBand.brighterThan16, edges: inBand.edges } };
       }
       v.shareChangedByTheRoomLight = { asLeft: changed(thumbs.darkasLeft, thumbs.litasLeft), turnedRound: changed(thumbs.darkturnedRound, thumbs.litturnedRound) };
     }
@@ -241,13 +247,17 @@ export async function run(ctx, opt = {}) {
       getsIn: !!r.open && r.open.hidden && r.open.enterSeconds !== null && r.open.enterSeconds <= ENTER + DT,
       sound: !!r.open && r.open.sound?.spot === h.code && !!r.open.sound?.noisy === (h.entry === 'noisy'),
       getsOut: !!r.open && !!r.open.out && r.open.exitSeconds !== null && r.open.exitSeconds <= EXIT + DT && !!r.open.walksAway,
-      ...(opt.noviews ? {} : { notBlack: BEST(v, (w) => v.dark[w].wholeView.shareBrighterThan16 >= 0.05), showsTheRoom: BEST(v, (w) => v.lit[w].roomLit === true && v.shareChangedByTheRoomLight[w] >= 0.05 && (v.lit[w].inTheBand?.edges ?? 0) >= 0.02) }),
+      ...(opt.noviews ? {} : { notBlack: BEST(v, (w) => (WITHOUT_THE_BARS ? v.dark[w].wholeView.split.withoutTheBarsAndTheWords : v.dark[w].wholeView.shareBrighterThan16) >= 0.05), showsTheRoom: BEST(v, (w) => v.lit[w].roomLit === true && v.shareChangedByTheRoomLight[w] >= 0.05 && (v.lit[w].inTheBand?.edges ?? 0) >= 0.02) }),
       ...(opt.noviews || rules.stage?.hide?.turn !== true || !v?.onGettingIn ? {} : { turnedToTheWayOut: v.onGettingIn.degreesOffTheWayOut <= 10 }),   // only where the config says the view is turned (stage.hide.turn)
       shutNeverTraps: shutOk(h),
     };
+    // both counts, whichever holds the line (the lead, Dec 12, 8:17 AM MT: before and after stay like for like)
+    const bothCounts = opt.noviews || !v?.dark?.asLeft?.wholeView ? null : { holdsTheLine: WITHOUT_THE_BARS ? 'withoutTheBarsAndTheWords' : 'withTheBarsAndTheWords',
+      withTheBarsAndTheWords: { asLeft: v.dark.asLeft.wholeView.shareBrighterThan16, turnedRound: v.dark.turnedRound.wholeView.shareBrighterThan16, notBlack: BEST(v, (w) => v.dark[w].wholeView.shareBrighterThan16 >= 0.05) },
+      withoutTheBarsAndTheWords: { asLeft: v.dark.asLeft.wholeView.split.withoutTheBarsAndTheWords, turnedRound: v.dark.turnedRound.wholeView.split.withoutTheBarsAndTheWords, notBlack: BEST(v, (w) => v.dark[w].wholeView.split.withoutTheBarsAndTheWords >= 0.05) } };
     const pass = Object.values(ok).every(Boolean);
     line(h.code, `${h.code}, ${h.name} (${h.kindName}, ${h.room}): E gets in within ${ENTER} s, and the step's list has its noise (${h.entry === 'noisy' ? 'a noisy spot' : 'a quiet spot'}); the view from inside is not black and shows the room; E gets out within ${EXIT} s; shut, it says so or does nothing and never traps`, pass, {
-      ok, noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
+      ok, ...(bothCounts ? { notBlackBothCounts: bothCounts } : {}), noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
       open: r.open, view: v ?? (opt.noviews ? 'NOT TESTED in this run (--noviews)' : null),
       shut: r.shut ?? `not shut in seeds ${seeds.join(' and ')}${h.openEveryNight ? ': the map has it open every night' : ''}`,
       tries: tries[h.code], ...(tries[h.code] > 1 ? { whyMoreThanOne: cutByACreature(r.open) ? 'an earlier try was cut by a creature ending the night while the player was at this spot (earlierTry.nightEndedBy): neither a slow machine nor a fault of getting in and out' : pass ? 'passed only with a longer wait: a slow machine, not a fault' : 'failed three times with the wait doubled each time: not a slow machine' } : {}),
@@ -256,7 +266,7 @@ export async function run(ctx, opt = {}) {
   line('errors', 'no page errors in the nights of the hiding spots', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
   return { lines: L.lines, run: { seeds, nights, measure: {
     theBand: 'MEASURED: from inside, the game shows the view as a band across the frame (its share of the frame is in each line) and the mouse still turns it',
-    notBlack: 'mine, not the kit\'s: with the room dark, a twentieth of the whole view or more (about a quarter of the band) is brighter than 16 of 255, in the view as the game leaves it or turned half round with the mouse',
+    notBlack: 'mine, not the kit\'s: with the room dark, a twentieth of the whole view or more (about a quarter of the band) is brighter than 16 of 255, in the view as the game leaves it or turned half round with the mouse' + (WITHOUT_THE_BARS ? '; since the lead\'s ruling of Dec 12, 8:17 AM MT the hiding spot\'s own two green bars and the words outside the band are not counted (the old count, with them, is beside it in notBlackBothCounts)' : ''),
     showsTheRoom: 'mine, not the kit\'s: with the room\'s light on, in the same direction, a twentieth of the whole view or more changes by more than 12 of 255 against the dark picture, and 2 in 100 or more of the pairs of 8-pixel squares side by side in the band differ by more than 8 of 255 (more than one flat wall)',
     turnedToTheWayOut: 'from config/rules.json stage.hide.turn (true since night-08): on getting in, the view is within 10 degrees of the spot\'s own way out (data/map.json: from x, y to ex, ey). The 10 degrees are mine',
     seenWithoutTurning: 'in each line: `asLeft` is what the player sees on getting in without touching the mouse',
