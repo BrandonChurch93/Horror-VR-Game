@@ -20,6 +20,7 @@ export const N = {
     pictures: 600,         // pictures drawn with no step of the game before every loop is let go: the game draws and does not step
     follow: 60,            // times a second the ear is followed (by the picture, and by a timer where the page's pictures stop)
     release: 0.3,          // s for the loops to go when the game leaves the night
+    echoes: 4,             // echo nodes of each kind made ahead of the steps that need them: one for the effects and one for each of the three creatures. The first of each kind when the sound starts, the others one a turn of the timer after it
   },
 
   loop: {

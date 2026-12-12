@@ -14,10 +14,12 @@
 //   the chain       in the frames of the dawn the chain on the front doors ends lower than it began, or is no longer drawn
 //   the words       closing words are on the screen in a frame of the dawn
 //   the title       the title comes back, with one line on how the night went
+import fs from 'node:fs';
 import { openPage, makeLines, round, rules, DT, read, framesCtx, framesOf, say, words, holds, SETTING } from './play-lib.mjs';
 
 export const kind = 'dawn';
 export async function run(ctx, opt = {}) {
+  const THINGS = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8')).things.faults.things;
   const L = makeLines(kind), { line } = L, errors = [], tried = [];
   const FC = framesCtx(ctx), list = (v) => [].concat(v ?? []), SMALL = { width: 320, height: 180 }, WHOLE = [0, 0, 1, 1];
   const seeds = opt.seed !== undefined ? [opt.seed] : [1, 2, 3, 4, 5, 6], skill = 'careful', speed = 240;
@@ -43,8 +45,11 @@ export async function run(ctx, opt = {}) {
       o.faults = last ? last.faults.filter((f) => f.brokeAt >= 0).map((f) => ({ code: f.code, brokeAt: f.brokeAt, fixedAt: f.fixedAt })) : [];
       // where the scripted player looks while it fixes (the lead, Dec 11, 9:14 PM MT: with night-07 it looks at the fault it fixes):
       // for every step whose list has `fixing`, the degrees between the way the body faces and the way to the fault's place
-      { const by = {}; for (const e of rec) for (const f of list(e.sounds.fixing)) { const dx = f.x - e.x, dz = f.z - e.z, r = Math.hypot(dx, dz); if (r < 0.05) continue; const cos = (-Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz) / r; (by[f.job] ??= []).push(Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI); }
-        o.looksAtTheFault = Object.entries(by).map(([job, a]) => ({ job, stepsFixing: a.length, degreesOffAtMost: round(Math.max(...a), 0), degreesOffInTheMiddle: round([...a].sort((p, q) => p - q)[Math.floor(a.length / 2)], 0) })); }
+      // The step's `fixing` is placed at the hands (src/game/SOUNDS.md), so the fault's own place is taken from the list of
+      // things (out/play.json, from data/map.json: where the thing to be fixed is on the wall).
+      { const by = {}; for (const e of rec) for (const f of list(e.sounds.fixing)) { const th = THINGS.find((q) => q.code === f.job)?.thing; if (!th) continue; const dx = th[0] - e.x, dz = th[1] - e.z, r = Math.hypot(dx, dz); if (r < 0.05) continue; const cos = (-Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz) / r; (by[f.job] ??= []).push({ off: Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI, pitch: e.pitch * 180 / Math.PI, far: r }); }
+        const mid = (a) => [...a].sort((p, q) => p - q)[Math.floor(a.length / 2)];
+        o.looksAtTheFault = Object.entries(by).map(([job, a]) => ({ job, stepsFixing: a.length, metresFromTheThing: round(mid(a.map((q) => q.far))), degreesOffAtMost: round(Math.max(...a.map((q) => q.off)), 0), degreesOffInTheMiddle: round(mid(a.map((q) => q.off)), 0), degreesOffAtTheFirstStep: round(a[0].off, 0), viewTippedDegreesInTheMiddle: round(mid(a.map((q) => q.pitch)), 0) })); }
       if (!(await F.held())) { o.end = `no dawn: the game is at ${phase}`; o.line = (await P.screen()).last; tried.push(o); say(SETTING, 'seed', seed, o.end, o.line); continue; }
       // the dawn, frame by frame
       await P.page.setViewportSize(P.size); await F.wait(3);

@@ -12,7 +12,7 @@ import { Random } from './core/random.js';
 import { Clock } from './core/time.js';
 import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
-import { loadRooms } from './world/rooms.js';
+import { loadRooms, roomsOf } from './world/rooms.js';
 import { loadAir } from './world/air.js';
 import { loadProps } from './world/props.js';
 import { makeMirror } from './world/mirror.js';
@@ -62,7 +62,8 @@ camera.rotation.order = 'YXZ';
 scene.add(camera);
 
 // ?rooms=0 shows the plain grey-box everywhere (a check; finished rooms are on by default)
-const finished = params.get('rooms') === '0' ? {} : ROOMS;
+// (from the Play settings) a room of the rough pass stands in only on a setting that says so; the Film setting does not
+const finished = params.get('rooms') === '0' ? {} : roomsOf(ROOMS, SHOW.tiers[firstTier].draw);
 // the scanned sculptures stand with the loose props; a pedestal whose statue has come loses its block figure
 const scans = params.get('props') === '0' ? {} : Object.fromEntries(Object.entries(STATUES).filter(([, p]) => p.place.every((at) => finished[at.room])));
 const world = buildGreybox(MAP, {
