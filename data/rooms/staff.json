@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 1427,
+  "bytes": 11260,
   "cells": [
    8,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/staff_air.exr",
-  "room_sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
-  "sha256": "2492534375472504d0bf0815e983f29baf229e91dc8c8c83ec847cdd8cc742f3",
+  "room_sha256": "5e90a7bfc80150732b354f8a1afd5c47ee51c6925d38f77fa898cd2ea0f8bbd5",
+  "sha256": "7e6b798e2f48cb874ace65de3149e1887309292ea7f27be807e90619b9257a87",
   "size": [
    8,
    3.33333,
@@ -27,15 +27,28 @@
   "staff_table",
   "vending"
  ],
- "bytes": 62900,
+ "bytes": 66424,
  "cover": 0.3,
  "file": "rooms/staff.glb",
+ "lamps": [
+  {
+   "at": [
+    49.69,
+    2.71,
+    3.7896
+   ],
+   "door": "D9",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  }
+ ],
  "light": {
-  "bytes": 73527,
+  "bytes": 755306,
   "one": "rooms/staff_light.exr",
-  "room_sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
+  "room_sha256": "5e90a7bfc80150732b354f8a1afd5c47ee51c6925d38f77fa898cd2ea0f8bbd5",
   "samples": 64,
-  "sha256": "fb983ab7dfe45eb421ae5e9699c56b52633b96ee3b75934efe937f8b515de2de",
+  "sha256": "a34b7183530551b0934df0df4c4eb3ca295d80eb809a8d1ca1533b1c3c168ff8",
   "size": 512
  },
  "parts": [
@@ -57,7 +70,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
+ "sha256": "5e90a7bfc80150732b354f8a1afd5c47ee51c6925d38f77fa898cd2ea0f8bbd5",
  "shape": {
   "box": [
    42.15,
