@@ -5,3 +5,8 @@
 # the water tank is a plain cylinder in the same metal; the bench is a plain solid in oak.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
+# One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
+# the room stays dark first). The room's picture shows no small lamp of its own. It stands over D5, the door to
+# the corridor: the door straight ahead of the gap between the boilers (the hiding spot H7; the west boiler hides
+# D9 from there, and D9 has the Staff room's night light on its other side).
+LAMPS = [{'kind': 'night', 'door': 'D5'}]
