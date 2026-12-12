@@ -84,14 +84,14 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = tr
       if (fixing && w.aim >= 0 && night.C[w.aim].awake) {
         if (keep && have && P.fixing >= 0) fixing = false;
         else if (feetFirst && b.pace !== 'still') fixing = false;                                 // not before its feet stand
-        if (nearStatue) { const c = session.creature(w.aim, 1), j = night.jobs[w.fix]; if (Math.hypot(c.x - b.x, c.z - b.z) <= rules.statue.chase * (j.secs - j.prog + 0.5)) fixing = false; }
+        if (nearStatue) { const c = session.ruledCreature(w.aim, 1), j = night.jobs[w.fix]; if (Math.hypot(c.x - b.x, c.z - b.z) <= rules.statue.chase * (j.secs - j.prog + 0.5)) fixing = false; }
       }
-      if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; eyes = 'creature'; }
+      if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.ruledCreature(w.aim, 1); look = [c.x, c.z]; eyes = 'creature'; }
       else if (want && dGoal < hand.use) {
         look = face; eyes = want.kind;
         if (edge && w.aim >= 0 && night.C[w.aim].awake) {
           // both in view: the thing no further from the middle of the view than half the view's angle, the Statue inside four fifths of the beam
-          const c = session.creature(w.aim, 1), yc = yawTo(c.x - b.x, c.z - b.z), off = wrap(yawTo(face[0] - b.x, face[1] - b.z) - yc);
+          const c = session.ruledCreature(w.aim, 1), yc = yawTo(c.x - b.x, c.z - b.z), off = wrap(yawTo(face[0] - b.x, face[1] - b.z) - yc);
           const over = Math.hypot(face[0] - b.x, face[1] - b.z) < 0.35 ? 0 : Math.abs(off) - hand.fov * Math.PI / 360;
           if (over <= rules.flash.half * 0.8 * Math.PI / 180) { both = yc + Math.sign(off) * Math.max(0, over); eyes = 'creature'; }
         }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BODY_DT } from '../core/time.js';
+import { floorLit } from '../core/play.js';
 
 // The three creature stand-ins for the grey-box night: true size, jointed boxes, moving between the rules' steps and never still
 // (the Statue holds perfectly still while a light is on it, and stands as a statue until it wakes).
@@ -86,8 +87,15 @@ export function buildCreatures(map, rules) {
   // the Statue stands on its plinth until it wakes: the height of whatever it was set on
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
-  const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
+  // how each one faces before it has taken a step: on its plinth the Statue faces into the court (R95), from the moment it is
+  // built or set back, so that a picture taken before the game's first body step has it facing as every later one does
+  const faces0 = (i) => (i === 0 ? yawTo(...rules.stage.plinthFaces) : 0);
+  const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+  // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
+  // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the Statue,
+  // which stays a dark figure carried by what is lit behind it, and not the Lamplighter's bulb, which is drawn as it is.
+  for (const r of [rigs[1], rigs[2]]) r.root.traverse((o) => { if (o.material?.isMeshStandardMaterial) floorLit(o.material); });
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
@@ -100,7 +108,7 @@ export function buildCreatures(map, rules) {
   function step(at, hear) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
-      if (!s.has) { s.has = true; s.yaw = i === 0 ? yawTo(...rules.stage.plinthFaces) : 0; }                // on its plinth the Statue faces into the court (R95)
+      if (!s.has) { s.has = true; s.yaw = faces0(i); }                // read again at the first step, so the tuning panel's number holds
       if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
       s.t += BODY_DT;
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
@@ -153,6 +161,8 @@ export function buildCreatures(map, rules) {
       else m.color.copy(own[i]);
     });
   }
+  // for tests only (R111): turns creature i to face along dx, dz, where it stands
+  const face = (i, dx, dz) => { if (Math.hypot(dx, dz) > 1e-6) { st[i].yaw = yawTo(dx, dz); st[i].has = true; } };
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
   // puts each one where it is for this picture
@@ -171,7 +181,9 @@ export function buildCreatures(map, rules) {
   // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
   // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
   // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
-  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave) {
+  // lead: 0 to 1 through the time before the lunge starts (the first half of the turn), in which a body that stands too near backs off
+  // (the Statue's is not read: see below).
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave, lead = 1) {
     const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
     spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
@@ -182,21 +194,35 @@ export function buildCreatures(map, rules) {
     if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
     if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); }                     // the head turns from side to side on its neck
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
-    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature
-    r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
-    r.head.getWorldPosition(headAt);
+    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
+    // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
+    // comes, and a head carried on a neck that grows swings out ahead of the body, past the player's own head and back, when
+    // only the body's place is moved. So the head is measured twice, at its true size and at the size it is drawn at now.
+    // A catch can come from very near (the rules catch inside a metre), and a head that reaches out ahead of its body (the
+    // Lamplighter's) then stands at the player's eyes or behind them before the lunge starts: a line from there to its end place
+    // would pass through the eyes. So before it lunges the body backs off, straight away from the player, until its head at its
+    // true size is no nearer along that line than where it ends (stage.catch.reach); lead: 0 to 1 through that backing off.
+    if (i === 0) lead = Math.min(1, e * 4);       // the Statue moves only in the dark (kit/13 item 5): its backing off goes with its lunge, which does
+    const grown = r.root.scale.x;
+    r.root.position.set(from[0], 0, from[1]);
+    r.root.scale.setScalar(1); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headTrue);
+    const short = (eye[0] - headTrue.x) * (dx / d) + (eye[2] - headTrue.z) * (dz / d), back = Math.max(0, C.reach - short) * lead * lead * (3 - 2 * lead);
+    from = [from[0] - (dx / d) * back, from[1] - (dz / d) * back]; headTrue.x -= (dx / d) * back; headTrue.z -= (dz / d) * back;
+    r.root.position.set(from[0], 0, from[1]);
+    r.root.scale.setScalar(grown); r.root.updateWorldMatrix(true, true); r.head.getWorldPosition(headAt);
     const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
-    const hx = eye[0] - (dx / d) * face - (dz / d) * sx - headAt.x, hy = eye[1] + sy - headAt.y, hz = eye[2] - (dz / d) * face + (dx / d) * sx - headAt.z;
-    r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
+    const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
+    const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
+    r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
   }
-  const headAt = new THREE.Vector3();
+  const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
   // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
   // flashlight out of a picture, and the spill then goes with it.
   function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
-  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, face, onCamera, heights: [0, 1, 2].map(tallOf) };
 }

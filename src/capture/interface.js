@@ -1,6 +1,6 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put(), leaveOut(), set(), look(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
+// screen(), start(), nights(), tuning(), things(), put(), stand(), leaveOut(), set(), look(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
 // and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
@@ -34,6 +34,9 @@ export function installInterface(app) {
     things: () => app.game?.places() ?? null,          // where every switch, hiding spot, fault and noise maker is
     put: (x, z, faceX, faceZ) => app.game?.put(x, z, faceX, faceZ) ?? false,   // for tests only: stands the player at a place, facing a point
     leaveOut: (i, out = true) => app.game?.leaveOut(i, out) ?? false,          // for tests only: leaves a creature out of every picture, or puts it back
+    // for tests only (R111): stands a creature's stand-in (0, 1, 2 or 'statue', 'lamp', 'listener') at a place, facing a point, drawn as in the
+    // night; it does not hunt or catch. Only one the rules have not woken yet can be stood. stand(id) alone lets it go. true when done.
+    stand: (id, x, z, faceX, faceZ) => app.game?.stand(id, x, z, faceX, faceZ) ?? false,
     set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
     look: () => app.game?.look() ?? null,              // for tests only: where the view points, { yaw, pitch } in radians
     panel: () => app.game?.tuning?.rows() ?? null,     // for tests only: what the tuning panel shows, read from the numbers in force

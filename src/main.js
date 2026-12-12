@@ -178,6 +178,8 @@ function setFormat(f) {
 
 // the game's stand-ins' word for the flashlight's spill at a catch; none in a capture
 let catchSpill = null;
+// the game's word on where the flashlight is drawn while the player is in a hiding spot (R99); none in a capture
+let flashlightOut = null;
 // everything the picture needs for one instant
 function applyView(v) {
   camera.position.set(v.pos[0], v.pos[1], v.pos[2]);
@@ -194,6 +196,7 @@ function applyView(v) {
     _e.set(v.pitch + v.torch.pitch, v.yaw + v.torch.yaw, 0);
     _dir.set(0, 0, -1).applyEuler(_e);
   }
+  flashlightOut?.(torch.position);        // R99: inside a hiding spot it is drawn just outside the furniture (src/game/game.js)
   torch.target.position.copy(torch.position).addScaledVector(_dir, 10);
   torch.updateMatrixWorld(true);
   torch.target.updateMatrixWorld(true);
@@ -337,6 +340,7 @@ async function boot() {
   });
   standIns.visible = false;                                  // the game has its own, which move
   catchSpill = game.creatures.flashlightDrawn;
+  flashlightOut = game.flashlightOut;
   app.game = game;
   app.night = () => game.state();
   // speed: body steps to a picture in bot mode (1: real time, as a person plays). Outside the night (the catch, dawn, the title)
