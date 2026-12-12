@@ -316,6 +316,16 @@ if (!only || only.includes('cues')) {
   say({ ok: !!page && !missing.length && !extra.length && standIn === rows, name: 'cues: src/audio/CUES.md names every cue of the bank, names nothing else, and says "stand-in" beside each',
     detail: `${names.length} cues in the bank, ${listed.size} names on the page in ${rows} rows, ${standIn} of them marked stand-in; missing from the page: ${missing.join(', ') || 'none'}; on the page and not in the bank: ${extra.join(', ') || 'none'}` });
 }
+// ---- the plan of takes for the day Brandon gives a number: a table, counted. Nothing is called
+if (!only || only.includes('cues')) {
+  const { makeBank } = await import('../src/audio/bank.js'), { count, page } = await import('../src/audio/takes.js');
+  const names = makeBank().names, c = count(names), file = path.join(ROOT, 'src/audio/TAKES.md'), same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === page(names);
+  const src = fs.readFileSync(path.join(ROOT, 'src/audio/takes.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'tools/sound-takes.mjs'), 'utf8');
+  const calls = /\bfetch\s*\(|XMLHttpRequest|node:https?|['"]https?['"]|child_process|process\.env|api[_-]?key\s*[:=]/i.test(src);
+  results.takes = { ...c, same, calls };
+  say({ ok: !c.bad.length && same && !calls, name: 'cues: the plan of takes (src/audio/takes.js) keeps the seconds the kit states, and calls nothing',
+    detail: `${c.calls} calls planned, none made: ${c.effects.calls} sound effects of ${c.effects.seconds} s, ${c.music.calls} pieces of music of ${c.music.seconds} s, ${c.speech.calls} of speech; ${c.none.length} cues of the bank have no take in the kit's list; src/audio/TAKES.md is ${same ? '' : 'NOT '}the table's own; the table and its tool hold no fetch, no key and no network module${c.bad.length ? '; WRONG: ' + c.bad.join('; ') : ''}` });
+}
 say({ ok: !errors.length, name: 'no page error', detail: errors.length ? errors.slice(0, 5).join(' | ') : 'none' });
 
 const failed = lines.filter((l) => !l.ok).length;
