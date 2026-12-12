@@ -15,7 +15,13 @@
 // An eye cell is 0.5 m. Rays go out from its four corners (a lattice of points 0.5 m apart), every 0.25 degrees, in steps of
 // 0.05 m, and every unit whose ground a ray crosses before it is stopped is seen. A cell then takes what its eight
 // neighbours see as well, so an eye anywhere in a cell, a hand's reach from it, or a head leant over, is covered.
-// A doorway's own ground (its opening and 0.3 m round it) counts as both rooms it joins, for the faces of the opening.
+// A doorway's own ground (the opening in the wall's thickness, nothing round it) counts as both rooms it joins: each
+// room's file holds its own half of the opening's faces, so a ray that enters the opening may end on either half.
+// Until Dec 12 the doorway's ground was 0.3 m wider on every side, as a safety margin. MEASURED then at the 23 measure
+// points: the margin alone put a room in the list at five of them (the corridor from `court-west`, by 13 ray steps
+// on the Great Hall's floor beside D11; the hall from `court-nw`; Paintings from `armour`; the Plant room from
+// `workshop`; the Armour hall from `line-court`), and a walk forty times finer from the same cells (every 0.05 m,
+// every 0.02 degrees) reached none of those rooms and no room that the table without the margin leaves out.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +30,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), process.
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const M = read('data/map.json'), PROPS = read('data/props.json'), STATUES = read('data/statues.json');
 const NX = 600, NZ = 400, RES = 0.1, CELL = 0.5, CX = M.W / CELL, CZ = M.H / CELL;
-const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0.3, GROUND = 0.5;
+const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0, GROUND = 0.5;
 const block = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/sight.u8')));
 if (block.length !== NX * NZ) throw new Error('data/sight.u8 is not 600 x 400');
 const cells = (x0, z0, x1, z1, fn) => {
