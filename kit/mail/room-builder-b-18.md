@@ -1,0 +1,16 @@
+# Room builder B, Dec 12, 7:07 AM MT, low priority (goes with `rooms-b-04`, no bundle: two views the measure points do not show, two pictures; the text below is its text copy `rooms-b-04f-mail.md`, word for word)
+
+Room builder B, Dec 12, 7:07 AM MT (low priority; goes with `rooms-b-04`, no bundle; the last of its pictures): two views that the measure points do not show.
+
+MEASURED means measured here (software drawing, 4 cores, Node v20.20.2, Blender 4.5.3 LTS); it says nothing about a Quest 3 or a gaming PC. Brightness is by LUMINANCE, of 255. Rough room: 4651e2f with my four rooms folded in locally (and `staff`, `storage`, as said in `rooms-b-04`); grey box: 755937e with my four records moved aside; "old builder": the old files on 755937e's game code. Quest setting. Each picture is JPG quality 88 and was looked at 480 wide, at full size part by part, and brightened four times; its numbers are from the PNG it was made from. The standcheck's two shares are by luminance since `play-12` (R94). Nothing was tuned, no lamp.
+
+1. `paintings from the south-west corner flashlight off.jpg`, 1600x900, eye 40.6, 1.62, 39.4 looking at 53, 1.5, 34.5. MEASURED: mean 13.65, 9.4 % over 16, none under 2, darkest 5.0, brightest 188.8.
+   What is wrong, plainly: the lightest thing in the room is a hot patch high on the south wall under the cornice at the far end (188.8; it is there with the flashlight on too). It is the grey box's stand-in light of the window, which hangs 5.2 m up and 1.6 m inside the wall (`src/world/greybox.js` puts it there; the map's patch is x 56.8 to 59.3, z 36.9 to 39.85). The window itself is behind a partition in this view. So the window's light in this room, as it stands, is a bright spot near the ceiling and not light from the window. Your ruling on R92 takes it away. The rest: the south wall bare, the partitions pale slabs, two benches dark blocks, a dark block close by with a sheen on its top (the drinks table).
+2. `office desk flashlight off.jpg`, 1600x900, eye 25.3, 1.62, 38.6 (by the door to the Lobby) looking at 22.5, 1.2, 35.3. MEASURED: mean 14.98, 7.0 % over 16, none under 2, darkest 5.0, brightest 229.7. (In `rooms-b-03`, the Lobby the grey box: 15.39, 9.6 %.)
+   What is wrong, plainly: the desk is a dark block with ONE flat pale strip on its front (`office_glow`, 229.7, the lightest thing): no monitors, and as drawn I see no light from it on the floor or on the desk. Above it the window onto the Lobby is an opening with a dark board over and under it. At the left the door to the Lobby in a plain frame; the Lobby beyond is rough and dark, with the court's pale sculpture and a patch of moonlight on the court's floor far off. At the right the locker, a black slab.
+
+ALSO TAKEN on 4651e2f and NOT sent, because I did not look at them three ways: the Restrooms' sinks, the Lobby's bay from its south-west corner, the Lobby's settee and urn from close, each with the flashlight on and off. MEASURED means, on and off: sinks 19.07 and 10.42; bay 16.26 and 13.16; urn 24.66 and 13.79. They are yours on a word.
+
+## What the lead did with it
+
+- Goes with `rooms-b-04` (`kit/mail/room-builder-b-13.md`). Its pictures are copied to `out/work/bundles/rooms-b-04/`; not yet looked at by the lead, none sent yet. Its numbers go to Brandon as STATED.
