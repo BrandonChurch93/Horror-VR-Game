@@ -109,6 +109,11 @@ const inView = (s, p) => {
   const f = [-Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
   return { off: degOf(Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / far)))), far };
 };
+// the degrees between the ways from one point to two others
+const between = (from, p, q) => {
+  const u = [p[0] - from[0], p[1] - from[1], p[2] - from[2]], w = [q[0] - from[0], q[1] - from[1], q[2] - from[2]];
+  return degOf(Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (Math.hypot(...u) * Math.hypot(...w))))));
+};
 
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
@@ -1142,12 +1147,14 @@ try {
 
   // ---- the catch, measured (R79): how much of each eye each creature's stand-in fills ----
   // Three nights of their own, one for each creature, at the rules' own speed of a catch (not the slow one of the line above).
-  // These are held, so that each instant can be drawn twice: with the stand-in, and with it left out of the picture (the game's
+  // These are held, so that each instant can be drawn three times: with the stand-in, with the game's flashlight left out (the door
+  // lightOut; what the flashlight lights on its head), and with the stand-in left out of the picture (the game's
   // own parts put on a layer no eye draws, the door leaveOut of src/xr/index.js; its lights stay). The measure is the hand-play checker's (tools/play-lib.mjs differ): the picture in squares of 4
   // pixels a side, and a square counts when its mean brightness differs by more than 8 of 255 between the two. Each eye apart.
-  // What is judged is that the measure was taken; the share itself is said, not judged (the bar of R79 is not this check's).
+  // The share itself is said, not judged (the bar of R79 is not this check's). Judged (the lead, Dec 12, 2:25 AM MT): that the head ends
+  // at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and that the light is on the head.
   // One instant of the catch, the whole of it inside the page so that no picture goes by between its parts: a picture with the
-  // stand-in, one without it (two when the noise is asked for), the two compared eye by eye, the stand-in put back, then `more` steps.
+  // stand-in, one with the flashlight left out, one without the stand-in (two when the noise is asked for), the two compared eye by eye, the stand-in put back, then `more` steps.
   const instant = async (i, more, noise) => {
     const got = await xr(async ([i, more, noise]) => {
       const X = window.__gameXR, CELL = 4;
@@ -1164,10 +1171,20 @@ try {
       // for each eye: the share of the squares that differ by more than 8 of 255 (the hand-play checker's measure) and their mean brightness
       // in the first picture; and the share that differ at all (by more than 1 of 255), which is nearer to the stand-in's outline where it is dark
       const apart = (P, Q) => P.map((A, e) => { const B = Q[e]; let n = 0, s = 0, any = 0; for (let k = 0; k < A.v.length; k++) { const d = Math.abs(A.v[k] - B.v[k]); if (d > 1) any++; if (d > 8) { n++; s += A.v[k]; } } return { share: n / A.v.length, any: any / A.v.length, mean: n ? s / n : null, w: A.w, h: A.h }; });
-      const withIt = await grid(), parts = X.leaveOut(i, true), without = await grid(), again = noise ? await grid() : null;
+      const withIt = await grid(), W = Math.floor(withIt.eyes[0].w / CELL), H = Math.floor(withIt.eyes[0].h / CELL), squares = X.headIn(i, W, H);
+      X.lightOut(true); const dark = await grid(); X.lightOut(false);
+      const parts = X.leaveOut(i, true), without = await grid(), again = noise ? await grid() : null;
       X.leaveOut(i, false);
+      // The light on the head, the hand-play checker's way kept to the head: the squares that show its head (the door headIn of
+      // src/xr/index.js: the line from the eye through the square's middle meets the head), their mean brightness with the game's
+      // flashlight and without it, and the share of them the flashlight makes brighter by more than 8 of 255.
+      const headOf = withIt.eyes.map((A, e) => {
+        const list = squares?.[e] ?? []; let sum = 0, sumDark = 0, lit = 0;
+        for (const k of list) { sum += A.v[k]; sumDark += dark.eyes[e].v[k]; if (A.v[k] - dark.eyes[e].v[k] > 8) lit++; }
+        const n = list.length; return { n, mean: n ? sum / n : null, lit: n ? lit / n : null, meanDark: n ? sumDark / n : null };
+      });
       const next = more > 0 ? await X.after(more) : await X.state();
-      return { s1: withIt.state, stepWithout: without.state.step, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
+      return { s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
     }, [i, more, noise]);
     track(got.next); return got;
   };
@@ -1210,14 +1227,14 @@ try {
         } else cst = await until((s) => s.phase !== 'night', 180, 2);
         if (cst.phase === 'night') track(await xr(() => window.__gameXR.hold(true, 10)));
       }
-      // the catch: every fourth step of it drawn twice
+      // the catch: every fourth step of it drawn three times
       const EVERY = 4;
       track(await xr((n) => window.__gameXR.hold(true, n), EVERY));
       const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2;
       while (cst.phase === 'caught' && cst.catch && cst.veil.dark < 1 && f.series.length < 60) {
         const first = f.noise === null && (cst.catch.steps ?? 0) >= lungeEnd;             // the first instant after its lunge has ended: the noise, and the picture
         const g = await instant(i, first ? 0 : EVERY, first), s1 = g.s1, v = s1.catch ? inView(s1, s1.catch.head) : { far: -1, off: -1 };
-        f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark });
+        f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step && g.stepDark === s1.step, lightOn: s1.torch?.on === true, lightOut: g.lightOutThere, head: g.headOf, aimOff: s1.torch && s1.catch ? between(s1.torch.pos, s1.torch.aim, s1.catch.head) : null, lightFrom: s1.torch ? Math.hypot(s1.torch.pos[0] - s1.head.x, s1.torch.pos[1] - s1.head.y, s1.torch.pos[2] - s1.head.z) : null, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark });
         f.eye = [g.e[0].w, g.e[0].h]; cst = g.next;
         if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); cst = await after(EVERY); }
       }
@@ -1228,17 +1245,23 @@ try {
     const lit = f.series.filter((q) => q.shown && q.dark === 0), most = (k) => lit.reduce((m, q) => (q[k] > (m?.[k] ?? -1) ? q : m), null), mL = most('left'), mR = most('right');
     const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2, come = lit.filter((q) => q.steps >= lungeEnd), end = come[0] ?? null;
     const pc = (v) => `${r(v * 100, 1)} %`, lv = (v) => (v === null ? 'none' : r(v, 1));
+    // the light on the head: the first instant after the lunge has ended at which the game has its flashlight on
+    const endLit = come.find((q) => q.lightOn && q.lightOut) ?? null, hd = (q, e) => (q?.head?.[e]?.n ? `${q.head[e].n} squares show its head, at a mean of ${lv(q.head[e].mean)} of 255 with the flashlight and ${lv(q.head[e].meanDark)} without, ${pc(q.head[e].lit)} of them brighter by more than 8` : 'no square shows its head');
+    f.lightOnHead = endLit ? { step: endLit.steps, head: endLit.head, aimOff: endLit.aimOff, lightFrom: endLit.lightFrom } : null; f.lightOnAt = lit.filter((q) => q.lightOn).length;
     const aL = most('anyLeft'), aR = most('anyRight');
     f.most = mL ? { left: mL.left, leftAtStep: mL.steps, right: mR.right, rightAtStep: mR.steps, anyLeft: aL.anyLeft, anyLeftAtStep: aL.steps, anyRight: aR.anyRight, anyRightAtStep: aR.steps } : null; f.atLungeEnd = end;
     check(`the catch, measured: how much of each eye the ${CALLED[i]}'s stand-in fills (R79)`,
-      f.by === WHO[i] && lit.length >= 10 && f.series.every((q) => q.oneStep && q.leftOut) && f.noise !== null && f.noise < 0.01 && !!end && Math.abs(end.far - C.reach) < 0.12 && end.off < 12,
-      f.series.length ? `a night of its own, the flashlight ${f.torch ? 'on' : 'off'}, the head level; caught by: ${f.by}; the catch at the rules' own speed (${C.turn} s to turn, ${C.face} s in the face), ${f.series.length} instants of it each drawn twice at one step of the game, with the stand-in and with it left out: ${f.series.every((q) => q.oneStep && q.leftOut)} (each eye ${f.eye[0]} by ${f.eye[1]} pixels, in squares of 4 pixels a side; a square counts when its mean brightness differs by more than 8 of 255); `
+      f.by === WHO[i] && lit.length >= 10 && f.series.every((q) => q.oneStep && q.leftOut) && f.noise !== null && f.noise < 0.01 && !!end && end.far <= 0.5 && end.off <= 5
+        && !!endLit && endLit.aimOff !== null && endLit.aimOff <= 2 && endLit.head.every((h) => h.n >= 20 && h.mean - h.meanDark > 8),
+      f.series.length ? `a night of its own, the flashlight ${f.torch ? 'on' : 'off'}, the head level; caught by: ${f.by}; the catch at the rules' own speed (${C.turn} s to turn, ${C.face} s in the face), ${f.series.length} instants of it each drawn three times at one step of the game, with the stand-in, with the game's flashlight left out and with the stand-in left out: ${f.series.every((q) => q.oneStep && q.leftOut)} (each eye ${f.eye[0]} by ${f.eye[1]} pixels, in squares of 4 pixels a side; a square counts when its mean brightness differs by more than 8 of 255); `
         + `at its most the stand-in fills ${mL ? pc(mL.left) : '?'} of the left eye (step ${mL?.steps} of the catch, those squares at a mean of ${lv(mL?.meanLeft ?? null)} of 255) and ${mR ? pc(mR.right) : '?'} of the right eye (step ${mR?.steps}, mean ${lv(mR?.meanRight ?? null)}); `
         + (end ? `when its lunge has ended (step ${end.steps}): ${pc(end.left)} and ${pc(end.right)}, its head ${r(end.far, 2)} m from the eyes, ${r(end.off, 1)} degrees off the middle of the view; to the end of the catch never under ${pc(Math.min(...come.map((q) => q.left)))} and ${pc(Math.min(...come.map((q) => q.right)))}; ` : 'no instant after the end of its lunge was drawn; ')
+        + (endLit ? `the light on its head when its lunge has ended (step ${endLit.steps}; the same instant drawn a third time with the game's flashlight left out): the flashlight shines from ${r(endLit.lightFrom, 2)} m from the middle of the eyes and points ${r(endLit.aimOff, 1)} degrees off its head; in the left eye ${hd(endLit, 0)}; in the right eye ${hd(endLit, 1)}; the game had the flashlight on at ${f.lightOnAt} of the ${lit.length} instants; ` : 'no instant after its lunge with the flashlight on was drawn; ')
         + (aL ? `counting every square that differs at all (by more than 1 of 255), which is nearer to its outline where it is dark: at its most ${pc(aL.anyLeft)} (step ${aL.steps}) and ${pc(aR.anyRight)} (step ${aR.steps})${end ? `, when its lunge has ended ${pc(end.anyLeft)} and ${pc(end.anyRight)}` : ''}; ` : '')
         + `two pictures without it at one step differ in ${f.noise === null ? '?' : pc(f.noise)} of the squares by more than 8 and in ${f.noiseAny == null ? '?' : pc(f.noiseAny)} by more than 1`
         : `no catch by it was drawn: awake ${f.awake ?? false} after ${f.wokeAfter ?? 0} steps, ${f.tries} tries of standing by it (the game was at: ${(await state()).phase})`,
-      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. PASS says the measure was taken: the right creature caught, every pair was one step with the stand-in left out of the second, the picture without it stood still, and the lunge ended where the rules end it. '
+      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. Judged (the lead, Dec 12, 2:25 AM MT, a working bar for the stand-ins): when its lunge has ended its head is at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and the light is on its head. '
+      + 'The light is measured the hand-play checker\'s way (squares of 4 pixels, mean brightness, more than 8 of 255), kept to the squares that show the head. What counts as the light being on the head is this check\'s own bar: the flashlight points no more than 2 degrees off the head, and in each eye the head\'s squares are brighter by more than 8 of 255 on the mean with the flashlight than without (at least 20 squares). The share of them that is brighter is said, not judged. PASS also needs the measure taken: the right creature caught, every instant drawn three times at one step, the picture without it standing still. '
       + 'The headset\'s catch is the game\'s own lunge (creatures.lunge, the same seconds and the same distance), moved from in front of the flat view to in front of the head (catchOnHead in src/xr/index.js). The emulated eye is 90 by 90 degrees; what share a Quest 3\'s eye gets is UNKNOWN');
   }
   out.catchFills = fills;
