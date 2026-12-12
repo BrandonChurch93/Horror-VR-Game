@@ -38,7 +38,7 @@ export async function run(ctx, opt = {}) {
     const got = await P.settle((s, c) => s.player.tablet === true && s.player.cam === c, i, 2, 24);
     const png = await P.png(name);
     state = await P.now();
-    return { got: got.ok, cam: state.player.cam, t: state.t, step: state.step, png, quiet: isQuiet(state) };
+    return { got: got.ok, cam: state.player.cam, t: state.t, step: state.step, png, quiet: isQuiet(state), said: state.screen?.tabletWords ?? null };
   }
 
   // ---- the nine pictures, rooms dark. As many to a night as the quiet part of it holds; then a new night ----
@@ -84,9 +84,12 @@ export async function run(ctx, opt = {}) {
     const others = dark.map((o, j) => (j === i || !o ? null : { cam: j + 1, apart: apart(d.pic.thumb, o.pic.thumb) })).filter(Boolean).sort((a, b) => a.apart - b.apart);
     const named = canRead ? holds(d.text, c.name) : null, numbered = canRead ? holds(d.text, `Camera ${i + 1} of ${CAMS.length}`, 1) : null;
     const change = l ? changed(d.pic.thumb, l.pic.thumb) : null;
-    const ok = { digit: d.got && d.cam === i && named !== false, notBlack: d.pic.notBlack >= 0.5, itsOwn: others[0].apart >= 4, itsRoom: !!l && l.lightOn && l.cam === i && l.quiet && change >= 0.05 };
+    // the tablet's words as the game gives them to a test (`screen().tabletWords`, request R52, on `build` with `night-07`): the
+    // camera's number and name must be this camera's; the reader of words stays as a second witness of what is on the picture
+    const said = d.said ? { camera: d.said.camera, cameras: d.said.cameras, name: d.said.name, clock: d.said.clock, lines: d.said.lines } : null;
+    const ok = { digit: d.got && d.cam === i && named !== false && (!said || (said.camera === i + 1 && said.name === c.name)), notBlack: d.pic.notBlack >= 0.5, itsOwn: others[0].apart >= 4, itsRoom: !!l && l.lightOn && l.cam === i && l.quiet && change >= 0.05 };
     line(c.code, `digit ${i + 1} shows camera ${i + 1}, ${c.name}: not black, not another camera's picture, shows its room`, d.quiet && Object.values(ok).every(Boolean), {
-      ok, camInState: d.cam, wordsRead: canRead ? d.text : 'UNKNOWN: no tesseract on this machine', nameRead: named, numberRead: numbered,
+      ok, camInState: d.cam, tabletSays: said ?? 'UNKNOWN: this build gives no tabletWords', wordsRead: canRead ? d.text : 'UNKNOWN: no tesseract on this machine', nameRead: named, numberRead: numbered,
       picture: { mean: d.pic.mean, shareBrighterThan16: d.pic.notBlack, p95: d.pic.p95 }, nearestOther: others[0],
       roomLit: l ? { switchAt: l.switchAt, prompt: l.prompt, lightOn: l.lightOn, soundInTheStep: l.sound, shareOfPictureChanged: change, mean: l.pic.mean, shareBrighterThan16: l.pic.notBlack, t: l.t, beforeAnyWakeOrFault: l.quiet } : null,
       t: d.t, beforeAnyWakeOrFault: d.quiet, nightsNeeded: Math.max(d.nights, l?.nights ?? 1),
@@ -114,12 +117,12 @@ export async function run(ctx, opt = {}) {
         const png = await Q.png('camera-J11-out');
         const r = await read(ctx, png, { picture: TABLET.picture, words: TABLET.words }, { picture: [3, 3], words: [3, 4] });
         const said = words(r.parts.picture.png), sheet = words(r.parts.words.png);
-        const fault = (await Q.things()).faults.find((f) => f.code === 'J11');
+        const fault = (await Q.things()).faults.find((f) => f.code === 'J11'), tw = (await Q.screen()).tabletWords ?? null;
         const out = said == null ? null : holds(said, 'No picture', 2) || holds(said, 'camera', 1);
         // without a reader of words: a card of words is mostly black with a few bright points, where a camera's picture is not
         const card = r.parts.picture.notBlack < 0.25 && r.parts.picture.p95 < 60;
-        ok = out === true || (out === null && card);
-        m = { ...m, wordsOnThePicture: said ?? 'UNKNOWN: no tesseract on this machine', wordsUnder: sheet ?? 'UNKNOWN', saysNoPicture: out, jobSheetNamesIt: sheet == null ? null : holds(sheet, fault.what, 3), picture: { mean: r.parts.picture.mean, shareBrighterThan16: r.parts.picture.notBlack, p95: r.parts.picture.p95 }, t: (await Q.last()).t };
+        ok = (out === true || (out === null && card)) && (!tw || !!tw.noPicture);
+        m = { ...m, tabletSays: tw ? { noPicture: tw.noPicture, sheet: tw.sheet, name: tw.name } : 'UNKNOWN: this build gives no tabletWords', wordsOnThePicture: said ?? 'UNKNOWN: no tesseract on this machine', wordsUnder: sheet ?? 'UNKNOWN', saysNoPicture: out, jobSheetNamesIt: sheet == null ? null : holds(sheet, fault.what, 3), picture: { mean: r.parts.picture.mean, shareBrighterThan16: r.parts.picture.notBlack, p95: r.parts.picture.p95 }, t: (await Q.last()).t };
       }
       line('J11', 'with the fault that takes the cameras out (J11), the tablet says so', ok, m);
       errors.push(...Q.errors); await Q.close();
