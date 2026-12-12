@@ -24,8 +24,13 @@
 // my measures, not the kit's:
 //   it answers      the Listener comes within 2 m of the place of the noise, in no more seconds than the walk there at 2.6 m/s
 //                   takes with 8 s to spare, and in the quiet night it is at least 5 m further from the place at that same step
-//   at its speed    the middle one of its speeds, step by step, on the way is within 0.2 m/s of the kit's 2.6
-//   not taken       the player, who made no sound after the noise, is not caught in the 6 s after the Listener arrives
+//   at its speed    the middle one of its speeds, step by step, on the way is within 0.2 m/s of one of the two speeds the
+//                   kit gives it for going somewhere in a hurry ("to a sound 2.6, charge 5.0"); the line says which. The kit
+//                   does not say which noise gets which.
+//   not taken       the kit's rule is "Takes you only within 2.5 s of your last sound": the line counts the steps in which
+//                   the Listener is within the catch's 1.0 m of the player later than 2.5 s after the player's last sound
+//                   (feet, cloth, the knock itself; a thrown thing landing somewhere else is not counted as the player's),
+//                   and passes if there is one such step at least and no catch. With no such step it is NOT TESTED.
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
 
@@ -123,8 +128,13 @@ export async function run(ctx, opt = {}) {
       if (!quiet) o.atTheNoise = { t: noise.t, listenerAt: [round(far0.x), round(far0.z)], mode: far0.mode, straightMetres: round(Math.hypot(far0.x - place[0], far0.z - place[1])), walkingMetres: walk0, reachMetres: n.reachMetres, playerPace: noise.player.pace };
       o.place = place;
       o.track = rec.map((e, k) => { const c = me(e); return { step: e.step - at, x: round(c.x), z: round(c.z), mode: c.mode, fromThePlace: place ? round(Math.hypot(c.x - place[0], c.z - place[1])) : null, fromThePlayer: round(Math.hypot(c.x - e.x, c.z - e.z)), speed: k ? round(Math.hypot(c.x - me(rec[k - 1]).x, c.z - me(rec[k - 1]).z) / DT) : null, music: list(e.sounds.music).some((q) => list(q.near).some((w) => w.who === 'listener')), over: e.over || undefined }; });
-      o.playerSounds = [...new Set(rec.slice(1).flatMap((e) => e.list.map((q) => q.what)).filter((w) => ['steps', 'cloth', 'knocked', 'landed', 'fixing', 'in hiding'].includes(w)))];
-      o.sting = rec.some((e) => e.sounds.sting); o.huntStarts = rec.flatMap((e) => list(e.sounds['hunt starts']).map((q) => q.who));
+      const MINE = ['steps', 'cloth', 'knocked', 'fixing', 'in hiding', 'out of hiding'];
+      o.playerSounds = [...new Set(rec.slice(1).flatMap((e) => e.list.map((q) => q.what)).filter((w) => MINE.includes(w)))];
+      o.playersLastSoundStep = Math.max(-1, ...rec.filter((e) => e.list.some((q) => MINE.includes(q.what))).map((e) => e.step - at));
+      // from the wake to the end: the step (counted from the noise) of each thing that tells how the hunt began
+      const whole = (await P.record(woke.step)).filter((e) => e.step <= at + steps), first = (fn) => { const e = whole.find(fn); return e ? e.step - at : null; };
+      o.began = { stingAtStep: first((e) => e.sounds.sting), huntStartsAtStep: first((e) => list(e.sounds['hunt starts']).some((q) => q.who === 'listener')), firstStepInHunt: first((e) => me(e)?.mode === 'hunt'), firstMusicAtStep: first((e) => list(e.sounds.music).some((q) => list(q.near).some((w) => w.who === 'listener'))),
+        playersSoundsBeforeTheNoise: [...new Set(whole.filter((e) => e.step < at).flatMap((e) => e.list.map((q) => q.what)).filter((w) => MINE.includes(w)))], modesBeforeTheNoise: [...new Set(whole.filter((e) => e.step < at).map((e) => me(e)?.mode))] };
       const end = rec[rec.length - 1]; o.over = end?.over ?? null; o.result = end?.result ? { reason: end.result.reason, by: end.result.caughtBy ?? null } : null;
       return o;
     } catch (e) { return { ...o, error: String(e.message ?? e).split('\n')[0] }; }
@@ -149,19 +159,23 @@ export async function run(ctx, opt = {}) {
           speedOnTheWay: med(way), speedsOnTheWay: [...new Set(way)].sort((x, y) => x - y), modes: [...new Set(a.track.map((f) => f.mode))], modesInTheQuietNight: q.track ? [...new Set(q.track.map((f) => f.mode))] : null,
           musicStepsOnTheWay: arrive >= 0 ? a.track.slice(0, arrive + 1).filter((f) => f.music).length : null, secondsWatchedAfterItArrived: round(Math.max(0, after.length - 1) * DT), caught: a.track.some((f) => f.over), result: a.result,
           ok: { theNoise: !!a.sound && a.sound.thing === n.code, inReach: a.atTheNoise.walkingMetres <= n.reachMetres && a.atTheNoise.straightMetres <= n.reachMetres, itComes: arrive >= 0 && arrive <= most, notInTheQuietNight: !!qa && qa.fromThePlace - a.track[arrive].fromThePlace >= 5 } };
-        sum.ok.atItsSpeed = sum.speedOnTheWay !== null && Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2;
+        sum.whichSpeed = sum.speedOnTheWay === null ? null : Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 ? `to a sound (${LI.investigate} m/s)` : Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2 ? `charge (${LI.charge} m/s)` : 'neither of the kit\'s two';
+        sum.ok.atItsSpeed = sum.speedOnTheWay !== null && (Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 || Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2);
+        const late = a.playersLastSoundStep + stepsFor(LI.memory);
+        sum.still = { playersLastSoundAtStep: a.playersLastSoundStep, stepsWithinAMetreLaterThanTheKitsSeconds: a.track.filter((f) => f.step > late && f.fromThePlayer <= rules.catchR).length, firstStepWithinAMetre: a.track.find((f) => f.fromThePlayer <= rules.catchR)?.step ?? null };
         if (Object.values(sum.ok).every(Boolean)) break;
       } else sum = null;
     }
     const thing = { code: n.code, name: n.name, kind: n.kind, room: n.room, at: [n.x, n.y], reach: n.reach, reachMetres: n.reachMetres, walkFromItsWakingPlace: n.walkFromItsWakingPlace, straightFromItsWakingPlace: n.straightFromItsWakingPlace };
     const slow = tries > 1 ? { slow: sum && Object.values(sum.ok).every(Boolean) ? 'passed only in a later night with longer waits: a slow machine, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {};
     const every = (t) => (t ? t.filter((f, k) => k % 4 === 0 || f.over).map((f) => [f.step, f.x, f.z, f.mode, f.fromThePlace, f.fromThePlayer, f.speed]) : null);
-    line(how, `the Listener awake, ${n.code} (${n.name}) ${how === 'knock' ? 'knocked' : 'thrown'}: it goes to the place of the noise at its speed to a sound (kit: 2.6 m/s), and does not in the same night without the noise`, !!sum && Object.values(sum.ok).every(Boolean),
-      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSounds: a.playerSounds, sting: a.sting, huntStarts: a.huntStarts },
+    line(how, `the Listener awake, ${n.code} (${n.name}) ${how === 'knock' ? 'knocked' : 'thrown'}: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise`, !!sum && Object.values(sum.ok).every(Boolean),
+      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
         everySecond: { what: '[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]', withTheNoise: every(a.track), quietNight: every(q?.track) }, quietNightNote: q?.note ?? q?.error, tries, ...slow });
-    const still = !!sum && sum.ok.itComes && sum.secondsWatchedAfterItArrived >= 6 - DT && !(a.playerSounds ?? []).some((w) => w === 'steps' || w === 'cloth');
-    line(`${how}-not-taken`, `the Listener awake, ${n.code} ${how === 'knock' ? 'knocked' : 'thrown'}: the player, standing still and silent after it, is not taken (kit: only within 2.5 s of your last sound)`, still && !sum.caught,
-      { seed, thing: n.code, itCame: !!sum?.ok.itComes, stoodStill: sum ? !(a.playerSounds ?? []).some((w) => w === 'steps' || w === 'cloth') : null, playerSoundsAfterTheNoise: a.playerSounds ?? null, secondsWatchedAfterItArrived: sum?.secondsWatchedAfterItArrived ?? null, nearestItCameToThePlayer: sum?.nearestItCameToThePlayer ?? null, caught: sum?.caught ?? null, result: sum?.result ?? null, ...(sum && !sum.ok.itComes ? { note: 'cannot tell: the Listener did not come' } : {}) });
+    const what = `the Listener awake, ${n.code} ${how === 'knock' ? 'knocked' : 'thrown'}: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)`;
+    if (sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught`);
+    else line(`${how}-not-taken`, what, !!sum && sum.ok.itComes && !sum.caught && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds > 0,
+      { seed, thing: n.code, itCame: !!sum?.ok.itComes, ...(sum?.still ?? {}), playerSoundsAfterTheNoise: a.playerSounds ?? null, secondsWatchedAfterItArrived: sum?.secondsWatchedAfterItArrived ?? null, nearestItCameToThePlayer: sum?.nearestItCameToThePlayer ?? null, caught: sum?.caught ?? null, result: sum?.result ?? null, ...(sum && !sum.ok.itComes ? { note: 'cannot tell: the Listener did not come' } : {}) });
     say(how, n.code, 'arrived after', sum?.arrivedAfterSeconds, 's; quiet night at that step', sum?.inTheQuietNightAtThatStep?.fromThePlace, 'm; speed', sum?.speedOnTheWay, 'caught', sum?.caught);
   }
   line('errors', 'no page errors in the nights of the Listener\'s answers', errors.length === 0, { errors: errors.slice(0, 5) });
