@@ -37,9 +37,16 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, 
   const wearRead = { line: look?.wear?.line, band: look?.wear?.band, bandLevel: look?.wear?.bandLevel };
   const wearPics = wearOf && wearLevel > 0 ? await loadWear(base, aniso) : null;
   const wearSheet = wearPics && room.wear && wearCrease > 0 ? await loadWearSheet(base + room.wear.file) : null;
-  await Promise.all(Object.keys(spec).sort().map(async (part) => {
-    const s = spec[part];
-    const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, s.tex, m, res, aniso)));
+  // Every file first, then the materials one after another in a fixed order: the room's list in data/materials.json
+  // (`made`), then any part it does not name, by name. three.js draws solid things in the order their materials were
+  // made, and a few pixels of a picture differ with that order. Made as each part's files arrived, the order was the
+  // network's, and the same page could give two pictures (MEASURED Dec 11: one set of files held back 1.5 s changed
+  // 1 to 3 pixels of a Quest picture by up to 7 levels; another order changed four of the Film setting's five pictures).
+  const first = (MATS.made?.[roomId] ?? []).filter((part) => spec[part]);
+  const parts = [...first, ...Object.keys(spec).filter((part) => !first.includes(part)).sort()];
+  const maps = await Promise.all(parts.map((part) => Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, spec[part].tex, m, res, aniso)))));
+  parts.forEach((part, i) => {
+    const s = spec[part], [diff, nor, arm] = maps[i];
     const m = new THREE.MeshStandardMaterial({
       color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), map: s.plain ? null : diff,
       normalMap: nor, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
@@ -50,7 +57,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, 
     m.name = `${roomId}_${part}`;
     if (wearPics && s.dirt) worn(m, { ...s.dirt, crease: (s.dirt.crease ?? 0) * wearCrease }, wearOf, MATS.wear.dirt, wearLevel, wearPics, wearSheet, wearRead);
     out[part] = m;
-  }));
+  });
   return out;
 }
 
