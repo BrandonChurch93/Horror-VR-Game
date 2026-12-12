@@ -112,6 +112,10 @@ export async function run(ctx, opt = {}) {
         const end = await P.until((e, a) => e.step > a, fixed?.step ?? s0, 4 * m, fixed?.step ?? s0) ?? await P.last();
         o.fix = { fixed: !!fixed, fixedAt: fixed?.t ?? null, heldSeconds: round(worked.length * DT), wantedSeconds: J.holdSeconds, feetStill: worked.every((e) => e.player.pace === 'still'), sound: fixed ? list(fixed.sounds['fault fixed']).map((s) => s.job) : null, soundWhileWorking: worked.filter((e) => list(e.sounds.fixing).some((s) => s.job === J.code)).length, effectsAfter: end.effects, over: end.over, result: end.result };
         o.ok.fix = !!fixed && o.fix.heldSeconds <= J.holdSeconds + 2 * DT && o.fix.heldSeconds + (o.feet.workedSecondsKept ?? 0) >= J.holdSeconds - DT && o.fix.sound.includes(J.code);
+        // the game's rule (the lead's ruling, Dec 11, 6:15 PM MT): a broken hold keeps the seconds already worked. Worked before
+        // the feet moved, plus held after, plus the step in which it is fixed, come to the fault's seconds (to the step).
+        o.kept = { workedBeforeTheFeetMoved: o.feet.workedSecondsKept ?? null, heldAfter: o.fix.heldSeconds, theStepItIsFixedIn: DT, together: round((o.feet.workedSecondsKept ?? 0) + o.fix.heldSeconds + DT), theFaultsSeconds: J.holdSeconds };
+        o.ok.brokenHoldKeepsItsSeconds = !!fixed && (o.feet.workedSecondsKept ?? 0) > 0 && Math.abs(o.kept.together - J.holdSeconds) <= DT;
         o.ok.effectGone = !!fixed && (want ? gone(end.effects, want) : true) && !list(end.sounds.fault).some((s) => s.job === J.code);
         // job sheet, done
         if (fixed) {
@@ -130,7 +134,7 @@ export async function run(ctx, opt = {}) {
   for (const { J, r, none } of results) {
     if (none) { skip(J.code, `${J.code}, ${J.what} (${J.place})`, none); continue; }
     const { ok, ...m } = r;
-    line(J.code, `${J.code}, ${J.what} (${J.place}): starts when the night says; its effect is in the state; E held ${J.holdSeconds} s with the feet still ends it; moving the feet breaks the hold; the job sheet shows it open and then done${PULL[J.code] ? '; the state names what it pulls' : ''}`, !!ok, m);
+    line(J.code, `${J.code}, ${J.what} (${J.place}): starts when the night says; its effect is in the state; E held ${J.holdSeconds} s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done${PULL[J.code] ? '; the state names what it pulls' : ''}`, !!ok, m);
   }
   // extra, from what seed 3 showed: the pull, seen. The player stays at the start desk, away from the dock; the Listener
   // wakes at 30 s; the alarm breaks at 47.5 s; wanted: within 60 s of the alarm the Listener is in a room the pull names.
@@ -147,12 +151,27 @@ export async function run(ctx, opt = {}) {
         const rec = await P.record(broke.step), path = [];
         for (const e of rec) { const c = e.creatures.find((q) => q.id === 'listener'); if (c && path[path.length - 1]?.room !== c.room) path.push({ t: e.t, room: c.room, mode: c.mode }); }
         const c = came?.creatures.find((q) => q.id === 'listener');
-        return { ok: !!came, seed: FIRST.J5.seed, wait: m, alarmAt: broke.t, pullNames: rooms, listenerAtTheAlarm: before ? { awake: before.awake, room: before.room, mode: before.mode } : null,
+        // the same night with the alarm kept from breaking (asked by the lead): a page of its own, opened with the tuning panel
+        // made but hidden so that the game's test-only `set` works; `jobs.first` (the time of the night's first fault, 40 s as
+        // shipped) is set to 400 s at the title, before the night starts. No file of the game is touched.
+        const Q = await openPage(ctx, FIRST.J5.seed, look, { tune: 'hidden' }); let without = null;
+        try {
+          const set = await Q.G(() => window.__game.set('jobs.first', 400));
+          await Q.start();
+          const at = await Q.until((e, t) => e.t >= t, came?.t ?? broke.t + 60, stepsFor((came?.t ?? broke.t + 60)) + 20 * m, 0);
+          const rec2 = (await Q.record(0)).filter((e) => e.t >= broke.t && e.t <= (came?.t ?? broke.t + 60)), path2 = [];
+          for (const e of rec2) { const q = e.creatures.find((k) => k.id === 'listener'); if (q && path2[path2.length - 1]?.room !== q.room) path2.push({ t: e.t, room: q.room, mode: q.mode }); }
+          const q = at?.creatures.find((k) => k.id === 'listener'), w = came?.creatures.find((k) => k.id === 'listener');
+          without = { set, faultsBrokenByThen: at ? at.faults.filter((f) => f.brokeAt >= 0).map((f) => f.code) : null, pull: at ? list(at.effects.pull) : null, atSecond: at?.t ?? null, listener: q ? { room: q.room, mode: q.mode, x: q.x, z: q.z } : null,
+            roomsItWentThrough: path2.slice(0, 12), metresFromWhereItWasWithTheAlarm: q && w ? round(Math.hypot(q.x - w.x, q.z - w.z)) : null, sameWakeSecond: at && came ? at.creatures.find((k) => k.id === 'listener').wakeAt === w.wakeAt : null };
+        } finally { errors.push(...Q.errors); await Q.close(); }
+        const proven = !!came && !!without?.listener && without.set === true && without.faultsBrokenByThen.length === 0 && !rooms.includes(without.listener.room);
+        return { ok: !!came && proven, withTheAlarm: 'below', withoutTheAlarm: without, pullProven: proven, seed: FIRST.J5.seed, wait: m, alarmAt: broke.t, pullNames: rooms, listenerAtTheAlarm: before ? { awake: before.awake, room: before.room, mode: before.mode } : null,
           cameAt: came?.t ?? null, secondsAfterTheAlarm: came ? round(came.t - broke.t) : null, room: c?.room ?? null, mode: c?.mode ?? null, roomsItWentThrough: path.slice(0, 12), playerStayedAt: [round(broke.x), round(broke.z)] };
       } finally { errors.push(...P.errors); await P.close(); }
     });
     const { ok, ...m } = r;
-    line('J5-pull', 'extra, mine: with the Listener awake and the player at the start desk, the roller door alarm brings the Listener into a room the state names as pulled, within 60 s', !!ok, m);
+    line('J5-pull', 'extra, mine and the lead\'s: with the Listener awake and the player at the start desk, the roller door alarm brings the Listener into a room the state names as pulled, within 60 s; in the same night with the alarm kept from breaking it is not in one of those rooms at that second', !!ok, m);
   }
   line('errors', 'no page errors in the nights of the faults', errors.length === 0, { errors: errors.slice(0, 5) });
   return { lines: L.lines, run: { look, seeds: Object.fromEntries(LIST.map((J) => [J.code, FIRST[J.code]?.seed ?? null])) } };
