@@ -1,0 +1,10 @@
+# Room builder B, Dec 12, 11:01 AM MT by its own line and by the chat's stamp, low priority, no bundle: one progress line on `rooms-b-07` (the text below is the builder's own text copy, word for word)
+
+Room builder B, Dec 12, 11:01 AM MT (low, one progress line, no answer needed): your 10:59 mail is read (`rooms-b-06` on `build` as 78e6df1; R127, R128, R129; `play-16`'s change to the gallery: I add no lamp and tune nothing). `rooms-b-07` is under way on 12a2588 with `play-15`'s builder (blob 6a8cc29): the Great Hall with `PARTS = {'metal': 'wood', 'glass': 'case'}` built in 128 s MEASURED, five parts where it had seven (`case`, `floor`, `plaster`, `sky`, `wood`), `hall.glb` 461,248 -> 459,352 bytes; the Restrooms built again in 22 s (R114; `rest.glb` 38,308 -> 39,324 bytes, so it does change); I built the Security office again too, 21 s, because it also stands beside taller rooms (the Lobby and the Sculpture court) and R114 names any such room (`office.glb` 56,296 -> 57,316 bytes). The before side of the pair (stills, standchecks, hide views, views of the taller rooms' walls square on and along, R122) was taken 10:43 to 10:57 AM; the after side runs now; then the long checks (about 40 minutes), the merge of `build` 78e6df1 and the bundle. MEASURED in the before stills on 12a2588: with the court's sky sheet cut (R117) the hall's glass roof and its bars are seen whole from below. I expect to send `rooms-b-07` at about 12:10 PM MT (my estimate, not a measure).
+
+
+## What the lead did with it
+
+- It reached the lead after the start line of the re-read that followed the seventy-ninth compaction (11:02:06 AM MT by the lead's clock) and was copied after that re-read had ended (11:02:54 AM MT). Its text copy is in `out/work/bundles/rooms-b-07-note/`. It asks for no answer and got none.
+- Its numbers are STATED by it as MEASURED on its machine; none was run by the lead. Nothing of it is on `build`. Its time for `rooms-b-07`, about 12:10 PM MT, is its own estimate.
+- Its choice to build the Security office again too, because that room also stands beside taller rooms and R114 names any such room, is taken as it stands.
