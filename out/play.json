@@ -39793,6 +39793,8932 @@
     "nights": 5
    },
    "commit": "116e7f4"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H11",
+   "setting": "desktop",
+   "what": "H11, Sentry box (Shut in, armour): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 5,
+    "spot": "H11",
+    "room": "armour",
+    "wayOut": [
+     0,
+     1.15
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -30,
+     "clearForMetres": 6,
+     "itsEndFromTheHiddenPlayer": 7.02,
+     "allTried": [
+      [
+       0,
+       0.4,
+       1.55
+      ],
+      [
+       15,
+       0.4,
+       1.54
+      ],
+      [
+       -15,
+       0.5,
+       1.64
+      ],
+      [
+       30,
+       0.4,
+       1.51
+      ],
+      [
+       -30,
+       6,
+       7.02
+      ],
+      [
+       45,
+       0.5,
+       1.54
+      ],
+      [
+       -45,
+       2.7,
+       3.61
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H11-6m.png",
+       "out/play/hidesee-H11-6m-without.png"
+      ],
+      "t": 41.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H11",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       0.9,
+       13.9
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       3.86,
+       19.08
+      ],
+      "itsRoom": "armour",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.97,
+      "degreesOffTheMiddleOfTheView": 29.7,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2537,
+       "pictures": 440
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 28,
+        "meanDifference": 4.4,
+        "itsBrightness": 9,
+        "behindIt": 13.3,
+        "box": [
+         0.3,
+         0.4,
+         0.308,
+         0.526
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0285,
+       "theGreenBars": 0.0208,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0071,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H11-3m.png",
+       "out/play/hidesee-H11-3m-without.png"
+      ],
+      "t": 49,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H11",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       0.9,
+       13.9
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       2.17,
+       16.53
+      ],
+      "itsRoom": "armour",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.92,
+      "degreesOffTheMiddleOfTheView": 25.8,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3002,
+       "pictures": 488
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 55,
+       "share": 0.0017,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.317,
+        0.385,
+        0.358,
+        0.504
+       ],
+       "meanDifference": 14.8,
+       "greatestDifference": 42,
+       "brightnessInFirst": 5.2,
+       "brightnessInSecond": 20
+      },
+      "itsBrightness": 5.2,
+      "behindIt": 20,
+      "fainter": {
+       "moreThan2": {
+        "squares": 298,
+        "meanDifference": 7.8,
+        "itsBrightness": 5.5,
+        "behindIt": 13.4,
+        "box": [
+         0.3,
+         0.378,
+         0.362,
+         0.556
+        ]
+       },
+       "moreThan8": {
+        "squares": 125,
+        "meanDifference": 11.9,
+        "itsBrightness": 5.3,
+        "behindIt": 17.2,
+        "box": [
+         0.308,
+         0.385,
+         0.358,
+         0.556
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0255,
+       "theGreenBars": 0.0207,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0041,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     0.75,
+     15.15
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 20.2,
+     "keptFromThings": 0.1,
+     "toThePlaceOnTheLine": [
+      3.8,
+      20.07
+     ],
+     "metresFromTheHiddenPlayer": 6.82
+    },
+    "partOfTheView": {
+     "squares": 15
+    },
+    "led": {
+     "ok": true,
+     "pictures": 32,
+     "got": {
+      "at": [
+       4.53,
+       19.83
+      ],
+      "room": "armour",
+      "mode": "chase",
+      "t": 38,
+      "metresFromTheHiddenPlayer": 6.95,
+      "offTheLine": 0.75,
+      "slowedAt": 34,
+      "itWasAtWhenSlowed": [
+       6.13,
+       22.45
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.54,
+       33.95,
+       "sculpture",
+       "patrol",
+       8.5,
+       26.5,
+       21.46,
+       2.83,
+       "led"
+      ],
+      [
+       32.75,
+       6.95,
+       26.26,
+       "armour",
+       "chase",
+       5.3,
+       20.1,
+       13.76,
+       0.37,
+       "led"
+      ],
+      [
+       35.25,
+       5.82,
+       21.51,
+       "armour",
+       "chase",
+       3.6,
+       19.73,
+       9.06,
+       1.03,
+       "close"
+      ],
+      [
+       37.75,
+       4.67,
+       19.97,
+       "armour",
+       "chase",
+       2.6,
+       17.99,
+       7.15,
+       0.8,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Sentry box)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 39.5,
+      "metres": 6.65,
+      "its": [
+       4.31,
+       19.61
+      ],
+      "mode": "open",
+      "player": [
+       0.9,
+       13.9
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H11-lamplighter",
+   "setting": "desktop",
+   "what": "H11, Sentry box (Shut in, armour): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "lamp",
+    "seed": 7,
+    "spot": "H11",
+    "room": "armour",
+    "wayOut": [
+     0,
+     1.15
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -30,
+     "clearForMetres": 6,
+     "itsEndFromTheHiddenPlayer": 7.02,
+     "allTried": [
+      [
+       0,
+       0.4,
+       1.55
+      ],
+      [
+       15,
+       0.4,
+       1.54
+      ],
+      [
+       -15,
+       0.5,
+       1.64
+      ],
+      [
+       30,
+       0.4,
+       1.51
+      ],
+      [
+       -30,
+       6,
+       7.02
+      ],
+      [
+       45,
+       0.5,
+       1.54
+      ],
+      [
+       -45,
+       2.7,
+       3.61
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H11-lamplighter-6m.png",
+       "out/play/hidesee-H11-lamplighter-6m-without.png"
+      ],
+      "t": 44.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H11",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       0.9,
+       13.9
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       4.17,
+       18.87
+      ],
+      "itsRoom": "armour",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.95,
+      "degreesOffTheMiddleOfTheView": 33.3,
+      "clearLineFromTheWayOut": false,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 2730,
+       "pictures": 323
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 3,
+       "share": 0.0001,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.237,
+        0.556,
+        0.246,
+        0.57
+       ],
+       "meanDifference": 14,
+       "greatestDifference": 15.5,
+       "brightnessInFirst": 20.9,
+       "brightnessInSecond": 6.9
+      },
+      "itsBrightness": 20.9,
+      "behindIt": 6.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 23,
+        "meanDifference": 7.2,
+        "itsBrightness": 12.1,
+        "behindIt": 4.9,
+        "box": [
+         0.233,
+         0.533,
+         0.246,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 10,
+        "meanDifference": 11.2,
+        "itsBrightness": 17.7,
+        "behindIt": 6.5,
+        "box": [
+         0.237,
+         0.548,
+         0.246,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0285,
+       "theGreenBars": 0.0208,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.007,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": false
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H11-lamplighter-3m.png",
+       "out/play/hidesee-H11-lamplighter-3m-without.png"
+      ],
+      "t": 52.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H11",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       0.9,
+       13.9
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       2.19,
+       16.58
+      ],
+      "itsRoom": "armour",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.97,
+      "degreesOffTheMiddleOfTheView": 25.7,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3195,
+       "pictures": 369
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 87,
+       "share": 0.0027,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.3,
+        0.519,
+        0.358,
+        0.593
+       ],
+       "meanDifference": 27.7,
+       "greatestDifference": 78.8,
+       "brightnessInFirst": 34.6,
+       "brightnessInSecond": 6.9
+      },
+      "itsBrightness": 34.6,
+      "behindIt": 6.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 156,
+        "meanDifference": 18.5,
+        "itsBrightness": 24,
+        "behindIt": 5.5,
+        "box": [
+         0.3,
+         0.511,
+         0.362,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 113,
+        "meanDifference": 23.7,
+        "itsBrightness": 30.1,
+        "behindIt": 6.4,
+        "box": [
+         0.3,
+         0.519,
+         0.362,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0309,
+       "theGreenBars": 0.0207,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0096,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     0.75,
+     15.15
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 38.2,
+     "keptFromThings": 0.1,
+     "toThePlaceOnTheLine": [
+      3.8,
+      20.07
+     ],
+     "metresFromTheHiddenPlayer": 6.82,
+     "fromTheDockByWayOf": [
+      8.5,
+      26.3
+     ],
+     "metresBackOnTheStatuesWalk": 9.1,
+     "metresToThatPlace": 29.1
+    },
+    "partOfTheView": {
+     "squares": 15
+    },
+    "led": {
+     "ok": true,
+     "pictures": 43,
+     "got": {
+      "at": [
+       4.62,
+       19.48
+      ],
+      "room": "armour",
+      "mode": "chase",
+      "t": 41.75,
+      "metresFromTheHiddenPlayer": 6.71,
+      "offTheLine": 1.01,
+      "slowedAt": 38.5,
+      "itWasAtWhenSlowed": [
+       6.55,
+       21.29
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.25,
+       5.77,
+       3.55,
+       "dock",
+       "patrol",
+       6.3,
+       9.1,
+       11.44,
+       9.97,
+       "led round"
+      ],
+      [
+       33.75,
+       6.05,
+       9.16,
+       "dock",
+       "chase",
+       8.5,
+       15.3,
+       7,
+       7.41,
+       "led round"
+      ],
+      [
+       36.25,
+       7.95,
+       15.35,
+       "armour",
+       "chase",
+       6.3,
+       21.9,
+       7.2,
+       5.96,
+       "led round"
+      ],
+      [
+       38.75,
+       6.4,
+       21.07,
+       "armour",
+       "chase",
+       3.7,
+       20.1,
+       9.04,
+       1.75,
+       "close"
+      ],
+      [
+       41.25,
+       4.89,
+       19.82,
+       "armour",
+       "chase",
+       2.7,
+       18.17,
+       7.14,
+       1.07,
+       "close"
+      ],
+      [
+       41.5,
+       4.7,
+       19.74,
+       "armour",
+       "chase",
+       2.6,
+       17.99,
+       6.97,
+       0.95,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Sentry box)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 43.5,
+      "metres": 6.34,
+      "its": [
+       4.43,
+       19.17
+      ],
+      "mode": "open",
+      "player": [
+       0.9,
+       13.9
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "why": "not a fair pair: [{\"metres\":5.95,\"degreesOff\":33.3,\"clearLine\":false,\"hiddenIn\":\"H11\",\"flashlight\":false,\"roomLit\":false,\"effects\":{\"dark\":false,\"haze\":false,\"strobe\":false},\"faultsBroken\":[],\"over\":false,\"partsLeftOut\":22}]",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H11-listener",
+   "setting": "desktop",
+   "what": "H11, Sentry box (Shut in, armour): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H1",
+   "setting": "desktop",
+   "what": "H1, Crate with a loose side (Shut in, dock): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 9,
+    "spot": "H1",
+    "room": "dock",
+    "wayOut": [
+     0,
+     1.25
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.92,
+     "allTried": [
+      [
+       0,
+       6.5,
+       7.75
+      ],
+      [
+       15,
+       6.7,
+       7.91
+      ],
+      [
+       -15,
+       3.2,
+       4.42
+      ],
+      [
+       30,
+       6.6,
+       7.71
+      ],
+      [
+       -30,
+       1.3,
+       2.46
+      ],
+      [
+       45,
+       9,
+       9.92
+      ],
+      [
+       -45,
+       0.9,
+       1.99
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H1-6m.png",
+       "out/play/hidesee-H1-6m-without.png"
+      ],
+      "t": 47,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H1",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J9"
+      ],
+      "player": [
+       10.9,
+       1.1
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       8.3,
+       6.42
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.92,
+      "degreesOffTheMiddleOfTheView": 26,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2883,
+       "pictures": 449
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 2,
+       "share": 0.0001,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.667,
+        0.519,
+        0.675,
+        0.526
+       ],
+       "meanDifference": 33.2,
+       "greatestDifference": 44.4,
+       "brightnessInFirst": 16.5,
+       "brightnessInSecond": 49.7
+      },
+      "itsBrightness": 16.5,
+      "behindIt": 49.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 61,
+        "meanDifference": 4.8,
+        "itsBrightness": 9.2,
+        "behindIt": 14,
+        "box": [
+         0.658,
+         0.4,
+         0.675,
+         0.57
+        ]
+       },
+       "moreThan8": {
+        "squares": 4,
+        "meanDifference": 21.8,
+        "itsBrightness": 16.7,
+        "behindIt": 38.5,
+        "box": [
+         0.667,
+         0.519,
+         0.675,
+         0.533
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0234,
+       "theGreenBars": 0.0172,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0055,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H1-3m.png",
+       "out/play/hidesee-H1-3m-without.png"
+      ],
+      "t": 54.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H1",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J9"
+      ],
+      "player": [
+       10.9,
+       1.1
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       9.88,
+       3.89
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.97,
+      "degreesOffTheMiddleOfTheView": 20.1,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3333,
+       "pictures": 494
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 4,
+       "share": 0.0001,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.617,
+        0.548,
+        0.633,
+        0.556
+       ],
+       "meanDifference": 40.6,
+       "greatestDifference": 44.8,
+       "brightnessInFirst": 4.6,
+       "brightnessInSecond": 45.2
+      },
+      "itsBrightness": 4.6,
+      "behindIt": 45.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 268,
+        "meanDifference": 4.6,
+        "itsBrightness": 4.9,
+        "behindIt": 9.5,
+        "box": [
+         0.604,
+         0.4,
+         0.675,
+         0.57
+        ]
+       },
+       "moreThan8": {
+        "squares": 4,
+        "meanDifference": 40.6,
+        "itsBrightness": 4.6,
+        "behindIt": 45.2,
+        "box": [
+         0.617,
+         0.548,
+         0.633,
+         0.556
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0231,
+       "theGreenBars": 0.0172,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0052,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "seedsTriedBefore": [
+     {
+      "seed": 8,
+      "brokenInAPicture": [
+       "J3"
+      ]
+     }
+    ],
+    "wayIn": [
+     10.75,
+     2.45
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 33.5,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      5.95,
+      7.3
+     ],
+     "metresFromTheHiddenPlayer": 7.93
+    },
+    "partOfTheView": {
+     "squares": 55
+    },
+    "led": {
+     "ok": true,
+     "pictures": 55,
+     "got": {
+      "at": [
+       7.65,
+       7.19
+      ],
+      "room": "dock",
+      "mode": "chase",
+      "t": 43.75,
+      "metresFromTheHiddenPlayer": 6.9,
+      "offTheLine": 1.12,
+      "slowedAt": 39,
+      "itWasAtWhenSlowed": [
+       6.37,
+       10.44
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.54,
+       33.95,
+       "sculpture",
+       "patrol",
+       8.3,
+       26.5,
+       32.93,
+       20.68,
+       "led"
+      ],
+      [
+       32.75,
+       6.72,
+       26.32,
+       "armour",
+       "chase",
+       6.3,
+       19.7,
+       25.56,
+       13.99,
+       "led"
+      ],
+      [
+       35.25,
+       7.34,
+       18.6,
+       "armour",
+       "chase",
+       8.1,
+       12.3,
+       17.86,
+       8.97,
+       "led"
+      ],
+      [
+       37.75,
+       8.03,
+       11.88,
+       "corridor",
+       "search",
+       5.9,
+       7.3,
+       11.16,
+       4.71,
+       "led"
+      ],
+      [
+       40.25,
+       6.05,
+       9.49,
+       "dock",
+       "chase",
+       6.52,
+       6.73,
+       9.69,
+       1.62,
+       "close"
+      ],
+      [
+       42.75,
+       6.98,
+       7.72,
+       "dock",
+       "chase",
+       8.21,
+       5.04,
+       7.69,
+       1.03,
+       "close"
+      ],
+      [
+       43.5,
+       7.54,
+       7.35,
+       "dock",
+       "chase",
+       8.64,
+       4.61,
+       7.1,
+       1.16,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Crate with a loose side)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 45.25,
+      "metres": 6.6,
+      "its": [
+       7.84,
+       6.95
+      ],
+      "mode": "open",
+      "player": [
+       10.9,
+       1.1
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H1-lamplighter",
+   "setting": "desktop",
+   "what": "H1, Crate with a loose side (Shut in, dock): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "lamp",
+    "seed": 2,
+    "spot": "H1",
+    "room": "dock",
+    "wayOut": [
+     0,
+     1.25
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.92,
+     "allTried": [
+      [
+       0,
+       6.5,
+       7.75
+      ],
+      [
+       15,
+       6.7,
+       7.91
+      ],
+      [
+       -15,
+       3.2,
+       4.42
+      ],
+      [
+       30,
+       6.6,
+       7.71
+      ],
+      [
+       -30,
+       1.3,
+       2.46
+      ],
+      [
+       45,
+       9,
+       9.92
+      ],
+      [
+       -45,
+       0.9,
+       1.99
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H1-lamplighter-6m.png",
+       "out/play/hidesee-H1-lamplighter-6m-without.png"
+      ],
+      "t": 40.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H1",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       10.9,
+       1.1
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       8.07,
+       6.28
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.9,
+      "degreesOffTheMiddleOfTheView": 28.6,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 2517,
+       "pictures": 303
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 4,
+       "share": 0.0001,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.667,
+        0.57,
+        0.675,
+        0.593
+       ],
+       "meanDifference": 46,
+       "greatestDifference": 69.2,
+       "brightnessInFirst": 55.6,
+       "brightnessInSecond": 9.6
+      },
+      "itsBrightness": 55.6,
+      "behindIt": 9.6,
+      "fainter": {
+       "moreThan2": {
+        "squares": 10,
+        "meanDifference": 20.6,
+        "itsBrightness": 35.7,
+        "behindIt": 17.1,
+        "box": [
+         0.667,
+         0.548,
+         0.721,
+         0.593
+        ]
+       },
+       "moreThan8": {
+        "squares": 4,
+        "meanDifference": 46,
+        "itsBrightness": 55.6,
+        "behindIt": 9.6,
+        "box": [
+         0.667,
+         0.57,
+         0.675,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0237,
+       "theGreenBars": 0.0172,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0058,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H1-lamplighter-3m.png",
+       "out/play/hidesee-H1-lamplighter-3m-without.png"
+      ],
+      "t": 48.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H1",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J7"
+      ],
+      "player": [
+       10.9,
+       1.1
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       9.88,
+       3.9
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.98,
+      "degreesOffTheMiddleOfTheView": 20,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 2967,
+       "pictures": 349
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 55,
+       "share": 0.0017,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.592,
+        0.526,
+        0.637,
+        0.578
+       ],
+       "meanDifference": 29.8,
+       "greatestDifference": 74,
+       "brightnessInFirst": 38.4,
+       "brightnessInSecond": 9.4
+      },
+      "itsBrightness": 38.4,
+      "behindIt": 9.4,
+      "fainter": {
+       "moreThan2": {
+        "squares": 151,
+        "meanDifference": 15,
+        "itsBrightness": 21.2,
+        "behindIt": 6.7,
+        "box": [
+         0.592,
+         0.519,
+         0.667,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 85,
+        "meanDifference": 22.8,
+        "itsBrightness": 30.5,
+        "behindIt": 8.5,
+        "box": [
+         0.592,
+         0.519,
+         0.654,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0258,
+       "theGreenBars": 0.0172,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0078,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     10.75,
+     2.45
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 25.2,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      5.95,
+      7.3
+     ],
+     "metresFromTheHiddenPlayer": 7.93,
+     "fromTheDockByWayOf": [
+      7.7,
+      14.7
+     ],
+     "metresBackOnTheStatuesWalk": 9.2,
+     "metresToThatPlace": 16
+    },
+    "partOfTheView": {
+     "squares": 55
+    },
+    "led": {
+     "ok": true,
+     "pictures": 25,
+     "got": {
+      "at": [
+       7.28,
+       7.03
+      ],
+      "room": "dock",
+      "mode": "chase",
+      "t": 37.25,
+      "metresFromTheHiddenPlayer": 6.95,
+      "offTheLine": 0.75,
+      "slowedAt": 34,
+      "itWasAtWhenSlowed": [
+       6.2,
+       9.83
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.25,
+       5.77,
+       3.55,
+       "dock",
+       "patrol",
+       6.3,
+       9.1,
+       5.69,
+       2.78,
+       "led round"
+      ],
+      [
+       33.75,
+       6.05,
+       9.16,
+       "dock",
+       "chase",
+       7.7,
+       14.7,
+       9.41,
+       1.39,
+       "led round"
+      ],
+      [
+       36.25,
+       6.81,
+       7.68,
+       "dock",
+       "chase",
+       8.21,
+       5.04,
+       7.75,
+       0.88,
+       "close"
+      ],
+      [
+       37,
+       7.15,
+       7.19,
+       "dock",
+       "chase",
+       8.64,
+       4.61,
+       7.15,
+       0.77,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Crate with a loose side)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 38.75,
+      "metres": 6.66,
+      "its": [
+       7.5,
+       6.83
+      ],
+      "mode": "open",
+      "player": [
+       10.9,
+       1.1
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H1-listener",
+   "setting": "desktop",
+   "what": "H1, Crate with a loose side (Shut in, dock): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H2",
+   "setting": "desktop",
+   "what": "H2, Under the delivery van (Crouch under, dock): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H2",
+    "room": "dock",
+    "wayOut": [
+     0,
+     1.5
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -30,
+     "clearForMetres": 7,
+     "itsEndFromTheHiddenPlayer": 8.33,
+     "allTried": [
+      [
+       0,
+       3.1,
+       4.6
+      ],
+      [
+       15,
+       3.2,
+       4.67
+      ],
+      [
+       -15,
+       3.2,
+       4.67
+      ],
+      [
+       30,
+       3.6,
+       4.96
+      ],
+      [
+       -30,
+       7,
+       8.33
+      ],
+      [
+       45,
+       4.4,
+       5.56
+      ],
+      [
+       -45,
+       4.4,
+       5.56
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H2-6m.png",
+       "out/play/hidesee-H2-6m-without.png"
+      ],
+      "t": 44.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H2",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       3.8,
+       4.95
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       6.45,
+       10.3
+      ],
+      "itsRoom": "corridor",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.97,
+      "degreesOffTheMiddleOfTheView": 26.4,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2754,
+       "pictures": 434
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 24,
+       "share": 0.0007,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.321,
+        0.43,
+        0.329,
+        0.563
+       ],
+       "meanDifference": 13.2,
+       "greatestDifference": 14.4,
+       "brightnessInFirst": 5.6,
+       "brightnessInSecond": 18.9
+      },
+      "itsBrightness": 5.6,
+      "behindIt": 18.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 105,
+        "meanDifference": 7.7,
+        "itsBrightness": 5.1,
+        "behindIt": 12.8,
+        "box": [
+         0.304,
+         0.385,
+         0.333,
+         0.593
+        ]
+       },
+       "moreThan8": {
+        "squares": 45,
+        "meanDifference": 11.7,
+        "itsBrightness": 6.2,
+        "behindIt": 17.9,
+        "box": [
+         0.321,
+         0.415,
+         0.333,
+         0.578
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0289,
+       "theGreenBars": 0.0141,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0141,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H2-3m.png",
+       "out/play/hidesee-H2-3m-without.png"
+      ],
+      "t": 52.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H2",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       3.8,
+       4.95
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       4.58,
+       7.84
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.99,
+      "degreesOffTheMiddleOfTheView": 15.1,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3219,
+       "pictures": 480
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 36,
+       "share": 0.0011,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.379,
+        0.422,
+        0.396,
+        0.6
+       ],
+       "meanDifference": 16,
+       "greatestDifference": 17.5,
+       "brightnessInFirst": 5.4,
+       "brightnessInSecond": 21.4
+      },
+      "itsBrightness": 5.4,
+      "behindIt": 21.4,
+      "fainter": {
+       "moreThan2": {
+        "squares": 242,
+        "meanDifference": 6.5,
+        "itsBrightness": 6.6,
+        "behindIt": 13,
+        "box": [
+         0.375,
+         0.385,
+         0.425,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 54,
+        "meanDifference": 13.7,
+        "itsBrightness": 5.7,
+        "behindIt": 19.4,
+        "box": [
+         0.379,
+         0.407,
+         0.417,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0282,
+       "theGreenBars": 0.0141,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0134,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     3.75,
+     6.45
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 28.5,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      7.1,
+      12.17
+     ],
+     "metresFromTheHiddenPlayer": 7.93
+    },
+    "partOfTheView": {
+     "squares": 6
+    },
+    "led": {
+     "ok": true,
+     "pictures": 49,
+     "got": {
+      "at": [
+       6.85,
+       10.87
+      ],
+      "room": "corridor",
+      "mode": "chase",
+      "t": 42.25,
+      "metresFromTheHiddenPlayer": 6.66,
+      "offTheLine": 0.43,
+      "slowedAt": 36.5,
+      "itWasAtWhenSlowed": [
+       7.95,
+       14.73
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       8.3,
+       26.5,
+       29.39,
+       9.64,
+       "led"
+      ],
+      [
+       32.75,
+       6.72,
+       26.32,
+       "armour",
+       "chase",
+       6.3,
+       19.7,
+       21.57,
+       7.41,
+       "led"
+      ],
+      [
+       35.25,
+       7.34,
+       18.6,
+       "armour",
+       "chase",
+       8.1,
+       12.3,
+       14.1,
+       3.01,
+       "led"
+      ],
+      [
+       37.75,
+       8.02,
+       13.74,
+       "armour",
+       "goto",
+       6.6,
+       11.3,
+       9.75,
+       0.01,
+       "close"
+      ],
+      [
+       40.25,
+       7.93,
+       12.04,
+       "corridor",
+       "chase",
+       5.9,
+       10.09,
+       8.21,
+       0.78,
+       "close"
+      ],
+      [
+       42,
+       6.96,
+       11.04,
+       "corridor",
+       "chase",
+       5.2,
+       8.87,
+       6.86,
+       0.44,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Under the delivery van)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 43.75,
+      "metres": 6.36,
+      "its": [
+       6.67,
+       10.63
+      ],
+      "mode": "open",
+      "player": [
+       3.8,
+       4.95
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H2-lamplighter",
+   "setting": "desktop",
+   "what": "H2, Under the delivery van (Crouch under, dock): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 7,
+    "spot": "H2",
+    "room": "dock",
+    "wayOut": [
+     0,
+     1.5
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -30,
+     "clearForMetres": 7,
+     "itsEndFromTheHiddenPlayer": 8.33,
+     "allTried": [
+      [
+       0,
+       3.1,
+       4.6
+      ],
+      [
+       15,
+       3.2,
+       4.67
+      ],
+      [
+       -15,
+       3.2,
+       4.67
+      ],
+      [
+       30,
+       3.6,
+       4.96
+      ],
+      [
+       -30,
+       7,
+       8.33
+      ],
+      [
+       45,
+       4.4,
+       5.56
+      ],
+      [
+       -45,
+       4.4,
+       5.56
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H2-lamplighter-6m.png",
+       "out/play/hidesee-H2-lamplighter-6m-without.png"
+      ],
+      "t": 41.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H2",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       3.8,
+       4.95
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       6.42,
+       10.25
+      ],
+      "itsRoom": "corridor",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.91,
+      "degreesOffTheMiddleOfTheView": 26.3,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 2562,
+       "pictures": 303
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 55,
+       "share": 0.0017,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.3,
+        0.422,
+        0.342,
+        0.607
+       ],
+       "meanDifference": 30.6,
+       "greatestDifference": 161.7,
+       "brightnessInFirst": 37.9,
+       "brightnessInSecond": 8.1
+      },
+      "itsBrightness": 37.9,
+      "behindIt": 8.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 131,
+        "meanDifference": 16.5,
+        "itsBrightness": 25.3,
+        "behindIt": 9.3,
+        "box": [
+         0.296,
+         0.422,
+         0.342,
+         0.622
+        ]
+       },
+       "moreThan8": {
+        "squares": 81,
+        "meanDifference": 24.1,
+        "itsBrightness": 32,
+        "behindIt": 8.7,
+        "box": [
+         0.3,
+         0.422,
+         0.342,
+         0.615
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0345,
+       "theGreenBars": 0.0141,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0197,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H2-lamplighter-3m.png",
+       "out/play/hidesee-H2-lamplighter-3m-without.png"
+      ],
+      "t": 49.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H2",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       3.8,
+       4.95
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       4.54,
+       7.79
+      ],
+      "itsRoom": "dock",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.93,
+      "degreesOffTheMiddleOfTheView": 14.6,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3027,
+       "pictures": 349
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 34,
+       "share": 0.001,
+       "meanDifferenceOfAll": 0.2,
+       "box": [
+        0.4,
+        0.437,
+        0.517,
+        0.481
+       ],
+       "meanDifference": 92.1,
+       "greatestDifference": 162.5,
+       "brightnessInFirst": 101.6,
+       "brightnessInSecond": 9.5
+      },
+      "itsBrightness": 101.6,
+      "behindIt": 9.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 393,
+        "meanDifference": 12.8,
+        "itsBrightness": 22.9,
+        "behindIt": 10.8,
+        "box": [
+         0.375,
+         0.393,
+         0.529,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 67,
+        "meanDifference": 51.5,
+        "itsBrightness": 60.7,
+        "behindIt": 10.1,
+        "box": [
+         0.388,
+         0.422,
+         0.521,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0354,
+       "theGreenBars": 0.014,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0206,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     3.75,
+     6.45
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 30.1,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      7.1,
+      12.17
+     ],
+     "metresFromTheHiddenPlayer": 7.93,
+     "fromTheDockByWayOf": [
+      6.3,
+      19.1
+     ],
+     "metresBackOnTheStatuesWalk": 9.1,
+     "metresToThatPlace": 21
+    },
+    "partOfTheView": {
+     "squares": 6
+    },
+    "led": {
+     "ok": true,
+     "pictures": 31,
+     "got": {
+      "at": [
+       6.87,
+       10.91
+      ],
+      "room": "corridor",
+      "mode": "chase",
+      "t": 38.75,
+      "metresFromTheHiddenPlayer": 6.7,
+      "offTheLine": 0.43,
+      "slowedAt": 35.75,
+      "itWasAtWhenSlowed": [
+       8.18,
+       14
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.25,
+       5.77,
+       3.55,
+       "dock",
+       "patrol",
+       6.3,
+       9.1,
+       2.42,
+       3.16,
+       "led round"
+      ],
+      [
+       33.75,
+       6.05,
+       9.16,
+       "dock",
+       "chase",
+       8.5,
+       15.3,
+       4.77,
+       0.59,
+       "led round"
+      ],
+      [
+       36.25,
+       7.96,
+       12.56,
+       "armour",
+       "chase",
+       6.1,
+       10.43,
+       8.67,
+       0.55,
+       "close"
+      ],
+      [
+       38.5,
+       6.98,
+       11.07,
+       "corridor",
+       "chase",
+       5.2,
+       8.87,
+       6.9,
+       0.44,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Under the delivery van)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 40.25,
+      "metres": 6.4,
+      "its": [
+       6.7,
+       10.66
+      ],
+      "mode": "open",
+      "player": [
+       3.8,
+       4.95
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H2-listener",
+   "setting": "desktop",
+   "what": "H2, Under the delivery van (Crouch under, dock): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17",
+   "setting": "desktop",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H17",
+    "room": "antiq",
+    "wayOut": [
+     0,
+     -1
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 1.3,
+     "itsEndFromTheHiddenPlayer": 2.13,
+     "allTried": [
+      [
+       0,
+       1,
+       2
+      ],
+      [
+       15,
+       1,
+       1.98
+      ],
+      [
+       -15,
+       1,
+       1.98
+      ],
+      [
+       30,
+       1.1,
+       2.03
+      ],
+      [
+       -30,
+       1.1,
+       2.03
+      ],
+      [
+       45,
+       1.3,
+       2.13
+      ],
+      [
+       -45,
+       1.3,
+       2.13
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 2.13 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 5,
+    "spot": "H18",
+    "room": "antiq",
+    "wayOut": [
+     0,
+     1.1
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 30,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.97,
+     "allTried": [
+      [
+       0,
+       2,
+       3.1
+      ],
+      [
+       15,
+       2.1,
+       3.18
+      ],
+      [
+       -15,
+       1.3,
+       2.38
+      ],
+      [
+       30,
+       9,
+       9.97
+      ],
+      [
+       -30,
+       0.7,
+       1.74
+      ],
+      [
+       45,
+       3,
+       3.86
+      ],
+      [
+       -45,
+       0.5,
+       1.5
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {},
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 52.4,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      54.1,
+      24.16
+     ],
+     "metresFromTheHiddenPlayer": 7.97
+    },
+    "partOfTheView": {
+     "squares": 9
+    },
+    "led": {
+     "ok": false,
+     "error": "it came nearer than that part of the view without having been in it (it was at 51.12, 23.48 when it was slowed)",
+     "pictures": 78,
+     "itsWay": [
+      [
+       30.25,
+       8.54,
+       33.95,
+       "sculpture",
+       "patrol",
+       16.7,
+       36.1,
+       51.91,
+       34.56,
+       "led"
+      ],
+      [
+       32.75,
+       16.38,
+       33.58,
+       "sculpture",
+       "chase",
+       24.7,
+       33.1,
+       44.43,
+       27.96,
+       "led"
+      ],
+      [
+       35.25,
+       24.18,
+       32.45,
+       "lobby",
+       "chase",
+       29.9,
+       29.5,
+       36.82,
+       21.77,
+       "led"
+      ],
+      [
+       37.75,
+       30.62,
+       28.48,
+       "hall",
+       "chase",
+       35.1,
+       22.9,
+       29.32,
+       18.18,
+       "led"
+      ],
+      [
+       40.25,
+       36.18,
+       22.83,
+       "hall",
+       "chase",
+       43.3,
+       22.3,
+       22.2,
+       16.19,
+       "led"
+      ],
+      [
+       42.75,
+       44.13,
+       22.55,
+       "antiq",
+       "chase",
+       51.1,
+       23.5,
+       14.57,
+       9.44,
+       "led"
+      ],
+      [
+       45.25,
+       51.32,
+       23.45,
+       "antiq",
+       "chase",
+       54.1,
+       24.1,
+       9,
+       2.76,
+       "close"
+      ],
+      [
+       47.75,
+       53.23,
+       23.06,
+       "antiq",
+       "chase",
+       55.6,
+       21.56,
+       7.47,
+       1.3,
+       "close"
+      ],
+      [
+       49.25,
+       54.16,
+       22.32,
+       "antiq",
+       "chase",
+       56.3,
+       20.35,
+       6.34,
+       0.87,
+       "close"
+      ]
+     ]
+    }
+   },
+   "why": "the Statue was not brought into the part of the view 6.5 to 6.9 m from the hidden player's place in 19.5 s (it came nearer than that part of the view without having been in it (it was at 51.12, 23.48 when it was slowed))",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H12",
+   "setting": "desktop",
+   "what": "H12, Campaign tent (Soft cover, armour): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H12",
+    "room": "armour",
+    "wayOut": [
+     -2.1,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 11.1,
+     "allTried": [
+      [
+       0,
+       9,
+       11.1
+      ],
+      [
+       15,
+       6.4,
+       8.45
+      ],
+      [
+       -15,
+       5.9,
+       7.95
+      ],
+      [
+       30,
+       9,
+       10.87
+      ],
+      [
+       -30,
+       7.7,
+       9.58
+      ],
+      [
+       45,
+       7.1,
+       8.71
+      ],
+      [
+       -45,
+       2.2,
+       3.97
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H12-6m.png",
+       "out/play/hidesee-H12-6m-without.png"
+      ],
+      "t": 34.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H12",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       14.6,
+       28
+      ],
+      "viewYaw": 1.571,
+      "itsPlace": [
+       9.01,
+       30.04
+      ],
+      "itsRoom": "sculpture",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.95,
+      "degreesOffTheMiddleOfTheView": 20,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2133,
+       "pictures": 393
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 96,
+       "share": 0.003,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.354,
+        0.43,
+        0.379,
+        0.585
+       ],
+       "meanDifference": 21.3,
+       "greatestDifference": 35.7,
+       "brightnessInFirst": 5.7,
+       "brightnessInSecond": 27.1
+      },
+      "itsBrightness": 5.7,
+      "behindIt": 27.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 177,
+        "meanDifference": 14.7,
+        "itsBrightness": 6.3,
+        "behindIt": 21,
+        "box": [
+         0.354,
+         0.393,
+         0.388,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 124,
+        "meanDifference": 18.7,
+        "itsBrightness": 5.9,
+        "behindIt": 24.6,
+        "box": [
+         0.354,
+         0.415,
+         0.379,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0135,
+       "theGreenBars": 0.0068,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.006,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H12-3m.png",
+       "out/play/hidesee-H12-3m-without.png"
+      ],
+      "takenEarlyAtTheWayIn": {
+       "metresFromTheWayIn": 1.21,
+       "note": "a deep spot: it stood at the way in before it was within 3 m; the picture was taken up to 0.28 m early and it was slowed to 0.02 m/s for the pictures"
+      },
+      "t": 41.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H12",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       14.6,
+       28
+      ],
+      "viewYaw": 1.571,
+      "itsPlace": [
+       11.42,
+       28.68
+      ],
+      "itsRoom": "armour",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 3.25,
+      "degreesOffTheMiddleOfTheView": 12.1,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2553,
+       "pictures": 439
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 15,
+       "share": 0.0005,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.371,
+        0.474,
+        0.383,
+        0.541
+       ],
+       "meanDifference": 21.4,
+       "greatestDifference": 27,
+       "brightnessInFirst": 6.5,
+       "brightnessInSecond": 27.9
+      },
+      "itsBrightness": 6.5,
+      "behindIt": 27.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 230,
+        "meanDifference": 5.8,
+        "itsBrightness": 5.8,
+        "behindIt": 11.5,
+        "box": [
+         0.367,
+         0.393,
+         0.45,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 29,
+        "meanDifference": 15.6,
+        "itsBrightness": 7.1,
+        "behindIt": 22.7,
+        "box": [
+         0.367,
+         0.437,
+         0.388,
+         0.541
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0156,
+       "theGreenBars": 0.0068,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0081,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     12.55,
+     28.25
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 10.2,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      6.7,
+      28
+     ],
+     "metresFromTheHiddenPlayer": 7.9
+    },
+    "partOfTheView": {
+     "squares": 79
+    },
+    "led": {
+     "ok": true,
+     "pictures": 8,
+     "got": {
+      "at": [
+       8.18,
+       30.3
+      ],
+      "room": "sculpture",
+      "mode": "chase",
+      "t": 32,
+      "metresFromTheHiddenPlayer": 6.82,
+      "offTheLine": 2.3,
+      "slowedAt": 31.25,
+      "itWasAtWhenSlowed": [
+       7.92,
+       30.86
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       6.7,
+       28.1,
+       8.49,
+       5.95,
+       "led"
+      ],
+      [
+       31.75,
+       7.78,
+       30.48,
+       "sculpture",
+       "chase",
+       8.9,
+       28,
+       7.26,
+       2.48,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Campaign tent)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 33.5,
+      "metres": 6.33,
+      "its": [
+       8.71,
+       30.31
+      ],
+      "mode": "open",
+      "player": [
+       14.6,
+       28
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H13",
+   "setting": "desktop",
+   "what": "H13, Sheeted scaffold (Soft cover, sculpture): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H13",
+    "room": "sculpture",
+    "wayOut": [
+     1.75,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 8.9,
+     "itsEndFromTheHiddenPlayer": 10.65,
+     "allTried": [
+      [
+       0,
+       8.9,
+       10.65
+      ],
+      [
+       15,
+       2.1,
+       3.82
+      ],
+      [
+       -15,
+       6.7,
+       8.4
+      ],
+      [
+       30,
+       2.2,
+       3.82
+      ],
+      [
+       -30,
+       2.1,
+       3.72
+      ],
+      [
+       45,
+       9,
+       10.31
+      ],
+      [
+       -45,
+       1.5,
+       3
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {},
+    "wayIn": [
+     3.45,
+     31.75
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 6.7,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      9.45,
+      31.5
+     ],
+     "metresFromTheHiddenPlayer": 7.95
+    },
+    "partOfTheView": {
+     "squares": 34
+    },
+    "led": {
+     "ok": false,
+     "error": "it came nearer than that part of the view without having been in it (it was at 8.55, 33.95 when it was slowed)",
+     "pictures": 8,
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       7.25,
+       31.5,
+       7.46,
+       2.45,
+       "close"
+      ],
+      [
+       31.75,
+       7.69,
+       33.08,
+       "sculpture",
+       "chase",
+       5.45,
+       31.5,
+       6.39,
+       1.58,
+       "close"
+      ]
+     ]
+    }
+   },
+   "why": "the Statue was not brought into the part of the view 6.5 to 6.9 m from the hidden player's place in 2 s (it came nearer than that part of the view without having been in it (it was at 8.55, 33.95 when it was slowed))",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H14",
+   "setting": "desktop",
+   "what": "H14, The crate the bronze came in (Shut in, sculpture): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 15,
+    "spot": "H14",
+    "room": "sculpture",
+    "wayOut": [
+     0,
+     -1.35
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 15,
+     "clearForMetres": 7.4,
+     "itsEndFromTheHiddenPlayer": 8.71,
+     "allTried": [
+      [
+       0,
+       2.1,
+       3.45
+      ],
+      [
+       15,
+       7.4,
+       8.71
+      ],
+      [
+       -15,
+       2.2,
+       3.52
+      ],
+      [
+       30,
+       7.3,
+       8.5
+      ],
+      [
+       -30,
+       5.7,
+       6.9
+      ],
+      [
+       45,
+       4.7,
+       5.73
+      ],
+      [
+       -45,
+       9,
+       10
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {},
+    "wayIn": [
+     16.25,
+     37.55
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 10.6,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      17.91,
+      31.27
+     ],
+     "metresFromTheHiddenPlayer": 7.91
+    },
+    "partOfTheView": {
+     "squares": 60
+    },
+    "led": {
+     "ok": false,
+     "error": "it came nearer than that part of the view without having been in it (it was at 15.45, 32.35 when it was slowed)",
+     "pictures": 11,
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       15.7,
+       33.5,
+       9.17,
+       8.35,
+       "led"
+      ],
+      [
+       32.5,
+       15.45,
+       32.35,
+       "sculpture",
+       "chase",
+       17.03,
+       34.56,
+       6.69,
+       2.1,
+       "close"
+      ]
+     ]
+    }
+   },
+   "why": "the Statue was not brought into the part of the view 6.5 to 6.9 m from the hidden player's place in 2.75 s (it came nearer than that part of the view without having been in it (it was at 15.45, 32.35 when it was slowed))",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H19",
+   "setting": "desktop",
+   "what": "H19, Curtained drawings alcove (Soft cover, paintings): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H19",
+    "room": "paintings",
+    "wayOut": [
+     0,
+     -1
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 7.9,
+     "itsEndFromTheHiddenPlayer": 8.9,
+     "allTried": [
+      [
+       0,
+       7.9,
+       8.9
+      ],
+      [
+       15,
+       8.1,
+       9.07
+      ],
+      [
+       -15,
+       6.3,
+       7.27
+      ],
+      [
+       30,
+       3.8,
+       4.69
+      ],
+      [
+       -30,
+       3.3,
+       4.2
+      ],
+      [
+       45,
+       4.7,
+       5.45
+      ],
+      [
+       -45,
+       2.4,
+       3.19
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H19-6m.png",
+       "out/play/hidesee-H19-6m-without.png"
+      ],
+      "t": 48.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H19",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       47.6,
+       39.3
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       46.95,
+       33.37
+      ],
+      "itsRoom": "paintings",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.97,
+      "degreesOffTheMiddleOfTheView": 6.3,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2959,
+       "pictures": 459
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 149,
+        "meanDifference": 3.9,
+        "itsBrightness": 4.9,
+        "behindIt": 8.7,
+        "box": [
+         0.446,
+         0.4,
+         0.483,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0363,
+       "theGreenBars": 0.0297,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0059,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H19-3m.png",
+       "out/play/hidesee-H19-3m-without.png"
+      ],
+      "t": 56,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H19",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       47.6,
+       39.3
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       47.5,
+       36.38
+      ],
+      "itsRoom": "paintings",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.92,
+      "degreesOffTheMiddleOfTheView": 2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3424,
+       "pictures": 507
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0.1,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 360,
+        "meanDifference": 4.3,
+        "itsBrightness": 4.8,
+        "behindIt": 9.1,
+        "box": [
+         0.429,
+         0.4,
+         0.517,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.036,
+       "theGreenBars": 0.0297,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0056,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     47.75,
+     38.05
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 41.3,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      47.6,
+      31.4
+     ],
+     "metresFromTheHiddenPlayer": 7.9
+    },
+    "partOfTheView": {
+     "squares": 32
+    },
+    "led": {
+     "ok": true,
+     "pictures": 61,
+     "got": {
+      "at": [
+       46.6,
+       32.55
+      ],
+      "room": "paintings",
+      "mode": "chase",
+      "t": 45.25,
+      "metresFromTheHiddenPlayer": 6.82,
+      "offTheLine": 1,
+      "slowedAt": 41.75,
+      "itWasAtWhenSlowed": [
+       44.35,
+       31.47
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       16.7,
+       36.1,
+       39.41,
+       39.05,
+       "led"
+      ],
+      [
+       32.75,
+       16.38,
+       33.58,
+       "sculpture",
+       "chase",
+       24.7,
+       33.1,
+       31.74,
+       31.22,
+       "led"
+      ],
+      [
+       35.25,
+       24.18,
+       32.45,
+       "lobby",
+       "chase",
+       30.7,
+       30.7,
+       24.4,
+       23.42,
+       "led"
+      ],
+      [
+       37.75,
+       31.73,
+       31.55,
+       "lobby",
+       "chase",
+       39.3,
+       31.7,
+       17.66,
+       15.87,
+       "led"
+      ],
+      [
+       40.25,
+       39.63,
+       31.92,
+       "lobby",
+       "chase",
+       47.1,
+       31.3,
+       10.86,
+       7.97,
+       "led"
+      ],
+      [
+       42.75,
+       45.15,
+       31.55,
+       "paintings",
+       "chase",
+       47.6,
+       32.8,
+       8.13,
+       2.45,
+       "close"
+      ],
+      [
+       45,
+       46.51,
+       32.37,
+       "paintings",
+       "chase",
+       47.6,
+       35,
+       7.02,
+       1.09,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Curtained drawings alcove)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 46.75,
+      "metres": 6.54,
+      "its": [
+       46.73,
+       32.82
+      ],
+      "mode": "open",
+      "player": [
+       47.6,
+       39.3
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H19-lamplighter",
+   "setting": "desktop",
+   "what": "H19, Curtained drawings alcove (Soft cover, paintings): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 14,
+    "spot": "H19",
+    "room": "paintings",
+    "wayOut": [
+     0,
+     -1
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 7.9,
+     "itsEndFromTheHiddenPlayer": 8.9,
+     "allTried": [
+      [
+       0,
+       7.9,
+       8.9
+      ],
+      [
+       15,
+       8.1,
+       9.07
+      ],
+      [
+       -15,
+       6.3,
+       7.27
+      ],
+      [
+       30,
+       3.8,
+       4.69
+      ],
+      [
+       -30,
+       3.3,
+       4.2
+      ],
+      [
+       45,
+       4.7,
+       5.45
+      ],
+      [
+       -45,
+       2.4,
+       3.19
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H19-lamplighter-6m.png",
+       "out/play/hidesee-H19-lamplighter-6m-without.png"
+      ],
+      "t": 57.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H19",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       47.6,
+       39.3
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       46.95,
+       33.42
+      ],
+      "itsRoom": "paintings",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.92,
+      "degreesOffTheMiddleOfTheView": 6.3,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3539,
+       "pictures": 368
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 19,
+       "share": 0.0006,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.45,
+        0.504,
+        0.471,
+        0.57
+       ],
+       "meanDifference": 51.2,
+       "greatestDifference": 157.6,
+       "brightnessInFirst": 60.9,
+       "brightnessInSecond": 9.7
+      },
+      "itsBrightness": 60.9,
+      "behindIt": 9.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 80,
+        "meanDifference": 17.1,
+        "itsBrightness": 25.9,
+        "behindIt": 8.8,
+        "box": [
+         0.442,
+         0.504,
+         0.475,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 37,
+        "meanDifference": 31.1,
+        "itsBrightness": 41.1,
+        "behindIt": 9.9,
+        "box": [
+         0.446,
+         0.504,
+         0.471,
+         0.57
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0382,
+       "theGreenBars": 0.0297,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0077,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H19-lamplighter-3m.png",
+       "out/play/hidesee-H19-lamplighter-3m-without.png"
+      ],
+      "t": 65.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H19",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       47.6,
+       39.3
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       47.48,
+       36.34
+      ],
+      "itsRoom": "paintings",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.96,
+      "degreesOffTheMiddleOfTheView": 2.3,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3989,
+       "pictures": 413
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 50,
+       "share": 0.0015,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.496,
+        0.519,
+        0.529,
+        0.57
+       ],
+       "meanDifference": 39,
+       "greatestDifference": 78.6,
+       "brightnessInFirst": 48.5,
+       "brightnessInSecond": 9.5
+      },
+      "itsBrightness": 48.5,
+      "behindIt": 9.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 141,
+        "meanDifference": 17.7,
+        "itsBrightness": 25.4,
+        "behindIt": 7.7,
+        "box": [
+         0.458,
+         0.511,
+         0.529,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 73,
+        "meanDifference": 29.7,
+        "itsBrightness": 38.9,
+        "behindIt": 9.2,
+        "box": [
+         0.471,
+         0.511,
+         0.529,
+         0.578
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0388,
+       "theGreenBars": 0.0297,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0084,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "seedsTriedBefore": [
+     {
+      "seed": 7,
+      "brokenInAPicture": [
+       "J1"
+      ]
+     }
+    ],
+    "wayIn": [
+     47.75,
+     38.05
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 64.2,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      47.6,
+      31.4
+     ],
+     "metresFromTheHiddenPlayer": 7.9,
+     "fromTheDockByWayOf": [
+      38.7,
+      31.7
+     ],
+     "metresBackOnTheStatuesWalk": 9.2,
+     "metresToThatPlace": 55.1
+    },
+    "partOfTheView": {
+     "squares": 32
+    },
+    "led": {
+     "ok": true,
+     "pictures": 93,
+     "got": {
+      "at": [
+       46.6,
+       32.55
+      ],
+      "room": "paintings",
+      "mode": "chase",
+      "t": 54.5,
+      "metresFromTheHiddenPlayer": 6.82,
+      "offTheLine": 1,
+      "slowedAt": 51.25,
+      "itWasAtWhenSlowed": [
+       44.55,
+       31.49
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.5,
+       6.12,
+       3.55,
+       "dock",
+       "patrol",
+       6.1,
+       9.5,
+       54.76,
+       41.48,
+       "led round"
+      ],
+      [
+       34,
+       6.05,
+       9.51,
+       "dock",
+       "chase",
+       8.9,
+       15.5,
+       51.13,
+       41.55,
+       "led round"
+      ],
+      [
+       36.5,
+       9.71,
+       15.43,
+       "armour",
+       "chase",
+       15.7,
+       18.5,
+       44.78,
+       37.89,
+       "led round"
+      ],
+      [
+       39,
+       15.37,
+       18.84,
+       "armour",
+       "chase",
+       21.5,
+       20.7,
+       38.18,
+       32.23,
+       "led round"
+      ],
+      [
+       41.5,
+       21.13,
+       21.59,
+       "hall",
+       "chase",
+       26.1,
+       25.3,
+       31.85,
+       26.47,
+       "led round"
+      ],
+      [
+       44,
+       26.78,
+       25.52,
+       "hall",
+       "chase",
+       31.3,
+       30.7,
+       24.97,
+       20.82,
+       "led round"
+      ],
+      [
+       46.5,
+       31.44,
+       30.61,
+       "lobby",
+       "chase",
+       38.7,
+       31.7,
+       18.35,
+       16.16,
+       "led round"
+      ],
+      [
+       49,
+       38.25,
+       31.45,
+       "lobby",
+       "chase",
+       46.1,
+       31.3,
+       12.21,
+       9.35,
+       "led"
+      ],
+      [
+       51.5,
+       44.75,
+       31.52,
+       "paintings",
+       "chase",
+       47.7,
+       31.3,
+       8.29,
+       2.85,
+       "close"
+      ],
+      [
+       54,
+       46.41,
+       32.2,
+       "paintings",
+       "chase",
+       47.6,
+       34.8,
+       7.2,
+       1.19,
+       "close"
+      ],
+      [
+       54.25,
+       46.51,
+       32.37,
+       "paintings",
+       "chase",
+       47.6,
+       35,
+       7.02,
+       1.09,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Curtained drawings alcove)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 56.25,
+      "metres": 6.48,
+      "its": [
+       46.76,
+       32.87
+      ],
+      "mode": "open",
+      "player": [
+       47.6,
+       39.3
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H19-listener",
+   "setting": "desktop",
+   "what": "H19, Curtained drawings alcove (Soft cover, paintings): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H20",
+   "setting": "desktop",
+   "what": "H20, Confessional (Shut in, paintings): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 5,
+    "spot": "H20",
+    "room": "paintings",
+    "wayOut": [
+     -1.1,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 2.4,
+     "itsEndFromTheHiddenPlayer": 3.27,
+     "allTried": [
+      [
+       0,
+       1.2,
+       2.3
+      ],
+      [
+       15,
+       1.2,
+       2.28
+      ],
+      [
+       -15,
+       1.2,
+       2.28
+      ],
+      [
+       30,
+       1.3,
+       2.32
+      ],
+      [
+       -30,
+       1.3,
+       2.32
+      ],
+      [
+       45,
+       2.4,
+       3.27
+      ],
+      [
+       -45,
+       1.6,
+       2.5
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 3.27 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H21",
+   "setting": "desktop",
+   "what": "H21, Cloakroom rail (Soft cover, lobby): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 5,
+    "spot": "H21",
+    "room": "lobby",
+    "wayOut": [
+     -1,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 15,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.97,
+     "allTried": [
+      [
+       0,
+       6,
+       7
+      ],
+      [
+       15,
+       9,
+       9.97
+      ],
+      [
+       -15,
+       9,
+       9.97
+      ],
+      [
+       30,
+       7.4,
+       8.28
+      ],
+      [
+       -30,
+       6.8,
+       7.68
+      ],
+      [
+       45,
+       2.7,
+       3.48
+      ],
+      [
+       -45,
+       5.2,
+       5.95
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H21-6m.png",
+       "out/play/hidesee-H21-6m-without.png"
+      ],
+      "t": 42.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H21",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       33.4,
+       35.85
+      ],
+      "viewYaw": -4.712,
+      "itsPlace": [
+       27.55,
+       34.53
+      ],
+      "itsRoom": "lobby",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 6,
+      "degreesOffTheMiddleOfTheView": 12.7,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2628,
+       "pictures": 432
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 7,
+       "share": 0.0002,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.575,
+        0.467,
+        0.588,
+        0.563
+       ],
+       "meanDifference": 16.3,
+       "greatestDifference": 21.7,
+       "brightnessInFirst": 4.5,
+       "brightnessInSecond": 20.9
+      },
+      "itsBrightness": 4.5,
+      "behindIt": 20.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 160,
+        "meanDifference": 6.4,
+        "itsBrightness": 5.5,
+        "behindIt": 12,
+        "box": [
+         0.542,
+         0.4,
+         0.6,
+         0.578
+        ]
+       },
+       "moreThan8": {
+        "squares": 51,
+        "meanDifference": 10.5,
+        "itsBrightness": 5.5,
+        "behindIt": 16,
+        "box": [
+         0.55,
+         0.43,
+         0.596,
+         0.563
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.071,
+       "theGreenBars": 0.03,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0403,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H21-3m.png",
+       "out/play/hidesee-H21-3m-without.png"
+      ],
+      "t": 50.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H21",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       33.4,
+       35.85
+      ],
+      "viewYaw": -4.712,
+      "itsPlace": [
+       30.44,
+       35.45
+      ],
+      "itsRoom": "lobby",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.99,
+      "degreesOffTheMiddleOfTheView": 7.7,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3093,
+       "pictures": 478
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 44,
+       "share": 0.0014,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.55,
+        0.467,
+        0.571,
+        0.563
+       ],
+       "meanDifference": 15.3,
+       "greatestDifference": 25.1,
+       "brightnessInFirst": 5.1,
+       "brightnessInSecond": 20.5
+      },
+      "itsBrightness": 5.1,
+      "behindIt": 20.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 330,
+        "meanDifference": 6.7,
+        "itsBrightness": 4.9,
+        "behindIt": 11.6,
+        "box": [
+         0.521,
+         0.4,
+         0.596,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 92,
+        "meanDifference": 12.6,
+        "itsBrightness": 5.1,
+        "behindIt": 17.7,
+        "box": [
+         0.55,
+         0.437,
+         0.588,
+         0.563
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.07,
+       "theGreenBars": 0.03,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0393,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "seedsTriedBefore": [
+     {
+      "seed": 0,
+      "brokenInAPicture": [
+       "J5"
+      ]
+     }
+    ],
+    "wayIn": [
+     32.05,
+     35.75
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 17.9,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      25.64,
+      34.04
+     ],
+     "metresFromTheHiddenPlayer": 7.97
+    },
+    "partOfTheView": {
+     "squares": 73
+    },
+    "led": {
+     "ok": true,
+     "pictures": 40,
+     "got": {
+      "at": [
+       26.77,
+       34.48
+      ],
+      "room": "lobby",
+      "mode": "chase",
+      "t": 40,
+      "metresFromTheHiddenPlayer": 6.77,
+      "offTheLine": 0.13,
+      "slowedAt": 34.75,
+      "itWasAtWhenSlowed": [
+       22.67,
+       34.01
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.54,
+       33.95,
+       "sculpture",
+       "patrol",
+       16.7,
+       36.1,
+       24.93,
+       4.34,
+       "led"
+      ],
+      [
+       32.75,
+       16.38,
+       33.58,
+       "sculpture",
+       "chase",
+       24.7,
+       33.5,
+       17.17,
+       1.95,
+       "led"
+      ],
+      [
+       35.25,
+       23.13,
+       33.74,
+       "lobby",
+       "chase",
+       25.83,
+       34.09,
+       10.48,
+       0.36,
+       "close"
+      ],
+      [
+       37.75,
+       25.13,
+       33.74,
+       "lobby",
+       "chase",
+       27.76,
+       34.61,
+       8.53,
+       0.16,
+       "close"
+      ],
+      [
+       39.75,
+       26.59,
+       34.4,
+       "lobby",
+       "chase",
+       29.31,
+       35.02,
+       6.96,
+       0.1,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Cloakroom rail)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 41.5,
+      "metres": 6.47,
+      "its": [
+       27.06,
+       34.55
+      ],
+      "mode": "open",
+      "player": [
+       33.4,
+       35.85
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H21-lamplighter",
+   "setting": "desktop",
+   "what": "H21, Cloakroom rail (Soft cover, lobby): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 2,
+    "spot": "H21",
+    "room": "lobby",
+    "wayOut": [
+     -1,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 15,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.97,
+     "allTried": [
+      [
+       0,
+       6,
+       7
+      ],
+      [
+       15,
+       9,
+       9.97
+      ],
+      [
+       -15,
+       9,
+       9.97
+      ],
+      [
+       30,
+       7.4,
+       8.28
+      ],
+      [
+       -30,
+       6.8,
+       7.68
+      ],
+      [
+       45,
+       2.7,
+       3.48
+      ],
+      [
+       -45,
+       5.2,
+       5.95
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H21-lamplighter-6m.png",
+       "out/play/hidesee-H21-lamplighter-6m-without.png"
+      ],
+      "t": 55.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H21",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       33.4,
+       35.85
+      ],
+      "viewYaw": -4.712,
+      "itsPlace": [
+       27.61,
+       34.52
+      ],
+      "itsRoom": "lobby",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.94,
+      "degreesOffTheMiddleOfTheView": 12.9,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3386,
+       "pictures": 357
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 18,
+       "share": 0.0006,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.596,
+        0.519,
+        0.613,
+        0.593
+       ],
+       "meanDifference": 49,
+       "greatestDifference": 120.7,
+       "brightnessInFirst": 56.4,
+       "brightnessInSecond": 7.4
+      },
+      "itsBrightness": 56.4,
+      "behindIt": 7.4,
+      "fainter": {
+       "moreThan2": {
+        "squares": 103,
+        "meanDifference": 13.5,
+        "itsBrightness": 21.1,
+        "behindIt": 8.4,
+        "box": [
+         0.567,
+         0.511,
+         0.613,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 33,
+        "meanDifference": 31,
+        "itsBrightness": 39.2,
+        "behindIt": 9.6,
+        "box": [
+         0.571,
+         0.511,
+         0.613,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0731,
+       "theGreenBars": 0.0301,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0423,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H21-lamplighter-3m.png",
+       "out/play/hidesee-H21-lamplighter-3m-without.png"
+      ],
+      "t": 63,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H21",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       33.4,
+       35.85
+      ],
+      "viewYaw": -4.712,
+      "itsPlace": [
+       30.5,
+       35.45
+      ],
+      "itsRoom": "lobby",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.93,
+      "degreesOffTheMiddleOfTheView": 7.9,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3851,
+       "pictures": 403
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 49,
+       "share": 0.0015,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.521,
+        0.504,
+        0.563,
+        0.57
+       ],
+       "meanDifference": 42.9,
+       "greatestDifference": 81.9,
+       "brightnessInFirst": 52.9,
+       "brightnessInSecond": 10
+      },
+      "itsBrightness": 52.9,
+      "behindIt": 10,
+      "fainter": {
+       "moreThan2": {
+        "squares": 153,
+        "meanDifference": 18,
+        "itsBrightness": 25.7,
+        "behindIt": 8.1,
+        "box": [
+         0.517,
+         0.496,
+         0.583,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 82,
+        "meanDifference": 29.6,
+        "itsBrightness": 38.9,
+        "behindIt": 9.5,
+        "box": [
+         0.521,
+         0.504,
+         0.575,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0742,
+       "theGreenBars": 0.0301,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0434,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     32.05,
+     35.75
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 52.7,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      25.64,
+      34.04
+     ],
+     "metresFromTheHiddenPlayer": 7.97,
+     "fromTheDockByWayOf": [
+      17.7,
+      35.1
+     ],
+     "metresBackOnTheStatuesWalk": 9.1,
+     "metresToThatPlace": 43.6
+    },
+    "partOfTheView": {
+     "squares": 73
+    },
+    "led": {
+     "ok": true,
+     "pictures": 85,
+     "got": {
+      "at": [
+       26.82,
+       34.5
+      ],
+      "room": "lobby",
+      "mode": "chase",
+      "t": 52.5,
+      "metresFromTheHiddenPlayer": 6.72,
+      "offTheLine": 0.14,
+      "slowedAt": 46.75,
+      "itWasAtWhenSlowed": [
+       22.45,
+       33.31
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.5,
+       6.12,
+       3.55,
+       "dock",
+       "patrol",
+       6.1,
+       9.5,
+       42.28,
+       24.4,
+       "led round"
+      ],
+      [
+       34,
+       6.05,
+       9.51,
+       "dock",
+       "chase",
+       8.5,
+       15.5,
+       37.97,
+       18.62,
+       "led round"
+      ],
+      [
+       36.5,
+       9.27,
+       15.64,
+       "armour",
+       "chase",
+       10.7,
+       22.3,
+       31.48,
+       13.53,
+       "led round"
+      ],
+      [
+       39,
+       10.45,
+       22.38,
+       "armour",
+       "chase",
+       9.5,
+       29.3,
+       26.61,
+       7.33,
+       "led round"
+      ],
+      [
+       41.5,
+       9.55,
+       29.17,
+       "armour",
+       "chase",
+       14.9,
+       31.9,
+       24.77,
+       0.54,
+       "led round"
+      ],
+      [
+       44,
+       14.97,
+       31.95,
+       "sculpture",
+       "chase",
+       24.7,
+       33.5,
+       18.84,
+       0.74,
+       "led"
+      ],
+      [
+       46.5,
+       21.76,
+       33.19,
+       "lobby",
+       "chase",
+       25.7,
+       34.1,
+       11.94,
+       0.18,
+       "led"
+      ],
+      [
+       49,
+       24.23,
+       33.55,
+       "lobby",
+       "chase",
+       26.99,
+       34.4,
+       9.45,
+       0.11,
+       "close"
+      ],
+      [
+       51.5,
+       26.08,
+       34.19,
+       "lobby",
+       "chase",
+       28.73,
+       34.87,
+       7.51,
+       0.03,
+       "close"
+      ],
+      [
+       52.25,
+       26.64,
+       34.42,
+       "lobby",
+       "chase",
+       29.31,
+       35.02,
+       6.91,
+       0.11,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Cloakroom rail)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 54,
+      "metres": 6.42,
+      "its": [
+       27.11,
+       34.55
+      ],
+      "mode": "open",
+      "player": [
+       33.4,
+       35.85
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H21-listener",
+   "setting": "desktop",
+   "what": "H21, Cloakroom rail (Soft cover, lobby): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H22",
+   "setting": "desktop",
+   "what": "H22, Office locker (Shut in, office): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H22",
+    "room": "office",
+    "wayOut": [
+     0,
+     -0.8
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -45,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.58,
+     "allTried": [
+      [
+       0,
+       2.4,
+       3.2
+      ],
+      [
+       15,
+       2.4,
+       3.18
+      ],
+      [
+       -15,
+       2.9,
+       3.68
+      ],
+      [
+       30,
+       2.7,
+       3.42
+      ],
+      [
+       -30,
+       1.9,
+       2.62
+      ],
+      [
+       45,
+       3.3,
+       3.91
+      ],
+      [
+       -45,
+       9,
+       9.58
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H22-6m.png",
+       "out/play/hidesee-H22-6m-without.png"
+      ],
+      "t": 40,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H22",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       21.2,
+       39.5
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       17.53,
+       34.82
+      ],
+      "itsRoom": "sculpture",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.95,
+      "degreesOffTheMiddleOfTheView": 38.1,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2463,
+       "pictures": 417
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 118,
+        "meanDifference": 6.9,
+        "itsBrightness": 4.9,
+        "behindIt": 11.9,
+        "box": [
+         0.212,
+         0.393,
+         0.237,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 45,
+        "meanDifference": 9.8,
+        "itsBrightness": 5.1,
+        "behindIt": 14.9,
+        "box": [
+         0.212,
+         0.43,
+         0.229,
+         0.541
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0521,
+       "theGreenBars": 0.0401,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0114,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H22-3m.png",
+       "out/play/hidesee-H22-3m-without.png"
+      ],
+      "t": 47.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H22",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       21.2,
+       39.5
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       19.59,
+       36.98
+      ],
+      "itsRoom": "sculpture",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.99,
+      "degreesOffTheMiddleOfTheView": 32.6,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 2913,
+       "pictures": 462
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0.1,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 398,
+        "meanDifference": 6.2,
+        "itsBrightness": 4.4,
+        "behindIt": 10.6,
+        "box": [
+         0.229,
+         0.393,
+         0.3,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 95,
+        "meanDifference": 8.9,
+        "itsBrightness": 4.8,
+        "behindIt": 13.7,
+        "box": [
+         0.229,
+         0.422,
+         0.296,
+         0.541
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0513,
+       "theGreenBars": 0.0401,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0105,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     21.25,
+     38.55
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 7.7,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      15.97,
+      33.47
+     ],
+     "metresFromTheHiddenPlayer": 7.99
+    },
+    "partOfTheView": {
+     "squares": 9
+    },
+    "led": {
+     "ok": true,
+     "pictures": 29,
+     "got": {
+      "at": [
+       16.76,
+       34.48
+      ],
+      "room": "sculpture",
+      "mode": "chase",
+      "t": 37.25,
+      "metresFromTheHiddenPlayer": 6.7,
+      "offTheLine": 0.16,
+      "slowedAt": 31.5,
+      "itWasAtWhenSlowed": [
+       12.61,
+       33.75
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       15.7,
+       33.5,
+       13.81,
+       5.59,
+       "led"
+      ],
+      [
+       32.75,
+       13.64,
+       33.95,
+       "sculpture",
+       "chase",
+       16.39,
+       33.89,
+       9.38,
+       1.99,
+       "close"
+      ],
+      [
+       35.25,
+       15.55,
+       33.63,
+       "sculpture",
+       "goto",
+       17.81,
+       35.31,
+       8.15,
+       0.41,
+       "close"
+      ],
+      [
+       37,
+       16.64,
+       34.32,
+       "sculpture",
+       "chase",
+       18.65,
+       36.15,
+       6.9,
+       0.13,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Office locker)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 38.75,
+      "metres": 6.43,
+      "its": [
+       17.13,
+       34.52
+      ],
+      "mode": "open",
+      "player": [
+       21.2,
+       39.5
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H22-lamplighter",
+   "setting": "desktop",
+   "what": "H22, Office locker (Shut in, office): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 11,
+    "spot": "H22",
+    "room": "office",
+    "wayOut": [
+     0,
+     -0.8
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": -45,
+     "clearForMetres": 9,
+     "itsEndFromTheHiddenPlayer": 9.58,
+     "allTried": [
+      [
+       0,
+       2.4,
+       3.2
+      ],
+      [
+       15,
+       2.4,
+       3.18
+      ],
+      [
+       -15,
+       2.9,
+       3.68
+      ],
+      [
+       30,
+       2.7,
+       3.42
+      ],
+      [
+       -30,
+       1.9,
+       2.62
+      ],
+      [
+       45,
+       3.3,
+       3.91
+      ],
+      [
+       -45,
+       9,
+       9.58
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H22-lamplighter-6m.png",
+       "out/play/hidesee-H22-lamplighter-6m-without.png"
+      ],
+      "t": 52.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H22",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J7"
+      ],
+      "player": [
+       21.2,
+       39.5
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       17.55,
+       34.83
+      ],
+      "itsRoom": "sculpture",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.93,
+      "degreesOffTheMiddleOfTheView": 38,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3218,
+       "pictures": 345
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 18,
+       "share": 0.0006,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.212,
+        0.519,
+        0.233,
+        0.607
+       ],
+       "meanDifference": 29.6,
+       "greatestDifference": 59,
+       "brightnessInFirst": 41.3,
+       "brightnessInSecond": 11.7
+      },
+      "itsBrightness": 41.3,
+      "behindIt": 11.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 49,
+        "meanDifference": 13.4,
+        "itsBrightness": 23.7,
+        "behindIt": 10.3,
+        "box": [
+         0.212,
+         0.519,
+         0.242,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 20,
+        "meanDifference": 27.6,
+        "itsBrightness": 39.1,
+        "behindIt": 11.5,
+        "box": [
+         0.212,
+         0.519,
+         0.233,
+         0.607
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0539,
+       "theGreenBars": 0.0401,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0131,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H22-lamplighter-3m.png",
+       "out/play/hidesee-H22-lamplighter-3m-without.png"
+      ],
+      "t": 60,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H22",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J7"
+      ],
+      "player": [
+       21.2,
+       39.5
+      ],
+      "viewYaw": 0,
+      "itsPlace": [
+       19.61,
+       36.99
+      ],
+      "itsRoom": "sculpture",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.97,
+      "degreesOffTheMiddleOfTheView": 32.4,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3668,
+       "pictures": 390
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 46,
+       "share": 0.0014,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.308,
+        0.533,
+        0.35,
+        0.593
+       ],
+       "meanDifference": 35.5,
+       "greatestDifference": 80,
+       "brightnessInFirst": 40.8,
+       "brightnessInSecond": 5.2
+      },
+      "itsBrightness": 40.8,
+      "behindIt": 5.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 223,
+        "meanDifference": 12.2,
+        "itsBrightness": 17.6,
+        "behindIt": 5.4,
+        "box": [
+         0.233,
+         0.526,
+         0.354,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 89,
+        "meanDifference": 23.1,
+        "itsBrightness": 29.4,
+        "behindIt": 6.3,
+        "box": [
+         0.275,
+         0.526,
+         0.354,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0559,
+       "theGreenBars": 0.0401,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0152,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "seedsTriedBefore": [
+     {
+      "seed": 2,
+      "brokenInAPicture": [
+       "J3"
+      ]
+     },
+     {
+      "seed": 7,
+      "brokenInAPicture": [
+       "J1"
+      ]
+     }
+    ],
+    "wayIn": [
+     21.25,
+     38.55
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 48.1,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      15.97,
+      33.47
+     ],
+     "metresFromTheHiddenPlayer": 7.99,
+     "fromTheDockByWayOf": [
+      9.5,
+      36.7
+     ],
+     "metresBackOnTheStatuesWalk": 7.7,
+     "metresToThatPlace": 40.4
+    },
+    "partOfTheView": {
+     "squares": 9
+    },
+    "led": {
+     "ok": true,
+     "pictures": 75,
+     "got": {
+      "at": [
+       16.77,
+       34.49
+      ],
+      "room": "sculpture",
+      "mode": "chase",
+      "t": 49.75,
+      "metresFromTheHiddenPlayer": 6.69,
+      "offTheLine": 0.16,
+      "slowedAt": 44.25,
+      "itWasAtWhenSlowed": [
+       12.69,
+       33.43
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.25,
+       5.77,
+       3.55,
+       "dock",
+       "patrol",
+       6.3,
+       9.1,
+       39.12,
+       13.94,
+       "led round"
+      ],
+      [
+       33.75,
+       6.05,
+       9.16,
+       "dock",
+       "chase",
+       8.5,
+       15.3,
+       33.91,
+       10.18,
+       "led round"
+      ],
+      [
+       36.25,
+       7.95,
+       15.35,
+       "armour",
+       "chase",
+       6.3,
+       21.9,
+       27.55,
+       7.14,
+       "led round"
+      ],
+      [
+       38.75,
+       6.55,
+       21.99,
+       "armour",
+       "chase",
+       7.3,
+       29.1,
+       22.83,
+       1.46,
+       "led round"
+      ],
+      [
+       41.25,
+       7.45,
+       28.77,
+       "armour",
+       "chase",
+       8.3,
+       36.3,
+       17.44,
+       2.7,
+       "led round"
+      ],
+      [
+       43.75,
+       11.39,
+       32.95,
+       "sculpture",
+       "chase",
+       15.9,
+       33.5,
+       11.8,
+       2.87,
+       "led"
+      ],
+      [
+       46.25,
+       14.28,
+       33.51,
+       "sculpture",
+       "chase",
+       16.96,
+       34.46,
+       9.15,
+       1.22,
+       "close"
+      ],
+      [
+       48.75,
+       16.21,
+       33.96,
+       "sculpture",
+       "chase",
+       18.37,
+       35.87,
+       7.46,
+       0.18,
+       "close"
+      ],
+      [
+       49.5,
+       16.65,
+       34.33,
+       "sculpture",
+       "chase",
+       18.65,
+       36.15,
+       6.89,
+       0.13,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Office locker)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 51.25,
+      "metres": 6.42,
+      "its": [
+       17.14,
+       34.53
+      ],
+      "mode": "open",
+      "player": [
+       21.2,
+       39.5
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H22-listener",
+   "setting": "desktop",
+   "what": "H22, Office locker (Shut in, office): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H3",
+   "setting": "desktop",
+   "what": "H3, Wardrobe (Shut in, storage): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 8,
+    "spot": "H3",
+    "room": "storage",
+    "wayOut": [
+     1.05,
+     0
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 0.7,
+     "itsEndFromTheHiddenPlayer": 1.62,
+     "allTried": [
+      [
+       0,
+       0.5,
+       1.55
+      ],
+      [
+       15,
+       0.5,
+       1.54
+      ],
+      [
+       -15,
+       0.5,
+       1.54
+      ],
+      [
+       30,
+       0.6,
+       1.6
+      ],
+      [
+       -30,
+       0.6,
+       1.6
+      ],
+      [
+       45,
+       0.7,
+       1.62
+      ],
+      [
+       -45,
+       0.7,
+       1.62
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 1.62 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H4",
+   "setting": "desktop",
+   "what": "H4, Among the sheeted figures (Among the exhibits, storage): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H4",
+    "room": "storage",
+    "wayOut": [
+     0,
+     1.25
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 15,
+     "clearForMetres": 7,
+     "itsEndFromTheHiddenPlayer": 8.21,
+     "allTried": [
+      [
+       0,
+       3.3,
+       4.55
+      ],
+      [
+       15,
+       7,
+       8.21
+      ],
+      [
+       -15,
+       4.4,
+       5.62
+      ],
+      [
+       30,
+       3.9,
+       5.02
+      ],
+      [
+       -30,
+       3,
+       4.13
+      ],
+      [
+       45,
+       6.5,
+       7.44
+      ],
+      [
+       -45,
+       1.6,
+       2.64
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H4-6m.png",
+       "out/play/hidesee-H4-6m-without.png"
+      ],
+      "t": 49.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H4",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       28.4,
+       1.5
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       27.03,
+       7.34
+      ],
+      "itsRoom": "storage",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 6,
+      "degreesOffTheMiddleOfTheView": 13.2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3047,
+       "pictures": 460
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 148,
+        "meanDifference": 3.7,
+        "itsBrightness": 4.8,
+        "behindIt": 8.5,
+        "box": [
+         0.571,
+         0.4,
+         0.604,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.021,
+       "theGreenBars": 0.0173,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.003,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H4-3m.png",
+       "out/play/hidesee-H4-3m-without.png"
+      ],
+      "t": 57.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H4",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       28.4,
+       1.5
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       27.83,
+       4.37
+      ],
+      "itsRoom": "storage",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.93,
+      "degreesOffTheMiddleOfTheView": 11.2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3512,
+       "pictures": 509
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 327,
+        "meanDifference": 4,
+        "itsBrightness": 4.4,
+        "behindIt": 8.4,
+        "box": [
+         0.546,
+         0.4,
+         0.617,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0207,
+       "theGreenBars": 0.0173,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0027,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     28.35,
+     2.95
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 46.3,
+     "keptFromThings": 0.2,
+     "toThePlaceOnTheLine": [
+      26.67,
+      9.22
+     ],
+     "metresFromTheHiddenPlayer": 7.91
+    },
+    "partOfTheView": {
+     "squares": 19
+    },
+    "led": {
+     "ok": true,
+     "pictures": 68,
+     "got": {
+      "at": [
+       26.8,
+       8.1
+      ],
+      "room": "storage",
+      "mode": "chase",
+      "t": 47,
+      "metresFromTheHiddenPlayer": 6.79,
+      "offTheLine": 0.16,
+      "slowedAt": 42.25,
+      "itWasAtWhenSlowed": [
+       23.68,
+       9.55
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       8.5,
+       26.5,
+       38.04,
+       11.1,
+       "led"
+      ],
+      [
+       32.75,
+       9.67,
+       26.2,
+       "armour",
+       "chase",
+       10.5,
+       19.5,
+       31,
+       12.02,
+       "led"
+      ],
+      [
+       35.25,
+       10.05,
+       18.47,
+       "armour",
+       "chase",
+       9.3,
+       12.3,
+       24.99,
+       13.66,
+       "led"
+      ],
+      [
+       37.75,
+       10.05,
+       12.05,
+       "corridor",
+       "chase",
+       17.5,
+       12.3,
+       21.17,
+       15.32,
+       "led"
+      ],
+      [
+       40.25,
+       17.86,
+       10.95,
+       "corridor",
+       "goto",
+       23.9,
+       9.3,
+       14.16,
+       8.06,
+       "led"
+      ],
+      [
+       42.75,
+       24.08,
+       9.55,
+       "storage",
+       "chase",
+       26.77,
+       8.84,
+       9.14,
+       2.41,
+       "close"
+      ],
+      [
+       45.25,
+       25.97,
+       9.02,
+       "storage",
+       "goto",
+       27.39,
+       6.52,
+       7.9,
+       0.72,
+       "close"
+      ],
+      [
+       46.75,
+       26.73,
+       8.29,
+       "storage",
+       "chase",
+       27.65,
+       5.55,
+       6.99,
+       0.18,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Among the sheeted figures)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 48.5,
+      "metres": 6.5,
+      "its": [
+       26.92,
+       7.83
+      ],
+      "mode": "open",
+      "player": [
+       28.4,
+       1.5
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H4-lamplighter",
+   "setting": "desktop",
+   "what": "H4, Among the sheeted figures (Among the exhibits, storage): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 2,
+    "spot": "H4",
+    "room": "storage",
+    "wayOut": [
+     0,
+     1.25
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 15,
+     "clearForMetres": 7,
+     "itsEndFromTheHiddenPlayer": 8.21,
+     "allTried": [
+      [
+       0,
+       3.3,
+       4.55
+      ],
+      [
+       15,
+       7,
+       8.21
+      ],
+      [
+       -15,
+       4.4,
+       5.62
+      ],
+      [
+       30,
+       3.9,
+       5.02
+      ],
+      [
+       -30,
+       3,
+       4.13
+      ],
+      [
+       45,
+       6.5,
+       7.44
+      ],
+      [
+       -45,
+       1.6,
+       2.64
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H4-lamplighter-6m.png",
+       "out/play/hidesee-H4-lamplighter-6m-without.png"
+      ],
+      "t": 45.5,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H4",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       28.4,
+       1.5
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       27.04,
+       7.31
+      ],
+      "itsRoom": "storage",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.97,
+      "degreesOffTheMiddleOfTheView": 13.2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 2803,
+       "pictures": 321
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 20,
+       "share": 0.0006,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.579,
+        0.519,
+        0.604,
+        0.6
+       ],
+       "meanDifference": 33.1,
+       "greatestDifference": 81.7,
+       "brightnessInFirst": 41.2,
+       "brightnessInSecond": 8.1
+      },
+      "itsBrightness": 41.2,
+      "behindIt": 8.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 78,
+        "meanDifference": 12.8,
+        "itsBrightness": 20.9,
+        "behindIt": 8.1,
+        "box": [
+         0.571,
+         0.511,
+         0.604,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 31,
+        "meanDifference": 24.8,
+        "itsBrightness": 33.1,
+        "behindIt": 8.3,
+        "box": [
+         0.575,
+         0.519,
+         0.604,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0226,
+       "theGreenBars": 0.0172,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0046,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H4-lamplighter-3m.png",
+       "out/play/hidesee-H4-lamplighter-3m-without.png"
+      ],
+      "t": 53.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H4",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J7"
+      ],
+      "player": [
+       28.4,
+       1.5
+      ],
+      "viewYaw": -3.142,
+      "itsPlace": [
+       27.84,
+       4.35
+      ],
+      "itsRoom": "storage",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.9,
+      "degreesOffTheMiddleOfTheView": 11.1,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3268,
+       "pictures": 367
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 32,
+       "share": 0.001,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.512,
+        0.526,
+        0.558,
+        0.593
+       ],
+       "meanDifference": 33.4,
+       "greatestDifference": 79.2,
+       "brightnessInFirst": 40.4,
+       "brightnessInSecond": 7
+      },
+      "itsBrightness": 40.4,
+      "behindIt": 7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 163,
+        "meanDifference": 11.7,
+        "itsBrightness": 18.5,
+        "behindIt": 6.8,
+        "box": [
+         0.512,
+         0.526,
+         0.604,
+         0.615
+        ]
+       },
+       "moreThan8": {
+        "squares": 68,
+        "meanDifference": 21,
+        "itsBrightness": 28.8,
+        "behindIt": 7.8,
+        "box": [
+         0.512,
+         0.526,
+         0.592,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0237,
+       "theGreenBars": 0.0173,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0057,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     28.35,
+     2.95
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 32.4,
+     "keptFromThings": 0.2,
+     "toThePlaceOnTheLine": [
+      26.67,
+      9.22
+     ],
+     "metresFromTheHiddenPlayer": 7.91,
+     "fromTheDockByWayOf": [
+      19.1,
+      12.1
+     ],
+     "metresBackOnTheStatuesWalk": 9.1,
+     "metresToThatPlace": 23.3
+    },
+    "partOfTheView": {
+     "squares": 19
+    },
+    "led": {
+     "ok": true,
+     "pictures": 46,
+     "got": {
+      "at": [
+       26.77,
+       8.17
+      ],
+      "room": "storage",
+      "mode": "chase",
+      "t": 42.5,
+      "metresFromTheHiddenPlayer": 6.87,
+      "offTheLine": 0.17,
+      "slowedAt": 38.25,
+      "itWasAtWhenSlowed": [
+       23.9,
+       9.01
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.25,
+       5.77,
+       3.55,
+       "dock",
+       "patrol",
+       12.5,
+       4.9,
+       22.72,
+       21.65,
+       "led round"
+      ],
+      [
+       33.75,
+       12.49,
+       4.95,
+       "storage",
+       "chase",
+       18.9,
+       6.7,
+       16.28,
+       14.8,
+       "led round"
+      ],
+      [
+       36.25,
+       18.95,
+       6.75,
+       "storage",
+       "chase",
+       26.7,
+       9.3,
+       10.81,
+       8.09,
+       "led"
+      ],
+      [
+       38.75,
+       24.3,
+       9.05,
+       "storage",
+       "chase",
+       26.92,
+       8.26,
+       8.59,
+       2.33,
+       "close"
+      ],
+      [
+       41.25,
+       26.29,
+       8.95,
+       "storage",
+       "chase",
+       27.44,
+       6.32,
+       7.74,
+       0.43,
+       "close"
+      ],
+      [
+       42.25,
+       26.7,
+       8.36,
+       "storage",
+       "chase",
+       27.6,
+       5.74,
+       7.07,
+       0.19,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Among the sheeted figures)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 44,
+      "metres": 6.57,
+      "its": [
+       26.89,
+       7.89
+      ],
+      "mode": "open",
+      "player": [
+       28.4,
+       1.5
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H4-listener",
+   "setting": "desktop",
+   "what": "H4, Among the sheeted figures (Among the exhibits, storage): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H5",
+    "room": "workshop",
+    "wayOut": [
+     0,
+     -1.5
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 30,
+     "clearForMetres": 7.1,
+     "itsEndFromTheHiddenPlayer": 8.43,
+     "allTried": [
+      [
+       0,
+       6.2,
+       7.7
+      ],
+      [
+       15,
+       6.4,
+       7.86
+      ],
+      [
+       -15,
+       3.2,
+       4.67
+      ],
+      [
+       30,
+       7.1,
+       8.43
+      ],
+      [
+       -30,
+       1.7,
+       3.09
+      ],
+      [
+       45,
+       3.3,
+       4.49
+      ],
+      [
+       -45,
+       1.2,
+       2.5
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {},
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 56.2,
+     "keptFromThings": 0.3,
+     "toThePlaceOnTheLine": [
+      34.6,
+      1.68
+     ],
+     "metresFromTheHiddenPlayer": 7.93
+    },
+    "partOfTheView": {
+     "squares": 40
+    },
+    "led": {
+     "ok": false,
+     "error": "it came nearer than that part of the view without having been in it (it was at 33.55, 4.71 when it was slowed)",
+     "pictures": 58,
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       10.9,
+       27.5,
+       33.84,
+       6.43,
+       "led"
+      ],
+      [
+       32.75,
+       11.8,
+       27,
+       "armour",
+       "goto",
+       16.3,
+       22.5,
+       26.61,
+       7.09,
+       "led"
+      ],
+      [
+       35.25,
+       17.72,
+       22.13,
+       "armour",
+       "chase",
+       24.3,
+       20.3,
+       18.96,
+       4.4,
+       "led"
+      ],
+      [
+       37.75,
+       25.04,
+       19.36,
+       "hall",
+       "chase",
+       29.9,
+       13.7,
+       12.19,
+       0.56,
+       "led"
+      ],
+      [
+       40.25,
+       29.78,
+       12.95,
+       "hall",
+       "goto",
+       35.9,
+       10.3,
+       4.33,
+       1.46,
+       "led"
+      ],
+      [
+       42.75,
+       35.68,
+       9.7,
+       "corridor",
+       "chase",
+       33.3,
+       3.3,
+       4.45,
+       4.94,
+       "led"
+      ],
+      [
+       44.25,
+       33.55,
+       5.51,
+       "workshop",
+       "chase",
+       34.7,
+       1.7,
+       4.07,
+       1,
+       "led"
+      ]
+     ]
+    }
+   },
+   "why": "the Statue was not brought into the part of the view 6.5 to 6.9 m from the hidden player's place in 14.5 s (it came nearer than that part of the view without having been in it (it was at 33.55, 4.71 when it was slowed))",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H6",
+   "setting": "desktop",
+   "what": "H6, Staff locker (Shut in, staff): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H6",
+    "room": "staff",
+    "wayOut": [
+     0,
+     0.9
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 7.2,
+     "itsEndFromTheHiddenPlayer": 8.1,
+     "allTried": [
+      [
+       0,
+       7.2,
+       8.1
+      ],
+      [
+       15,
+       7.4,
+       8.27
+      ],
+      [
+       -15,
+       1.3,
+       2.18
+      ],
+      [
+       30,
+       3,
+       3.81
+      ],
+      [
+       -30,
+       0.7,
+       1.55
+      ],
+      [
+       45,
+       3.2,
+       3.89
+      ],
+      [
+       -45,
+       0.5,
+       1.3
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H6-6m.png",
+       "out/play/hidesee-H6-6m-without.png"
+      ],
+      "t": 53.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H6",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       49.2,
+       0.55
+      ],
+      "viewYaw": 3.142,
+      "itsPlace": [
+       48.46,
+       6.42
+      ],
+      "itsRoom": "staff",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.92,
+      "degreesOffTheMiddleOfTheView": 7.2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3259,
+       "pictures": 470
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 154,
+        "meanDifference": 4.8,
+        "itsBrightness": 4.9,
+        "behindIt": 9.7,
+        "box": [
+         0.529,
+         0.4,
+         0.583,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0873,
+       "theGreenBars": 0.0342,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0525,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H6-3m.png",
+       "out/play/hidesee-H6-3m-without.png"
+      ],
+      "t": 60.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H6",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       49.2,
+       0.55
+      ],
+      "viewYaw": 3.142,
+      "itsPlace": [
+       49.05,
+       3.49
+      ],
+      "itsRoom": "staff",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.94,
+      "degreesOffTheMiddleOfTheView": 2.9,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3709,
+       "pictures": 515
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 0,
+       "share": 0,
+       "meanDifferenceOfAll": 0,
+       "box": null,
+       "meanDifference": 0,
+       "greatestDifference": 0,
+       "brightnessInFirst": null,
+       "brightnessInSecond": null
+      },
+      "itsBrightness": null,
+      "behindIt": null,
+      "fainter": {
+       "moreThan2": {
+        "squares": 309,
+        "meanDifference": 4.4,
+        "itsBrightness": 4.9,
+        "behindIt": 9.3,
+        "box": [
+         0.487,
+         0.4,
+         0.546,
+         0.6
+        ]
+       },
+       "moreThan8": {
+        "squares": 0,
+        "meanDifference": 0,
+        "itsBrightness": null,
+        "behindIt": null,
+        "box": null
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0871,
+       "theGreenBars": 0.0342,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0522,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": false,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     49.25,
+     1.45
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 58.7,
+     "keptFromThings": 0.2,
+     "toThePlaceOnTheLine": [
+      49.2,
+      8.55
+     ],
+     "metresFromTheHiddenPlayer": 8
+    },
+    "partOfTheView": {
+     "squares": 21
+    },
+    "led": {
+     "ok": true,
+     "pictures": 80,
+     "got": {
+      "at": [
+       47.98,
+       7.29
+      ],
+      "room": "staff",
+      "mode": "chase",
+      "t": 50,
+      "metresFromTheHiddenPlayer": 6.85,
+      "offTheLine": 1.22,
+      "slowedAt": 46.5,
+      "itWasAtWhenSlowed": [
+       46.15,
+       9.34
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       11.1,
+       27.5,
+       52.61,
+       40.65,
+       "led"
+      ],
+      [
+       32.75,
+       9.78,
+       29.22,
+       "armour",
+       "goto",
+       15.1,
+       24.7,
+       48.74,
+       39.42,
+       "led"
+      ],
+      [
+       35.25,
+       15.63,
+       24.03,
+       "armour",
+       "chase",
+       20.5,
+       18.5,
+       40.97,
+       33.57,
+       "led"
+      ],
+      [
+       37.75,
+       21.19,
+       18.45,
+       "hall",
+       "goto",
+       27.5,
+       15.7,
+       33.24,
+       28.01,
+       "led"
+      ],
+      [
+       40.25,
+       28.15,
+       14.82,
+       "hall",
+       "goto",
+       34.3,
+       12.3,
+       25.43,
+       21.05,
+       "led"
+      ],
+      [
+       42.75,
+       35.1,
+       12.05,
+       "corridor",
+       "chase",
+       42.5,
+       12.3,
+       18.2,
+       14.1,
+       "led"
+      ],
+      [
+       45.25,
+       43.01,
+       11.45,
+       "corridor",
+       "goto",
+       48.3,
+       8.5,
+       12.53,
+       6.19,
+       "led"
+      ],
+      [
+       47.75,
+       46.66,
+       8.55,
+       "staff",
+       "chase",
+       49.2,
+       7.55,
+       8.39,
+       2.54,
+       "close"
+      ],
+      [
+       49.75,
+       47.85,
+       7.45,
+       "staff",
+       "chase",
+       49.2,
+       4.95,
+       7.03,
+       1.35,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Staff locker)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 51.5,
+      "metres": 6.57,
+      "its": [
+       48.13,
+       7.03
+      ],
+      "mode": "open",
+      "player": [
+       49.2,
+       0.55
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H6-lamplighter",
+   "setting": "desktop",
+   "what": "H6, Staff locker (Shut in, staff): from inside, flashlight off, the room dark, the Lamplighter in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "creature": "lamp",
+    "seed": 2,
+    "spot": "H6",
+    "room": "staff",
+    "wayOut": [
+     0,
+     0.9
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 7.2,
+     "itsEndFromTheHiddenPlayer": 8.1,
+     "allTried": [
+      [
+       0,
+       7.2,
+       8.1
+      ],
+      [
+       15,
+       7.4,
+       8.27
+      ],
+      [
+       -15,
+       1.3,
+       2.18
+      ],
+      [
+       30,
+       3,
+       3.81
+      ],
+      [
+       -30,
+       0.7,
+       1.55
+      ],
+      [
+       45,
+       3.2,
+       3.89
+      ],
+      [
+       -45,
+       0.5,
+       1.3
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H6-lamplighter-6m.png",
+       "out/play/hidesee-H6-lamplighter-6m-without.png"
+      ],
+      "t": 53.75,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H6",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       49.2,
+       0.55
+      ],
+      "viewYaw": 3.142,
+      "itsPlace": [
+       48.45,
+       6.45
+      ],
+      "itsRoom": "staff",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.95,
+      "degreesOffTheMiddleOfTheView": 7.2,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3287,
+       "pictures": 360
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 13,
+       "share": 0.0004,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.504,
+        0.526,
+        0.529,
+        0.585
+       ],
+       "meanDifference": 39.1,
+       "greatestDifference": 101.4,
+       "brightnessInFirst": 47.8,
+       "brightnessInSecond": 8.7
+      },
+      "itsBrightness": 47.8,
+      "behindIt": 8.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 105,
+        "meanDifference": 9.8,
+        "itsBrightness": 18.9,
+        "behindIt": 9.2,
+        "box": [
+         0.504,
+         0.511,
+         0.563,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 32,
+        "meanDifference": 21.7,
+        "itsBrightness": 31.5,
+        "behindIt": 9.8,
+        "box": [
+         0.504,
+         0.519,
+         0.558,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.09,
+       "theGreenBars": 0.0342,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0551,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H6-lamplighter-3m.png",
+       "out/play/hidesee-H6-lamplighter-3m-without.png"
+      ],
+      "t": 61.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H6",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J8"
+      ],
+      "player": [
+       49.2,
+       0.55
+      ],
+      "viewYaw": 3.142,
+      "itsPlace": [
+       49.05,
+       3.53
+      ],
+      "itsRoom": "staff",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 2.98,
+      "degreesOffTheMiddleOfTheView": 2.9,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 22,
+      "theGamesClock": {
+       "steps": 3737,
+       "pictures": 406
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 30,
+       "share": 0.0009,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.512,
+        0.541,
+        0.546,
+        0.593
+       ],
+       "meanDifference": 27.1,
+       "greatestDifference": 58.3,
+       "brightnessInFirst": 34.8,
+       "brightnessInSecond": 7.7
+      },
+      "itsBrightness": 34.8,
+      "behindIt": 7.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 104,
+        "meanDifference": 12.4,
+        "itsBrightness": 19.6,
+        "behindIt": 7.2,
+        "box": [
+         0.487,
+         0.533,
+         0.55,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 53,
+        "meanDifference": 19.6,
+        "itsBrightness": 27.5,
+        "behindIt": 7.9,
+        "box": [
+         0.496,
+         0.533,
+         0.546,
+         0.6
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0894,
+       "theGreenBars": 0.0342,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0545,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     }
+    },
+    "wayIn": [
+     49.25,
+     1.45
+    ],
+    "ledWithTheFlashlightOn": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 51.9,
+     "keptFromThings": 0.2,
+     "toThePlaceOnTheLine": [
+      49.2,
+      8.55
+     ],
+     "metresFromTheHiddenPlayer": 8,
+     "fromTheDockByWayOf": [
+      42.5,
+      12.3
+     ],
+     "metresBackOnTheStatuesWalk": 9.1,
+     "metresToThatPlace": 42.8
+    },
+    "partOfTheView": {
+     "squares": 21
+    },
+    "led": {
+     "ok": true,
+     "pictures": 78,
+     "got": {
+      "at": [
+       48.01,
+       7.24
+      ],
+      "room": "staff",
+      "mode": "chase",
+      "t": 50.75,
+      "metresFromTheHiddenPlayer": 6.8,
+      "offTheLine": 1.19,
+      "slowedAt": 47.25,
+      "itWasAtWhenSlowed": [
+       46.18,
+       9.29
+      ],
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ],
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.5,
+       6.12,
+       3.55,
+       "dock",
+       "patrol",
+       12.9,
+       4.9,
+       43.18,
+       43.08,
+       "led round"
+      ],
+      [
+       34,
+       12.84,
+       4.99,
+       "storage",
+       "chase",
+       18.7,
+       7.1,
+       36.63,
+       36.36,
+       "led round"
+      ],
+      [
+       36.5,
+       19.2,
+       7,
+       "storage",
+       "chase",
+       23.9,
+       10.9,
+       30.69,
+       30,
+       "led round"
+      ],
+      [
+       39,
+       24.24,
+       10.95,
+       "corridor",
+       "chase",
+       31.1,
+       12.3,
+       27.04,
+       24.96,
+       "led round"
+      ],
+      [
+       41.5,
+       31.1,
+       11.76,
+       "corridor",
+       "chase",
+       38.7,
+       12.3,
+       21.29,
+       18.1,
+       "led round"
+      ],
+      [
+       44,
+       38.07,
+       12.05,
+       "corridor",
+       "goto",
+       47.7,
+       8.5,
+       16,
+       11.13,
+       "led"
+      ],
+      [
+       46.5,
+       44.78,
+       10.73,
+       "corridor",
+       "chase",
+       49.3,
+       8.5,
+       11.1,
+       4.42,
+       "led"
+      ],
+      [
+       49,
+       47.02,
+       8.22,
+       "staff",
+       "chase",
+       49.2,
+       6.55,
+       7.97,
+       2.18,
+       "close"
+      ],
+      [
+       50.5,
+       47.9,
+       7.4,
+       "staff",
+       "chase",
+       49.2,
+       4.95,
+       6.97,
+       1.3,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Staff locker)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 52.25,
+      "metres": 6.51,
+      "its": [
+       48.16,
+       6.98
+      ],
+      "mode": "open",
+      "player": [
+       49.2,
+       0.55
+      ],
+      "flashlight": true
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ]
+   },
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H6-listener",
+   "setting": "desktop",
+   "what": "H6, Staff locker (Shut in, staff): from inside, flashlight off, the room dark, the Listener in the view at 6 m and at 3 m: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener cannot be led by sight to a place in the view, and the game gives the tests no way to stand a creature (asked as R111)",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H7",
+   "setting": "desktop",
+   "what": "H7, Gap between the boilers (Soft cover, plant): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H7",
+    "room": "plant",
+    "wayOut": [
+     0,
+     2
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 0,
+     "clearForMetres": 6.1,
+     "itsEndFromTheHiddenPlayer": 8.1,
+     "allTried": [
+      [
+       0,
+       6.1,
+       8.1
+      ],
+      [
+       15,
+       6.3,
+       8.25
+      ],
+      [
+       -15,
+       6.7,
+       8.65
+      ],
+      [
+       30,
+       4.7,
+       6.51
+      ],
+      [
+       -30,
+       7,
+       8.79
+      ],
+      [
+       45,
+       4.4,
+       5.98
+      ],
+      [
+       -45,
+       3.4,
+       5.02
+      ]
+     ]
+    },
+    "distancesTried": [
+     6,
+     3
+    ],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {
+     "6m": {
+      "reached": true,
+      "pictures": [
+       "out/play/hidesee-H7-6m.png",
+       "out/play/hidesee-H7-6m-without.png"
+      ],
+      "t": 56.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H7",
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [
+       "J4"
+      ],
+      "player": [
+       53.6,
+       1.5
+      ],
+      "viewYaw": 3.142,
+      "itsPlace": [
+       54.52,
+       7.38
+      ],
+      "itsRoom": "plant",
+      "itsMode": "open",
+      "awake": true,
+      "metresFromThePlayer": 5.95,
+      "degreesOffTheMiddleOfTheView": 8.9,
+      "clearLineFromTheWayOut": true,
+      "partsLeftOut": 15,
+      "theGamesClock": {
+       "steps": 3437,
+       "pictures": 488
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 78,
+       "share": 0.0024,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.421,
+        0.467,
+        0.454,
+        0.585
+       ],
+       "meanDifference": 21,
+       "greatestDifference": 27.1,
+       "brightnessInFirst": 7.4,
+       "brightnessInSecond": 28.5
+      },
+      "itsBrightness": 7.4,
+      "behindIt": 28.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 185,
+        "meanDifference": 12,
+        "itsBrightness": 8.6,
+        "behindIt": 20.6,
+        "box": [
+         0.421,
+         0.4,
+         0.463,
+         0.607
+        ]
+       },
+       "moreThan8": {
+        "squares": 102,
+        "meanDifference": 18.4,
+        "itsBrightness": 9.3,
+        "behindIt": 27.7,
+        "box": [
+         0.421,
+         0.467,
+         0.458,
+         0.593
+        ]
+       }
+      },
+      "pictureShare": {
+       "brighterThan16": 0.0106,
+       "theGreenBars": 0.0044,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.0055,
+       "bandInHundredths": [
+        38,
+        62
+       ]
+      },
+      "madeOut": true,
+      "fair": true
+     },
+     "3m": {
+      "reached": false,
+      "pictures": 25,
+      "stopped": "the night ended: caught {\"win\":false,\"reason\":\"caught\",\"caughtBy\":\"statue\",\"endT\":62.5,\"jobs\":[\"J4\"],\"faultsAtEnd\":[\"J4\"],\"jobsFixed\":0,\"hides\":1,\"lightsOn\":0,\"bumps\":0,\"chases\":[1,0,0],\"closeCalls\":0}",
+      "itsWayWhileThePlayerHid": [
+       [
+        55,
+        54.53,
+        7.88,
+        "open",
+        6.45
+       ],
+       [
+        57,
+        54.41,
+        7.11,
+        "open",
+        5.67
+       ],
+       [
+        59,
+        54.1,
+        6.37,
+        "open",
+        4.9
+       ],
+       [
+        61,
+        54.05,
+        5.58,
+        "open",
+        4.1
+       ],
+       [
+        62.25,
+        53.94,
+        5.1,
+        "open",
+        3.62
+       ]
+      ]
+     }
+    },
+    "wayIn": [
+     53.65,
+     3.95
+    ],
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "walk": {
+     "metres": 59.6,
+     "keptFromThings": 0.1,
+     "toThePlaceOnTheLine": [
+      53.6,
+      9.5
+     ],
+     "metresFromTheHiddenPlayer": 8
+    },
+    "partOfTheView": {
+     "squares": 55
+    },
+    "led": {
+     "ok": true,
+     "pictures": 93,
+     "got": {
+      "at": [
+       54.45,
+       8.27
+      ],
+      "room": "plant",
+      "mode": "chase",
+      "t": 53.25,
+      "metresFromTheHiddenPlayer": 6.82,
+      "offTheLine": 0.85,
+      "slowedAt": 46.5,
+      "itWasAtWhenSlowed": [
+       52.24,
+       12.41
+      ],
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ],
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       16.9,
+       36.1,
+       55.52,
+       45.05,
+       "led"
+      ],
+      [
+       32.75,
+       16.33,
+       33.59,
+       "sculpture",
+       "chase",
+       24.7,
+       33.5,
+       49.18,
+       37.27,
+       "led"
+      ],
+      [
+       35.25,
+       24.13,
+       32.45,
+       "lobby",
+       "chase",
+       30.1,
+       29.5,
+       42.74,
+       29.47,
+       "led"
+      ],
+      [
+       37.75,
+       31.07,
+       29.03,
+       "hall",
+       "chase",
+       37.5,
+       26.3,
+       35.57,
+       22.53,
+       "led"
+      ],
+      [
+       40.25,
+       37.99,
+       25.21,
+       "hall",
+       "chase",
+       43.7,
+       20.1,
+       28.39,
+       15.61,
+       "led"
+      ],
+      [
+       42.75,
+       43.72,
+       19.8,
+       "antiq",
+       "chase",
+       49.3,
+       16.3,
+       20.8,
+       9.88,
+       "led"
+      ],
+      [
+       45.25,
+       50.06,
+       15.74,
+       "antiq",
+       "goto",
+       54.5,
+       10.7,
+       14.67,
+       3.54,
+       "led"
+      ],
+      [
+       47.75,
+       53.01,
+       11.79,
+       "corridor",
+       "chase",
+       54.7,
+       9.5,
+       10.31,
+       0.59,
+       "close"
+      ],
+      [
+       50.25,
+       54.46,
+       10.43,
+       "corridor",
+       "goto",
+       53.6,
+       7.7,
+       8.97,
+       0.86,
+       "close"
+      ],
+      [
+       52.75,
+       54.5,
+       8.66,
+       "plant",
+       "chase",
+       53.6,
+       6.1,
+       7.22,
+       0.9,
+       "close"
+      ],
+      [
+       53,
+       54.45,
+       8.47,
+       "plant",
+       "chase",
+       53.6,
+       5.7,
+       7.02,
+       0.85,
+       "close"
+      ]
+     ]
+    },
+    "promptAtTheWayIn": "E: hide in here (Gap between the boilers)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 54.75,
+      "metres": 6.54,
+      "its": [
+       54.52,
+       7.98
+      ],
+      "mode": "open",
+      "player": [
+       53.6,
+       1.5
+      ],
+      "flashlight": false
+     }
+    },
+    "speedSetOnceInside": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ]
+   },
+   "why": "the night ended: caught {\"win\":false,\"reason\":\"caught\",\"caughtBy\":\"statue\",\"endT\":62.5,\"jobs\":[\"J4\"],\"faultsAtEnd\":[\"J4\"],\"jobsFixed\":0,\"hides\":1,\"lightsOn\":0,\"bumps\":0,\"chases\":[1,0,0],\"closeCalls\":0}",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H8",
+   "setting": "desktop",
+   "what": "H8, Cleaner's cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H8",
+    "room": "corridor",
+    "wayOut": [
+     0,
+     0.9
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 1.6,
+     "itsEndFromTheHiddenPlayer": 2.33,
+     "allTried": [
+      [
+       0,
+       1.2,
+       2.1
+      ],
+      [
+       15,
+       1.2,
+       2.08
+      ],
+      [
+       -15,
+       1.2,
+       2.08
+      ],
+      [
+       30,
+       1.3,
+       2.13
+      ],
+      [
+       -30,
+       1.3,
+       2.13
+      ],
+      [
+       45,
+       1.6,
+       2.33
+      ],
+      [
+       -45,
+       1.6,
+       2.33
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 2.33 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H9",
+   "setting": "desktop",
+   "what": "H9, Trolley under a dust sheet (Crouch under, corridor): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 5,
+    "spot": "H9",
+    "room": "corridor",
+    "wayOut": [
+     0,
+     0.85
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 1.6,
+     "itsEndFromTheHiddenPlayer": 2.28,
+     "allTried": [
+      [
+       0,
+       1.2,
+       2.05
+      ],
+      [
+       15,
+       1.2,
+       2.03
+      ],
+      [
+       -15,
+       1.2,
+       2.03
+      ],
+      [
+       30,
+       1.3,
+       2.08
+      ],
+      [
+       -30,
+       1.3,
+       2.08
+      ],
+      [
+       45,
+       1.6,
+       2.28
+      ],
+      [
+       -45,
+       1.6,
+       2.28
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 2.28 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H10",
+   "setting": "desktop",
+   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "creature": "statue",
+    "seed": 0,
+    "spot": "H10",
+    "room": "corridor",
+    "wayOut": [
+     0,
+     -0.85
+    ],
+    "theViewsLine": {
+     "from": "the way out",
+     "degreesFromTheMiddle": 45,
+     "clearForMetres": 1.7,
+     "itsEndFromTheHiddenPlayer": 2.38,
+     "allTried": [
+      [
+       0,
+       1.2,
+       2.05
+      ],
+      [
+       15,
+       1.2,
+       2.03
+      ],
+      [
+       -15,
+       1.2,
+       2.03
+      ],
+      [
+       30,
+       1.4,
+       2.18
+      ],
+      [
+       -30,
+       1.4,
+       2.18
+      ],
+      [
+       45,
+       1.7,
+       2.38
+      ],
+      [
+       -45,
+       1.7,
+       2.38
+      ]
+     ]
+    },
+    "distancesTried": [],
+    "speeds": {
+     "onTheLine": 0.8,
+     "whileThePlayerGetsIn": 0.2,
+     "comingToTheSpot": 0.4
+    },
+    "at": {}
+   },
+   "why": "the longest clear line over the floor from this spot's way out ends 2.38 m from the hidden player (lines tried: the middle of the view, and 15, 30 and 45 degrees to each side), too short to bring a creature to 3 m down a line of the view; it needs 4 m",
+   "commit": "3d9c419"
+  },
+  {
+   "kind": "hidesee",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 0
+   },
+   "commit": "3d9c419"
   }
  ],
  "run": {
@@ -40663,6 +49589,17 @@
    "pass": 8,
    "fail": 0,
    "notTested": 0
+  },
+  "hidesee": {
+   "setting": "desktop",
+   "look": "full, 960 by 540",
+   "nights": [],
+   "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the Statue left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The Statue is not stood by the check (the game gives no way to): it is led by sight onto the middle line of the spot's view (or a line 15, 30 or 45 degrees from it where that is clear for longer), slowed with the test-only set (0.8 m/s on the line, 0.2 m/s while the player gets in, 0.4 m/s after), and comes down the line by its own rules while the player hides; the pictures are taken with the clock stopped when it is 6 m and 3 m from the player. Where the Statue cannot be made out the same is done with the Lamplighter, led with the flashlight on (the game switches it off once the player is inside); the Listener cannot be led by sight and is NOT TESTED.",
+   "commit": "3d9c419",
+   "pass": 8,
+   "fail": 9,
+   "notTested": 3,
+   "inPart": true
   }
  }
 }

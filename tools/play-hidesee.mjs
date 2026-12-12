@@ -93,7 +93,9 @@ export async function run(ctx, opt = {}) {
     const what = `${h.code}, ${h.name} (${h.kindName}, ${h.room}): from inside, flashlight off, the room dark, ${C.name} in the view at 6 m and at 3 m (at 3 m alone where the view is clear for less than 7 m), coming to the spot down a line of that view: it can be made out`;
     if (!SEEDS.length) { skip(code, what, `no seed under 400 in which ${C.name} wakes first and this spot is open`); return 'NOT TESTED'; }
     // 2. the line of the view and how far it is clear over the floor
-    const ul = Math.hypot(m.ex - m.x, m.ey - m.y), u0 = [(m.ex - m.x) / ul, (m.ey - m.y) / ul];
+    // the middle of the view is towards the spot's look point where the map gives one (R142), else towards its way out
+    const LOOK = Array.isArray(m.look) ? m.look : [m.ex, m.ey];
+    const ul = Math.hypot(LOOK[0] - m.x, LOOK[1] - m.y), u0 = [(LOOK[0] - m.x) / ul, (LOOK[1] - m.y) / ul];
     const runs = [0, 15, -15, 30, -30, 45, -45].map((deg) => {
       const r = deg * Math.PI / 180, dir = [u0[0] * Math.cos(r) - u0[1] * Math.sin(r), u0[0] * Math.sin(r) + u0[1] * Math.cos(r)];
       let clear = 0; for (let q = 0.2; q <= 9.001; q += 0.1) { if (!clearWalk(m.ex, m.ey, m.ex + dir[0] * q, m.ey + dir[1] * q, 0.05)) break; clear = q; }
@@ -225,8 +227,8 @@ export async function run(ctx, opt = {}) {
         // the picture is taken at the first step it is within `at` m and in clear sight of the way out; if it has no clear
         // line by `at` - 0.28 m the picture is taken there and the pair is not fair
         const CLEAR = [];
-        for (let x = m.x - at - 0.2; x <= m.x + at + 0.2; x += 0.2) for (let z = m.y - at - 0.2; z <= m.y + at + 0.2; z += 0.2) {
-          const vx = x - m.x, vz = z - m.y, d = Math.hypot(vx, vz); if (d < at - 0.45 || d > at + 0.15) continue;
+        for (let x = m.x - at - 0.6; x <= m.x + at + 0.6; x += 0.2) for (let z = m.y - at - 0.6; z <= m.y + at + 0.6; z += 0.2) {
+          const vx = x - m.x, vz = z - m.y, d = Math.hypot(vx, vz); if (d < at - 0.45 || d > at + 0.45) continue;
           if (Math.abs(Math.atan2(u0[0] * vz - u0[1] * vx, u0[0] * vx + u0[1] * vz)) * 180 / Math.PI > 44) continue;
           if (clearWalk(m.ex, m.ey, x, z, 0.05)) CLEAR.push([round(x), round(z)]);
         }
@@ -237,19 +239,27 @@ export async function run(ctx, opt = {}) {
           const d = Math.hypot(s.x - b.x, s.z - b.z);
           (window.__near ??= []).push([e.t, +s.x.toFixed(2), +s.z.toFixed(2), s.mode, +d.toFixed(2)]);
           const inSight = a.clear.some((c) => Math.hypot(c[0] - s.x, c[1] - s.z) <= 0.15);
-          return d <= a.at && (inSight || d <= a.at - 0.28) ? { t: e.t, metres: +d.toFixed(2), mode: s.mode, inSightOfTheWayOut: inSight } : null;
-        }, { id: ID, code: h.code, at, clear: CLEAR }, 0.25, 260);
+          if (d <= a.at && (inSight || d <= a.at - 0.28)) return { t: e.t, metres: +d.toFixed(2), mode: s.mode, inSightOfTheWayOut: inSight };
+          // a deep spot: the creature has seen the player get in and comes to open it, and it stands at the way in before it is
+          // within `at` m of the player. Then the picture is taken up to 0.28 m early (still inside the 0.3 m of a fair pair)
+          // and the creature is slowed to 0.02 m/s for the pictures, so that the night does not end in them.
+          const toTheWayIn = Math.hypot(s.x - a.wayIn[0], s.z - a.wayIn[1]);
+          if (d <= a.at + 0.29 && inSight && toTheWayIn <= 1.5) { a.set.forEach((p) => window.__game.set(p, 0.02)); return { t: e.t, metres: +d.toFixed(2), mode: s.mode, inSightOfTheWayOut: inSight, early: true, metresFromTheWayIn: +toTheWayIn.toFixed(2) }; }
+          return null;
+        }, { id: ID, code: h.code, at, clear: CLEAR, wayIn: o.wayIn, set: SET }, 0.25, 260);
         const A = (o.at[at + 'm'] = { reached: r.ok, pictures: r.pictures, ...(r.error ? { stopped: r.error } : {}) });
         if (!r.ok) { A.itsWayWhileThePlayerHid = await P.G(() => (window.__near ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1)); why = r.error ?? `${C.name} did not come to ${at} m of the hidden player in ${round(r.pictures * 0.25)} s`; break; }
+        if (r.got?.early) { A.takenEarlyAtTheWayIn = { metresFromTheWayIn: r.got.metresFromTheWayIn, note: 'a deep spot: it stood at the way in before it was within ' + at + ' m; the picture was taken up to 0.28 m early and it was slowed to 0.02 m/s for the pictures' }; }
         await F.wait(4);
         const n = await P.now(), q = (await P.night()).creatures.find((x) => x.id === ID), b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch }; });
         const name = `hidesee-${code}-${at}m`, pA = await P.png(name);
         const left = await F.show('night creatures', ID, false); await F.wait(2);
         const pB = await P.png(name + '-without');
         await F.show('night creatures', ID, true); await F.wait(1);
+        if (r.got?.early) await P.G(({ set, v }) => set.map((p) => window.__game.set(p, v)), { set: SET, v: SLOW });
         const d = await differ(ctx, pA, pB, WHOLE, 4, 12), by = {};
         for (const t of [2, 8]) { const x = await differ(ctx, pA, pB, WHOLE, 4, t); by[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond, box: x.box }; }
-        const ux = m.ex - m.x, uz = m.ey - m.y, vx = q.x - b.x, vz = q.z - b.z;
+        const ux = LOOK[0] - m.x, uz = LOOK[1] - m.y, vx = q.x - b.x, vz = q.z - b.z;
         const off = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz)) * 180 / Math.PI, metres = Math.hypot(vx, vz);
         Object.assign(A, { t: n.t, phase: n.screen.phase, over: n.over, hiddenIn: n.player.hidden ?? null, flashlight: n.player.flashlight, roomLit: n.lit.includes(h.room), effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe },
           faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code), player: [round(b.x), round(b.z)], viewYaw: round(b.yaw, 3), itsPlace: [round(q.x), round(q.z)], itsRoom: q.room, itsMode: q.mode, awake: q.awake,
