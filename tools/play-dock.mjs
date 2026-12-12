@@ -16,6 +16,14 @@
 // the creature. The check hands the game the time of each picture (a quarter of a second a picture), so the same seed gives
 // the same pictures on any machine.
 //
+// The same again in the Armour hall, the second rough room (`play-09`; asked by the lead Dec 12, 1:10 AM MT), as the kind
+// `armour` (tools/play-armour.mjs runs this file with the other room). The ways into it, by the rules:
+//   the Statue        the same walk, shorter: from the court through the arch into the Armour hall.
+//   the Listener      the player walks into the rack of halberds (N15, a noise that carries a wing) and is stood far off.
+//   the Lamplighter   hunts light. The flashlight is put on with F after its wake and the player is stood 5 m ahead of it,
+//                     facing it, along a walk from the dock through the corridor into the Armour hall; when it is in the
+//                     hall its speeds are set and the flashlight is put out with F again for the picture.
+//
 // My measure, not the kit's, and the same as in the kind `standins`: the two pictures are compared in squares of 4 pixels by
 // brightness (Rec. 709 weights); made out = twelve squares or more differ by more than 12 of 255, by 16 or more on average.
 // Given beside it and held to nothing: how many squares differ by more than 2, 4 and 8 (how big the figure is in the frame and
@@ -25,10 +33,18 @@ import { openPage, makeLines, round, rules, map, stepsFor, read, differ, isFree,
 
 export const kind = 'dock';
 const NAMES = { statue: 'the Statue', lamp: 'the Lamplighter', listener: 'the Listener' };
-const WHOLE = [0, 0, 1, 1], ROOM = 'dock', OFF = 5;
+const WHOLE = [0, 0, 1, 1], OFF = 5;
+// the two rough rooms. `doors`: the creature is held to be in the room when it is 2.5 m or more from each of these
+const ROOMS = {
+  dock: { room: 'dock', name: 'the loading dock', which: 'the first rough room', short: 'the dock',
+    statue: { to: [6.1, 3.1], doors: ['D1'] }, listener: { thing: 'N1', doors: ['D6'] }, lamp: null },
+  armour: { room: 'armour', name: 'the Armour hall', which: 'the second rough room', short: 'the Armour hall',
+    statue: { to: [8.3, 18.5], doors: ['D10', 'D13', 'D15'] }, listener: { thing: 'N15', doors: ['D10', 'D13', 'D15'] }, lamp: { to: [8.3, 24.5], doors: ['D10', 'D13', 'D15'] } },
+};
+let ROOM = 'dock';
 
 // a walk from a to b over the floor a body can stand on, keeping `keep` metres from everything else (squares of 20 cm)
-function walk(a, b, keep = 0.3, cell = 0.2) {
+export function walk(a, b, keep = 0.3, cell = 0.2) {
   const NX = Math.round(map.W / cell), NY = Math.round(map.H / cell), ok = new Uint8Array(NX * NY);
   const ring = Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * keep, Math.sin(k * Math.PI / 4) * keep]);
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const x = (i + 0.5) * cell, z = (j + 0.5) * cell; ok[j * NX + i] = isFree(x, z) && ring.every(([dx, dz]) => isFree(x + dx, z + dz)) ? 1 : 0; }
@@ -86,14 +102,28 @@ const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Pr
   requestAnimationFrame(tick);
 }), { src: fn.toString(), arg, inc, most });
 
-export async function run(ctx, opt = {}) {
-  const L = makeLines(kind), { line, skip } = L, errors = [], nights = [];
+export const run = (ctx, opt = {}) => runIn(ctx, opt, 'dock');
+export async function runIn(ctx, opt, where) {
+  const R = ROOMS[where]; ROOM = R.room;
+  const L = makeLines(where), { line, skip } = L, errors = [], nights = [];
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
   const firstOf = (id) => all.seeds.tenNights.nights.find((n) => n.order[0] === id)?.seed;
   const FAR = [59.05, 2.75, 59.05, 1.75], SMALL = { width: 320, height: 180 }, FC = framesCtx(ctx);
   const seen = (d) => !!d && d.changed >= 12 && d.meanDifference >= 16;
   const speeds = (id) => Object.keys(rules[id]).filter((k) => ['patrol', 'chase', 'investigate', 'charge', 'searchSpeed'].includes(k)).map((k) => `${id}.${k}`);
   const door = (code) => { const d = map.doors.find((q) => q.code === code); return [d.x, d.y]; };
+  // in the page, once a picture: the player is stood `ahead` metres along the walk in front of the creature, facing it, until
+  // the creature is in the room and `inside` metres or more from each of the doors; then its speeds are set
+  const lead = (P, id, W, doors) => drive(P, (n, a, hand, game) => {
+    const s = n.creatures.find((q) => q.id === a.id);
+    if (n.phase !== 'night') throw new Error('the night ended: ' + n.phase);
+    if (s.room === a.room && a.doors.every((d) => Math.hypot(s.x - d[0], s.z - d[1]) >= a.inside)) return { at: [s.x, s.z], room: s.room, mode: s.mode, t: n.t, set: a.set.map((p) => [p, game.set(p, 0.01)]) };
+    let bi = 0, bd = 1e9; for (let i = 0; i < a.pts.length; i++) { const d = Math.hypot(a.pts[i][0] - s.x, a.pts[i][1] - s.z); if (d < bd) { bd = d; bi = i; } }
+    let j = bi; while (j < a.pts.length - 1 && a.cum[j] - a.cum[bi] < a.ahead) j++;
+    game.put(a.pts[j][0], a.pts[j][1], s.x, s.z);
+    (window.__way ??= []).push([n.t, s.x, s.z, s.room, s.mode, a.pts[j][0], a.pts[j][1], +bd.toFixed(2)]);
+    return null;
+  }, { id, room: ROOM, doors: doors.map(door), inside: 2.5, pts: W.pts, cum: W.cum, ahead: OFF, set: speeds(id) }, 0.25, 400);
 
   for (const c of map.creatures) {
     if (opt.who && opt.who !== c.id) continue;                                 // npm run play -- --only dock --who statue
@@ -107,20 +137,34 @@ export async function run(ctx, opt = {}) {
       o.flashlightOff = !!(await P.until((e) => e.player.flashlight === false, null, 12));
       await P.put(...FAR);
       await P.page.setViewportSize(SMALL);
-      if (c.id === 'lamp') o.set = await P.G((paths) => paths.map((p) => [p, window.__game.set(p, 0.01)]), speeds(c.id));   // it stands where it wakes
+      if (c.id === 'lamp' && !R.lamp) o.set = await P.G((paths) => paths.map((p) => [p, window.__game.set(p, 0.01)]), speeds(c.id));   // it stands where it wakes
       const woke = await P.until((e, id) => e.creatures.some((q) => q.id === id && q.awake), c.id, stepsFor(rules.wakes[0] + rules.wakeWait + 6), 0);
       if (!woke) why = 'it did not wake in the time given';
       else {
         o.wokeAt = woke.t;
         await F.pace(0); await F.wait(2);
-        if (c.id === 'lamp') {
+        if (c.id === 'lamp' && R.lamp) {
+          const W = walk([c.wake.x, c.wake.y], R.lamp.to);
+          o.how = { way: `it hunts light: the flashlight is put on with F and the player is stood 5 m ahead of it, facing it, picture by picture, on a walk from the dock into ${R.short}; then the flashlight is put out with F for the picture`, walkMetres: W?.metres ?? null };
+          if (!W) why = `no walk found from the dock to ${R.short}`;
+          else {
+            await P.tap('KeyF'); await F.on(0.25); await F.on(0.25);
+            o.how.flashlightOnForTheWalk = (await P.night()).player.flashlight;
+            const r = await lead(P, c.id, W, R.lamp.doors);
+            Object.assign(o.how, r); o.set = r.got?.set ?? null;
+            o.how.itsWay = await P.G(() => (window.__way ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1));
+            if (!r.ok) why = `the Lamplighter did not follow the flashlight into ${R.short} in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
+            await P.tap('KeyF'); await F.on(0.25); await F.on(0.25);
+            o.flashlightOff = (await P.night()).player.flashlight === false;
+          }
+        } else if (c.id === 'lamp') {
           const r = await drive(P, (n, a) => { const s = n.creatures.find((q) => q.id === a.id); return n.t >= a.until ? { at: [s.x, s.z], room: s.room, mode: s.mode, t: n.t } : null; }, { id: c.id, until: woke.t + rules.stage.wakeStep + 0.5 }, 0.25, 40);
           o.how = { way: 'it wakes in the dock; its speeds were set to a centimetre a second before the wake', ...r };
-          if (!r.ok || r.got.room !== ROOM) why = 'after its wake it was not in the dock';
+          if (!r.ok || r.got.room !== ROOM) why = `after its wake it was not in ${R.short}`;
         } else if (c.id === 'listener') {
-          const n1 = map.noise.find((q) => q.code === 'N1'), A = runUp(n1.x, n1.y);
-          o.how = { way: `the player walks into ${n1.code} (${n1.name}) in the dock and is stood far off in the picture of the knock`, thing: [n1.x, n1.y], walkFrom: A };
-          if (!A) why = 'no place to walk into the pallet jack from';
+          const n1 = map.noise.find((q) => q.code === R.listener.thing), A = runUp(n1.x, n1.y);
+          o.how = { way: `the player walks into ${n1.code} (${n1.name}) in ${R.short} and is stood far off in the picture of the knock`, thing: [n1.x, n1.y], reach: n1.reach, metresFromItsWake: round(Math.hypot(n1.x - c.wake.x, n1.y - c.wake.y)), walkFrom: A };
+          if (!A) why = `no place to walk into ${n1.code} from`;
           else {
             await P.put(A.x, A.z, n1.x, n1.y); await F.on(0.25);
             await P.down('KeyW');
@@ -133,54 +177,57 @@ export async function run(ctx, opt = {}) {
             }, { code: n1.code, far: FAR }, 0.25, 60);
             await P.up('KeyW');
             o.how.knock = k;
-            if (!k.ok) why = 'the walk into the pallet jack gave no knock';
+            if (!k.ok) why = `the walk into ${n1.code} gave no knock`;
             else {
               const r = await drive(P, (n, a, hand, game) => {
                 const s = n.creatures.find((q) => q.id === 'listener');
                 (window.__way ??= []).push([n.t, s.x, s.z, s.room, s.mode]);
                 if (n.phase !== 'night') throw new Error('the night ended: ' + n.phase);
-                if (!(s.room === a.room && (Math.hypot(s.x - a.door[0], s.z - a.door[1]) >= a.inside || Math.hypot(s.x - a.thing[0], s.z - a.thing[1]) <= 1.5))) return null;
+                if (!(s.room === a.room && (a.doors.every((d) => Math.hypot(s.x - d[0], s.z - d[1]) >= a.inside) || Math.hypot(s.x - a.thing[0], s.z - a.thing[1]) <= 1.5))) return null;
                 return { at: [s.x, s.z], room: s.room, mode: s.mode, t: n.t, set: a.set.map((p) => [p, game.set(p, 0.01)]) };
-              }, { room: ROOM, door: door('D6'), inside: 2.5, thing: [n1.x, n1.y], set: speeds(c.id) }, 0.25, 240);
+              }, { room: ROOM, doors: R.listener.doors.map(door), inside: 2.5, thing: [n1.x, n1.y], set: speeds(c.id) }, 0.25, 240);
               Object.assign(o.how, r); o.set = r.got?.set ?? null;
               o.how.itsWay = await P.G(() => (window.__way ?? []).filter((_, i, w) => i % 4 === 0 || i === w.length - 1));
-              if (!r.ok) why = `the Listener did not come into the dock in ${round(r.pictures * 0.25)} s after the knock` + (r.error ? ` (${r.error})` : '');
+              if (!r.ok) why = `the Listener did not come into ${R.short} in ${round(r.pictures * 0.25)} s after the knock` + (r.error ? ` (${r.error})` : '');
             }
           }
         } else {
-          const W = walk([c.wake.x, c.wake.y + 1.2], [6.1, 3.1]);
-          o.how = { way: 'the player is stood 5 m ahead of it, picture by picture, on a walk from the court into the dock; it follows by sight', walkMetres: W?.metres ?? null };
-          if (!W) why = 'no walk found from the court to the dock';
+          const W = walk([c.wake.x, c.wake.y + 1.2], R.statue.to);
+          o.how = { way: `the player is stood 5 m ahead of it, picture by picture, on a walk from the court into ${R.short}; it follows by sight`, walkMetres: W?.metres ?? null };
+          if (!W) why = `no walk found from the court to ${R.short}`;
           else {
-            const r = await drive(P, (n, a, hand, game) => {
-              const s = n.creatures.find((q) => q.id === 'statue');
-              if (n.phase !== 'night') throw new Error('the night ended: ' + n.phase);
-              if (s.room === a.room && Math.hypot(s.x - a.door[0], s.z - a.door[1]) >= a.inside) return { at: [s.x, s.z], room: s.room, mode: s.mode, t: n.t, set: a.set.map((p) => [p, game.set(p, 0.01)]) };
-              let bi = 0, bd = 1e9; for (let i = 0; i < a.pts.length; i++) { const d = Math.hypot(a.pts[i][0] - s.x, a.pts[i][1] - s.z); if (d < bd) { bd = d; bi = i; } }
-              let j = bi; while (j < a.pts.length - 1 && a.cum[j] - a.cum[bi] < a.ahead) j++;
-              game.put(a.pts[j][0], a.pts[j][1], s.x, s.z);
-              (window.__way ??= []).push([n.t, s.x, s.z, s.room, s.mode, a.pts[j][0], a.pts[j][1], +bd.toFixed(2)]);
-              return null;
-            }, { room: ROOM, door: door('D1'), inside: 2.5, pts: W.pts, cum: W.cum, ahead: OFF, set: speeds(c.id) }, 0.25, 400);
+            const r = await lead(P, c.id, W, R.statue.doors);
             Object.assign(o.how, r); o.set = r.got?.set ?? null;
             o.how.itsWay = await P.G(() => (window.__way ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1));
-            if (!r.ok) why = `the Statue did not follow into the dock in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
+            if (!r.ok) why = `the Statue did not follow into ${R.short} in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
           }
         }
       }
       if (!why) {
         // the picture: the clock is stopped; the player 5 m from it, facing it; as drawn and with it left out, the same instant
-        const s = me(await P.night()), from = lookFrom(s.x, s.z);
+        // it may still take a step or two after its speeds are set (the Statue did, 0.44 m, in the first run): the player is
+        // stood again, up to six times, until the creature has not moved in two steps of the rules
+        let s = me(await P.night()), from = lookFrom(s.x, s.z);
+        o.stoodAgain = [];
+        for (let i = 0; from && i < 6; i++) {
+          await P.put(from.x, from.z, s.x, s.z);
+          await F.on(0.25); await F.on(0.25);
+          const s2 = me(await P.night()), moved = round(Math.hypot(s2.x - s.x, s2.z - s.z));
+          o.stoodAgain.push({ t: (await P.night()).t, itsPlace: [s2.x, s2.z], movedMetres: moved, mode: s2.mode });
+          s = s2;
+          if (moved <= 0.02) break;
+          from = lookFrom(s.x, s.z);
+        }
         o.itStandsAt = [s.x, s.z]; o.lookedFrom = from;
-        if (!from) why = 'no free place 5 m from it in the dock with a clear line to it';
+        if (!from) why = `no free place 5 m from it in ${R.short} with a clear line to it`;
         else {
           await P.put(from.x, from.z, s.x, s.z);
           await P.page.setViewportSize(P.size);
-          await F.on(0.25); await F.on(0.25); await F.wait(3);
+          await F.on(0.25); await F.wait(3);
           const pair = async (tag) => {
-            const n = await P.now(), q = me(n), A = await P.png(`dock-${c.id}${tag}`), A2 = await P.png(null);
+            const n = await P.now(), q = me(n), A = await P.png(`${where}-${c.id}${tag}`), A2 = await P.png(null);
             const left = await F.show('night creatures', c.id, false); await F.wait(2);
-            const B = await P.png(`dock-${c.id}${tag}-without`);
+            const B = await P.png(`${where}-${c.id}${tag}-without`);
             await F.show('night creatures', c.id, true); await F.wait(1);
             const d = await differ(ctx, A, B, WHOLE, 4, 12), r = (await read(ctx, A, { v: WHOLE })).parts.v, by = {};
             for (const t of [2, 4, 8]) { const x = await differ(ctx, A, B, WHOLE, 4, t); by[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond, box: x.box }; }
@@ -199,8 +246,8 @@ export async function run(ctx, opt = {}) {
     finally { errors.push(...P.errors); await P.close(); nights.push({ seed, creature: c.id }); }
     const d = o.off?.differs, fair = !!d && o.flashlightOff && o.off.flashlight === false && o.off.itsRoom === ROOM && o.off.awake && !o.off.over && o.off.phase === 'night' && o.off.roomLit === false && Math.abs(o.off.metresFromThePlayer - OFF) <= 0.25 && o.off.partsLeftOut > 0 && o.off.sameInstantTwice === 0;
     say(SETTING, c.id, why ?? `squares that differ ${d?.changed} mean ${d?.meanDifference}; more than 2: ${o.off?.fainter.moreThan2.squares}; flashlight on ${o.on?.differs.changed} mean ${o.on?.differs.meanDifference}`);
-    const what = `extra, asked by the lead: ${NAMES[c.id]} standing in the loading dock (the first rough room), the player ${OFF} m from it and facing it, flashlight off: it can be made out`;
-    const pictures = ['', '-without', '-flashlight', '-flashlight-without'].map((w) => `out/play/dock-${c.id}${w}${SETTING === 'desktop' ? '' : '-' + SETTING}.png`);
+    const what = `extra, asked by the lead: ${NAMES[c.id]} standing in ${R.name} (${R.which}), the player ${OFF} m from it and facing it, flashlight off: it can be made out`;
+    const pictures = ['', '-without', '-flashlight', '-flashlight-without'].map((w) => `out/play/${where}-${c.id}${w}${SETTING === 'desktop' ? '' : '-' + SETTING}.png`);
     if (why || !fair) skip(c.id, what, why ?? `not a fair pair: ${JSON.stringify({ flashlightOff: o.flashlightOff, off: o.off && { flashlight: o.off.flashlight, itsRoom: o.off.itsRoom, awake: o.off.awake, over: o.off.over, phase: o.off.phase, roomLit: o.off.roomLit, metres: o.off.metresFromThePlayer, partsLeftOut: o.off.partsLeftOut, sameInstantTwice: o.off.sameInstantTwice } })}`);
     else line(c.id, what, seen(d), { ...o, pictures });
     if (why || !fair) L.lines[L.lines.length - 1].measured = { ...o, pictures };

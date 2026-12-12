@@ -360,6 +360,28 @@ export function framesOf(P) {
     held: () => G(() => window.__frames.held),
     // time on by `seconds`, in one picture, and stopped again
     async on(seconds) { await G((s) => { const F = window.__frames, p = F.pictures; F.inc = s; const tick = () => { if (F.pictures > p) F.inc = 0; else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, seconds); return wait(3); },
+    // `n` pictures of `inc` seconds each, counted in the page itself (so the same number every time, whatever the machine),
+    // then the clock stopped again. Ends early, the clock left stopped, if the hold has stopped it.
+    go: (n, inc) => G(([n, inc]) => new Promise((done) => {
+      const F = window.__frames, p0 = F.pictures; F.inc = inc;
+      const tick = () => { if (F.held) return done({ pictures: F.pictures - p0, held: true }); if (F.pictures - p0 >= n) { F.inc = 0; return done({ pictures: F.pictures - p0, held: false }); } requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }), [n, inc]),
+    // the clock, stopped, is brought to the edge of a step of the rules: on by 5 ms a picture until the game's step number
+    // changes. What follows then falls in the same pictures every time, to 5 ms.
+    align: () => G(() => new Promise((done) => {
+      const F = window.__frames, H = window.__hand.steps, s0 = H.length, p0 = F.pictures; F.inc = 0.005;
+      const tick = () => { if (H.length !== s0 || F.pictures - p0 > 120) { F.inc = 0; done({ pictures: F.pictures - p0, stepsMore: H.length - s0, t: H.length ? H[H.length - 1].t : null }); } else requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    })),
+    // a step of the rules for every picture (0.25 s) until the night's clock reads `t` or more, then stopped
+    toTime: (t) => G((t) => new Promise((done) => {
+      const F = window.__frames, H = window.__hand.steps, p0 = F.pictures, now = () => (H.length ? H[H.length - 1].t : 0);
+      if (now() >= t) { F.inc = 0; return done({ t: now(), pictures: 0 }); }
+      F.inc = 0.25;
+      const tick = () => { if (now() >= t || window.__game.night().over || F.pictures - p0 > 4000) { F.inc = 0; done({ t: now(), pictures: F.pictures - p0 }); } else requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }), t),
     // leave the object called `name` (under the scene's group `group`) out of the drawing, or put it back. Its lights stay.
     // where an object of the scene is, by the names on the way to it: { visible, x, y, z } or null
     where: (...names) => G((names) => { for (const sc of window.__frames.scenes) { let o = sc; for (const n of names) o = o?.children.find((c) => c.name === n); if (o) { const p = o.getWorldPosition(o.position.clone()); return { visible: o.visible, x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: +p.z.toFixed(3), parts: o.children.map((c) => ({ visible: c.visible, y: +c.position.y.toFixed(3), rx: +c.rotation.x.toFixed(3), rz: +c.rotation.z.toFixed(3) })).slice(0, 6) }; } } return null; }, names),
