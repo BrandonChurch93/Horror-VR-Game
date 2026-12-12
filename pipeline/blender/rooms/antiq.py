@@ -1,0 +1,7 @@
+# Antiquities, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
+# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The colossal head, the
+# tomb chamber's walls and roof slab, the relief wall, the jackals and the winged bull are plain solids in the wall's
+# plaster (the map's stone); the gilded shrine and the upright sarcophagus are in the painted metal; the bases of the
+# table cases and of the wall cases are oak. The glass of the cases is a part of its own (`case`), one draw call more
+# than the four.
+ROUGH = True
