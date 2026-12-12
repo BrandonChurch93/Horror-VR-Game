@@ -175,7 +175,8 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
         if (index[id].rough) floorLit(m.material, { under: true });
       }
       // and it takes the grey-box's stand-in lights only from inside its own walls (core/play.js)
-      if (index[id].rough && m.material.isMeshStandardMaterial) ownStandIns(m.material, MAP.rooms.find((r) => r.id === id).rects);
+      // (not the one under a window of its own, when its bake holds the sky through that window: `outside_windows`)
+      if (index[id].rough && m.material.isMeshStandardMaterial) ownStandIns(m.material, MAP.rooms.find((r) => r.id === id).rects, { windows: !(index[id].outside_windows > 0) });
       m.name = src.name;
       m.userData.part = part;
       m.userData.flag = FLAG[part] ?? part;
