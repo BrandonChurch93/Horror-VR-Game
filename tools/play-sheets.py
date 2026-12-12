@@ -257,9 +257,15 @@ def rough(setting="desktop"):
         if not l or not isinstance(l["measured"].get("view"), dict) or not os.path.exists(pic(f"hide-{c}-dark{tag}")): continue
         v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
         a = d["asLeft"]; b = d["turnedRound"]
-        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, flashlight on, as the game leaves the view on getting in, as the player gets it. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in the better direction. Mean brightness in the band {a['inTheBand']['mean']} of 255."})
+        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once the player is hidden)'}, as the game leaves the view on getting in, as the player gets it. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in the better direction. Mean brightness in the band {a['inTheBand']['mean']} of 255."})
         rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
         rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
+    if "--six" in sys.argv:   # six spots of three rough rooms: three across, as the player gets it and brightened four times; no row with the light on
+        cells = rows[0][:3] + rows[1][:3] + rows[0][3:] + rows[1][3:]
+        make({"cols": 3, "title": f"Horror VR Game: the view from inside the hiding spots of the three rough rooms, room dark ({setting} setting)",
+              "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. Under each picture is the same picture brightened four times. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
+              "cells": cells}, "sheet-rough-hides-six" + tag)
+        return
     make({"cols": len(rows[0]) or 1, "title": f"Horror VR Game: the view from inside the hiding spots {"of the two rough rooms" if codes[0] == "H1" else " and ".join(codes) + " of a rough room"}, room dark ({setting} setting)",
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
           "cells": rows[0] + rows[1] + rows[2]}, "sheet-rough-hides" + ("" if codes[0] == "H1" else "-" + "-".join(codes)) + tag)
