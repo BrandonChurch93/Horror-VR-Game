@@ -59,8 +59,10 @@ export const XR = {
     leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
     leanTo: 0.35,      // m: black, before the head could reach the shell
     turn: true,        // on getting in, under the black, the head is turned to look out of the opening (the page turns its view the same way).
-                       // The one switch for it: ?xrhideturn=0 for a visit turns it off; then the player gets in facing the back of the shell
-                       // and turns round himself. Whether the turn under black is comfortable is UNKNOWN: nobody on the build has a headset
+                       // The switch for it is the game's: `stage.hide.turn` in config/rules.json, the row "Turn to the way out on hiding" of
+                       // the tuning panel and of the board in the headset (R66, R73); the page reads the same field. This one is only the
+                       // address's: ?xrhideturn=0 turns it off for a visit, whatever the field says; then the player gets in facing the back
+                       // of the shell and turns round himself. Whether the turn under black is comfortable is UNKNOWN: nobody on the build has a headset
   },
   probe: {             // the probe in the headset (probe.js): the head is stood at fixed places of the probe's walk; nothing glides
     hold: 200,         // pictures drawn from one place before the next (2.8 s at 72 a second; the black and the coming up are part of it)

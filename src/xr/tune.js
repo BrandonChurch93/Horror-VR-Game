@@ -6,11 +6,12 @@ import { XR } from './numbers.js';
 // button that saves the night's log. On the page it is a page element, and a page element is not drawn in a headset, so
 // this draws the same rows on a board in the world. What it shows and what it sets go through the game's own door for
 // that, `game.tuning` (R46): rows() is what the panel holds, apply(path, value) sets one number as a hand at the page's
-// panel does, preset(k) and firstNight(on) are its buttons. So every change goes the game's own way, is written in the
+// panel does, preset(k), firstNight(on) and hideTurn(on) are its buttons. So every change goes the game's own way, is written in the
 // night's log, and shows on the flat page as well. Nothing here knows what a knob means, and how the page's panel is put
 // together does not matter to the board.
 // Two things `game.tuning` does not hold yet are still taken from the page when the page has them, and the board stands
-// without them when it has not: the sentence beside the first-night switch (without it the row says "First night"), and
+// without them when it has not: the sentence beside each switch (without it the rows say "First night" and "Turn to the
+// way out on hiding", the page's own words for them), and
 // the button that saves the night's log with the line under it (without it the board has no such row). The three presets
 // are named by their own names with a capital letter, as the page names them.
 //
@@ -18,7 +19,7 @@ import { XR } from './numbers.js';
 //   while it is up, the left hand is the panel's:
 //     left stick up and down      to the row above or below (held: it goes on)
 //     left stick left and right   a number down or up by one step (held: it goes on)
-//     left trigger                presses a button row (a preset, the first-night switch, the save)
+//     left trigger                presses a button row (a preset, a switch, the save)
 //   The player does not walk while it is up (the stick is busy); turning, the flashlight and the night go on.
 //
 // The board is put down in front of the head when it comes up and then stays where it is in the world.
@@ -30,7 +31,9 @@ const GOLD = '#e6c79a', INK = '#e9e5d8', DIM = 'rgba(190, 186, 174, 0.8)';
 function readPanel(t) {
   const R = t.rows(), rows = [], bits = pageBits();
   for (const k of R.presets) rows.push({ kind: 'choice', key: k, label: () => k.charAt(0).toUpperCase() + k.slice(1) });
-  rows.push({ kind: 'check', label: () => bits.firstNight || 'First night' });
+  rows.push({ kind: 'check', label: () => bits.checks[0] || 'First night', get: (now) => now.firstNight, set: (v) => t.firstNight(v) });
+  // the switch that turns the view to the way out on getting into a hiding spot (R66, R73): `stage.hide.turn`, which the page and the headset both read
+  if (typeof t.hideTurn === 'function' && R.hideTurn !== undefined) rows.push({ kind: 'check', label: () => bits.checks[1] || 'Turn to the way out on hiding', get: (now) => now.hideTurn, set: (v) => t.hideTurn(v) });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
@@ -39,13 +42,13 @@ function readPanel(t) {
   return { rows, note: bits.note ?? null, shape: shapeOf(R) };
 }
 // which rows there are: the board is made again when this changes
-const shapeOf = (R) => R.presets.join(',') + '|' + R.groups.map((grp) => grp.head + ':' + grp.rows.map((r) => r.path).join(',')).join('|');
+const shapeOf = (R) => R.presets.join(',') + '|' + (R.hideTurn !== undefined ? 'h|' : '') + R.groups.map((grp) => grp.head + ':' + grp.rows.map((r) => r.path).join(',')).join('|');
 // the two things the page still has alone (see the note at the top); every one of them may be missing
 function pageBits() {
-  const p = document.getElementById('tuning'); if (!p) return {};
-  const box = p.querySelector('input[type=checkbox]'), label = box ? box.closest('label') : null;
+  const p = document.getElementById('tuning'); if (!p) return { checks: [] };
+  const checks = [...p.querySelectorAll('input[type=checkbox]')].map((box) => box.closest('label')?.textContent.trim() ?? '');
   const save = [...p.children].filter((e) => e.tagName === 'BUTTON').at(-1) ?? null, under = save ? save.nextElementSibling : null;
-  return { firstNight: label ? label.textContent.trim() : '', save, note: under && under.tagName === 'DIV' ? under : null };
+  return { checks, save, note: under && under.tagName === 'DIV' ? under : null };
 }
 // one step of a number: small numbers in small steps (the page's field takes any number)
 const stepOf = (v) => { const a = Math.abs(v); return a <= 1 ? 0.05 : a < 10 ? 0.25 : a < 30 ? 1 : a < 100 ? 5 : 10; };
@@ -69,7 +72,7 @@ export function makeTune({ scene, tuning }) {
 
   // now: what the game's panel says at this picture (its title, the preset in force, the first-night switch, every number)
   let now = null; const vals = {};
-  const valueOf = (r) => (r.kind === 'number' ? vals[r.path] : r.kind === 'check' ? now.firstNight : r.kind === 'choice' ? now.preset === r.key : null);
+  const valueOf = (r) => (r.kind === 'number' ? vals[r.path] : r.kind === 'check' ? r.get(now) : r.kind === 'choice' ? now.preset === r.key : null);
   function load() {
     const t = tuning(); state.has = !!t;
     if (!t) { model = null; now = null; return false; }
@@ -148,7 +151,7 @@ export function makeTune({ scene, tuning }) {
   }
   function press() {
     const r = model.rows[state.sel]; if (!r) return;
-    if (r.kind === 'check') { model.t.firstNight(!now.firstNight); state.presses++; }
+    if (r.kind === 'check') { r.set(!r.get(now)); state.presses++; }
     else if (r.kind === 'choice') { model.t.preset(r.key); state.presses++; }
     else if (r.kind === 'button') { r.el.click(); state.presses++; }                     // the page's own button that saves the log
   }
