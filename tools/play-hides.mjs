@@ -171,6 +171,9 @@ export async function run(ctx, opt = {}) {
             v.onGettingIn = { configTurn: rules.stage?.hide?.turn ?? null, wayIn: [round(ix), round(iz)], wayOut: [round(ox), round(oz)], wayOutIsDegreesFromTheWayIn: deg(Math.abs(al)), turnedDegrees: deg(wrap(sa.yaw - v.yawAtThePut)),
               degreesOffTheWayOut: deg(Math.min(wrap(sa.yaw - v.yawAtThePut - al), wrap(sa.yaw - v.yawAtThePut + al))), viewTippedDegrees: deg(sa.pitch ?? 0) };
           }
+          // `--wait N`: N seconds more inside before the first picture (a second and third try of a view that failed, the wait
+          // lengthened, to tell a slow machine or a fade from a real difference)
+          if (opt.wait) { await P.steps(stepsFor(opt.wait)); v.waitedBeforeTheDarkPicture = opt.wait; }
           const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, roomsLit: sa.lit, creaturesAwake: sa.creatures.filter((c) => c.awake).map((c) => c.id), asLeft: { png: await P.png(`hide-${h.code}-dark${TAG}`) } };
           if (!(await inside('room dark, as left'))) continue;
           dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out${TAG}`) };
