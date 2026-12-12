@@ -6,7 +6,8 @@ import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAY = json.load(open(os.path.join(ROOT, "out/play.json")))
-LINES = {(l["kind"], l["id"]): l for l in PLAY.get("lines", [])}
+LINES = {(l["kind"], l["id"]): l for l in PLAY.get("lines", []) if l.get("setting", "desktop") == "desktop"}
+BY = {(l["kind"], l["id"], l.get("setting", "desktop")): l for l in PLAY.get("lines", [])}   # the same lines by Play setting
 TABLET = [0.312, 0.312, 0.688, 0.790]   # the tablet in the frame, with a little of the view round it
 
 def pct(v): return f"{round(v * 100)}%"
@@ -55,6 +56,30 @@ def tablet():
           "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. The whole view of the player. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-tablet")
 
+def standins(setting="desktop"):
+    """The three creatures with the flashlight off, from six metres: room dark as the player gets it, the same brightened four
+    times, and the room lit. One sheet a Play setting."""
+    tag = "" if setting == "desktop" else "-" + setting
+    names = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}; cells = []
+    MID = [0.25, 0.2, 0.75, 0.95]
+    run = PLAY["run"]["standins" + ("" if setting == "desktop" else "@" + setting)]
+    for c in ["statue", "lamp", "listener"]:
+        d = BY.get(("standins", c + "-dark", setting)); l = BY.get(("standins", c + "-lit", setting))
+        if not d or not l: continue
+        fd = pic(f"standin-{c}-dark-there{tag}"); fl = pic(f"standin-statue-dark-there-lit{tag}" if c == "statue" else f"standin-{c}-lit-there{tag}")
+        def num(x):
+            w = x["measured"].get("differs")
+            return f"{w['changed']} squares of 4 pixels out of {w['squares']} differ from the same view without it, by {w['meanDifference']} of 255 on average" if w else "no pair of pictures: " + str(x["measured"].get("note", "the creature was not in the room for the picture"))
+        how = "a seed in which it wakes first, nothing set" if c == "statue" else "its speeds set to a centimetre a second by the test-only setting so that it stands where it woke"
+        if os.path.exists(fd):
+            cells.append({"file": fd, "crop": MID, "words": f"{d['result']}. {names[c]}, room dark, flashlight off, from {d['measured'].get('metresOff')} m, as the player gets it (seed {d['measured'].get('seed')}; {how}). {num(d)}. My measure wants twelve squares, by 16 or more."})
+            cells.append({"file": fd, "crop": MID, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+        if os.path.exists(fl):
+            cells.append({"file": fl, "crop": MID, "words": f"{l['result']}. {names[c]}, the room's light switched on with E, flashlight off. {num(l)}."})
+    make({"cols": 3, "title": f"Horror VR Game: the three creatures with the flashlight off ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. Each picture is the middle half of the player's own view, the creature about six metres off. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-standins" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"cameras": cameras, "tablet": tablet}[k]()
+        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest")}[k]()

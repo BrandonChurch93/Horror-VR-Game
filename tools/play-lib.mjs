@@ -26,6 +26,10 @@ export const LOOKS = {
   sheet: { q: {}, size: { width: 1280, height: 720 } },
 };
 
+// the Play setting the lines are run on: `desktop` (what the game picks by itself) or `quest` (npm run play -- --tier quest)
+export let SETTING = 'desktop';
+export const setSetting = (t) => { SETTING = t; };
+const tag = () => (SETTING === 'desktop' ? '' : '-' + SETTING);
 export async function openSite({ dist = true } = {}) {
   const site = await serve({ dist }), browser = await launch();
   return { site, browser, close: async () => { await browser.close(); await site.close(); } };
@@ -34,7 +38,7 @@ export async function openSite({ dist = true } = {}) {
 // One page with the game at the title. look: 'quick', 'full' or 'sheet'. extra: more of the address (mode, bot, speed).
 export async function openPage(ctx, seed, look = 'quick', extra = {}) {
   const L = LOOKS[look];
-  const { page, errors, info } = await openGame(ctx.browser, ctx.site.url, { mode: 'live', seed, tune: 0, ...L.q, ...extra }, L.size);
+  const { page, errors, info } = await openGame(ctx.browser, ctx.site.url, { mode: 'live', seed, tune: 0, ...(SETTING === 'desktop' ? {} : { tier: SETTING }), ...L.q, ...extra }, L.size);
   // the record: one entry for every step of the rules, written by the game's own hook for tests (window.__game.onSounds)
   await page.evaluate(() => {
     const rec = (window.__hand = { steps: [], nights: 0 });
@@ -43,7 +47,8 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
       rec.steps.push({
         step: s.step, t: s.t, night: session.seed, x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: +b.eye.toFixed(3), prompt: b.prompt, said: b.steps < b.saidUntil ? b.said : '',
         player: s.player, faults: s.faults, effects: s.effects, lit: s.lit, resting: s.resting, over: s.over, result: s.result,
-        creatures: s.creatures, sounds, told,
+        // the step's list of sounds, as the game gives it (`list`: [{ what, ... }]) and the same by name (`sounds`: { what: [entries] })
+        creatures: s.creatures, list: sounds, sounds: sounds.reduce((o, q) => { (o[q.what] ??= []).push(q); return o; }, {}), told,
       });
     });
   });
@@ -106,8 +111,8 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
       requestAnimationFrame(tick);
     }), { src: fn.toString(), arg: arg ?? null, frames, most }),
     // the picture on the screen now, as a PNG in memory; with a name it is also kept in out/play/
-    async png(name) { const b = await page.screenshot({ type: 'png' }); if (name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + '.png'), b); } return b; },
-    async shot(name) { fs.mkdirSync(OUT, { recursive: true }); const file = path.join(OUT, name + '.png'); await page.screenshot({ path: file, type: 'png' }); return file; },
+    async png(name) { const b = await page.screenshot({ type: 'png' }); if (name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + tag() + '.png'), b); } return b; },
+    async shot(name) { fs.mkdirSync(OUT, { recursive: true }); const file = path.join(OUT, name + tag() + '.png'); await page.screenshot({ path: file, type: 'png' }); return file; },
     close: () => page.close(),
   };
   return P;
@@ -119,12 +124,12 @@ export function makeLines(kind, seedNote = '') {
   return {
     lines,
     line(id, what, ok, measured = {}, more = {}) {
-      const l = { kind, id, what, result: ok ? 'PASS' : 'FAIL', measured, ...more };
+      const l = { kind, id, setting: SETTING, what, result: ok ? 'PASS' : 'FAIL', measured, ...more };
       lines.push(l);
       console.log(`${l.result}  ${kind}/${id}  ${what}  ${JSON.stringify(measured)}`);
       return ok;
     },
-    skip(id, what, why) { const l = { kind, id, what, result: 'NOT TESTED', measured: {}, why }; lines.push(l); console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}`); },
+    skip(id, what, why) { const l = { kind, id, setting: SETTING, what, result: 'NOT TESTED', measured: {}, why }; lines.push(l); console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}`); },
   };
 }
 
@@ -143,11 +148,15 @@ export const round = (v, d = 2) => (typeof v === 'number' ? +v.toFixed(d) : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // merges a kind's lines into out/play.json (the other kinds' lines stay)
-export function saveLines(kind, lines, run) {
+// part: true when only some of the kind's lines were run (--who): those lines replace their namesakes, the others stay
+export function saveLines(kind, lines, run, part = false) {
   const file = path.join(ROOT, 'out/play.json');
   const all = JSON.parse(fs.readFileSync(file, 'utf8'));
-  all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind), ...lines];
-  all.run = { ...(all.run ?? {}), [kind]: run };
+  for (const l of lines) l.commit = run.commit;                               // the commit each line ran on
+  const ids = new Set(lines.map((l) => l.id));
+  all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind || (l.setting ?? 'desktop') !== SETTING || (part && !ids.has(l.id))), ...lines];
+  if (part) { const rest = all.lines.filter((l) => l.kind === kind && (l.setting ?? 'desktop') === SETTING); run = { ...run, pass: rest.filter((l) => l.result === 'PASS').length, fail: rest.filter((l) => l.result === 'FAIL').length, inPart: true }; }
+  all.run = { ...(all.run ?? {}), [kind + (SETTING === 'desktop' ? '' : '@' + SETTING)]: { setting: SETTING, ...run } };
   fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
 }
 

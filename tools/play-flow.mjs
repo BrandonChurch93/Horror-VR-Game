@@ -83,7 +83,7 @@ export async function run(ctx, opt = {}) {
       for (let i = 1; i + 1 < rec.length; i++) if (rec[i].player.pace === pace && rec[i - 1].player.pace === pace && rec[i + 1].player.pace === pace && rec[i].step === rec[i - 1].step + 1) speeds.push(Math.hypot(rec[i].x - rec[i - 1].x, rec[i].z - rec[i - 1].z) / DT);
       const paceSeen = [...new Set(rec.filter((e) => e.player.pace !== 'still').map((e) => e.player.pace))];
       const lo = Math.min(...speeds), hi = Math.max(...speeds), mean = speeds.reduce((s, v) => s + v, 0) / (speeds.length || 1);
-      const stepsSound = rec.filter((e) => e.sounds.some((s) => s.what === 'steps' && s.pace === pace)).length;
+      const stepsSound = rec.filter((e) => e.list.some((s) => s.what === 'steps' && s.pace === pace)).length;
       return { ok: stood && speeds.length >= need - 2 && Math.abs(lo - want) < 0.01 * want && Math.abs(hi - want) < 0.01 * want, wanted: want, metresASecond: { mean: round(mean, 3), lowest: round(lo, 3), highest: round(hi, 3) }, wholeSteps: speeds.length, paceInState: paceSeen, stepsNamingThePaceInSounds: stepsSound, run: RUN.room, z: RUN.z };
     });
     line('speed-' + pace, `${what} at ${want} m/s`, r.ok, r);
@@ -145,6 +145,35 @@ export async function run(ctx, opt = {}) {
       return { ok: a.player.tablet === false && !!up && shown === true && !!down && gone === false, stepsToLift: up ? up.step - a.step : null, onScreenWhenUp: shown, stepsToLower: down ? down.step - s1 : null, onScreenWhenDown: gone };
     });
     line('tablet', 'Tab lifts the tablet and lowers it', r.ok, r);
+  }
+  // ---- the sounds that came with `night-05`, as src/game/SOUNDS.md lists them (the hour is in the dawn lines: it needs two minutes of the night) ----
+  {
+    const whole = await P.record(0), cloth = whole.flatMap((e) => [].concat(e.sounds.cloth ?? []).map((c) => c.why));
+    line('sound-cloth', 'crouching and standing each put `cloth` in the step\'s list of sounds', cloth.includes('crouch') && cloth.includes('stand'), { clothInTheNight: cloth });
+    // in a hiding spot: `heartbeat` with hiding true and `breath` held, every step; `cloth` on the way in and out
+    const T = await P.things(), shut = (await P.night()).hides.shut, h = T.hides.find((q) => !shut.includes(q.code));
+    const s0 = await P.stepNow();
+    await P.put(h.node[0], h.node[1], h.x, h.z);
+    await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8);
+    await P.tap('KeyE');
+    const inn = await P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, 16, s0);
+    let m = { spot: h.code, hidden: !!inn };
+    if (inn) {
+      await P.steps(8);
+      const s1 = await P.stepNow();
+      await P.tap('KeyE');
+      const out = await P.until((e) => !e.player.hidden && !e.player.gettingOut && !e.player.gettingIn, null, 16, s1 + 1);
+      await P.steps(4);
+      const rec = await P.record(s0), inside = rec.filter((e) => e.step > inn.step && e.step <= s1 && e.player.hidden === h.code);
+      const one = (v) => [].concat(v ?? [])[0];
+      const after = out ? rec.filter((e) => e.step > out.step + 1) : [];
+      m = { ...m, stepsInside: inside.length, withHeartbeatHiding: inside.filter((e) => one(e.sounds.heartbeat)?.hiding === true).length, withBreathHeld: inside.filter((e) => one(e.sounds.breath)?.how === 'held').length,
+        heartbeat: one(inside[0]?.sounds.heartbeat) ?? null, breath: one(inside[0]?.sounds.breath) ?? null,
+        clothOnTheWayIn: rec.some((e) => [].concat(e.sounds.cloth ?? []).some((c) => c.why === 'hide')), clothOnTheWayOut: rec.some((e) => [].concat(e.sounds.cloth ?? []).some((c) => c.why === 'out')),
+        out: !!out, stepsAfter: after.length, afterWithHeartbeat: after.filter((e) => e.sounds.heartbeat).length, afterWithBreath: after.filter((e) => e.sounds.breath).length, creaturesAwake: (await P.last()).creatures.filter((c) => c.awake).length };
+    }
+    line('sound-hiding', 'in a hiding spot every step\'s list has `heartbeat` (hiding) and `breath` (held), `cloth` on the way in and out; out again with nothing awake, neither is in the list',
+      !!inn && m.stepsInside > 0 && m.withHeartbeatHiding === m.stepsInside && m.withBreathHeld === m.stepsInside && m.clothOnTheWayIn && m.clothOnTheWayOut && m.out && (m.creaturesAwake > 0 || (m.afterWithHeartbeat === 0 && m.afterWithBreath === 0)), m);
   }
   const errors = [...errA, ...P.errors];
   line('errors', 'no page errors in the two nights of the flow', errors.length === 0, { errors: errors.slice(0, 5) });
