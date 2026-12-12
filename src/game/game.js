@@ -186,7 +186,7 @@ export async function makeGame(o) {
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
-      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, spot: [o.x, o.z], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o) })),
@@ -194,6 +194,8 @@ export async function makeGame(o) {
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
     put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
+    // for tests only: where the view points
+    look: () => ({ yaw: body.state.yaw, pitch: body.state.pitch }),
     // for tests only: leaves creature i (0 the Statue, 1 the Lamplighter, 2 the Listener) out of every picture, or puts it back
     leaveOut: (i, out = true) => creatures.leaveOut(i, out),
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
