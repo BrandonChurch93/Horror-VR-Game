@@ -14,12 +14,24 @@
 //                                         (0 to 255) and the share of it under 2 of 255. Written to out/measure-light.json,
 //                                         with a sheet of the pictures (out/measure-light-<setting>.jpg needs python3 and Pillow)
 //   --same                                what is behind walls left out against everything drawn: the same picture, byte for byte,
-//                                         and the triangles and draw calls of each. Written to out/measure-same.json
+//                                         and the triangles and draw calls of each; and the parts of each body joined
+//                                         (tiers.<setting>.draw.join) against every part drawn by itself, the same way.
+//                                         Written to out/measure-same.json
+//   --same --grid                         the same from the middle of every room looking four ways and from both sides of
+//                                         every door (152 points). Written to out/measure-same-grid.json
+//   --same --why                          where the two pictures differ: which of the things left out change a byte when
+//                                         each is drawn after all by itself, where in the picture, and what else it changes
+//   --point a,b                           only the standing points with these names
 //   --jobs 3                              pages open at once
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
 //                                         the page says ready and how many by dawn (the same number: nothing was built in
 //                                         the middle of the night). Written to out/measure-start.json. --seed 7 --speed 60
+//                                         One setting alone: --start --tier quest (or desktop); --size 640x360 draws a quarter
+//                                         of the pixels. Each setting opens three pages (with the step, without it, the night)
+//                                         and says a line as each is ready; its table comes when the last setting ends.
+//                                         The counts are those of the scripted night's page (?mode=bot), which does not make
+//                                         the headset's things (src/xr); a ?mode=live page builds those as well.
 //   --pace                                holding the pace (src/core/pacesteps.js, pace.js): the steps it takes for fixed lists
 //                                         of picture times (no browser), then a page with ?pace=1: the drawing size steps down
 //                                         on this slow machine and the picture still fills the window. out/measure-pace.json
@@ -65,6 +77,7 @@ if (a.grid) {
     add(`${d.code}${side < 0 ? 'a' : 'b'}/through`, x, z, -nx, -nz);
     add(`${d.code}${side < 0 ? 'a' : 'b'}/away`, x, z, nx, nz);
   }
+  if (a.point) points = points.filter((p) => String(a.point).split(',').includes(p.id));
 }
 
 const mb = (b) => +(b / 1048576).toFixed(1);
@@ -148,12 +161,14 @@ if (a.pace || a.start || a.probe) {
           const t0 = Date.now();
           const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, warm }, { width: W, height: H });
           readyMs[warm] = Date.now() - t0;
+          console.log(`${tier}: the page was ready ${warm ? 'with' : 'without'} the loading step after ${readyMs[warm]} ms`);   // said as it goes: a run that is stopped shows how far it came
           pics[warm] = await page.evaluate(async () => { const g = window.__game, h = []; g.loadTake('court-sweep'); for (const n of [45, 240]) { g.renderFrame(n); h.push((await g.hash()).sha256.slice(0, 16)); } return h; });
           if (errors.length) { ok = false; console.log(tier, 'errors', errors); }
           await page.close();
         }
         const { page, errors } = await openGame(browser, site.url, { mode: 'bot', bot: 'average', seed: a.seed ?? 7, nights: 1, speed: a.speed ?? 60, tune: 0, tier, warm: 1 }, { width: W, height: H });
         const at = await page.evaluate(() => ({ loaded: window.__play.loaded(), built: window.__play.built() }));
+        console.log(`${tier}: the scripted night's page is ready (programs ${at.built.programs}, geometries ${at.built.geometries}, textures ${at.built.textures}); the night runs now, to dawn or 10 minutes`);
         const t0 = Date.now();
         let end = null;
         for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null, night: window.__game.nights()?.[0] ?? null, state: window.__game.night() })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
@@ -206,26 +221,48 @@ try {
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
       if (a.same) {
         // the picture with what is behind walls left out against the picture with everything drawn: every byte, and the counts of each
-        const r = await page.evaluate(() => {
-          const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2'), play = globalThis.__play?.unseen;
+        const r = await page.evaluate((why) => {
+          const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2'), play = globalThis.__play?.unseen, join = globalThis.__play?.joined;
           if (!play) return null;
           const shot = () => {
             g.renderFrame(0);
             const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
             gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
             const f = g.info().gl.frame;
-            return { px, f: { triangles: f.triangles, calls: f.calls, shadowTriangles: f.shadow.triangles, shadowCalls: f.shadow.calls }, last: play.last() };
+            return { px, f: { triangles: f.triangles, calls: f.calls, shadowTriangles: f.shadow.triangles, shadowCalls: f.shadow.calls }, last: play.last(), joined: join?.last() ?? null };
           };
           const differ = (x, y) => { let n = 0, most = 0; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); if (d) { n++; if (d > most) most = d; } } return { bytes: n, largest: most }; };
           const cut = shot(), again = shot();
           play.test(false); const whole = shot(); play.test(true);
-          return { cut: cut.f, whole: whole.f, hidden: cut.last, differs: differ(cut.px, whole.px), control: differ(cut.px, again.px) };
-        });
+          // the parts of each body joined (tiers.<setting>.draw.join) against every part drawn by itself
+          let apart = null;
+          if (join) { join.test(false); apart = shot(); join.test(true); }
+          const res = { cut: cut.f, whole: whole.f, hidden: cut.last, differs: differ(cut.px, whole.px), control: differ(cut.px, again.px),
+            apart: apart && { f: apart.f, differs: differ(cut.px, apart.px), joined: cut.joined } };
+          // --why, where the two pictures differ: each thing that is left out, drawn after all by itself. The ones that
+          // change a byte are the ones the picture needs; where in the picture, and what else it changes (the counts).
+          if (why && res.differs.bytes && play.keep) {
+            const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+            const where = (x, y) => { let n = 0, most = 0, x0 = w, x1 = -1, y0 = h, y1 = -1; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); if (d) { n++; if (d > most) most = d; const p = i >> 2, px = p % w, py = h - 1 - ((p / w) | 0); if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } } return { bytes: n, largest: most, box: n ? [x0, y0, x1, y1] : null }; };
+            const names = play.names();
+            res.why = { whole: where(cut.px, whole.px), size: [w, h], things: [] };
+            for (let i = 0; i < names.length; i++) {
+              play.keep(i); const one = shot(); play.keep(-1);
+              const d = where(cut.px, one.px), toWhole = differ(one.px, whole.px);
+              res.why.things.push({ thing: names[i], ...d, bytesLeftToEverything: toWhole.bytes, triangles: one.f.triangles - cut.f.triangles, calls: one.f.calls - cut.f.calls, shadowTriangles: one.f.shadowTriangles - cut.f.shadowTriangles, shadowCalls: one.f.shadowCalls - cut.f.shadowCalls });
+            }
+            const back = shot(); res.why.backToCut = differ(cut.px, back.px).bytes;
+          }
+          return res;
+        }, !!a.why);
         await page.close();
         if (!r) throw new Error('this build has no switch for what is behind walls (globalThis.__play.unseen)');
         const row = { tier, point: p.id, samePicture: r.differs.bytes === 0, bytesDifferent: r.differs.bytes, largestDifference: r.differs.largest, controlBytesDifferent: r.control.bytes,
           unitsHidden: r.hidden?.hidden ?? 0, triangles: r.cut.triangles, trianglesWhole: r.whole.triangles, calls: r.cut.calls, callsWhole: r.whole.calls,
           shadowTriangles: r.cut.shadowTriangles, shadowTrianglesWhole: r.whole.shadowTriangles };
+        if (r.apart) Object.assign(row, { samePictureJoined: r.apart.differs.bytes === 0, bytesDifferentJoined: r.apart.differs.bytes, joinedInPicture: r.apart.joined?.picture ?? 0, joinedInShadow: r.apart.joined?.shadow ?? 0,
+          callsApart: r.apart.f.calls, shadowCalls: r.cut.shadowCalls, shadowCallsApart: r.apart.f.shadowCalls, trianglesApart: r.apart.f.triangles });
+        if (r.why) row.why = r.why;
         if (errors.length) row.errors = errors;
         rows.set(p.id, row); console.log(JSON.stringify(row));
         return;
@@ -311,12 +348,12 @@ try {
   }
 
   if (a.same) {
-    out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, live mode, flashlight on: the same picture byte for byte, and the counts of each';
-    const file = path.join(ROOT, a.grid ? 'out/measure-same-grid.json' : 'out/measure-same.json');
+    out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, and the parts of each body joined (tiers.<setting>.draw.join) against every part drawn by itself; live mode, flashlight on: the same picture byte for byte, and the counts of each';
+    const file = path.join(ROOT, a.why ? 'out/measure-same-why.json' : a.grid ? 'out/measure-same-grid.json' : 'out/measure-same.json');
     fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
     console.table(out.rows);
     console.log('wrote', path.relative(ROOT, file));
-    await browser.close(); await site.close(); process.exit(out.rows.every((r) => r.samePicture) ? 0 : 1);
+    await browser.close(); await site.close(); process.exit(out.rows.every((r) => r.samePicture && r.samePictureJoined !== false) ? 0 : 1);
   }
   if (a.light) {
     out.what = 'how light each standing point is with the flashlight off, live mode: mean level of the picture (0 to 255) and the share of it under 2 of 255';
