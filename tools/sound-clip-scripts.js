@@ -10,6 +10,10 @@ const music = (list) => ({ what: 'music', near: list.filter((m) => m.far <= W).m
 const thing = (code, at = {}) => { const t = MAP.noise.find((q) => q.code === code); return { thing: code, kind: t.kind, name: t.name, x: t.x, z: t.y, ...at }; };
 const steps = (seconds, fn) => Array.from({ length: Math.round(seconds / dt) }, (_, i) => fn(i * dt, i));      // one for each quarter second
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// the guard's heart, as src/game/session.js gives it: every step a creature is within the music's distance or a hunt is on
+const heart = (list, hunted = false) => { const near = list.filter((m) => m.far <= W); return near.length || hunted ? [{ what: 'heartbeat', near: +near.reduce((m, q) => Math.max(m, 1 - q.far / W), 0).toFixed(2), hunted, hunter: hunted ? Math.min(...list.map((m) => m.far)) : null, hiding: false }] : []; };
+// seconds from the step of a catch to the creature in the face, as the list's `catch hit` gives them
+const hitAfter = (who) => { const k = RULES.stage.catch; return +(k.turn * 0.5 + k.face * (who === 'statue' ? k.gutter : k.lunge)).toFixed(3); };
 
 // 1 to 3: a warning music alone, from the edge of its reach to the feet: 1 s of the hall, 12 s coming, 3 s there
 const musicClip = (who) => ({
@@ -28,11 +32,11 @@ function passClip(who, stand = null) {
   const back = (EAST - start) / v + (stand ? stand[1] - stand[0] : 0);
   return {
     name: `sound - ${NAME[who]} passing - 16 s`,
-    about: `${NAME[who]} patrols the Great Hall from left to right at ${v} m a second, 3 m in front of the ear, with its warning music by distance; it is straight ahead at ${pass} s`
+    about: `${NAME[who]} patrols the Great Hall from left to right at ${v} m a second, 3 m in front of the ear, with its warning music by distance and the guard's heart as the game gives it; it is straight ahead at ${pass} s`
       + (stand ? `; a light is on it from ${stand[0]} s to ${stand[1]} s: it stands, and its ring is cut dead` : '') + (back < 16 ? `; it turns back at the far wall at ${back.toFixed(1)} s` : ''),
     script: () => ({ listener: HALL, tail: 0, steps: steps(16, (t) => {
       const at = { x: +xAt(t).toFixed(2), z: HALL.z - 3 }, d = +far(at, HALL).toFixed(2);
-      return { sounds: [music([{ who, far: d }]), { what: 'creature', who, mode: 'patrol', still: !!stand && t >= stand[0] && t < stand[1], ...at, far: d }] };
+      return { sounds: [music([{ who, far: d }]), ...heart([{ who, far: d }]), { what: 'creature', who, mode: 'patrol', still: !!stand && t >= stand[0] && t < stand[1], ...at, far: d }] };
     }) }),
   };
 }
@@ -46,14 +50,14 @@ function huntClip() {
     const t = i * dt, hunting = t >= huntAt;
     if (i) { p = { x: p.x + walk * dt, z: p.z }; s = { x: Math.min(p.x, s.x + (hunting ? S.chase : S.patrol) * dt), z: s.z }; }
     const d = +far(s, p).toFixed(2);
-    const sounds = [music([{ who: 'statue', far: d }]), { what: 'creature', who: 'statue', mode: hunting ? 'chase' : 'patrol', still: false, x: +s.x.toFixed(2), z: s.z, far: d }, { what: 'steps', pace: 'walk', x: +p.x.toFixed(2), z: p.z, wet: false }];
+    const sounds = [music([{ who: 'statue', far: d }]), ...heart([{ who: 'statue', far: d }], hunting), ...(hunting ? [{ what: 'breath', how: 'fast' }] : []), { what: 'creature', who: 'statue', mode: hunting ? 'chase' : 'patrol', still: false, x: +s.x.toFixed(2), z: s.z, far: d }, { what: 'steps', pace: 'walk', x: +p.x.toFixed(2), z: p.z, wet: false }];
     if (t === huntAt) sounds.push({ what: 'sting', who: 'statue' }, { what: 'hunt starts', who: 'statue' });
-    if (d <= reach) { sounds.push({ what: 'scream', who: 'statue' }); caught = t; }
+    if (d <= reach) { sounds.push({ what: 'scream', who: 'statue' }, { what: 'catch hit', who: 'statue', after: hitAfter('statue') }); caught = t; }
     list.push({ sounds, listener: { ...p, yaw: -Math.PI / 2 } });
   }
   return {
     name: `sound - a hunt begins behind you and ends in a catch - ${total} s`,
-    about: `the player walks east across the Great Hall and on through the arch into the antiquities gallery at ${walk} m a second and never looks back; the Statue is ${d0} m behind (it starts in the arms and armour gallery, beyond the arch), patrolling at ${S.patrol} m a second; at ${huntAt} s it starts to hunt (its sting) and comes at ${S.chase} m a second; its music grows as it closes; it catches at ${caught} s (the scream: everything else stops); then ${(total - list.length * dt).toFixed(2)} s with no step, as after a catch in the game`,
+    about: `the player walks east across the Great Hall and on through the arch into the antiquities gallery at ${walk} m a second and never looks back; the Statue is ${d0} m behind (it starts in the arms and armour gallery, beyond the arch), patrolling at ${S.patrol} m a second; at ${huntAt} s it starts to hunt (its sting) and comes at ${S.chase} m a second; its music grows as it closes, with the guard's heart and fast breath as the game gives them; it catches at ${caught} s (the scream: everything else stops; the catch hit ${hitAfter('statue')} s after it); then ${(total - list.length * dt).toFixed(2)} s with no step, as after a catch in the game`,
     script: () => ({ tail: total - list.length * dt, steps: list }),
   };
 }
@@ -71,7 +75,7 @@ const shatterClip = () => ({
       else if (v) { const d0 = far(l, spot), m = Math.min(v * dt, d0); l = { x: l.x + (spot.x - l.x) / d0 * m, z: l.z + (spot.z - l.z) / d0 * m }; }
       else if (mode === 'search' && Math.round(t * 4) % 6 === 0) l = { x: l.x + 0.4, z: l.z + 0.3 * (Math.round(t) % 2 ? 1 : -1) };     // a few steps, then it listens again
       if (t >= 3.5) p = { x: Math.max(HALL.x - 9, p.x - 0.9 * dt), z: p.z };
-      const d = far(l, p), sounds = [music([{ who: 'listener', far: d }]), { what: 'creature', who: 'listener', mode, still: false, ...l, far: d }];
+      const d = far(l, p), sounds = [music([{ who: 'listener', far: d }]), ...heart([{ who: 'listener', far: d }]), { what: 'creature', who: 'listener', mode, still: false, ...l, far: d }];
       if (t < 2.5 || t >= 3.5) sounds.push({ what: 'steps', pace: 'sneak', ...p, wet: false });
       if (t === 3) sounds.push({ what: 'knocked', ...thing('N20', spot) });
       if (t === 4.25) sounds.push({ what: 'sting', who: 'listener' }, { what: 'hunt starts', who: 'listener' });

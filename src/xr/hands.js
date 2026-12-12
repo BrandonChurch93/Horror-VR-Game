@@ -8,7 +8,11 @@ import { XR } from './numbers.js';
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count.
 //                The hand lights a little when it is.
-//   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes
+//   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
+//                It stands over the hand and faces the head, upright, however the hand is turned. It cannot be half
+//                out of view: where the hand is too low, too far to the side or behind, the tablet is drawn in toward
+//                the middle of the view, only as far as it takes for the whole of it to be seen by both eyes
+//                (`tablet` in numbers.js). With the hand held up in front, as with a phone, it is over the hand.
 //   a thing held is the game's own block, shown in the left hand instead of beside the body
 //
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
@@ -21,12 +25,28 @@ export function makeHands({ rig, game }) {
   const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), mat(0x2a2a2c, 0.03));
   tube.rotation.x = Math.PI / 2; tube.position.z = 0.09;          // behind the lens, so the light itself is at the front end
   right.add(tube);
-  // where the game's tablet sits on the left hand: above the hand, its face tipped up toward the player.
-  // The game holds it 0.26 m in front of its parent and a little low; this takes that away again.
-  const holder = new THREE.Group();
-  holder.rotation.x = -0.45;
-  holder.position.copy(new THREE.Vector3(0, 0.02, 0.26).applyEuler(holder.rotation)).add(new THREE.Vector3(0.02, 0.13, -0.04));
-  left.add(holder);
+  // Where the game's tablet is held: a place of its own in the headset's floor space, put over the left hand and
+  // turned to the head once a picture (frame, below). The game hangs its tablet 0.26 m in front of whatever holds it and
+  // 0.02 m low, facing back at it; `holder` is stood that far behind the tablet's place, on the line from the head.
+  const holder = new THREE.Group(), AWAY = 0.26, LOW = 0.02;
+  holder.name = 'xr tablet holder';
+  rig.add(holder);
+  const _c = new THREE.Vector3(), _h = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4();
+  const _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _o = new THREE.Vector3(), _k = new THREE.Vector3(), _p = new THREE.Vector3();
+  const slabSize = game.tablet.group.children[0]?.geometry?.parameters ?? { width: 0.26, height: 0.2 };   // the game's tablet, m
+  // Stand the holder so that the tablet's middle is at `c` (floor space), facing the head at `_h`. Answers how far out the
+  // worst corner is for either eye: the tangent of its angle from straight ahead, across or up and down.
+  function standAt(c) {
+    holder.quaternion.setFromRotationMatrix(_m.lookAt(_h, c, _up));              // its back to the head, its top up: no roll
+    holder.position.set(0, LOW, AWAY).applyQuaternion(holder.quaternion).add(c);
+    let worst = 0;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      _k.set((sx * slabSize.width) / 2, (sy * slabSize.height) / 2, 0).applyQuaternion(holder.quaternion).add(c).sub(_h).applyQuaternion(_qi);   // a corner, as the head sees it
+      if (_k.z > -0.05) return 1e9;
+      worst = Math.max(worst, (Math.abs(_k.x) + XR.tablet.eyes / 2) / -_k.z, Math.abs(_k.y) / -_k.z);
+    }
+    return worst;
+  }
   for (const o of [left, right]) { o.visible = false; o.name = 'xr hand'; }
   rig.add(left, right);
 
@@ -37,6 +57,7 @@ export function makeHands({ rig, game }) {
     canTake: false,             // the left hand is near a thing that can be thrown
     holding: -1,
     heldAt: null,               // where the thing held is drawn [x, y, z]
+    tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
   };
   const _v = new THREE.Vector3();
   const far = (x, z) => (s.hand ? Math.hypot(x - s.hand[0], z - s.hand[2]) : 1e9);
@@ -57,7 +78,8 @@ export function makeHands({ rig, game }) {
   const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= XR.hand.reach);
 
   // once a picture, after the game has placed its things: put the shapes where the controllers are
-  function frame(wish, presenting) {
+  // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
+  function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
     left.visible = !!L; right.visible = !!Rr;
     if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.setFromUnitVectors(_v.set(0, 0, -1), new THREE.Vector3(Rr.aim[0], Rr.aim[1], Rr.aim[2])); }
@@ -75,6 +97,22 @@ export function makeHands({ rig, game }) {
     // the tablet rides on the left hand while a headset is on and there is a left hand
     const want = presenting && L ? holder : tabletHome;
     if (tablet.parent !== want) want.add(tablet);
+    if (want === holder && head) {
+      const T = XR.tablet, most = Math.tan((T.inside * Math.PI) / 180);
+      _h.set(head.x, head.y, head.z); _q.copy(head.q); _qi.copy(_q).invert();
+      // where it would be over the hand, as the head sees it (x right, y up, -z ahead), and no nearer than `near` in front
+      _o.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).sub(_h).applyQuaternion(_qi);
+      if (_o.z > -T.near) _o.z = -T.near;
+      const at = (k) => _c.set(_o.x * k, _o.y * k, _o.z).applyQuaternion(_q).add(_h);
+      s.tabletDrawnIn = 0;
+      if (standAt(at(1)) > most) {
+        // drawn in toward the middle of the view: the furthest out at which the whole of it is still seen
+        let lo = 0, hi = 1;
+        for (let n = 0; n < 12; n++) { const k = (lo + hi) / 2; if (standAt(at(k)) > most) hi = k; else lo = k; }
+        standAt(at(lo));
+        s.tabletDrawnIn = _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c);      // m from its place over the hand
+      }
+    }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
     if (presenting && L && b.holding >= 0) {
       const m = body.makers[b.holding];

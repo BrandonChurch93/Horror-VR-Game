@@ -74,8 +74,8 @@ function table() {
   for (const h of MAP.hides) T.push([`in hiding, ${h.code} (${h.kind}${h.entry === 'noisy' ? ', noisy' : ''})`, [{ what: 'in hiding', spot: h.code, noisy: h.entry === 'noisy' }], { ear: { x: h.x, z: h.y, yaw: 0 } }]);
   T.push(['out of hiding', [{ what: 'out of hiding' }]], ['dawn, the chain drops', [{ what: 'dawn', chain: true }], { ear: { x: 30, z: 33, yaw: Math.PI } }], ['dawn, a fault left', [{ what: 'dawn', chain: false }], { ear: { x: 30, z: 33, yaw: Math.PI } }],
     ['doors unchain', [{ what: 'doors unchain' }], { ear: { x: 30, z: 33, yaw: Math.PI } }]);
-  // the six the kit lists that the list of sounds does not name yet (R17): played the day their `what` comes
-  // (the first of each pair is the entry as the night builder's `night-05` gives it, STATED Dec 11, 3:46 PM MT; the others are this table's own)
+  // the six of the kit that the list of sounds names from `night-05` on (R17)
+  // (the first of each pair is the entry as src/game/SOUNDS.md gives it; the others are this table's own)
   T.push(['hour', [{ what: 'hour', hour: 1 }]], ['hour chime', [{ what: 'hour chime', hour: 1 }]],
     ['heartbeat, calm', [{ what: 'heartbeat', near: 0, hunted: false, hunter: null, hiding: false }]], ['heartbeat, hunted', [{ what: 'heartbeat', near: 0.3, hunted: true, hunter: 11, hiding: false }]], ['heartbeat, nearest', [{ what: 'heartbeat', near: 1, hunted: true, hunter: 0.5, hiding: true }]], ['heartbeat, by the music', [{ what: 'heartbeat' }]],
     ['breath, fast', [{ what: 'breath', how: 'fast' }]], ['breath, held', [{ what: 'breath', how: 'held' }]], ['breath, calm', [{ what: 'breath', pace: 'calm' }]],
@@ -327,9 +327,12 @@ async function placing() {
   // an ordinary door, shut by the state (R18: `doors.shut`, a list of door codes). D3 is the workshop's door, D11 the hall's; D5 is not on the way
   const doorsShut = (list) => level({ ear: here, add: () => alarm(there.x, there.z), state: () => ({ doors: { shut: list } }) });
   const one = await doorsShut(['D3']), two = await doorsShut(['D3', 'D11']), other = await doorsShut(['D5']), plain = await level({ ear: here, add: () => alarm(there.x, there.z), state: () => ({ doors: ['D3'] }) });
-  data.doors = { wall, one, two, other, plain };
-  lines.push(line(one.level < wall.level - 3 && one.centre < wall.centre && two.level < one.level - 3 && other.level === wall.level && plain.level === one.level, 'a door the state says is shut muffles what is behind it',
-    `the same alarm in the workshop, both doors on the way open: ${wall.level} dBFS, ${wall.centre} Hz; with \`doors.shut\` naming the workshop's door: ${one.level} dBFS, ${one.centre} Hz; both doors: ${two.level} dBFS, ${two.centre} Hz; a door that is not on the way: ${other.level} dBFS (no change). The state does not carry \`doors\` yet (R18)`));
+  // the real state (from `night-05` on): `doors.shut` lists the eight corridor fire doors while fault J10 lasts, beside `effects.fireDoors`
+  const eight = MAP.doors.filter((q) => q.a === 'corridor' || q.b === 'corridor').map((q) => q.code);
+  const named = await doorsShut(eight), both = await level({ ear: here, add: () => alarm(there.x, there.z), state: () => ({ effects: { fireDoors: true }, doors: { shut: eight } }) });
+  data.doors = { wall, one, two, other, plain, eight, named, both, fire: shut };
+  lines.push(line(one.level < wall.level - 3 && one.centre < wall.centre && two.level < one.level - 3 && other.level === wall.level && plain.level === one.level && eight.length === 8 && named.level === shut.level && both.level === shut.level && named.centre === shut.centre && both.centre === shut.centre, 'a door the state says is shut muffles what is behind it, and the fire doors are not muffled twice',
+    `the same alarm in the workshop, both doors on the way open: ${wall.level} dBFS, ${wall.centre} Hz; with \`doors.shut\` naming the workshop's door: ${one.level} dBFS, ${one.centre} Hz; both doors: ${two.level} dBFS, ${two.centre} Hz; a door that is not on the way: ${other.level} dBFS (no change). As the game's state gives it while the fire panel faults (J10): the eight corridor doors ${eight.join(', ')} named in \`doors.shut\`: ${named.level} dBFS, ${named.centre} Hz; \`effects.fireDoors\` alone: ${shut.level} dBFS, ${shut.centre} Hz; both, as the state has them: ${both.level} dBFS, ${both.centre} Hz`));
   // behind is duller than ahead
   const front = await level({ ear: HALL, add: () => [{ what: 'fault', job: 'J4', x: HALL.x, z: HALL.z - 5 }] }), behind = await level({ ear: HALL, add: () => [{ what: 'fault', job: 'J4', x: HALL.x, z: HALL.z + 5 }] });
   data.behind = { front, behind };
@@ -513,7 +516,7 @@ async function heard() {
   };
 }
 
-// The six cues the kit lists that the list of sounds does not name yet (R17): each plays when its `what` comes.
+// The six cues of the kit that the list of sounds names from `night-05` on (R17): each plays when its `what` comes.
 async function six() {
   const lines = [], data = {}, one = (what, o = {}) => [{ what, ...o }];
   // the heart: how often it beats in 8 s, by what the entry says, and by the warning music when it says nothing
@@ -544,7 +547,7 @@ async function six() {
   // A chase to the catch: the creature 1 m off with its music at its fullest, the guard running; nothing after the scream's step
   const chase = (who, entries) => script({ n: 7, tail: 3, base: () => [], add: (i) => [near(who, 1), cr(who, 30, 20.5, { mode: 'chase' }), { what: 'steps', pace: 'run', x: HALL.x, z: HALL.z }, ...(i === 6 ? entries : [])] });
   const T0 = 6 * dt, when = (r) => { let p = 0, at = 0; for (const x of [r.ch[0], r.ch[1]]) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > p) { p = v; at = i / r.rate; } } return at; };
-  const AFTER = { statue: 0.82, lamp: 0.4, listener: 0.4 };     // s into the step, as the list gives it (STATED by the night builder, Dec 11, 3:46 PM MT)
+  const AFTER = { statue: 0.82, lamp: 0.4, listener: 0.4 };     // s into the step, as the list gives it (src/game/session.js: 0.5 of stage.catch.turn and the lunge's or the gutter's part of stage.catch.face, as shipped)
   const hitOf = async (who, label, entries, after) => {
     const d = await A.render(chase(who, entries)), only = await A.render(chase(who, one('scream', { who })));
     const x = A.minus(d, only), t0 = A.firstOver(x, 'mix', 1e-4, 0), pk = A.peak(x, 'mix', t0, t0 + 0.3); let half = t0; while (half < t0 + 0.3 && A.peak(x, 'mix', t0, half + 1 / 48000) < pk / 2) half += 1 / 4800;

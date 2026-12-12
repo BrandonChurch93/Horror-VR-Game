@@ -51,7 +51,7 @@ const withHeadset = {
 };
 const out = { when: new Date().toISOString(), emulator: `iwer ${emulatorVersion}, Meta Quest 3`, window: size, seed: +a.seed, checks };
 try {
-  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed, tune: 0 }, size);
+  const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed }, size);
   out.commit = info.commit; out.three = info.three;
   const xr = (f, arg) => page.evaluate(f, arg);
   const state = async () => track(await xr(() => window.__gameXR.state()));
@@ -109,6 +109,13 @@ try {
   check('two views are drawn', st.views === 2 && eyes.length === 2, `${st.views} views; ${eyes.map((e) => `${e.eye} ${e.width}x${e.height} at ${e.x},${e.y}`).join('; ')}`);
   check('neither eye is empty', eyes.length === 2 && eyes.every((e) => e.lit > 0.02 && e.mean > 1), eyes.map((e) => `${e.eye}: ${r(e.lit * 100, 1)} % of pixels lit, mean level ${r(e.mean, 2)} of 255`).join('; '), 'lit = brighter than 8 of 255; passes above 2 % and mean 1');
   check('the two eyes differ', first.unlike > 0.05 && eyes[0]?.hash !== eyes[1]?.hash, `mean difference ${r(first.unlike, 3)} of 255 between the same pixel of each eye`, 'passes above 0.05');
+  // the headset's own drawing numbers: from the Play setting `quest` when it has them (tiers.quest.draw.xr), else three.js's own
+  const hs = st.headset, hsAsked = hs.asked;
+  const unseen = await xr(() => window.__play?.unseen?.last?.() ?? null), sayAsked = (a) => ['foveation', 'framebufferScale', 'rate'].filter((k) => a[k] !== undefined).map((k) => `${k} ${a[k]}`).join(', ');
+  out.headset = { ...hs, unseen };
+  check('the headset is drawn with the numbers of the Play setting quest, when they are written', hsAsked ? (!Number.isFinite(hsAsked.foveation) || hs.foveation === hsAsked.foveation) : hs.foveation === 1,
+    `from: ${hs.from}; ${hsAsked ? `asked: ${sayAsked(hsAsked)}; ` : ''}in force: foveation ${hs.foveation}, picture rate ${hs.rate ?? 'the headset\'s own (not told)'}, each eye's picture ${eyes[0]?.width}x${eyes[0]?.height} in this window; what stands behind walls: ${unseen ? `${unseen.hidden} parts left out of the last picture drawn (from cell ${unseen.cell.join(', ')} of the Play settings' table)` : 'all drawn (the Play settings\' table was not asked in a picture yet, or is not in this build)'}`,
+    'the eye picture\'s size here is the emulator window\'s, not a Quest 3\'s');
 
   // 4 the head's place and turn reach the camera
   const moves = [{ x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }, { x: 0.3, y: 1.1, z: -0.25, yaw: 40, pitch: 0 }, { x: -0.2, y: 1.55, z: 0.1, yaw: -75, pitch: -20 }];
@@ -299,7 +306,7 @@ try {
   await headTo(0, 1.7, 0); await after(1);
   await place(run.x0 + 3, run.z, 270);
   const hands = [{ p: [0.25, 1.2, -0.3], yaw: 0, pitch: 0 }, { p: [0.1, 1.5, -0.45], yaw: 35, pitch: -25 }, { p: [0.3, 0.9, -0.2], yaw: -60, pitch: 20 }];
-  let worstHand = 0, worstAim = 0;
+  let worstHand = 0, worstAim = 0, worstGiven = 0, worstFrom = 0, given = 0;
   for (const h of hands) {
     await xr((h) => {
       const c = window.__headset.controllers.right, y = (h.yaw * Math.PI) / 360, p = (h.pitch * Math.PI) / 360;
@@ -316,10 +323,20 @@ try {
     h.gotPos = stf.torch.pos.map((v) => r(v, 4)); h.aimOff = degOf(Math.acos(dot));
     worstHand = Math.max(worstHand, Math.hypot(...stf.torch.pos.map((v, i) => v - wantPos[i])));
     worstAim = Math.max(worstAim, h.aimOff);
+    // what the source gives the game for the rules (R27): the same aim and place, in the intent
+    const fa = stf.intent?.flashlightAim;
+    if (fa) {
+      given++;
+      const ga = [-Math.sin(fa.yaw) * Math.cos(fa.pitch), Math.sin(fa.pitch), -Math.cos(fa.yaw) * Math.cos(fa.pitch)];
+      worstGiven = Math.max(worstGiven, degOf(Math.acos(Math.min(1, ga.reduce((t, v, i) => t + v * wantAim[i], 0)))));
+      worstFrom = Math.max(worstFrom, Math.hypot(...fa.from.map((v, i) => v - wantPos[i])));
+    }
   }
   out.flashlight = hands;
   check('the flashlight is in the right hand', worstHand < 0.08, `worst distance from the right controller to the game's flashlight ${r(worstHand * 1000, 2)} mm over ${hands.length} hand places`, 'passes under 80 mm: the light sits on the controller\'s pointing ray, which may start a little off the grip');
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
+  check('the source gives the game the flashlight\'s aim (R27)', given === hands.length && worstGiven < 0.5 && worstFrom < 0.08, `\`flashlightAim\` was in the intent at ${given} of ${hands.length} hand places: its aim ${r(worstGiven, 3)} degrees at worst from the way the right controller points, its place ${r(worstFrom * 1000, 2)} mm at worst from the controller`,
+    'the rules do not read it yet: the Statue\'s lit test still goes the way the body faces until the night builder takes it in');
   const on0 = await after(1); await press('right', 'trigger'); const off1 = await after(1); const rOff = await G(() => window.__game.night().player.flashlight);
   await press('right', 'trigger'); const on2 = await after(16); const rOn = await G(() => window.__game.night().player.flashlight);
   check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && off1.game.torch === false && on2.torch.on === true && on2.game.torch === true,
@@ -345,16 +362,39 @@ try {
   const handOut = (s, x, z) => { const d = Math.hypot(s.game.x - x, s.game.z - z) || 1, u = [(s.game.x - x) / d, (s.game.z - z) / d]; return leftAt(x + u[0] * (N.hand.reach + 0.3), z + u[1] * (N.hand.reach + 0.3)); };
   const handOn = (s, x, z) => { const d = Math.hypot(s.game.x - x, s.game.z - z) || 1, u = [(s.game.x - x) / d, (s.game.z - z) / d]; return leftAt(x + u[0] * 0.1, z + u[1] * 0.1); };
 
-  // the tablet: on the left hand, X raises it, Y shows the next camera
+  // the tablet: on the left hand, X raises it, Y shows the next camera.
+  // The hand is held up in front as a player holds a phone to read it, with the head straight and level.
+  const HOLD = [-0.05, 1.44, -0.42], HEAD_Y = 1.7;
+  const leftTo = (p, q = [0, 0, 0, 1]) => xr(([p, q]) => { const c = window.__headset.controllers.left; c.position.set(...p); c.quaternion.set(...q); }, [p, q]);
+  const leftWas = await xr(() => { const c = window.__headset.controllers.left; return { p: [c.position.x, c.position.y, c.position.z], q: [c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w] }; });
+  await headTo(0, HEAD_Y, 0);
   const shapes = await after(1);
-  await press('left', 'x-button'); const tabUp = await after(20);
+  await leftTo(HOLD);
+  await press('left', 'x-button'); const tabUp = await after(60);
+  const eyesOf = (st) => st.tablet.eyes ?? [], inAll = (st) => eyesOf(st).length === 2 && eyesOf(st).every((e) => e.front && e.worst < 1);
+  const sayEyes = (st) => (eyesOf(st).length === 2 ? `all four corners inside both eyes' pictures: ${inAll(st)} (the corner furthest out is at ${eyesOf(st).map((e) => r(e.worst, 2)).join(' and ')} of the way from the middle to the edge of the left and the right eye's picture), its face ${r(Math.max(...eyesOf(st).map((e) => e.turned)), 1)} degrees from straight on` : 'not drawn');
+  // the hand rolled over by 50 degrees: the tablet stays upright and faces the head
+  await leftTo(HOLD, [0, 0, Math.sin(rad(25)), Math.cos(rad(25))]); const tabRolled = await after(2);
+  // the hand hanging at the side, the hand behind the back, and the head turned away from the hand and tipped down:
+  // the tablet is drawn in toward the middle of the view, as far as it takes for the whole of it to be seen
+  await leftTo([-0.25, 1.0, -0.1]); const tabLow = await after(2);
+  await leftTo([-0.2, 1.0, 0.3]); const tabBehind = await after(2);
+  await leftTo([-0.25, 1.0, -0.1]); await headTo(0, HEAD_Y, 0, -60, -20); const tabAway = await after(2);
+  await headTo(0, HEAD_Y, 0); await leftTo(HOLD); await after(2);
   await press('left', 'y-button'); const tabCam = await after(8);
   const tabFar = tabUp.hands.left ? Math.hypot(...tabUp.hands.tabletAt.map((v, i) => v - tabUp.hands.left[i])) : 99;
   const tabPic = await probe(); await shot('tablet');
   await press('left', 'x-button'); const tabDown = await after(30);
+  await leftTo(leftWas.p, leftWas.q); await after(1);
+  const drawnIn = (st) => `drawn ${r(st.hands.tabletDrawnIn * 100, 1)} cm in from its place over the hand`;
+  out.tablet = { held: HOLD, up: eyesOf(tabUp), rolled: eyesOf(tabRolled), low: eyesOf(tabLow), behind: eyesOf(tabBehind), away: eyesOf(tabAway), drawnIn: [tabUp, tabRolled, tabLow, tabBehind, tabAway].map((t) => t.hands.tabletDrawnIn) };
   check('the tablet is on the left hand: X raises it, Y shows the next camera', shapes.hands.leftShown && shapes.hands.rightShown && tabUp.game.tablet && tabUp.hands.tabletShown && tabUp.hands.tabletOnHand && tabFar < 0.3 && tabUp.game.cam === 0 && tabCam.game.cam === 1 && tabCam.tablet.shown === 1 && !tabDown.game.tablet && !tabDown.hands.tabletShown,
     `hand shapes drawn: left ${shapes.hands.leftShown}, flashlight ${shapes.hands.rightShown}; after X the game's tablet is up: ${tabUp.game.tablet}, drawn: ${tabUp.hands.tabletShown}, held by the left hand: ${tabUp.hands.tabletOnHand}, ${r(tabFar * 100, 1)} cm from the controller; camera ${tabUp.game.cam + 1} of 9, after Y camera ${tabCam.game.cam + 1}, its picture drawn: camera ${tabCam.tablet.shown + 1}; after X again up: ${tabDown.game.tablet}, drawn: ${tabDown.hands.tabletShown}; mean level with it up ${r(Math.max(...tabPic.eyes.map((e) => e.mean)), 2)}`,
     'plain shapes for now; the tablet is the game\'s own');
+  check('the whole tablet is inside both eyes\' pictures wherever the left hand is', [tabUp, tabRolled, tabLow, tabBehind, tabAway].every(inAll) && tabUp.hands.tabletDrawnIn === 0 && tabRolled.hands.tabletDrawnIn === 0 && Math.max(...[tabUp, tabRolled, tabLow, tabBehind, tabAway].flatMap((t) => eyesOf(t).map((e) => e.turned))) < 15,
+    `head level at ${HEAD_Y} m, left hand held up ${r(-HOLD[2], 2)} m in front of it, ${r(HEAD_Y - HOLD[1], 2)} m under the eyes, ${r(-HOLD[0], 2)} m to the left: ${sayEyes(tabUp)}, ${drawnIn(tabUp)}; that hand rolled over by 50 degrees: ${sayEyes(tabRolled)}, ${drawnIn(tabRolled)}; `
+      + `the hand hanging at the side (${r(HEAD_Y - 1.0, 2)} m under the eyes): ${sayEyes(tabLow)}, ${drawnIn(tabLow)}; the hand behind the back: ${sayEyes(tabBehind)}, ${drawnIn(tabBehind)}; the hand at the side and the head turned 60 degrees to the right and tipped 20 down: ${sayEyes(tabAway)}, ${drawnIn(tabAway)}`,
+    `held up in front the tablet is over the hand; elsewhere it is drawn in until every corner is within ${N.tablet.inside} degrees of straight ahead for both eyes. The emulated headset's eye sees 45 degrees each way; what a real Quest 3 shows at its edges is UNKNOWN until it is tried`);
 
   // a light switch
   let done = null;
@@ -469,6 +509,160 @@ try {
   check('the prompts are seen in the headset', prompts.length >= 5 && same, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
     'the words are the page\'s own: E and Click are keys (a REQUEST to the night builder)');
 
+
+  // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----
+  // The Play settings leave out what cannot be seen from the 0.5 m cell the head stands in, and both eyes share that cell.
+  // At three doorways, with the head 0.5 and 0.1 m before the door line and 0.1 and 0.5 m past it and the tablet up, the
+  // first picture after arriving is read as the game draws it, then one with everything drawn, then one as the game draws
+  // it again: each eye of the first is laid over the same eye of the others, pixel by pixel.
+  {
+    const MAPJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+    const unseenHas = await xr(() => !!window.__play?.unseen?.test);
+    const eyesApart = () => xr(async () => {
+      const X = window.__gameXR, U = window.__play?.unseen;
+      const A = await X.picture('image/png'); const leftOut = U?.last?.() ?? null;
+      U?.test?.(false); const B = await X.picture('image/png'); U?.test?.(true);
+      const C = await X.picture('image/png');
+      const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+      const px = async (u) => { const i = await load(u), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return { d: g.getImageData(0, 0, i.width, i.height).data, w: i.width, h: i.height }; };
+      const a = await px(A.url), b = await px(B.url), c = await px(C.url);
+      const apart = (p, q) => {
+        const o = [{ n: 0, max: 0 }, { n: 0, max: 0 }];
+        for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+          const i = (y * p.w + x) * 4, d = Math.max(Math.abs(p.d[i] - q.d[i]), Math.abs(p.d[i + 1] - q.d[i + 1]), Math.abs(p.d[i + 2] - q.d[i + 2])), e = o[x < p.w / 2 ? 0 : 1];
+          if (d > 8) e.n++; if (d > e.max) e.max = d;
+        }
+        return o.map((e) => ({ share: e.n / ((p.w * p.h) / 2), max: e.max }));
+      };
+      return { state: C.state, first: A.state, leftOut, all: apart(a, b), again: apart(a, c) };
+    });
+    const OFF = [-0.5, -0.1, 0.1, 0.5], spots = [], used = [];
+    await headTo(0, HEAD_Y, 0); await leftTo(HOLD);
+    await press('left', 'x-button'); await after(30);
+    for (const code of ['D1', 'D6', 'D11', 'D2', 'D7', 'D21', 'D10', 'D12']) {
+      if (used.length >= 3) break;
+      const d = MAPJ.doors.find((q) => q.code === code); if (!d) continue;
+      const at = (o) => (d.wall === 'h' ? [d.x, d.y + o] : [d.x + o, d.y]);
+      if (!OFF.every((o) => ok(...at(o)))) continue;
+      used.push(`${d.code} (${d.a} to ${d.b})`);
+      await press('left', 'y-button');                              // another camera on the tablet at each doorway
+      for (const o of OFF) {
+        const [px, pz] = at(o), [tx, tz] = at(4);
+        await headTo(0, HEAD_Y, 0);
+        const put = await place(px, pz, lookAt(px, pz, tx, tz));
+        if (!put) { spots.push({ door: d.code, off: o, put: false }); continue; }
+        const q = await eyesApart(); track(q.first); track(q.state);
+        spots.push({ door: d.code, off: o, put: true, cam: q.state.game.cam, tablet: q.state.game.tablet && inAll(q.state), leftOut: q.leftOut?.hidden ?? null, cell: q.leftOut?.cell ?? null, all: q.all, again: q.again });
+        if (Math.abs(o) < 0.2) await shot(`door-${d.code}-${o < 0 ? 'before' : 'past'}`);
+      }
+    }
+    await press('left', 'x-button'); await after(30);
+    await leftTo(leftWas.p, leftWas.q); await after(1);
+    out.doorways = { doors: used, spots };
+    const got = spots.filter((q) => q.put), pc = (v) => `${r(v * 100, 3)} %`;
+    const worst = (k, e) => got.reduce((m, q) => (q[k][e].share > m.share ? { share: q[k][e].share, max: q[k][e].max, where: `${q.door} at ${q.off} m` } : m), { share: -1, max: 0, where: '' });
+    const wl = worst('all', 0), wr = worst('all', 1), nl = worst('again', 0), nr = worst('again', 1);
+    const TOL = 0.0005;                                              // 0.05 % of an eye's pixels over what two pictures of the same view differ by
+    const same = got.every((q) => [0, 1].every((e) => q.all[e].share <= q.again[e].share + TOL));
+    const outs = got.map((q) => q.leftOut).filter((v) => v !== null);
+    check('at a doorway nothing an eye would see is left out, in either eye', got.length === used.length * OFF.length && used.length === 3 && same && got.every((q) => q.tablet),
+      `${used.length} doorways: ${used.join(', ')}; the head ${OFF.filter((o) => o < 0).map((o) => -o).join(' and ')} m before the door line and ${OFF.filter((o) => o > 0).join(' and ')} m past it, looking through, the tablet up and whole in both eyes: ${got.every((q) => q.tablet)} (a new camera at each doorway): ${got.length} places, ${got.length * 3} pictures; `
+        + (unseenHas ? `the Play setting left out ${outs.length ? `${Math.min(...outs)} to ${Math.max(...outs)}` : 'an unknown count of'} parts at these places; the first picture after arriving, as the game draws it, against the next with everything drawn: at worst ${pc(wl.share)} of the left eye's pixels (${wl.where}) and ${pc(wr.share)} of the right eye's (${wr.where}) differ by more than 8 of 255; `
+          + `against the next drawn the game's way again: at worst ${pc(nl.share)} and ${pc(nr.share)}` : 'this build has no switch to draw everything (window.__play.unseen): NOT MEASURED'),
+      `passes when no eye differs by more than ${pc(TOL)} of its pixels over what two pictures of the same view differ by. The night goes on between the pictures (the tablet's clock, a creature walking), which is what the second number shows`);
+  }
+
+  // ---- the sound in a headset (R32, R34): the body faces the way the head faces after every body step, and the sound hears from the body ----
+  // the sound's own facts are read in the same moment as the headset's state
+  const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, at: performance.now(), f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
+  await headTo(0, 1.7, 0); await place(run.x0 + 2, run.z, 270); await after(4);
+  const earLooks = [];
+  for (const yw of [0, 50, -70, 20]) { await headTo(0, 1.7, 0, yw, 0); await after(30); const q = await sndNow(); earLooks.push({ ...q, how: `head turned to ${yw}` }); }
+  await stick('right', 1, 0); await after(20); { const q = await sndNow(); earLooks.push({ ...q, how: 'right stick turning' }); } await stick('right', 0, 0); await after(4);
+  await headTo(0, 1.7, 0); await after(2);
+  const earBodyOff = Math.max(...earLooks.map((e) => turnApart(e.st.game.yaw, e.st.body.look))), earDrawnOff = Math.max(...earLooks.slice(0, 4).map((e) => turnApart(e.st.game.yaw, e.st.head.yaw)));
+  const sf0 = earLooks[0].f, sf1 = earLooks.at(-1).f, earHeard = earLooks.filter((e) => e.f?.ear && Number.isFinite(e.f.ear.yaw));
+  const earOffOf = (e) => turnApart(degOf(e.f.ear.yaw), e.st.game.yaw), earStill = earHeard.filter((e) => e.how !== 'right stick turning'), earTurn = earHeard.find((e) => e.how === 'right stick turning');
+  const earYawOff = earStill.length ? Math.max(...earStill.map(earOffOf)) : null;
+  const earWent = { steps: earLooks.at(-1).st.step - earLooks[0].st.step, pictures: earLooks.at(-1).st.counts.pictures - earLooks[0].st.counts.pictures };
+  const earSecs = (earLooks.at(-1).at - earLooks[0].at) / 1000;
+  const earMovesUp = sf0 && sf1 && Number.isFinite(sf0.earMoves) && Number.isFinite(sf1.earMoves) ? sf1.earMoves - sf0.earMoves : null;
+  const earLetGo = sf1?.letGo ?? null, earLetGoZero = earLetGo == null ? null : JSON.stringify(earLetGo).replace(/[^0-9.]/g, ' ').trim().split(/\s+/).every((v) => Number(v) === 0);
+  out.sound = { seconds: earSecs, earMovesUp, ears: earLooks.map((e) => ({ how: e.how, step: e.st.step, head: e.st.head.yaw, body: e.st.game.yaw, look: e.st.body.look, facts: e.f })) };
+  check('the body faces the way the head faces after every step, and the sound hears from there (R32, R34)', earBodyOff < 0.01 && (earYawOff === null || earYawOff < 0.1) && earLetGoZero !== false,
+    `${earLooks.length} looks over ${earWent.steps} steps and ${earWent.pictures} pictures (head turned to 0, 50, -70 and 20 degrees, then the right stick turning): the game's body yaw was ${r(earBodyOff, 4)} degrees at worst from the head's facing on the map, and ${r(earDrawnOff, 4)} degrees at worst from the head as drawn with the head still; `
+      + (sf1 ? `the sound: on ${sf1.on}${sf1.why ? ' (' + sf1.why + ')' : ''}, context ${sf1.context}, ${sf1.steps} steps heard; `
+        + (earYawOff === null ? 'ear: not given by this sound (it is not running here, or its facts have no `ear`): NOT MEASURED; ' : `ear.yaw ${r(earYawOff, 3)} degrees at worst from the body's yaw at the ${earStill.length} looks with the head still${earTurn ? `, and ${r(earOffOf(earTurn), 2)} degrees behind it while the right stick turned the view at ${N.turn.smooth} degrees a second (one step turns ${r(N.turn.smooth / 60, 2)} degrees; not judged)` : ''}; `)
+        + (earMovesUp === null ? 'earMoves: not in this build\'s sound facts: NOT MEASURED here; ' : `earMoves rose by ${earMovesUp} in ${earWent.steps} steps of the game, ${earWent.pictures} pictures and ${r(earSecs, 1)} s by the clock on the wall (${r(earMovesUp / earSecs, 1)} a second, ${r(earMovesUp / Math.max(1, earWent.pictures), 2)} a picture; this machine draws ${r(earWent.pictures / earSecs, 1)} pictures a second and the page does nothing else while it draws one); `)
+        + (earLetGo === null ? 'letGo: not in this build\'s sound facts: NOT MEASURED here' : `letGo ${JSON.stringify(earLetGo)}`)
+        : 'the page has no window.__sound: the sound\'s part is NOT MEASURED'),
+    'the body is turned through the intent at every body step, 60 a second, never written from outside; a picture that comes between two steps (a headset drawing more than 60 a second) finds the yaw of the last step');
+
+  // ---- the headset taken off and put back on (R33): the session says hidden, then visible ----
+  const restWas = await xr(() => {
+    window.__rests = [];
+    const own = typeof window.__sound?.rest === 'function';
+    const snd = window.__sound ?? (window.__sound = { standIn: true }), orig = snd.rest;
+    snd.rest = function (v) { window.__rests.push(v); return orig ? orig.call(this, v) : undefined; };     // the check listens in; the sound's own rest still runs
+    return { own, standIn: !!snd.standIn };
+  });
+  const offA = await state();
+  await xr(() => window.__headset.updateVisibilityState('hidden'));
+  await page.waitForFunction(() => window.__gameXR.state().seen.now === 'hidden', null, { timeout: 120000 }).catch(() => {});
+  const offB = await xr(() => window.__gameXR.state());
+  await page.waitForFunction((n) => window.__gameXR.state().counts.pictures >= n, offB.counts.pictures + 4, { timeout: 120000 }).catch(() => {});
+  const offC = await xr(() => ({ st: window.__gameXR.state(), rests: [...window.__rests] }));
+  await xr(() => window.__headset.updateVisibilityState('visible'));
+  await page.waitForFunction(() => window.__gameXR.state().seen.now === 'visible', null, { timeout: 120000 }).catch(() => {});
+  const onA = await after(4), restsAll = await xr(() => [...window.__rests]);
+  check('the headset taken off: the sound is told to rest, and to go on when it is back (R33)', offB.seen.now === 'hidden' && JSON.stringify(offC.rests) === '[true]' && JSON.stringify(restsAll) === '[true,false]' && offC.st.step === offB.step && onA.step > offC.st.step && onA.phase === offA.phase,
+    `the session said hidden: window.__sound.rest was called with ${JSON.stringify(offC.rests)}; ${offC.st.counts.pictures - offB.counts.pictures} pictures went by hidden and the night went on ${offC.st.step - offB.step} steps; the session said visible: rest was called with ${JSON.stringify(restsAll.slice(offC.rests.length))}, and the night went on (step ${offC.st.step} -> ${onA.step}, the game is at: ${onA.phase}); `
+      + (restWas.own ? 'the rest called was the sound\'s own' : 'this build\'s sound has no rest() yet (it comes with sound-02): the check put a stand-in there to hear the call'),
+    'the emulated headset goes on asking for pictures while hidden and a real one does not (STATED, from the WebXR rules); the night is not stepped while hidden either way');
+
+  // ---- the tuning panel: the page's own panel on a board, on A and B held together ----
+  await headTo(0, 1.7, 0); await place(run.x0 + 2, run.z, 270);
+  const tn0 = await after(2);
+  const pagePanel = await G(() => { const p = document.getElementById('tuning'); return p ? { shown: p.style.display !== 'none', labels: [...p.querySelectorAll('label span')].map((e) => e.textContent), buttons: [...p.querySelectorAll('button')].map((e) => e.textContent) } : null; });
+  const both2 = async (v) => { await button('right', 'a-button', v); await button('right', 'b-button', v); };
+  await button('right', 'a-button', 1); const oneOnly = await after(40);         // one button alone brings nothing up
+  await button('right', 'a-button', 0); await after(2);
+  await both2(1); const tn1 = await until((s) => s.tune.open, 1800, 1); await both2(0);
+  const tn2 = await after(2), tnV = tn2.tune.at ? inView(tn2, [tn2.tune.at.x, tn2.tune.at.y, tn2.tune.at.z]) : { off: 999, far: 0 };
+  const allThere = !!pagePanel && pagePanel.labels.every((l) => tn2.tune.labels.includes(l)) && pagePanel.buttons.every((l) => tn2.tune.labels.includes(l));
+  const flick = async (x, y) => { await stick('left', x, y); await after(1); await stick('left', 0, 0); return after(1); };
+  const rowTo = async (label) => { let t = await state(); for (let i = 0; i < 40 && t.tune.row?.label !== label; i++) t = await flick(0, 1); return t; };
+  // the first-night switch, pressed with the left trigger and pressed back
+  const sw0 = await rowTo(pagePanel?.labels.length ? tn2.tune.labels[3] : '');
+  const sw1 = await press('left', 'trigger'), sw2 = await press('left', 'trigger');
+  // a number: the player's walking speed, up two steps
+  const walkRow = await rowTo('Walk');
+  const up1 = await flick(1, 0), up2 = await flick(1, 0);
+  const inForce = await xr(() => ({ rules: window.__gameXR.rules.player.walk, field: [...document.querySelectorAll('#tuning label')].find((l) => l.querySelector('span')?.textContent === 'Walk')?.querySelector('input').value, log: (window.__gameXR.log()?.changes ?? []).filter((c) => c.path === 'player.walk').map((c) => c.value) }));
+  await shot('tuning');
+  // while the panel is up the stick does not walk the body, and the trigger uses nothing
+  const stoodStill = Math.hypot(up2.game.x - tn0.game.x, up2.game.z - tn0.game.z);
+  // away with it, and walk: the new speed is the game's
+  await both2(1); const tn3 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+  await stick('left', 0, -1); const wk0 = await after(20), wk1 = await after(30); await stick('left', 0, 0); await after(2);
+  const newSpeed = Math.hypot(wk1.game.x - wk0.game.x, wk1.game.z - wk0.game.z) / ((wk1.step - wk0.step) / 60), overBody = Math.hypot(wk1.head.x - wk1.game.shownX, wk1.head.z - wk1.game.shownZ);
+  // and back to what it was
+  await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0); await after(2);
+  await rowTo('Walk'); await flick(-1, 0); const dn2 = await flick(-1, 0);
+  await both2(1); const tn4 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+  const backTo = await xr(() => window.__gameXR.rules.player.walk);
+  check('the tuning panel comes up on A and B held together, and its numbers are the game\'s',
+    !!pagePanel && tn0.tune.has && !tn0.tune.open && !oneOnly.tune.open && tn1.tune.open && tn2.tune.open && tn2.tune.shown && allThere && tnV.off < 20 && Math.abs(tnV.far - N.tune.far) < 0.25
+      && sw0.tune.row?.kind === 'check' && sw0.tune.row.value === false && sw1.tune.row.value === true && sw2.tune.row.value === false
+      && walkRow.tune.row?.label === 'Walk' && walkRow.tune.row.value === RULES.player.walk && up2.tune.row.value === RULES.player.walk + 0.5 && inForce.rules === RULES.player.walk + 0.5 && Number(inForce.field) === inForce.rules && inForce.log.at(-1) === inForce.rules
+      && stoodStill < 0.001 && !tn3.tune.open && Math.abs(newSpeed - (RULES.player.walk + 0.5)) < 0.01 && overBody < 0.001 && dn2.tune.row.value === RULES.player.walk && backTo === RULES.player.walk && !tn4.tune.open && !tn4.tune.shown,
+    pagePanel ? `A alone, held ${oneOnly.step - tn0.step} steps: nothing; A and B held: the board came up, \"${tn2.tune.title}\", ${r(tnV.far, 2)} m away, ${r(tnV.off, 0)} degrees off the middle of the view; it has every row of the page's panel: ${allThere} (${pagePanel.labels.length} numbers, ${pagePanel.buttons.length} buttons); the page's own panel is still hidden: ${!pagePanel.shown}; `
+      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
+      + `the body moved ${r(stoodStill * 1000, 2)} mm while the stick worked the panel; A and B held again: the board went; walking then: ${r(newSpeed, 3)} m/s, the head ${r(overBody * 1000, 2)} mm from over the body; set back: ${backTo} m/s`
+      : 'the page has no tuning panel',
+    'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check. Holding the stick to go on by itself is not checked');
+  out.tuning = { rows: tn2.tune.rows, labels: tn2.tune.labels };
+
   // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
   await headTo(0, 1.7, 0); await after(2);
   const rest0 = await after(1), rest1 = await after(60);
@@ -494,8 +688,10 @@ try {
 
   // ---- the catch ----
   // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
-  // It also holds the creature in the face for 10 s instead of 1.2 s, so that a slow machine draws it more than once.
-  const FACE = 10;
+  // The creature is held in the face for as long as the check needs, at any picture rate: it comes over 40 s instead of
+  // 1.2 s (the rules' own way of coming, slower), and once it has come the check pushes the end of the catch out ahead of
+  // itself at every look, until it has read a picture of it with the head turned three ways. Then it lets the catch end.
+  const FACE = 40, WANT = 3;
   await xr((f) => { window.__gameXR.rules.stage.catch.face = f; return window.__gameXR.wake(); }, FACE);
   await press('right', 'trigger');                               // flashlight off
   await headTo(0, 1.6, 0, 100, -15);
@@ -511,26 +707,34 @@ try {
     }
     cst = await after(20); tries++;
   }
-  const C = RULES.stage.catch, faceSteps = Math.round((C.turn + FACE) * 60), comeSteps = Math.round((C.turn / 2 + FACE * Math.max(C.lunge, C.gutter)) * 60) + 6;
-  const faces = []; let turnedHead = false;
-  while (cst.phase === 'caught' && cst.catch && cst.catch.steps < faceSteps - 4) {
-    if (cst.catch.steps >= comeSteps && cst.catch.shown) {
-      const v = inView(cst, cst.catch.head);
-      faces.push({ steps: cst.catch.steps, off: v.off, far: v.far, headYaw: cst.head.yaw, headPitch: cst.head.pitch, dark: cst.veil.dark, turned: turnedHead });
-      if (faces.length === 1) { const ps = await shot('catch'); if (ps && ps.phase !== 'caught') break; }
-      if (!turnedHead) { await headTo(0.1, 1.5, 0.1, -40, 20); turnedHead = true; cst = await after(1); if (cst.phase !== 'caught') break; continue; }
-    }
-    cst = await after(2);
+  const C = RULES.stage.catch, slowest = Math.max(C.lunge, C.gutter), comeSteps = Math.round((C.turn / 2 + FACE * slowest) * 60) + 6;
+  // it has come when the catch is `comeSteps` old. From then on the end is kept ahead: the creature stays where it is
+  // as long as the time it took to come is no more than the catch is old, so `face` may grow with the catch's age.
+  const holdOn = () => xr(([slow, turn]) => { const c = window.__gameXR.rules.stage.catch, k = window.__gameXR.state().catch; if (k) c.face = Math.max(c.face, (0.95 * (k.steps / 60 - turn / 2)) / slow); return c.face; }, [slowest, C.turn]);
+  while (cst.phase === 'caught' && cst.catch && cst.catch.steps < comeSteps) cst = await after(4);
+  const faces = [], poses = [[0, 1.6, 0, 100, -15], [0, 1.7, 0, 170, 0], [0.1, 1.5, 0.1, -40, 20]];
+  for (let k = 0; k < WANT && cst.phase === 'caught'; k++) {
+    await holdOn();
+    await headTo(...poses[k % poses.length]); cst = await after(1);
+    if (cst.phase !== 'caught' || !cst.catch?.shown) break;
+    const v = inView(cst, cst.catch.head);
+    faces.push({ steps: cst.catch.steps, off: v.off, far: v.far, headYaw: cst.head.yaw, headPitch: cst.head.pitch, dark: cst.veil.dark });
+    if (faces.length === 1) { await holdOn(); const ps = await shot('catch'); if (ps) cst = ps; }
   }
   const who = (await G(() => window.__game.nights()))?.at(-1);
   out.catch = { by: who?.caughtBy, faces };
-  const facesOk = faces.length >= 1 && faces.every((f) => f.off < 12 && Math.abs(f.far - C.reach) < 0.12 && f.dark === 0);
+  const facesOk = faces.length >= WANT && faces.every((f) => f.off < 12 && Math.abs(f.far - C.reach) < 0.12 && f.dark === 0);
   check('the catch: the creature is in the face wherever the player looks', !!who && who.reason === 'caught' && facesOk,
-    who ? `caught by: ${who.caughtBy}; ${faces.length} pictures read after it had come: ${faces.map((f) => `step ${f.steps} of the catch, head turned ${r(f.headYaw, 0)} and tipped ${r(f.headPitch, 0)} degrees: its head ${r(f.far, 2)} m from the eyes, ${r(f.off, 1)} degrees off the middle of the view`).join('; ')}${faces.some((f) => f.turned) ? '' : '; no picture fell after the head was turned again'}` : `no catch came in ${tries} tries`,
-    `the rules end it ${C.reach} m from the eyes; for the check it stays ${FACE} s, not ${C.face} s`);
+    who ? `caught by: ${who.caughtBy}; ${faces.length} pictures of it in the face were read (${WANT} wanted): ${faces.map((f) => `step ${f.steps} of the catch, head turned ${r(f.headYaw, 0)} and tipped ${r(f.headPitch, 0)} degrees: its head ${r(f.far, 2)} m from the eyes, ${r(f.off, 1)} degrees off the middle of the view`).join('; ')}` : `no catch came in ${tries} tries`,
+    `the rules end it ${C.reach} m from the eyes; for the check it comes over ${FACE} s and stays until ${WANT} pictures are read, not ${C.face} s`);
+  // now the catch may end: the face is over in a third of a second, and the black after it stays until a picture of it is read
+  await xr(([turn]) => { const c = window.__gameXR.rules.stage.catch, k = window.__gameXR.state().catch; if (k) c.face = k.steps / 60 - turn + 0.3; c.black = 3600; }, [C.turn]);
   // black, then the title with the one line on how the night ended
-  const blackSt = await until((s) => s.phase !== 'caught' || s.veil.dark >= 1, 900, 1);
-  const blackPic = blackSt.phase === 'caught' ? await probe() : null;
+  // Every picture from here on is read in the frame that drew it, with the state of that frame, until one is black
+  // or the catch is over. (Reading the picture after the one whose state said "black" read a picture already coming up.)
+  let blackPic = null;
+  for (let k = 0; k < 600; k++) { const p = await probe(); track(p.state); if (p.state.phase !== 'caught') break; if (p.state.veil.dark >= 1) { blackPic = p; break; } }
+  await xr((b) => { window.__gameXR.rules.stage.catch.black = b; }, C.black);                    // the black has been read: on to the title
   const title2 = await until((s) => s.phase === 'title' && s.words.screen === 'title' && s.veil.dark < 0.01, 900, 2);
   const pg2 = await G(() => window.__game.screen());
   await shot('ended');
@@ -539,8 +743,8 @@ try {
   // the head is still tipped up as it was in the catch; the board stands level in the world, so it is that much under the middle. Level the head.
   await headTo(0.1, 1.5, 0.1, -40, 0);
   const tv2 = offOf(await after(2));
-  check('after the catch: black, then the title with the line on how the night ended', (blackSt.phase !== 'caught' || (blackSt.veil.dark >= 1 && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5)) && title2.phase === 'title' && title2.words.at.screen?.fits && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
-    `${blackPic ? `black: darkness ${blackSt.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255` : 'the black fell between two pictures'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
+  check('after the catch: black, then the title with the line on how the night ended', !!blackPic && Math.max(...blackPic.eyes.map((e) => e.mean)) < 0.5 && title2.phase === 'title' && title2.words.at.screen?.fits && pg2.last.startsWith('Night 1:') && title2.words.screenLines.includes(pg2.last) && tv2.off < 12,
+    `${blackPic ? `black: darkness ${blackPic.state.veil.dark}, mean level ${r(Math.max(...blackPic.eyes.map((e) => e.mean)), 2)} of 255 in the picture drawn with it` : 'no black picture was read'}; then the title board, ${r(tvTipped.off, 1)} degrees off the middle of the view with the head still tipped 20 degrees up, ${r(tv2.off, 1)} degrees with the head level, with the line "${title2.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`);
 
   // ---- a second night, short, to 6 AM: the closing words ----
   await xr(() => { const R = window.__gameXR.rules; R.night = 12; R.stage.catch.face = 1.2; });
