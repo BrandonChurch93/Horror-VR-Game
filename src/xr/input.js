@@ -11,7 +11,7 @@ import { XR } from './numbers.js';
 //   buttons 0 trigger, 1 grip, 3 stick click, 4 X (left) or A (right), 5 Y (left) or B (right); axes 2 and 3 the stick.
 //   left stick   move: light tilt sneaks, full tilt walks, a click runs until the stick is let go
 //   right stick  turn (smooth, or snap as the option); a click crouches and a second click stands
-//   right trigger  flashlight on and off
+//   right trigger  flashlight on and off (it goes off by itself once you are in a hiding spot, R86)
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go and it flies the way the hand was swinging
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
@@ -127,17 +127,24 @@ export function makeInput() {
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
-export function makeSource({ input, body, hands, onStart }) {
+// lightOff: () => is the flashlight to go off once the body is in a hiding spot (the game's `stage.hide.lightOff`, R86)
+export function makeSource({ input, body, hands, onStart, lightOff }) {
   const wish = input.wish;
   let asked = 0, last = null, thrown = null, owed = null;
+  let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
     words: 'headset',          // the title and the prompts name the triggers and the grip (src/game/input.js, WORDS.headset)
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null }); onStart?.(seed); },
     stop() {},
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
+      // Once the body is in a hiding spot the flashlight is switched off, as a person hiding would, and as the keys do
+      // (src/game/input.js; R86): in the step the body is first seen hidden after getting in, not before, so the rules' test of
+      // who saw the getting-in is made with the flashlight as the player had it. The right trigger puts it on again inside.
+      if (b.phase === 'hidden' && phaseWas === 'entering' && lightOff?.()) wish.flashlight = false;
+      phaseWas = b.phase;
       const f = wish.fresh, a = body.ask(wish, b);
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
       const use = (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b));
