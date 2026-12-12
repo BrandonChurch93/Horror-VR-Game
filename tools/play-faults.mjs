@@ -8,8 +8,8 @@
 // own in which it is the FIRST to break, found in Node (out/play.json, seeds.firstFault; tools/play-seeds.mjs): the player
 // stays at the start desk, or for the four faults of the front wing is stood with `put` at the Plant room's breaker.
 //   starts        the fault that breaks is this one, at the second the search said, and the step's list has `fault starts` for it
-//   effect        the state's `effects` has what the map says this fault does (two faults, J5 and J7, only pull creatures: the
-//                 state has no name for that, so for those the line reads that the fault is listed broken and sounds; the pull is UNKNOWN)
+//   effect        the state's `effects` has what the map says this fault does; for the five faults the kit says pull a
+//                 creature (J2, J5, J6, J7, J8) `effects.pull` names each creature the kit names, with rooms
 //   job sheet     the tablet is lifted and its words are read from the picture (with `tesseract`, if the machine has it; else UNKNOWN)
 //   feet break    stood at the fault with `put`; E held until the state says the fault is being worked on; A pressed: the
 //                 state says it is no longer worked on, and the fault is still broken
@@ -17,7 +17,7 @@
 //                 fixed (wanted: the map's hold time, to the step); the step's list has `fault fixed`; the effect is gone
 //   job sheet     read again: the fault is no longer on it
 import fs from 'node:fs';
-import { openPage, makeLines, tries, round, rules, map, DT, stepsFor, read, words, holds, TABLET } from './play-lib.mjs';
+import { openPage, makeLines, tries, round, rules, map, DT, stepsFor, read, words, holds, TABLET, pool, say, SETTING } from './play-lib.mjs';
 
 export const kind = 'faults';
 export async function run(ctx, opt = {}) {
@@ -46,9 +46,17 @@ export async function run(ctx, opt = {}) {
     return { words: words(r.parts.words.png), t };
   }
 
-  for (const J of LIST) {
-    const F = FIRST[J.code];
-    if (!F) { skip(J.code, `${J.code}, ${J.what} (${J.place})`, 'no seed found in which it is the first fault'); continue; }
+  // what the kit says each fault pulls, for the faults whose effect has it (kit/02-SUBJECT.md, the faults' table): the state
+  // names a pull as `effects.pull` = [{ who, rooms }] since `night-06` (request R30)
+  const PULL = { J2: ['listener'], J5: ['listener', 'lamp'], J6: ['lamp'], J7: ['listener'], J8: ['listener'] };
+  // J5 has a night of its own choosing: in seed 3 (the first found) the Listener wakes first, at 30 s, the alarm pulls it to
+  // the dock, and it catches the player 0.75 s into the hold (MEASURED on ed4237e, three times of three). That is the pull
+  // doing what the kit says, not a fault, so the fix is tried in seed 9, where the Statue wakes first and the alarm breaks
+  // at 26.5 s (found in Node with tools/play-seeds.mjs, player at the start desk). Seed 3 is kept for the line `J5-pull`.
+  const OWN = { J5: { ...FIRST.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
+  const results = await pool(LIST.filter((J) => !opt.who || opt.who.split(',').includes(J.code)), opt.jobs ?? 3, async (J) => {
+    const F = OWN[J.code] ?? FIRST[J.code];
+    if (!F) return { J, none: 'no seed found in which it is the first fault' };
     const r = await tries(async (m) => {
       const P = await openPage(ctx, F.seed, look);
       const o = { seed: F.seed, stoodFor: F.stand, wait: m };
@@ -57,18 +65,24 @@ export async function run(ctx, opt = {}) {
         const T = await P.things(), g = T.faults.find((f) => f.code === J.code);
         o.nightSaid = (await P.night()).faultsToCome;
         if (F.stand !== 'the start desk') o.putAtTheStand = await P.put(F.x, F.z, F.x, F.z - 1);
+        o.putAtSecond = (await P.last())?.t ?? null;                // on a slow machine the put can come after the fault's time: then the night is not the one searched for
         // starts
         const broke = await P.until((e) => e.faults.some((f) => f.brokeAt >= 0), null, stepsFor(F.breaksAt) + 20 * m, 0);
         if (!broke) return { ok: false, ...o, starts: 'no fault broke' };
         const first = broke.faults.find((f) => f.brokeAt >= 0);
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt, sound: list(broke.sounds['fault starts']).map((s) => s.job), room: first.room, holdSeconds: first.secs, loud: first.loud };
         o.ok = { starts: first.code === J.code && Math.abs(broke.t - F.breaksAt) <= DT && o.starts.sound.includes(J.code) };
-        if (first.code !== J.code) return { ok: false, ...o };
+        if (first.code !== J.code) return { ...o, parts: o.ok, ok: false };   // (ok last: o.ok is a list of parts, and a list is not a no)
         // effect
         const want = J.readInState?.effects ?? null, after = await P.until((e, a) => e.step > a, broke.step, 4 * m, broke.step);
         const at = after ?? broke;
-        o.effect = { wanted: want ?? 'none that the state names (it pulls creatures: UNKNOWN, request R30)', state: at.effects, listedBroken: at.faults.some((f) => f.code === J.code && f.brokeAt >= 0 && f.fixedAt < 0), soundsEachStep: list(at.sounds.fault).some((s) => s.job === J.code) };
+        o.effect = { wanted: want ?? 'none but the pull', state: at.effects, listedBroken: at.faults.some((f) => f.code === J.code && f.brokeAt >= 0 && f.fixedAt < 0), soundsEachStep: list(at.sounds.fault).some((s) => s.job === J.code) };
         o.ok.effect = (want ? has(at.effects, want) : true) && o.effect.listedBroken && o.effect.soundsEachStep;
+        if (PULL[J.code]) {
+          const pull = list(at.effects.pull), mine = pull.filter((q) => PULL[J.code].includes(q.who));
+          o.pull = { kitSaysItPulls: PULL[J.code], state: pull, awakeThen: at.creatures.filter((c) => c.awake).map((c) => c.id) };
+          o.ok.pull = PULL[J.code].every((who) => mine.some((q) => q.who === who && list(q.rooms).length > 0));
+        }
         // job sheet, open
         const s1 = await sheet(P, `fault-${J.code}-sheet-open`);
         o.sheetOpen = { words: s1.words ?? 'UNKNOWN: no tesseract on this machine', namesIt: holds(s1.words, J.what, 3), t: s1.t };
@@ -110,8 +124,35 @@ export async function run(ctx, opt = {}) {
         return { ...o, ok: Object.values(o.ok).every(Boolean), parts: o.ok };
       } finally { errors.push(...P.errors); await P.close(); }
     });
+    say(SETTING, J.code, r.ok ? 'PASS' : 'FAIL', JSON.stringify(r.parts ?? r.ok ?? ''));
+    return { J, r };
+  });
+  for (const { J, r, none } of results) {
+    if (none) { skip(J.code, `${J.code}, ${J.what} (${J.place})`, none); continue; }
     const { ok, ...m } = r;
-    line(J.code, `${J.code}, ${J.what} (${J.place}): starts when the night says; its effect is in the state; E held ${J.holdSeconds} s with the feet still ends it; moving the feet breaks the hold; the job sheet shows it open and then done`, !!ok, m);
+    line(J.code, `${J.code}, ${J.what} (${J.place}): starts when the night says; its effect is in the state; E held ${J.holdSeconds} s with the feet still ends it; moving the feet breaks the hold; the job sheet shows it open and then done${PULL[J.code] ? '; the state names what it pulls' : ''}`, !!ok, m);
+  }
+  // extra, from what seed 3 showed: the pull, seen. The player stays at the start desk, away from the dock; the Listener
+  // wakes at 30 s; the alarm breaks at 47.5 s; wanted: within 60 s of the alarm the Listener is in a room the pull names.
+  if (!opt.who || opt.who.split(',').includes('J5-pull')) {
+    const r = await tries(async (m) => {
+      const P = await openPage(ctx, FIRST.J5.seed, look);
+      try {
+        await P.start();
+        const broke = await P.until((e) => e.faults.some((f) => f.brokeAt >= 0), null, stepsFor(FIRST.J5.breaksAt) + 20 * m, 0);
+        if (!broke || broke.faults.find((f) => f.brokeAt >= 0).code !== 'J5') return { ok: false, broke: broke?.faults.find((f) => f.brokeAt >= 0)?.code ?? null };
+        const rooms = list(list(broke.effects.pull).find((q) => q.who === 'listener')?.rooms);
+        const before = broke.creatures.find((c) => c.id === 'listener');
+        const came = await P.until((e, rooms) => e.creatures.some((c) => c.id === 'listener' && c.awake && rooms.includes(c.room)), rooms, stepsFor(60) * m, broke.step);
+        const rec = await P.record(broke.step), path = [];
+        for (const e of rec) { const c = e.creatures.find((q) => q.id === 'listener'); if (c && path[path.length - 1]?.room !== c.room) path.push({ t: e.t, room: c.room, mode: c.mode }); }
+        const c = came?.creatures.find((q) => q.id === 'listener');
+        return { ok: !!came, seed: FIRST.J5.seed, wait: m, alarmAt: broke.t, pullNames: rooms, listenerAtTheAlarm: before ? { awake: before.awake, room: before.room, mode: before.mode } : null,
+          cameAt: came?.t ?? null, secondsAfterTheAlarm: came ? round(came.t - broke.t) : null, room: c?.room ?? null, mode: c?.mode ?? null, roomsItWentThrough: path.slice(0, 12), playerStayedAt: [round(broke.x), round(broke.z)] };
+      } finally { errors.push(...P.errors); await P.close(); }
+    });
+    const { ok, ...m } = r;
+    line('J5-pull', 'extra, mine: with the Listener awake and the player at the start desk, the roller door alarm brings the Listener into a room the state names as pulled, within 60 s', !!ok, m);
   }
   line('errors', 'no page errors in the nights of the faults', errors.length === 0, { errors: errors.slice(0, 5) });
   return { lines: L.lines, run: { look, seeds: Object.fromEntries(LIST.map((J) => [J.code, FIRST[J.code]?.seed ?? null])) } };
