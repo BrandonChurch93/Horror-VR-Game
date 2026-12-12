@@ -10,7 +10,11 @@
 // which it wakes first: once with the player facing it (`seen`), once with the player's back to it (`unseen`: out of view).
 //   the wake      the player is stood far off (the Plant room) until the creature has woken, and three seconds more
 //   the put       the player is stood 2.5 m ahead of it on the line it is walking (or, if it stands, 2.5 m off where the floor is
-//                 free), facing it or facing away. If no catch has come in 8 s the player is stood nearer (1.5 m, then 0.8 m).
+//                 free), facing it. If no catch has come in 8 s the player is stood nearer (1.5 m, then 0.8 m).
+//                 Out of view (`unseen`) the player is stood 10 m ahead of it, facing away, and given 16 s; then 6 m, then as
+//                 above. Ten metres is inside the 16 m the kit gives the warning music, and far enough that a catch is not in
+//                 the very step of the put: stood 2.5 m off, a catch came with no step between the put and the catch, and a
+//                 line about the music before it had nothing to count (MEASURED Dec 11 with the Statue faced, seed 0, on 090938c).
 //   what each     the kit's table (kit/02, the three creatures) says what each hunts by, so the player gives it that:
 //   is given      the Statue hunts by sight and moves only while no light is on it: seen, the flashlight is put out first with F;
 //                 the Lamplighter hunts by light: the flashlight stays on; the Listener is blind and "takes you only within
@@ -79,7 +83,7 @@ export async function run(ctx, opt = {}) {
         }
       }
       await F.pace(0.05); await F.holdAt('caught');
-      for (const D of [2.5, 1.5, 0.8]) {
+      for (const D of way === 'unseen' ? [10, 6, 2.5, 1.5, 0.8] : [2.5, 1.5, 0.8]) {
         const at = await ahead(D), b = at?.b;
         if (!at) continue;
         const face = way === 'seen' ? [b.x, b.z] : [2 * at.x - b.x, 2 * at.z - b.z];
@@ -88,7 +92,7 @@ export async function run(ctx, opt = {}) {
         (o.puts ??= []).push({ metresAhead: D, at: [at.x, at.z], itWasAt: [b.x, b.z], itWasWalking: at.moving, mode: b.mode, degreesOffItsLine: at.offItsLine, facing: way === 'seen' ? 'it' : 'away from it', t: at.t });
         if (c.id === 'listener') await P.down('KeyW');
         // wait, picture by picture, for the clock to be stopped at the catch (8 s of game time at 0.05 s a picture)
-        for (let k = 0; k < 160 && !end; k += 8) { await F.wait(8); if (await F.held()) end = await P.last(); }
+        for (let k = 0; k < (D > 3 ? 320 : 160) && !end; k += 8) { await F.wait(8); if (await F.held()) end = await P.last(); }
         if (c.id === 'listener') await P.up('KeyW');
         if (end) break;
       }
