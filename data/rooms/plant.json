@@ -1,0 +1,79 @@
+{
+ "air": {
+  "bytes": 5449,
+  "cells": [
+   10,
+   4,
+   10
+  ],
+  "min": [
+   50,
+   -0.26667,
+   0
+  ],
+  "one": "rooms/plant_air.exr",
+  "room_sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
+  "sha256": "2c5de93adcc5ecaedcc84ef5aed91e23f59cf459965d8ee2532d7dd4dfd0d3fb",
+  "size": [
+   10,
+   4.13333,
+   10
+  ]
+ },
+ "built": [
+  "boiler_a",
+  "boiler_b",
+  "chiller",
+  "grating",
+  "plant_bench",
+  "tank"
+ ],
+ "bytes": 55744,
+ "cover": 0.3,
+ "file": "rooms/plant.glb",
+ "light": {
+  "bytes": 330494,
+  "one": "rooms/plant_light.exr",
+  "room_sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
+  "samples": 64,
+  "sha256": "e8efe1dca4b64589fdd07f888080317c1a27d734b8f55087213815da86c66d43",
+  "size": 512
+ },
+ "parts": [
+  "floor",
+  "metal",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room plant --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/plant.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
+ "shape": {
+  "box": [
+   50.15,
+   0.15,
+   59.85,
+   9.85
+  ],
+  "ceil": 3.6,
+  "cornice": 3.02,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_concrete",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
