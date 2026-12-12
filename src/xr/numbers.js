@@ -47,6 +47,8 @@ export const XR = {
   },
   swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
+    late: 0.1,         // s: a picture that comes later than this after the one before breaks the swing: where the hand is then is known, how fast
+                       // it moves is not, and a thing let go at it falls (R83). So a headset that draws fewer than 10 pictures a second cannot throw
     gain: 1,           // the thing leaves at the hand's speed times this (1: as fast as the hand)
   },
   hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out
