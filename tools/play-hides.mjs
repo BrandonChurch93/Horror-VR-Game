@@ -142,7 +142,7 @@ export async function run(ctx, opt = {}) {
         if (!todo.has(h.code) || shut.includes(h.code)) continue;
         todo.delete(h.code);
         const g = T.hides.find((q) => q.code === h.code), sw = T.switches.find((s) => s.room === h.room), v = { seed };
-        const getIn = async () => { const s0 = await P.stepNow(); await P.put(g.node[0], g.node[1], g.x, g.z); await P.tap('KeyE'); return P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, stepsFor(ENTER) + 16, s0); };
+        const getIn = async () => { const s0 = await P.stepNow(); await P.put(g.node[0], g.node[1], g.x, g.z); await P.steps(1); v.yawAtThePut = (await P.last()).yaw; await P.tap('KeyE'); return P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, stepsFor(ENTER) + 16, s0); };
         const getOut = async () => { await P.tap('KeyE'); return P.until((e) => !e.player.hidden && !e.player.gettingOut, null, stepsFor(EXIT) + 16); };
         // a picture counts only if, right after it was drawn, the night is still on and the player is still in this spot: a
         // creature that ends the night between two pictures would otherwise give a picture of the catch or of the title
@@ -161,6 +161,16 @@ export async function run(ctx, opt = {}) {
           if (opt.shared ? (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) : (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0)) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
           const a = await getIn(); if (!a) continue;
           const sa = await P.last();
+          // config/rules.json stage.hide.turn (since night-08): "whether the view is turned to the spot's own way out while the player
+          // gets in (the way out is the line from the spot's x, y to its ex, ey in data/map.json)". The player was stood facing the
+          // spot, so the view inside should have turned from that by the angle between the way in and the way out. Which way round
+          // the game counts its angle is not taken from its code: the nearer of the two is given.
+          {
+            const m = map.hides.find((q) => q.code === h.code), wrap = (r) => Math.abs(Math.atan2(Math.sin(r), Math.cos(r))), deg = (r) => round(r * 180 / Math.PI, 1);
+            const ix = g.x - g.node[0], iz = g.z - g.node[1], ox = m.ex - m.x, oz = m.ey - m.y, al = Math.atan2(ix * oz - iz * ox, ix * ox + iz * oz);
+            v.onGettingIn = { configTurn: rules.stage?.hide?.turn ?? null, wayIn: [round(ix), round(iz)], wayOut: [round(ox), round(oz)], wayOutIsDegreesFromTheWayIn: deg(Math.abs(al)), turnedDegrees: deg(wrap(sa.yaw - v.yawAtThePut)),
+              degreesOffTheWayOut: deg(Math.min(wrap(sa.yaw - v.yawAtThePut - al), wrap(sa.yaw - v.yawAtThePut + al))), viewTippedDegrees: deg(sa.pitch ?? 0) };
+          }
           const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, roomsLit: sa.lit, creaturesAwake: sa.creatures.filter((c) => c.awake).map((c) => c.id), asLeft: { png: await P.png(`hide-${h.code}-dark${TAG}`) } };
           if (!(await inside('room dark, as left'))) continue;
           dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out${TAG}`) };
@@ -229,6 +239,7 @@ export async function run(ctx, opt = {}) {
       sound: !!r.open && r.open.sound?.spot === h.code && !!r.open.sound?.noisy === (h.entry === 'noisy'),
       getsOut: !!r.open && !!r.open.out && r.open.exitSeconds !== null && r.open.exitSeconds <= EXIT + DT && !!r.open.walksAway,
       ...(opt.noviews ? {} : { notBlack: BEST(v, (w) => v.dark[w].wholeView.shareBrighterThan16 >= 0.05), showsTheRoom: BEST(v, (w) => v.lit[w].roomLit === true && v.shareChangedByTheRoomLight[w] >= 0.05 && (v.lit[w].inTheBand?.edges ?? 0) >= 0.02) }),
+      ...(opt.noviews || rules.stage?.hide?.turn !== true || !v?.onGettingIn ? {} : { turnedToTheWayOut: v.onGettingIn.degreesOffTheWayOut <= 10 }),   // only where the config says the view is turned (stage.hide.turn)
       shutNeverTraps: shutOk(h),
     };
     const pass = Object.values(ok).every(Boolean);
@@ -244,6 +255,7 @@ export async function run(ctx, opt = {}) {
     theBand: 'MEASURED: from inside, the game shows the view as a band across the frame (its share of the frame is in each line) and the mouse still turns it',
     notBlack: 'mine, not the kit\'s: with the room dark, a twentieth of the whole view or more (about a quarter of the band) is brighter than 16 of 255, in the view as the game leaves it or turned half round with the mouse',
     showsTheRoom: 'mine, not the kit\'s: with the room\'s light on, in the same direction, a twentieth of the whole view or more changes by more than 12 of 255 against the dark picture, and 2 in 100 or more of the pairs of 8-pixel squares side by side in the band differ by more than 8 of 255 (more than one flat wall)',
+    turnedToTheWayOut: 'from config/rules.json stage.hide.turn (true since night-08): on getting in, the view is within 10 degrees of the spot\'s own way out (data/map.json: from x, y to ex, ey). The 10 degrees are mine',
     seenWithoutTurning: 'in each line: `asLeft` is what the player sees on getting in without touching the mouse',
   } } };
 }
