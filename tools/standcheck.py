@@ -70,7 +70,7 @@ elif cmd == 'measure':
             for cx, cy, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):   # ticks at the corners of the figure's box
                 dr.line([ox + cx - 6 * sx, oy + cy - 6 * sy, ox + cx + 8 * sx, oy + cy - 6 * sy], fill=(255, 255, 255))
                 dr.line([ox + cx - 6 * sx, oy + cy - 6 * sy, ox + cx - 6 * sx, oy + cy + 8 * sy], fill=(255, 255, 255))
-            lab = ('empty' if col == 0 else 'with the stand-in') + (', as drawn' if g == 1 else ', brightened four times')
+            lab = ('empty' if col == 0 else 'with the figure') + (', as drawn' if g == 1 else ', brightened four times')
             dr.rectangle([ox, oy, ox + dr.textlength(lab, font=font) + 10, oy + 24], fill=(0, 0, 0)); dr.text((ox + 5, oy + 3), lab, fill=(255, 255, 255), font=font)
     sh.save(out, quality=88)
     print(json.dumps(res))

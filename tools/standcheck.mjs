@@ -210,7 +210,7 @@ if (a.live) {
       const whole = [foot[0] - 1.3 * perM, px(c2.at[0], c2.at[1] + TALL[name] + 0.3, c2.at[2])[1], foot[0] + 1.3 * perM, foot[1] + 0.2 * perM].map(Math.round);
       const wide = [foot[0] - 0.35 * perM, yTop, foot[0] + 0.35 * perM, yLow].map(Math.round);
       const m = py('beside', shot, JSON.stringify(core), JSON.stringify(sides), JSON.stringify(whole), path.join(out, name + '.jpg'),
-        `live play, ${plain(t)}, flashlight off: the night's ${name} stand-in, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`, JSON.stringify(wide));
+        `live play, ${plain(t)}, flashlight off: the night's own ${name}, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`, JSON.stringify(wide));
       return { tier: t, creature: name, at: c2.at, eye: [put.x, put.z], metresFromEye: +dist.toFixed(2), movedWhileDrawn: moved, room: MAP.rooms.find((r) => r.rects.some(([x0, z0, x1, z1]) => c2.at[0] >= x0 && c2.at[0] < x1 && c2.at[2] >= z0 && c2.at[2] < z1))?.id, flashlight: got.flashlight, ...m };
     };
     const say = (r) => { rows.push(r); console.log(JSON.stringify(r)); };
@@ -282,7 +282,7 @@ for (const [id, v] of Object.entries(unit.stills)) {
     tried.push({ x: p.x, z: p.z, boxMean: p.mean ?? null, shareOfBoxFilled: shown.share });
     if (shown.share < 0.12 && !a.at) continue;                                    // hidden behind something: the next darkest
     still(eye, aim, fov, withF, stand);
-    const m = py('measure', base, withF, baseB, withB, JSON.stringify(rect), path.join(dir, `${id}-${a.kind}.jpg`), `${a.unit}, ${plain(tier)}, view ${id}, flashlight off: empty, and with the ${a.kind} stand-in at x ${p.x}, z ${p.z}`);
+    const m = py('measure', base, withF, baseB, withB, JSON.stringify(rect), path.join(dir, `${id}-${a.kind}.jpg`), `${a.unit}, ${plain(tier)}, view ${id}, flashlight off: empty, and with a plain test figure the size of the ${a.kind} at x ${p.x}, z ${p.z}`);
     done = { view: id, tier, kind: a.kind, place: { x: p.x, z: p.z, metresFromEye: +p.dist.toFixed(2) }, box: rect, tried, ...m };
     break;
   }
