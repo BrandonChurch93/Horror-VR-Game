@@ -129,12 +129,44 @@ const doorsClip = () => {
   };
 };
 
+// 12 and 13: one question for the ear: do the guard's own heart and fast breath stand in the way of the Listener's clicks?
+// In a hunt the game gives the heart and the fast breath in every step (src/game/session.js); the entries here have its fields.
+const body = (d) => [{ what: 'heartbeat', near: +Math.max(0, 1 - d / W).toFixed(2), hunted: true, hunter: d, hiding: false }, { what: 'breath', how: 'fast' }];
+// 12: apart and together. The Listener hunts to and fro 3 m in front of the ear, at the speed of a hunt for a quiet noise.
+const bodyClip = () => {
+  const v = RULES.listener.investigate, each = 4, at = (i) => { const u = i % 8; return { x: +(HALL.x + ((u < 4 ? u : 8 - u) - 2) * v * dt).toFixed(2), z: HALL.z - 3 }; };
+  return {
+    name: 'sound - the Listener\'s clicks with the heart and fast breath, apart and together - 16 s',
+    about: `standing in the Great Hall with its room tone; the Listener hunts to and fro 3 m in front of the ear at ${v} m a second. From 0 s to ${each} s its clicks alone; from ${each} s to ${2 * each} s the guard's heart and fast breath alone, as the game gives them in a hunt; `
+      + `from ${2 * each} s to ${3 * each} s the three together without the warning music (the game gives this only beyond the ${W} m of the music); from ${3 * each} s to ${4 * each} s the three with the Listener's warning music, as the game gives them at 3 m`,
+    script: () => ({ listener: HALL, tail: 0, steps: steps(4 * each, (t, i) => {
+      const k = Math.floor(t / each), l = at(i), d = +far(l, HALL).toFixed(2);
+      return { sounds: [music(k === 3 ? [{ who: 'listener', far: d }] : []), ...(k >= 1 ? body(d) : []), ...(k !== 1 ? [{ what: 'creature', who: 'listener', mode: 'hunt', still: false, ...l, far: d }] : [])] };
+    }) }),
+  };
+};
+// 13: as a hunt gives it. The ear stands at the east end of the service corridor and looks down it; the Listener comes for a
+// quiet noise from 30 m off, and from 3 m it searches there.
+const farClip = () => {
+  const L = RULES.listener, ear = { x: 58, z: 11.5, yaw: Math.PI / 2 }, d0 = 30, stop = 3, reach = (d0 - W) / L.investigate, there = (d0 - stop) / L.investigate;
+  return {
+    name: 'sound - the Listener hunting from beyond its music, with the heart and fast breath - 16 s',
+    about: `the ear stands at the east end of the service corridor and looks down it; the Listener comes straight down the corridor in a hunt for a quiet noise, from ${d0} m off at ${L.investigate} m a second, with the guard's heart and fast breath as the game gives them from the first step; `
+      + `its warning music starts when it is within ${W} m, at ${reach.toFixed(1)} s (from then the heart and breath make room for the music); at ${there.toFixed(1)} s it is ${stop} m off and searches there (a few steps, then it listens)`,
+    script: () => ({ listener: ear, tail: 0, steps: steps(16, (t, i) => {
+      const going = d0 - L.investigate * t > stop, d = +(going ? d0 - L.investigate * t : stop + (i % 6 < 2 ? 0.3 : 0)).toFixed(2);
+      return { sounds: [music([{ who: 'listener', far: d }]), ...body(d), { what: 'creature', who: 'listener', mode: going ? 'hunt' : 'search', still: false, x: +(ear.x - d).toFixed(2), z: ear.z, far: d }] };
+    }) }),
+  };
+};
+
 export const CLIPS = [
   musicClip('statue'), musicClip('lamp'), musicClip('listener'),
   passClip('statue', [7, 9]), passClip('lamp'), passClip('listener'),
   huntClip(), shatterClip(),
   kitClip(), titleClip(),
   doorsClip(),
+  bodyClip(), farClip(),
 ];
 
 // renders clip `i`: a 16-bit WAV of the mix in base64, and what was measured of it
