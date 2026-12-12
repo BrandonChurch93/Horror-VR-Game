@@ -77,7 +77,7 @@ const LINES = {
     'the flashlight points where the hand points', 'the source gives the game the flashlight\'s aim (R27)', 'the right trigger turns the flashlight off and on',
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
     'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger',
-    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)',
+    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)',
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
@@ -108,6 +108,11 @@ const inView = (s, p) => {
   const d = [p[0] - s.head.x, p[1] - s.head.y, p[2] - s.head.z], far = Math.hypot(...d), yw = rad(s.head.yaw), pt = rad(s.head.pitch);
   const f = [-Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
   return { off: degOf(Math.acos(Math.max(-1, Math.min(1, (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / far)))), far };
+};
+// the degrees between the ways from one point to two others
+const between = (from, p, q) => {
+  const u = [p[0] - from[0], p[1] - from[1], p[2] - from[2]], w = [q[0] - from[0], q[1] - from[1], q[2] - from[2]];
+  return degOf(Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (Math.hypot(...u) * Math.hypot(...w))))));
 };
 
 const site = await serve({ dist: !!a.dist });
@@ -576,7 +581,10 @@ try {
     await handOn(s, h.x, h.z); await after(1); const pr = await sayPrompt('at a hiding spot');
     await press('left', 'trigger');
     let sawBlack = 0;
-    const inside = await until((q) => { if (q.game.phase === 'entering') sawBlack = Math.max(sawBlack, q.veil.dark); return q.game.phase === 'hidden'; }, 900, 1);
+    let lightGettingIn = true;                  // R86: the flashlight stays on all through the getting-in
+    const inside = await until((q) => { if (q.game.phase === 'entering') { sawBlack = Math.max(sawBlack, q.veil.dark); if (!q.game.torch) lightGettingIn = false; } return q.game.phase === 'hidden'; }, 900, 1);
+    // and goes off once the body is in: the steps from the first step the body is seen hidden to the step the game's flashlight is off
+    const lightGone = inside.game.torch ? await until((q) => !q.game.torch, 10, 1) : inside;
     const in2 = await after(30), rIn = (await G(() => window.__game.night())).player.hidden, prIn = await sayPrompt('in a hiding spot'), pic = await probe();
     await shot('hidden');
     // inside (R63): the opening stands in the world. The head looks out of it on getting in; turned away there is black;
@@ -588,10 +596,11 @@ try {
     await headTo(0.05, 1.7, 0); const l1 = await after(40); await headTo(0.4, 1.7, 0); const l2 = await after(40); await headTo(0, 1.7, 0); const l3 = await after(40);
     inn.leans = [l1, l2, l3].map((q) => ({ lean: q.body.lean, dark: q.veil.dark, phase: q.game.phase }));
     // a creature's stand-in (the Statue's) stood 3 m and 6 m out along the way out: the picture with it against the picture without
-    // with the flashlight as the game leaves it in a hide (on, where the right hand points: here out of the opening), and off
+    // with the flashlight put on again inside by a press of the right trigger (where the right hand points: here out of the opening),
+    // and off again by a second press, which is how the game leaves it in a hide (R86)
     inn.figs = [];
     if (W.clear) for (const light of [true, false]) {
-      if (!light) await press('right', 'trigger');
+      await press('right', 'trigger');
       const lt = await after(2);
       for (const far of [3, 6]) {
         await xr(([x, z, yw]) => window.__gameXR.stand(0, x, z, yw), [W.m.x + W.u[0] * far, W.m.y + W.u[1] * far, degOf(Math.atan2(-W.u[0], -W.u[1]))]);
@@ -599,10 +608,12 @@ try {
         await xr(() => window.__gameXR.stand()); await after(2); await keep('none'); await after(2); await keep('none2');
         inn.figs.push({ far, light: lt.game.torch, aimOff: inView(lt, lt.torch.aim).off, fig: await apart('fig', 'none'), noise: await apart('none2', 'none') });
       }
-      if (!light) { await press('right', 'trigger'); await after(2); }
     }
     await press('left', 'trigger');
     const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
+    // out again: the flashlight is as it was left inside (off), and the right trigger puts it on for the rest of the check
+    const lightBack = async () => { let q = await state(); if (!q.game.torch) { await press('right', 'trigger'); q = await after(2); } return q.game.torch; };
+    inn.light = { gettingIn: lightGettingIn, wasOn: inside.game.torch, goneAfter: lightGone.step - inside.step, in: in2.game.torch, wish: in2.wish.flashlight, out: out2.game.torch, back: await lightBack() };
     hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, inn, shellOut: out2.hide.on, slit: in2.hide.on ? 1 : 0, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
       prompt: pr.words.promptLines.at(-1), promptIn: prIn.words.promptLines.at(-1), mean: Math.max(...pic.eyes.map((e) => e.mean)), outPhase: outSt.game.phase, rOut, headOut: Math.hypot(out2.head.x - out2.game.x, out2.head.z - out2.game.z), darkOut: out2.veil.dark };
     // getting out turns nothing back. And once more with the switch off: the head is not turned on getting in
@@ -616,13 +627,31 @@ try {
       const b4 = await after(2); await handOn(b4, h.x, h.z); await after(1); await press('left', 'trigger');
       const inB = await until((q) => q.game.phase === 'hidden', 900, 1), inB2 = await after(10);
       await press('left', 'trigger'); const outB = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+      await lightBack();
       const back = await xr(set, true);
       await headTo(0, 1.7, 0); await after(2);
-      return { field: was, back, awayBefore: turnApart(b4.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))), phase: inB.game.phase, out: outB.game.phase, turned: turnApart(inB2.head.yaw, b4.head.yaw), wayOff: turnApart(inB2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))) };
+      return { field: was, back, light: inB2.game.torch, awayBefore: turnApart(b4.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))), phase: inB.game.phase, out: outB.game.phase, turned: turnApart(inB2.head.yaw, b4.head.yaw), wayOff: turnApart(inB2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))) };
     };
     // the game's own switch (R66, R73): `stage.hide.turn`, set as the row of the tuning panel sets it; then the address's (?xrhideturn=0)
     inn.offField = await inOff((on) => { window.__game.hideTurn(on); return window.__gameXR.rules.stage?.hide?.turn; });
     inn.off = await inOff((on) => { window.__gameXR.numbers.hide.turn = on; return on; });
+    // the game's switch for the flashlight (R86): `stage.hide.lightOff`, set as the row of the tuning panel sets it
+    inn.offLight = await inOff((on) => { window.__game.hideLightOff(on); return window.__gameXR.rules.stage?.hide?.lightOff; });
+    // and in once more with the switch on, one step of the game with each picture: the step the flashlight goes off in
+    {
+      const f0 = await after(2); await handOn(f0, h.x, h.z); await after(1);
+      await xr(() => window.__gameXR.hold(true, 1));
+      await button('left', 'trigger', 1);
+      const seq = []; let let_go = false;
+      for (let k = 0; k < 900 && !(seq.length && seq.at(-1).phase === 'hidden' && !seq.at(-1).torch); k++) {
+        const fq = await after(1); seq.push({ step: fq.step, phase: fq.game.phase, torch: fq.game.torch });
+        if (!let_go) { await button('left', 'trigger', 0); let_go = true; }
+      }
+      await xr((p) => window.__gameXR.hold(true, p), PER);
+      const ent = seq.filter((e) => e.phase === 'entering'), sH = seq.find((e) => e.phase === 'hidden'), sT = seq.find((e) => e.phase !== 'free' && !e.torch);
+      await after(10); await press('left', 'trigger'); const outF = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+      inn.light.fine = { entering: ent.length, enteringOn: ent.every((e) => e.torch), onAtHidden: sH?.torch ?? null, hiddenAt: sH?.step ?? -1, offAt: sT?.step ?? -1, offPhase: sT?.phase ?? null, out: outF.game.phase, back: await lightBack() };
+    }
     break;
   }
   out.hide = hid;
@@ -643,6 +672,14 @@ try {
       figs.length ? `${hid.name} (${hid.code}) in the ${q.room}, room light on there: ${q.lit.includes(q.room)}; room lights on in the building: ${q.lit.length ? q.lit.join(', ') : 'none'}; the pane ${q.shell.dim} black (${q.dimIn ? '`stage.hide.dim` in config/rules.json, the page\'s own number' : 'config/rules.json has no `stage.hide.dim` yet: the 0.25 in src/xr/numbers.js stands in for it'}); the Statue's stand-in stood on the way out, the picture with it against the picture without (left eye, ${figs[0].fig.of} pixels): `
         + [true, false].map((on) => `flashlight ${on ? `on, the right hand pointing out of the opening (${r(figs[0].aimOff, 0)} degrees off the middle of the view)` : 'off'}: ` + figs.filter((f) => f.light === on).map((f) => `${f.far} m out: ${f.fig.n} pixels differ by more than 3 of 255, mean level ${r(f.fig.a, 1)} with the figure against ${r(f.fig.b, 1)} without it (two pictures without it differ in ${f.noise.n} pixels)`).join('; ')).join('. ') : `no hiding spot with 6.5 m of free floor on its way out could be entered${q ? ` (${hid.name})` : ''}: NOT MEASURED`,
       'passes when the figure changes at least 50 pixels at both distances, with the flashlight on and off, and the picture without it stands still. Whether an eye in a headset makes it out is UNKNOWN; the number that dims the view is not changed here');
+    const L = q?.light;
+    check('in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)',
+      !!L && L.gettingIn && L.goneAfter <= PER && L.in === false && L.wish === false && figs.length === 4 && figs[0].light === true && figs[2].light === false && L.out === false && L.back === true
+        && q.offField?.light === false && q.off?.light === false && q.offLight?.field === false && q.offLight.back === true && q.offLight.phase === 'hidden' && q.offLight.light === true
+        && !!L.fine && L.fine.entering > 0 && L.fine.enteringOn && L.fine.onAtHidden === true && L.fine.offPhase === 'hidden' && L.fine.offAt - L.fine.hiddenAt === 1 && L.fine.out === 'free' && L.fine.back === true,
+      L ? `${hid.name} (${hid.code}): the flashlight on all through the getting-in: ${L.gettingIn}; in the first picture in which the check sees the body hidden it is ${L.wasOn ? 'on' : 'off'}, and it is off ${L.goneAfter} steps after that one (a picture of the check is ${PER} steps); inside: the game's flashlight ${L.in ? 'on' : 'off'}, the right trigger's switch ${L.wish ? 'on' : 'off'}; a press of the right trigger inside: ${figs[0]?.light ? 'on' : 'off'}; a second press: ${figs[2]?.light ? 'on' : 'off'}; after getting out: ${L.out ? 'on' : 'off'}, and a press: ${L.back ? 'on' : 'off'}; `
+        + `in again twice more with the switch on: ${q.offField?.light ? 'on' : 'off'} and ${q.off?.light ? 'on' : 'off'} inside; with the game's switch off (\`stage.hide.lightOff\` in config/rules.json, set as the tuning panel's row \"Flashlight off once hidden\" sets it: ${q.offLight?.field}): ${q.offLight?.light ? 'on' : 'off'} inside; the switch put back: ${q.offLight?.back}; in once more with the switch on and one step of the game with each picture: the flashlight on at all ${L.fine?.entering} steps of the getting-in: ${L.fine?.enteringOn}; in the first step the body is hidden (step ${L.fine?.hiddenAt}) it is ${L.fine?.onAtHidden ? 'on' : 'off'}; it is off at step ${L.fine?.offAt}, ${(L.fine?.offAt ?? 0) - (L.fine?.hiddenAt ?? 0)} after` : 'no hiding spot was entered',
+      'as the keys do (src/game/input.js): the flashlight goes off in the step in which the source first finds the body hidden (passes when, seen a step at a time, it is on in the step the body is first hidden and off in the next: the source reads the body before each step), never while it gets in, so the rules judge who saw the getting-in with the flashlight as the player had it. The rest of the check goes on with the flashlight on');
   }
 
   // a thing taken and thrown: the throw is the left hand's own swing
@@ -1142,12 +1179,14 @@ try {
 
   // ---- the catch, measured (R79): how much of each eye each creature's stand-in fills ----
   // Three nights of their own, one for each creature, at the rules' own speed of a catch (not the slow one of the line above).
-  // These are held, so that each instant can be drawn twice: with the stand-in, and with it left out of the picture (the game's
+  // These are held, so that each instant can be drawn three times: with the stand-in, with the game's flashlight left out (the door
+  // lightOut; what the flashlight lights on its head), and with the stand-in left out of the picture (the game's
   // own parts put on a layer no eye draws, the door leaveOut of src/xr/index.js; its lights stay). The measure is the hand-play checker's (tools/play-lib.mjs differ): the picture in squares of 4
   // pixels a side, and a square counts when its mean brightness differs by more than 8 of 255 between the two. Each eye apart.
-  // What is judged is that the measure was taken; the share itself is said, not judged (the bar of R79 is not this check's).
+  // The share itself is said, not judged (the bar of R79 is not this check's). Judged (the lead, Dec 12, 2:25 AM MT): that the head ends
+  // at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and that the light is on the head.
   // One instant of the catch, the whole of it inside the page so that no picture goes by between its parts: a picture with the
-  // stand-in, one without it (two when the noise is asked for), the two compared eye by eye, the stand-in put back, then `more` steps.
+  // stand-in, one with the flashlight left out, one without the stand-in (two when the noise is asked for), the two compared eye by eye, the stand-in put back, then `more` steps.
   const instant = async (i, more, noise) => {
     const got = await xr(async ([i, more, noise]) => {
       const X = window.__gameXR, CELL = 4;
@@ -1164,14 +1203,33 @@ try {
       // for each eye: the share of the squares that differ by more than 8 of 255 (the hand-play checker's measure) and their mean brightness
       // in the first picture; and the share that differ at all (by more than 1 of 255), which is nearer to the stand-in's outline where it is dark
       const apart = (P, Q) => P.map((A, e) => { const B = Q[e]; let n = 0, s = 0, any = 0; for (let k = 0; k < A.v.length; k++) { const d = Math.abs(A.v[k] - B.v[k]); if (d > 1) any++; if (d > 8) { n++; s += A.v[k]; } } return { share: n / A.v.length, any: any / A.v.length, mean: n ? s / n : null, w: A.w, h: A.h }; });
-      const withIt = await grid(), parts = X.leaveOut(i, true), without = await grid(), again = noise ? await grid() : null;
+      const withIt = await grid(), W = Math.floor(withIt.eyes[0].w / CELL), H = Math.floor(withIt.eyes[0].h / CELL), squares = X.headIn(i, W, H);
+      X.lightOut(true); const dark = await grid(); X.lightOut(false);
+      const parts = X.leaveOut(i, true), without = await grid(), again = noise ? await grid() : null;
       X.leaveOut(i, false);
+      // The light on the head, the hand-play checker's way kept to the head: the squares that show its head (the door headIn of
+      // src/xr/index.js: the line from the eye through the square's middle meets the head), their mean brightness with the game's
+      // flashlight and without it, and the share of them the flashlight makes brighter by more than 8 of 255.
+      const headOf = withIt.eyes.map((A, e) => {
+        const list = squares?.[e] ?? []; let sum = 0, sumDark = 0, lit = 0;
+        for (const k of list) { sum += A.v[k]; sumDark += dark.eyes[e].v[k]; if (A.v[k] - dark.eyes[e].v[k] > 8) lit++; }
+        const n = list.length; return { n, mean: n ? sum / n : null, lit: n ? lit / n : null, meanDark: n ? sumDark / n : null };
+      });
       const next = more > 0 ? await X.after(more) : await X.state();
-      return { s1: withIt.state, stepWithout: without.state.step, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
+      return { s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
     }, [i, more, noise]);
     track(got.next); return got;
   };
   const WHO = ['statue', 'lamp', 'listener'], CALLED = ['Statue', 'Lamplighter', 'Listener'], fills = [];
+  // where on the map a catch was (said, not judged; R96): the room, the nearest doorway and the nearest furniture of data/map.json
+  const MAPC = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+  const whereIs = (x, z) => {
+    const room = MAPC.rooms.find((q) => q.rects.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && z >= y0 && z <= y1));
+    const door = MAPC.doors.map((d) => ({ d, far: Math.hypot(d.x - x, d.y - z) })).sort((a, b) => a.far - b.far)[0];
+    const farOf = (q) => (q.shape === 'rect' ? Math.hypot(Math.max(q.x0 - x, 0, x - q.x1), Math.max(q.y0 - z, 0, z - q.y1)) : Math.max(0, Math.hypot(q.cx - x, q.cy - z) - q.r));
+    const furn = MAPC.furn.map((q) => ({ q, far: farOf(q) })).sort((a, b) => a.far - b.far)[0];
+    return { x, z, room: room?.name ?? null, door: door ? `${door.d.code} (${door.d.kind}, ${door.d.a} to ${door.d.b}, ${door.d.w} m wide)` : null, doorFar: door?.far ?? -1, furn: furn?.q.name ?? null, furnFar: furn?.far ?? -1 };
+  };
   await xr(([long, c, chase]) => { const R = window.__gameXR.rules; R.night = long; Object.assign(R.stage.catch, c); R.statue.chase = chase; }, [NIGHT_LONG, C, RULES.statue.chase]);
   for (const i of [0, 1, 2]) {
     const f = { who: WHO[i], tries: 0, series: [], noise: null, by: null }; fills.push(f);
@@ -1210,14 +1268,14 @@ try {
         } else cst = await until((s) => s.phase !== 'night', 180, 2);
         if (cst.phase === 'night') track(await xr(() => window.__gameXR.hold(true, 10)));
       }
-      // the catch: every fourth step of it drawn twice
+      // the catch: every fourth step of it drawn three times
       const EVERY = 4;
       track(await xr((n) => window.__gameXR.hold(true, n), EVERY));
       const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2;
       while (cst.phase === 'caught' && cst.catch && cst.veil.dark < 1 && f.series.length < 60) {
         const first = f.noise === null && (cst.catch.steps ?? 0) >= lungeEnd;             // the first instant after its lunge has ended: the noise, and the picture
         const g = await instant(i, first ? 0 : EVERY, first), s1 = g.s1, v = s1.catch ? inView(s1, s1.catch.head) : { far: -1, off: -1 };
-        f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark });
+        f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step && g.stepDark === s1.step, lightOn: s1.torch?.on === true, lightOut: g.lightOutThere, head: g.headOf, aimOff: s1.torch && s1.catch ? between(s1.torch.pos, s1.torch.aim, s1.catch.head) : null, lightFrom: s1.torch ? Math.hypot(s1.torch.pos[0] - s1.head.x, s1.torch.pos[1] - s1.head.y, s1.torch.pos[2] - s1.head.z) : null, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark, at: [s1.head.x, s1.head.z], look: s1.head.yaw });
         f.eye = [g.e[0].w, g.e[0].h]; cst = g.next;
         if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); cst = await after(EVERY); }
       }
@@ -1228,17 +1286,24 @@ try {
     const lit = f.series.filter((q) => q.shown && q.dark === 0), most = (k) => lit.reduce((m, q) => (q[k] > (m?.[k] ?? -1) ? q : m), null), mL = most('left'), mR = most('right');
     const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2, come = lit.filter((q) => q.steps >= lungeEnd), end = come[0] ?? null;
     const pc = (v) => `${r(v * 100, 1)} %`, lv = (v) => (v === null ? 'none' : r(v, 1));
+    // the light on the head: the first instant after the lunge has ended at which the game has its flashlight on
+    const endLit = come.find((q) => q.lightOn && q.lightOut) ?? null, hd = (q, e) => (q?.head?.[e]?.n ? `${q.head[e].n} squares show its head, at a mean of ${lv(q.head[e].mean)} of 255 with the flashlight and ${lv(q.head[e].meanDark)} without, ${pc(q.head[e].lit)} of them brighter by more than 8` : 'no square shows its head');
+    f.lightOnHead = endLit ? { step: endLit.steps, head: endLit.head, aimOff: endLit.aimOff, lightFrom: endLit.lightFrom } : null; f.lightOnAt = lit.filter((q) => q.lightOn).length;
     const aL = most('anyLeft'), aR = most('anyRight');
-    f.most = mL ? { left: mL.left, leftAtStep: mL.steps, right: mR.right, rightAtStep: mR.steps, anyLeft: aL.anyLeft, anyLeftAtStep: aL.steps, anyRight: aR.anyRight, anyRightAtStep: aR.steps } : null; f.atLungeEnd = end;
+    f.most = mL ? { left: mL.left, leftAtStep: mL.steps, right: mR.right, rightAtStep: mR.steps, anyLeft: aL.anyLeft, anyLeftAtStep: aL.steps, anyRight: aR.anyRight, anyRightAtStep: aR.steps } : null; f.atLungeEnd = end; f.where = end?.at ? whereIs(end.at[0], end.at[1]) : null;
     check(`the catch, measured: how much of each eye the ${CALLED[i]}'s stand-in fills (R79)`,
-      f.by === WHO[i] && lit.length >= 10 && f.series.every((q) => q.oneStep && q.leftOut) && f.noise !== null && f.noise < 0.01 && !!end && Math.abs(end.far - C.reach) < 0.12 && end.off < 12,
-      f.series.length ? `a night of its own, the flashlight ${f.torch ? 'on' : 'off'}, the head level; caught by: ${f.by}; the catch at the rules' own speed (${C.turn} s to turn, ${C.face} s in the face), ${f.series.length} instants of it each drawn twice at one step of the game, with the stand-in and with it left out: ${f.series.every((q) => q.oneStep && q.leftOut)} (each eye ${f.eye[0]} by ${f.eye[1]} pixels, in squares of 4 pixels a side; a square counts when its mean brightness differs by more than 8 of 255); `
+      f.by === WHO[i] && lit.length >= 10 && f.series.every((q) => q.oneStep && q.leftOut) && f.noise !== null && f.noise < 0.01 && !!end && end.far <= 0.5 && end.off <= 5
+        && !!endLit && endLit.aimOff !== null && endLit.aimOff <= 2 && endLit.head.every((h) => h.n >= 20 && h.mean - h.meanDark > 8),
+      f.series.length ? `a night of its own, the flashlight ${f.torch ? 'on' : 'off'}, the head level; caught by: ${f.by}; the catch at the rules' own speed (${C.turn} s to turn, ${C.face} s in the face), ${f.series.length} instants of it each drawn three times at one step of the game, with the stand-in, with the game's flashlight left out and with the stand-in left out: ${f.series.every((q) => q.oneStep && q.leftOut)} (each eye ${f.eye[0]} by ${f.eye[1]} pixels, in squares of 4 pixels a side; a square counts when its mean brightness differs by more than 8 of 255); `
         + `at its most the stand-in fills ${mL ? pc(mL.left) : '?'} of the left eye (step ${mL?.steps} of the catch, those squares at a mean of ${lv(mL?.meanLeft ?? null)} of 255) and ${mR ? pc(mR.right) : '?'} of the right eye (step ${mR?.steps}, mean ${lv(mR?.meanRight ?? null)}); `
         + (end ? `when its lunge has ended (step ${end.steps}): ${pc(end.left)} and ${pc(end.right)}, its head ${r(end.far, 2)} m from the eyes, ${r(end.off, 1)} degrees off the middle of the view; to the end of the catch never under ${pc(Math.min(...come.map((q) => q.left)))} and ${pc(Math.min(...come.map((q) => q.right)))}; ` : 'no instant after the end of its lunge was drawn; ')
+        + (endLit ? `the light on its head when its lunge has ended (step ${endLit.steps}; the same instant drawn a third time with the game's flashlight left out): the flashlight shines from ${r(endLit.lightFrom, 2)} m from the middle of the eyes and points ${r(endLit.aimOff, 1)} degrees off its head; in the left eye ${hd(endLit, 0)}; in the right eye ${hd(endLit, 1)}; the game had the flashlight on at ${f.lightOnAt} of the ${lit.length} instants; ` : 'no instant after its lunge with the flashlight on was drawn; ')
         + (aL ? `counting every square that differs at all (by more than 1 of 255), which is nearer to its outline where it is dark: at its most ${pc(aL.anyLeft)} (step ${aL.steps}) and ${pc(aR.anyRight)} (step ${aR.steps})${end ? `, when its lunge has ended ${pc(end.anyLeft)} and ${pc(end.anyRight)}` : ''}; ` : '')
-        + `two pictures without it at one step differ in ${f.noise === null ? '?' : pc(f.noise)} of the squares by more than 8 and in ${f.noiseAny == null ? '?' : pc(f.noiseAny)} by more than 1`
+        + `two pictures without it at one step differ in ${f.noise === null ? '?' : pc(f.noise)} of the squares by more than 8 and in ${f.noiseAny == null ? '?' : pc(f.noiseAny)} by more than 1; `
+        + (f.where ? `where it was, at the instant of the picture (the head at ${r(f.where.x, 2)}, ${r(f.where.z, 2)} on the map, looking ${r(end.look, 0)} degrees): ${f.where.room ?? 'in no room of the map'}, ${r(f.where.doorFar, 2)} m from the middle of the doorway ${f.where.door}, ${r(f.where.furnFar, 2)} m from the nearest furniture of the map (${f.where.furn})` : 'where it was: not read')
         : `no catch by it was drawn: awake ${f.awake ?? false} after ${f.wokeAfter ?? 0} steps, ${f.tries} tries of standing by it (the game was at: ${(await state()).phase})`,
-      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. PASS says the measure was taken: the right creature caught, every pair was one step with the stand-in left out of the second, the picture without it stood still, and the lunge ended where the rules end it. '
+      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. Judged (the lead, Dec 12, 2:25 AM MT, a working bar for the stand-ins): when its lunge has ended its head is at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and the light is on its head. '
+      + 'The light is measured the hand-play checker\'s way (squares of 4 pixels, mean brightness, more than 8 of 255), kept to the squares that show the head. What counts as the light being on the head is this check\'s own bar: the flashlight points no more than 2 degrees off the head, and in each eye the head\'s squares are brighter by more than 8 of 255 on the mean with the flashlight than without (at least 20 squares). The share of them that is brighter is said, not judged. PASS also needs the measure taken: the right creature caught, every instant drawn three times at one step, the picture without it standing still. '
       + 'The headset\'s catch is the game\'s own lunge (creatures.lunge, the same seconds and the same distance), moved from in front of the flat view to in front of the head (catchOnHead in src/xr/index.js). The emulated eye is 90 by 90 degrees; what share a Quest 3\'s eye gets is UNKNOWN');
   }
   out.catchFills = fills;

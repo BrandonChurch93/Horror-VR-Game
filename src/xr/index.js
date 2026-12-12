@@ -60,6 +60,8 @@ export function installXR(o) {
     input, body, hands,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
     onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.started++; },
+    // the game's own switch, the row "Flashlight off once hidden" of the tuning panel (config/rules.json, stage.hide.lightOff; R86)
+    lightOff: () => live.stage?.hide?.lightOff !== false,
   });
 
   // The headset's own drawing numbers: `xr` in the Play setting `quest` (config/showcase.json, tiers.quest.draw.xr), when the
@@ -145,6 +147,7 @@ export function installXR(o) {
   // is brought to the head instead: it starts where the game has it and ends in front of the eyes wherever they look.
   const _m = new THREE.Matrix4(), _f0 = new THREE.Matrix4(), _f1 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   let catchAim = null;
+  const _ch = new THREE.Vector3();
   function catchOnHead(v, alpha) {
     catchAim = null;
     // who caught, and where it stood when it did: the game's own word (game.caught(), R25)
@@ -159,7 +162,8 @@ export function installXR(o) {
     _f0.makeRotationY(face).setPosition(v.pos[0], v.pos[1], v.pos[2]);
     _f1.makeRotationFromEuler(_e.set(pitch, yaw, 0)).setPosition(b.hx, b.eye, b.hz);
     _m.copy(_f0).invert().multiply(root.matrix).premultiply(_f1).decompose(root.position, root.quaternion, _s);
-    catchAim = { yaw, pitch };
+    // where its head is now, for the light (flashlight below)
+    catchAim = { yaw, pitch, head: G.creatures.rigs[who].head.getWorldPosition(_ch).toArray() };
   }
 
   // Holding the pace (R61, src/core/pace.js). In a headset the page's own picture times stop, so the pace is told of each
@@ -277,7 +281,12 @@ export function installXR(o) {
   }
 
   // The game's own flashlight, held where the right hand is and pointed where it points.
-  // With no right controller it sits beside the head as in the flat game. In a catch it is beside the head and on the creature.
+  // With no right controller it sits beside the head as in the flat game.
+  // In a catch the light is turned onto the creature (the lead's decision, Dec 12, 2:25 AM MT; kit/02-SUBJECT.md: "it lunges to
+  // your head, the light catches it"): for the length of the lunge it shines from the head (catch.light in numbers.js) at the creature's head,
+  // whatever the right hand does. The hand and the flashlight drawn in it stay in the hand. Whether the light is on is the
+  // game's own word (the Statue's gutters); the rules are told nothing of this: the night is over when a catch begins.
+  const BESIDE = [0.22, -0.2, -0.1];           // m: beside the head, as the flat game carries it (applyView in src/main.js)
   function flashlight(v) {
     const h = wish.hands.right, b = body.state;
     let pos, aim;
@@ -286,16 +295,17 @@ export function installXR(o) {
       aim = _w.set(h.pos[0] + h.aim[0] * 10, h.pos[1] + h.aim[1] * 10, h.pos[2] + h.aim[2] * 10).applyMatrix4(session.rig.matrixWorld).toArray();
     } else {
       const e = catchAim ? _he.set(catchAim.pitch, catchAim.yaw, 0) : _he.set(b.head.pitch, b.look, 0);
-      pos = _v.set(0.22, -0.2, -0.1).applyEuler(e).add(_w.set(b.hx, b.eye, b.hz)).toArray();
-      aim = _w.set(0, 0, -10).applyEuler(e).add(_v).toArray();
+      const at = catchAim ? XR.catch.light : BESIDE;
+      pos = _v.set(at[0], at[1], at[2]).applyEuler(e).add(_w.set(b.hx, b.eye, b.hz)).toArray();
+      aim = catchAim?.head ?? _w.set(0, 0, -10).applyEuler(e).add(_v).toArray();
     }
     // applyView also writes the camera; three.js puts the camera back on the head when it draws, so the camera is handed its own numbers
-    o.applyView({ t: v.t, pos: camera.position.toArray(), pitch: camera.rotation.x, yaw: camera.rotation.y, fov: camera.fov, torch: { on: v.torch.on, pos, aim } });
+    o.applyView({ t: v.t, pos: camera.position.toArray(), pitch: camera.rotation.x, yaw: camera.rotation.y, fov: camera.fov, torch: { on: v.torch.on && !test.noLight, pos, aim } });
   }
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
   let probeWanted = null, pictureWanted = null, stoodAt = null;
-  const test = { hold: false, per: 10, wants: [] };          // the check's hold on the night (the door `hold`)
+  const test = { hold: false, per: 10, wants: [], noLight: false };          // the check's hold on the night (the door `hold`)
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
     const gl = renderer.getContext(), s = session.session;
@@ -423,6 +433,26 @@ export function installXR(o) {
     // for the check only: the parts of a creature's stand-in are left out of the drawing, or put back (its lights stay). The game's own
     // door for that (game.leaveOut) does not reach a catch, where the lunge shows the creature again in every picture. Answers how many parts.
     leaveOut: (who, out = true) => { let k = 0; G.creatures.rigs[who]?.root.traverse((q) => { if (q.isLight) return; if (out) { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); } else if (q.userData.xrMask !== undefined) { q.layers.mask = q.userData.xrMask; delete q.userData.xrMask; } k++; }); return k; },
+    // for the check only (it does nothing without the emulated headset): the game's flashlight is left out of the pictures from
+    // here on, or put back, to see what it lights. Only the drawn light: what the rules are given is not touched
+    lightOut: (out = true) => { test.noLight = !!out && !!window.__headset; return test.noLight; },
+    // for the check only: which squares of each eye's picture show the head of a creature's stand-in. Each eye's picture is cut
+    // into `across` by `down` squares, counted from the top left along the rows; a square counts when the line from that eye
+    // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it)
+    headIn: (who, across, down) => {
+      const h = G.creatures.rigs[who]?.head; if (!h || !session.presenting) return null;
+      h.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(h.matrixWorld).invert(), un = new THREE.Matrix4();
+      return renderer.xr.getCamera().cameras.map((c) => {
+        const at = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), o = at.clone().applyMatrix4(inv), d = new THREE.Vector3(), list = [];
+        un.copy(c.projectionMatrix).invert();
+        for (let y = 0; y < down; y++) for (let x = 0; x < across; x++) {
+          d.set(((x + 0.5) / across) * 2 - 1, 1 - ((y + 0.5) / down) * 2, 0.5).applyMatrix4(un).applyMatrix4(c.matrixWorld).applyMatrix4(inv).sub(o);
+          const b = o.dot(d), a = d.lengthSq();
+          if (b < 0 && b * b - a * (o.lengthSq() - 1) >= 0) list.push(y * across + x);
+        }
+        return list;
+      });
+    },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
