@@ -1,0 +1,76 @@
+{
+ "air": {
+  "bytes": 43317,
+  "cells": [
+   20,
+   7,
+   10
+  ],
+  "min": [
+   20,
+   -0.20833,
+   30
+  ],
+  "one": "rooms/lobby_air.exr",
+  "room_sha256": "ca096ef27a242c8c28ffd1efe066e0dc5bf79de443e5903bf9fe0ce945d568df",
+  "sha256": "fee2b178889140bd18b018e8900c55a14d21637254adb4de8ac3841309bb728d",
+  "size": [
+   20,
+   6.41667,
+   10
+  ]
+ },
+ "built": [
+  "bench_l",
+  "coats",
+  "settee",
+  "settee_post",
+  "ticket_desk"
+ ],
+ "bytes": 122848,
+ "file": "rooms/lobby.glb",
+ "light": {
+  "bytes": 915809,
+  "one": "rooms/lobby_light.exr",
+  "room_sha256": "ca096ef27a242c8c28ffd1efe066e0dc5bf79de443e5903bf9fe0ce945d568df",
+  "samples": 64,
+  "sha256": "4c158e08ade0a3336fc80f6bfeaf0210c38a84e85f7f8bdfc2366832e52df323",
+  "size": 512
+ },
+ "parts": [
+  "case",
+  "floor",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room lobby --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/lobby.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "ca096ef27a242c8c28ffd1efe066e0dc5bf79de443e5903bf9fe0ce945d568df",
+ "shape": {
+  "box": [
+   20.15,
+   30.15,
+   39.85,
+   39.85
+  ],
+  "ceil": 6.0,
+  "cornice": 5.42,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_stone",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
