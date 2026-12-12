@@ -87,11 +87,11 @@
   },
   "average": {
    "nights": 200,
-   "bodyWins": 101,
-   "bodyShare": 50.5,
+   "bodyWins": 103,
+   "bodyShare": 51.5,
    "bodyRange95": [
-    43.6,
-    57.4
+    44.6,
+    58.3
    ],
    "simulatorWins": 108,
    "simulatorShare": 54,
@@ -99,23 +99,23 @@
     47.1,
     60.8
    ],
-   "gapPoints": -3.5,
+   "gapPoints": -2.5,
    "sameSeeds": {
     "bothWon": 60,
-    "bothLost": 51,
+    "bothLost": 49,
     "simulatorWonBodyLost": 48,
-    "bodyWonSimulatorLost": 41
+    "bodyWonSimulatorLost": 43
    },
    "simulatorWonBodyLost": {
     "howTheBodysNightEnded": {
-     "caught by the Listener": 13,
-     "caught by the Statue": 19,
-     "6 AM with a fault left": 9,
+     "caught by the Listener": 12,
+     "caught by the Statue": 24,
+     "6 AM with a fault left": 5,
      "caught by the Lamplighter": 7
     },
     "withAKnockTheSimulatorDidNotMake": 10,
     "heldUpOverFiveSeconds": 2,
-    "fixedFewerFaults": 41,
+    "fixedFewerFaults": 42,
     "neitherAKnockNorHeldUp": 38,
     "knocksANight": {
      "body": 0.33,
@@ -125,14 +125,14 @@
      "body": 4.38,
      "simulator": 7.21
     },
-    "secondsHeldUpANight": 0.88
+    "secondsHeldUpANight": 0.86
    },
    "bodyWonSimulatorLost": {
     "howTheSimulatorsNightEnded": {
      "caught by the Listener": 15,
      "caught by the Lamplighter": 6,
-     "caught by the Statue": 17,
-     "6 AM with a fault left": 3
+     "caught by the Statue": 18,
+     "6 AM with a fault left": 4
     }
    },
    "allNights": {
@@ -141,20 +141,20 @@
      "simulator": 0.34
     },
     "hidesANight": {
-     "body": 5.7,
+     "body": 5.78,
      "simulator": 5.71
     },
     "faultsFixedANight": {
-     "body": 2.31,
+     "body": 2.35,
      "simulator": 2.4
     },
-    "secondsHeldUpANight": 1.62,
+    "secondsHeldUpANight": 1.22,
     "caughtBy": {
      "body": {
-      "caught by the Statue": 38,
-      "caught by the Listener": 27,
-      "6 AM with a fault left": 17,
-      "caught by the Lamplighter": 17
+      "caught by the Statue": 44,
+      "caught by the Listener": 28,
+      "6 AM with a fault left": 9,
+      "caught by the Lamplighter": 16
      },
      "simulator": {
       "caught by the Statue": 38,
@@ -168,7 +168,7 @@
     "bodyWins": 86,
     "bodyShare": 43,
     "gapPoints": -11,
-    "pointsTheKnocksCost": -7.5
+    "pointsTheKnocksCost": -8.5
    }
   },
   "careful": {
@@ -187,38 +187,38 @@
    ],
    "gapPoints": -11.5,
    "sameSeeds": {
-    "bothWon": 96,
-    "bothLost": 35,
-    "simulatorWonBodyLost": 46,
-    "bodyWonSimulatorLost": 23
+    "bothWon": 94,
+    "bothLost": 33,
+    "simulatorWonBodyLost": 48,
+    "bodyWonSimulatorLost": 25
    },
    "simulatorWonBodyLost": {
     "howTheBodysNightEnded": {
-     "caught by the Listener": 15,
-     "6 AM with a fault left": 11,
+     "caught by the Listener": 16,
+     "caught by the Statue": 21,
      "caught by the Lamplighter": 7,
-     "caught by the Statue": 13
+     "6 AM with a fault left": 4
     },
     "withAKnockTheSimulatorDidNotMake": 2,
     "heldUpOverFiveSeconds": 3,
-    "fixedFewerFaults": 44,
-    "neitherAKnockNorHeldUp": 42,
+    "fixedFewerFaults": 45,
+    "neitherAKnockNorHeldUp": 44,
     "knocksANight": {
      "body": 0.04,
-     "simulator": 0.02
+     "simulator": 0.04
     },
     "hidesANight": {
-     "body": 3.17,
+     "body": 3.21,
      "simulator": 4.48
     },
-    "secondsHeldUpANight": 1.03
+    "secondsHeldUpANight": 1.05
    },
    "bodyWonSimulatorLost": {
     "howTheSimulatorsNightEnded": {
-     "caught by the Listener": 15,
+     "caught by the Listener": 16,
      "6 AM with a fault left": 1,
      "caught by the Statue": 5,
-     "caught by the Lamplighter": 2
+     "caught by the Lamplighter": 3
     }
    },
    "allNights": {
@@ -227,20 +227,20 @@
      "simulator": 0.06
     },
     "hidesANight": {
-     "body": 4.08,
+     "body": 4.07,
      "simulator": 4.11
     },
     "faultsFixedANight": {
      "body": 2.38,
      "simulator": 2.67
     },
-    "secondsHeldUpANight": 0.96,
+    "secondsHeldUpANight": 0.97,
     "caughtBy": {
      "body": {
-      "caught by the Listener": 24,
-      "6 AM with a fault left": 19,
-      "caught by the Lamplighter": 13,
-      "caught by the Statue": 25
+      "caught by the Listener": 25,
+      "caught by the Statue": 36,
+      "caught by the Lamplighter": 12,
+      "6 AM with a fault left": 8
      },
      "simulator": {
       "caught by the Listener": 29,
@@ -318,7 +318,7 @@
     "whatIf": "no-knocks",
     "what": "the body neither knocks a noise maker nor slows to a sneak to pass one",
     "bodyShare": 43,
-    "pointsGivenBack": -7.5,
+    "pointsGivenBack": -8.5,
     "gapLeft": -11,
     "caughtByTheStatue": 57,
     "caughtByTheLamplighter": 11,
@@ -331,7 +331,7 @@
     "whatIf": "aim",
     "what": "the flashlight is on the Statue whenever the scripted player means it to be, without turning the view",
     "bodyShare": 37,
-    "pointsGivenBack": -13.5,
+    "pointsGivenBack": -14.5,
     "gapLeft": -17,
     "caughtByTheStatue": 50,
     "caughtByTheLamplighter": 18,
@@ -344,7 +344,7 @@
     "whatIf": "hands",
     "what": "the hands act as soon as the scripted player means them to, from as far as the rules allow",
     "bodyShare": 34,
-    "pointsGivenBack": -16.5,
+    "pointsGivenBack": -17.5,
     "gapLeft": -20,
     "caughtByTheStatue": 72,
     "caughtByTheLamplighter": 12,
@@ -357,7 +357,7 @@
     "whatIf": "no-knocks-aim-hands",
     "what": "all three",
     "bodyShare": 37,
-    "pointsGivenBack": -13.5,
+    "pointsGivenBack": -14.5,
     "gapLeft": -17,
     "caughtByTheStatue": 63,
     "caughtByTheLamplighter": 7,
@@ -430,8 +430,8 @@
    "bodyRange95Points": 4.4,
    "simulator": 54.7,
    "simulatorOnTheBodysSeeds": 54.7,
-   "body": 47.1,
-   "gapPoints": -7.6,
+   "body": 48.2,
+   "gapPoints": -6.5,
    "pointBodyWithEveryCause": 50.7,
    "rows": [
     {
@@ -471,8 +471,8 @@
     },
     {
      "cause": "what is left: the 3D body itself",
-     "points": -3.6,
-     "losses": "Statue 1.0, Lamplighter 2.0, Listener -4.8, 6 AM with a fault left 5.4",
+     "points": -2.5,
+     "losses": "Statue 4.1, Lamplighter 1.7, Listener -4.1, 6 AM with a fault left 0.8",
      "realPlayer": "meets most of it (walking a real floor), not the scripted body's own clumsiness",
      "why": "walking round corners and through doors instead of along links, turning to face a thing and stopping before the hands act, being held up"
     }
@@ -491,10 +491,10 @@
      "faultLeft": 3.3
     },
     "body": {
-     "statue": 18.8,
-     "lamplighter": 7.9,
-     "listener": 17.5,
-     "faultLeft": 8.7
+     "statue": 21.9,
+     "lamplighter": 7.6,
+     "listener": 18.2,
+     "faultLeft": 4.1
     }
    }
   },
@@ -505,8 +505,8 @@
    "bodyRange95Points": 4.4,
    "simulator": 70.3,
    "simulatorOnTheBodysSeeds": 70.3,
-   "body": 59.4,
-   "gapPoints": -10.9,
+   "body": 59.9,
+   "gapPoints": -10.4,
    "pointBodyWithEveryCause": 68.7,
    "rows": [
     {
@@ -546,8 +546,8 @@
     },
     {
      "cause": "what is left: the 3D body itself",
-     "points": -9.3,
-     "losses": "Statue 1.9, Lamplighter 1.1, Listener -0.8, 6 AM with a fault left 7.1",
+     "points": -8.8,
+     "losses": "Statue 8.7, Lamplighter 0.6, Listener -0.8, 6 AM with a fault left 0.3",
      "realPlayer": "meets most of it (walking a real floor), not the scripted body's own clumsiness",
      "why": "walking round corners and through doors instead of along links, turning to face a thing and stopping before the hands act, being held up"
     }
@@ -566,12 +566,174 @@
      "faultLeft": 4.2
     },
     "body": {
-     "statue": 10.2,
-     "lamplighter": 5.2,
+     "statue": 17,
+     "lamplighter": 4.7,
      "listener": 13.9,
-     "faultLeft": 11.3
+     "faultLeft": 4.5
     }
    }
   }
+ },
+ "bodies": {
+  "average": [
+   {
+    "body": "default",
+    "what": "keyboard and mouse: looks at the fault while it fixes it",
+    "note": "the body the game has",
+    "nights": 1000,
+    "won": 48.2,
+    "simulator": 54.7,
+    "statue": 21.9,
+    "lamplighter": 7.6,
+    "listener": 18.2,
+    "faultLeft": 4.1,
+    "gapPoints": -6.5
+   },
+   {
+    "body": "stare",
+    "what": "keyboard and mouse, the old scripted way: eyes held on the Statue",
+    "note": "the test's own fault: it stands at a fault for minutes",
+    "nights": 1000,
+    "won": 47.1,
+    "simulator": 54.7,
+    "statue": 18.8,
+    "lamplighter": 7.9,
+    "listener": 17.5,
+    "faultLeft": 8.7,
+    "gapPoints": -7.6
+   },
+   {
+    "body": "stare-anyface",
+    "what": "keyboard and mouse, what if: the hand takes the fault wherever the view points",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 49.1,
+    "simulator": 54.7,
+    "statue": 20.3,
+    "lamplighter": 7.7,
+    "listener": 18.5,
+    "faultLeft": 4.4,
+    "gapPoints": -5.6
+   },
+   {
+    "body": "hold",
+    "what": "keyboard and mouse, what if: once the key holds a fault the hold goes on wherever the view points",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 49.1,
+    "simulator": 54.7,
+    "statue": 20.3,
+    "lamplighter": 7.5,
+    "listener": 18.8,
+    "faultLeft": 4.3,
+    "gapPoints": -5.6
+   },
+   {
+    "body": "near",
+    "what": "keyboard and mouse, what if: it holds the Statue and does not fix while the Statue could reach it first",
+    "note": "what if, a way of playing; does not ship",
+    "nights": 1000,
+    "won": 47.8,
+    "simulator": 54.7,
+    "statue": 18.8,
+    "lamplighter": 8.1,
+    "listener": 18,
+    "faultLeft": 7.3,
+    "gapPoints": -6.9
+   },
+   {
+    "body": "aim-beam60",
+    "what": "headset, what if: the beam stays on the Statue up to 60 degrees from the view",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 50.8,
+    "simulator": 54.7,
+    "statue": 19.7,
+    "lamplighter": 7.2,
+    "listener": 17.5,
+    "faultLeft": 4.8,
+    "gapPoints": -3.9
+   }
+  ],
+  "careful": [
+   {
+    "body": "default",
+    "what": "keyboard and mouse: looks at the fault while it fixes it",
+    "note": "the body the game has",
+    "nights": 1000,
+    "won": 59.9,
+    "simulator": 70.3,
+    "statue": 17,
+    "lamplighter": 4.7,
+    "listener": 13.9,
+    "faultLeft": 4.5,
+    "gapPoints": -10.4
+   },
+   {
+    "body": "stare",
+    "what": "keyboard and mouse, the old scripted way: eyes held on the Statue",
+    "note": "the test's own fault: it stands at a fault for minutes",
+    "nights": 1000,
+    "won": 59.4,
+    "simulator": 70.3,
+    "statue": 10.2,
+    "lamplighter": 5.2,
+    "listener": 13.9,
+    "faultLeft": 11.3,
+    "gapPoints": -10.9
+   },
+   {
+    "body": "stare-anyface",
+    "what": "keyboard and mouse, what if: the hand takes the fault wherever the view points",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 63.5,
+    "simulator": 70.3,
+    "statue": 10.9,
+    "lamplighter": 5.2,
+    "listener": 15.4,
+    "faultLeft": 5,
+    "gapPoints": -6.8
+   },
+   {
+    "body": "hold",
+    "what": "keyboard and mouse, what if: once the key holds a fault the hold goes on wherever the view points",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 62.5,
+    "simulator": 70.3,
+    "statue": 12.6,
+    "lamplighter": 4.9,
+    "listener": 15.3,
+    "faultLeft": 4.7,
+    "gapPoints": -7.8
+   },
+   {
+    "body": "near",
+    "what": "keyboard and mouse, what if: it holds the Statue and does not fix while the Statue could reach it first",
+    "note": "what if, a way of playing; does not ship",
+    "nights": 1000,
+    "won": 59.9,
+    "simulator": 70.3,
+    "statue": 10.9,
+    "lamplighter": 5.3,
+    "listener": 14.4,
+    "faultLeft": 9.5,
+    "gapPoints": -10.4
+   },
+   {
+    "body": "aim-beam60",
+    "what": "headset, what if: the beam stays on the Statue up to 60 degrees from the view",
+    "note": "what if; does not ship",
+    "nights": 1000,
+    "won": 61.7,
+    "simulator": 70.3,
+    "statue": 14.8,
+    "lamplighter": 4.4,
+    "listener": 14.3,
+    "faultLeft": 4.8,
+    "gapPoints": -8.6
+   }
+  ]
  }
 }
