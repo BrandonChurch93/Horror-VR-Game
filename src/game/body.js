@@ -33,7 +33,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const mapHide = byCode(map.hides), mapJob = byCode(map.jobs), mapNoise = byCode(map.noise);
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
-  const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: h.posture, kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '' }));
+  const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: h.posture, kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '',
+    // lx, lz: the point the eyes look at from inside (R116). The map's own look point for the spot (data/map.json, hides, look: [x, y])
+    // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.
+    lx: mapHide[h.code]?.look?.[0] ?? h.ex, lz: mapHide[h.code]?.look?.[1] ?? h.ey }));
   const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: mapJob[j.code]?.what ?? j.what, fix: mapJob[j.code]?.fix ?? 'Fix it' }));
   const makers = nav.noise.map((m, i) => {
     const off = standOff(m.x, m.y);

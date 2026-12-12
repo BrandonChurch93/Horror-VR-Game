@@ -37,6 +37,9 @@
     "why": "node tools/why.mjs",
     "hidekinds": "node tools/hidekinds.mjs",
     "catchlook": "node tools/catchlook.mjs",
+    "follow": "node tools/follow.mjs",
+    "hidelight": "node tools/hidelight.mjs",
+    "stand": "node tools/stand.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },

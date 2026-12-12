@@ -107,12 +107,12 @@ try {
     // taken; once E holds a fault the fix goes on while E is held and the feet stand still, wherever the view points; a step ends it.
     { const f = things.faults.find((q) => q.code === 'J11'), secs = s0.faults.find((q) => q.code === f.code).secs, K = WORDS.keys.keep;
       const worked = async () => (await state()).faults.find((q) => q.code === f.code).worked;
-      const words = await N.stand([f.x, f.z], f.node, '^Hold E: ' + esc(f.fix)), me = (await state()).player, away = [2 * me.x - f.x, 2 * me.z - f.z];
+      const words = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix)), me = (await state()).player, away = [2 * me.x - f.x, 2 * me.z - f.z];
       const turn = (to) => G(([p, a]) => window.__game.put(p[0], p[1], a[0], a[1]), [[me.x, me.z], to]);
       // looking away first: the key takes nothing
       await turn(away); await N.P.down('KeyE'); await N.P.pass(1); const none = await worked(), wordsAway = await N.prompt(); await N.P.up('KeyE');
       // looked at and held, then the view turns away: it goes on, and the words say what keeps it
-      await turn([f.x, f.z]); const seen = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^Hold E: ' + esc(f.fix), 2);
+      await turn([f.x, f.z]); const seen = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^E, held: ' + esc(f.fix), 2);
       await N.P.down('KeyE'); const took = await until((c) => window.__game.night().faults.find((q) => q.code === c).worked >= 0.5, f.code, 4);
       await turn(away); const w1 = await worked(); await N.P.pass(1.5); const w2 = await worked(), kept = await N.prompt();
       // a step of the feet ends it, and with the view still away it is not taken again. (No picture is taken while the hold is kept:
@@ -130,7 +130,7 @@ try {
     for (const f of things.faults) {
       const row = { code: f.code, what: f.what, room: f.room, words: null, fixed: false, sound: false, heldSeconds: null, rulesSeconds: null, effectOff: null };
       const before = await state();
-      row.words = await N.stand([f.x, f.z], f.node, '^Hold E: ' + esc(f.fix));
+      row.words = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix));
       if (row.words) {
         await N.pictures(2); await N.shot(`fault ${f.code} broken, ${f.what}`);
         const m = await N.mark(), t0 = (await state()).t, me = before.faults.find((q) => q.code === f.code);
