@@ -1,4 +1,95 @@
 {
+ "armour": {
+  "air": {
+   "bytes": 64327,
+   "cells": [
+    17,
+    7,
+    17
+   ],
+   "min": [
+    0,
+    -0.20833,
+    13
+   ],
+   "one": "rooms/armour_air.exr",
+   "room_sha256": "9762613677edddf67e03d28c44d0f49dfb5482958e5ed574401117d5eb3ee2cf",
+   "sha256": "85da8a6da3436f95e5cbae1ae17837ea031f253e722f8bf32cac3df1b4a451b3",
+   "size": [
+    17,
+    6.41667,
+    17
+   ]
+  },
+  "built": [
+   "cannon",
+   "case_a1",
+   "case_a2",
+   "case_a3",
+   "horse",
+   "sentry",
+   "suit0",
+   "suit1",
+   "suit2",
+   "suit3",
+   "suit4",
+   "suit5",
+   "tent",
+   "wsuit0",
+   "wsuit1",
+   "wsuit2",
+   "wsuit3",
+   "wsuit4"
+  ],
+  "bytes": 78804,
+  "file": "rooms/armour.glb",
+  "light": {
+   "bytes": 1034602,
+   "one": "rooms/armour_light.exr",
+   "room_sha256": "9762613677edddf67e03d28c44d0f49dfb5482958e5ed574401117d5eb3ee2cf",
+   "samples": 64,
+   "sha256": "d8ba5119f4b2556a0558d3a01ae37709fd8b8b465f8bc1259ced2f533754fa82",
+   "size": 512
+  },
+  "parts": [
+   "case",
+   "floor",
+   "metal",
+   "plaster",
+   "wood"
+  ],
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room armour --bake 512 --bake-samples 64",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/armour.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "rough": true,
+  "sha256": "9762613677edddf67e03d28c44d0f49dfb5482958e5ed574401117d5eb3ee2cf",
+  "shape": {
+   "box": [
+    0.15,
+    13.15,
+    16.85,
+    29.85
+   ],
+   "ceil": 6,
+   "cornice": 5.42,
+   "dado": 0.98,
+   "skirt": 0.34
+  },
+  "surfaces": {
+   "floor": "floor_stone",
+   "metal": "metal",
+   "plaster": "plaster",
+   "wood": "wood"
+  }
+ },
  "dock": {
   "air": {
    "bytes": 1577,
