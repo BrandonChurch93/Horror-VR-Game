@@ -210,7 +210,7 @@ export function installXR(o) {
         if (fed) for (const w of test.wants) w.left = Math.max(0, w.left - 1);
       }
       if (fed >= 0) dt = fed * BODY_DT;                    // held, a picture is as long as the steps it was given
-      if (!held) input.read(session.session, f, space, dt);   // (the hands are the menu's then: no button is read, and the hands stay where they were)
+      if (!held) input.read(session.session, f, space, dt); else input.away();   // (the hands are the menu's then: no button is read, the hands stay where they were, and no swing is read across it)
       // a trigger at the title starts the night (the page's own way is a click)
       if (G.phase === 'title' && wish.trigger && !triggerWas && n.titleSteps >= XR.words.startAfter / BODY_DT) G.start();
       triggerWas = wish.trigger;
