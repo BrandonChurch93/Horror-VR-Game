@@ -256,6 +256,7 @@ try {
   const titlePic = await probe();
   await shot('title');
   const WORDS = (await import('../src/game/input.js')).WORDS.headset;      // the game's own words for a headset's buttons (R23)
+  const KEYS = (await import('../src/game/input.js')).WORDS.keys;          // and for the keyboard's keys, which a headset must not be shown (R143)
   const titleSame = JSON.stringify(st.words.screenLines) === JSON.stringify([pageNow.name, pageNow.last, pageNow.start, ...pageNow.help].filter((l) => l));
   check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && st.words.at.screen.fits && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2
     && titleSame && pageNow.start === WORDS.start && st.words.screenLines.includes(WORDS.start),
@@ -805,7 +806,7 @@ try {
   // what the page said in words was on the board in the headset, each time
   out.prompts = prompts;
   const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40 && p.board.fits);
-  const named = prompts.filter((p) => [WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':'))).length, keyed = prompts.filter((p) => /^(E|Hold E|Click):/.test(p.headset)).length;
+  const named = prompts.filter((p) => [WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':'))).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
   check('the prompts are seen in the headset', prompts.length >= 5 && same && named >= 5 && keyed === 0, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
     `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js)`);
 
