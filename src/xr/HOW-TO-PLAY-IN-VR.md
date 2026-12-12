@@ -31,18 +31,21 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Run | Click the left stick while moving. You run until you let the stick go. |
 | Turn | Right stick, left and right. Smooth by default. |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
-| Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. |
+| Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a hiding spot | Face it, reach to it with the left hand and pull the left trigger. |
 | Get out of a hiding spot | Left trigger. |
 | Fix a fault | Face it, reach to it with the left hand and hold the left trigger until the count is done. |
-| Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It stays in the hand while the grip is held. |
-| Throw | Look where it should go and let the grip go. It flies the way you look, not the way the hand swings (the swing is not used yet). |
+| Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It stays on the hand while the grip is held. |
+| Throw | Swing the left hand and let the grip go in the swing. The thing flies the way the hand was moving and as fast as it moved, up to 14 metres a second (the rules' number). |
+| Put a thing down | Hold the hand still and let the grip go. It falls where the hand is, and it makes its noise where it lands. |
 | Tablet up and down | X on the left controller. The tablet stands over your left hand and faces you. Held up in front of you, as you would hold a phone, it is in your hand. With the hand down at your side or behind you it is still drawn where you can see the whole of it, at the edge of your view on the hand's side. |
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
 | Start the night | Either trigger, at the title. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
 
-The words on the boards are the flat page's own for now, so they still name keys. Where a board says **E**, it is the left trigger. Where it says **Click**, it is the left grip (to pick up) or letting the grip go (to throw). "Click to start the night" is either trigger.
+The words on the boards are the game's own. With the headset on they name the headset's buttons: "Pull a trigger to start the night", "Left trigger: light on", "Hold the left trigger: ..." at a fault, "Left grip: pick up" and "Left grip: throw". Back on the flat page they name the keys again.
+
+Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of wrist, and in the right hand a flashlight with its lens at a right angle to its grip. The first finger closes as you pull the trigger and the other three as you pull the grip. The left hand lights a little when it is near enough to something to take it or use it. They are stand-ins and will be replaced. Whether they sit where your own hands are is UNKNOWN until you look.
 
 ## The tuning panel
 
@@ -67,7 +70,7 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
 - In a hiding spot you see through a slit.
 - When a creature catches you, it is put on your head, so it fills your view wherever you look.
-- If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. (STATED from how a headset behaves; in the stand-in headset it is checked.) With the Meta menu up over the game, the night goes on.
+- If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. The same holds while the Meta menu is up over the game: your hands are the menu's then, so the night waits until you close it. (STATED from how a headset behaves; in the stand-in headset both are checked.)
 
 ## Options for one visit
 
@@ -84,4 +87,6 @@ With more than one, join them with `&`: `?xrturn=snap&xrsnap=45`.
 
 ## Tell the builder
 
-After the first try, these are the things nobody could measure without a headset: does turning or walking make you feel ill; do doors, cases and creatures look the right size; are the three speeds right; is the flashlight where your hand is; can you read the boards; can you read the whole tablet, and both lines under its picture, with your hand held up where it is easy to hold.
+After the first try, these are the things nobody could measure without a headset: does turning or walking make you feel ill; do doors, cases and creatures look the right size; are the three speeds right; is the flashlight where your hand is; do the drawn hands sit where your own are, and do they point the way yours do; does a thing you throw go where you meant, and as far; can you read the boards; can you read the whole tablet, and both lines under its picture, with your hand held up where it is easy to hold.
+
+One more, for the Statue: stand so that it is behind you or to your side, look at something else, and hold the flashlight on it with your right hand while your left hand holds its trigger. How far round can your arm keep the light on it (to the side, behind your shoulder, across your body), and for how many seconds? And does the light stay where you point it when your hand is out of the headset's sight? The check has only an emulated hand, which reaches any angle.
