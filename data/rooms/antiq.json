@@ -1,0 +1,91 @@
+{
+ "air": {
+  "bytes": 61454,
+  "cells": [
+   17,
+   7,
+   17
+  ],
+  "min": [
+   43,
+   -0.20833,
+   13
+  ],
+  "one": "rooms/antiq_air.exr",
+  "room_sha256": "2721071811b58206e9e4707195ed7a860792f7df539cd472c85d98d8d6fd3a4c",
+  "sha256": "d2632e102b0f548a93ecd5b54beba01428a4b5fcd400994e7dd35360b1f21dc4",
+  "size": [
+   17,
+   6.41667,
+   17
+  ]
+ },
+ "built": [
+  "case_q1",
+  "case_q2",
+  "case_q3",
+  "colossus",
+  "jackal_e",
+  "jackal_w",
+  "lamassu",
+  "relief",
+  "sarcophagus",
+  "shrine",
+  "tomb0",
+  "tomb1",
+  "tomb2",
+  "tomb3",
+  "tomb4",
+  "tomb5",
+  "tomb_roof",
+  "wall_cases"
+ ],
+ "bytes": 85312,
+ "file": "rooms/antiq.glb",
+ "light": {
+  "bytes": 902119,
+  "one": "rooms/antiq_light.exr",
+  "room_sha256": "2721071811b58206e9e4707195ed7a860792f7df539cd472c85d98d8d6fd3a4c",
+  "samples": 64,
+  "sha256": "ba208abb8e6fa2df701896af2a34e69c62f501a29f30b436e664299eac7bbcc0",
+  "size": 512
+ },
+ "parts": [
+  "case",
+  "floor",
+  "metal",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room antiq --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/antiq.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "2721071811b58206e9e4707195ed7a860792f7df539cd472c85d98d8d6fd3a4c",
+ "shape": {
+  "box": [
+   43.15,
+   13.15,
+   59.85,
+   29.85
+  ],
+  "ceil": 6.0,
+  "cornice": 5.42,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_stone",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
