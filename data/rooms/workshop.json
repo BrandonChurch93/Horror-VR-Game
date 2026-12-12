@@ -1,0 +1,80 @@
+{
+ "air": {
+  "bytes": 1835,
+  "cells": [
+   12,
+   4,
+   10
+  ],
+  "min": [
+   30,
+   -0.26667,
+   0
+  ],
+  "one": "rooms/workshop_air.exr",
+  "room_sha256": "823dd5896cc0059270f0d91992e7d264ae7885a26d381b1c8c1cdc4c4576cd9d",
+  "sha256": "18191432318418ffba025b163eedd0404a8d3d9762d7f5d1a3e41661edb8f8cf",
+  "size": [
+   12,
+   4.13333,
+   10
+  ]
+ },
+ "built": [
+  "chem_cab",
+  "kiln",
+  "spray_booth",
+  "work_bench",
+  "work_figure",
+  "work_sheeted",
+  "work_table"
+ ],
+ "bytes": 72948,
+ "cover": 0.3,
+ "file": "rooms/workshop.glb",
+ "light": {
+  "bytes": 46770,
+  "one": "rooms/workshop_light.exr",
+  "room_sha256": "823dd5896cc0059270f0d91992e7d264ae7885a26d381b1c8c1cdc4c4576cd9d",
+  "samples": 64,
+  "sha256": "93741406303a4e544af04a3e122e150336a987a2ebba7ba48b04c8d2cc2b8e26",
+  "size": 512
+ },
+ "parts": [
+  "floor",
+  "metal",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room workshop --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/workshop.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "823dd5896cc0059270f0d91992e7d264ae7885a26d381b1c8c1cdc4c4576cd9d",
+ "shape": {
+  "box": [
+   30.15,
+   0.15,
+   41.85,
+   9.85
+  ],
+  "ceil": 3.6,
+  "cornice": 3.02,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_concrete",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
