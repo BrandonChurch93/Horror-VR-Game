@@ -87,16 +87,35 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
   }
 
   // ---- the room echoes: one set shared by the effects, and one of its own for each placed group (so a group can be cut dead)
+  // An echo's node is dear to make: MEASURED in the test browser, giving the long echo to its node held the page for
+  // about 30 ms, longer than a live step lies ahead (N.live.lead), so what that step started came a block late. So a
+  // node can be made ahead of the step that needs it (`warm`, asked for by index.js; never offline), and a placed
+  // group's own nodes are used again once they are silent. Which node an echo plays through changes no sample.
+  const spare = {}, echoes = {};                      // by kind of echo: the nodes made and not in use, and how many were ever made
+  function newEcho(cls) {
+    const c = ctx.createConvolver(); c.normalize = false; c.buffer = atRate(buffer('echo.' + cls));
+    echoes[cls] = (echoes[cls] ?? 0) + 1;
+    return c;
+  }
+  const echoNode = (cls) => spare[cls]?.pop() ?? newEcho(cls);
+  // makes at most `most` nodes, the long echoes first, until `each` of every kind have been made; says how many it made
+  function warm(each, most = Infinity) {
+    let n = 0;
+    for (const cls of Object.keys(N.echo.send)) while ((echoes[cls] ?? 0) < each && n < most && bank.has('echo.' + cls)) { (spare[cls] ??= []).push(newEcho(cls)); n++; }
+    return n;
+  }
   function echoSet(join, when = 0) {
     const made = {};
-    return (cls) => {
+    const set = (cls) => {
       if (!made[cls]) {
-        const c = ctx.createConvolver(); c.normalize = false; c.buffer = atRate(buffer('echo.' + cls));
+        const c = echoNode(cls);
         const inp = node.gain(1); inp.connect(c); c.connect(join(when).node);       // the echo keeps its place for good
-        made[cls] = summer(inp);
+        made[cls] = summer(inp); set.nodes.push({ cls, c, inp });
       }
       return made[cls];
     };
+    set.nodes = [];
+    return set;
   }
   const sharedEcho = { effects: echoSet(into.effects), creatures: echoSet(into.creatures), music: echoSet(into.music) };
 
@@ -127,7 +146,14 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
       p.first = false; p.last = h;
       return h;
     };
-    p.drop = () => { placed.delete(p); try { pan.disconnect(); lean.disconnect(); for (const k of Object.keys(sends)) sends[k].disconnect(); gate?.disconnect(); } catch { /* already gone */ } };
+    // a group's own echoes ring on after it is over: it is taken apart when the longest of them has rung out, and
+    // its echo nodes, silent by then, are there for the next group
+    p.tail = () => (own ? echoIn.nodes.reduce((m, q) => Math.max(m, q.c.buffer?.duration ?? 0), 0) : 0);
+    p.drop = () => {
+      placed.delete(p);
+      try { pan.disconnect(); lean.disconnect(); for (const k of Object.keys(sends)) sends[k].disconnect(); gate?.disconnect(); } catch { /* already gone */ }
+      if (own) { for (const q of echoIn.nodes) { try { q.inp.disconnect(); q.c.disconnect(); } catch { /* already gone */ } (spare[q.cls] ??= []).push(q.c); } echoIn.nodes.length = 0; }
+    };
     p.set(when);
     placed.add(p);
     return p;
@@ -139,7 +165,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
       if (p.until >= when) { p.set(when, tau); continue; }
       // over: taken apart once the context's own time is past it. (Offline, every step is asked for before the
       // rendering starts, so nothing may be taken apart by the time it is asked at: it would never be heard.)
-      if (p.until + 1 < ctx.currentTime) p.drop();
+      if (p.until + 1 + p.tail() < ctx.currentTime) p.drop();
     }
   }
 
@@ -241,7 +267,7 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
   }
 
   return {
-    ctx, bus, outOf, buffer, placer, listener, shot, group, loop, sweep, end, missing,
+    ctx, bus, outOf, buffer, placer, listener, shot, group, loop, sweep, end, missing, warm,
     has: (name) => bank.has(name), groupOf: (key) => groups.get(key) ?? null,
     hasLoop: (k) => loops.has(k),
     drop: (k, when, release) => { const l = loops.get(k); if (l) let2go(k, l, when, release); },
@@ -251,6 +277,6 @@ export function makeEngine(ctx, { bank, places, N, level = 1, stems = false }) {
     setShut: (fn) => { shut = fn; },
     setMaster: (v, when) => master.gain.setTargetAtTime(v * N.master.level, when, 0.02),
     get ear() { return ear; },
-    facts: () => ({ voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing], played: { ...played } }),
+    facts: () => ({ voices: sounding.length, dropped, loops: [...loops.keys()], groups: [...groups.keys()], placed: placed.size, missing: [...missing], played: { ...played }, echoes: { made: Object.values(echoes).reduce((x, y) => x + y, 0), spare: Object.values(spare).reduce((x, y) => x + y.length, 0) } }),
   };
 }

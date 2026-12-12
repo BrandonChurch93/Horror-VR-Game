@@ -49,9 +49,11 @@ A try of a room that has no file yet, without touching the game: `... -- --room 
 - No switch hides its ceiling: it is one mesh with the walls.
 - The stand-in lights under windows and at glowing things stay as the grey-box had them. They shine through walls,
   and leaving one out changes the Film setting's pictures of the court (measured Dec 11).
+- It stands in only on the Play settings (`tiers.<setting>.draw.rough`, read by `roomsOf` in `src/world/rooms.js`).
+  The Film setting keeps the grey-box in its place: its pictures of the court were judged with the grey-box next
+  door, and a rough room in sight of the court changes them (measured Dec 11 with the Armour hall, whose arch opens
+  on the court: all five pictures of `npm run determinism` came out different, and came back with the switch).
 - On the Play settings its surfaces never go under the floor light (`tiers.<setting>.draw.floorLight`): each takes
-  the larger of its bake and that light. On the Film setting the bake stands alone beside the stand-in lights: in a
-  room with no window the furniture away from those lights cannot be told from the walls without the flashlight
-  (measured in the dock, flashlight off: the picture's mean 9.96 of 255, the grey-box's 11.23).
+  the larger of its bake and that light.
 - What takes its light from the room's air (a creature, a stand-in) takes the rough room's own air now, not the flat
   fill. A room with no window bakes no air, so there it is a dark shape against the room (measured in the dock).

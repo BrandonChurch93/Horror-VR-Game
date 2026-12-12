@@ -118,7 +118,7 @@ export async function run(ctx, opt = {}) {
           f.partsLeftOut = await F.show('night creatures', c.id, false); await F.wait(2);
           const B = await P.png(opt.shots ? `catch-${c.id}-${way}-${String(i).padStart(2, '0')}-without` : null);
           await F.show('night creatures', c.id, true); await F.wait(1);
-          const d = await differ(ctx, A, B, WHOLE, 4, 8); f.covers = d.share; f.box = d.box;
+          const d = await differ(ctx, A, B, WHOLE, 4, 8); f.covers = d.share; f.box = d.box; f.boxShare = d.box ? round((d.box[2] - d.box[0]) * (d.box[3] - d.box[1]), 3) : 0; f.itsBrightness = d.brightnessInFirst;   // how bright the creature's own squares are, of 255 (the kit: "the light catches it"); given, not held to a number
         }
         o.frames.push(f);
         await F.on(cg.black ? 0.5 : 0.15);
@@ -130,7 +130,7 @@ export async function run(ctx, opt = {}) {
       const scr = await P.screen(), T = await P.png(`catch-${c.id}-${way}-title`), tr = await read(ctx, T, { v: WHOLE }, { v: [2, 1] }), seenWords = words(tr.parts.v.png);
       o.title = { up: scr.title, phase: scr.phase, lineOnTheNight: scr.last, blackOnTheScreen: round(scr.black), readFromThePicture: seenWords ? holds(seenWords, scr.last, 4) : 'UNKNOWN: no tesseract on this machine', brightness: tr.parts.v.mean };
       const lit = o.frames.filter((f) => !f.black), dark = o.frames.filter((f) => f.black), most = Math.max(0, ...lit.map((f) => f.covers ?? 0));
-      o.mostCovered = most;
+      o.mostCovered = most; { const top = lit.find((f) => (f.covers ?? 0) === most); o.atItsMost = top ? { since: top.since, covers: top.covers, box: top.box, boxShare: top.boxShare, itsBrightness: top.itsBrightness } : null; }
       const ok = {
         catchComes: o.catch.reason === 'caught' && o.catch.by === c.id && o.catch.scream.includes(c.id) && o.catch.catchHit.some((s) => s.who === c.id),
         fillsTheView: most >= 0.5,
