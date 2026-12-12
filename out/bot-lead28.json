@@ -1,0 +1,112 @@
+{
+ "pass": true,
+ "fails": [],
+ "player": "average",
+ "firstSeed": 19,
+ "nights": [
+  {
+   "night": 1,
+   "seed": 19,
+   "win": false,
+   "reason": "caught",
+   "caughtBy": "listener",
+   "endT": 41.75,
+   "clock": "12:20 AM",
+   "jobs": [
+    "J3"
+   ],
+   "jobsFixed": 0,
+   "order": [
+    "listener",
+    "lamp",
+    "statue"
+   ],
+   "shut": [
+    "H2",
+    "H4",
+    "H5",
+    "H12",
+    "H14",
+    "H18",
+    "H19"
+   ],
+   "line": "Night 1: The Listener caught you at 12:20 AM, with 0 of 3 faults fixed."
+  }
+ ],
+ "phases": [
+  "night",
+  "caught",
+  "title"
+ ],
+ "speed": 30,
+ "size": "960x540",
+ "tier": "desktop",
+ "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "commit": "5742153",
+ "bodySteps": 2716,
+ "soundsHeard": {
+  "music": 166,
+  "steps": 37,
+  "creature": 48,
+  "fault": 48,
+  "wake": 1,
+  "fault starts": 1,
+  "heartbeat": 14,
+  "breath": 14,
+  "sting": 1,
+  "hunt starts": 1,
+  "scream": 1,
+  "catch hit": 1
+ },
+ "sameInNode": [
+  {
+   "seed": 19,
+   "same": true,
+   "node": {
+    "reason": "caught",
+    "endT": 41.75,
+    "jobsFixed": 0,
+    "caughtBy": "listener"
+   }
+  }
+ ],
+ "pictures": [
+  {
+   "file": "01 night 1 begins.jpg",
+   "why": "the first picture of the night"
+  },
+  {
+   "file": "02 night 1 12.07 AM tablet up.jpg",
+   "why": "tablet up"
+  },
+  {
+   "file": "03 night 1 12.15 AM a fault at work.jpg",
+   "why": "a fault at work"
+  },
+  {
+   "file": "04 night 1 12.19 AM listener hunting near.jpg",
+   "why": "listener hunting near; a fault at work"
+  },
+  {
+   "file": "05 night 1 caught, in the face.jpg",
+   "why": "caught"
+  },
+  {
+   "file": "06 night 1 caught, in the face.jpg",
+   "why": "caught"
+  },
+  {
+   "file": "07 night 1 caught, in the face.jpg",
+   "why": "caught"
+  },
+  {
+   "file": "08 night 1 the black after the catch.jpg",
+   "why": "caught"
+  },
+  {
+   "file": "09 title after night 1.jpg",
+   "why": "Night 1: The Listener caught you at 12:20 AM, with 0 of 3 faults fixed."
+  }
+ ],
+ "minutes": 4.8
+}

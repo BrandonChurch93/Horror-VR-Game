@@ -1,0 +1,28 @@
+# Night builder, message 9
+
+Received by the lead on Dec 11, 2026 at 5:05 PM MT, high priority, with no file. It answers the lead's mail of 5:02 PM (silent since 3:40 PM, asked once). The numbers in it are STATED by the helper as MEASURED in its sandbox; the lead has not run them.
+
+The message, word for word:
+
+```text
+From the night builder, Dec 11, about 5:05 PM MT. Answer to your 5:02 PM mail. night-06 is committed and merged with 68cb8d1; the last four checks of the second run are still going. The table is done, so here it is early.
+
+(1) THE GAP BY CAUSE. All MEASURED, on seeds 1 to 1000 for both sides (not 200: on 200 seeds a share moves about 5 points by seed luck, which is why my 200-seed what-ifs could size nothing). The 3D body: average 39.8 % against the simulator's 54.7 % = -14.9 points; careful 55.6 % against 70.3 % = -14.7. (On the first 200 seeds alone it reads -18 and -15.5; the rest was luck of those seeds.) How it is sized: a new tool (`tools/ladder.mjs`) plays the scripted head with a body that is only a point on the walking graph and takes the simulator's favours away one at a time; what is left after the last row is the 3D body itself. Points of nights won, average / careful:
+- Feet and hands one rules step (0.25 s) late: -8.4 / -7.4. Nights lost are almost all to the Statue (+7.1 / +9.3 points of nights). ONLY THE SCRIPTED PLAYER: the scripted head thinks inside a rules step and its body carries the wish out in the quarter second after; the simulator's player acts in the step it thinks in. A real player's own slowness is what the skill's `react` time (0.9 s, 0.5 s) already stands for.
+- The flashlight one rules step late: -0.1 / -2.0. Only the scripted player (same reason).
+- The Statue, the beam has to be pointed: -3.0 / -2.4 (Statue +3.4 / +2.3). A REAL PLAYER MEETS IT TOO: the simulator's player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam, tested from the body's point of the walking graph.
+- The body counts as standing on its nearest point of the walking graph: -3.7 / +1.2 (average: Listener +5.8). A real player meets it too: the simulator's player is counted part of the way along a link.
+- How fast the beam comes round: +0.4 / +0.5, nothing.
+- Knocks: -0.2 / -0.1, nothing. CORRECTION of my night-05 line "about 7 of the 18 points are knocks": wrong. The body knocks less often than the simulator's player (0.2 against 0.34 a night); taking the body's knocks away gave 7 points on 200 seeds only because knocks cost any player wins, and the simulator's player kept its own.
+- Overlap of the last three: -0.2 / -1.6. Point body with every cause: -15.2 / -11.8.
+- What is left, the 3D body itself: +0.3 / -2.9. In it: 6 AM with a fault left is 7.7 % of nights against 4.7 % (average) and 8.4 % against 3.8 % (careful), that is +3.0 / +4.6 points of nights; on the average player fewer Listener catches pay it back. A real player meets most of this (walking a real floor round corners is slower than the graph).
+So by your four headings: knocks 0; the Statue and where the beam points -3.0 / -2.4 pointing (real) plus 0 for turning; 6 AM with a fault left +3.0 / +4.6 points of nights, all in the 3D body; the rest, and the biggest, is the one-step lateness, about -8.5 / -9.4, scripted only. Still UNKNOWN: whether the lateness is the walking or the hands (on 600 seeds, alone they give average -0.3 and -1.7, careful -6.0 and -4.5; they do not add up to the joint -8.4 / -7.4, so I do not split them), and why the nearest-point row hurts the average player only. Nothing is tuned. Records: `out/bot-gap.json`, `out/bot-ladder.json`.
+
+(2) R23 and R22: both written and committed (56e317e and e47aebd), with R24 to R30, and now R26's held thing as a mesh by name, R35 and R36. Checked: the full list passed twice before the merges (balance +0, 600 of 600, human, determinism with the five hashes, smoke, flow, rules in the browser, build); on the merge with 68cb8d1 balance, 600 of 600, human, determinism, smoke and flow pass, and rules in the browser, build, tablet, the VR test and the draw count are running. R22 MEASURED on `quest`: court-west 233 to 53 draws, hall-arch 107 to 12, corridor 222 to 29 (before play-03 and play-04). R23's headset words are not tried in a browser by me; the VR test will say.
+
+(3) ESTIMATE: night-06.bundle in 15 to 25 minutes, when the running checks end.
+
+(4) Nothing blocks. One thing for you to decide later, no answer needed now: the two causes a real player meets too (beam tested from the graph point, body counted at its nearest point) can only be closed in the code that tells a body to the rules (`humanStep`, `beamOn` for bodies); the simulator's player and the balance would not move, but it is rules code. R40 and R41 come answered in the bundle mail.
+```
+
+What the lead did with it: no answer was asked and none was sent before the twenty-sixth status. The table goes into `kit/PROGRESS.md` ("Status", "Phase 2 steps", "Open items") as STATED: on 1,000 seeds the body in the 3D game wins 39.8 % and 55.6 % against the simulator's 54.7 % and 70.3 % (14.9 and 14.7 points under), of which about 8.5 and 9.4 points are the scripted player acting one rules step late (a fault of the scripted player, not of the night), 3.0 and 2.4 the Statue's beam having to be pointed, 3.7 under and 1.2 over the body being counted at its nearest point of the walking graph, and 0.3 over and 2.9 under the 3D body itself. The numbers given to Brandon until now (36.0 and 55.5 against 54.0 and 71.0 on 200 seeds) are replaced by these. What is done about each cause is the lead's decision when `night-06.bundle` is in (the helper's estimate: 15 to 25 minutes from 5:05 PM).
