@@ -1,0 +1,48 @@
+{
+ "what": "draws in a picture of the night, tablet down, flashlight on",
+ "label": "now",
+ "window": "960x540",
+ "tiers": {
+  "quest": [
+   {
+    "point": "court-west",
+    "stood": true,
+    "calls": 53,
+    "triangles": 136689,
+    "passes": {
+     "shadowMaps": 0,
+     "scene": 1,
+     "screen": 0
+    },
+    "x": 0.8,
+    "z": 35
+   },
+   {
+    "point": "hall-arch",
+    "stood": true,
+    "calls": 12,
+    "triangles": 11700,
+    "passes": {
+     "shadowMaps": 0,
+     "scene": 1,
+     "screen": 0
+    },
+    "x": 30,
+    "z": 29.4
+   },
+   {
+    "point": "corridor",
+    "stood": true,
+    "calls": 15,
+    "triangles": 12018,
+    "passes": {
+     "shadowMaps": 0,
+     "scene": 1,
+     "screen": 0
+    },
+    "x": 0.8,
+    "z": 11.5
+   }
+  ]
+ }
+}
