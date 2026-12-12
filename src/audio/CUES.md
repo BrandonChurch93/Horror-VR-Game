@@ -14,8 +14,8 @@ is given a recorded or generated take; the name, what starts it, where it is pla
   the same steps pick the same takes.
 - **Take in `TAKES.md`** is the take that is to replace the stand-in on the day Brandon gives the project an ElevenLabs number, by its name
   in the plan (`src/audio/TAKES.md`, where its exact prompt is). No call has been made. "cut from" means made in code from that take;
-  "left out" and "one more take" are answers for the cues the kit's list has no line for (the foot of that page), and "(for the lead or
-  Brandon)" means that answer is a recommendation and not yet in the plan.
+  "left out" means the cue gets no take and goes when the stand-ins go. Both are answers for the cues the kit's list has no line
+  for; the foot of that page says what the player then hears, and the other way each could go.
 - The groups are the groups of the cue list in `kit/11-SOUND.md`. `npm run sound:check` fails if a cue of the bank is missing from
   this page or a name here is not in the bank.
 
@@ -33,8 +33,8 @@ The tone of the room the ear is in: one bed at a time, crossing over in 1.2 s at
 | `bed.back` | 6 | loop | -24 | the ear is in storage, the workshop or the staff room | faint dull air only: a low dead room | `bed.back` | stand-in |
 | `bed.lobby` | 6 | loop | -24 | the ear is in the lobby or the security office | still air and a tick each second, two pitches in turn: the clock over the ticket desk | `bed.lobby` | stand-in |
 | `bed.rest` | 6 | loop | -24 | the ear is in the restrooms | a narrow hiss (a cistern) and three falling drips | `bed.rest` | stand-in |
-| `bed.water` | 4 | loop | -14 | the state: a room in `effects.water` (flooded while its fault lasts); placed at the nearest point of that room | two bands of noise washing slowly: water lying and lapping on a floor | one more take, `bed.water` (for the lead or Brandon) | stand-in |
-| `bed.haze` | 4 | loop | -22 | the state: `effects.haze` (the climate alarm's mist) | a thin high hiss | left out (for the lead or Brandon) | stand-in |
+| `bed.water` | 4 | loop | -14 | the state: a room in `effects.water` (flooded while its fault lasts); placed at the nearest point of that room | two bands of noise washing slowly: water lying and lapping on a floor | `bed.water` | stand-in |
+| `bed.haze` | 4 | loop | -22 | the state: `effects.haze` (the climate alarm's mist) | a thin high hiss | left out | stand-in |
 | `light.hum` | 2 | loop | -22 | the state: a room in `lit`, or `light on` until `light off`, `breaker pops` or `light put out`; placed at the nearest point of that room | a 120 Hz hum with five harmonics and a faint high buzz beating at 120 Hz: a lit room's tubes | cut from `light.on` | stand-in |
 
 ## Faults
@@ -51,32 +51,32 @@ fault's place), the moment it starts, the sound of working on it (a loop while t
 | `fault.J1.fixed` | 1.6 | hit | -14 | `fault fixed` with job J1 | a thud, a clank and a hum rising: the power back | cut from `fix.J1` | stand-in |
 | **J2** The phone keeps ringing (staff) | | | | | | | |
 | `fault.J2` | 6 | loop | -6 | `fault` with job J2, every step it is broken | a two-pitch bell (1180 and 1480 Hz) ringing 2 s in every 6 | `fault.J2` | stand-in |
-| `fault.J2.start` | 0.75 | hit | -6 | `fault starts` with job J2 | the first short ring | left out (for the lead or Brandon) | stand-in |
+| `fault.J2.start` | 0.75 | hit | -6 | `fault starts` with job J2 | the first short ring | left out | stand-in |
 | `fix.J2` | 2 | loop | -14 | `fixing` with job J2 (lift the handset, listen, hang up); quieter when `loud` is false | a clack (the handset lifted) and a steady two-pitch tone in the ear | `fix.J2` | stand-in |
 | `fault.J2.fixed` | 0.90 | hit | -6 | `fault fixed` with job J2 | a clack and the bell's last ring dying | cut from `fix.J2` | stand-in |
 | **J3** The climate alarm goes off (workshop) | | | | | | | |
 | `fault.J3` | 2 | loop | -8 | `fault` with job J3, every step it is broken | three beeps at 980 Hz every 2 s over a thin hiss of mist | `fault.J3` | stand-in |
-| `fault.J3.start` | 0.70 | hit | -8 | `fault starts` with job J3 | a rising square-wave sweep and a breath of hiss | left out (for the lead or Brandon) | stand-in |
+| `fault.J3.start` | 0.70 | hit | -8 | `fault starts` with job J3 | a rising square-wave sweep and a breath of hiss | left out | stand-in |
 | `fix.J3` | 1 | loop | -14 | `fixing` with job J3 (hold the reset, then turn the dial back); quieter when `loud` is false | a held soft tone and clicks: the dial turned back | `fix.J3` | stand-in |
 | `fault.J3.fixed` | 0.70 | hit | -8 | `fault fixed` with job J3 | two beeps, high then low | cut from `fix.J3` | stand-in |
 | **J4** A pipe bursts (storage) | | | | | | | |
 | `fault.J4` | 4 | loop | -4 | `fault` with job J4, every step it is broken | a wide roar of noise round 2600 Hz with a low rumble, fluttering: spray from the pipe (a loud fault) | `fault.J4` | stand-in |
-| `fault.J4.start` | 1.4 | hit | -4 | `fault starts` with job J4 | a metal crack, a thud and the hiss beginning | left out (for the lead or Brandon) | stand-in |
+| `fault.J4.start` | 1.4 | hit | -4 | `fault starts` with job J4 | a metal crack, a thud and the hiss beginning | left out | stand-in |
 | `fix.J4` | 2 | loop | -8 | `fixing` with job J4 (turn the wheel valve shut with both hands); quieter when `loud` is false | two rising squeaks and slow clicks: the wheel valve turned | `fix.J4` | stand-in |
 | `fault.J4.fixed` | 2 | hit | -4 | `fault fixed` with job J4 | the hiss dying, a clank, then drips | cut from `fix.J4` | stand-in |
 | **J5** The roller door alarm goes off (dock) | | | | | | | |
 | `fault.J5` | 2 | loop | -4 | `fault` with job J5, every step it is broken | a square-wave siren sweeping 800 to 1100 Hz through a horn band, over a low motor hum: the alarm and its beacon (a loud fault) | `fault.J5` | stand-in |
-| `fault.J5.start` | 0.50 | hit | -4 | `fault starts` with job J5 | a short harsh buzz | left out (for the lead or Brandon) | stand-in |
+| `fault.J5.start` | 0.50 | hit | -4 | `fault starts` with job J5 | a short harsh buzz | left out | stand-in |
 | `fix.J5` | 2 | loop | -8 | `fixing` with job J5 (hold the hoist button until the door is down); quieter when `loud` is false | a motor hum with fast clicks, shaking 11 times a second: the hoist running | `fix.J5` | stand-in |
 | `fault.J5.fixed` | 1.3 | hit | -4 | `fault fixed` with job J5 | a heavy thud, a long clank and a few clicks: the door down | cut from `fix.J5` | stand-in |
 | **J6** The motion sensor keeps tripping (armour) | | | | | | | |
 | `fault.J6` | 2.4 | loop | -9 | `fault` with job J6, every step it is broken | every 1.2 s a sharp crack and a rising whistle: the strobe firing and charging again | `fault.J6` | stand-in |
-| `fault.J6.start` | 0.60 | hit | -9 | `fault starts` with job J6 | three high beeps | left out (for the lead or Brandon) | stand-in |
+| `fault.J6.start` | 0.60 | hit | -9 | `fault starts` with job J6 | three high beeps | left out | stand-in |
 | `fix.J6` | 1 | loop | -14 | `fixing` with job J6 (key in the reset on the wall panel); quieter when `loud` is false | four two-tone key presses | `fix.J6` | stand-in |
 | `fault.J6.fixed` | 0.50 | hit | -9 | `fault fixed` with job J6 | a rising square-wave sweep | cut from `fix.J6` | stand-in |
 | **J7** A case stands open, alarm chirping (antiq) | | | | | | | |
 | `fault.J7` | 1.5 | loop | -10 | `fault` with job J7, every step it is broken | two short high chirps every 1.5 s | `fault.J7` | stand-in |
-| `fault.J7.start` | 0.90 | hit | -10 | `fault starts` with job J7 | a high squeak and a ping: the case door swinging open | left out (for the lead or Brandon) | stand-in |
+| `fault.J7.start` | 0.90 | hit | -10 | `fault starts` with job J7 | a high squeak and a ping: the case door swinging open | left out | stand-in |
 | `fix.J7` | 1.5 | loop | -14 | `fixing` with job J7 (swing the case door shut and turn the key); quieter when `loud` is false | a falling squeak and small clicks: the door swung shut and the key turned | `fix.J7` | stand-in |
 | `fault.J7.fixed` | 0.60 | hit | -10 | `fault fixed` with job J7 | two clacks: the lock | cut from `fix.J7` | stand-in |
 | **J8** A window bangs in the wind (paintings) | | | | | | | |
@@ -86,7 +86,7 @@ fault's place), the moment it starts, the sound of working on it (a loop while t
 | `fault.J8.fixed` | 0.80 | hit | -6 | `fault fixed` with job J8 | a softer slam and the latch dropping | cut from `fix.J8` | stand-in |
 | **J9** The PA loops the closing announcement (sculpture) | | | | | | | |
 | `fault.J9` | 8 | loop | -4 | `fault` with job J9, every step it is broken | a three-note chime, then a voice that is only the shape of one: a buzzing tone moved through vowel bands in the rhythm of speech, through a horn-speaker band, driven hard, with a late copy of itself as the other speakers. No words. Not placed: it comes from every speaker (see Speech) | `fault.J9`, `voice.line` | stand-in |
-| `fault.J9.start` | 0.90 | hit | -4 | `fault starts` with job J9 | a thud, a rising squeal and a hiss: the amplifier coming on | left out (for the lead or Brandon) | stand-in |
+| `fault.J9.start` | 0.90 | hit | -4 | `fault starts` with job J9 | a thud, a rising squeal and a hiss: the amplifier coming on | left out | stand-in |
 | `fix.J9` | 1 | loop | -14 | `fixing` with job J9 (open the amp cupboard and pull the plug); quieter when `loud` is false | a squeak and a short hiss: the cupboard opened | `fix.J9` | stand-in |
 | `fault.J9.fixed` | 0.70 | hit | -4 | `fault fixed` with job J9 | a pop, a thud and a falling tone: the plug pulled | cut from `fix.J9` | stand-in |
 | **J10** The fire panel faults (lobby) | | | | | | | |
@@ -96,7 +96,7 @@ fault's place), the moment it starts, the sound of working on it (a loop while t
 | `fault.J10.fixed` | 1.8 | hit | -5 | `fault fixed` with job J10 | the bell's last stroke ringing out and one beep | cut from `fix.J10` | stand-in |
 | **J11** The cameras drop out (office) | | | | | | | |
 | `fault.J11` | 3 | loop | -14 | `fault` with job J11, every step it is broken | a quiet hiss, two falling beeps and a run of ticks every 3 s: the recorder complaining | `fault.J11` | stand-in |
-| `fault.J11.start` | 0.80 | hit | -14 | `fault starts` with job J11 | a burst of hiss and a falling square-wave sweep | left out (for the lead or Brandon) | stand-in |
+| `fault.J11.start` | 0.80 | hit | -14 | `fault starts` with job J11 | a burst of hiss and a falling square-wave sweep | left out | stand-in |
 | `fix.J11` | 2 | loop | -14 | `fixing` with job J11 (restart the recorder and wait for it to boot); quieter when `loud` is false | a band of noise, a faint hum and ticks: the recorder starting again | `fix.J11` | stand-in |
 | `fault.J11.fixed` | 0.80 | hit | -14 | `fault fixed` with job J11 | three rising beeps | cut from `fix.J11` | stand-in |
 | **J12** A tap is left running (rest) | | | | | | | |
@@ -259,15 +259,15 @@ what grows is the distance and nothing else: second by second, a music does not 
 |---|---|---|---|---|---|---|---|
 | `music.statue.0` | 8 | loop | -1 | `music` with who `statue` in `near`: from the first step | six pairs of low tones a fraction of a hertz apart (36.75 to 220.5 Hz), beating slowly, over low-passed brown noise: a deep drone | `music.statue.0` | stand-in |
 | `music.statue.1` | 8 | loop | -3 | `music`, who `statue`: nearness 0.2 to 0.65 | eight partials of a metal plate on 98 Hz, each a narrow band of noise round its pitch swelling and fading on its own: bowed metal | `music.statue.1` | stand-in |
-| `music.statue.2` | 8 | loop | -6 | `music`, who `statue`: nearness 0.5 to 1 | the same an octave up on 196 Hz with close, sour pairs, shuddering six times a second | one more take, `music.statue.2` (for the lead or Brandon) | stand-in |
+| `music.statue.2` | 8 | loop | -6 | `music`, who `statue`: nearness 0.5 to 1 | the same an octave up on 196 Hz with close, sour pairs, shuddering six times a second | `music.statue.2` | stand-in |
 | `music.lamp.0` | 8 | loop | -4 | `music` with who `lamp` in `near`: from the first step | every second note of a 16-note music-box tune, left to ring, a little out of tune, over a faint buzz of mains harmonics (360 to 900 Hz) | `music.lamp.0` | stand-in |
 | `music.lamp.1` | 8 | loop | -1 | `music`, who `lamp`: nearness 0.2 to 0.65 | the whole tune, two notes a second: struck teeth (four partials each), up to 30 cents out, about one tooth in five bent flat | `music.lamp.1` | stand-in |
-| `music.lamp.2` | 8 | loop | -5 | `music`, who `lamp`: nearness 0.5 to 1 | the tune twice as fast and an octave up, up to 55 cents out, wavering in pitch | one more take, `music.lamp.2` (for the lead or Brandon) | stand-in |
+| `music.lamp.2` | 8 | loop | -5 | `music`, who `lamp`: nearness 0.5 to 1 | the tune twice as fast and an octave up, up to 55 cents out, wavering in pitch | `music.lamp.2` | stand-in |
 | `music.listener.0` | 8 | loop | -3 | `music` with who `listener` in `near`: from the first step | a breath in and out, twice in 8 s, told by its colour and not by its level: a band of noise at 3800 Hz (with a little above 6500 Hz) for the breath in, crossing to a band at 2100 Hz for the breath out, the level held | `music.listener.0` | stand-in |
 | `music.listener.1` | 8 | loop | -3 | `music`, who `listener`: nearness 0.2 to 0.65 | three sawtooth tones a semitone or so apart (1568, 1661, 1865 Hz) with a catching, gritty bow, through a band at 2400 Hz: scraped strings | `music.listener.1` | stand-in |
-| `music.listener.2` | 8 | loop | -6 | `music`, who `listener`: nearness 0.5 to 1 | four higher tones (2637 to 3520 Hz) the same way, chopped 13 times a second | one more take, `music.listener.2` (for the lead or Brandon) | stand-in |
+| `music.listener.2` | 8 | loop | -6 | `music`, who `listener`: nearness 0.5 to 1 | four higher tones (2637 to 3520 Hz) the same way, chopped 13 times a second | `music.listener.2` | stand-in |
 | `music.dawn` | 8 | hit | -10 | `dawn` with `chain` true (a win); on the music bus | a wide major chord of seven sawtooth tones opening slowly from dark to bright over 8 s, with a little air | `music.dawn` | stand-in |
-| `music.dawn.lost` | 6 | hit | -10 | `dawn` with `chain` false (a fault was left broken) | a five-note minor chord closing from bright to dark over 6 s | cut from `music.dawn` (for the lead or Brandon) | stand-in |
+| `music.dawn.lost` | 6 | hit | -10 | `dawn` with `chain` false (a fault was left broken) | a five-note minor chord closing from bright to dark over 6 s | cut from `music.dawn` | stand-in |
 | `music.title` | 16 | loop | -9 | ready and off. Plays while the game shows its title (`game.onScreen`, or `game.phase` in a game without it) once `N.title.on` in `numbers.js` is true; also for a `title` entry every step, which no list gives. On the music bus | a slow low chord of six tones (73 to 294 Hz), each swelling in its own time, a far bell twice in 16 s, and low air | `music.title` | stand-in |
 | *trailer score* | | | | nothing asks for it yet | not made | `music.trailer`, only if Brandon supplies no track | not made |
 
