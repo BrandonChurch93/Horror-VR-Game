@@ -22,8 +22,15 @@ At most 4 draw calls in the picture and 1 in a shadow map for a rough room (the 
 into one mesh by `src/world/joined.js` on the Play settings). What cannot join the four is a part of its own and one
 more call, and the room's mail says so with its number: the see-through part of a glass case or of a window onto
 another room (`case`), a lit panel (`glow`), a skylight's glass and the sky above it (`glass`, `sky`).
-Five in the picture and one in a shadow map are accepted for a room with glass (the lead, Dec 12). The working budget
-of a frame of two eyes on `quest` is 200 calls, and every part of a room is drawn twice wherever the room is in sight.
+Five in the picture and one in a shadow map are accepted for a room with glass (the lead, Dec 12).
+Where a thing of the room glows (a lit panel, `glow`: the vending machine's front, a desk's screen) the room draws one
+call more in the picture and none more in a shadow map, since the panel is drawn without light and can join neither
+the four lit surfaces nor the glass. So the most a rough room draws is 6 in the picture and 1 in a shadow map: the
+four surfaces, `case` and `glow`. The Staff room (5 and 1) and the Security office (6 and 1) are taken as built on the
+lead's lean of Dec 12, 4:57 AM MT, until it is ruled. How the panel could cost no call, not built yet: as a patch of
+the light sheet in `plaster`, its texels written bright by the bake, the way a lamp's lens is to be made.
+The working budget of a frame of two eyes on `quest` is 200 calls, and every part of a room is drawn twice wherever
+the room is in sight: a room of 4 and 1 costs 9 calls of the 200 where it is seen, one of 6 and 1 costs 13.
 
 ## Windows
 
