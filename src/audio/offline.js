@@ -5,23 +5,30 @@ import MAP from '../../data/map.json';
 import RULES from '../../config/rules.json';
 import { makeSound } from './core.js';
 import { makeBank } from './bank.js';
+import { KEPT } from './kept.js';
+import { readWav, writeWav } from './wav.js';
 import { makePlaces } from './place.js';
 import { N } from './numbers.js';
 
 export const RATE = 48000, STEMS = { mix: 0, music: 2, effects: 4, creatures: 6 };
-export { MAP, RULES, N };
+export { MAP, RULES, N, KEPT, makeBank, readWav, writeWav };
 let shared = null;
 export const bank = () => (shared ??= makeBank());
 
 // script: { steps: [{ sounds: [...], listener?: { x, z, yaw }, state? }], listener?: the ear for steps that give none,
 //           ears?: [{ t, x, z, yaw }] the ear between steps (seconds from the start), tail?: seconds after the last step,
-//           beds?: false for no room tone, level?: 0 to 1, fresh?: true to make every cue again }
+//           beds?: false for no room tone, level?: 0 to 1, fresh?: true to make every cue again,
+//           bank?: a bank of the caller's own, used as it is }
+// The kept takes (src/audio/kept/) are read into the bank before the first render, as in the game: the film's mix and the
+// check hear what the game plays. A bank given by the caller is not touched.
 // Returns { rate, seconds, dt, ch: 8 Float32Arrays, facts }.
 export const seen = { renders: 0, top: 0 };      // every render so far in this page: how many, and the highest sample of the mix in any of them
 export async function render(script) {
   const dt = RULES.dt, steps = script.steps, seconds = steps.length * dt + (script.tail ?? 1);
   const ctx = new OfflineAudioContext({ numberOfChannels: 8, length: Math.ceil(seconds * RATE), sampleRate: RATE });
-  const sound = makeSound(ctx, { map: MAP, rules: RULES, stems: true, level: script.level ?? 1, beds: script.beds !== false, bank: script.fresh ? makeBank() : bank() });
+  const cues = script.bank ?? (script.fresh ? makeBank() : bank());
+  if (!script.bank) await cues.load(KEPT);
+  const sound = makeSound(ctx, { map: MAP, rules: RULES, stems: true, level: script.level ?? 1, beds: script.beds !== false, bank: cues });
   let ear = script.listener ?? { x: 30, z: 21.5, yaw: 0 };
   const ears = [...(script.ears ?? [])].sort((a, b) => a.t - b.t); let k = 0;
   steps.forEach((s, n) => {

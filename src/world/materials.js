@@ -28,10 +28,26 @@ function load(base, id, map, res, aniso) {
 // look: the look numbers; look.wear.level scales the room's wear (data/materials.json, "wear" and each part's "dirt").
 // room: the room's entry in data/rooms.json: `shape` (where its mouldings sit, its floor from wall face to wall face)
 // and `wear` (its wear sheet), both written by the room builder. A room with no `shape` gets no wear.
+// A room of the rough pass (`rough` in its entry) wears the rough surfaces its entry names under `surfaces`
+// (data/materials.json, "rough"): the court's scans on four parts, and no wear.
+function specOf(roomId, room) {
+  if (!room?.rough) return MATS.rooms[roomId] ?? {};
+  return Object.fromEntries(Object.entries(room.surfaces ?? {}).map(([part, name]) => {
+    if (!MATS.rough?.[name]) throw new Error(`data/materials.json has no rough surface "${name}" (room ${roomId}, part ${part})`);
+    return [part, MATS.rough[name]];
+  }));
+}
+
+// Starts the download of every texture file a room's surfaces need, without waiting for any. loadRooms() calls this
+// for all rooms at once and then makes their materials one room after another, so the files still come side by side.
+export function fetchSurfaces(roomId, { base = './', res = '1k', aniso = 4, room } = {}) {
+  for (const s of Object.values(specOf(roomId, room))) for (const m of ['diff', 'nor', 'arm']) load(base, s.tex, m, res, aniso).catch(() => {});
+}
+
 export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, look, room } = {}) {
-  const spec = MATS.rooms[roomId] ?? {};
+  const spec = specOf(roomId, room);
   const out = {};
-  const wearOf = room?.shape;
+  const wearOf = room?.rough ? null : room?.shape;
   const wearLevel = look?.wear?.level ?? 1;
   const wearCrease = look?.wear?.crease ?? 1;
   const wearRead = { line: look?.wear?.line, band: look?.wear?.band, bandLevel: look?.wear?.bandLevel };
@@ -42,7 +58,7 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, 
   // made, and a few pixels of a picture differ with that order. Made as each part's files arrived, the order was the
   // network's, and the same page could give two pictures (MEASURED Dec 11: one set of files held back 1.5 s changed
   // 1 to 3 pixels of a Quest picture by up to 7 levels; another order changed four of the Film setting's five pictures).
-  const first = (MATS.made?.[roomId] ?? []).filter((part) => spec[part]);
+  const first = (MATS.made?.[room?.rough ? 'rough' : roomId] ?? []).filter((part) => spec[part]);
   const parts = [...first, ...Object.keys(spec).filter((part) => !first.includes(part)).sort()];
   const maps = await Promise.all(parts.map((part) => Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, spec[part].tex, m, res, aniso)))));
   parts.forEach((part, i) => {

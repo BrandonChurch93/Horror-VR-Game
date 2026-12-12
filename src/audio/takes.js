@@ -389,7 +389,7 @@ ${UNKNOWN.map((u) => `- ${u}`).join('\n')}
 2. The calls are made in the order of the table, one at a time. Each is written into the ledger (\`kit/PROGRESS.md\`, Sound) with its cost as the account gives it and the running total, before the next one. The budget is never judged from the account's balance: the account is shared.
 3. One take of everything first. If the next call would pass the cap, the calls stop; the stand-in stays for every cue not reached, and they are named.
 4. Every kept take is measured (length, level, highest sample) and sent to Brandon as a clip. A take that fails is made again only after the whole first pass, and only inside what is left.
-5. A kept take goes into the bank (\`src/audio/bank.js\`) under the names in the last column. A strip of single sounds (footsteps, clicks) is cut into its single sounds in code; that costs nothing.
+5. A kept take goes into \`src/audio/kept/\` as a \`.wav\` at 48000 Hz under the cue's name of the last column (\`hour.chime.wav\`); the bank (\`src/audio/bank.js\`) plays it in place of the stand-in from then on, at the stand-in's level, with no change to the game (\`src/audio/kept/README.md\`; proven by \`npm run sound:check\` with a file made from a stand-in). A strip of single sounds (footsteps, clicks) is cut into its single sounds in code first, one file each; that costs nothing.
 
 ## The table
 

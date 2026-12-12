@@ -31,15 +31,18 @@ RID = opt['room']
 
 def recipe(extra=''):
     """How a file of this builder is made again: written beside its hash in data/rooms.json and data/props.json."""
+    own = os.path.join(ROOT, 'pipeline', 'blender', 'rooms', RID + '.py')
     return {'tool': 'Blender ' + bpy.app.version_string,
             'command': 'blender --background --factory-startup --python pipeline/blender/room.py -- --room ' + RID + extra,
-            'inputs': ['pipeline/blender/room.py', 'data/map.json']}
+            'inputs': ['pipeline/blender/room.py', 'data/map.json'] + ([f'pipeline/blender/rooms/{RID}.py', 'data/materials.json', 'config/showcase.json'] if os.path.exists(own) else [])}
 
 
 def recipe_for(entry):
     """The command that makes a room's file again, with its baked light and its wear sheet when the entry holds them."""
     lit, wr = entry.get('light'), entry.get('wear')
     extra = f" --bake {lit['size']} --bake-samples {lit['samples']}" if lit and 'air' in entry else ''
+    if entry.get('sheet'):          # a rough room built with a sheet that is not the usual 512
+        extra = f" --sheet {entry['sheet']}" + extra
     if wr:
         extra += f" --wear {wr['size']} --wear-samples {wr['samples']} --wear-reach {wr['reach']} --wear-wide {wr.get('wide', 0.06)}"
     return recipe(extra)
@@ -49,6 +52,31 @@ ROOM = next(r for r in M['rooms'] if r['id'] == RID)
 T = M['wall']            # half the thickness of a wall
 CEIL = ROOM['ceil']
 WELL = 0.9               # depth of a skylight well above the ceiling
+
+# A room's own file, pipeline/blender/rooms/<room>.py, says what this builder makes of the room. What it may set:
+#   ROUGH = True       the rough pass. The shell and the map's furniture as plain solids of the grey-box's size, in at
+#                      most four surfaces (one mesh each: plaster, floor, wood, metal) that wear the court's scans
+#                      (data/materials.json, "rough"), with the baked light and the air, and no wear sheet. What the
+#                      build wrote goes to data/rooms/<room>.json and the light to <room>_light.exr, <room>_air.exr.
+#   MOULDINGS = (...)  which of 'skirting', 'dado', 'cornice', 'surround', 'panels' the walls carry
+#   SURFACES = {...}   which rough surface (data/materials.json, "rough") a part wears when it is not the usual one:
+#                      {'wood': 'boards'} for a room of crates. The floor's follows the map's floor type.
+#   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
+# The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
+OWN = {}
+OWN_PATH = os.path.join(ROOT, 'pipeline', 'blender', 'rooms', RID + '.py')
+if os.path.exists(OWN_PATH):
+    exec(compile(open(OWN_PATH).read(), OWN_PATH, 'exec'), OWN)
+ROUGH = bool(OWN.get('ROUGH')) or opt.get('rough') == '1'      # --rough 1: a try of a room that has no file yet (with --out elsewhere)
+MOULD = tuple(OWN.get('MOULDINGS', ('skirting', 'cornice', 'surround') if ROUGH else ('skirting', 'dado', 'cornice', 'surround', 'panels')))
+# the name of the rough surface each of the four parts wears
+WEARS = {'plaster': 'plaster', 'floor': 'floor_' + ROOM['floor'], 'wood': 'wood', 'metal': 'metal', **OWN.get('SURFACES', {})} if ROUGH else {}
+# the rough pass draws a room in four surfaces: the part a quad is asked for -> the part it joins
+PART = {'wall': 'plaster', 'trim': 'plaster', 'reveal': 'plaster', 'ceiling': 'plaster', 'well': 'plaster', 'iron': 'metal'} if ROUGH else {}
+# which of them each kind of furniture (data/map.json, `furn`) is made of in a rough room
+KIND_PART = {'metal': 'metal', 'armour': 'metal', 'gold': 'metal', 'grate': 'metal', 'rope': 'metal',
+             'oak': 'wood', 'crate': 'wood', 'rack': 'wood', 'glass': 'wood',
+             'stone': 'plaster', 'bone': 'plaster', 'sheet': 'plaster', 'fabric': 'plaster', 'wall': 'plaster'}
 
 
 def inside(x, z):
@@ -87,7 +115,32 @@ def runs():
     return out
 
 
-LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards', 'steel', 'cloth', 'brass')   # the parts that carry baked light
+SET = '' if ROUGH else '1'      # the court's baked files are <room>_light1.exr, <room>_air1.exr; a rough room's have no number
+# What the build wrote and where its files are. The court's entry stands in data/rooms.json; a rough room has a file
+# of its own, data/rooms/<room>.json, and `node pipeline/rooms.mjs` folds those into data/rooms.json for the game,
+# so two builders at two rooms never write the same file.
+INDEX = os.path.join(ROOT, 'data', 'rooms', RID + '.json') if ROUGH else os.path.join(ROOT, 'data', 'rooms.json')
+
+
+def index_read():
+    if not os.path.exists(INDEX):
+        return {}
+    got = json.load(open(INDEX))
+    return got if ROUGH else got.get(RID, {})
+
+
+def index_write(entry):
+    if ROUGH:
+        os.makedirs(os.path.dirname(INDEX), exist_ok=True)
+        json.dump(entry, open(INDEX, 'w'), indent=1, sort_keys=True)
+        open(INDEX, 'a').write('\n')
+        return
+    index = json.load(open(INDEX)) if os.path.exists(INDEX) else {}
+    index[RID] = entry
+    json.dump(index, open(INDEX, 'w'), indent=1, sort_keys=True)
+
+
+LIT = ('floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'plinth', 'oak', 'boards', 'steel', 'cloth', 'brass', 'plaster', 'wood', 'metal')   # the parts that carry baked light
 BUILT = []   # ids of the furniture this file holds: the grey-box and the bake's stand-in blocks leave these out
 
 
@@ -121,6 +174,7 @@ class Shell:
         lay: where the quad lies in its patch of the light sheet (metres), when that is not its first UVs. A quad
         whose lay has no area (an eased edge) takes the light at that line of its patch.
         patch: the name of a patch to join, whatever is open: every board of a boarded wall lies in one patch."""
+        mat = PART.get(mat, mat)
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
         n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
@@ -452,10 +506,12 @@ def panels(r, lo, hi):
 
 for r in runs():
     wall_face(r)
-    strip(r, 'trim', cornice(CEIL), smooth=COVE)
+    if 'cornice' in MOULD:
+        strip(r, 'trim', cornice(CEIL), smooth=COVE)
     ops = openings(r)
-    cuts = [(o['a'] - o['sur'], o['b'] + o['sur']) for o in ops]
-    for prof in (skirting(), dado()):
+    sur = 1 if 'surround' in MOULD else 0      # without surrounds the skirting runs up to the opening itself
+    cuts = [(o['a'] - o['sur'] * sur, o['b'] + o['sur'] * sur) for o in ops]
+    for prof in [p for k, p in (('skirting', skirting()), ('dado', dado())) if k in MOULD]:
         if not cuts:
             strip(r, 'trim', prof)
             continue
@@ -463,11 +519,11 @@ for r in runs():
         for (a0, b0), (a1, b1) in zip(cuts, cuts[1:]):
             strip(r, 'trim', prof, b0, a1, True, True)
         strip(r, 'trim', prof, cuts[-1][1], None, True, False)
-    for o in ops:
+    for o in (ops if 'surround' in MOULD else []):
         surround(r, o)
     lo, hi = ends(r)
     stops = [lo] + [v for c in cuts for v in c] + [hi]
-    for a, b in zip(stops[0::2], stops[1::2]):
+    for a, b in (zip(stops[0::2], stops[1::2]) if 'panels' in MOULD else []):
         panels(r, a, b)
 
 def pedestal(mat, x0, z0, x1, z1, profile):
@@ -506,7 +562,7 @@ def pedestal_profile(h):
 # the stone pedestals of the room: one under each statue (0.9 m, the height the stand-in figures stand at) and the
 # low one the new bronze was set on
 for f in M['furn']:
-    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'stone' and 'plinth' in f['id']:
+    if not ROUGH and f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'stone' and 'plinth' in f['id']:
         h = 0.9 if f['id'].startswith('plinth') else f['h']
         pedestal('plinth', f['x0'], f['y0'], f['x1'], f['y1'], pedestal_profile(h))
         BUILT.append(f['id'])
@@ -722,7 +778,7 @@ def bench(mat, f):
 
 
 for f in M['furn']:
-    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'oak' and f['id'].startswith('bench'):
+    if not ROUGH and f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'oak' and f['id'].startswith('bench'):
         bench('oak', f)
         BUILT.append(f['id'])
 
@@ -786,7 +842,7 @@ def crate(mat, f):
 
 
 for f in M['furn']:
-    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'crate':
+    if not ROUGH and f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'crate':
         crate('boards', f)
         BUILT.append(f['id'])
 
@@ -991,7 +1047,7 @@ def scaffold(f):
 
 SCAFFOLD = None
 for f in M['furn']:
-    if f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'sheet':
+    if not ROUGH and f['room'] == RID and f['shape'] == 'rect' and f['kind'] == 'sheet':
         SCAFFOLD = scaffold(f)
         BUILT.append(f['id'])
 
@@ -1172,6 +1228,49 @@ def security_camera(cam, wall_z, pitch=25.0):
     tube('dark', sag, wall, 0.004, 6, '')
     tube('dark', wall, (wall[0], 5.44, wall[2]), 0.004, 6, '')
 
+
+# The rough pass: the map's furniture of this room as plain solids where the grey-box's stand and of its sizes
+# (src/world/greybox.js), since the hiding places, the creatures and the sight table rest on those places. They join
+# the room's four surfaces and take its baked light. What cannot join them is a part of its own, and so one more
+# draw call for the room: the see-through upper part of a glass case (`case`), a lit panel (`glow`).
+def rough_furniture(f):
+    part = KIND_PART.get(f['kind'], 'plaster')
+    if f['shape'] == 'circle':
+        o, r, h = (f['cx'], 0.0, f['cy']), f['r'], f['h']
+        if f['kind'] == 'sheet':        # something under a dust sheet: a cone and a rounded head
+            lathe(part, o, AY, [(r, 0.0), (r * 0.5, h * 0.86)], 14)
+            lathe(part, (o[0], h * 0.88, o[2]), AY, [(r * 0.52 * math.sin(math.pi * i / 4), -h * 0.12 * math.cos(math.pi * i / 4)) for i in range(5)], 14)
+        else:
+            lathe(part, o, AY, [(r, 0.0), (r, h), (0.0, h)], 20, smooth=True)
+        return
+    x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    block = lambda mat, a, y0, c, b, y1, d, skip='y': obox(mat, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), AX, AY, AZ, (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
+    if f.get('roof'):                   # a slab on posts: something to hide under
+        block('plaster', x0, h, z0, x1, h + 0.28, z1, '')
+    elif f['kind'] == 'grate':
+        block(part, x0, 0.0, z0, x1, 0.025, z1)
+    elif f['kind'] == 'glass':          # a case: a wooden base and the glass above it
+        base = min(0.9, h * 0.4)
+        block(part, x0, 0.0, z0, x1, base, z1)
+        S.box('case', x0 + 0.02, base, z0 + 0.02, x1 - 0.02, h, z1 - 0.02, 'y')
+    elif f['kind'] == 'rope':           # four posts
+        for px, pz in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
+            lathe(part, (px, 0.0, pz), AY, [(0.05, 0.0), (0.03, h), (0.0, h)], 8)
+    elif f['id'].startswith('plinth'):  # the pedestal under a statue; the figure on it stays the grey-box's until its scan comes
+        block(part, x0, 0.0, z0, x1, 0.9, z1)
+    else:
+        block(part, x0, 0.0, z0, x1, h, z1)
+        if f.get('glow'):               # a lit front and back (a vending machine, a row of monitors)
+            S.box('glow', x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, 'xXyY')
+
+
+if ROUGH:
+    for f in M['furn']:
+        if f['room'] == RID:
+            rough_furniture(f)
+            BUILT.append(f['id'])
+    if 'pieces' in OWN:
+        OWN['pieces'](globals())
 
 PROPS = []      # the fixed fittings this file holds, for the report
 if RID == 'sculpture':
@@ -1638,7 +1737,9 @@ if holes:
     S.quad('sky', [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 0), (1, 0), (1, 1), (0, 1)], (0, -1, 0))
 
 # the second UV set, for the baked light
-LAYOUT = S.pack(int(opt.get('sheet', 1024)), int(opt.get('pad', 2)))
+# (a rough room's sheet is 512 texels a side unless --sheet says otherwise: its bake holds soft light only, and a sheet
+# of 1024 is 8 MB on the graphics card for each room, MEASURED Dec 11 with the dock; one of 512 is 2 MB)
+LAYOUT = S.pack(int(opt.get('sheet', 512 if ROUGH else 1024)), int(opt.get('pad', 2)))
 
 # --layout out.png: a picture of that layout, one colour per part (a check of the build)
 if opt.get('layout'):
@@ -1700,23 +1801,26 @@ report['bytes'] = os.path.getsize(path)
 report['sha256'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()
 # the game reads data/rooms.json to know which rooms are finished and where their files are
 if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
-    index_path = os.path.join(ROOT, 'data', 'rooms.json')
-    index = json.load(open(index_path)) if os.path.exists(index_path) else {}
-    was = index.get(RID, {})
-    index[RID] = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts), 'built': sorted(BUILT)}
+    was = index_read()
+    entry = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts), 'built': sorted(BUILT)}
+    if ROUGH:       # a rough room: which rough surface (data/materials.json, "rough") each of its parts wears; no wear
+        entry['rough'] = True
+        entry['surfaces'] = {part: WEARS[part] for part in sorted(S.parts) if part in WEARS}
+        if LAYOUT['size'] != 512:
+            entry['sheet'] = LAYOUT['size']
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
         if was.get(kept, {}).get('room_sha256') == report['sha256']:
-            index[RID][kept] = was[kept]
+            entry[kept] = was[kept]
     # what the game's wear shader needs to know of the room's shape: the heights of the skirting's top, the dado
     # rail's foot, the cornice's foot and the ceiling, and the floor from wall face to wall face (x0, z0, x1, z1)
-    index[RID]['shape'] = {
+    entry['shape'] = {
         'skirt': max(h for _, h in skirting()), 'dado': min(h for _, h in dado()),
         'cornice': round(min(h for _, h in cornice(CEIL)), 4), 'ceil': CEIL,
         'box': [round(min(r[0] for r in ROOM['rects']) + T, 4), round(min(r[1] for r in ROOM['rects']) + T, 4),
                 round(max(r[2] for r in ROOM['rects']) - T, 4), round(max(r[3] for r in ROOM['rects']) - T, 4)]}
     # the command that makes the room file again, and with it the baked light, the air and the wear sheet when kept
-    index[RID]['recipe'] = recipe_for(index[RID])
-    json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
+    entry['recipe'] = recipe_for(entry)
+    index_write(entry)
 report['runs'] = [{k: r[k] for k in ('o', 'at', 'lo', 'hi', 'side', 'lo_turn', 'hi_turn')} for r in runs()]
 print('ROOM ' + json.dumps(report))
 
@@ -1840,7 +1944,7 @@ if opt.get('bake') or opt.get('wear'):
     lit_parts = [k for k in LIT if k in S.parts]
     target = join('target', S, lit_parts, True)
     for part in lit_parts:
-        spec = MATS['rooms'].get(RID, {}).get(part)
+        spec = MATS['rough'][WEARS[part]] if ROUGH else MATS['rooms'].get(RID, {}).get(part)
         mat = plain(f'lit_{part}', (0.5, 0.5, 0.5))
         nt = mat.node_tree
         if spec and spec.get('plain'):      # no scanned colour: the tint alone
@@ -2096,7 +2200,7 @@ if opt.get('bake') or opt.get('wear'):
             img.save_render(out, scene=sc)
             return out
 
-        path1 = save('light1', one)
+        path1 = save('light' + SET, one)
         seen = open_part > 0
 
         def lum(a):
@@ -2113,7 +2217,7 @@ if opt.get('bake') or opt.get('wear'):
             return round(float(np.median(np.abs(a[ok] - b[ok]) / b[ok])), 3)
 
         light = {
-            'one': f'rooms/{RID}_light1.exr', 'size': n, 'samples': samples, 'room_sha256': report['sha256'],
+            'one': f'rooms/{RID}_light{SET}.exr', 'size': n, 'samples': samples, 'room_sha256': report['sha256'],
             'bytes': os.path.getsize(path1), 'sha256': hashlib.sha256(open(path1, 'rb').read()).hexdigest(),
         }
 
@@ -2200,11 +2304,11 @@ if opt.get('bake') or opt.get('wear'):
         img.pixels.foreach_set(np.concatenate([air_flat, np.ones((ph, pw, 1), dtype=np.float32)], axis=2).ravel())
         st = sc.render.image_settings
         st.file_format = 'OPEN_EXR'; st.color_mode = 'RGB'; st.color_depth = '16'; st.exr_codec = 'ZIP'
-        path_air = os.path.join(opt['out'], f'{RID}_air1.exr')
+        path_air = os.path.join(opt['out'], f'{RID}_air{SET}.exr')
         img.save_render(path_air, scene=sc)
         air_lum = lum(air)
         air_facts = {
-            'one': f'rooms/{RID}_air1.exr', 'cells': [nx, ny, nz], 'min': [X0, round(foot - dy / 2, 5), Z0],
+            'one': f'rooms/{RID}_air{SET}.exr', 'cells': [nx, ny, nz], 'min': [X0, round(foot - dy / 2, 5), Z0],
             'size': [X1 - X0, round(ny * dy, 5), Z1 - Z0], 'room_sha256': report['sha256'],
             'bytes': os.path.getsize(path_air), 'sha256': hashlib.sha256(open(path_air, 'rb').read()).hexdigest(),
         }
@@ -2219,12 +2323,11 @@ if opt.get('bake') or opt.get('wear'):
             'grain': {'moon_bounce': grain(bounce, soft_bounce), 'sky': grain(skylight, soft_sky)},
             'moon_bounce': facts(soft_bounce), 'sky': facts(soft_sky), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes']}))
         if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
-            index_path = os.path.join(ROOT, 'data', 'rooms.json')
-            index = json.load(open(index_path))
-            index[RID]['light'] = light
-            index[RID]['air'] = air_facts
-            index[RID]['recipe'] = recipe_for(index[RID])
-            json.dump(index, open(index_path, 'w'), indent=1, sort_keys=True)
+            entry = index_read()
+            entry['light'] = light
+            entry['air'] = air_facts
+            entry['recipe'] = recipe_for(entry)
+            index_write(entry)
         # --bake-look out.png: the sheet as a picture, brightened, to look over (a check, never used by the game)
         if opt.get('bake-look'):
             gain = float(opt.get('bake-gain', 12))
