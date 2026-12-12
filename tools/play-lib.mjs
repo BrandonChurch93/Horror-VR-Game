@@ -234,6 +234,34 @@ export async function read(ctx, png, parts, grow = {}) {
     return out;
   }, { b64: png.toString('base64'), parts, grow });
 }
+// The share of a picture brighter than 16 of 255, split (asked by the lead, Dec 12, 5:48 and 8:17 AM MT, for the view from inside a
+// hiding spot): the hide's own green mark (its two bars), the words outside the hide's band of view (there the screen holds only
+// the prompt), and the rest, which is the room (and the dot in the middle). Brighter than 16 is as in read(): Rec. 709 brightness.
+// Green is my rule: the green value over 1.25 times the red and over 1.25 times the blue and at least 8 over both. The band is the
+// outer edges of config/rules.json stage.hide.band, in hundredths of the height. The same rule as tools/play-bars.py.
+export async function roomShare(ctx, png, band = [rules.stage?.hide?.band?.[0] ?? 38, rules.stage?.hide?.band?.[3] ?? 62]) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ b64, band }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const w = img.width, h = img.height, d = g.getImageData(0, 0, w, h).data, n = w * h;
+    let over = 0, green = 0, outside = 0;
+    for (let y = 0; y < h; y++) {
+      const inBand = y >= band[0] / 100 * h && y < band[1] / 100 * h;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, r = d[i], gr = d[i + 1], b = d[i + 2];
+        if (0.2126 * r + 0.7152 * gr + 0.0722 * b > 16) {
+          over++;
+          if (gr > 1.25 * r && gr > 1.25 * b && gr - r >= 8 && gr - b >= 8) green++;
+          else if (!inBand) outside++;
+        }
+      }
+    }
+    const f = (v) => +(v / n).toFixed(4);
+    return { brighterThan16: f(over), theGreenBars: f(green), theWordsOutsideTheBand: f(outside), withoutTheBarsAndTheWords: f(over - green - outside), bandInHundredths: band };
+  }, { b64: png.toString('base64'), band });
+}
 // The view through a gap (a hiding spot's view is a band across the frame, the rest masked black). rows: [first, last + 1] of
 // the band in pixels, or null to find it in this picture (the rows where three points in ten or more are brighter than 16:
 // use a picture with the room's light on). Measured in the middle half of the band, away from its soft edges: the mean

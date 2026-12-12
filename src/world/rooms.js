@@ -73,6 +73,54 @@ export function roomsOf(index, draw) {
 // index: the contents of data/rooms.json. base: where the site's files are served from.
 // res: texture size ('1k' or '2k'); aniso: texture sharpness at a slant; plain: skip the scanned surfaces.
 // look: the look numbers (config/showcase.json). baked: false leaves the baked light out, to compare.
+// A room's night sky is one sheet above its roof, wider than the room (the builder: wide enough for the flattest view
+// up a well). Where a rough room stands taller than that sheet, the sheet would cut through it and hide its roof from
+// below: the court's sheet, 9.4 m up, crosses the Great Hall, 12 m high, west of x 34. So the sheet is made again
+// without the part inside such a room, and along the cut it turns down to the lower room's ceiling height: a skirt on
+// the taller room's wall line, facing away from that room. A view up a well that reached the part now gone crossed
+// that line under the sheet, so it meets the skirt, which is the sheet's own colour, where it met the sheet before
+// (without the skirt the far panes of the court's east skylight showed the dark behind the sheet, MEASURED Dec 12).
+// The skirt stands in the middle of the taller room's wall and faces outward, so that room never sees it.
+// Only rough rooms count: the Film setting loads none, and stays as it was.
+function cutSheet(geo, rects, low) {
+  const p = geo.getAttribute('position');
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let k = 0; k < p.count; k++) { x0 = Math.min(x0, p.getX(k)); x1 = Math.max(x1, p.getX(k)); z0 = Math.min(z0, p.getZ(k)); z1 = Math.max(z1, p.getZ(k)); }
+  const y = p.getY(0), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const xs = [...new Set([x0, x1, ...rects.flatMap((r) => [clamp(r[0], x0, x1), clamp(r[2], x0, x1)])])].sort((a, b) => a - b);
+  const zs = [...new Set([z0, z1, ...rects.flatMap((r) => [clamp(r[1], z0, z1), clamp(r[3], z0, z1)])])].sort((a, b) => a - b);
+  const gone = (i, j) => {
+    if (i < 0 || j < 0 || i >= xs.length - 1 || j >= zs.length - 1) return null;      // off the sheet: neither
+    const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2;
+    return rects.some((r) => cx > r[0] && cx < r[2] && cz > r[1] && cz < r[3]);
+  };
+  const pos = [], nor = [], uv = [], idx = [];
+  // four corners in a row round the quad, and the way it has to face: the order is turned if it faces the other way
+  const quad = (c, n) => {
+    const [a, b, d] = [c[0], c[1], c[2]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2];
+    const k = pos.length / 3;
+    for (const [qx, qy, qz] of f < 0 ? [c[0], c[3], c[2], c[1]] : c) { pos.push(qx, qy, qz); nor.push(...n); uv.push((qx - x0) / (x1 - x0), (qz - z0) / (z1 - z0)); }
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  };
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    if (gone(i, j)) continue;
+    const [xa, xb, za, zb] = [xs[i], xs[i + 1], zs[j], zs[j + 1]];
+    quad([[xa, y, za], [xb, y, za], [xb, y, zb], [xa, y, zb]], [0, -1, 0]);           // the sheet faces down
+    if (!(low < y)) continue;
+    if (gone(i + 1, j)) quad([[xb, y, za], [xb, y, zb], [xb, low, zb], [xb, low, za]], [-1, 0, 0]);
+    if (gone(i - 1, j)) quad([[xa, y, za], [xa, y, zb], [xa, low, zb], [xa, low, za]], [1, 0, 0]);
+    if (gone(i, j + 1)) quad([[xa, y, zb], [xb, y, zb], [xb, low, zb], [xa, low, zb]], [0, 0, -1]);
+    if (gone(i, j - 1)) quad([[xa, y, za], [xb, y, za], [xb, low, za], [xa, low, za]], [0, 0, 1]);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  out.setIndex(idx);
+  return out;
+}
+
 // The baked light of a room (set one: the moon's bounce and the night sky, as irradiance / pi) rides on the second
 // UV set of its lit parts. The moon's direct light and the flashlight stay live.
 export async function loadRooms(index, base = './', { res = '1k', aniso = 4, plain = false, look, baked = true } = {}) {
@@ -107,7 +155,12 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
     for (const src of meshes) {
       const part = src.name.startsWith(id + '_') ? src.name.slice(id.length + 1) : src.name;
       src.updateWorldMatrix(true, false);
-      const geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
+      let geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
+      if (part === 'sky') {
+        const top = geo.getAttribute('position').getY(0);
+        const taller = MAP.rooms.filter((r) => r.id !== id && index[r.id]?.rough && r.ceil > top).flatMap((r) => r.rects);
+        if (taller.length) geo = cutSheet(geo, taller, MAP.rooms.find((r) => r.id === id).ceil);
+      }
       // the file format counts v downward; turn it back so v is metres upward, as the builder wrote it
       for (const name of ['uv', 'uv1']) {
         const uv = geo.getAttribute(name);

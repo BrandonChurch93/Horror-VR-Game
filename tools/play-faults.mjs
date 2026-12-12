@@ -91,6 +91,8 @@ export async function run(ctx, opt = {}) {
         o.putAtTheFault = await P.put(g.node[0], g.node[1], g.x, g.z);
         await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8 * m);
         o.prompt = (await P.screen()).prompt;
+        // `--shots`: the fault as the player meets it, for the sheet of step 4 (the player's whole view, the game's own prompt in it)
+        if (opt.shots) { await P.png(`fault-${J.code}-at${SETTING === 'desktop' ? '' : '-' + SETTING}`); o.pictureAtTheFault = { t: (await P.last()).t, look }; }
         let s0 = await P.stepNow();
         await P.down('KeyE');
         const work = await P.until((e, c) => e.player.fixing === c, J.code, 8 * m, s0);
