@@ -32,7 +32,9 @@ function statue(H) {
   const head = ball(0.13, 0.2, 0.15, bronze, 0.18); head.position.y = H - sh - 0.24; neck.add(head);
   const arms = [-1, 1].map((sx) => { const a = limb(0.075, H * 0.47, 0.09, suit, 0.05); a.position.set(sx * 0.225, sh - hip - 0.03, 0); const hand = part(0.07, 0.24, 0.05, bronze, 0.18); hand.position.y = -H * 0.47 - 0.1; a.add(hand); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
-  return { root, body, neck, head, arms, legs, stride: 1.5 };
+  // cloth: the suit's own materials, which a camera's picture draws lighter (see onCamera below)
+  const cloth = [torso, ...arms.map((a) => a.children[0]), ...legs.map((l) => l.children[0])].map((m) => m.material);
+  return { root, body, neck, head, arms, legs, cloth, stride: 1.5 };
 }
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
 function lamplighter(H, lampR, L) {
@@ -129,6 +131,16 @@ export function buildCreatures(map, rules) {
       }
     });
   }
+  // A camera's picture (kit/REQUESTS.md R72). The Statue's suit is near black, and in a dark room a camera's picture showed the
+  // bronze head and hands and no body. A security camera sees by infrared, in which dark cloth is pale: while a camera's picture
+  // is drawn (on true) the suit's colour is the grey of config/rules.json stage.feed.cloth (0 leaves it as the eyes have it), and
+  // after it (on false) its own again. It is still lit only by the camera's plain light: it gives off nothing, and the eyes'
+  // own view, the capture frames and the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`.
+  const cloth = rigs.flatMap((r) => r.cloth ?? []), own = cloth.map((m) => m.color.clone());
+  function onCamera(on) {
+    const k = on ? rules.stage.feed.cloth ?? 0 : 0;
+    cloth.forEach((m, i) => { if (k > 0) m.color.setScalar(k); else m.color.copy(own[i]); });
+  }
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
   // puts each one where it is for this picture
@@ -160,5 +172,5 @@ export function buildCreatures(map, rules) {
   const headAt = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
   function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); }); }
-  return { group, rigs, step, place, lunge, reset, leaveOut, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, lunge, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
 }
