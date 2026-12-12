@@ -390,8 +390,7 @@ export function installXR(o) {
   }
   window.__gameXR = {
     enter: () => session.enter(), leave: () => session.leave(), state,
-    // `go`: with the night held (`hold`), the picture that is read is one with steps
-    probe: (go = false) => new Promise((res, rej) => { probeWanted = res; if (go && test.hold) test.wants.push({ left: 1, took: false, res: () => {} }); setTimeout(() => rej(new Error('no headset frame was drawn in 120 s')), 120000); }),
+    probe: () => new Promise((res, rej) => { probeWanted = res; setTimeout(() => rej(new Error('no headset frame was drawn in 120 s')), 120000); }),
     // the next picture as the headset is given it (both eyes side by side), read in the frame that drew it, with the state of that frame
     picture: (type = 'image/jpeg', quality = 0.88) => new Promise((done) => { pictureWanted = { done, type, quality }; }),
     // resolves once the game has gone on `steps` steps of 1/60 s and a picture has been drawn after them
@@ -416,8 +415,10 @@ export function installXR(o) {
     // for the check only: the night is held for the check. From here on the clock on the wall steps nothing in the headset:
     // a picture the check asks for with `after` is `per` steps of the game (1/60 s each; 10: a headset that draws six pictures a
     // second, steadily), and every other picture is none. So the same check takes the same steps on a machine that draws a
-    // picture in a tenth of a second and on one that needs ten seconds. Off for a player, always. The flat game is not held.
-    hold: (on = true, per = 10) => { test.hold = !!on; test.per = Math.min(60, Math.max(1, Math.round(per))); return state(); },
+    // picture in a tenth of a second and on one that needs ten seconds. The flat game is not held.
+    // Off for a player, always: nothing in the game calls this, and it does nothing on a page that does not carry the check's
+    // emulated headset (`window.__headset`, which tools/xrtest.mjs puts into its own test browser before the page loads).
+    hold: (on = true, per = 10) => { if (window.__headset) { test.hold = !!on; test.per = Math.min(60, Math.max(1, Math.round(per))); } return state(); },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
