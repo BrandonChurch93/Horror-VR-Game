@@ -1,0 +1,80 @@
+{
+ "air": {
+  "bytes": 1577,
+  "cells": [
+   12,
+   5,
+   10
+  ],
+  "min": [
+   0,
+   -0.25,
+   0
+  ],
+  "one": "rooms/dock_air.exr",
+  "room_sha256": "0a89c7054c86e432a54609c280cda6cd91bce074e7e7ce275aabd6148e6376f3",
+  "sha256": "2f3f61512cd3a7c5e58af354bf69b8a4edcc7b20e04f18d6887b3a27c83920cf",
+  "size": [
+   12,
+   5.0,
+   10
+  ]
+ },
+ "built": [
+  "crate_a",
+  "crate_b",
+  "crate_c",
+  "crate_hide",
+  "crate_tall",
+  "dock_bench",
+  "pallets",
+  "van"
+ ],
+ "bytes": 22636,
+ "file": "rooms/dock.glb",
+ "light": {
+  "bytes": 31170,
+  "one": "rooms/dock_light.exr",
+  "room_sha256": "0a89c7054c86e432a54609c280cda6cd91bce074e7e7ce275aabd6148e6376f3",
+  "samples": 64,
+  "sha256": "2b55c5409fe80f0e67eea2e917d61ce1f8311430eb773e6d08b2e65d259ba858",
+  "size": 512
+ },
+ "parts": [
+  "floor",
+  "metal",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room dock --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/dock.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "0a89c7054c86e432a54609c280cda6cd91bce074e7e7ce275aabd6148e6376f3",
+ "shape": {
+  "box": [
+   0.15,
+   0.15,
+   11.85,
+   9.85
+  ],
+  "ceil": 4.5,
+  "cornice": 3.92,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_concrete",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "boards"
+ }
+}

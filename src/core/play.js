@@ -3,7 +3,9 @@ import * as THREE from 'three';
 // What the Play settings (quest, desktop) add to a frame so that a player's eyes can always see: the look says
 // "Never fully black. A low blue floor of light keeps every silhouette readable, so a creature in view can always be seen".
 //   floorLight     a low light from everywhere on the grey-box rooms' surfaces, which have no baked light of their own
-//                  and are near black with the flashlight off. A finished room is left alone: its light is its bake.
+//                  and are near black with the flashlight off. The court is left alone: its light is its bake. A room
+//                  of the rough pass has a bake too, but a room with no window bakes near black, so there the floor
+//                  light stands under the bake: each surface takes the larger of the two, colour by colour.
 //   creatureGlow   a little light on the edges of a creature's body, so that its shape reads against what is behind it
 //                  in the dark without the body itself being made bright.
 // Both are numbers of a setting (config/showcase.json, tiers.<setting>.draw). The Film setting names neither: the two
@@ -47,7 +49,21 @@ const swap = (src, from, to) => {
 };
 
 // A grey-box surface: the floor light reaches it from everywhere, a little more from above than from below.
-export function floorLit(material) {
+// under: the surface has baked light (a rough room): the floor light is not added to the bake, it is the least the
+// surface gets. Where the bake is brighter the bake stands as it is, so a moonlit room keeps its own light and dark.
+export function floorLit(material, { under = false } = {}) {
+  if (under) {
+    return add(material, 'playFloorUnder', (shader) => {
+      shader.uniforms.uPlayFloor = PLAY.floor;
+      shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', '#include <common>\nuniform vec3 uPlayFloor;'),
+        '#include <lights_fragment_maps>', [
+          '#include <lights_fragment_maps>',
+          '#if defined( RE_IndirectDiffuse )',
+          '\tirradiance = max( irradiance, uPlayFloor * ( 0.75 + 0.25 * inverseTransformDirection( geometryNormal, viewMatrix ).y ) );',
+          '#endif',
+        ].join('\n'));
+    });
+  }
   return add(material, 'playFloor', (shader) => {
     shader.uniforms.uPlayFloor = PLAY.floor;
     shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', '#include <common>\nuniform vec3 uPlayFloor;'),
