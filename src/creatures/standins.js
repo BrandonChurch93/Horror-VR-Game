@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BODY_DT } from '../core/time.js';
+import { floorLit } from '../core/play.js';
 
 // The three creature stand-ins for the grey-box night: true size, jointed boxes, moving between the rules' steps and never still
 // (the Statue holds perfectly still while a light is on it, and stands as a statue until it wakes).
@@ -88,6 +89,10 @@ export function buildCreatures(map, rules) {
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+  // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
+  // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the Statue,
+  // which stays a dark figure carried by what is lit behind it, and not the Lamplighter's bulb, which is drawn as it is.
+  for (const r of [rigs[1], rigs[2]]) r.root.traverse((o) => { if (o.material?.isMeshStandardMaterial) floorLit(o.material); });
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
