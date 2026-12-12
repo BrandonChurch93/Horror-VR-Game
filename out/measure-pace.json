@@ -1,0 +1,128 @@
+{
+  "when": "2026-12-12T01:09:43.577Z",
+  "commit": "ef9bc5d",
+  "gpu": false,
+  "rows": [
+    {
+      "tier": "quest",
+      "list": "holds the pace easily (0.8 of the picture time), 40 windows",
+      "endsAtShare": 1,
+      "changes": 0,
+      "ok": true
+    },
+    {
+      "tier": "quest",
+      "list": "the same with a pause of 3 s in every 50 pictures",
+      "endsAtShare": 1,
+      "changes": 0,
+      "ok": true
+    },
+    {
+      "tier": "quest",
+      "list": "1.3 times too slow at full size, 600 windows",
+      "endsAtShare": 0.85,
+      "changes": 25,
+      "windowsAtEachStep": "0.02 0.98 0",
+      "waitsForWindows": 64,
+      "ok": true
+    },
+    {
+      "tier": "quest",
+      "list": "3 times too slow at full size, 600 windows",
+      "endsAtShare": 0.7,
+      "changes": 2,
+      "windowsAtEachStep": "0 0.002 0.998",
+      "waitsForWindows": 4,
+      "ok": true
+    },
+    {
+      "tier": "quest",
+      "list": "1.3 times too slow for 100 windows, then easy for 100",
+      "endsAtShare": 1,
+      "changes": 10,
+      "ok": true
+    },
+    {
+      "tier": "quest",
+      "list": "a load that goes up and down, 300 windows, run twice",
+      "same": true,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "holds the pace easily (0.8 of the picture time), 40 windows",
+      "endsAtShare": 1,
+      "changes": 0,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "the same with a pause of 3 s in every 50 pictures",
+      "endsAtShare": 1,
+      "changes": 0,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "1.3 times too slow at full size, 600 windows",
+      "endsAtShare": 0.85,
+      "changes": 25,
+      "windowsAtEachStep": "0.02 0.98 0",
+      "waitsForWindows": 64,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "3 times too slow at full size, 600 windows",
+      "endsAtShare": 0.7,
+      "changes": 2,
+      "windowsAtEachStep": "0 0.002 0.998",
+      "waitsForWindows": 4,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "1.3 times too slow for 100 windows, then easy for 100",
+      "endsAtShare": 1,
+      "changes": 10,
+      "ok": true
+    },
+    {
+      "tier": "desktop",
+      "list": "a load that goes up and down, 300 windows, run twice",
+      "same": true,
+      "ok": true
+    }
+  ],
+  "what": "holding the pace: fixed lists of picture times through src/core/pacesteps.js (no browser), then a live page with ?pace=1 on this machine",
+  "pages": [
+    {
+      "tier": "quest",
+      "window": "480x270",
+      "on": true,
+      "paceMs": 13.9,
+      "drawnFirst": "480x270",
+      "stepsDown": "0.85: 408x229  0.7: 336x189",
+      "thenUp": "0.85: 408x229",
+      "shown": "480x270",
+      "changes": 3,
+      "errors": 0,
+      "ok": true,
+      "errorLines": []
+    },
+    {
+      "tier": "desktop",
+      "window": "480x270",
+      "on": true,
+      "paceMs": 16.7,
+      "drawnFirst": "480x270",
+      "stepsDown": "0.85: 408x229  0.7: 336x189",
+      "thenUp": "0.85: 408x229",
+      "shown": "480x270",
+      "changes": 3,
+      "errors": 0,
+      "ok": true,
+      "errorLines": []
+    }
+  ]
+}
