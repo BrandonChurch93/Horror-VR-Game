@@ -16,6 +16,15 @@
 //   --same                                what is behind walls left out against everything drawn: the same picture, byte for byte,
 //                                         and the triangles and draw calls of each. Written to out/measure-same.json
 //   --jobs 3                              pages open at once
+//   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
+//                                         byte for byte, and one scripted night with it: how many programs are built when
+//                                         the page says ready and how many by dawn (the same number: nothing was built in
+//                                         the middle of the night). Written to out/measure-start.json. --seed 7 --speed 60
+//   --pace                                holding the pace (src/core/pacesteps.js, pace.js): the steps it takes for fixed lists
+//                                         of picture times (no browser), then a page with ?pace=1: the drawing size steps down
+//                                         on this slow machine and the picture still fills the window. out/measure-pace.json
+//   --probe                               the probe page (?mode=probe) on each setting, a short walk (--frames 60 a lap): its
+//                                         words as the page shows them. The times are this machine's. out/measure-probe.json
 // How a point is counted: the page is opened as ?mode=live&tier=<setting>&take=spot&eye=..&aim=.., so it is live mode's
 // renderer, drawing size and settings; one frame is drawn from the point through the same drawView() the live loop
 // uses, and the counts of that frame are read straight after. A fresh page for each point, so programs and textures
@@ -59,6 +68,126 @@ if (a.grid) {
 }
 
 const mb = (b) => +(b / 1048576).toFixed(1);
+const head = () => ({ when: new Date().toISOString(), commit: execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(), gpu: !!process.env.GAME_GPU });
+const keep = (name, o) => { const f = path.join(ROOT, 'out', name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, 2) + '\n'); console.log('wrote', path.relative(ROOT, f)); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// --pace, first part: no browser. A machine is a number: how long a picture takes at full size, as a share of the
+// pace's picture time; the time falls with the count of pixels drawn (the share squared). The same lists every run.
+async function paceLists() {
+  const { makeSteps } = await import('../src/core/pacesteps.js');
+  const rows = [];
+  for (const tier of tiers) {
+    const t = SHOW.tiers[tier], p = t?.draw?.pace;
+    if (!p || !t.targetFps) { rows.push({ tier, list: 'no pace on this setting', ok: true }); continue; }
+    const goal = 1000 / t.targetFps, last = p.steps.length - 1;
+    // cost(i): the machine's load at window i; gap: a pause of that many ms put in every 50th picture
+    const run = (windows, cost, gap = 0) => {
+      const s = makeSteps(p, goal), at = [];
+      for (let i = 0; i < windows; i++) for (let k = 0; k < p.window; k++) { if (gap && k % 50 === 0) s.feed(gap); s.feed(goal * cost(i) * s.share * s.share); if (k === p.window - 1) at.push(s.at); }
+      return { at, changes: s.changes, end: s.at, waitsFor: s.waitsFor };
+    };
+    const fits = (load) => { let k = 0; while (k < last && load * p.steps[k] * p.steps[k] > p.slow) k++; return k; };   // the largest size this load holds the pace at
+    const add = (list, r, ok, more = {}) => rows.push({ tier, list, endsAtShare: p.steps[r.end], changes: r.changes, ...more, ok });
+    let r = run(40, () => 0.8); add('holds the pace easily (0.8 of the picture time), 40 windows', r, r.changes === 0 && r.end === 0);
+    r = run(40, () => 0.8, 3000); add('the same with a pause of 3 s in every 50 pictures', r, r.changes === 0 && r.end === 0);
+    for (const load of [1.3, 3]) {
+      r = run(600, () => load);
+      const share = (k) => +(r.at.filter((x) => x === k).length / r.at.length).toFixed(3);
+      // most of the time at the largest size that holds the pace (or at the smallest, if none does)
+      add(`${load} times too slow at full size, 600 windows`, r, share(fits(load)) > 0.9, { windowsAtEachStep: p.steps.map((_, k) => share(k)).join(' '), waitsForWindows: r.waitsFor });
+    }
+    r = run(200, (i) => (i < 100 ? 1.3 : 0.8)); add('1.3 times too slow for 100 windows, then easy for 100', r, r.end === 0);
+    const one = run(300, (i) => 0.7 + ((i * 7) % 11) / 10).at.join(''), two = run(300, (i) => 0.7 + ((i * 7) % 11) / 10).at.join('');
+    rows.push({ tier, list: 'a load that goes up and down, 300 windows, run twice', same: one === two, ok: one === two });
+  }
+  return rows;
+}
+
+if (a.pace || a.start || a.probe) {
+  const out = { ...head(), rows: [] };
+  let ok = true;
+  if (a.pace) {
+    out.what = 'holding the pace: fixed lists of picture times through src/core/pacesteps.js (no browser), then a live page with ?pace=1 on this machine';
+    out.rows = await paceLists();
+    console.table(out.rows);
+    ok = out.rows.every((r) => r.ok);
+  }
+  const site = await serve({ dist: !!a.dist }), browser = await launch();
+  try {
+    if (a.pace && !a.node) {
+      out.pages = [];
+      for (const tier of tiers) {
+        const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, { width: W, height: H });
+        await page.evaluate(() => window.__game.start());
+        // The machine here is too slow to be told from a pause, so the page is handed picture times as if a display had
+        // given them: slow ones until the smallest size, then fast ones until it steps up once. At each step: the size
+        // the canvas draws, the size it is shown at, and that the game still draws.
+        const read = () => page.evaluate(() => { const c = document.getElementById('view'), p = window.__play.pace(); return { ...p, drawn: [c.width, c.height], shown: [c.clientWidth, c.clientHeight], pictures: window.__game.clock().pictures }; });
+        const feed = (dt, n) => page.evaluate(([dt, n]) => window.__play.paceFeed(dt, n), [dt, n]);
+        const first = await read(), p = SHOW.tiers[tier].draw.pace, steps = [], want = (k) => [Math.floor(first.drawn[0] * p.steps[k]), Math.floor(first.drawn[1] * p.steps[k])].join('x');
+        let good = first.on && first.step === 0;
+        const note = async (k) => { const was = (await read()).pictures; let now = await read(); for (let i = 0; i < 60 && now.pictures < was + 2; i++) { await wait(500); now = await read(); }
+          steps.push(`${now.share}: ${now.drawn.join('x')}`); good &&= now.step === k && now.drawn.join('x') === want(k) && now.shown[0] === W && now.shown[1] === H && now.pictures >= was + 2; return now; };
+        let now = first;
+        for (let k = 1; k < p.steps.length; k++) { await feed(first.paceMs * 3, p.window); now = await note(k); }
+        await page.screenshot({ path: path.join(ROOT, `out/work/measure-pace-${tier}.png`) });
+        await feed(first.paceMs * 0.5, p.window * p.calm); now = await note(p.steps.length - 2);
+        const row = { tier, window: `${W}x${H}`, on: now.on, paceMs: +first.paceMs.toFixed(1), drawnFirst: first.drawn.join('x'), stepsDown: steps.slice(0, -1).join('  '), thenUp: steps[steps.length - 1], shown: now.shown.join('x'), changes: now.changes, errors: errors.length,
+          ok: good && errors.length === 0 };
+        out.pages.push({ ...row, errorLines: errors }); ok &&= row.ok;
+        await page.close();
+      }
+      console.table(out.pages.map(({ errorLines, ...r }) => r));
+    }
+    if (a.start) {
+      out.what = 'the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn)';
+      for (const tier of tiers) {
+        const pics = {}, readyMs = {};
+        for (const warm of [1, 0]) {
+          const t0 = Date.now();
+          const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, warm }, { width: W, height: H });
+          readyMs[warm] = Date.now() - t0;
+          pics[warm] = await page.evaluate(async () => { const g = window.__game, h = []; g.loadTake('court-sweep'); for (const n of [45, 240]) { g.renderFrame(n); h.push((await g.hash()).sha256.slice(0, 16)); } return h; });
+          if (errors.length) { ok = false; console.log(tier, 'errors', errors); }
+          await page.close();
+        }
+        const { page, errors } = await openGame(browser, site.url, { mode: 'bot', bot: 'average', seed: a.seed ?? 7, nights: 1, speed: a.speed ?? 60, tune: 0, tier, warm: 1 }, { width: W, height: H });
+        const at = await page.evaluate(() => ({ loaded: window.__play.loaded(), built: window.__play.built() }));
+        const t0 = Date.now();
+        let end = null;
+        for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
+        const row = { tier, samePictures: pics[1].join() === pics[0].join(), cases: at.loaded.cases, passes: at.loaded.passes, programsBefore: at.loaded.programsBefore, programsAtReady: at.built.programs, programsAtDawn: end.built.programs,
+          geometriesAtReady: at.built.geometries, geometriesAtDawn: end.built.geometries, texturesAtReady: at.built.textures, texturesAtDawn: end.built.textures, nightEnded: end.nights >= 1, readyMsWith: readyMs[1], readyMsWithout: readyMs[0], errors: errors.length };
+        row.ok = row.samePictures && row.nightEnded && row.programsAtReady === row.programsAtDawn && row.geometriesAtReady === row.geometriesAtDawn && errors.length === 0;
+        out.rows.push({ ...row, pictures: pics[1], errorLines: errors }); ok &&= row.ok;
+        await page.close();
+      }
+      console.table(out.rows.map(({ pictures, errorLines, ...r }) => r));
+    }
+    if (a.probe) {
+      out.what = 'the probe page on each setting, a short walk; the times are this machine\'s and say nothing about a Quest 3 or a gaming PC';
+      for (const tier of tiers) {
+        const { page, errors } = await openGame(browser, site.url, { mode: 'probe', tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
+        const t0 = Date.now();
+        let f = null;
+        for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > 600000) break; await wait(1000); }
+        const shown = await page.evaluate(() => document.getElementById('probe')?.textContent ?? '');
+        await page.screenshot({ path: path.join(ROOT, `out/work/measure-probe-${tier}.png`) });
+        const row = { tier, done: !!f?.done, wordsShown: shown === f?.text && shown.length > 0, programs: f?.programs?.join(' ') ?? '', errors: errors.length };
+        row.ok = row.done && row.wordsShown && f.programs[0] === f.programs[2] && errors.length === 0;
+        out.rows.push({ ...row, facts: f, errorLines: errors }); ok &&= row.ok;
+        console.log('\n' + (f?.text ?? 'the probe did not finish') + '\n');
+        await page.close();
+      }
+      console.table(out.rows.map(({ facts, errorLines, ...r }) => r));
+    }
+  } finally { await browser.close(); await site.close(); }
+  keep(a.pace ? 'measure-pace.json' : a.start ? 'measure-start.json' : 'measure-probe.json', out);
+  console.log(ok ? 'PASS' : 'FAIL');
+  process.exit(ok ? 0 : 1);
+}
+
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
 const out = {
