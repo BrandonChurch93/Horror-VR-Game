@@ -40,6 +40,8 @@ def main():
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     cells = []
     for c in spec["cells"]:
+        if c.get("blank"):
+            cells.append((Image.new("RGB", (cw, 1), BG), [])); continue
         im = Image.open(c["file"]).convert("RGB")
         if c.get("crop"):
             x0, y0, x1, y1 = c["crop"]; im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
@@ -69,6 +71,7 @@ def main():
     out = spec["out"]; os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     sheet.save(out, quality=88)
     print(out, sheet.size, os.path.getsize(out))
+    if H > 2100: print(f"TOO TALL: {H} pixels; a sheet is at most 2,100 tall (the lead, Dec 11 5:32 PM): split it")
     if "--looks" in sys.argv:
         base = out[:-4]
         sheet.resize((480, round(H * 480 / W)), Image.LANCZOS).save(base + "-480.jpg", quality=88)
