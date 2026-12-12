@@ -40,7 +40,7 @@ export function makeInput() {
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
-  let running = false, snapArmed = true, now = 0;
+  let running = false, snapArmed = true, now = 0, modeWas = XR.turn.mode;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -93,6 +93,9 @@ export function makeInput() {
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
     const tx = dead(R?.axes[2] ?? 0);
+    // the way of turning was changed (the row "Snap turn" of the board, tune.js): a stick that is pushed at that moment makes
+    // no snap of its own; it must come back to rest first
+    if (XR.turn.mode !== modeWas) { modeWas = XR.turn.mode; snapArmed = false; wish.snaps = 0; }
     if (XR.turn.mode === 'snap') {
       wish.turn = 0;
       if (snapArmed && Math.abs(tx) >= XR.turn.snapAt) { wish.snaps += Math.sign(tx); snapArmed = false; }
