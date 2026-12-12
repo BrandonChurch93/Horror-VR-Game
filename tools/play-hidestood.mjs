@@ -23,16 +23,44 @@
 // the player hidden in this spot, flashlight off, the spot's room and the creature's room dark, no fault's dark, haze or strobe
 // on and none of J1, J3, J5, J6, J10 broken, the creature drawn where it was stood (within 0.05 m; the game's screen() says
 // where it draws it), not woken by the rules, and within 45 degrees of the
-// middle of the view, and some part of it left out in the second picture.
+// middle of the view, some part of it left out in the second picture, and the place not behind a post of the spot's own green
+// frame (the posts are measured in a picture from inside; the creature is allowed 0.3 m to each side; a place clear of the
+// posts is taken where the view holds one: at 6 m and at 3 m, else the furthest from 1.5 to 2.9 m; where it holds none the
+// place is kept, said, and does not count: R168).
 // Where not one square differs even by more than 2 of 255, nothing of the creature is in the picture (it is behind the spot's
 // own edge or a thing in the room): the record says so (`nothingOfItInThePicture`), and the line fails as any other, since the
 // creature stands in the view and the player cannot see it.
+// The same instant is drawn twice with the creature in it, and what differs between those two pictures is given beside the
+// measure (`theSameInstantDrawnTwiceDiffers`): it is what the drawing changes by itself (dust, grain), with the clock stopped.
 // PASS: every distance tried is fair and made out. FAIL: a fair distance is not made out. Otherwise NOT TESTED, and why.
 import fs from 'node:fs';
-import { openPage, makeLines, round, map, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
+import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
 import { nightOf } from './play-seeds.mjs';
 
-const kind = 'hidesee';
+const kind = 'hidesee', HALF = 0.3;
+// The posts of the spot's own green frame, measured in a picture taken from inside (not taken from the game's code): the
+// columns of the picture in which half or more of the points of the open band (config/rules.json stage.hide.band, its fully
+// open rows) are green, as [from, to] in degrees from the middle of the picture, to the right counted up. The picture is
+// 16 by 9 and the lens is config/rules.json fov (75 degrees up and down).
+export async function postsOf(ctx, png) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  const b = rules.stage?.hide?.band ?? [38, 44, 56, 62];
+  return ctx.eye.evaluate(async ({ b64, rows, fov }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const w = img.width, h = img.height, d = g.getImageData(0, 0, w, h).data, y0 = Math.ceil(rows[0] / 100 * h), y1 = Math.floor(rows[1] / 100 * h);
+    const half = Math.tan(fov / 2 * Math.PI / 180) * w / h, deg = (x) => +(Math.atan((2 * x / w - 1) * half) * 180 / Math.PI).toFixed(1);
+    const cols = [], out = [];
+    for (let x = 0; x < w; x++) {
+      let n = 0;
+      for (let y = y0; y < y1; y++) { const i = (y * w + x) * 4, r = d[i], gr = d[i + 1], bl = d[i + 2]; if (0.2126 * r + 0.7152 * gr + 0.0722 * bl > 16 && gr > 1.25 * r && gr > 1.25 * bl && gr - r >= 8 && gr - bl >= 8) n++; }
+      cols.push(n >= (y1 - y0) / 2);
+    }
+    for (let x = 0; x < w; x++) if (cols[x]) { let e = x; while (e + 1 < w && cols[e + 1]) e++; out.push({ columns: [x, e + 1], degrees: [deg(x), deg(e + 1)] }); x = e; }
+    return out;
+  }, { b64: png.toString('base64'), rows: [b[1], b[2]], fov: rules.fov ?? 75 });
+}
 const WHOLE = [0, 0, 1, 1], AT = [6, 3], DEGS = [0, 5, -5, 10, -10, 15, -15, 20, -20, 25, -25, 30, -30, 35, -35, 40, -40, 45, -45];
 const THEM = [
   { id: 'statue', name: 'the Statue', tag: '' },
@@ -41,20 +69,26 @@ const THEM = [
 ];
 
 // where a creature can be stood in the view of the spot `m` (data/map.json), from the map alone
-export function placesFor(m) {
+export function placesFor(m, posts = []) {
   const look = Array.isArray(m.look) ? m.look : [m.ex, m.ey];
   const ul = Math.hypot(look[0] - m.x, look[1] - m.y), u0 = [(look[0] - m.x) / ul, (look[1] - m.y) / ul];
   let org = [m.ex, m.ey];
   if (Array.isArray(m.look)) { org = null; for (let q = 0.1; q <= 4.001 && !org; q += 0.1) { const p = [m.x + u0[0] * q, m.y + u0[1] * q]; if (isFree(p[0], p[1])) org = p; } }
   const at = (deg, d) => { const r = deg * Math.PI / 180; return [m.x + (u0[0] * Math.cos(r) - u0[1] * Math.sin(r)) * d, m.y + (u0[0] * Math.sin(r) + u0[1] * Math.cos(r)) * d]; };
   const ok = (p) => !!org && isFree(p[0], p[1]) && clearWalk(org[0], org[1], p[0], p[1], 0.05);
+  // behind a post of the spot's own green frame (the posts' degrees are measured in the picture from inside, see postsOf): the
+  // creature is allowed 0.3 m to each side of its place
+  const behind = (deg, d) => { const h = Math.atan2(HALF, d) * 180 / Math.PI; return posts.some(([a, b]) => deg + h >= a && deg - h <= b); };
+  // a place clear of the posts at 6 m and at 3 m; where the view holds none at either, the furthest clear place from 1.5 to 2.9 m;
+  // where it holds none at all, the places behind a post are kept and said (they do not count)
+  const far = (clear) => { let best = null;
+    for (const deg of DEGS) for (let d = 2.9; d >= 1.499 && (!best || d > best.metres); d -= 0.1) if (ok(at(deg, d)) && !(clear && behind(deg, d))) { best = { metres: round(d, 1), degrees: deg, place: at(deg, d).map((v) => round(v)), nearerThan3: true, ...(clear ? {} : { behindAPost: true }) }; break; }
+    return best; };
   const out = [];
-  for (const d of AT) { const deg = DEGS.find((g) => ok(at(g, d))); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)) }); }
-  if (!out.length) {
-    let best = null;
-    for (const deg of DEGS) for (let d = 2.9; d >= 1.499 && (!best || d > best.metres); d -= 0.1) if (ok(at(deg, d))) { best = { metres: round(d, 1), degrees: deg, place: at(deg, d).map((v) => round(v)), nearerThan3: true }; break; }
-    if (best) out.push(best);
-  }
+  for (const d of AT) { const deg = DEGS.find((g) => ok(at(g, d)) && !behind(g, d)); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)) }); }
+  if (!out.length) { const n = far(true); if (n) out.push(n); }
+  if (!out.length) for (const d of AT) { const deg = DEGS.find((g) => ok(at(g, d))); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)), behindAPost: true }); }
+  if (!out.length) { const n = far(false); if (n) out.push(n); }
   return { middle: Array.isArray(m.look) ? 'the look point' : 'the way out', look: look.map((v) => round(v)), leaves: org ? org.map((v) => round(v)) : null, places: out };
 }
 
@@ -82,9 +116,10 @@ export async function runStood(ctx, opt = {}) {
   const whatOf = (h, C) => `${h.code}, ${h.name} (${h.kindName}, ${h.room}): from inside, flashlight off, the room dark, ${C.name} stood in the view at 6 m and at 3 m, facing the spot (at 3 m alone, or at the furthest place nearer than 3 m, where the view holds no further place): it can be made out`;
 
   for (const h of LIST) {
-    const m = map.hides.find((q) => q.code === h.code), V = placesFor(m);
+    const m = map.hides.find((q) => q.code === h.code); let V = placesFor(m);
+    const placesOf = (V) => V.places.map((p) => ({ metres: p.metres, degreesFromTheMiddle: p.degrees, place: p.place, room: roomAt(p.place[0], p.place[1]), ...(p.nearerThan3 ? { nearerThan3: true } : {}), ...(p.behindAPost ? { behindAPost: true } : {}) }));
     const base = { stoodBy: 'window.__game.stand', spot: h.code, room: h.room, hiddenPlayer: [round(m.x), round(m.y)], middleOfTheView: V.middle, towards: V.look, theViewLeavesTheSpotAt: V.leaves,
-      places: V.places.map((p) => ({ metres: p.metres, degreesFromTheMiddle: p.degrees, place: p.place, room: roomAt(p.place[0], p.place[1]), ...(p.nearerThan3 ? { nearerThan3: true } : {}) })) };
+      places: placesOf(V) };
     if (!V.places.length) {
       for (const C of THEM) { skip(h.code + C.tag, whatOf(h, C), `by the map the view of this spot holds no place from 1.5 to 6 m off that is free floor with a clear line over the floor from where the view leaves the spot (the middle of the view and every 5 degrees to each side as far as 45 tried)`); L.lines[L.lines.length - 1].measured = base; }
       say(SETTING, h.code, 'no place in the view by the map');
@@ -116,6 +151,13 @@ export async function runStood(ctx, opt = {}) {
           return e.player.hidden === a.code && !e.player.gettingIn ? { t: e.t, flashlight: e.player.flashlight } : null;
         }, { code: h.code }, 0.25, 40);
         if (!inn.ok) stop = 'the player did not get into the spot' + (inn.error ? ` (${inn.error})` : ` in ${inn.pictures} pictures`);
+        else {
+          // the posts of the spot's green frame as the hidden player has them, and the places again, clear of them where the view allows
+          await F.on(0.02); await F.wait(2);
+          const posts = await postsOf(ctx, await P.png(`hidesee-${h.code}-inside`));
+          base.thePostsOfItsFrame = posts; base.placesByTheMapAlone ??= base.places;
+          V = placesFor(m, posts.map((p) => p.degrees)); base.places = placesOf(V);
+        }
         for (const C of THEM) {
           if (stop) break;
           if (C.id !== 'statue' && res.statue?.result !== 'FAIL') break;
@@ -123,7 +165,7 @@ export async function runStood(ctx, opt = {}) {
           const o = { ...base, creature: ID, seed, wayIn: [round(g.node[0]), round(g.node[1])], flashlightOff: off, promptAtTheWayIn: prompt, gotIn: inn, at: {} };
           let why = null;
           for (const pl of V.places) {
-            const key = pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place });
+            const key = pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place, behindAPost: !!pl.behindAPost });
             A.stood = await P.G(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [ID, pl.place[0], pl.place[1], m.x, m.y]);
             if (A.stood !== true) { why = `the game did not stand ${C.name} (stand gave ${JSON.stringify(A.stood)})`; break; }
             await F.on(0.02); await F.wait(2);
@@ -131,23 +173,25 @@ export async function runStood(ctx, opt = {}) {
             // where the game draws it (screen().creatures[i].at is x, height, z); the rules keep their own creature asleep where it waits
             const q = { x: dr?.at?.[0] ?? NaN, z: dr?.at?.[2] ?? NaN, room: roomAt(dr?.at?.[0] ?? -1, dr?.at?.[2] ?? -1), shown: dr?.shown ?? null, mode: rl?.mode ?? null, awake: rl?.awake ?? null }, b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch }; });
             const name = `hidesee-${code}-${key}`, pA = await P.png(name);
+            await F.wait(2); const pA2 = await P.png();                          // the same instant drawn again: what the drawing changes by itself
             let left = await F.show('night creatures', ID, false), by = 'the drawing (layers)';
             if (!left) { left = (await P.G((i) => window.__game.leaveOut(i, true), THEM.findIndex((t) => t.id === ID))) ? 1 : 0; by = 'the game\'s leaveOut'; }
             await F.wait(2);
             const pB = await P.png(name + '-without');
             if (by === 'the drawing (layers)') await F.show('night creatures', ID, true); else await P.G((i) => window.__game.leaveOut(i, false), THEM.findIndex((t) => t.id === ID));
             await F.wait(1);
-            const d = await differ(ctx, pA, pB, WHOLE, 4, 12), fainter = {};
+            const d = await differ(ctx, pA, pB, WHOLE, 4, 12), fainter = {}, self = {};
+            for (const t of [2, 12]) { const x = await differ(ctx, pA, pA2, WHOLE, 4, t); self[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference }; }
             for (const t of [2, 8]) { const x = await differ(ctx, pA, pB, WHOLE, 4, t); fainter[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond, box: x.box }; }
             const ux = V.look[0] - m.x, uz = V.look[1] - m.y, vx = q.x - b.x, vz = q.z - b.z;
             const offDeg = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz)) * 180 / Math.PI;
             Object.assign(A, { t: n.t, phase: n.screen.phase, over: n.over, hiddenIn: n.player.hidden ?? null, flashlight: n.player.flashlight, roomLit: n.lit.includes(h.room), itsRoomLit: n.lit.includes(q.room), effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe },
               faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code), player: [round(b.x), round(b.z)], viewYaw: round(b.yaw, 3), drawnAt: [round(q.x), round(q.z)], drawn: q.shown, itsRoom: q.room, theRulesHaveItAwake: q.awake, theRulesHaveItAt: rl ? [round(rl.x), round(rl.z)] : null,
               metresFromThePlayer: round(Math.hypot(vx, vz)), metresFromWhereItWasStood: round(Math.hypot(q.x - pl.place[0], q.z - pl.place[1])), degreesOffTheMiddleOfTheView: round(offDeg, 1), partsLeftOut: left, leftOutBy: by, theGamesClock: n.clock,
-              differs: d, itsBrightness: d.brightnessInFirst, behindIt: d.brightnessInSecond, fainter, nothingOfItInThePicture: fainter.moreThan2.squares === 0, pictureShare: await roomShare(ctx, pA), madeOut: seen(d),
+              differs: d, itsBrightness: d.brightnessInFirst, behindIt: d.brightnessInSecond, fainter, theSameInstantDrawnTwiceDiffers: self, nothingOfItInThePicture: fainter.moreThan2.squares === 0, pictureShare: await roomShare(ctx, pA), madeOut: seen(d),
               pictures: [name, name + '-without'].map((w) => `out/play/${w}${TAG}.png`) });
             A.fair = A.phase === 'night' && !A.over && A.hiddenIn === h.code && A.flashlight === false && A.roomLit === false && A.itsRoomLit === false && !A.effects.dark && !A.effects.haze && !A.effects.strobe && !A.faultsBroken.some((f) => LIGHT.includes(f))
-              && A.drawn === true && A.theRulesHaveItAwake === false && A.metresFromWhereItWasStood <= 0.05 && A.degreesOffTheMiddleOfTheView <= 45.5 && A.partsLeftOut > 0;
+              && A.drawn === true && A.theRulesHaveItAwake === false && A.metresFromWhereItWasStood <= 0.05 && A.degreesOffTheMiddleOfTheView <= 45.5 && A.partsLeftOut > 0 && !A.behindAPost;
             light.push(...A.faultsBroken.filter((f) => LIGHT.includes(f)));
           }
           o.letGo = await P.G((id) => window.__game.stand(id), ID);
@@ -164,10 +208,10 @@ export async function runStood(ctx, opt = {}) {
     for (const C of THEM) {
       const r = res[C.id]; if (!r) continue;
       const got = Object.values(r.o.at).filter((A) => A.differs);
-      say(SETTING, r.code, r.why ?? '', got.map((A) => `${A.wanted} m (${A.degreesFromTheMiddle} deg): ${A.differs.changed} squares by ${A.differs.meanDifference} (at ${A.metresFromThePlayer} m, ${A.degreesOffTheMiddleOfTheView} deg off, fair ${A.fair}${A.nothingOfItInThePicture ? ', nothing of it in the picture' : ''})`).join('; '));
+      say(SETTING, r.code, r.why ?? '', got.map((A) => `${A.wanted} m (${A.degreesFromTheMiddle} deg): ${A.differs.changed} squares by ${A.differs.meanDifference} (at ${A.metresFromThePlayer} m, ${A.degreesOffTheMiddleOfTheView} deg off, fair ${A.fair}${A.behindAPost ? ', behind a post of the frame' : ''}${A.nothingOfItInThePicture ? ', nothing of it in the picture' : ''})`).join('; '));
       if (r.result === 'NOT TESTED') {
         const unfair = got.filter((A) => !A.fair);
-        skip(r.code, whatOf(h, C), r.why ?? `not a fair pair: ${JSON.stringify(unfair.map((A) => ({ metres: A.metresFromThePlayer, degreesOff: A.degreesOffTheMiddleOfTheView, fromWhereItWasStood: A.metresFromWhereItWasStood, hiddenIn: A.hiddenIn, flashlight: A.flashlight, roomLit: A.roomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, over: A.over, partsLeftOut: A.partsLeftOut, drawn: A.drawn, theRulesHaveItAwake: A.theRulesHaveItAwake })))}`);
+        skip(r.code, whatOf(h, C), r.why ?? `not a fair pair: ${JSON.stringify(unfair.map((A) => ({ metres: A.metresFromThePlayer, degreesOff: A.degreesOffTheMiddleOfTheView, fromWhereItWasStood: A.metresFromWhereItWasStood, hiddenIn: A.hiddenIn, flashlight: A.flashlight, roomLit: A.roomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, over: A.over, partsLeftOut: A.partsLeftOut, drawn: A.drawn, theRulesHaveItAwake: A.theRulesHaveItAwake, behindAPostOfTheSpotsOwnFrame: A.behindAPost })))}`);
         L.lines[L.lines.length - 1].measured = r.o;
       } else line(r.code, whatOf(h, C), r.result === 'PASS', r.o);
     }
