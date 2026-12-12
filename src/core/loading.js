@@ -18,6 +18,13 @@ import { unseenFacts } from '../world/visible.js';
 //     (tiers.<setting>.draw.warm.most). A light that is dimmed to nothing instead of hidden needs none of this;
 //   - on a setting that draws straight to the screen (path "direct"), each case again into a small picture, because a
 //     material drawn into a picture (the tablet's camera) is a different program from the same material on the screen.
+//   - in every case every shadow map is drawn again, the ones that are drawn once and kept (the moon's) too, because a
+//     kept one is drawn again in play whenever the page asks, under whichever lights are shown then;
+//   - and while the step draws, every material is asked for its program again at every thing it is drawn on. three.js
+//     only asks again when it sees a reason, and the one material it draws every shadow with has no such reason when
+//     the lights change: its program is then picked by whichever thing happens to come first after an instanced one,
+//     which in play is not the thing it was here (MEASURED: two shadow programs were built 74 s into a night, for
+//     'ceilings' and 'night things: noise makers', with the creature's lamp and the flashlight both on).
 // Then everything is put back as it was found, and every shadow map that is drawn once and kept (the moon's) is asked
 // for again, because the one drawn here had things in it that are not shown in play.
 // No clock, nothing random; it draws no frame a recording keeps.
@@ -72,10 +79,14 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
   if (comers.length <= (tier.draw.warm.most ?? 3)) for (let b = 0; b <= all; b++) cases.push(b); else cases.push(0, all);
   const small = tier.draw.path === 'direct' ? new THREE.WebGLRenderTarget(32, 32, { type: THREE.HalfFloatType, depthBuffer: true }) : null;
   unseenFacts.test(false);                         // nothing is left out for being behind a wall either
+  const kept = lights.map(([o]) => o).filter((o) => o.shadow && o.shadow.autoUpdate === false);
+  const drawThing = renderer.renderBufferDirect;   // every thing's own program, in every case, the shadow passes too
+  renderer.renderBufferDirect = function (cam, sc, geometry, material, object, group) { material.needsUpdate = true; return drawThing.call(this, cam, sc, geometry, material, object, group); };
   let passes = 2;
   try {
     for (const bits of cases) for (const on of [true, false]) {
       show(bits);
+      for (const o of kept) o.shadow.needsUpdate = true;
       const v = { ...view, torch: { ...view.torch, on } };
       drawView(v, 0); passes++;
       if (small) {
@@ -88,9 +99,10 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
       await nextPicture();
     }
   } finally {
+    renderer.renderBufferDirect = drawThing;
     unseenFacts.test(true);
     for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; }
-    for (const [o] of was) if (o.isLight && o.shadow && o.shadow.autoUpdate === false) o.shadow.needsUpdate = true;
+    for (const o of kept) o.shadow.needsUpdate = true;
     small?.dispose();
   }
   drawView(view, 0);                               // the view as it should be, under the loading screen
