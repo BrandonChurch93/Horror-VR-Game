@@ -30,14 +30,15 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     return b;
   }
   const byCode = (list) => Object.fromEntries(list.map((o) => [o.code, o]));
-  const mapHide = byCode(map.hides), mapJob = byCode(map.jobs);
+  const mapHide = byCode(map.hides), mapJob = byCode(map.jobs), mapNoise = byCode(map.noise);
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
   const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: h.posture, kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '' }));
   const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: mapJob[j.code]?.what ?? j.what, fix: mapJob[j.code]?.fix ?? 'Fix it' }));
   const makers = nav.noise.map((m, i) => {
     const off = standOff(m.x, m.y);
-    return { i, code: m.code, name: m.name, kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
+    // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
+    return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -105,8 +106,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
     }
     if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
-    if (s.holding >= 0) return `${W.grab}: throw (${makers[s.holding].name})`;
-    const t = nearestThrowable(); if (t) return `${W.grab}: pick up (${t.name})`;
+    // the words name what is in the hand and, in brackets, the thing it came from (R68)
+    const of = (m) => (m.takes ? `${m.takes} (${m.name})` : `(${m.name})`);
+    if (s.holding >= 0) return `${W.grab}: throw ${of(makers[s.holding])}`;
+    const t = nearestThrowable(); if (t) return `${W.grab}: pick up ${of(t)}`;
     return '';
   }
 

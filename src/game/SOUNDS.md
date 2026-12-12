@@ -43,7 +43,7 @@ Each entry is `{ what, ... }`.
 | `breath` | every step a hunt of you is on or you are in a hiding spot | `how` (`held`: in a hiding spot; `fast`: hunted and not hidden) | At the listener. |
 | `cloth` | once | `why` (`crouch`, `stand`, `hide`, `out`) | At the listener. `hide` and `out` come in the same step as `in hiding` and `out of hiding`. |
 | `steps` | every step the player's feet moved | `pace` (`sneak`, `walk`, `run`), `x`, `z`, `wet` | At the listener's feet. `wet` is true on a flooded floor. |
-| `fixing` | every step a fault is worked on | `job` (`J1` to `J12`), `loud`, `x`, `z` | At the hands. `loud` jobs are the ones the Listener hears from far off. |
+| `fixing` | every step a fault is worked on, the step it is fixed in too | `job` (`J1` to `J12`, never empty), `loud`, `x`, `z` | At the hands. `loud` jobs are the ones the Listener hears from far off. |
 | `fault` | every step, one for each fault broken now | `job`, `x`, `z` | At `x`, `z`: the fault's own sound (what each is, is `what` in `data/map.json`, `jobs`). |
 | `fault starts`, `fault fixed` | once | `job`, `x`, `z` | At `x`, `z`. |
 | `light on` | once | `room` | The room's switch (`data/map.json`, `switches`), and the room's hum from then on (read which rooms are lit from `night().lit`). |
