@@ -1,32 +1,84 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
 
-// The hands in VR. Plain shapes for now (stand-ins, replaced in Phase 5): a block for the left hand, a tube for the
-// flashlight in the right.
+// The hands in VR. Plain shapes for now (stand-ins, replaced in Phase 5): each hand is a palm, four fingers of two blocks
+// each, a thumb and a stub of wrist. The fingers point the way the controller points and the palm faces inward, as a hand
+// on a controller does. The first finger closes as far as the trigger is pulled, the other three as far as the grip is.
+// How a real controller sits in a real hand against these shapes is UNKNOWN until Brandon wears the headset.
 //
-//   right hand   holds the flashlight (index.js gives the game's own light the hand's place and aim)
+//   right hand   holds the flashlight: a torch with its lens at a right angle to its grip, so that the fist is closed on the
+//                grip and the lens looks where the controller points (index.js gives the game's own light that place and aim)
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count.
 //                The hand lights a little when it is.
-//   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes
-//   a thing held is the game's own block, shown in the left hand instead of beside the body
+//   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
+//                It stands over the hand and faces the head, upright, however the hand is turned. It cannot be half
+//                out of view: where the hand is too low, too far to the side or behind, the tablet is drawn in toward
+//                the middle of the view, only as far as it takes for the whole of it to be seen by both eyes
+//                (`tablet` in numbers.js). With the hand held up in front, as with a phone, it is over the hand.
+//   a thing held is the game's own block ('held thing' in game.things.group). The game is told where the left hand is at
+//                every step and stands it on the hand; here it is put on the hand again at every picture, so that it does not lag
+//                behind a hand that moves between two steps
 //
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
 export function makeHands({ rig, game }) {
   const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, emissive: color, emissiveIntensity: glow });
-  const left = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.14), mat(0x8a8478, 0.03));
-  const right = new THREE.Group();
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), mat(0x2a2a2c, 0.03));
-  tube.rotation.x = Math.PI / 2; tube.position.z = 0.09;          // behind the lens, so the light itself is at the front end
-  right.add(tube);
-  // where the game's tablet sits on the left hand: above the hand, its face tipped up toward the player.
-  // The game holds it 0.26 m in front of its parent and a little low; this takes that away again.
-  const holder = new THREE.Group();
-  holder.rotation.x = -0.45;
-  holder.position.copy(new THREE.Vector3(0, 0.02, 0.26).applyEuler(holder.rotation)).add(new THREE.Vector3(0.02, 0.13, -0.04));
-  left.add(holder);
+  const skin = () => mat(0x8a8478, 0.03);
+  // One hand, in the pointing ray's own frame: -z the way it points, y up, x to the right. side: +1 the left hand (its palm
+  // faces +x, inward), -1 the right. at: where the palm's middle is in that frame.
+  function makeHand(side, at, m) {
+    const g = new THREE.Group(), box = (w, h, d) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    const palm = box(0.028, 0.085, 0.09), wrist = box(0.03, 0.06, 0.05), thumb = box(0.02, 0.02, 0.055);
+    wrist.position.z = 0.068;
+    thumb.position.set(side * 0.012, 0.05, -0.028); thumb.rotation.set(0.5, -side * 0.5, 0);
+    g.add(palm, wrist, thumb);
+    // four fingers along the palm's front edge, the first on top; each is two blocks, bent at the knuckle and at the middle
+    const fingers = [[0.032, 0.07], [0.011, 0.078], [-0.011, 0.072], [-0.032, 0.058]].map(([y, len]) => {
+      const k1 = new THREE.Group(), k2 = new THREE.Group(), a = box(0.02, 0.019, len / 2), b = box(0.018, 0.018, len / 2);
+      k1.position.set(0, y, -0.045); a.position.z = -len / 4; k2.position.z = -len / 2; b.position.z = -len / 4;
+      k2.add(b); k1.add(a, k2); g.add(k1);
+      return { k1, k2 };
+    });
+    g.position.set(at[0], at[1], at[2]);
+    // index, rest: 0 open to 1 closed. The fingers bend about the hand's up, toward the palm's side
+    const curl = (index, rest) => fingers.forEach((f, n) => { const c = -side * (n === 0 ? index : rest) * 1.45; f.k1.rotation.y = c; f.k2.rotation.y = c; });
+    curl(0, 0);
+    return { group: g, curl };
+  }
+  // the left hand: a frame at the grip, turned as the controller points
+  const left = new THREE.Group(), leftSkin = skin(), leftHand = makeHand(1, [0, 0, 0], leftSkin);
+  left.add(leftHand.group);
+  // the right hand: a frame where the pointing ray starts. The torch: its lens there, its head behind the lens, its grip down from the head, in the fist
+  const right = new THREE.Group(), dark = mat(0x2a2a2c, 0.03);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.07, 12), dark), grip = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.13, 12), dark);
+  head.rotation.x = Math.PI / 2; head.position.z = 0.035;          // behind the lens, so the light itself is at the front end
+  grip.position.set(0, -0.075, 0.05);
+  const rightHand = makeHand(-1, [0.03, -0.085, 0.075], skin());
+  right.add(head, grip, rightHand.group);
+  // Where the game's tablet is held: a place of its own in the headset's floor space, put over the left hand and
+  // turned to the head once a picture (frame, below). The game hangs its tablet 0.26 m in front of whatever holds it and
+  // 0.02 m low, facing back at it; `holder` is stood that far behind the tablet's place, on the line from the head.
+  const holder = new THREE.Group(), AWAY = 0.26, LOW = 0.02;
+  holder.name = 'xr tablet holder';
+  rig.add(holder);
+  const _c = new THREE.Vector3(), _h = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4();
+  const _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _o = new THREE.Vector3(), _k = new THREE.Vector3(), _p = new THREE.Vector3();
+  const slabSize = game.tablet.group.children[0]?.geometry?.parameters ?? { width: 0.26, height: 0.2 };   // the game's tablet, m
+  // Stand the holder so that the tablet's middle is at `c` (floor space), facing the head at `_h`. Answers how far out the
+  // worst corner is for either eye: the tangent of its angle from straight ahead, across or up and down.
+  function standAt(c) {
+    holder.quaternion.setFromRotationMatrix(_m.lookAt(_h, c, _up));              // its back to the head, its top up: no roll
+    holder.position.set(0, LOW, AWAY).applyQuaternion(holder.quaternion).add(c);
+    let worst = 0;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      _k.set((sx * slabSize.width) / 2, (sy * slabSize.height) / 2, 0).applyQuaternion(holder.quaternion).add(c).sub(_h).applyQuaternion(_qi);   // a corner, as the head sees it
+      if (_k.z > -0.05) return 1e9;
+      worst = Math.max(worst, (Math.abs(_k.x) + XR.tablet.eyes / 2) / -_k.z, Math.abs(_k.y) / -_k.z);
+    }
+    return worst;
+  }
   for (const o of [left, right]) { o.visible = false; o.name = 'xr hand'; }
   rig.add(left, right);
 
@@ -36,9 +88,12 @@ export function makeHands({ rig, game }) {
     near: null,                 // what the left hand is near: { kind, i, far } (the game's thing in front), or null
     canTake: false,             // the left hand is near a thing that can be thrown
     holding: -1,
-    heldAt: null,               // where the thing held is drawn [x, y, z]
+    heldAt: null,               // where the foot of the thing held is drawn [x, y, z]: on the left hand
+    heldFoot: 0,                // m from its foot to its middle
+    tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
   };
   const _v = new THREE.Vector3();
+  let heldThing = null;
   const far = (x, z) => (s.hand ? Math.hypot(x - s.hand[0], z - s.hand[2]) : 1e9);
   // from the hand to the nearest point of the line between two places on the map
   const farFromLine = (x0, z0, x1, z1) => {
@@ -57,12 +112,15 @@ export function makeHands({ rig, game }) {
   const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= XR.hand.reach);
 
   // once a picture, after the game has placed its things: put the shapes where the controllers are
-  function frame(wish, presenting) {
+  // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
+  function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
     left.visible = !!L; right.visible = !!Rr;
-    if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.setFromUnitVectors(_v.set(0, 0, -1), new THREE.Vector3(Rr.aim[0], Rr.aim[1], Rr.aim[2])); }
+    // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
+    if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]); rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1); }
     if (L) {
-      left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.rot[0], L.rot[1], L.rot[2], L.rot[3]);
+      left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.turn[0], L.turn[1], L.turn[2], L.turn[3]);
+      leftHand.curl(wish.curl.left.index, Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0));      // closed on a thing held, as far as its size lets it
       left.updateMatrixWorld(true);
       _v.set(L.grip[0], L.grip[1], L.grip[2]).applyMatrix4(rig.matrixWorld);
       s.hand = [_v.x, _v.y, _v.z];
@@ -71,19 +129,37 @@ export function makeHands({ rig, game }) {
     s.near = f && d <= XR.hand.reach ? { kind: f.kind, i: f.i, far: d } : null;
     s.canTake = b.holding < 0 && nearThrowable();
     s.holding = b.holding;
-    left.material.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the hand lights a little when it can take or use something
+    leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the hand lights a little when it can take or use something
     // the tablet rides on the left hand while a headset is on and there is a left hand
     const want = presenting && L ? holder : tabletHome;
     if (tablet.parent !== want) want.add(tablet);
+    if (want === holder && head) {
+      const T = XR.tablet, most = Math.tan((T.inside * Math.PI) / 180);
+      _h.set(head.x, head.y, head.z); _q.copy(head.q); _qi.copy(_q).invert();
+      // where it would be over the hand, as the head sees it (x right, y up, -z ahead), and no nearer than `near` in front
+      _o.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).sub(_h).applyQuaternion(_qi);
+      if (_o.z > -T.near) _o.z = -T.near;
+      const at = (k) => _c.set(_o.x * k, _o.y * k, _o.z).applyQuaternion(_q).add(_h);
+      s.tabletDrawnIn = 0;
+      if (standAt(at(1)) > most) {
+        // drawn in toward the middle of the view: the furthest out at which the whole of it is still seen
+        let lo = 0, hi = 1;
+        for (let n = 0; n < 12; n++) { const k = (lo + hi) / 2; if (standAt(at(k)) > most) hi = k; else lo = k; }
+        standAt(at(lo));
+        s.tabletDrawnIn = _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c);      // m from its place over the hand
+      }
+    }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
     if (presenting && L && b.holding >= 0) {
-      const m = body.makers[b.holding];
-      const mesh = game.things.group.children.find((o) => o.isMesh && o.visible && o.position.x === m.x && o.position.z === m.z);
-      if (mesh) mesh.position.set(s.hand[0], s.hand[1], s.hand[2]);
-      s.heldAt = mesh ? mesh.position.toArray() : null;
+      const mesh = heldThing ?? (heldThing = game.things.group.getObjectByName('held thing'));
+      // the game stands the thing on the hand it was told of at the last step (its foot at the hand); the same, on the hand as it is now
+      const foot = mesh?.visible ? mesh.position.y - body.makers[b.holding].y : 0;
+      if (mesh?.visible) mesh.position.set(s.hand[0], s.hand[1] + foot, s.hand[2]);
+      s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y - foot, s.hand[2]] : null; s.heldFoot = foot;
     } else s.heldAt = null;
   }
   function reset() { s.hand = s.near = s.heldAt = null; s.canTake = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, reset, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
-    shapes: { left, right, holder } };
+    shapes: { left, right, holder },
+    curls: () => ({ left: [leftHand.group.children[3].rotation.y, leftHand.group.children[4].rotation.y], right: [rightHand.group.children[3].rotation.y, rightHand.group.children[4].rotation.y] }) };     // first finger, second finger (radians at the knuckle), for the check
 }

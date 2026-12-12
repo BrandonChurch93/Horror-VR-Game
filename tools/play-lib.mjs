@@ -1,0 +1,355 @@
+// Shared by the hand-play check (tools/play.mjs and tools/play-*.mjs): a night opened in the test browser and driven with the
+// real keys and mouse, a record of every step of the rules taken in the page, and waits that count the game's steps, never seconds.
+//
+// Waiting. The game steps the rules four times a second of game time; on a slow machine a picture can take seconds and the game
+// then gives fewer pictures, not a slower rule. So every wait here is "until the record shows X, or until N more steps of the
+// rules have gone by", counted by the night builder's waits (tools/lib/play.mjs) on the game's own clock of steps. The only
+// real-time number is that file's long limit, which ends a wait if the page has died.
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, ROOT } from './lib/harness.mjs';
+import { playing, WALL } from './lib/play.mjs';
+
+export { ROOT };
+export const OUT = path.join(ROOT, 'out/play');
+export const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+export const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+export const DT = rules.dt;                         // seconds of game time in one step of the rules
+export const stepsFor = (seconds) => Math.round(seconds / DT);
+
+// how the page is drawn. quick: the finished rooms and the air left out, a small window: the test browser then keeps close to
+// real time (measured here: 0.3 s a picture against 2.2 s). The rules, the body, the keys and the sounds are the same code.
+// full: as a player gets it. Lines about rules and keys use quick; every picture for a sheet is taken in full.
+export const LOOKS = {
+  quick: { q: { rooms: 0, air: 0 }, size: { width: 640, height: 360 } },
+  full: { q: {}, size: { width: 960, height: 540 } },
+  sheet: { q: {}, size: { width: 1280, height: 720 } },
+};
+
+// the Play setting the lines are run on: `desktop` (what the game picks by itself) or `quest` (npm run play -- --tier quest)
+export let SETTING = 'desktop';
+export const setSetting = (t) => { SETTING = t; };
+const tag = () => (SETTING === 'desktop' ? '' : '-' + SETTING);
+export async function openSite({ dist = true } = {}) {
+  const site = await serve({ dist }), browser = await launch();
+  return { site, browser, close: async () => { await browser.close(); await site.close(); } };
+}
+
+// One page with the game at the title. look: 'quick', 'full' or 'sheet'. extra: more of the address (mode, bot, speed).
+export async function openPage(ctx, seed, look = 'quick', extra = {}) {
+  const L = LOOKS[look];
+  const { page, errors, info } = await openGame(ctx.browser, ctx.site.url, { mode: 'live', seed, tune: 0, ...(SETTING === 'desktop' ? {} : { tier: SETTING }), ...L.q, ...extra }, L.size);
+  // the record: one entry for every step of the rules, written by the game's own hook for tests (window.__game.onSounds)
+  await page.evaluate(() => {
+    const rec = (window.__hand = { steps: [], nights: 0 });
+    window.__game.onSounds((sounds, told, session) => {
+      const s = session.state(), b = session.body.state;
+      rec.steps.push({
+        step: s.step, t: s.t, night: session.seed, x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: +b.eye.toFixed(3), prompt: b.prompt, said: b.steps < b.saidUntil ? b.said : '',
+        player: s.player, faults: s.faults, effects: s.effects, lit: s.lit, resting: s.resting, over: s.over, result: s.result,
+        // the step's list of sounds, as the game gives it (`list`: [{ what, ... }]) and the same by name (`sounds`: { what: [entries] })
+        creatures: s.creatures, list: sounds, sounds: sounds.reduce((o, q) => { (o[q.what] ??= []).push(q); return o; }, {}), told,
+      });
+    });
+  });
+  // the waits are the night builder's (tools/lib/play.mjs): they count the game's own steps (60 body steps to a second of game
+  // time), never seconds, and say how many pictures and steps went by. One step of the rules is DT seconds of game time.
+  const K = await playing(page), G = K.G;
+  const sent = {};                                                // how many times this check has sent each key up
+  const P = {
+    page, errors, info, seed, look, size: L.size, K,
+    G,
+    screen: () => G(() => window.__game.screen()),
+    night: () => G(() => window.__game.night()),
+    things: () => G(() => window.__game.things()),
+    // the last step of the rules on record (null before the first)
+    last: () => G(() => { const s = window.__hand.steps; return s.length ? s[s.length - 1] : null; }),
+    stepNow: () => G(() => { const s = window.__hand.steps; return s.length ? s[s.length - 1].step : 0; }),
+    // the last step on record and what is on the screen in words, in one call
+    now: () => G(() => { const s = window.__hand.steps; return { ...(s.length ? s[s.length - 1] : {}), screen: window.__game.screen(), clock: window.__game.clock() }; }),
+    // the sounds called `name` in the steps' lists from step `a` to step `b` (inclusive): [{ step, t, ...the sound's own fields }]
+    heard: (name, a = 0, b = 1e9) => G(([name, a, b]) => window.__hand.steps.filter((e) => e.step >= a && e.step <= b && e.sounds[name]).flatMap((e) => [].concat(e.sounds[name]).map((s) => ({ step: e.step, t: e.t, ...(typeof s === 'object' ? s : { value: s }) }))), [name, a, b]),
+    // the record from step `from` on (inclusive)
+    record: (from = 0) => G((f) => window.__hand.steps.filter((s) => s.step >= f), from),
+    // waits until fn(record entry, arg) is true for a step of the rules at or after `from` (default: the step now), or until
+    // `steps` more steps of the rules have gone by. Returns that entry, or null. P.took says what the last wait took.
+    async until(fn, arg, steps = 40, from = null) {
+      const f = from ?? (await P.stepNow());
+      const src = `(a) => { const fn = ${fn.toString()}; for (const e of window.__hand.steps) { if (e.step < a.from) continue; if (fn(e, a.arg)) { window.__hand.hit = e; return true; } } return false; }`;
+      await G(() => { window.__hand.hit = null; });
+      P.took = await K.within({ toString: () => src }, { from: f, arg: arg ?? null }, steps * DT);
+      return P.took.ok ? G(() => window.__hand.hit) : null;
+    },
+    // waits for `steps` more steps of the rules
+    async steps(steps) { P.took = await K.pass(steps * DT); return P.stepNow(); },
+    // waits for a truth about the page that is not in the record (the screen's words, the phase), for at most `steps` steps of the rules
+    async screenIs(fn, arg, steps = 40) { P.took = await K.within(fn, arg, steps * DT); return P.took.ok; },
+    // keys: a real key down, a real key up, each seen by the page before the call returns
+    down: (code) => K.down(code), up: (code) => K.up(code),
+    // a press and a release sent together, so the key is down for one body step even between two slow pictures (the game keeps
+    // a press until it has been read once); returns when the page has seen the release
+    async tap(code) {
+      if (!(code in sent)) sent[code] = await G((k) => window.__t.up[k] ?? 0, code);
+      const n = ++sent[code], a = page.keyboard.down(code), b = page.keyboard.up(code); await a; await b;
+      return page.waitForFunction(([k, n]) => (window.__t.up[k] ?? 0) >= n, [code, n], { timeout: WALL }).then(() => true, () => false);
+    },
+    click: () => K.click(L.size.width / 2, L.size.height / 2),
+    // tests' own: stands the player at a place, facing a point
+    put: (x, z, fx, fz) => G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [x, z, fx, fz]),
+    // from the title: a click, and the night is on. Returns false if it did not start.
+    async start() {
+      await P.click();
+      const ok = await P.screenIs(() => window.__game.screen().phase === 'night', null, 40);
+      if (ok) await P.screenIs(() => window.__hand.steps.length >= 2, null, 8);
+      return ok;
+    },
+    // one call that waits in the page, picture by picture: until fn(the night's state, arg) is true, and then `frames` more
+    // pictures have been drawn. Gives up after `most` pictures (a count of pictures, not of seconds).
+    settle: (fn, arg, frames = 2, most = 80) => G(({ src, arg, frames, most }) => new Promise((done) => {
+      const f = (0, eval)('(' + src + ')'); let n = 0, ok = -1;
+      const tick = () => { n++; if (ok < 0 && f(window.__game.night(), arg)) ok = n; if (ok >= 0 && n >= ok + frames) return done({ ok: true, pictures: n }); if (n >= most) return done({ ok: false, pictures: n }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }), { src: fn.toString(), arg: arg ?? null, frames, most }),
+    // the picture on the screen now, as a PNG in memory; with a name it is also kept in out/play/
+    async png(name) { const b = await page.screenshot({ type: 'png' }); if (name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, name + tag() + '.png'), b); } return b; },
+    async shot(name) { fs.mkdirSync(OUT, { recursive: true }); const file = path.join(OUT, name + tag() + '.png'); await page.screenshot({ path: file, type: 'png' }); return file; },
+    close: () => page.close(),
+  };
+  return P;
+}
+
+// A kind's lines. line(id, what, ok, measured): one thing, PASS or FAIL, with what was measured.
+export function makeLines(kind, seedNote = '') {
+  const lines = [];
+  return {
+    lines,
+    line(id, what, ok, measured = {}, more = {}) {
+      const l = { kind, id, setting: SETTING, what, result: ok ? 'PASS' : 'FAIL', measured, ...more };
+      lines.push(l);
+      console.log(`${l.result}  ${kind}/${id}  ${what}  ${JSON.stringify(measured)}`);
+      return ok;
+    },
+    skip(id, what, why) { const l = { kind, id, setting: SETTING, what, result: 'NOT TESTED', measured: {}, why }; lines.push(l); console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}`); },
+  };
+}
+
+// A line that fails gets three tries with the wait lengthened in steps: attempt(k) is given the multiplier 1, 2, 4 and returns
+// { ok, ... }. Says which try passed, or that all three failed (a real fault, not a slow machine).
+export async function tries(attempt, n = 3) {
+  let last = null;
+  for (let k = 0; k < n; k++) {
+    try { last = await attempt(2 ** k, k); } catch (e) { last = { ok: false, error: String(e.message ?? e).split('\n')[0] }; }
+    if (last.ok) return { ...last, tries: k + 1, slow: k > 0 ? 'passed only with a longer wait: a slow machine, not a fault' : undefined };
+  }
+  return { ...last, tries: n, slow: 'failed three times with the wait doubled each time: not a slow machine' };
+}
+
+export const round = (v, d = 2) => (typeof v === 'number' ? +v.toFixed(d) : v);
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+// merges a kind's lines into out/play.json (the other kinds' lines stay)
+// part: true when only some of the kind's lines were run (--who): those lines replace their namesakes, the others stay
+export function saveLines(kind, lines, run, part = false) {
+  const file = path.join(ROOT, 'out/play.json');
+  const all = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const l of lines) l.commit = run.commit;                               // the commit each line ran on
+  const ids = new Set(lines.map((l) => l.id));
+  all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind || (l.setting ?? 'desktop') !== SETTING || (part && !ids.has(l.id))), ...lines];
+  if (part) { const rest = all.lines.filter((l) => l.kind === kind && (l.setting ?? 'desktop') === SETTING); run = { ...run, pass: rest.filter((l) => l.result === 'PASS').length, fail: rest.filter((l) => l.result === 'FAIL').length, inPart: true }; }
+  all.run = { ...(all.run ?? {}), [kind + (SETTING === 'desktop' ? '' : '@' + SETTING)]: { setting: SETTING, ...run } };
+  fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
+}
+
+// ---- places, from the walking grid (data/free.u8, 10 cm squares; data/nav.json gives its size) ----
+const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
+const freeGrid = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/free.u8')));
+export const NAV = { NX: nav.NX, NY: nav.NY, res: nav.res, rooms: nav.rooms, start: nav.start, x: nav.x, y: nav.y, hides: nav.hides, jobs: nav.jobs, switches: nav.switches, noise: nav.noise };
+export const isFree = (x, z) => { const i = Math.floor(x / nav.res), j = Math.floor(z / nav.res); return i >= 0 && j >= 0 && i < nav.NX && j < nav.NY && freeGrid[j * nav.NX + i] === 1; };
+export const roomAt = (x, z) => map.rooms.find((r) => r.rects.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && z >= y0 && z <= y1))?.id ?? null;
+// can a body walk the straight line (every 5 cm free, and 10 cm to each side)
+export function clearWalk(x0, z0, x1, z1, side = 0.1) {
+  const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(len / 0.05)), px = -dz / (len || 1), pz = dx / (len || 1);
+  for (let i = 0; i <= n; i++) { const x = x0 + dx * i / n, z = z0 + dz * i / n; if (!isFree(x, z) || !isFree(x + px * side, z + pz * side) || !isFree(x - px * side, z - pz * side)) return false; }
+  return true;
+}
+// the longest straight run along x a body can walk, at least `away` metres from every noise maker and hiding spot door
+export function longRun(away = 1.2) {
+  let best = null;
+  const near = (x, z) => map.noise.some((m) => Math.hypot(m.x - x, m.y - z) < away);
+  for (let j = 2; j < nav.NY - 2; j++) {
+    const z = (j + 0.5) * nav.res; let from = -1;
+    for (let i = 0; i <= nav.NX; i++) {
+      const x = (i + 0.5) * nav.res, ok = i < nav.NX && isFree(x, z) && isFree(x, z - 0.2) && isFree(x, z + 0.2) && !near(x, z);
+      if (ok && from < 0) from = i;
+      if (!ok && from >= 0) { const len = (i - from) * nav.res; if (!best || len > best.len) best = { z: +z.toFixed(2), x0: +((from + 0.5) * nav.res).toFixed(2), x1: +((i - 0.5) * nav.res).toFixed(2), len: +len.toFixed(1), room: roomAt((from + 0.5) * nav.res, z) }; from = -1; }
+    }
+  }
+  return best;
+}
+// the place with the most room around it (metres to the nearest square a body cannot stand on, or noise maker)
+export function openPlace() {
+  let best = null;
+  for (let j = 10; j < nav.NY - 10; j += 2) for (let i = 10; i < nav.NX - 10; i += 2) {
+    const x = (i + 0.5) * nav.res, z = (j + 0.5) * nav.res; if (!isFree(x, z)) continue;
+    let r = 0; const top = best ? 8 : 8;
+    grow: for (r = 0.2; r < top; r += 0.2) { for (let a = 0; a < 24; a++) { const px = x + Math.cos(a * Math.PI / 12) * r, pz = z + Math.sin(a * Math.PI / 12) * r; if (!isFree(px, pz)) break grow; } }
+    const m = Math.min(...map.noise.map((q) => Math.hypot(q.x - x, q.y - z)));
+    const room = Math.min(r, m);
+    if (!best || room > best.room) best = { x: +x.toFixed(2), z: +z.toFixed(2), room: +room.toFixed(1), in: roomAt(x, z) };
+  }
+  return best;
+}
+
+// ---- reading a picture (no picture library in the repo's packages: a blank page of the test browser reads the PNG) ----
+// read(ctx, png, { name: [x0, y0, x1, y1] }) with the corners as parts of the frame (0 to 1). For each part: its size, the mean
+// brightness (0 to 255, Rec. 709 weights on the picture's own values), the share of it brighter than 16 of 255 ("not black":
+// 16 is black in video levels), the brightness 95 in 100 points stay under, and a small 32 by 18 picture of brightness for telling
+// two pictures apart. grow: { name: [times bigger, times brighter] } also gives that part back as a PNG (for reading words).
+export async function read(ctx, png, parts, grow = {}) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ b64, parts, grow }) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const out = { width: img.width, height: img.height, parts: {} };
+    for (const [name, [fx0, fy0, fx1, fy1]] of Object.entries(parts)) {
+      const x0 = Math.round(fx0 * img.width), y0 = Math.round(fy0 * img.height), w = Math.max(1, Math.round((fx1 - fx0) * img.width)), h = Math.max(1, Math.round((fy1 - fy0) * img.height));
+      const d = g.getImageData(x0, y0, w, h).data, n = w * h, hist = new Uint32Array(256), TW = 32, TH = 18, sum = new Float64Array(TW * TH), cnt = new Uint32Array(TW * TH);
+      let total = 0, over = 0, red = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        total += l; if (l > 16) over++; hist[Math.min(255, Math.round(l))]++;
+        const k = Math.min(TH - 1, Math.floor(y * TH / h)) * TW + Math.min(TW - 1, Math.floor(x * TW / w)); sum[k] += l; cnt[k]++;
+      }
+      let p95 = 0, acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.95) { p95 = v; break; } }
+      const part = { px: [x0, y0, w, h], mean: +(total / n).toFixed(1), notBlack: +(over / n).toFixed(3), p95, thumb: Array.from(sum, (v, k) => Math.round(v / Math.max(1, cnt[k]))) };
+      if (grow[name]) {
+        const [times, gain] = grow[name], c2 = document.createElement('canvas'); c2.width = w * times; c2.height = h * times;
+        const g2 = c2.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.filter = `brightness(${gain})`; g2.drawImage(c, x0, y0, w, h, 0, 0, w * times, h * times);
+        part.png = c2.toDataURL('image/png').split(',')[1];
+      }
+      out.parts[name] = part;
+    }
+    return out;
+  }, { b64: png.toString('base64'), parts, grow });
+}
+// What differs between two pictures of the same view, in one part of the frame: both are reduced to squares of `cell` pixels
+// (the tablet's picture has grain, which a square's mean smooths away) and a square counts as changed when its brightness
+// differs by more than `by` of 255. Gives the share of the part that changed, the box round the changed squares (parts of the
+// part, 0 to 1), and over the changed squares only: the mean and the greatest difference and the mean brightness in each picture.
+export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ a, b, part, cell, by }) => {
+    const grid = async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const x0 = Math.round(part[0] * img.width), y0 = Math.round(part[1] * img.height), w = Math.round((part[2] - part[0]) * img.width), h = Math.round((part[3] - part[1]) * img.height);
+      const d = g.getImageData(x0, y0, w, h).data, W = Math.floor(w / cell), H = Math.floor(h / cell), out = new Float64Array(W * H);
+      for (let y = 0; y < H * cell; y++) for (let x = 0; x < W * cell; x++) { const i = (y * w + x) * 4; out[Math.floor(y / cell) * W + Math.floor(x / cell)] += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / (cell * cell); }
+      return { W, H, v: out };
+    };
+    const A = await grid(a), B = await grid(b);
+    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0;
+    for (let k = 0; k < A.v.length; k++) {
+      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif;
+      if (dif > by) { n++; sum += dif; most = Math.max(most, dif); la += A.v[k]; lb += B.v[k]; const x = k % A.W, y = Math.floor(k / A.W); bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
+    }
+    const r = (v) => +v.toFixed(1);
+    return { squares: A.v.length, squarePixels: cell, changed: n, share: +(n / A.v.length).toFixed(4), meanDifferenceOfAll: r(noise / A.v.length),
+      box: n ? [bx0 / A.W, by0 / A.H, (bx1 + 1) / A.W, (by1 + 1) / A.H].map((v) => +v.toFixed(3)) : null,
+      meanDifference: n ? r(sum / n) : 0, greatestDifference: r(most), brightnessInFirst: n ? r(la / n) : null, brightnessInSecond: n ? r(lb / n) : null };
+  }, { a: pngA.toString('base64'), b: pngB.toString('base64'), part, cell, by });
+}
+// a word on how far a long kind has got, to the terminal only (never part of a line)
+// several nights at once, each on a page of its own: the waits count the game's steps, so a page that draws more slowly
+// because others are drawing gives the same answers. Results come back in the order of `items`.
+export async function pool(items, most, fn) {
+  const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(most, items.length) }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
+  return out;
+}
+// A page whose pictures the check can take one by one (for motion judged from frames in a row). Nothing of the game is edited:
+// a script of the check's own runs in the page before the game loads and does two things.
+//   the clock   the game is handed the time of each picture by the browser. Here the check hands it a time of its own instead:
+//               `window.__frames.inc` seconds on for every picture (null: the real time, as a player gets it; 0: time stands
+//               still and the same instant is drawn again). So a catch can be stepped a tenth of a second at a time and each
+//               instant held while its picture is taken, on any machine, the same every time. `hold` names a phase of the
+//               game (`caught`): the clock is stopped by itself in the picture in which the game enters it.
+//   the scene   three.js tells a listener called __THREE_DEVTOOLS__ about each scene it makes; the check keeps the scene, so
+//               that one object (a creature, by its name in the scene) can be left out of a picture and put back: the same
+//               instant with and without it, compared, is how much of the picture the creature covers.
+// Use: openPage(framesCtx(ctx), seed, look, extra); then framesOf(P).
+export function framesCtx(ctx) {
+  return { ...ctx, browser: { newPage: async (o) => {
+    const page = await ctx.browser.newPage(o);
+    await page.addInitScript(() => {
+      const t = new EventTarget(), F = (window.__frames = { scenes: [], inc: null, hold: null, held: false, pictures: 0, v: 0 });
+      t.addEventListener('observe', (e) => { if (e.detail?.isScene) F.scenes.push(e.detail); });
+      window.__THREE_DEVTOOLS__ = t;
+      const raf = window.requestAnimationFrame.bind(window); let lastReal = null;
+      window.requestAnimationFrame = (cb) => raf((ms) => {
+        if (ms !== lastReal) { F.v += F.inc === null ? (lastReal === null ? 0 : ms - lastReal) : F.inc * 1000; lastReal = ms; F.pictures++; }
+        cb(F.v);
+        if (F.hold && !F.held && window.__game?.night?.().phase === F.hold) { F.inc = 0; F.held = true; window.__game.speed?.(1); }   // (a scripted night: back to one picture for each instant)
+      });
+    });
+    return page;
+  } } };
+}
+export function framesOf(P) {
+  const G = P.G;
+  const wait = (n) => G((n) => new Promise((done) => { const to = window.__frames.pictures + n; const tick = () => (window.__frames.pictures >= to ? done(window.__frames.pictures) : requestAnimationFrame(tick)); requestAnimationFrame(tick); }), n);
+  return {
+    wait,
+    // seconds of game time for every picture from now on (null: real time)
+    pace: (inc) => G((inc) => { window.__frames.inc = inc; }, inc),
+    // stop the clock by itself in the picture in which the game enters this phase
+    holdAt: (phase) => G((p) => { window.__frames.hold = p; window.__frames.held = false; }, phase),
+    held: () => G(() => window.__frames.held),
+    // time on by `seconds`, in one picture, and stopped again
+    async on(seconds) { await G((s) => { const F = window.__frames, p = F.pictures; F.inc = s; const tick = () => { if (F.pictures > p) F.inc = 0; else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, seconds); return wait(3); },
+    // leave the object called `name` (under the scene's group `group`) out of the drawing, or put it back. Its lights stay.
+    // where an object of the scene is, by the names on the way to it: { visible, x, y, z } or null
+    where: (...names) => G((names) => { for (const sc of window.__frames.scenes) { let o = sc; for (const n of names) o = o?.children.find((c) => c.name === n); if (o) { const p = o.getWorldPosition(o.position.clone()); return { visible: o.visible, x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: +p.z.toFixed(3), parts: o.children.map((c) => ({ visible: c.visible, y: +c.position.y.toFixed(3), rx: +c.rotation.x.toFixed(3), rz: +c.rotation.z.toFixed(3) })).slice(0, 6) }; } } return null; }, names),
+    show: (group, name, on) => G(([group, name, on]) => {
+      let n = 0;
+      for (const sc of window.__frames.scenes) { const g = sc.children.find((c) => c.name === group), o = g?.children.find((c) => c.name === name); if (!o) continue;
+        o.traverse((q) => { if (q.isLight) return; if (on) q.layers.set(0); else q.layers.set(31); n++; }); }
+      return n;
+    }, [group, name, on]),
+  };
+}
+export const say = (...a) => process.stderr.write(`   . ${a.join(' ')}\n`);
+// how far apart two small pictures of brightness are: the mean difference, 0 to 255 (0: the same picture)
+export const apart = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(1);
+// the share of the small picture's squares that changed by more than `by`
+export const changed = (a, b, by = 12) => +(a.filter((v, i) => Math.abs(v - b[i]) > by).length / a.length).toFixed(3);
+
+// reads the words in a PNG with the machine's `tesseract`, if it has one (it is not one of the repo's packages; without it
+// the words are UNKNOWN and the caller says so). Returns the words on one line, or null.
+import { execFileSync as run0 } from 'node:child_process';
+import os from 'node:os';
+export function words(pngBase64) {
+  const file = path.join(os.tmpdir(), `play-words-${process.pid}.png`);
+  try { fs.writeFileSync(file, Buffer.from(pngBase64, 'base64')); return run0('tesseract', [file, '-', '--psm', '6'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().replace(/\s+/g, ' ').trim(); }
+  catch { return null; }
+  finally { try { fs.unlinkSync(file); } catch {} }
+}
+// does `text` hold `want` with at most `wrong` letters wrong (a reader of small words on a picture gets a letter wrong now and then)
+export function holds(text, want, wrong = 2) {
+  if (text == null) return null;
+  const t = text.toLowerCase(), w = want.toLowerCase(), n = w.length;
+  for (let i = 0; i + n - wrong <= t.length; i++) for (let len = n - wrong; len <= n + wrong; len++) {
+    const s = t.slice(i, i + len); if (s.length < len) continue;
+    const d = Array.from({ length: s.length + 1 }, (_, a) => [a]); for (let b = 1; b <= n; b++) d[0][b] = b;
+    for (let a = 1; a <= s.length; a++) for (let b = 1; b <= n; b++) d[a][b] = Math.min(d[a - 1][b] + 1, d[a][b - 1] + 1, d[a - 1][b - 1] + (s[a - 1] === w[b - 1] ? 0 : 1));
+    if (d[s.length][n] <= wrong) return true;
+  }
+  return false;
+}
+// where the tablet's picture and its two lines of words sit in the frame, as parts of the frame (measured on pictures of the
+// night at 960 by 540 and 1280 by 720, the tablet held up; a little inside the picture's edge)
+export const TABLET = { picture: [0.336, 0.365, 0.664, 0.690], words: [0.322, 0.700, 0.680, 0.775], whole: [0.318, 0.320, 0.682, 0.780],
+  // the tablet's own dark edge, above and beside the picture: nothing of it is brighter than 16 of 255 unless something stands in front of the tablet
+  edgeTop: [0.322, 0.326, 0.678, 0.350], edgeLeft: [0.319, 0.330, 0.327, 0.770], edgeRight: [0.673, 0.330, 0.681, 0.770] };

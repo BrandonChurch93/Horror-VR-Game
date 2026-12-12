@@ -9,6 +9,8 @@ import { N } from './numbers.js';
 
 // game: anything with onSounds(fn), fn(sounds, told, session) after every rules step (src/game/SOUNDS.md).
 // Returns { on, ready, facts(), level(v), rest(on), stop() }; the same thing is window.__sound, for tests and for the VR code.
+// In facts(): `earSteps` counts the ear's moves made by a step of the game, `earMoves` those made between steps by a
+// picture or the timer (60 a second where the page is free; one a picture where drawing takes all its time).
 export function attachSound(game, { params = new URLSearchParams(globalThis.location?.search ?? ''), target = globalThis.window } = {}) {
   const off = (why) => ({ on: false, why, ready: () => false, facts: () => ({ on: false, why }), level() {}, rest() {}, stop() {} });
   if (params.get('sound') === '0') return off('?sound=0');
@@ -24,7 +26,8 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   let head = -1;            // the context time the last step was played at
   let held = false;         // loops may be sounding: steps have been played since they were last let go
   let pictures = 0;         // pictures drawn since the last step
-  let ticked = -1, moves = 0;
+  let ticked = -1, moves = 0;   // `moves`: how often a picture or the timer moved the ear
+  let stepMoves = 0;            // how often a step of the game moved it (it does at every step, with or without a picture between)
   const let_ = { state: 0, pictures: 0, hidden: 0, rest: 0 };   // how often the loops were let go, and why
   let titled = false;       // the title's music was asked for (N.title.on)
   let screen;               // what the game shows, where it says so: 'title', 'night', 'caught' or 'dawn' (game.onScreen)
@@ -66,7 +69,10 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
     const now = ctx.currentTime + lead, next = head + sound.dt;
     head = next - now > sound.dt / 2 ? Math.min(next, now + N.live.behind) : now;
     pictures = 0; held = true;
-    sound.step(sounds ?? [], { n: ++steps, when: head, listener: earOf(session) ?? undefined, state: stateOf() });
+    // the ear is moved by the step itself, to where the body was at that step: a page that draws so slowly that
+    // neither a picture nor the timer comes between its steps still turns the ear four times a second, a step apart
+    const ear = earOf(session); if (ear) stepMoves++;
+    sound.step(sounds ?? [], { n: ++steps, when: head, listener: ear ?? undefined, state: stateOf() });
   });
 
   // The loops are let go by the game, never by the clock on the wall: a late picture lets nothing go. They go when a
@@ -97,7 +103,7 @@ export function attachSound(game, { params = new URLSearchParams(globalThis.loca
   return target.__sound = {
     on: true,
     ready: () => !!sound && ctx.state === 'running',
-    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, letGo: { ...let_ }, earMoves: moves, ...(sound ? sound.facts() : {}) }),
+    facts: () => ({ on: true, context: ctx ? ctx.state : 'not started', rate: ctx?.sampleRate ?? null, made, cues: bank.count(), steps, level, phase: phaseOf() ?? null, ahead: ctx && head >= 0 ? Math.max(0, head - ctx.currentTime) : 0, letGo: { ...let_ }, earMoves: moves, earSteps: stepMoves, ...(sound ? sound.facts() : {}) }),
     level(v) { level = Math.min(1, Math.max(0, v)); if (sound) sound.setLevel(level); },
     // For whoever knows the game has stopped when its state does not say so (the VR code, when the headset is taken
     // off): rest(true) lets every loop go and stops the sound's clock; rest(false) starts it again.
