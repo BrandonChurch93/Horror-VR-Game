@@ -1,8 +1,9 @@
 // npm run sound:clips
 // Short offline renders of what matters most in the sound, for Brandon to judge by ear: the three warning musics from
 // far to near, the three creatures passing, a hunt from its sting to the catch, a shatter and the Listener's answer,
-// the kit's six sounds (the hour, the heart, breath, cloth, the catch hit), the title's music, and one fault alarm with
-// the doors open, through one shut fire door and through two.
+// the kit's six sounds (the hour, the heart, breath, cloth, the catch hit), the title's music, one fault alarm with
+// the doors open, through one shut fire door and through two, and the Listener's clicks with the guard's heart and fast
+// breath (apart and together, and as a hunt from beyond the music gives them).
 // The scripts are in tools/sound-clip-scripts.js; they go through the real sound core (src/audio/offline.js) in the
 // test browser. Writes out/sound-clips/*.wav and out/sound-clips/clips.json. Not committed.
 // The clips are .wav (16 bits, 48 kHz, two channels) and nothing else: MEASURED Dec 11, 2026, ffmpeg's AAC at 192k turned

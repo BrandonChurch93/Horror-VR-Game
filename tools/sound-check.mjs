@@ -3,7 +3,7 @@
 // steps (tools/sound-cases.js, written to the table of src/game/SOUNDS.md) through the real sound core into an
 // OfflineAudioContext, and measures what a listener would get. Prints PASS or FAIL per line; writes out/sound-check.json.
 //   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `live` and `night`)
-//   --seed 19 --skill average --slow 4    the night of the last part: which one the scripted player plays, and how many times slower
+//   --seed 16 --skill careless --slow 4   the night of the last part: which one the scripted player plays, and how many times slower
 //                                          the page's processor is made (--speed 30: many body steps a picture instead)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -217,8 +217,12 @@ async function live() {
 // of it), with the page slowed (`--slow 4`: the test browser's processor four times slower), so that pictures come late
 // and bring their steps in bunches. A late picture must let no loop go: each loop is started as often as the lists
 // begin it and no more, and there is no hole at the way out. (`--speed 30` plays the night at many steps a picture instead.)
+// The night played when none is named is the careless scripted player's seed 16: 125 s of the night, with the first hour's
+// chime, two hides and a getting out (cloth), a hunt and the Statue's catch, so that the hour and cloth go through the
+// real game too. MEASURED Dec 11, 2026 over seeds 1 to 40 of the three scripted players in Node: it is the shortest night
+// that gives both. If the rules change that night, this part says so and another night must be picked.
 async function night() {
-  const seed = Number(a.seed) || 19, skill = typeof a.skill === 'string' ? a.skill : 'average', speed = Number(a.speed) || 1, slow = Number(a.slow) || 4;
+  const usual = a.seed === undefined && a.skill === undefined, seed = Number(a.seed) || 16, skill = typeof a.skill === 'string' ? a.skill : 'careless', speed = Number(a.speed) || 1, slow = Number(a.slow) || 4;
   const long = { timeout: 20 * 60000 };
   const ctx = await browser.newContext({ viewport: { width: 480, height: 270 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(SETUP);
@@ -275,7 +279,8 @@ async function night() {
   // the guard's own body, the hour and the catch hit, which the list names from `night-05` on: what is asked for is played
   const started = (start) => cues.filter((c) => c.startsWith(start)).reduce((n, c) => n + f.played[c], 0);
   const own = [['heartbeat', 'heart.'], ['breath', 'breath.'], ['cloth', 'cloth.'], ['hour', 'hour.'], ['catch hit', 'catch.']].filter(([k]) => kinds.includes(k)).map(([k, start]) => ({ what: k, lists: T.whats[k], started: started(start) }));
-  const ownOk = own.every((o) => (o.what === 'hour' || o.what === 'catch hit' ? o.started === o.lists : o.started > 0)) && Array.isArray(end.doors?.shut);
+  const notGiven = usual ? ['hour', 'cloth'].filter((k) => !kinds.includes(k)) : [];      // the usual night is there to bring these two through the real game
+  const ownOk = own.every((o) => (o.what === 'hour' || o.what === 'catch hit' ? o.started === o.lists : o.started > 0)) && Array.isArray(end.doors?.shut) && !notGiven.length;
   // the late pictures, and what they did to the sound
   const gaps = end.gaps.map((g) => g / 1000).sort((x, y) => x - y), mid = gaps.length ? gaps[gaps.length >> 1] : 0, longest = gaps.length ? gaps.at(-1) : 0, late = gaps.filter((g) => g > 0.75).length;
   const lastAt = T.screamAt ?? Infinity, inNight = M.list.filter(([t]) => t >= T.firstAt + 0.5 && t <= lastAt), holes = inNight.filter(([, v]) => v < 1e-4).length, lowest = inNight.length ? Math.min(...inNight.map(([, v]) => v)) : 0;
@@ -287,7 +292,7 @@ async function night() {
   say({ ok: end.made === 1 && T.steps > 8 && M.heard > 0 && !f.missing.length && !f.unknown.length && kinds.includes('music') && kinds.includes('steps') && feet.length > 0 && (!T.musicSteps || musics.length > 0) && (!caught || (screams.length === 1 && afterScream > 1e-3)) && M.top < N.master.knee && ownOk,
     name: 'night: after one key the night sounds to its end: steps, the warning music, and the catch',
     detail: `key pressed at rules step ${from}${speed > 1 ? `, then ${speed} body steps a picture` : ''}; the night ended "${n.reason}"${caught ? ' by ' + n.caughtBy : ''} at ${n.clock}; ${T.steps} lists played, of ${kinds.length} kinds (${kinds.map((k) => `${k} ${T.whats[k]}`).join(', ')}); ${cues.length} different cues started (${feet.length} of footsteps), ${f.dropped} dropped, ${f.missing.length} missing, ${f.unknown.length} kinds not known; most at once: ${T.loopsMost} loops, ${T.groupsMost} creatures; `
-      + `the guard's own sounds, the hour and the catch hit, entries in the lists and cues started: ${own.map((o) => `${o.what} ${o.lists} and ${o.started}`).join(', ') || 'none asked for'}; the state's \`doors.shut\`: ${Array.isArray(end.doors?.shut) ? `a list, ${end.doors.shut.length} doors at the night's end` : 'not there'}; warning music asked in ${T.musicSteps} lists, started: ${musics.join(', ') || 'none'}; scream: ${screams.join(', ') || 'none'}, highest sample at the way out after it ${afterScream.toFixed(3)}; the way out was above 0.0001 in ${M.heard} of ${M.blocks} tenths of a second, highest sample ${M.top.toFixed(3)} (${(20 * Math.log10(Math.max(M.top, 1e-10))).toFixed(1)} dBFS; the master starts to bend at ${N.master.knee} and lets nothing past ${N.master.top}); context "${end.state}" at ${f.rate} Hz` });
+      + `the guard's own sounds, the hour and the catch hit, entries in the lists and cues started: ${own.map((o) => `${o.what} ${o.lists} and ${o.started}`).join(', ') || 'none asked for'}${notGiven.length ? ` (THIS NIGHT NO LONGER GIVES ${notGiven.join(' and ')}: pick another, see the note above \`night\` in tools/sound-check.mjs)` : ''}; the state's \`doors.shut\`: ${Array.isArray(end.doors?.shut) ? `a list, ${end.doors.shut.length} doors at the night's end` : 'not there'}; warning music asked in ${T.musicSteps} lists, started: ${musics.join(', ') || 'none'}; scream: ${screams.join(', ') || 'none'}, highest sample at the way out after it ${afterScream.toFixed(3)}; the way out was above 0.0001 in ${M.heard} of ${M.blocks} tenths of a second, highest sample ${M.top.toFixed(3)} (${(20 * Math.log10(Math.max(M.top, 1e-10))).toFixed(1)} dBFS; the master starts to bend at ${N.master.knee} and lets nothing past ${N.master.top}); context "${end.state}" at ${f.rate} Hz` });
   say({ ok: (speed > 1 || late > 3) && letInNight === 0 && !again.length && runs.length > 0 && holes === 0 && inNight.length > 20,
     name: 'night: a late picture lets no loop go',
     detail: `${speed > 1 ? `${speed} body steps a picture` : `played as a person plays, the page's processor slowed ${slow} times`}: ${gaps.length} pictures in the night, ${mid.toFixed(2)} s apart in the middle of them and ${longest.toFixed(2)} s at the longest, ${late} of them more than 0.75 s after the one before; `

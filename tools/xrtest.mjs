@@ -1056,40 +1056,112 @@ try {
       await pg.evaluate(() => window.__game.ready);
       return { page: pg, errors };
     };
-    const walk = async (tier) => {
+    // a short probe: 12 pictures a lap, three places a lap held 4 pictures each, the first of the four black and the second coming up
+    const SHORT = { frames: 12, xrprobehold: 4, xrprobeblack: 1, xrproberise: 1, xrprobetrail: 1 };
+    const pic = (pg, tag) => pg.evaluate(() => window.__gameXR.picture('image/jpeg', 0.88)).then((p) => {
+      if (a.shot && tag) { const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, `-${tag}$1`)); fs.writeFileSync(file, Buffer.from(p.url.split(',')[1], 'base64')); shots.push(path.relative(ROOT, file)); }
+      return p.state;
+    });
+    const walk = async (tier, q, tag) => {
       mark = { pictures: 0, step: 0 }; seen = mark;
-      const o = await openLong({ mode: 'live', seed: a.seed, probe: 1, frames: 6, warm: 1, tier }), pg = o.page;
+      const o = await openLong({ mode: 'live', seed: a.seed, probe: 1, tier, ...q }), pg = o.page;
       await pg.waitForFunction(() => window.__play?.probe?.()?.done, null, { timeout: 900000, polling: 100 });
       const flat = await pg.evaluate(() => window.__play.probe());
       await pg.evaluate(() => window.__gameXR.enter());
+      // the words before it: up, and nothing starts by itself. Looked at in the page, one look a picture
+      const wait = await pg.evaluate(async () => {
+        const X = window.__gameXR; let p = null, pictures = 0;
+        for (let k = 0; k < 400; k++) { p = await X.probe(); pictures++; if (p.state.probe.armed && pictures >= 8) break; }
+        return { pictures, eyes: p.eyes.map((e) => e.lit), state: p.state };
+      });
+      const stStart = await pic(pg, null);
+      const startBoard = stStart.words.at.screen ? inView(stStart, [stStart.words.at.screen.x, stStart.words.at.screen.y, stStart.words.at.screen.z]) : { off: 999, far: 0 };
+      // a trigger, then every picture to the end is looked at: how black it is and what of the left eye is lit
+      const run = await pg.evaluate(async () => {
+        const X = window.__gameXR, C = window.__headset.controllers.right, seenPictures = []; let p = null;
+        C.setButtonValueImmediate('trigger', 1);
+        for (let k = 0; k < 4000; k++) {
+          p = await X.probe();
+          if (k === 2) C.setButtonValueImmediate('trigger', 0);
+          const pr = p.state.probe;
+          if (pr.phase === 'walk' || pr.done) seenPictures.push([pr.n, pr.dark, +p.eyes[0].lit.toFixed(4), +p.eyes[0].mean.toFixed(2)]);
+          if (pr.done) break;
+        }
+        return { seen: seenPictures, done: p.state.probe.done };
+      });
       await pg.waitForFunction(() => window.__gameXR.state().probe.done && window.__gameXR.state().words.screen === 'probe', null, { timeout: 900000, polling: 100 });
-      const p = await pg.evaluate(() => window.__gameXR.picture('image/jpeg', 0.88)), st = p.state;
-      if (a.shot && tier === 'quest') { const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, '-probe$1')); fs.writeFileSync(file, Buffer.from(p.url.split(',')[1], 'base64')); shots.push(path.relative(ROOT, file)); }
+      const st = await pic(pg, tag);
       const vr = await pg.evaluate(() => window.__play.probe());
       const board = st.words.at.screen ? inView(st, [st.words.at.screen.x, st.words.at.screen.y, st.words.at.screen.z]) : { off: 999, far: 0 };
       await pg.evaluate(() => window.__gameXR.leave());
       await pg.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: 60000 });
       const onPage = await pg.evaluate(() => document.getElementById('probe')?.textContent ?? null);
-      seen = { pictures: st.probe.n, step: st.step };
+      seen = { pictures: wait.pictures + run.seen.length, step: st.step };
       await pg.close();
-      return { tier, flat, vr, st, board, onPage, errors: o.errors };
+      // from the trail the page kept (where the view stood in the world at every picture drawn, read from the eye cameras):
+      // every change of place or facing, and whether the picture at it and the one before it were black
+      const trail = st.probe.trail, moves = [];
+      for (let i = 1; i < trail.length; i++) {
+        const [, d0, x0, y0, z0, w0] = trail[i - 1], [n, d1, x1, y1, z1, w1] = trail[i];
+        let dw = Math.abs(w1 - w0) % 360; if (dw > 180) dw = 360 - dw;
+        const m = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+        if (m > 0.0005 || dw > 0.01) moves.push({ at: n, metres: m, degrees: dw, black: d1 >= 1, seen: d0 < 1 && d1 < 1 });
+      }
+      return { tier, flat, vr, st, stStart, wait, startBoard, run, board, onPage, trail, moves, errors: o.errors };
     };
-    const A = await walk('quest');
-    const words = A.vr.text.split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
-    out.probe = { quest: { flat: A.flat, vr: A.vr, probe: A.st.probe, board: A.board, errors: A.errors } };
-    check('the probe\'s walk is walked in the headset, and its words are on a board (R62)',
-      A.vr.done && A.st.probe.n === A.st.probe.total && A.st.tier === 'quest' && JSON.stringify(A.st.words.screenLines) === JSON.stringify(words) && A.st.words.at.screen?.fits && A.board.off < 15 && A.vr.budget?.eyes === 2 && A.vr.text.includes('a frame for two eyes') && A.onPage === A.vr.text && A.errors.length === 0,
-      `a probe page (?probe=1&frames=6&warm=1&tier=quest): the screen's walk done, then Enter VR: ${A.st.probe.n} of ${A.st.probe.total} pictures walked in the headset, setting ${A.st.tier}; the probe's ${words.length} lines are on the board word for word: ${JSON.stringify(A.st.words.screenLines) === JSON.stringify(words)}, every line inside it: ${A.st.words.at.screen?.fits}, written at ${r(A.st.words.at.screen?.small ?? 0, 2)} of its size, ${r(A.board.far, 2)} m away, ${r(A.board.off, 1)} degrees off the middle of the view; `
-      + `its first line: "${words[0]}"; the heaviest picture of the second lap: the headset's whole frame ${A.vr.second.mostTriangles} triangles and ${A.vr.second.mostCalls} draw calls, "${A.vr.budget?.text.replace(/\s+/g, ' ')}"; the screen's walk on the same setting counted one view at ${A.flat.second.mostTriangles} and ${A.flat.second.mostCalls} and reckoned a frame for two eyes at ${A.flat.budget?.triangles} and ${A.flat.budget?.calls}; after leaving VR the same words are on the page: ${A.onPage === A.vr.text}; page errors: ${A.errors.length}`,
-      'the sums and the words are the probe\'s own (src/core/probe.js makeProbe). The times in them are this machine\'s, drawing in software: they say nothing of a headset. THE WALK MOVES THE VIEW BY ITSELF: its comfort is UNKNOWN');
-    const B = await walk('desktop');
+    const A = await walk('quest', { warm: 1, ...SHORT }, 'probe');
+    const text = A.st.probe.text, words = text.split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean), own = words.filter((l) => l.startsWith('PLACES'));
+    const P = A.st.probe, heavy = [A.flat.second.atPicture, A.flat.second.callsAtPicture];
+    const heavyIn = heavy.every((m) => P.places.includes(m));
+    out.probe = { quest: { flat: A.flat, vr: A.vr, probe: A.st.probe, board: A.board, moves: A.moves, seen: A.run.seen, errors: A.errors } };
+    check('the probe is run in the headset from fixed places, and its words are on a board (R62)',
+      A.vr.done && P.n === P.total && A.st.tier === 'quest' && JSON.stringify(A.st.words.screenLines) === JSON.stringify(words) && text.startsWith(A.vr.text + '\n') && own.length === 1 && words.length === A.vr.text.split('\n').filter((l) => l.trim()).length + 1
+        && A.st.words.at.screen?.fits && A.board.off < 15 && A.vr.budget?.eyes === 2 && A.vr.text.includes('a frame for two eyes') && A.onPage === text && heavyIn && A.errors.length === 0,
+      `a probe page (?probe=1&warm=1&tier=quest, a short one: ${SHORT.frames} pictures a lap, ${SHORT.xrprobehold} from each place): the screen's walk done, Enter VR, a trigger: ${P.n} of ${P.total} pictures drawn in the headset, setting ${A.st.tier}, from the walk's pictures ${P.places.join(', ')} each lap (the screen's walk found its heaviest picture at ${heavy[0]} and its busiest at ${heavy[1]}: both among them: ${heavyIn}); `
+      + `the probe's ${words.length - 1} lines are on the board word for word, and one line under them that is this file's own (\"${own[0]}\"): ${JSON.stringify(A.st.words.screenLines) === JSON.stringify(words)}, every line inside it: ${A.st.words.at.screen?.fits}, written at ${r(A.st.words.at.screen?.small ?? 0, 2)} of its size, ${r(A.board.far, 2)} m away, ${r(A.board.off, 1)} degrees off the middle of the view; `
+      + `its first line: \"${words[0]}\"; the second lap: the headset's whole frame at most ${A.vr.second.mostTriangles} triangles (picture ${A.vr.second.atPicture} of the lap) and at most ${A.vr.second.mostCalls} draw calls (picture ${A.vr.second.callsAtPicture}), \"${A.vr.budget?.text.replace(/\s+/g, ' ')}\"; the screen's walk on the same setting counted one view at ${A.flat.second.mostTriangles} and ${A.flat.second.mostCalls} at most and reckoned a frame for two eyes at ${A.flat.budget?.triangles} and ${A.flat.budget?.calls} (the headset's own count against the screen's reckoning: ${A.vr.second.mostTriangles - (A.flat.budget?.triangles ?? 0)} triangles, ${A.vr.second.mostCalls - (A.flat.budget?.calls ?? 0)} draw calls); after leaving VR the same words are on the page: ${A.onPage === text}; page errors: ${A.errors.length}`,
+      'the sums and the words are the probe\'s own (src/core/probe.js makeProbe). The times in them are this machine\'s, drawing in software: they say nothing of a headset. The black of a cut is drawn after the count is read and is in none. Why the headset\'s count of draw calls and the screen\'s reckoning for two eyes differ where they do is not looked into here. A person\'s probe is 1,800 pictures a lap, 200 from each of 9 places');
+
+    // nothing moves the view while it can be seen; it does not start by itself
+    const blackOnes = A.run.seen.filter((s) => s[1] >= 1), clearOnes = A.run.seen.filter((s) => s[1] === 0);
+    const seenMoves = A.moves.filter((m) => m.seen), inBlack = A.moves.filter((m) => m.black), boardMoves = A.moves.filter((m) => m.at < 0);
+    const blackLit = Math.max(0, ...blackOnes.map((s) => s[2])), clearLit = Math.min(1, ...clearOnes.map((s) => s[2]));
+    const startWords = A.stStart.words.screenLines ?? [];
+    // the glide, behind its word: every picture from its own place, nothing black (a page that is not loaded first, to be quick)
+    const Gl = await walk('quest', { frames: 6, xrprobeglide: 1, xrprobetrail: 1 }, null);
+    out.probe.glide = { probe: Gl.st.probe, moves: Gl.moves, errors: Gl.errors };
+    // the board as a person gets it: a page with the probe's own numbers (1,800 pictures a lap). Only the board is looked at: nothing is pulled
+    mark = { pictures: 0, step: 0 }; seen = mark;
+    const full = await openLong({ mode: 'live', seed: a.seed, probe: 1, tier: 'quest' });
+    await full.page.evaluate(() => window.__gameXR.enter());
+    const fullWait = await full.page.evaluate(async () => { const X = window.__gameXR; let p = null, pictures = 0; for (let k = 0; k < 400; k++) { p = await X.probe(); pictures++; if (p.state.probe.armed && pictures >= 8) break; } return { pictures, probe: { ...p.state.probe, trail: undefined } }; });
+    const fullSt = await pic(full.page, 'probe-start'), fullWords = fullSt.words.screenLines ?? [];
+    await full.page.evaluate(() => window.__gameXR.leave());
+    await full.page.close();
+    seen = { pictures: A.wait.pictures + A.run.seen.length + Gl.wait.pictures + Gl.run.seen.length + fullWait.pictures, step: 0 };
+    out.probe.person = { probe: fullWait.probe, words: fullWords, errors: full.errors };
+    check('in the probe nothing moves the view while it can be seen, and a trigger starts it (R62)',
+      A.wait.state.probe.phase === 'board' && A.wait.state.probe.n === 0 && A.stStart.words.screen === 'probe-start' && A.stStart.words.at.screen?.fits && A.startBoard.off < 15 && startWords.length === 5
+        && A.run.done && A.trail.length >= A.wait.pictures + P.total && A.moves.length > 0 && seenMoves.length === 0 && inBlack.length === A.moves.length && boardMoves.length === 0 && A.moves.length === P.cuts
+        && blackOnes.length === P.cuts + 1 && blackLit === 0 && clearLit > 0.02
+        && fullWait.probe.phase === 'board' && fullWait.probe.n === 0 && fullWait.probe.total === 3600 && fullWait.probe.hold >= 144 && fullWait.probe.hold - fullWait.probe.black - fullWait.probe.rise >= 144 && fullWords.length === 5 && fullSt.words.at.screen?.fits && full.errors.length === 0
+        && Gl.st.probe.done && Gl.st.probe.glide && Gl.moves.length >= Gl.st.probe.total - 2 && Gl.run.seen.every((s) => s[1] === 0) && !Gl.st.probe.text.includes('PLACES') && Gl.errors.length === 0,
+      `a page with the probe's own numbers (${fullWait.probe.total} pictures, ${fullWait.probe.places.length} places a lap, ${fullWait.probe.hold} pictures from each, of them ${fullWait.probe.black} black and ${fullWait.probe.rise} coming up: ${fullWait.probe.hold - fullWait.probe.black - fullWait.probe.rise} clear, ${r((fullWait.probe.hold - fullWait.probe.black - fullWait.probe.rise) / 72, 2)} s at 72 a second): after Enter VR a board is up (${fullWords.length} lines, every line inside it: ${fullSt.words.at.screen?.fits}): ${fullWords.map((l) => `\"${l}\"`).join(' ')}; over ${fullWait.pictures} pictures with no trigger pulled it drew ${fullWait.probe.n} of the probe's pictures. `
+      + `The short page: the same board (${startWords.length} lines, ${r(A.startBoard.far, 2)} m away, ${r(A.startBoard.off, 1)} degrees off the middle of the view); over ${A.wait.pictures} pictures with no trigger pulled it drew ${A.wait.state.probe.n} and the view did not change place (${boardMoves.length} changes); `
+      + `after a trigger: ${P.total} pictures; where the view stood in the world at each of the ${A.trail.length} pictures drawn, read from the eye cameras: its place or facing changed ${A.moves.length} times (the page says ${P.cuts}), by ${r(Math.min(...A.moves.map((m) => m.metres)), 2)} to ${r(Math.max(...A.moves.map((m) => m.metres)), 2)} m and up to ${r(Math.max(...A.moves.map((m) => m.degrees)), 0)} degrees; ${inBlack.length} of the ${A.moves.length} at a picture that was black; changes between two pictures that were not black: ${seenMoves.length}; `
+      + `the ${blackOnes.length} black pictures: at most ${r(blackLit * 100, 2)} % of the left eye lit; the ${clearOnes.length} clear ones: at least ${r(clearLit * 100, 1)} % lit. `
+      + `With ?xrprobeglide=1 (${Gl.st.probe.total} pictures): the view changed place ${Gl.moves.length} times, every picture clear: ${Gl.run.seen.every((s) => s[1] === 0)}, its board before the trigger says \"${(Gl.stStart.words.screenLines ?? [])[2]}\"`,
+      'the emulator\'s head is held still, so every change of the view is the probe\'s. Under the black the building is drawn all the same and counted. How a cut every few seconds feels is UNKNOWN. The glide is named on no board but its own and is not for a person in a headset');
+
+    const B = await walk('desktop', { warm: 1, ...SHORT }, null);
     out.probe.desktop = { flat: B.flat, vr: B.vr, probe: B.st.probe, errors: B.errors };
-    const built = (w) => w.vr.programs[2] - w.vr.programs[0];
+    const four = (w) => `${w.st.probe.entered} when the headset went on, ${w.vr.programs[0]} at the trigger, ${w.vr.programs[1]} after lap 1, ${w.vr.programs[2]} at the end`;
+    const built = (w) => w.vr.programs[2] - w.st.probe.entered;
     check('what a session builds that the screen did not, counted (R62)',
       A.vr.done && B.vr.done && A.vr.programs?.length === 3 && B.vr.programs?.length === 3 && A.st.probe.loadedFor === 'quest' && B.st.probe.loadedFor === 'desktop' && A.vr.text.includes('LOADING') && !B.vr.text.includes('LOADING') && B.errors.length === 0,
-      `programs on the graphics card (renderer.info.programs). A page started and loaded on quest (${A.flat.loaded?.programs} after its loading step): the screen's walk ${A.flat.programs.join(', ')} (at the start, after lap 1, at the end); the same walk in the headset ${A.vr.programs.join(', ')}: the session built ${lost(built(A))} the screen had not. `
-      + `A page started and loaded on desktop (${B.flat.loaded?.programs} after its loading step): the screen's walk on desktop ${B.flat.programs.join(', ')}; in the headset, which is drawn on quest, ${B.vr.programs.join(', ')}: ${lost(built(B))} built during the walk. Its board has no LOADING line (${!B.vr.text.includes('LOADING')}): the page was loaded for ${B.st.probe.loadedFor}, not for the setting the headset is drawn with`,
-      'counted, not judged: it passes when both walks ended and the numbers were read. A walk of 6 places a lap here (a person\'s is 1,800); on a Quest 3 both numbers are UNKNOWN. The loading step is the Play settings builder\'s (src/core/start.js): it loads the setting the page starts on');
+      `programs on the graphics card (renderer.info.programs). A page started and loaded on quest (${A.flat.loaded?.programs} after its loading step): the screen's walk ${A.flat.programs.join(', ')} (at the start, after lap 1, at the end); in the headset ${four(A)}: ${lost(built(A))} more than when the headset went on (${lost(A.vr.programs[0] - A.st.probe.entered)} while the board before the trigger was up, ${lost(A.vr.programs[2] - A.vr.programs[0])} after the trigger). `
+      + `A page started and loaded on desktop (${B.flat.loaded?.programs} after its loading step): the screen's walk on desktop ${B.flat.programs.join(', ')}; in the headset, which is drawn on quest, ${four(B)}: ${lost(built(B))} more (${lost(B.vr.programs[0] - B.st.probe.entered)} while the board was up, ${lost(B.vr.programs[2] - B.vr.programs[0])} after the trigger). Its board has no LOADING line (${!B.vr.text.includes('LOADING')}): the page was loaded for ${B.st.probe.loadedFor}, not for the setting the headset is drawn with`,
+      'counted, not judged: it passes when both ended and the numbers were read. The board before the trigger and the black are drawn in the headset only, and may be among what is built while the board is up. A short probe here (a person\'s is 1,800 pictures a lap); on a Quest 3 both numbers are UNKNOWN. The loading step is the Play settings builder\'s (src/core/start.js): it loads the setting the page starts on');
   }
 } catch (e) {
   check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));

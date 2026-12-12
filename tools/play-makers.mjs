@@ -6,14 +6,17 @@
 //
 // The map has three ways a noise maker is set off, and each is tried as the map has it:
 //   29 that are knocked   the player is stood with `put` about a metre off, on the side a body can come nearest from, facing
-//                         it; W is held (a walk; the kit has a sneak pass without a sound) until a step's list has `knocked`
+//                         it; W is held (a walk: the pace the keys give with nothing else held) until a step's list has `knocked`
 //                         with this thing, its name and its place
 //   2 that go off alone   the same walk towards it: the list has `knocked`, kind `auto`, before the body reaches it
 //   2 lures               stood at it; the prompt says what E does; E; the list has `lure starts` with this thing, and `lure`
 //                         in as many steps as the config's seconds for it
 // The nine throws are a night of their own (a thing thrown is no longer where it stood): stood a metre off, facing it; the
 // prompt; a click; the state has it in the hand; a click; a step's list has `landed` with this thing and a place.
-// A night that a creature ends is started again for the things not yet tried, and the line says so.
+// Every thing is tried before the first creature wakes (a new night is started when the night's time nears the first wake), so
+// no line depends on a creature. The second half of kit/09 line 8 ("and the Listener answers it") is therefore NOT in these lines.
+// The words on the screen are read only once they name this thing (the words of the thing before can still be up for a picture).
+// How far off the body was at the knock is held to config/rules.json `hand` (bump, brush, auto): see `limit` below.
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
 
@@ -47,7 +50,7 @@ export async function run(ctx, opt = {}) {
   const LIST = all.things.makers.things, H = rules.hand;
   // a seed whose Listener wakes last (it comes to every noise) and whose first creature is not the Lamplighter
   const seed = opt.seed ?? 9;
-  const errors = [], nights = [];
+  const errors = [], nights = [], WAKE = Math.min(...rules.wakes);
   const res = {}, thrown = {}, tries = {}, triesT = {};
   const list = (v) => [].concat(v ?? []);
   const NEAR = [0, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8];                  // to use a thing by hand: as near as a body can stand, but not near enough to knock it
@@ -58,21 +61,23 @@ export async function run(ctx, opt = {}) {
     await fresh();
     for (const n of LIST) {
       if (!codes.includes(n.code)) continue;
-      if ((await P.last()).over) await fresh();
+      // every thing is tried while the three creatures are still asleep (the first wakes at WAKE s): a creature that comes
+      // would make the line depend on how fast this machine draws. A lure sounds for seconds of its own, so it gets more room.
+      { const e = await P.last(), need = (n.kind === 'lure' && !doThrows ? (H.lure?.[n.code] ?? 0) : 0) + 8 * m; if (e.over || e.t > WAKE - need) await fresh(); }
       const [mx, mz] = n.at, s0 = await P.stepNow(); say(n.code, doThrows ? 'throw' : n.kind, 'night at', (await P.last()).t, 's');
       if (doThrows) {
         const A = approaches(mx, mz, H.bump + 0.15, NEAR)[0];
         const r = (thrown[n.code] = { seed, wait: m, stoodAt: A ? [A.x, A.z] : null, from: A?.from ?? null });
         if (!A) { r.noPlace = true; continue; }
         r.put = await P.put(A.x, A.z, mx, mz);
-        r.sawPrompt = await P.screenIs(() => /pick up/.test(window.__game.screen().prompt), null, 8 * m);
-        r.prompt = (await P.screen()).prompt;
+        r.sawPrompt = await P.screenIs((name) => { const q = window.__game.screen().prompt; return /pick up/.test(q) && q.includes(name); }, n.name, 8 * m);   // this thing's own name: the words of the thing before can still be up
+        r.prompt = (await P.screen()).prompt; r.promptNamesIt = r.prompt.includes(n.name);
         await P.click();
         const held = await P.until((e, c) => e.player.holding === c, n.code, 8 * m, s0);
         r.inHand = !!held;
         if (held) {
-          await P.screenIs(() => /throw/.test(window.__game.screen().prompt), null, 8 * m);
-          r.promptInHand = (await P.screen()).prompt;
+          await P.screenIs((name) => { const q = window.__game.screen().prompt; return /throw/.test(q) && q.includes(name); }, n.name, 8 * m);
+          r.promptInHand = (await P.screen()).prompt; r.promptInHandNamesIt = r.promptInHand.includes(n.name);
           const s1 = await P.stepNow(), at = await P.last();
           await P.click();
           const land = await P.until((e, c) => [].concat(e.sounds.landed ?? []).some((k) => k.thing === c), n.code, 24 * m, s1);
@@ -89,8 +94,8 @@ export async function run(ctx, opt = {}) {
         const r = (res[n.code] = { seed, wait: m, stoodAt: A ? [A.x, A.z] : null, from: A?.from ?? null, how: 'E' });
         if (!A) { r.noPlace = true; continue; }
         r.put = await P.put(A.x, A.z, mx, mz);
-        r.sawPrompt = await P.screenIs(() => /set it going/.test(window.__game.screen().prompt), null, 8 * m);
-        r.prompt = (await P.screen()).prompt;
+        r.sawPrompt = await P.screenIs((name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m);
+        r.prompt = (await P.screen()).prompt; r.promptNamesIt = r.prompt.includes(n.name);
         await P.tap('KeyE');
         const st = await P.until((e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m, s0);
         r.starts = st ? list(st.sounds['lure starts']).find((k) => k.thing === n.code) : null;
@@ -113,16 +118,25 @@ export async function run(ctx, opt = {}) {
         await P.up('KeyW');
         const end = await P.last(), snd = hit ? list(hit.sounds.knocked).find((k) => k.thing === n.code) : null;
         r.tried.push({ stoodAt: [A.x, A.z], metresOff: A.from, put, knocked: !!hit, stoppedAt: [round(end.x), round(end.z)], metresOffAtTheEnd: round(Math.hypot(end.x - mx, end.z - mz)), pace: hit?.player.pace ?? end.player.pace });
-        if (hit) { r.sound = snd; r.bodyWasMetresOff = round(Math.hypot(hit.x - mx, hit.z - mz)); r.others = list(hit.sounds.knocked).filter((k) => k.thing !== n.code).map((k) => k.thing); break; }
+        if (hit) { r.sound = snd; r.bodyWasMetresOff = round(Math.hypot(hit.x - mx, hit.z - mz)); Object.assign(r, limit(n)); r.others = list(hit.sounds.knocked).filter((k) => k.thing !== n.code).map((k) => k.thing); break; }
       }
       if (!As.length) r.noPlace = true;
     }
     const end = await P.last(); note.endedAt = end.t; note.over = end.over;
     errors.push(...P.errors); await P.close(); nights.push(note);
   }
+  // how far off the config lets a body set a thing off (config/rules.json, hand, in its own note's words): `auto` for a thing that
+  // goes off by itself; `bump` for a thing standing on the floor; for a thing on furniture `brush` beyond the closest place a body
+  // can stand. Which is which is my reading, not the map's word: a thing is on furniture when a body cannot stand on its own place.
+  function limit(n) {
+    const [mx, mz] = n.at; let best = Infinity;
+    for (let dz = -2; dz <= 2; dz += NAV.res) for (let dx = -2; dx <= 2; dx += NAV.res) { const x = (Math.floor((mx + dx) / NAV.res) + 0.5) * NAV.res, z = (Math.floor((mz + dz) / NAV.res) + 0.5) * NAV.res; if (isFree(x, z)) best = Math.min(best, Math.hypot(x - mx, z - mz)); }
+    const onFurniture = !isFree(mx, mz);
+    return n.kind === 'auto' ? { stands: 'goes off by itself', configLimit: H.auto } : onFurniture ? { stands: 'on furniture', closestABodyCanStand: round(best), configLimit: round(best + H.brush) } : { stands: 'on the floor', configLimit: H.bump };
+  }
   const same = (snd, n) => !!snd && snd.thing === n.code && snd.name === n.name && Math.abs(snd.x - n.at[0]) < 0.06 && Math.abs(snd.z - n.at[1]) < 0.06;
-  const okKnock = (n) => { const r = res[n.code]; if (!r) return false; return n.kind === 'lure' ? same(r.starts, n) && Math.abs(r.soundedSeconds - r.wantedSeconds) <= DT : same(r.sound, n) && r.sound.kind === n.kind; };
-  const okThrow = (n) => { const r = thrown[n.code]; return !!r && r.inHand && !!r.landed && r.landed.thing === n.code && r.landedOnTheFloorPlan && r.handEmpty; };
+  const okKnock = (n) => { const r = res[n.code]; if (!r) return false; return n.kind === 'lure' ? same(r.starts, n) && Math.abs(r.soundedSeconds - r.wantedSeconds) <= DT : same(r.sound, n) && r.sound.kind === n.kind && r.bodyWasMetresOff <= r.configLimit + 0.01; };
+  const okThrow = (n) => { const r = thrown[n.code]; return !!r && r.inHand && !!r.landed && r.landed.thing === n.code && r.landed.name === n.name && r.landed.kind === n.kind && r.landedOnTheFloorPlan && r.handEmpty; };
 
   let codes = LIST.map((n) => n.code);
   for (let k = 0; k < 3 && codes.length; k++) { await night(codes, 2 ** k, false); for (const c of codes) tries[c] = k + 1; codes = LIST.filter((n) => codes.includes(n.code) && !okKnock(n)).map((n) => n.code); }
