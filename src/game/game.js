@@ -137,7 +137,7 @@ export async function makeGame(o) {
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
     things.show(session, nt, drop);
-    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [] });
+    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: o.cameraPicture });
     screens.prompt(phase === 'night' ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0);
     if (phase === 'caught') {

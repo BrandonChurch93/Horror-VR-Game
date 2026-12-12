@@ -89,7 +89,8 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // Once a picture, before the view is drawn: draws the camera's picture if one is due, and at most once in `feed.pictures`
   // pictures of the view (a change of camera is drawn at once), so a slow machine does not draw it with every picture.
   // scene: what the cameras look at; hiding(sees(camera)): the things this camera's picture leaves out (the tablet itself always is)
-  function draw({ scene, hiding = () => [] }) {
+  // around(true) is called just before the camera's picture is drawn and around(false) just after (R21: the light copies of the casts)
+  function draw({ scene, hiding = () => [], around = null }) {
     pictures++;
     if (!due || shown < 0 || (shown === last && pictures - lastAt < feed.pictures)) return false;
     due = false; last = shown; lastAt = pictures;
@@ -100,7 +101,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
     sight.intensity = rules.stage.nightSight; renderer.shadowMap.autoUpdate = false;     // the shadows of the last picture serve: no second shadow pass
     const info = renderer.info, c0 = info.autoReset ? 0 : info.render.calls, t0 = info.autoReset ? 0 : info.render.triangles;
     const eyes = renderer.xr.enabled; renderer.xr.enabled = false;                          // a camera's picture is one flat picture, never the headset's two eyes (R29)
+    around?.(true);
     renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, lens);
+    around?.(false);
     renderer.xr.enabled = eyes;
     cost.drawn++; cost.calls = info.render.calls - c0; cost.triangles = info.render.triangles - t0;
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto; sight.intensity = 0; scene.background = back;
