@@ -17,6 +17,7 @@
 // over the court's skylights and its roof lantern can be seen from the Great Hall through the hall's glass roof.
 import * as THREE from 'three';
 import TABLE from './visible.json';
+import ROOMS from '../../data/rooms.json';
 
 const NX = TABLE.nx, NZ = TABLE.nz, CELL = TABLE.cell;
 const packed = atob(TABLE.table), table = new Uint32Array(NX * NZ);
@@ -50,12 +51,14 @@ function parts(g) {
   const had = g.userData.playParts;
   if (had && had.count === g.children.length) return had.list;
   const list = [];
-  const low = (o, room) => { box.setFromObject(o); return box.max.y <= (TABLE.ceil[room] ?? -1) + 1e-3; };
+  // a rough room's file holds a roof that is never seen, a little above its ceiling (data/rooms.json, `cover`; made by
+  // pipeline/blender/room.py to keep the moon out): it faces down, so nothing sees it over the walls, and it may pass
+  const low = (o, room, cover = 0) => { box.setFromObject(o); return box.max.y <= (TABLE.ceil[room] ?? -1) + cover + 1e-3; };
   for (const o of g.children) {
     if (o.isLight) continue;
     if (g.name === 'rooms') {
       const b = bitOf.get('room:' + o.name);
-      if (b) for (const part of o.children) if (!part.isLight && low(part, o.name)) list.push([part, b]);
+      if (b) for (const part of o.children) if (!part.isLight && low(part, o.name, ROOMS[o.name]?.cover ?? 0)) list.push([part, b]);
     } else if (g.name === 'props') {
       const b = bitOf.get(o.name) ?? bitOf.get('room:' + o.userData.room);
       if (b && low(o, o.userData.room)) list.push([o, b]);
