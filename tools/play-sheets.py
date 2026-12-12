@@ -80,6 +80,59 @@ def standins(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, commit {run['commit']}. Each picture is the middle half of the player's own view, the creature about six metres off. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-standins" + tag)
 
+def hides(setting="desktop"):
+    """The view from inside the hiding spots. Sheet 1: one spot of each of the four kinds, the whole view of the player, room
+    dark and room lit, each as the game leaves the view on getting in and turned half round with the mouse. Sheet 2: all 23,
+    the band of the view only, room lit, both directions."""
+    tag = "" if setting == "desktop" else "-" + setting
+    run = PLAY["run"]["hides" + ("" if setting == "desktop" else "@" + setting)]
+    spots = PLAY["things"]["hides"]["things"]; kinds = []
+    for h in spots:
+        if h["kindName"] not in [k["kindName"] for k in kinds]: kinds.append(h)
+    def ran_on():
+        c = sorted({l.get("commit", "?") for (k, _, st), l in BY.items() if k == "hides" and st == setting and l.get("commit")})
+        return ("commit " if len(c) == 1 else "commits ") + " and ".join(c)
+    def n100(v): return f"{round(v * 100)} in 100" if v >= 0.05 or v == 0 else f"{round(v * 100, 1)} in 100"
+    cells = []
+    for h in kinds:
+        l = BY.get(("hides", h["code"], setting))
+        if not l or not isinstance(l["measured"].get("view"), dict): continue
+        v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]
+        head = f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']})."
+        cells += [
+            {"file": pic(f"hide-{h['code']}-dark{tag}"), "words": f"{head} Room dark, as the game leaves the view on getting in. The band is {pct(v['band']['shareOfTheFrame'])} of the frame; its mean brightness is {d['asLeft']['inTheBand']['mean']} of 255."},
+            {"file": pic(f"hide-{h['code']}-dark-out{tag}"), "words": f"Room dark, turned half round with the mouse. Mean brightness in the band {d['turnedRound']['inTheBand']['mean']} of 255."},
+            {"file": pic(f"hide-{h['code']}-lit{tag}"), "words": f"The room's light on, as the game leaves the view. {n100(t['asLeft']['inTheBand']['edges'])} squares differ from the one beside{' (one flat wall)' if t['asLeft']['inTheBand']['edges'] < 0.02 else ''}."},
+            {"file": pic(f"hide-{h['code']}-lit-out{tag}"), "words": f"The room's light on, turned half round. {n100(t['turnedRound']['inTheBand']['edges'])} squares differ from the one beside{' (one flat wall)' if t['turnedRound']['inTheBand']['edges'] < 0.02 else ''}."},
+        ]
+    make({"cols": 4, "size": 18, "title": f"Horror VR Game: the view from inside a hiding spot, one of each kind ({setting} setting)",
+          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, {ran_on()}. The whole view of the player, flashlight on. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-hides" + tag)
+    # the spots whose view is left facing one flat wall: as left beside turned half round, room lit (the band only); then
+    # three of them with the room dark, turned to the room, as the player gets it beside the same brightened four times
+    BAND = [0, 0.37, 1, 0.63]; cells = []; walls = []
+    for h in spots:
+        l = BY.get(("hides", h["code"], setting))
+        if not l or not isinstance(l["measured"].get("view"), dict): continue
+        t = l["measured"]["view"]["lit"]
+        if t["asLeft"]["inTheBand"]["edges"] >= 0.02: continue
+        walls.append(h)
+        cells += [
+            {"file": pic(f"hide-{h['code']}-lit{tag}"), "crop": BAND, "words": f"{h['code']} {h['name']} ({h['kindName']}), as the game leaves the view on getting in: {n100(t['asLeft']['inTheBand']['edges'])} squares differ from the one beside."},
+            {"file": pic(f"hide-{h['code']}-lit-out{tag}"), "crop": BAND, "words": f"{h['code']} turned half round with the mouse: {n100(t['turnedRound']['inTheBand']['edges'])} squares differ. The line for {h['code']}: {l['result']}."},
+        ]
+    while len(cells) % 4: cells.append({"blank": True, "words": ""})
+    for h in [w for w in walls if w["code"] in ("H1", "H18")][:2]:
+        dk = BY[("hides", h["code"], setting)]["measured"]["view"]["dark"]
+        for way, name, words in (("asLeft", f"hide-{h['code']}-dark{tag}", "as the game leaves the view on getting in"), ("turnedRound", f"hide-{h['code']}-dark-out{tag}", "turned half round to the room")):
+            cells += [
+                {"file": pic(name), "words": f"{h['code']} {h['name']}, room dark, flashlight on, {words}: the whole view as the player gets it, nothing brightened. In the band the mean brightness is {dk[way]['inTheBand']['mean']} of 255; {n100(dk[way]['wholeView']['shareBrighterThan16'])} of the whole view is brighter than 16."},
+                {"file": pic(name), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."},
+            ]
+    make({"cols": 4, "size": 17, "title": f"Horror VR Game: hiding spots whose view is left facing a wall ({setting} setting)",
+          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, {ran_on()}. {len(walls)} of 23 spots, room's light on, the band of the view only (from inside, the rest of the frame is black). Left of each pair: as the game leaves the view. Right: turned half round. 'Squares differ': of the 8-pixel squares in the band, how many in 100 differ from the one beside by more than 8 of 255; under 2 is counted as one flat wall (my measure). Below: two of them with the room dark, flashlight on, each beside the same picture brightened four times. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-hides-walls" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest")}[k]()
+        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest")}[k]()
