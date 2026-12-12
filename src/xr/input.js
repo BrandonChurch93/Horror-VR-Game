@@ -62,7 +62,7 @@ export function makeInput() {
     const mx = dead(L?.axes[2] ?? 0), my = dead(-(L?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
-    P.x = mx; P.y = my; P.press = edge('panel', P.on && pressed(L, 0));
+    P.x = mx; P.y = my; { const pulled = edge('panel', pressed(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
     if (P.on || !tilt) { running = false; was.run = pressed(L, 3); } else if (edge('run', pressed(L, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';

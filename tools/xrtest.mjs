@@ -54,6 +54,11 @@ try {
   const { page, info, errors } = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed }, size);
   out.commit = info.commit; out.three = info.three;
   const xr = (f, arg) => page.evaluate(f, arg);
+  // the page's warnings are kept with where they came from (the harness keeps only its errors)
+  await xr(() => {
+    const w = console.warn.bind(console); window.__warned = [];
+    console.warn = (...t) => { const X = window.__gameXR, st = X ? X.state() : null; window.__warned.push({ text: t.map(String).join(' ').slice(0, 200), from: (new Error().stack ?? '').split('\n').slice(2, 7).map((l) => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '').replace(/\?[^:)]*/, '')).join(' < '), step: st?.step ?? null, presenting: st?.presenting ?? null, phase: st?.phase ?? null }); w(...t); };
+  });
   const state = async () => track(await xr(() => window.__gameXR.state()));
   // waits `steps` steps of the game and one picture more, and answers with the state then
   const after = async (steps) => track(await xr((n) => window.__gameXR.after(n), steps));
@@ -627,7 +632,10 @@ try {
   const both2 = async (v) => { await button('right', 'a-button', v); await button('right', 'b-button', v); };
   await button('right', 'a-button', 1); const oneOnly = await after(40);         // one button alone brings nothing up
   await button('right', 'a-button', 0); await after(2);
+  // the left trigger is already held when the panel comes up: that is not a press of the row it comes up on
+  await button('left', 'trigger', 1); await after(2);
   await both2(1); const tn1 = await until((s) => s.tune.open, 1800, 1); await both2(0);
+  const heldOpen = await after(4); await button('left', 'trigger', 0);
   const tn2 = await after(2), tnV = tn2.tune.at ? inView(tn2, [tn2.tune.at.x, tn2.tune.at.y, tn2.tune.at.z]) : { off: 999, far: 0 };
   const allThere = !!pagePanel && pagePanel.labels.every((l) => tn2.tune.labels.includes(l)) && pagePanel.buttons.every((l) => tn2.tune.labels.includes(l));
   const flick = async (x, y) => { await stick('left', x, y); await after(1); await stick('left', 0, 0); return after(1); };
@@ -640,6 +648,11 @@ try {
   const up1 = await flick(1, 0), up2 = await flick(1, 0);
   const inForce = await xr(() => ({ rules: window.__gameXR.rules.player.walk, field: [...document.querySelectorAll('#tuning label')].find((l) => l.querySelector('span')?.textContent === 'Walk')?.querySelector('input').value, log: (window.__gameXR.log()?.changes ?? []).filter((c) => c.path === 'player.walk').map((c) => c.value) }));
   await shot('tuning');
+  // the stick held to the right goes on by itself: one step at the push, then more without letting go
+  const STEP = up2.tune.row.value - up1.tune.row.value;
+  await stick('left', 1, 0); const heldUp = await until((s) => s.tune.row?.value >= up2.tune.row.value + 3 * STEP - 1e-9, 3000, 1); await stick('left', 0, 0); await after(1);
+  const heldBy = Math.round((heldUp.tune.row.value - up2.tune.row.value) / STEP);
+  let heldBack = heldUp; for (let i = 0; i < heldBy; i++) heldBack = await flick(-1, 0);
   // while the panel is up the stick does not walk the body, and the trigger uses nothing
   const stoodStill = Math.hypot(up2.game.x - tn0.game.x, up2.game.z - tn0.game.z);
   // away with it, and walk: the new speed is the game's
@@ -655,12 +668,13 @@ try {
     !!pagePanel && tn0.tune.has && !tn0.tune.open && !oneOnly.tune.open && tn1.tune.open && tn2.tune.open && tn2.tune.shown && allThere && tnV.off < 20 && Math.abs(tnV.far - N.tune.far) < 0.25
       && sw0.tune.row?.kind === 'check' && sw0.tune.row.value === false && sw1.tune.row.value === true && sw2.tune.row.value === false
       && walkRow.tune.row?.label === 'Walk' && walkRow.tune.row.value === RULES.player.walk && up2.tune.row.value === RULES.player.walk + 0.5 && inForce.rules === RULES.player.walk + 0.5 && Number(inForce.field) === inForce.rules && inForce.log.at(-1) === inForce.rules
+      && heldOpen.tune.open && heldOpen.tune.presses === 0 && heldBy >= 3 && heldBack.tune.row.value === up2.tune.row.value
       && stoodStill < 0.001 && !tn3.tune.open && Math.abs(newSpeed - (RULES.player.walk + 0.5)) < 0.01 && overBody < 0.001 && dn2.tune.row.value === RULES.player.walk && backTo === RULES.player.walk && !tn4.tune.open && !tn4.tune.shown,
-    pagePanel ? `A alone, held ${oneOnly.step - tn0.step} steps: nothing; A and B held: the board came up, \"${tn2.tune.title}\", ${r(tnV.far, 2)} m away, ${r(tnV.off, 0)} degrees off the middle of the view; it has every row of the page's panel: ${allThere} (${pagePanel.labels.length} numbers, ${pagePanel.buttons.length} buttons); the page's own panel is still hidden: ${!pagePanel.shown}; `
-      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
+    pagePanel ? `A alone, held ${oneOnly.step - tn0.step} steps: nothing; A and B held: the board came up, \"${tn2.tune.title}\", ${r(tnV.far, 2)} m away, ${r(tnV.off, 0)} degrees off the middle of the view; it has every row of the page's panel: ${allThere} (${pagePanel.labels.length} numbers, ${pagePanel.buttons.length} buttons); the page's own panel is still hidden: ${!pagePanel.shown}; it came up on the row \"${String(heldOpen.tune.row?.label).slice(0, 24)}\" with the left trigger already held: ${heldOpen.tune.presses} presses; `
+      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the stick then held to the right: ${heldBy} steps more without letting go (to ${heldUp.tune.row?.value}, in ${heldUp.step - up2.step} steps of the game), and ${heldBy} flicks back: ${heldBack.tune.row?.value}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
       + `the body moved ${r(stoodStill * 1000, 2)} mm while the stick worked the panel; A and B held again: the board went; walking then: ${r(newSpeed, 3)} m/s, the head ${r(overBody * 1000, 2)} mm from over the body; set back: ${backTo} m/s`
       : 'the page has no tuning panel',
-    'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check. Holding the stick to go on by itself is not checked');
+    'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check.');
   out.tuning = { rows: tn2.tune.rows, labels: tn2.tune.labels };
 
   // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
@@ -761,7 +775,10 @@ try {
     'the length of the night is changed for this page only');
 
   // nothing went wrong on the page
-  check('no page error', errors.length === 0, errors.length ? errors.join(' | ') : '0 errors');
+  const warned = await xr(() => window.__warned ?? []);
+  out.warnings = warned;
+  const kinds = [...new Set(warned.map((w) => w.text))];
+  check('no page error', errors.length === 0, `${errors.length ? errors.join(' | ') : '0 errors'}; ${warned.length} warnings${kinds.length ? `: ${kinds.map((k) => `"${k}" ${warned.filter((w) => w.text === k).length} times (at step ${warned.filter((w) => w.text === k).map((w) => `${w.step}${w.presenting ? ' in VR' : ' flat'}`).join(', ')})`).join('; ')}` : ''}`, 'a warning does not fail the check; where each came from is in out/xrtest.json');
   await page.close();
 } catch (e) {
   check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));
