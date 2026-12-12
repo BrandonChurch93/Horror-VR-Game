@@ -51,6 +51,11 @@ export const XR = {
                        // it moves is not, and a thing let go at it falls (R83). So a headset that draws fewer than 10 pictures a second cannot throw
     gain: 1,           // the thing leaves at the hand's speed times this (1: as fast as the hand)
   },
+  catch: {             // a catch in the headset: the creature is brought to the head (catchOnHead in index.js), and the light is turned onto it
+    light: [0.04, -0.08, 0],   // m to the right of, above and behind the middle of the eyes: where the light shines from, at the creature's
+                       // head, for the length of the lunge. Beside the head, where the flat game carries the flashlight (0.22, -0.2, -0.1),
+                       // it lit less than half of a head that is 0.44 m from the eyes (MEASURED, xrtest). How it looks in a headset is UNKNOWN
+  },
   hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out
     far: 0.5,          // m from the spot's place to the opening
     room: 0.6,         // m from the spot's place to the shell's sides and back

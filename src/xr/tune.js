@@ -34,6 +34,8 @@ function readPanel(t) {
   rows.push({ kind: 'check', label: () => bits.checks[0] || 'First night', get: (now) => now.firstNight, set: (v) => t.firstNight(v) });
   // the switch that turns the view to the way out on getting into a hiding spot (R66, R73): `stage.hide.turn`, which the page and the headset both read
   if (typeof t.hideTurn === 'function' && R.hideTurn !== undefined) rows.push({ kind: 'check', label: () => bits.checks[1] || 'Turn to the way out on hiding', get: (now) => now.hideTurn, set: (v) => t.hideTurn(v) });
+  // the switch that puts the flashlight out once the player is in a hiding spot (R86, night-09): `stage.hide.lightOff`
+  if (typeof t.hideLightOff === 'function' && R.hideLightOff !== undefined) rows.push({ kind: 'check', label: () => bits.checks[2] || 'Flashlight off once hidden', get: (now) => now.hideLightOff, set: (v) => t.hideLightOff(v) });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
@@ -42,7 +44,7 @@ function readPanel(t) {
   return { rows, note: bits.note ?? null, shape: shapeOf(R) };
 }
 // which rows there are: the board is made again when this changes
-const shapeOf = (R) => R.presets.join(',') + '|' + (R.hideTurn !== undefined ? 'h|' : '') + R.groups.map((grp) => grp.head + ':' + grp.rows.map((r) => r.path).join(',')).join('|');
+const shapeOf = (R) => R.presets.join(',') + '|' + (R.hideTurn !== undefined ? 'h|' : '') + (R.hideLightOff !== undefined ? 'l|' : '') + R.groups.map((grp) => grp.head + ':' + grp.rows.map((r) => r.path).join(',')).join('|');
 // the two things the page still has alone (see the note at the top); every one of them may be missing
 function pageBits() {
   const p = document.getElementById('tuning'); if (!p) return { checks: [] };
