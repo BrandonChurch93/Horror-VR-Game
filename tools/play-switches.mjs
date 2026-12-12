@@ -65,7 +65,7 @@ export async function run(ctx, opt = {}) {
       r.restLeftWhenPressed = round(off.t + COOL - n.t);
       if (r.restLeftWhenPressed < 2) { r.dead = { tooLate: true }; continue; }       // it has all but cooled already: the press would prove nothing
       await stand(i);
-      await P.screenIs((room) => window.__game.screen().prompt.length > 0, null, 8 * m);
+      await P.settle(() => true, null, 2);                   // two pictures drawn after the `put`: the words on the screen are this switch's
       const prompt = await promptNow(), s1 = await P.stepNow();
       await P.tap('KeyE');
       const dead = await P.until((e, room) => [].concat(e.sounds['dead switch'] ?? []).some((q) => q.room === room) || e.lit.includes(room), r.room, 12 * m, s1);

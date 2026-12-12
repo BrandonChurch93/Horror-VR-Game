@@ -12,18 +12,21 @@
 //   shut   stood at the way in; what the prompt says; E; the player is not hidden and not getting in; then S walks: not held
 // Pass 2, the view (drawn as a player gets it), each spot once: a picture from inside with the room dark, and one with the
 // room's light on (its switch pressed with E first).
-//   not black        a twentieth of the view or more is brighter than 16 of 255 with the room dark, as a player hiding gets it
-//                    (my measure; the kit gives none: a spot seen out of through a gap shows little, so the bar is low; the
-//                    share is given for the dark room and for the lit one)
-//   shows the room   a twentieth of the view or more changes by more than 12 of 255 when the room's light comes on
+// room's light on (its switch pressed with E first), each as the game leaves the view and turned half round with the mouse.
+//   not black        a twentieth of the whole view or more is brighter than 16 of 255 with the room dark, in the better of
+//                    the two directions (my measure; the kit gives none: the view from inside is a band across the frame,
+//                    about a fifth of it, so the bar is low; the numbers of both directions are in the line)
+//   shows the room   with the light on, in one direction: a twentieth of the whole view or more changes by more than 12 of
+//                    255, and the band holds more than one flat surface (2 in 100 pairs of 8-pixel squares differ by > 8)
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, say } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say } from './play-lib.mjs';
 
 export const kind = 'hides';
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
-  const LIST = all.things.hides.things, ENTER = rules.player.hideEnter, EXIT = rules.player.hideExit;
+  const WHO = opt.who ? opt.who.split(',') : null;                       // --who H1,H18: only those spots (a part of the kind)
+  const LIST = all.things.hides.things.filter((h) => !WHO || WHO.includes(h.code)), ENTER = rules.player.hideEnter, EXIT = rules.player.hideExit;
   const pair = all.seeds.hidingSpots.seeds ?? all.seeds.hidingSpots.fewest ?? [8, 16];
   const seeds = opt.seed !== undefined ? [opt.seed] : pair;
   const errors = [], nights = [];
@@ -40,21 +43,22 @@ export async function run(ctx, opt = {}) {
       if ((await P.last()).over) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, opt.look ?? 'quick'); await P.start(); note.restarts++; }
       const s0 = await P.stepNow();
       const put = await P.put(g.node[0], g.node[1], g.x, g.z);
-      await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8 * m);
-      const prompt = (await P.screen()).prompt;
+      // the words on the screen are those of this spot only once a picture has been drawn after the `put`: wait for its name
+      const named = await P.screenIs((name) => window.__game.screen().prompt.includes(name), h.name, 8 * m);
+      const prompt = (await P.screen()).prompt, sE = await P.stepNow();
       await P.tap('KeyE');
       if (isShut) {
         await P.steps(stepsFor(ENTER) + 2 * m);
-        const rec = await P.record(s0), said = [...new Set(rec.map((e) => e.said).filter(Boolean))];
+        const rec = await P.record(sE), said = [...new Set(rec.map((e) => e.said).filter(Boolean))];
         const hidden = rec.some((e) => e.player.hidden || e.player.gettingIn);
         const a = await P.last();
         await P.down('KeyS'); const walked = await P.until((e) => e.player.pace !== 'still', null, 8 * m); await P.up('KeyS');
         const b = await P.last();
-        res[h.code].shut = { seed, put, prompt, said, hiddenOrGettingIn: hidden, walksAway: !!walked, moved: round(Math.hypot(b.x - a.x, b.z - a.z)), wait: m };
+        res[h.code].shut = { seed, put, prompt, promptNamesIt: named, said: said.filter((w) => w.includes(h.name)), saysSo: said.some((w) => w.includes(h.name)) || (named && !/^E:/.test(prompt)), hiddenOrGettingIn: hidden, walksAway: !!walked, moved: round(Math.hypot(b.x - a.x, b.z - a.z)), wait: m };
       } else {
         const inn = await P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, stepsFor(ENTER) + 8 * m, s0);
         const rec = await P.record(s0), g0 = rec.find((e) => e.player.gettingIn), snd = rec.find((e) => e.sounds['in hiding']);
-        const r = { seed, put, prompt, wait: m, hidden: !!inn, enterSeconds: inn && g0 ? round((inn.step - g0.step) * DT) : null, enterWanted: ENTER, sound: snd ? [].concat(snd.sounds['in hiding'])[0] : null, soundAt: snd ? round(snd.t - (g0?.t ?? snd.t)) : null, eyeInside: inn?.eye ?? null, promptInside: null };
+        const r = { seed, put, prompt, promptNamesIt: named, wait: m, hidden: !!inn, enterSeconds: inn && g0 ? round((inn.step - g0.step) * DT) : null, enterWanted: ENTER, sound: snd ? [].concat(snd.sounds['in hiding'])[0] : null, soundAt: snd ? round(snd.t - (g0?.t ?? snd.t)) : null, eyeInside: inn?.eye ?? null, promptInside: null };
         if (inn) {
           await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8 * m);
           r.promptInside = (await P.screen()).prompt;
@@ -70,7 +74,9 @@ export async function run(ctx, opt = {}) {
             r.walksAway = !!walked; r.moved = round(Math.hypot(b.x - a.x, b.z - a.z));
           }
         }
-        r.over = (await P.last()).over;
+        const end = await P.last(); r.over = end.over; r.nightAt = end.t;
+        if (end.over) r.nightEndedBy = end.result ?? null;                      // a creature ended the night while this spot was tried
+        if (res[h.code].open) r.earlierTry = { ...res[h.code].open, earlierTry: undefined };   // what the try before this one gave
         res[h.code].open = r;
         say(h.code, 'open: in', r.enterSeconds, 'out', r.exitSeconds, 'sound', JSON.stringify(r.sound));
       }
@@ -93,55 +99,128 @@ export async function run(ctx, opt = {}) {
     }
   }
 
+  // a spot that can be shut but is open in both nights of the pair (one of the three optional spots): the smallest seed that
+  // shuts it, found in Node (tools/play-seeds.mjs, no browser), and the shut part only is tried there
+  if (opt.seed === undefined) {
+    const { nightOf } = await import('./play-seeds.mjs');
+    for (const h of LIST) {
+      if (res[h.code].shut || h.openEveryNight) continue;
+      let extra = null;
+      for (let s = 0; s < 200 && extra === null; s++) if (nightOf(s, () => ({ x: 0, y: 0 }), 0).shut.includes(h.code)) extra = s;
+      if (extra === null) continue;
+      for (let k = 0; k < 3; k++) { await mechanics(extra, 2 ** k, [h.code]); tries[h.code] = Math.max(tries[h.code] ?? 0, k + 1); if (shutOk(h)) break; }
+      say(h.code, 'shut in seed', extra, JSON.stringify(res[h.code].shut));
+    }
+  }
+
   // ---- pass 2: the view from inside, drawn as a player gets it ----
+  // The game shows the view from a hiding spot as a band across the frame; the mouse still turns it (MEASURED). So each spot
+  // gives four pictures: room dark and room lit, each as the game leaves the view on getting in (facing the way the player
+  // walked in) and turned half round with the mouse (facing back out).
   if (!opt.noviews) {
     const todo = new Set(LIST.map((h) => h.code));
     for (const seed of seeds) {
       let P = await openPage(ctx, seed, 'full'); await P.start();
       const T = await P.things(), shut = (await P.night()).hides.shut, note = { seed, look: 'full', views: [], restarts: 0 };
+      let mx = P.size.width / 2;
+      // half a turn with the real mouse. The first time: a move, the yaw it gave, then the rest. After that the pixels for half
+      // a turn are known and it is one move (a room's light holds 25 s of the night, and every picture drawn costs some of it).
+      let half = null;
+      const turnRound = async () => {
+        const y0 = (await P.last()).yaw, cy = P.size.height / 2;
+        if (half === null) {
+          mx += 1000; await P.page.mouse.move(mx, cy, { steps: 8 }); await P.steps(2);
+          const y1 = (await P.last()).yaw, per = Math.abs(y1 - y0) / 1000;
+          if (per > 0) { const rest = Math.round((Math.PI - Math.abs(y1 - y0)) / per); mx += rest; await P.page.mouse.move(mx, cy, { steps: 8 }); await P.steps(2); half = 1000 + rest; }
+        } else { mx += half; await P.page.mouse.move(mx, cy, { steps: 4 }); await P.steps(1); }
+        return round(Math.abs((await P.last()).yaw - y0), 2);
+      };
       for (const h of LIST) {
         if (!todo.has(h.code) || shut.includes(h.code)) continue;
         todo.delete(h.code);
         const g = T.hides.find((q) => q.code === h.code), sw = T.switches.find((s) => s.room === h.room), v = { seed };
         const getIn = async () => { const s0 = await P.stepNow(); await P.put(g.node[0], g.node[1], g.x, g.z); await P.tap('KeyE'); return P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, stepsFor(ENTER) + 16, s0); };
         const getOut = async () => { await P.tap('KeyE'); return P.until((e) => !e.player.hidden && !e.player.gettingOut, null, stepsFor(EXIT) + 16); };
-        for (let k = 0; k < 2 && !v.lit; k++) {
+        // a picture counts only if, right after it was drawn, the night is still on and the player is still in this spot: a
+        // creature that ends the night between two pictures would otherwise give a picture of the catch or of the title
+        const inside = async (what) => {
+          const e = await P.last();
+          if (!e.over && e.player.hidden === h.code) return true;
+          (v.brokenOff ??= []).push({ at: what, nightAt: e.t, over: e.over, endedBy: e.result ?? null, hidden: e.player.hidden ?? null });
+          return false;
+        };
+        for (let k = 0; k < 3 && !v.lit; k++) {
           const n = await P.last();
-          if (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; }
+          if (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
           const a = await getIn(); if (!a) continue;
-          const pngDark = await P.png(`hide-${h.code}-dark`), sa = await P.last();
-          v.dark = { png: pngDark, t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye };
+          const sa = await P.last();
+          const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, asLeft: { png: await P.png(`hide-${h.code}-dark`) } };
+          if (!(await inside('room dark, as left'))) continue;
+          dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out`) };
+          if (!(await inside('room dark, turned round'))) continue;
+          v.dark = dark;
           if (!(await getOut())) continue;
           const s0 = await P.stepNow();
           await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE');
           const on = await P.until((e, room) => e.lit.includes(room), h.room, 16, s0);
           const b = await getIn(); if (!b) continue;
-          const pngLit = await P.png(`hide-${h.code}-lit`), sb = await P.last();
-          v.lit = { png: pngLit, t: sb.t, roomLit: !!on && sb.lit.includes(h.room) };
+          const sb = await P.last();
+          const lit = { t: sb.t, asLeft: { png: await P.png(`hide-${h.code}-lit`), roomLit: !!on && (await P.last()).lit.includes(h.room) } };
+          if (!(await inside('room lit, as left'))) continue;
+          lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out`) };
+          lit.turnedRound.roomLit = !!on && (await P.last()).lit.includes(h.room);
+          if (!(await inside('room lit, turned round'))) continue;
+          v.lit = lit;
           await getOut();
         }
-        res[h.code].view = v; note.views.push(h.code); say(h.code, 'view', !!v.dark, !!v.lit);
+        // the light went out before the picture turned round was taken (it holds 25 s): that picture again in a night of its
+        // own, turned round at once
+        if (v.lit && !v.lit.turnedRound.roomLit) {
+          errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2;
+          const s0 = await P.stepNow();
+          await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE');
+          const on = await P.until((e, room) => e.lit.includes(room), h.room, 16, s0);
+          if (await getIn()) {
+            const before = v.lit.turnedRound;
+            v.lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out`), takenAgain: 'in a night of its own: the room\'s light had gone out before the first one was taken' };
+            v.lit.turnedRound.roomLit = !!on && (await P.last()).lit.includes(h.room);
+            if (!(await inside('room lit, turned round, taken again'))) v.lit.turnedRound = before;
+            else await getOut();
+          }
+        }
+        v.lit && (v.lit.roomLit = v.lit.asLeft.roomLit || v.lit.turnedRound.roomLit);
+        res[h.code].view = v; note.views.push(h.code); say(h.code, 'view', !!v.dark, !!v.lit, 'turned', v.dark?.turnedRound?.turned, v.lit?.turnedRound?.turned);
       }
       errors.push(...P.errors); await P.close(); nights.push(note);
     }
     for (const h of LIST) {
       const v = res[h.code].view; if (!v) continue;
+      if (!v.dark || !v.lit) { for (const o of [v.dark, v.lit]) for (const w of ['asLeft', 'turnedRound']) if (o?.[w]) delete o[w].png; continue; }
       const whole = { view: [0, 0, 1, 1] };
-      if (v.dark) { const r = (await read(ctx, v.dark.png, whole)).parts.view; v.dark = { ...v.dark, png: undefined, mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95, thumb: r.thumb }; }
-      if (v.lit) { const r = (await read(ctx, v.lit.png, whole)).parts.view; v.lit = { ...v.lit, png: undefined, mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95, thumb: r.thumb }; }
-      v.shareChangedByTheRoomLight = v.dark && v.lit ? changed(v.dark.thumb, v.lit.thumb) : null;
-      if (v.dark) delete v.dark.thumb; if (v.lit) delete v.lit.thumb;
+      // the band is found in the lit pictures (the brighter of the two), and the same rows are read in all four
+      const found = [await band(ctx, v.lit.asLeft.png), await band(ctx, v.lit.turnedRound.png)].filter((f) => f.rows).sort((p, q) => (q.rows[1] - q.rows[0]) - (p.rows[1] - p.rows[0]))[0];
+      v.band = found ? { rows: found.rows, shareOfTheFrame: found.shareOfTheFrame } : null;
+      const thumbs = {};
+      for (const [lightName, o] of [['dark', v.dark], ['lit', v.lit]]) for (const way of ['asLeft', 'turnedRound']) {
+        const r = (await read(ctx, o[way].png, whole)).parts.view, inBand = found ? await band(ctx, o[way].png, found.rows) : null;
+        thumbs[lightName + way] = r.thumb;
+        o[way] = { ...(o[way].turned !== undefined ? { turnedRadians: o[way].turned } : {}), ...(o[way].roomLit !== undefined ? { roomLit: o[way].roomLit } : {}), ...(o[way].takenAgain ? { takenAgain: o[way].takenAgain } : {}), wholeView: { mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95 }, inTheBand: inBand && { mean: inBand.mean, brighterThan16: inBand.brighterThan16, edges: inBand.edges } };
+      }
+      v.shareChangedByTheRoomLight = { asLeft: changed(thumbs.darkasLeft, thumbs.litasLeft), turnedRound: changed(thumbs.darkturnedRound, thumbs.litturnedRound) };
     }
   }
 
   // ---- the lines ----
+  // the player can turn the view inside, so the view is judged in the better of its two directions; both are in the line
+  const WAYS = ['asLeft', 'turnedRound'];
+  const BEST = (v, fn) => !!v && !!v.dark?.asLeft?.wholeView && !!v.lit?.asLeft?.wholeView && WAYS.some(fn);
   for (const h of LIST) {
     const r = res[h.code], v = r.view;
     const ok = {
       getsIn: !!r.open && r.open.hidden && r.open.enterSeconds !== null && r.open.enterSeconds <= ENTER + DT,
       sound: !!r.open && r.open.sound?.spot === h.code && !!r.open.sound?.noisy === (h.entry === 'noisy'),
       getsOut: !!r.open && !!r.open.out && r.open.exitSeconds !== null && r.open.exitSeconds <= EXIT + DT && !!r.open.walksAway,
-      ...(opt.noviews ? {} : { notBlack: !!v && (v.dark?.shareBrighterThan16 ?? 0) >= 0.05, showsTheRoom: !!v && v.lit?.roomLit === true && v.shareChangedByTheRoomLight >= 0.05 }),
+      ...(opt.noviews ? {} : { notBlack: BEST(v, (w) => v.dark[w].wholeView.shareBrighterThan16 >= 0.05), showsTheRoom: BEST(v, (w) => v.lit[w].roomLit === true && v.shareChangedByTheRoomLight[w] >= 0.05 && (v.lit[w].inTheBand?.edges ?? 0) >= 0.02) }),
       shutNeverTraps: shutOk(h),
     };
     const pass = Object.values(ok).every(Boolean);
@@ -153,5 +232,10 @@ export async function run(ctx, opt = {}) {
     });
   }
   line('errors', 'no page errors in the nights of the hiding spots', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { seeds, nights, measure: { notBlack: 'mine, not the kit\'s: a twentieth of the view or more brighter than 16 of 255 with the room dark', showsTheRoom: 'mine, not the kit\'s: a twentieth of the view or more changes by more than 12 of 255 when the room light comes on' } } };
+  return { lines: L.lines, run: { seeds, nights, measure: {
+    theBand: 'MEASURED: from inside, the game shows the view as a band across the frame (its share of the frame is in each line) and the mouse still turns it',
+    notBlack: 'mine, not the kit\'s: with the room dark, a twentieth of the whole view or more (about a quarter of the band) is brighter than 16 of 255, in the view as the game leaves it or turned half round with the mouse',
+    showsTheRoom: 'mine, not the kit\'s: with the room\'s light on, in the same direction, a twentieth of the whole view or more changes by more than 12 of 255 against the dark picture, and 2 in 100 or more of the pairs of 8-pixel squares side by side in the band differ by more than 8 of 255 (more than one flat wall)',
+    seenWithoutTurning: 'in each line: `asLeft` is what the player sees on getting in without touching the mouse',
+  } } };
 }
