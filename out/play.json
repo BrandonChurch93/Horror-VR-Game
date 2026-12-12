@@ -19694,120 +19694,6 @@
   },
   {
    "kind": "faults",
-   "id": "J1",
-   "setting": "desktop",
-   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 7,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 2.25,
-    "starts": {
-     "fault": "J1",
-     "at": 48.5,
-     "searchSaid": 48.5,
-     "sound": [
-      "J1"
-     ],
-     "room": "plant",
-     "holdSeconds": 3,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "dark": true
-     },
-     "state": {
-      "dark": true,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:55 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)",
-     "namesIt": true,
-     "t": 112
-    },
-    "putAtTheFault": true,
-    "prompt": "Hold E: Open the panel and throw the big lever back up (3.0 s)",
-    "feet": {
-     "workedOnFrom": 155,
-     "stoppedAt": 156,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.27,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 159.75,
-     "heldSeconds": 1.75,
-     "wantedSeconds": 3,
-     "feetStill": true,
-     "sound": [
-      "J1"
-     ],
-     "soundWhileWorking": 7,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 1.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 3,
-     "theFaultsSeconds": 3
-    },
-    "sheetDone": {
-     "words": "1:41 AM =—s Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 204.25
-    },
-    "creatures": [
-     {
-      "id": "lamp",
-      "mode": "patrol",
-      "room": "plant",
-      "far": 50.23
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "b5b8df1"
-  },
-  {
-   "kind": "faults",
    "id": "J2",
    "setting": "desktop",
    "what": "J2, The phone keeps ringing (Staff room): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
@@ -20221,147 +20107,6 @@
      "sheetDone": true
     },
     "tries": 3,
-    "slow": "passed only with a longer wait: a slow machine, not a fault"
-   },
-   "commit": "b5b8df1"
-  },
-  {
-   "kind": "faults",
-   "id": "J6",
-   "setting": "desktop",
-   "what": "J6, The motion sensor keeps tripping (Armour hall): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "wait": 2,
-    "nightSaid": 3,
-    "putAtSecond": 1.5,
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25,
-     "sound": [
-      "J6"
-     ],
-     "room": "armour",
-     "holdSeconds": 4,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "strobe": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "lamp"
-     ],
-     "state": [
-      {
-       "who": "lamp",
-       "rooms": [
-        "armour",
-        "corridor"
-       ]
-      }
-     ],
-     "awakeThen": [
-      "lamp"
-     ]
-    },
-    "sheetOpen": {
-     "words": "12:23 AM Camera 1 of 9: Lobby Broken: The motion sensor keeps tripping (Armour hall)",
-     "namesIt": true,
-     "t": 48
-    },
-    "putAtTheFault": true,
-    "prompt": "Hold E: Key in the reset on the wall panel (4.0 s)",
-    "feet": {
-     "workedOnFrom": 54.25,
-     "stoppedAt": 55.25,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.23,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 60,
-     "heldSeconds": 2.75,
-     "wantedSeconds": 4,
-     "feetStill": true,
-     "sound": [
-      "J6"
-     ],
-     "soundWhileWorking": 11,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 2.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 4,
-     "theFaultsSeconds": 4
-    },
-    "sheetDone": {
-     "words": "12:33 AM =s Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 69.5
-    },
-    "creatures": [
-     {
-      "id": "lamp",
-      "mode": "search",
-      "room": "armour",
-      "far": 29.39
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 2,
     "slow": "passed only with a longer wait: a slow machine, not a fault"
    },
    "commit": "b5b8df1"
@@ -20879,122 +20624,6 @@
   },
   {
    "kind": "faults",
-   "id": "J11",
-   "setting": "desktop",
-   "what": "J11, The cameras drop out (Security office): starts when the night says; its effect is in the state; E held 8 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the Plant room breaker (J1)",
-    "wait": 4,
-    "nightSaid": 3,
-    "putAtTheStand": true,
-    "putAtSecond": 1.5,
-    "starts": {
-     "fault": "J11",
-     "at": 52.75,
-     "searchSaid": 52.75,
-     "sound": [
-      "J11"
-     ],
-     "room": "office",
-     "holdSeconds": 8,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "camerasOut": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": true,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:29 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
-     "namesIt": true,
-     "t": 61
-    },
-    "putAtTheFault": true,
-    "prompt": "Hold E: Restart the recorder and wait for it to boot (8.0 s)",
-    "feet": {
-     "workedOnFrom": 66.25,
-     "stoppedAt": 67.25,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.23,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 76,
-     "heldSeconds": 6.75,
-     "wantedSeconds": 8,
-     "feetStill": true,
-     "sound": [
-      "J11"
-     ],
-     "soundWhileWorking": 27,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 6.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 8,
-     "theFaultsSeconds": 8
-    },
-    "sheetDone": {
-     "words": "12:41 AM =—s Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 85
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "antiq",
-      "far": 29.03
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 3,
-    "slow": "passed only with a longer wait: a slow machine, not a fault"
-   },
-   "commit": "b5b8df1"
-  },
-  {
-   "kind": "faults",
    "id": "J12",
    "setting": "desktop",
    "what": "J12, A tap is left running (Restrooms): starts when the night says; its effect is in the state; E held 2 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
@@ -21302,17 +20931,6 @@
      "sheetDone": true
     },
     "tries": 1
-   },
-   "commit": "34a3896"
-  },
-  {
-   "kind": "faults",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the faults",
-   "result": "PASS",
-   "measured": {
-    "errors": []
    },
    "commit": "34a3896"
   },
@@ -22935,6 +22553,386 @@
     "errors": []
    },
    "commit": "34a3896"
+  },
+  {
+   "kind": "faults",
+   "id": "J1",
+   "setting": "desktop",
+   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
+   "result": "PASS",
+   "measured": {
+    "seed": 7,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5.5,
+    "starts": {
+     "fault": "J1",
+     "at": 48.5,
+     "searchSaid": 48.5,
+     "sound": [
+      "J1"
+     ],
+     "room": "plant",
+     "holdSeconds": 3,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "dark": true
+     },
+     "state": {
+      "dark": true,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "12:25 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)",
+     "namesIt": true,
+     "t": 53.75
+    },
+    "putAtTheFault": true,
+    "prompt": "Hold E: Open the panel and throw the big lever back up (3.0 s)",
+    "feet": {
+     "workedOnFrom": 61.5,
+     "stoppedAt": 61.75,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 65,
+     "heldSeconds": 2.5,
+     "wantedSeconds": 3,
+     "feetStill": true,
+     "sound": [
+      "J1"
+     ],
+     "soundWhileWorking": 10,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 2.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 3,
+     "theFaultsSeconds": 3
+    },
+    "sheetDone": {
+     "words": "12:34 AM =: Camera 1 of 9: Lobby Nothing broken right now.",
+     "stillNamesIt": false,
+     "t": 70
+    },
+    "creatures": [
+     {
+      "id": "lamp",
+      "mode": "patrol",
+      "room": "plant",
+      "far": 51.54
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "b0b2a30"
+  },
+  {
+   "kind": "faults",
+   "id": "J6",
+   "setting": "desktop",
+   "what": "J6, The motion sensor keeps tripping (Armour hall): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5.5,
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25,
+     "sound": [
+      "J6"
+     ],
+     "room": "armour",
+     "holdSeconds": 4,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "strobe": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "lamp"
+     ],
+     "state": [
+      {
+       "who": "lamp",
+       "rooms": [
+        "armour",
+        "corridor"
+       ]
+      }
+     ],
+     "awakeThen": [
+      "lamp"
+     ]
+    },
+    "sheetOpen": {
+     "words": "12:22 AM Camera 1 of 9: Lobby Broken: The motion sensor keeps tripping (Armour hall)",
+     "namesIt": true,
+     "t": 45
+    },
+    "putAtTheFault": true,
+    "prompt": "Hold E: Key in the reset on the wall panel (4.0 s)",
+    "feet": {
+     "workedOnFrom": 50.5,
+     "stoppedAt": 50.75,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.37,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 55,
+     "heldSeconds": 3.5,
+     "wantedSeconds": 4,
+     "feetStill": true,
+     "sound": [
+      "J6"
+     ],
+     "soundWhileWorking": 14,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 3.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 4,
+     "theFaultsSeconds": 4
+    },
+    "sheetDone": {
+     "words": "12:29 AM =s-« Camera 1 of 9: Lobby Nothing broken right now.",
+     "stillNamesIt": false,
+     "t": 60.5
+    },
+    "creatures": [
+     {
+      "id": "lamp",
+      "mode": "patrol",
+      "room": "armour",
+      "far": 24.86
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "b0b2a30"
+  },
+  {
+   "kind": "faults",
+   "id": "J11",
+   "setting": "desktop",
+   "what": "J11, The cameras drop out (Security office): starts when the night says; its effect is in the state; E held 8 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the Plant room breaker (J1)",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtTheStand": true,
+    "putAtSecond": 4.5,
+    "starts": {
+     "fault": "J11",
+     "at": 52.75,
+     "searchSaid": 52.75,
+     "sound": [
+      "J11"
+     ],
+     "room": "office",
+     "holdSeconds": 8,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "camerasOut": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": true,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
+     "namesIt": true,
+     "t": 57.25
+    },
+    "putAtTheFault": true,
+    "prompt": "Hold E: Restart the recorder and wait for it to boot (8.0 s)",
+    "feet": {
+     "workedOnFrom": 66.75,
+     "stoppedAt": 67,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.27,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 75.25,
+     "heldSeconds": 7.5,
+     "wantedSeconds": 8,
+     "feetStill": true,
+     "sound": [
+      "J11"
+     ],
+     "soundWhileWorking": 30,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 7.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 8,
+     "theFaultsSeconds": 8
+    },
+    "sheetDone": {
+     "words": "12:39 AM = Camera 1 of 9: Lobby Nothing broken right now.",
+     "stillNamesIt": false,
+     "t": 80.5
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "hall",
+      "far": 27.38
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "b0b2a30"
+  },
+  {
+   "kind": "faults",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the faults",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "b0b2a30"
   }
  ],
  "run": {
@@ -23076,7 +23074,7 @@
     "J11": 5,
     "J12": 33
    },
-   "commit": "34a3896",
+   "commit": "b0b2a30",
    "pass": 14,
    "fail": 0,
    "notTested": 0,
