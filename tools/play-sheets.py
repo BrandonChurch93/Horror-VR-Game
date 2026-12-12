@@ -200,23 +200,61 @@ def meets(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each fault in the night in which it breaks first. Left, the player stood back from it, facing it; right, stood where the game stands a player at it. The words at the foot of each picture are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-faults" + tag)
 
-def dock(setting="desktop"):
-    """The three creatures in the loading dock (the first rough room), flashlight off, five metres off: as the player gets it,
-    the same brightened four times, and with the flashlight on. One sheet a Play setting."""
+def dock(setting="desktop", where="dock"):
+    """The three creatures in a rough room (the loading dock, the first; the Armour hall, the second), flashlight off, five
+    metres off: as the player gets it, the same brightened four times, and with the flashlight on. One sheet a room and a
+    Play setting."""
     tag = "" if setting == "desktop" else "-" + setting
+    room = {"dock": "the loading dock", "armour": "the Armour hall", "antiq": "Antiquities"}[where]
     names = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}; rows = [[], [], []]
-    run = PLAY["run"]["dock" + ("" if setting == "desktop" else "@" + setting)]
+    run = PLAY["run"][where + ("" if setting == "desktop" else "@" + setting)]
+    # --from=file: lines of a run kept out of the record with --to take the place of the record's (said in the words)
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    over = {l["id"]: l for l in json.load(open(os.path.join(ROOT, src)))["lines"] if l["kind"] == where and l.get("setting", "desktop") == setting} if src else {}
     for c in ["statue", "lamp", "listener"]:
-        l = BY.get(("dock", c, setting))
-        if not l or not os.path.exists(pic(f"dock-{c}{tag}")): continue
+        l = over.get(c) or BY.get((where, c, setting))
+        if not l or not os.path.exists(pic(f"{where}-{c}{tag}")): continue
         m = l["measured"]; o = m.get("off") or {}; d = o.get("differs") or {}; f2 = (o.get("fainter") or {}).get("moreThan2") or {}; on = m.get("on") or {}; dn = on.get("differs") or {}
-        rows[0].append({"file": pic(f"dock-{c}{tag}"), "words": f"{l['result']}. {names[c]} in the loading dock, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}). {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more."})
-        rows[1].append({"file": pic(f"dock-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
-        if os.path.exists(pic(f"dock-{c}-flashlight{tag}")):
-            rows[2].append({"file": pic(f"dock-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
-    make({"cols": 3, "title": f"Horror VR Game: the three creatures in the loading dock, flashlight off ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
-          "cells": rows[0] + rows[1] + rows[2]}, "sheet-dock" + tag)
+        rows[0].append({"file": pic(f"{where}-{c}{tag}"), "words": f"{l['result']}. {names[c]} in {room}, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}){', seen from in front' if (m.get('lookedFrom') or {}).get('degreesOffTheLineToWhereThePlayerStood') is not None else ''}. {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more."})
+        rows[1].append({"file": pic(f"{where}-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
+        if os.path.exists(pic(f"{where}-{c}-flashlight{tag}")):
+            rows[2].append({"file": pic(f"{where}-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
+    extra = []; commits = sorted({(over.get(c) or BY.get((where, c, setting)) or {}).get("commit", "?") for c in ["statue", "lamp", "listener"]})
+    side = {"armour": "the run of 2:08 AM MT on 4e01970), 5 m off, flashlight off. 20 squares differ by more than 12, by 17.4 on average (451 by more than 2): its own 11.2 of 255, behind them 23.5. That would pass my measure, barely.",
+            "dock": "the run of 2:04 AM MT on 4e01970), 5 m off, flashlight off. 191 squares differ by more than 12, by 21.3 on average: its own 8.9 of 255, behind them 30.2. That passes my measure too."}
+    if where in side and setting == "desktop" and os.path.exists(pic(f"{where}-statue-side")):
+        # the Statue seen from the side (the runs of 2:04 and 2:08 AM MT, Dec 12, on 4e01970, before the line was changed to look
+        # at it from in front): the picture was written over by the later runs; this is the copy kept of it, and its numbers
+        # are that run's (out/work/play-after-run-dock-desktop-4.json and -armour-desktop-3.json, not in the record any more)
+        w1 = f"For contrast, not the line: the Statue in the same room seen from the side, arms showing ({side[where]}"
+        extra = [{"file": pic(f"{where}-statue-side"), "words": w1}, {"file": pic(f"{where}-statue-side"), "gain": 4, "words": "The side view brightened four times."}]
+    rows[2] += extra
+    make({"cols": 3, "title": f"Horror VR Game: the three creatures in {room}, flashlight off ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
+          "cells": rows[0] + rows[1] + rows[2]}, f"sheet-{where}" + tag)
+
+def rough(setting="desktop"):
+    """The view from inside the hiding spots of the two rough rooms (H1, H2 in the loading dock; H11, H12 in the Armour hall),
+    room dark: as the player gets it, the same brightened four times, and with the room's light on. The lines are read from
+    the file given with --from (a run kept out of the record with --to), or from the record."""
+    tag = "" if setting == "desktop" else "-" + setting
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    data = json.load(open(os.path.join(ROOT, src))) if src else PLAY; lines = data["lines"]
+    by = {l["id"]: l for l in lines if l["kind"] == "hides" and l.get("setting", "desktop") == setting}
+    names = {h["code"]: h for h in PLAY["things"]["hides"]["things"]}; rows = [[], [], []]; commits = set()
+    # --codes=H17,H18: other spots (Antiquities, the fourth rough room, play-10); the sheet is then named after them
+    codes = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--codes=")), ["H1", "H2", "H11", "H12"])
+    for c in codes:
+        l = by.get(c)
+        if not l or not isinstance(l["measured"].get("view"), dict) or not os.path.exists(pic(f"hide-{c}-dark{tag}")): continue
+        v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
+        a = d["asLeft"]; b = d["turnedRound"]
+        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, flashlight on, as the game leaves the view on getting in, as the player gets it. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in the better direction. Mean brightness in the band {a['inTheBand']['mean']} of 255."})
+        rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+        rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
+    make({"cols": len(rows[0]) or 1, "title": f"Horror VR Game: the view from inside the hiding spots {"of the two rough rooms" if codes[0] == "H1" else " and ".join(codes) + " of a rough room"}, room dark ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
+          "cells": rows[0] + rows[1] + rows[2]}, "sheet-rough-hides" + ("" if codes[0] == "H1" else "-" + "-".join(codes)) + tag)
 
 def dawn(setting="desktop"):
     """Dawn: the frames of the dawn in a row (0.5 s a frame), then the title with its line."""
@@ -234,4 +272,4 @@ def dawn(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"dock": dock, "dock-quest": lambda: dock("quest"), "cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()

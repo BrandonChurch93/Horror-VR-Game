@@ -61,6 +61,11 @@ export function buildTuning(c) {
   hb.onchange = () => apply('stage.hide.turn', hb.checked, 'hiding switch');
   const setHideTurn = (on) => { if (!!on !== hb.checked) { hb.checked = !!on; hb.onchange(); } return hb.checked; };
   hn.append(hb, ' Turn to the way out on hiding'); panel.append(hn);
+  // and one more of the same kind: once in a hiding spot the flashlight is switched off (F switches it on again, at the player's own risk)
+  const ln = el('label', 'display:block;margin:6px 0'); const lb = document.createElement('input'); lb.type = 'checkbox'; lb.checked = c.live.stage.hide.lightOff !== false;
+  lb.onchange = () => apply('stage.hide.lightOff', lb.checked, 'hiding switch');
+  const setHideLightOff = (on) => { if (!!on !== lb.checked) { lb.checked = !!on; lb.onchange(); } return lb.checked; };
+  ln.append(lb, ' Flashlight off once hidden'); panel.append(ln);
   for (const [head, rows] of KNOBS) {
     panel.append(el('div', 'margin-top:8px;color:#e6c79a', head));
     for (const [path, label] of rows) {
@@ -94,9 +99,9 @@ export function buildTuning(c) {
     note.textContent = `Saved: ${a.download}`;
   };
   return {
-    panel, log, apply, usePreset, setFirstNight, setHideTurn,
+    panel, log, apply, usePreset, setFirstNight, setHideTurn, setHideLightOff,
     // what the panel shows, without the page: its title, the presets and the one in force, the first-night switch, and every number in its groups
-    rows: () => ({ title: title.textContent, presets: Object.keys(buttons), preset, firstNight, hideTurn: c.live.stage.hide.turn !== false, shown: panel.style.display !== 'none',
+    rows: () => ({ title: title.textContent, presets: Object.keys(buttons), preset, firstNight, hideTurn: c.live.stage.hide.turn !== false, hideLightOff: c.live.stage.hide.lightOff !== false, shown: panel.style.display !== 'none',
       groups: KNOBS.map(([head, rows]) => ({ head, rows: rows.map(([path, label]) => ({ path, label, value: get(c.live, path) })) })) }),
     show(on = true) { panel.style.display = on ? 'block' : 'none'; return on; },
     source(words) { title.textContent = words?.tune ?? 'Tuning'; },
