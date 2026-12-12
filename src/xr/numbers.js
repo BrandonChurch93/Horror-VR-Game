@@ -62,6 +62,14 @@ export const XR = {
                        // The one switch for it: ?xrhideturn=0 for a visit turns it off; then the player gets in facing the back of the shell
                        // and turns round himself. Whether the turn under black is comfortable is UNKNOWN: nobody on the build has a headset
   },
+  probe: {             // the probe in the headset (probe.js): the head is stood at fixed places of the probe's walk; nothing glides
+    hold: 200,         // pictures drawn from one place before the next (2.8 s at 72 a second; the black and the coming up are part of it)
+    black: 12,         // pictures of black at each change of place (0.17 s at 72 a second): the place changes at the first of them
+    rise: 22,          // pictures the picture then takes to come up from black (0.3 s at 72 a second, as `dark.cut`)
+                       // so each place is seen clear for 166 pictures, 2.3 s at 72 a second (the lead's floor is 2 s). With 1,800 pictures
+                       // a lap that is 9 places a lap, twice round, 50 s. How the cuts feel is UNKNOWN: nobody on the build has a headset
+    glide: false,      // ?xrprobeglide=1: the walk as the screen walks it, the view moving by itself throughout. Not for a person in a headset
+  },
   tablet: {            // the game's tablet in the left hand (hands.js)
     up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
     inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for
@@ -95,5 +103,8 @@ export function readOptions(search = (typeof location !== 'undefined' ? location
   if (+p.get('xrsnap') > 0) XR.turn.snap = +p.get('xrsnap');
   if (p.get('xredge') === '1') XR.edge.on = true;
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
+  if (p.get('xrprobeglide') === '1') XR.probe.glide = true;
+  // the check's short walk only: a walk of a few pictures cannot hold a place for 200
+  for (const k of ['hold', 'black', 'rise']) { const v = p.get('xrprobe' + k); if (v !== null && v !== '' && Number.isInteger(+v) && +v >= (k === 'hold' ? 1 : 0)) XR.probe[k] = +v; }
   return XR;
 }
