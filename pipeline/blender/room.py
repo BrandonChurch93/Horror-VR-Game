@@ -162,6 +162,7 @@ class Shell:
         self.patches = []      # [material, [first corner index of each quad]]
         self.open = None
         self.named = {}        # (name, material) -> a patch that quads from anywhere may join
+        self.kind = {}         # (part, first corner index) -> the name the quad was added under (close_edges)
 
     def patch(self):
         self.open = {}
@@ -169,11 +170,12 @@ class Shell:
     def done(self):
         self.open = None
 
-    def quad(self, mat, pts, uvs, want, ns=None, lay=None, patch=None):
+    def quad(self, mat, pts, uvs, want, ns=None, lay=None, patch=None, kind=None):
         """ns: a normal for each corner, for a curved surface; left out, the quad is flat.
         lay: where the quad lies in its patch of the light sheet (metres), when that is not its first UVs. A quad
         whose lay has no area (an eased edge) takes the light at that line of its patch.
         patch: the name of a patch to join, whatever is open: every board of a boarded wall lies in one patch."""
+        kind = kind or mat
         mat = PART.get(mat, mat)
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
@@ -189,6 +191,7 @@ class Shell:
         flat = (n[0] / ln, n[1] / ln, n[2] / ln)
         p = self.parts.setdefault(mat, {'v': [], 'uv': [], 'f': [], 'n': [], 'lay': []})
         k = len(p['v'])
+        self.kind[(mat, k)] = kind
         p['v'] += pts; p['uv'] += uvs; p['f'].append((k, k + 1, k + 2, k + 3))
         p['n'] += [unit(q) for q in ns] if ns else [flat] * 4
         p['lay'] += lay if lay else uvs
@@ -351,17 +354,31 @@ def openings(r):
 
 
 WINDOW_SILL, WINDOW_HEAD = 1.0, 2.2      # a window between two rooms, as the grey-box cuts it (src/world/greybox.js)
+# a window in an outside wall, by the way its wall runs, and the glass of the front doors: the heights the grey-box
+# gives its pale panes there (src/world/greybox.js)
+OUTSIDE_WINDOW = {'v': (1.0, 2.4), 'h': (1.2, 2.6)}
+EXIT_GLASS = (0.9, 2.9)
+ROOF = 0.3        # how far over a rough room's ceiling its second, unseen cover lies (wall_face)
+OWN_ID = RID      # the room this run builds: RID itself moves from room to room while the bare building is made
 
 
 def windows(r):
-    """The windows in run r that look into another room (the map's wallmarks of kind 'window' on a wall between two
-    rooms; a window in an outside wall is not cut here). Only a room of the rough pass cuts them: the court's
-    files were built and judged without, and none is in sight of it."""
+    """The windows in run r, for a room of the rough pass only (the court's files were built and judged without, and
+    none is in sight of it). Three kinds, all from the map's wallmarks:
+      between two rooms   kind 'window' with a room on both sides: cut, and glazed by window_fitting
+      in an outside wall  kind 'window' with a room on one side only ('out'): cut to the middle of the wall and
+                          glazed by window_fitting; the night sky behind the glass is the grey-box's pale pane, which
+                          src/world/greybox.js stands in the middle of the wall for a rough room
+      the front doors     kind 'exit' ('out', 'leaf'): the two panes of glass in the doors, cut so that the bake lets
+                          the sky in where the game shows glass. The doors themselves are still the grey-box's and
+                          stand in front of the cut, so nothing is fitted here and the cut has no reveal.
+    The bare building of a bake holds every room's cuts, so a room is baked in the building as it stands: what
+    the sky sends through the corridor's window reaches the rooms off the corridor through their doorways."""
     if not ROUGH:
         return []
     ops = []
     for w in M['wallmarks']:
-        if w['kind'] != 'window':
+        if w['kind'] not in ('window', 'exit'):
             continue
         along = (w['x0'], w['x1']) if r['o'] == 'h' else (w['y0'], w['y1'])
         across = (w['y0'], w['y1']) if r['o'] == 'h' else (w['x0'], w['x1'])
@@ -370,19 +387,54 @@ def windows(r):
         m, e = (along[0] + along[1]) / 2, 0.01
         both = [any(x0 < x < x1 and z0 < z < z1 for room in M['rooms'] for x0, z0, x1, z1 in room['rects'])
                 for x, z in (((m, r['at'] - e), (m, r['at'] + e)) if r['o'] == 'h' else ((r['at'] - e, m), (r['at'] + e, m)))]
-        if all(both):
+        if w['kind'] == 'window' and all(both):
             ops.append({'a': along[0], 'b': along[1], 'sill': WINDOW_SILL, 'head': WINDOW_HEAD, 'win': w})
+        elif any(both) and not all(both):
+            if w['kind'] == 'window':
+                sill, head = OUTSIDE_WINDOW[r['o']]
+                ops.append({'a': along[0], 'b': along[1], 'sill': sill, 'head': head, 'win': w, 'out': True})
+            else:
+                sill, head = EXIT_GLASS
+                ops.append({'a': along[0] + 0.2, 'b': m - 0.1, 'sill': sill, 'head': head, 'win': w, 'out': True, 'leaf': True})
+                ops.append({'a': m + 0.1, 'b': along[1] - 0.2, 'sill': sill, 'head': head, 'win': w, 'out': True, 'leaf': True})
     return ops
+
+
+def wall_levels():
+    """The heights at which every piece of wall in a rough room is cut: the floor, the ceiling, and the sill and the
+    head of every opening in the room, whichever wall it is in."""
+    hs = {0.0, float(CEIL)}
+    for r in runs():
+        for o in openings(r) + windows(r):
+            hs.update((o.get('sill', 0), o['head']))
+    return sorted(h for h in hs if 0 <= h <= CEIL)
 
 
 def wall_face(r, mat='wall'):
     lo, hi = ends(r)
     cur = lo
+    cut = sorted(openings(r) + windows(r), key=lambda o: o['a'])
+    # In a rough room every piece of this face is cut again at the height of every sill and head in the room, and
+    # the floor and the ceiling have a line at every opening's sides (floor_and_ceiling), so that no edge has another
+    # piece's corner inside it. Before, the edge of a plain stretch of wall (floor to ceiling in one) met the jamb
+    # and the piece over the door at a point inside itself, and a card may leave single pixels open along such an
+    # edge: a dotted line down a door frame (request R85). The court's walls are left as they were built and judged.
+    levels = wall_levels() if ROUGH else None
+
+    def bands(h0, h1):
+        if levels is None:
+            return [(h0, h1)]
+        hs = [h0] + [h for h in levels if h0 + 1e-6 < h < h1 - 1e-6] + [h1]
+        return list(zip(hs, hs[1:]))
+
+    plain = []      # the face's pieces before they are cut in bands: (s0, s1, h0, h1)
+
     def piece(s0, s1, h0, h1):
         if s1 - s0 < 1e-6 or h1 - h0 < 1e-6:
             return
-        S.quad(mat, [P(r, s0, 0, h0), P(r, s1, 0, h0), P(r, s1, 0, h1), P(r, s0, 0, h1)], [(s0, h0), (s1, h0), (s1, h1), (s0, h1)], N(r))
-    cut = sorted(openings(r) + windows(r), key=lambda o: o['a'])
+        plain.append((s0, s1, h0, h1))
+        for a, b in bands(h0, h1):
+            S.quad(mat, [P(r, s0, 0, a), P(r, s1, 0, a), P(r, s1, 0, b), P(r, s0, 0, b)], [(s0, a), (s1, a), (s1, b), (s0, b)], N(r))
     S.patch()      # the whole face of this run is one patch of the baked light; the reveals are their own
     for o in cut:
         piece(cur, o['a'], 0, CEIL)
@@ -390,22 +442,63 @@ def wall_face(r, mat='wall'):
         piece(o['a'], o['b'], o['head'], CEIL)
         cur = o['b']
     piece(cur, hi, 0, CEIL)
+    if ROUGH:
+        # What is never seen and keeps the moon out. The moon is one light with one shadow sheet for the whole
+        # building, 2 to 4 cm a texel and softened over a few texels, and a surface throws a shadow only when it
+        # faces away from the moon. So a wall that faces the moon throws none, and the 30 cm of wall beside the
+        # ceiling's edge stood open to the sky from above: a band of moonlight ran along the top of such a wall
+        # (the Restrooms' west wall, request R85; gone with the moon's light at 0, MEASURED). And at the foot of an
+        # outside wall that the moon stands behind, the softened lookups reached past the wall's face into the open.
+        #   the lid     the wall's whole thickness closed at the ceiling's height, facing down
+        #   the skin    an outside wall's outer face, with the same cuts as the inner one, facing the room
+        #   the roof    the lid and the ceiling once more, ROOF higher (the ceiling's is made in floor_and_ceiling).
+        #               The moon's shadow is read with a small step towards the light (its bias, some centimetres
+        #               at this light's range), so what lies that close under the piece that shades it counts as
+        #               lit: the top few centimetres of a wall that faces the moon, right under the ceiling, stayed
+        #               a bright line (MEASURED Dec 12 in the Restrooms: 31 to 38 of 255 over 5 rows beside 15).
+        #               Under a second cover 30 cm higher they are in shadow.
+        # All lie in this face's patch of the light sheet on a line without area: they take no texels.
+        top = [(lo, CEIL), (hi, CEIL), (hi, CEIL), (lo, CEIL)]
+        s0, s1 = r['lo'] - T, r['hi'] + T
+        for h in (CEIL, CEIL + ROOF):
+            S.quad(mat, [P(r, s0, 0, h), P(r, s1, 0, h), P(r, s1, -2 * T, h), P(r, s0, -2 * T, h)], [(s0, 0), (s1, 0), (s1, 2 * T), (s0, 2 * T)], N(r, 0, -1), lay=top, kind='jacket')
+        if r['at'] in (0, M['W'] if r['o'] == 'v' else M['H']):
+            for a, b, h0, h1 in plain:
+                a, b = (s0 if a == lo else a), (s1 if b == hi else b)
+                S.quad(mat, [P(r, a, -2 * T, h0), P(r, b, -2 * T, h0), P(r, b, -2 * T, h1), P(r, a, -2 * T, h1)], [(a, h0), (b, h0), (b, h1), (a, h1)], N(r), lay=top, kind='jacket')
     S.done()
     for o in cut:
+        if o.get('leaf'):      # the glass of the front doors: the grey-box's door stands in front, no reveal is seen
+            continue
         # this room's half of the reveal: two jambs and the soffit, from the wall face back to the middle of the wall
         # (and under a window its sill)
         sill = o.get('sill', 0)
         for s, sign in ((o['a'], 1), (o['b'], -1)):
-            S.quad('reveal', [P(r, s, -T, sill), P(r, s, 0, sill), P(r, s, 0, o['head']), P(r, s, -T, o['head'])], [(0, sill), (T, sill), (T, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+            hs = [a for a, b in bands(sill, o['head'])] + [o['head']]
+            if len(hs) == 2:
+                S.quad('reveal', [P(r, s, -T, sill), P(r, s, 0, sill), P(r, s, 0, o['head']), P(r, s, -T, o['head'])], [(0, sill), (T, sill), (T, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+                continue
+            # A jamb whose edge at the wall face is cut by a level: a fan of triangles from its far corner at the
+            # sill (each written as a quad with its last corner twice), so that its edge in the middle of the
+            # wall, which the room on the other side shares, stays in one piece.
+            far0, far1 = P(r, s, -T, sill), P(r, s, -T, o['head'])
+            S.patch()
+            for a, b in zip(hs, hs[1:]):
+                S.quad('reveal', [far0, P(r, s, 0, a), P(r, s, 0, b), P(r, s, 0, b)], [(0, sill), (T, a), (T, b), (T, b)], N(r, 0, 0, sign))
+            S.quad('reveal', [far0, P(r, s, 0, o['head']), far1, far1], [(0, sill), (T, o['head']), (0, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+            S.done()
         S.quad('reveal', [P(r, o['a'], -T, o['head']), P(r, o['b'], -T, o['head']), P(r, o['b'], 0, o['head']), P(r, o['a'], 0, o['head'])], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, -1))
         if sill:
             S.quad('reveal', [P(r, o['a'], -T, sill), P(r, o['b'], -T, sill), P(r, o['b'], 0, sill), P(r, o['a'], 0, sill)], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, 1))
 
 
 def window_fitting(r, o):
-    """What a window between two rooms holds on this room's side: its pane (the part `case`, 2 cm on this side of
-    the middle of the wall, so the two rooms' panes are the two faces of one sheet of glass 4 cm thick, as the
-    grey-box draws it) and a board under and over the opening, 3 cm proud of the wall, as the grey-box's."""
+    """What a window holds on this room's side: its pane (the part `case`, 2 cm on this side of the middle of the
+    wall; between two rooms the two rooms' panes are the two faces of one sheet of glass 4 cm thick, as the grey-box
+    draws it; in an outside wall the grey-box's pale pane of night sky stands behind it in the middle of the wall)
+    and a board under and over the opening, 3 cm proud of the wall, as the grey-box's."""
+    if o.get('leaf'):
+        return
     a, b, sill, head = o['a'], o['b'], o['sill'], o['head']
     g = -T + 0.02
     S.quad('case', [P(r, a, g, sill), P(r, b, g, sill), P(r, b, g, head), P(r, a, g, head)], [(a, sill), (b, sill), (b, head), (a, head)], N(r))
@@ -1310,8 +1403,17 @@ def rough_furniture(f):
         block(part, x0, 0.0, z0, x1, 0.9, z1)
     else:
         block(part, x0, 0.0, z0, x1, h, z1)
-        if f.get('glow'):               # a lit front and back (a vending machine, a row of monitors)
-            S.box('glow', x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, 'xXyY')
+        if f.get('glow'):
+            # a lit panel on each of the two long faces that looks into the room; a face that stands against a wall
+            # has none (the Staff room's vending machine: its 1.4 m front, not its two narrow ends; request R91).
+            # src/world/greybox.js places it by the same rule.
+            cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+            if z1 - z0 > x1 - x0:
+                skip = 'yYzZ' + ('' if inside(x0 - 0.3, cz) else 'x') + ('' if inside(x1 + 0.3, cz) else 'X')
+                S.box('glow', x0 - 0.01, h * 0.55, z0 + 0.1, x1 + 0.01, h * 0.95, z1 - 0.1, skip)
+            else:
+                skip = 'xXyY' + ('' if inside(cx, z0 - 0.3) else 'z') + ('' if inside(cx, z1 + 0.3) else 'Z')
+                S.box('glow', x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, skip)
 
 
 if ROUGH:
@@ -1714,8 +1816,8 @@ def floor_and_ceiling(holes):
                 along.add(r['lo'] - T)
             if r['hi_turn'] == 'out':
                 along.add(r['hi'] + T)
-            if doors:
-                for o in openings(r):
+            if doors or ROUGH:      # (a rough room's ceiling has these lines too, and both have a window's: wall_face)
+                for o in openings(r) + windows(r):
                     along.update((o['a'], o['b']))
         return xs, zs
 
@@ -1729,6 +1831,9 @@ def floor_and_ceiling(holes):
                     if keep((gx[i] + gx[i + 1]) / 2, (gz[j] + gz[j + 1]) / 2):
                         a, b, c, d = gx[i], gx[i + 1], gz[j], gz[j + 1]
                         S.quad(mat, [(a, y, c), (b, y, c), (b, y, d), (a, y, d)], [(a, c), (b, c), (b, d), (a, d)], want)
+                        if ROUGH and mat == 'ceiling':      # the roof: never seen, it keeps the moon off the walls' tops (wall_face)
+                            S.quad(mat, [(a, y + ROOF, c), (b, y + ROOF, c), (b, y + ROOF, d), (a, y + ROOF, d)], [(a, c), (b, c), (b, d), (a, d)], want,
+                                   lay=[(a, c), (b, c), (b, c), (a, c)], kind='jacket')
         S.done()
 
     xs, zs = lines(True)
@@ -1789,6 +1894,78 @@ if holes:
 # the second UV set, for the baked light
 # (a rough room's sheet is 512 texels a side unless --sheet says otherwise: its bake holds soft light only, and a sheet
 # of 1024 is 8 MB on the graphics card for each room, MEASURED Dec 11 with the dock; one of 512 is 2 MB)
+def close_edges():
+    """A rough room's walls, reveals, floor and ceiling as one skin without a pinhole: where a corner of one piece
+    lies inside the edge of another (the foot of a wall where a line of the floor's grid ends, a soffit over a
+    line, a jamb), that other piece is made again as a fan of triangles round its middle that has the corner in
+    its edge. Each triangle is written as a quad with its last corner twice, in the same patch of the light sheet,
+    so the layout of the sheet does not change. Returns (edges found with a corner inside, left after the cure).
+    A card may leave single pixels open along an edge that another piece's corner lies inside (request R85)."""
+    skin = [(mat, k) for (mat, k), kind in sorted(S.kind.items()) if kind in ('wall', 'reveal', 'floor', 'ceiling', 'well')]
+    key = lambda q: (round(q[0], 4), round(q[1], 4), round(q[2], 4))
+
+    def inside_edges():
+        pts = sorted({key(S.parts[mat]['v'][k + i]) for mat, k in skin for i in range(4)})
+        found = {}
+        for mat, k in skin:
+            v = S.parts[mat]['v']
+            for i in range(4):
+                a, b = v[k + i], v[k + (i + 1) % 4]
+                ab = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); ll = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2]
+                if ll < 1e-10:
+                    continue
+                lo = [min(a[j], b[j]) - 1e-5 for j in range(3)]; hi = [max(a[j], b[j]) + 1e-5 for j in range(3)]
+                ts = []
+                for q in pts:
+                    if not (lo[0] <= q[0] <= hi[0] and lo[1] <= q[1] <= hi[1] and lo[2] <= q[2] <= hi[2]):
+                        continue
+                    aq = (q[0] - a[0], q[1] - a[1], q[2] - a[2])
+                    t = (aq[0] * ab[0] + aq[1] * ab[1] + aq[2] * ab[2]) / ll
+                    if not 1e-4 < t * math.sqrt(ll) < math.sqrt(ll) - 1e-4:
+                        continue
+                    off = [aq[j] - t * ab[j] for j in range(3)]
+                    if off[0] * off[0] + off[1] * off[1] + off[2] * off[2] < 1e-9:
+                        ts.append(t)
+                if ts:
+                    found.setdefault((mat, k), {})[i] = sorted(set(round(t, 7) for t in ts))
+        return found
+
+    found = inside_edges()
+    slot = {}
+    for entry in S.patches:
+        for k in entry[1]:
+            slot[(entry[0], k)] = entry
+    mixed = lambda a, b, t: tuple(a[j] + (b[j] - a[j]) * t for j in range(len(a)))
+    for (mat, k), cuts in sorted(found.items()):
+        p = S.parts[mat]
+        ring = []       # the piece's outline with the corners that lie in its edges: (place, uv, lay)
+        for i in range(4):
+            j = (i + 1) % 4
+            if key(p['v'][k + i]) == key(p['v'][k + j]):
+                continue
+            for t in [0.0] + cuts.get(i, []):
+                ring.append((mixed(p['v'][k + i], p['v'][k + j], t), mixed(p['uv'][k + i], p['uv'][k + j], t), mixed(p['lay'][k + i], p['lay'][k + j], t)))
+        own = [i for i in range(4) if key(p['v'][k + i]) != key(p['v'][k + (i + 1) % 4])]
+        mid = tuple(tuple(sum(p[w][k + i][j] for i in own) / len(own) for j in range(len(p[w][k]))) for w in ('v', 'uv', 'lay'))
+        n = p['n'][k]
+        for m in range(len(ring)):
+            a, b = ring[m], ring[(m + 1) % len(ring)]
+            if m == 0:
+                at = k
+            else:
+                at = len(p['v'])
+                p['v'] += [None] * 4; p['uv'] += [None] * 4; p['lay'] += [None] * 4; p['n'] += [n] * 4
+                p['f'].append((at, at + 1, at + 2, at + 3))
+                slot[(mat, k)][1].append(at)
+                S.kind[(mat, at)] = S.kind[(mat, k)]
+            for w, c in (('v', 0), ('uv', 1), ('lay', 2)):
+                p[w][at:at + 4] = [mid[c], a[c], b[c], b[c]]
+            p['n'][at:at + 4] = [n] * 4
+    skin = [(mat, k) for (mat, k), kind in sorted(S.kind.items()) if kind in ('wall', 'reveal', 'floor', 'ceiling', 'well')]
+    return sum(len(c) for c in found.values()), sum(len(c) for c in inside_edges().values())
+
+
+EDGES = close_edges() if ROUGH else None      # the court's shell is left as it was built and judged
 LAYOUT = S.pack(int(opt.get('sheet', 512 if ROUGH else 1024)), int(opt.get('pad', 2)))
 
 # --layout out.png: a picture of that layout, one colour per part (a check of the build)
@@ -1868,9 +2045,19 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
         'cornice': round(min(h for _, h in cornice(CEIL)), 4), 'ceil': CEIL,
         'box': [round(min(r[0] for r in ROOM['rects']) + T, 4), round(min(r[1] for r in ROOM['rects']) + T, 4),
                 round(max(r[2] for r in ROOM['rects']) - T, 4), round(max(r[3] for r in ROOM['rects']) - T, 4)]}
+    if ROUGH:
+        # The roof over a rough room (what is never seen and keeps the moon out) stands this far above its ceiling.
+        # The game leaves a room out when it is behind walls, but never a part that rises above its room's ceiling
+        # (src/world/visible.js): this much it lets pass, since that roof faces down and is seen from nowhere.
+        entry['cover'] = ROOF
+        cut = sum(1 for r in runs() for o in windows(r) if o.get('out') and not o.get('leaf'))
+        if cut:     # windows cut into its outside walls: there the grey-box stands the night sky in the wall's middle
+            entry['outside_windows'] = cut
     # the command that makes the room file again, and with it the baked light, the air and the wear sheet when kept
     entry['recipe'] = recipe_for(entry)
     index_write(entry)
+if EDGES:
+    report['edges_with_a_corner_inside'] = {'found': EDGES[0], 'left': EDGES[1]}
 report['runs'] = [{k: r[k] for k in ('o', 'at', 'lo', 'hi', 'side', 'lo_turn', 'hi_turn')} for r in runs()]
 print('ROOM ' + json.dumps(report))
 
@@ -1939,8 +2126,25 @@ if opt.get('bake') or opt.get('wear'):
     def colour(hexa, gain=1.0):
         return tuple(lin(int(hexa[i:i + 2], 16) / 255) * gain for i in (1, 3, 5))
 
+    def outside_cuts():
+        """Every cut in an outside wall of the building, as (run, cut, whether it is this room's own)."""
+        global ROOM, RID, CEIL
+        keep = (ROOM, RID, CEIL)
+        got = []
+        try:
+            for room in M['rooms']:
+                ROOM, RID, CEIL = room, room['id'], room['ceil']
+                got += [(r, o, RID == OWN_ID) for r in runs() for o in windows(r) if o.get('out')]
+            return got
+        finally:
+            ROOM, RID, CEIL = keep
+
     def bare_building():
-        """Every other room as bare faces: walls with their door openings, floor, ceiling with its roof openings."""
+        """Every other room as bare faces: walls with their door openings, floor, ceiling with its roof openings.
+        Where an outside wall is cut for a window, the rest of the wall's thickness stands round the cut (a room's
+        own file ends in the middle of the wall, and the glass of the front doors at the wall's face), so no more
+        of the sky and of the moon comes in than a wall 30 cm thick lets through; and the ground lies outside, in
+        the same bare grey as every other surface here, so the sky does not shine up from below."""
         global ROOM, RID, CEIL, S
         keep = (ROOM, RID, CEIL, S)
         S = Shell()
@@ -1952,9 +2156,23 @@ if opt.get('bake') or opt.get('wear'):
                 for r in runs():
                     wall_face(r)
                 floor_and_ceiling(roof_openings(RID))
+        finally:
+            ROOM, RID, CEIL = keep[:3]
+        try:
+            cuts = outside_cuts()
+            for r, o, own in cuts:
+                d0 = 0.0 if o.get('leaf') else -T      # from where the room's own faces end, out to the wall's outer face
+                a, b, sill, head = o['a'], o['b'], o['sill'], o['head']
+                for s in (a, b):
+                    S.quad('wall', [P(r, s, -2 * T, sill), P(r, s, d0, sill), P(r, s, d0, head), P(r, s, -2 * T, head)], [(0, sill), (T, sill), (T, head), (0, head)], N(r, 0, 0, 1))
+                for h in (sill, head):
+                    S.quad('wall', [P(r, a, -2 * T, h), P(r, b, -2 * T, h), P(r, b, d0, h), P(r, a, d0, h)], [(a, 0), (b, 0), (b, T), (a, T)], N(r, 0, 1))
+            if cuts:
+                g = 200.0
+                S.quad('floor', [(-g, -0.02, -g), (M['W'] + g, -0.02, -g), (M['W'] + g, -0.02, M['H'] + g), (-g, -0.02, M['H'] + g)], [(0, 0), (1, 0), (1, 1), (0, 1)], (0, 1, 0))
             return S
         finally:
-            ROOM, RID, CEIL, S = keep
+            S = keep[3]
 
     def join(name, shell, parts, lit):
         v, f, uv, lm, slot = [], [], [], [], []
@@ -2064,6 +2282,44 @@ if opt.get('bake') or opt.get('wear'):
             po.location = ((h['x0'] + h['x1']) / 2, -(h['y0'] + h['y1']) / 2, CEIL + WELL - 0.01)
             sc.collection.objects.link(po)
             portals.append(po)
+        # and one at each window in this room's outside walls and each pane of its front doors, upright in the
+        # wall's outer face and looking into the room
+        for r, o, own in outside_cuts():
+            if not own:
+                continue
+            pl = bpy.data.lights.new('portal', 'AREA')
+            pl.shape = 'RECTANGLE'; pl.size = o['b'] - o['a']; pl.size_y = o['head'] - o['sill']
+            pl.cycles.is_portal = True
+            po = bpy.data.objects.new('portal', pl)
+            x, y, z = P(r, (o['a'] + o['b']) / 2, -2 * T + 0.01, (o['sill'] + o['head']) / 2)
+            nx, ny, nz = N(r)
+            po.location = (x, -z, y)
+            po.rotation_euler = Vector((-nx, nz, -ny)).to_track_quat('Z', 'Y').to_euler()      # a lamp shines along its own -Z
+            sc.collection.objects.link(po)
+            portals.append(po)
+
+    # The room's small lamps: a room's own file names them, LAMPS = [{'kind': ..., 'at': (x, y, z)}], and a try may
+    # add some with --lamp kind:x,y,z;kind:x,y,z. A kind's colour and strength are in config/showcase.json,
+    # look.lamps: candela in the units of the flashlight's (look.torch), so at d metres straight on it gives
+    # candela / d^2 of what the moon gives at look.moon.lux 1. A lamp is a bare point here: it is baked into the
+    # light sheet and the air as a third pass, with its shadows, and nothing of it is live in the game.
+    LAMPS = list(OWN.get('LAMPS', []))
+    for word in filter(None, opt.get('lamp', '').split(';')):
+        kind, at = word.split(':')
+        LAMPS.append({'kind': kind, 'at': tuple(float(v) for v in at.split(','))})
+    lamps = []
+    for l in LAMPS:
+        spec = LOOK['lamps'][l['kind']]
+        pl = bpy.data.lights.new('lamp', 'POINT')
+        pl.energy = spec['candela'] * 4 * math.pi ** 2      # Blender's point lamp of P watts shines P / (4 pi^2) a steradian
+        pl.color = colour(spec['color'])
+        pl.shadow_soft_size = spec.get('radius', 0.04)
+        po = bpy.data.objects.new('lamp', pl)
+        x, y, z = l['at']
+        po.location = (x, -z, y)
+        po.hide_render = True
+        sc.collection.objects.link(po)
+        lamps.append(po)
 
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -2082,9 +2338,11 @@ if opt.get('bake') or opt.get('wear'):
     bpy.context.view_layer.objects.active = target
     samples = int(opt.get('bake-samples', 64))
 
-    def bake(passes, with_moon, sky_level, count, image=None):
+    def bake(passes, with_moon, sky_level, count, image=None, with_lamps=False):
         image = image or sheet
         moon.hide_render = not with_moon
+        for po in lamps:
+            po.hide_render = not with_lamps
         for po in portals:
             po.hide_render = sky_level <= 0
         bg.inputs['Strength'].default_value = sky_level
@@ -2166,6 +2424,12 @@ if opt.get('bake') or opt.get('wear'):
     if opt.get('bake'):
         bounce, wrote, t_bounce = bake({'INDIRECT'}, True, 0.0, samples)
         skylight, _, t_sky = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'], samples)
+        if lamps:
+            # a lamp's own light keeps its edges (the shape of a window on the floor); what comes back off the
+            # room is smoothed as the moon's bounce is
+            lamplight, _, t_lamps = bake({'DIRECT'}, False, 0.0, samples, with_lamps=True)
+            lampback, _, t_back = bake({'INDIRECT'}, False, 0.0, samples, with_lamps=True)
+            t_lamps = round(t_lamps + t_back, 1)
         worn = wear_inside(sheet)
         shut, _, t_shut = bake({'DIRECT'}, False, 0.0, 32)
         shut = shut[..., 0]
@@ -2238,6 +2502,10 @@ if opt.get('bake') or opt.get('wear'):
         soft_bounce, have = soften(bounce, float(opt.get('bake-soft-bounce', 0.15)))
         soft_sky, _ = soften(skylight, float(opt.get('bake-soft-sky', 0.06)))
         one = soft_bounce + soft_sky
+        if lamps:
+            soft_lamps, _ = soften(lamplight, float(opt.get('bake-soft-lamps', 0.04)))
+            soft_back, _ = soften(lampback, float(opt.get('bake-soft-bounce', 0.15)))
+            one = one + soft_lamps + soft_back
         # past the edge of each piece, so that a blend with the next texel never reaches into black
         one, _ = spread(one, have, np.ones((n, n), dtype=bool), 4 * max(1, n // LAYOUT['size']) + 2)
 
@@ -2324,6 +2592,9 @@ if opt.get('bake') or opt.get('wear'):
         bpy.context.view_layer.objects.active = air_ob
         a_bounce, a_wrote, ta1 = bake({'INDIRECT'}, True, 0.0, samples * 32, air_img)
         a_sky, _, ta2 = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'], samples * 8, air_img)
+        if lamps:
+            a_lamps, _, ta4 = bake({'DIRECT', 'INDIRECT'}, False, 0.0, samples * 8, air_img, with_lamps=True)
+            a_sky = a_sky + a_lamps
         worn = wear_inside(air_img)
         a_shut, _, ta3 = bake({'DIRECT'}, False, 0.0, 64, air_img)
         wear_again(worn)
@@ -2371,7 +2642,8 @@ if opt.get('bake') or opt.get('wear'):
             'seconds': {'moon_bounce': t_bounce, 'sky': t_sky, 'shut': t_shut},
             'texels': {'in_pieces': int((label >= 0).sum()), 'written': int(wrote.sum()), 'both': int(((label >= 0) & wrote).sum()), 'in_the_open': int(seen.sum())},
             'grain': {'moon_bounce': grain(bounce, soft_bounce), 'sky': grain(skylight, soft_sky)},
-            'moon_bounce': facts(soft_bounce), 'sky': facts(soft_sky), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes']}))
+            'moon_bounce': facts(soft_bounce), 'sky': facts(soft_sky), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes'],
+            **({'lamps': {'count': len(lamps), 'seconds': t_lamps, 'air_seconds': ta4, 'light': facts(soft_lamps), 'back': facts(soft_back), 'grain': {'light': grain(lamplight, soft_lamps), 'back': grain(lampback, soft_back)}}} if lamps else {})}))
         if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry = index_read()
             entry['light'] = light
