@@ -89,7 +89,10 @@ def hides(setting="desktop"):
     spots = PLAY["things"]["hides"]["things"]; kinds = []
     for h in spots:
         if h["kindName"] not in [k["kindName"] for k in kinds]: kinds.append(h)
-    def n100(v): return f"{round(v * 100)} in 100"
+    def ran_on():
+        c = sorted({l.get("commit", "?") for (k, _, st), l in BY.items() if k == "hides" and st == setting and l.get("commit")})
+        return ("commit " if len(c) == 1 else "commits ") + " and ".join(c)
+    def n100(v): return f"{round(v * 100)} in 100" if v >= 0.05 or v == 0 else f"{round(v * 100, 1)} in 100"
     cells = []
     for h in kinds:
         l = BY.get(("hides", h["code"], setting))
@@ -103,7 +106,7 @@ def hides(setting="desktop"):
             {"file": pic(f"hide-{h['code']}-lit-out{tag}"), "words": f"The room's light on, turned half round. {n100(t['turnedRound']['inTheBand']['edges'])} squares differ from the one beside{' (one flat wall)' if t['turnedRound']['inTheBand']['edges'] < 0.02 else ''}."},
         ]
     make({"cols": 4, "size": 18, "title": f"Horror VR Game: the view from inside a hiding spot, one of each kind ({setting} setting)",
-          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, commit {run['commit']}. The whole view of the player, flashlight on. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, {ran_on()}. The whole view of the player, flashlight on. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-hides" + tag)
     # the spots whose view is left facing one flat wall: as left beside turned half round, room lit (the band only); then
     # three of them with the room dark, turned to the room, as the player gets it beside the same brightened four times
@@ -127,7 +130,7 @@ def hides(setting="desktop"):
                 {"file": pic(name), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."},
             ]
     make({"cols": 4, "size": 17, "title": f"Horror VR Game: hiding spots whose view is left facing a wall ({setting} setting)",
-          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, commit {run['commit']}. {len(walls)} of 23 spots, room's light on, the band of the view only (from inside, the rest of the frame is black). Left of each pair: as the game leaves the view. Right: turned half round. 'Squares differ': of the 8-pixel squares in the band, how many in 100 differ from the one beside by more than 8 of 255; under 2 is counted as one flat wall (my measure). Below: three of them with the room dark. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, seeds {run['seeds'][0]} and {run['seeds'][1]}, 960 by 540, {ran_on()}. {len(walls)} of 23 spots, room's light on, the band of the view only (from inside, the rest of the frame is black). Left of each pair: as the game leaves the view. Right: turned half round. 'Squares differ': of the 8-pixel squares in the band, how many in 100 differ from the one beside by more than 8 of 255; under 2 is counted as one flat wall (my measure). Below: two of them with the room dark, flashlight on, each beside the same picture brightened four times. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-hides-walls" + tag)
 
 if __name__ == "__main__":

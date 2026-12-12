@@ -29,7 +29,7 @@ export async function run(ctx, opt = {}) {
   const LIST = all.things.hides.things.filter((h) => !WHO || WHO.includes(h.code)), ENTER = rules.player.hideEnter, EXIT = rules.player.hideExit;
   const pair = all.seeds.hidingSpots.seeds ?? all.seeds.hidingSpots.fewest ?? [8, 16];
   const seeds = opt.seed !== undefined ? [opt.seed] : pair;
-  const errors = [], nights = [];
+  const errors = [], nights = [], FIRSTWAKE = Math.min(...[].concat(rules.wakes ?? rules.night?.wakes ?? [30]).map(Number).filter((x) => x > 0));
   const res = Object.fromEntries(LIST.map((h) => [h.code, { open: null, shut: null, view: null }]));
 
   // ---- pass 1 ----
@@ -40,7 +40,9 @@ export async function run(ctx, opt = {}) {
     for (const h of LIST) {
       if (codes && !codes.includes(h.code)) continue;
       const g = T.hides.find((q) => q.code === h.code), isShut = shut.includes(h.code);
-      if ((await P.last()).over) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, opt.look ?? 'quick'); await P.start(); note.restarts++; }
+      // every spot is tried while all three creatures are still asleep (the first wakes at FIRSTWAKE s of the night): a
+      // creature that walks in would make the line depend on how fast this machine draws. A new night when time runs short.
+      { const e = await P.last(); if (e.over || e.t > FIRSTWAKE - 12 * m) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, opt.look ?? 'quick'); await P.start(); note.restarts++; } }
       const s0 = await P.stepNow();
       const put = await P.put(g.node[0], g.node[1], g.x, g.z);
       // the words on the screen are those of this spot only once a picture has been drawn after the `put`: wait for its name
@@ -76,7 +78,7 @@ export async function run(ctx, opt = {}) {
         }
         const end = await P.last(); r.over = end.over; r.nightAt = end.t;
         if (end.over) r.nightEndedBy = end.result ?? null;                      // a creature ended the night while this spot was tried
-        if (res[h.code].open) r.earlierTry = { ...res[h.code].open, earlierTry: undefined };   // what the try before this one gave
+        if (res[h.code].open) r.earlierTry = res[h.code].open;                  // what the try before this one gave (and the one before it)
         res[h.code].open = r;
         say(h.code, 'open: in', r.enterSeconds, 'out', r.exitSeconds, 'sound', JSON.stringify(r.sound));
       }
@@ -151,7 +153,8 @@ export async function run(ctx, opt = {}) {
         };
         for (let k = 0; k < 3 && !v.lit; k++) {
           const n = await P.last();
-          if (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
+          // a night of its own for each spot, so that the creatures are still asleep
+          if (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
           const a = await getIn(); if (!a) continue;
           const sa = await P.last();
           const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, asLeft: { png: await P.png(`hide-${h.code}-dark`) } };
@@ -213,6 +216,7 @@ export async function run(ctx, opt = {}) {
   // ---- the lines ----
   // the player can turn the view inside, so the view is judged in the better of its two directions; both are in the line
   const WAYS = ['asLeft', 'turnedRound'];
+  const cutByACreature = (o) => { for (let q = o?.earlierTry; q; q = q.earlierTry) if (q.over) return true; return false; };
   const BEST = (v, fn) => !!v && !!v.dark?.asLeft?.wholeView && !!v.lit?.asLeft?.wholeView && WAYS.some(fn);
   for (const h of LIST) {
     const r = res[h.code], v = r.view;
@@ -228,7 +232,7 @@ export async function run(ctx, opt = {}) {
       ok, noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
       open: r.open, view: v ?? (opt.noviews ? 'NOT TESTED in this run (--noviews)' : null),
       shut: r.shut ?? `not shut in seeds ${seeds.join(' and ')}${h.openEveryNight ? ': the map has it open every night' : ''}`,
-      tries: tries[h.code], ...(tries[h.code] > 1 ? { slow: pass ? 'passed only with a longer wait: a slow machine, not a fault' : 'failed three times with the wait doubled each time: not a slow machine' } : {}),
+      tries: tries[h.code], ...(tries[h.code] > 1 ? { whyMoreThanOne: cutByACreature(r.open) ? 'an earlier try was cut by a creature ending the night while the player was at this spot (earlierTry.nightEndedBy): neither a slow machine nor a fault of getting in and out' : pass ? 'passed only with a longer wait: a slow machine, not a fault' : 'failed three times with the wait doubled each time: not a slow machine' } : {}),
     });
   }
   line('errors', 'no page errors in the nights of the hiding spots', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });

@@ -15,7 +15,7 @@
 // stood at the start desk when the fault's time comes, so the fault is the same every time. A round cut short by a creature or
 // by a fault that puts the lights out is run again in a new night, and the line says so.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, say } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, say, read, changed } from './play-lib.mjs';
 
 export const kind = 'switches';
 export async function run(ctx, opt = {}) {
@@ -115,24 +115,66 @@ export async function run(ctx, opt = {}) {
   map.switches.forEach((s, i) => { const k = rooms.get(s.room) ?? 0; rooms.set(s.room, k + 1); (batches[k] ??= []).push(i); });
   const res = [], tries = [], why = [];
   for (const batch of batches) {
-    let list = batch;
+    let list = batch.filter((i) => !opt.who || opt.who.split(',').includes(`S${i + 1}`));
     for (let k = 0; k < 3 && list.length; k++) {
       const note = await night(list, 2 ** k, res);
       for (const i of list) { tries[i] = k + 1; if (cutShort(res[i], note)) why[i] = note.cut[0]; }
       list = list.filter((i) => !Object.values(good(res[i])).every(Boolean));
     }
   }
+  // ---- the picture: does the player see the room light up? ----
+  // Drawn as a player gets it (the full look), stood at each switch: one picture before E and one after the state says lit.
+  // The measure is mine, not the kit's: the whole view's mean brightness rises by 10 of 255 or more and a quarter of the view
+  // or more changes by more than 12 of 255.
+  const pic = [];
+  if (!opt.noviews) {
+    let P = await openPage(ctx, seed, 'full'); await P.start();
+    let T = await P.things();
+    for (let i = 0; i < map.switches.length; i++) {
+      if (opt.who && !opt.who.split(',').includes(`S${i + 1}`)) continue;
+      const s = T.switches.find((q) => q.i === i) ?? T.switches[i];
+      for (let k = 0; k < 3 && !pic[i]?.after; k++) {
+        const n = await P.last();
+        if (n.over || n.effects.dark || n.lit.includes(s.room) || n.resting.includes(s.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); T = await P.things(); }
+        const s0 = await P.stepNow();
+        await P.put(s.node[0], s.node[1], s.x, s.z);
+        await P.screenIs(() => /light on/.test(window.__game.screen().prompt), null, 8);
+        const v = (pic[i] = { nightAt: (await P.last()).t, goes: k + 1, before: { png: await P.png(`switch-${i + 1}-dark`), prompt: (await P.screen()).prompt } });
+        await P.tap('KeyE');
+        const on = await P.until((e, room) => e.lit.includes(room), s.room, 16, s0);
+        if (!on) continue;
+        await P.settle(() => true, null, 2);
+        const png = await P.png(`switch-${i + 1}-lit`), e = await P.last();
+        if (e.over || !e.lit.includes(s.room)) { v.brokenOff = { nightAt: e.t, over: e.over, lit: e.lit.includes(s.room) }; continue; }
+        v.after = { png, prompt: (await P.screen()).prompt };
+      }
+      const v = pic[i];
+      if (v?.after) {
+        const whole = { view: [0, 0, 1, 1] };
+        const a = (await read(ctx, v.before.png, whole)).parts.view, b = (await read(ctx, v.after.png, whole)).parts.view;
+        v.before = { prompt: v.before.prompt, mean: a.mean, shareBrighterThan16: a.notBlack };
+        v.after = { prompt: v.after.prompt, mean: b.mean, shareBrighterThan16: b.notBlack };
+        v.shareChanged = changed(a.thumb, b.thumb);
+        v.seen = b.mean - a.mean >= 10 && v.shareChanged >= 0.25;
+      } else if (v) { delete v.before.png; v.seen = false; }
+      say(`S${i + 1}`, 'picture', JSON.stringify(v).slice(0, 300));
+    }
+    errors.push(...P.errors); await P.close();
+  }
+
   map.switches.forEach((s, i) => {
-    const r = res[i], ok = good(r), pass = Object.values(ok).every(Boolean);
-    line(`S${i + 1}`, `switch ${i + 1}, ${roomName(s.room)}: E lights the room; it goes dark after ${HOLD} s; it cannot be lit again until it has cooled ${COOL} s`, pass, {
+    if (opt.who && !opt.who.split(',').includes(`S${i + 1}`)) return;
+    const r = res[i], ok = { ...good(r), ...(opt.noviews ? {} : { seenInThePicture: !!pic[i]?.seen }) }, pass = Object.values(ok).every(Boolean);
+    line(`S${i + 1}`, `switch ${i + 1}, ${roomName(s.room)}: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after ${HOLD} s; it cannot be lit again until it has cooled ${COOL} s`, pass, {
       ok, switchAt: r.switchAt, prompt: r.prompt, litAt: r.on?.t ?? null, soundOn: r.on?.sound ?? null,
       heldSeconds: r.off?.heldSeconds ?? null, wantedHold: HOLD, soundDark: r.off?.sound ?? null,
       pressedWhileResting: r.dead ? { secondsOfRestLeft: r.restLeftWhenPressed, prompt: r.dead.prompt, sound: r.dead.sound, lit: r.dead.lit, tooLate: r.dead.tooLate } : null,
       cooledSeconds: r.cool?.cooledSeconds ?? null, wantedCool: COOL, stepsLitWhileResting: r.cool?.stepsLitWhileResting ?? null,
       litAgain: r.again ? { prompt: r.again.prompt, lit: r.again.lit, t: r.again.t } : null,
+      picture: opt.noviews ? 'NOT TESTED in this run (--noviews)' : (pic[i] ?? null),
       seed, tries: tries[i], ...(tries[i] > 1 ? { slow: pass ? 'passed in a later night with longer waits: a slow machine or a cut round, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {}), ...(why[i] ? { roundCutShortBy: why[i] } : {}),
     });
   });
   line('errors', 'no page errors in the nights of the switches', errors.length === 0, { errors: errors.slice(0, 5), nights: nightsRun.length });
-  return { lines: L.lines, run: { seed, look, firstFaultSaid: { code: pick[0], at: faultAt }, nights: nightsRun } };
+  return { lines: L.lines, run: { seed, look, measure: { seenInThePicture: 'mine, not the kit\'s: stood at the switch, the whole view\'s mean brightness rises by 10 of 255 or more from the picture before E to the picture after, and a quarter of the view or more changes by more than 12 of 255' }, firstFaultSaid: { code: pick[0], at: faultAt }, nights: nightsRun } };
 }
