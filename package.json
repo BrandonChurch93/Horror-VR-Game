@@ -20,6 +20,7 @@
     "smoke": "node tools/smoke.mjs",
     "sound:check": "node tools/sound-check.mjs",
     "sound:clips": "node tools/sound-clips.mjs",
+    "sound:takes": "node tools/sound-takes.mjs",
     "xrtest": "node tools/xrtest.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
