@@ -1275,9 +1275,21 @@ try {
         for (const k of list) { sum += A.v[k]; sumDark += dark.eyes[e].v[k]; if (A.v[k] - dark.eyes[e].v[k] > 8) lit++; }
         const n = list.length; return { n, mean: n ? sum / n : null, lit: n ? lit / n : null, meanDark: n ? sumDark / n : null };
       });
-      const next = more > 0 ? await X.after(more) : await X.state();
-      return { s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
+      // then `more` steps, a picture for each (the hold is one step a picture through a catch), so that where its head is can be read at every step
+      const brief = (q) => ({ steps: q.catch?.steps ?? -1, shown: !!q.catch?.shown, dark: q.veil.dark, head: q.head, to: q.catch?.head ?? null });
+      const walk = []; let next = more > 0 ? null : await X.state();
+      for (let k = 0; k < more; k++) { next = await X.after(1); walk.push(brief(next)); }
+      return { walk, was: brief(withIt.state), s1: withIt.state, stepWithout: without.state.step, stepDark: dark.state.step, lightOutThere: dark.state.torch?.on === false, headOf, parts, e: apart(withIt.eyes, without.eyes), noise: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.share)) : null, noiseAny: again ? Math.max(...apart(without.eyes, again.eyes).map((x) => x.any)) : null, next };
     }, [i, more, noise]);
+    track(got.next); return got;
+  };
+  // `n` steps of a catch, a picture for each, and where the two heads are at each
+  const walkOn = async (n) => {
+    const got = await xr(async (n) => {
+      const X = window.__gameXR, walk = []; let next = null;
+      for (let k = 0; k < n; k++) { next = await X.after(1); walk.push({ steps: next.catch?.steps ?? -1, shown: !!next.catch?.shown, dark: next.veil.dark, head: next.head, to: next.catch?.head ?? null }); }
+      return { walk, next };
+    }, n);
     track(got.next); return got;
   };
   const WHO = ['statue', 'lamp', 'listener'], CALLED = ['Statue', 'Lamplighter', 'Listener'], fills = [];
@@ -1292,7 +1304,7 @@ try {
   };
   await xr(([long, c, chase]) => { const R = window.__gameXR.rules; R.night = long; Object.assign(R.stage.catch, c); R.statue.chase = chase; }, [NIGHT_LONG, C, RULES.statue.chase]);
   for (const i of [0, 1, 2]) {
-    const f = { who: WHO[i], tries: 0, series: [], noise: null, by: null }; fills.push(f);
+    const f = { who: WHO[i], tries: 0, series: [], walk: [], noise: null, by: null }; fills.push(f);
     await headTo(0, 1.7, 0);
     track(await xr(() => window.__gameXR.hold(true, 10)));
     await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 2400, 10);
@@ -1328,16 +1340,16 @@ try {
         } else cst = await until((s) => s.phase !== 'night', 180, 2);
         if (cst.phase === 'night') track(await xr(() => window.__gameXR.hold(true, 10)));
       }
-      // the catch: every fourth step of it drawn three times
+      // the catch: every fourth step of it drawn three times; between them a picture for each step, so that its head is read at every step
       const EVERY = 4;
-      track(await xr((n) => window.__gameXR.hold(true, n), EVERY));
+      track(await xr(() => window.__gameXR.hold(true, 1)));
       const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2;
       while (cst.phase === 'caught' && cst.catch && cst.veil.dark < 1 && f.series.length < 60) {
         const first = f.noise === null && (cst.catch.steps ?? 0) >= lungeEnd;             // the first instant after its lunge has ended: the noise, and the picture
         const g = await instant(i, first ? 0 : EVERY, first), s1 = g.s1, v = s1.catch ? inView(s1, s1.catch.head) : { far: -1, off: -1 };
         f.series.push({ steps: s1.catch?.steps ?? -1, shown: !!s1.catch?.shown, leftOut: g.parts > 0, oneStep: g.stepWithout === s1.step && g.stepDark === s1.step, lightOn: s1.torch?.on === true, lightOut: g.lightOutThere, head: g.headOf, aimOff: s1.torch && s1.catch ? between(s1.torch.pos, s1.torch.aim, s1.catch.head) : null, lightFrom: s1.torch ? Math.hypot(s1.torch.pos[0] - s1.head.x, s1.torch.pos[1] - s1.head.y, s1.torch.pos[2] - s1.head.z) : null, left: g.e[0].share, right: g.e[1].share, anyLeft: g.e[0].any, anyRight: g.e[1].any, meanLeft: g.e[0].mean, meanRight: g.e[1].mean, far: v.far, off: v.off, dark: s1.veil.dark, at: [s1.head.x, s1.head.z], look: s1.head.yaw });
-        f.eye = [g.e[0].w, g.e[0].h]; cst = g.next;
-        if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); cst = await after(EVERY); }
+        f.eye = [g.e[0].w, g.e[0].h]; cst = g.next; if (!f.walk.length) f.walk.push(g.was); f.walk.push(...g.walk);
+        if (first) { f.noise = g.noise; f.noiseAny = g.noiseAny; f.shotAt = s1.catch?.steps ?? -1; await shot(`catch-${WHO[i]}`); const w = await walkOn(EVERY); f.walk.push(...w.walk); cst = w.next; }
       }
       track(await xr(() => window.__gameXR.hold(true, 10)));
       await until((s) => s.phase === 'title' && s.words.screen === 'title', 2400, 10);
@@ -1346,6 +1358,17 @@ try {
     const lit = f.series.filter((q) => q.shown && q.dark === 0), most = (k) => lit.reduce((m, q) => (q[k] > (m?.[k] ?? -1) ? q : m), null), mL = most('left'), mR = most('right');
     const lungeEnd = Math.round((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60) + 2, come = lit.filter((q) => q.steps >= lungeEnd), end = come[0] ?? null;
     const pc = (v) => `${r(v * 100, 1)} %`, lv = (v) => (v === null ? 'none' : r(v, 1));
+    // Over the whole lunge (the lead, Dec 12, 9:12 AM MT; said, not judged): the angle between where the head looks and the creature's
+    // head at the start, the middle and the end of its lunge, read at those very steps of the catch (the game's own seconds:
+    // the lunge begins half the turn in and lasts `face` times `lunge`, for the Statue `face` times `gutter`), and the most from there on.
+    const L0 = Math.round((C.turn / 2) * 60), L1 = Math.ceil((C.turn / 2 + C.face * (i === 0 ? C.gutter : C.lunge)) * 60 - 1e-6), LM = Math.round((L0 + L1) / 2);
+    const offs = f.walk.filter((w) => w.shown && w.dark === 0 && w.to && w.steps >= 0).map((w) => { const d = [w.to[0] - w.head.x, w.to[1] - w.head.y, w.to[2] - w.head.z];
+      return { step: w.steps, ...inView({ head: w.head }, w.to), side: turnApart(w.head.yaw, degOf(Math.atan2(-d[0], -d[2]))), up: degOf(Math.atan2(d[1], Math.hypot(d[0], d[2]))) - w.head.pitch }; });
+    const offAt = (n) => offs.find((q) => q.step === n) ?? null, mostOf = (list) => list.reduce((m, q) => (q.off > (m?.off ?? -1) ? q : m), null), leastOf = (list) => list.reduce((m, q) => (q.off < (m?.off ?? 999) ? q : m), null);
+    const inLunge = offs.filter((q) => q.step >= L0 && q.step <= L1), stays = offs.filter((q) => q.step >= L1);
+    f.lungeOff = { start: offAt(L0), middle: offAt(LM), end: offAt(L1), mostInLunge: mostOf(inLunge), mostAfter: mostOf(stays), leastAfter: leastOf(stays), read: offs.length, from: offs[0]?.step ?? -1, to: offs.at(-1)?.step ?? -1, over5After: stays.filter((q) => q.off > 5).length, after: stays.length };
+    f.walk = offs.map((q) => [q.step, r(q.off, 2), r(q.far, 3), r(q.side, 2), r(q.up, 2)]);   // kept small in the report: step, degrees off, metres, degrees round from straight ahead, degrees up
+    const og = (q) => (q ? `${r(q.off, 1)} degrees (${r(q.side, 1)} round from straight ahead and ${r(Math.abs(q.up), 1)} ${q.up >= 0 ? 'up' : 'down'}; step ${q.step}, its head ${r(q.far, 2)} m from the eyes)` : 'not read');
     // the light on the head: the first instant after the lunge has ended at which the game has its flashlight on
     const endLit = come.find((q) => q.lightOn && q.lightOut) ?? null, hd = (q, e) => (q?.head?.[e]?.n ? `${q.head[e].n} squares show its head, at a mean of ${lv(q.head[e].mean)} of 255 with the flashlight and ${lv(q.head[e].meanDark)} without, ${pc(q.head[e].lit)} of them brighter by more than 8` : 'no square shows its head');
     f.lightOnHead = endLit ? { step: endLit.steps, head: endLit.head, aimOff: endLit.aimOff, lightFrom: endLit.lightFrom } : null; f.lightOnAt = lit.filter((q) => q.lightOn).length;
@@ -1357,12 +1380,13 @@ try {
       f.series.length ? `a night of its own, the flashlight ${f.torch ? 'on' : 'off'}, the head level; caught by: ${f.by}; the catch at the rules' own speed (${C.turn} s to turn, ${C.face} s in the face), ${f.series.length} instants of it each drawn three times at one step of the game, with the stand-in, with the game's flashlight left out and with the stand-in left out: ${f.series.every((q) => q.oneStep && q.leftOut)} (each eye ${f.eye[0]} by ${f.eye[1]} pixels, in squares of 4 pixels a side; a square counts when its mean brightness differs by more than 8 of 255); `
         + `at its most the stand-in fills ${mL ? pc(mL.left) : '?'} of the left eye (step ${mL?.steps} of the catch, those squares at a mean of ${lv(mL?.meanLeft ?? null)} of 255) and ${mR ? pc(mR.right) : '?'} of the right eye (step ${mR?.steps}, mean ${lv(mR?.meanRight ?? null)}); `
         + (end ? `when its lunge has ended (step ${end.steps}): ${pc(end.left)} and ${pc(end.right)}, its head ${r(end.far, 2)} m from the eyes, ${r(end.off, 1)} degrees off the middle of the view; to the end of the catch never under ${pc(Math.min(...come.map((q) => q.left)))} and ${pc(Math.min(...come.map((q) => q.right)))}; ` : 'no instant after the end of its lunge was drawn; ')
+        + (offs.length ? `over its whole lunge, a picture for each step of the catch (steps ${f.lungeOff.from} to ${f.lungeOff.to}, ${offs.length} read; said, not judged): the head looks off the middle of its head by ${og(f.lungeOff.start)} at the start of the lunge, ${og(f.lungeOff.middle)} at the middle, ${og(f.lungeOff.end)} at the end; at its most in the lunge ${og(f.lungeOff.mostInLunge)}; from the end of the lunge to the last lit step between ${f.lungeOff.leastAfter ? r(f.lungeOff.leastAfter.off, 1) : '?'} and ${og(f.lungeOff.mostAfter)}, over 5 degrees at ${f.lungeOff.over5After} of those ${f.lungeOff.after} steps; ` : 'no step of its lunge was read; ')
         + (endLit ? `the light on its head when its lunge has ended (step ${endLit.steps}; the same instant drawn a third time with the game's flashlight left out): the flashlight shines from ${r(endLit.lightFrom, 2)} m from the middle of the eyes and points ${r(endLit.aimOff, 1)} degrees off its head; in the left eye ${hd(endLit, 0)}; in the right eye ${hd(endLit, 1)}; the game had the flashlight on at ${f.lightOnAt} of the ${lit.length} instants; ` : 'no instant after its lunge with the flashlight on was drawn; ')
         + (aL ? `counting every square that differs at all (by more than 1 of 255), which is nearer to its outline where it is dark: at its most ${pc(aL.anyLeft)} (step ${aL.steps}) and ${pc(aR.anyRight)} (step ${aR.steps})${end ? `, when its lunge has ended ${pc(end.anyLeft)} and ${pc(end.anyRight)}` : ''}; ` : '')
         + `two pictures without it at one step differ in ${f.noise === null ? '?' : pc(f.noise)} of the squares by more than 8 and in ${f.noiseAny == null ? '?' : pc(f.noiseAny)} by more than 1; `
         + (f.where ? `where it was, at the instant of the picture (the head at ${r(f.where.x, 2)}, ${r(f.where.z, 2)} on the map, looking ${r(end.look, 0)} degrees): ${f.where.room ?? 'in no room of the map'}, ${r(f.where.doorFar, 2)} m from the middle of the doorway ${f.where.door}, ${r(f.where.furnFar, 2)} m from the nearest furniture of the map (${f.where.furn})` : 'where it was: not read')
         : `no catch by it was drawn: awake ${f.awake ?? false} after ${f.wokeAfter ?? 0} steps, ${f.tries} tries of standing by it (the game was at: ${(await state()).phase})`,
-      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. Judged (the lead, Dec 12, 2:25 AM MT, a working bar for the stand-ins): when its lunge has ended its head is at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and the light is on its head. '
+      'the share is said, not judged: the bar of R79 (half the frame) is for the flat game and is with the night builder. Judged (the lead, Dec 12, 2:25 AM MT, a working bar for the stand-ins): when its lunge has ended its head is at most 0.5 m from the eyes and within 5 degrees of the middle of the view, and the light is on its head. That is one instant; the angle over the whole lunge (its start, middle and end, and every step after) is said, not judged, until its numbers on a tree with night-10 have been seen (the lead, Dec 12, 9:12 AM MT). At the start of its lunge the creature still stands where it caught the player and nothing turns the head to it, so the first angles say where the check\'s head was looking then; the lunge brings it in front of the head. '
       + 'The light is measured the hand-play checker\'s way (squares of 4 pixels, mean brightness, more than 8 of 255), kept to the squares that show the head. What counts as the light being on the head is this check\'s own bar: the flashlight points no more than 2 degrees off the head, and in each eye the head\'s squares are brighter by more than 8 of 255 on the mean with the flashlight than without (at least 20 squares). The share of them that is brighter is said, not judged. PASS also needs the measure taken: the right creature caught, every instant drawn three times at one step, the picture without it standing still. '
       + 'The headset\'s catch is the game\'s own lunge (creatures.lunge, the same seconds and the same distance), moved from in front of the flat view to in front of the head (catchOnHead in src/xr/index.js). The emulated eye is 90 by 90 degrees; what share a Quest 3\'s eye gets is UNKNOWN');
   }
