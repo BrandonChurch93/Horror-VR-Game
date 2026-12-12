@@ -56,7 +56,10 @@ export async function run(ctx, opt = {}) {
       const woke = await P.until((e, id) => e.creatures.some((q) => q.id === id && q.awake), c.id, stepsFor(rules.wakes[0] + rules.wakeWait + 6), 0);
       if (!woke) return { o: { ...o, note: 'it did not wake in the time given' }, ok: {} };
       o.wokeAt = woke.t;
-      await P.steps(stepsFor(3));
+      // from here the check hands the game its clock, so that every put falls in the same step of the rules every time: the
+      // clock is stopped, brought to the edge of a step, and stepped to three seconds after the wake
+      await F.pace(0);
+      o.clock = { aligned: await F.align(), steppedTo: await F.toTime(woke.t + 3) };
       o.musicWhileFarOff = (await P.heard('music', woke.step)).filter((m) => list(m.near).some((q) => q.who === c.id)).length;
       // the put: ahead of it on its line, nearer each time if no catch comes
       let end = null, putStep = null;
@@ -75,14 +78,14 @@ export async function run(ctx, opt = {}) {
         if (at) {
           const s0 = await P.stepNow();
           await P.put(at.x, at.z, at.b.x, at.b.z);
-          await F.pace(0.25); await F.wait(26); await F.pace(null);
+          await F.go(26, 0.25);
           const rec = await P.record(s0 + 1), nearest = Math.min(...rec.map((e) => Math.hypot(me(e).x - e.x, me(e).z - e.z)));
           o.still = { stoodAt: [at.x, at.z], itWasAt: [at.b.x, at.b.z], itWasWalking: at.moving, seconds: round((rec[rec.length - 1].step - s0) * DT), nearestItCame: round(nearest), stepsWithin1m: rec.filter((e) => Math.hypot(me(e).x - e.x, me(e).z - e.z) <= rules.catchR).length,
             playerSounds: [...new Set(rec.flatMap((e) => e.list.map((q) => q.what)).filter((w) => ['steps', 'cloth', 'knocked'].includes(w)))], caught: rec.some((e) => e.over), modes: [...new Set(rec.map((e) => me(e).mode))] };
           if (o.still.caught) return { o: { ...o, note: 'the Listener took a player standing still and silent' }, ok: { catchComes: false }, still: o.still };
         }
       }
-      await F.pace(0.05); await F.holdAt('caught');
+      await F.holdAt('caught');
       for (const D of way === 'unseen' ? [10, 6, 2.5, 1.5, 0.8] : [2.5, 1.5, 0.8]) {
         const at = await ahead(D), b = at?.b;
         if (!at) continue;
@@ -91,8 +94,9 @@ export async function run(ctx, opt = {}) {
         await P.put(at.x, at.z, face[0], face[1]);
         (o.puts ??= []).push({ metresAhead: D, at: [at.x, at.z], itWasAt: [b.x, b.z], itWasWalking: at.moving, mode: b.mode, degreesOffItsLine: at.offItsLine, facing: way === 'seen' ? 'it' : 'away from it', t: at.t });
         if (c.id === 'listener') await P.down('KeyW');
-        // wait, picture by picture, for the clock to be stopped at the catch (8 s of game time at 0.05 s a picture)
-        for (let k = 0; k < (D > 3 ? 320 : 160) && !end; k += 8) { await F.wait(8); if (await F.held()) end = await P.last(); }
+        // on, 0.05 s a picture, the pictures counted in the page, until the clock is stopped at the catch (8 s of game time, 16 s
+        // for a far put); if no catch comes the clock is stopped again for the next put
+        if ((await F.go(D > 3 ? 320 : 160, 0.05)).held) end = await P.last();
         if (c.id === 'listener') await P.up('KeyW');
         if (end) break;
       }

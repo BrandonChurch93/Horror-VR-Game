@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-12T07:07:19.001Z",
-  "commit": "fc02b1b",
+  "when": "2026-12-12T10:34:32.101Z",
+  "commit": "0876a01",
   "gpu": false,
   "rows": [
     {
@@ -11,34 +11,33 @@
       "programsBefore": 11,
       "programsAtReady": 245,
       "programsAtDawn": 245,
-      "geometriesAtReady": 107,
-      "geometriesAtDawn": 107,
-      "texturesAtReady": 42,
-      "texturesAtDawn": 42,
+      "geometriesAtReady": 117,
+      "geometriesAtDawn": 117,
+      "texturesAtReady": 44,
+      "texturesAtDawn": 44,
       "nightEnded": true,
-      "loadingStepMs": 33999,
-      "readyMsWith": 44540,
-      "readyMsWithout": 4417,
+      "loadingStepMs": 39699,
+      "readyMsWith": 50266,
+      "readyMsWithout": 4715,
       "errors": 0,
       "ok": true,
       "pictures": [
-        "95ce930babd56fd7",
-        "b54c213dae1ef9a5"
+        "d064372616e3b066",
+        "1724b4d49b48950c"
       ],
       "night": {
         "night": 1,
         "seed": 7,
-        "win": true,
-        "reason": "dawn",
-        "caughtBy": null,
-        "endT": 719.75,
-        "clock": "5:59 AM",
+        "win": false,
+        "reason": "caught",
+        "caughtBy": "lamp",
+        "endT": 343,
+        "clock": "2:51 AM",
         "jobs": [
           "J1",
-          "J9",
-          "J7"
+          "J9"
         ],
-        "jobsFixed": 3,
+        "jobsFixed": 1,
         "order": [
           "lamp",
           "statue",
@@ -53,7 +52,7 @@
           "H20",
           "H21"
         ],
-        "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+        "line": "Night 1: The Lamplighter caught you at 2:51 AM, with 1 of 3 faults fixed."
       },
       "jobs": null,
       "errorLines": []
@@ -66,34 +65,33 @@
       "programsBefore": 11,
       "programsAtReady": 142,
       "programsAtDawn": 142,
-      "geometriesAtReady": 116,
-      "geometriesAtDawn": 116,
-      "texturesAtReady": 59,
-      "texturesAtDawn": 59,
+      "geometriesAtReady": 126,
+      "geometriesAtDawn": 126,
+      "texturesAtReady": 61,
+      "texturesAtDawn": 61,
       "nightEnded": true,
-      "loadingStepMs": 24049,
-      "readyMsWith": 35603,
-      "readyMsWithout": 4564,
+      "loadingStepMs": 26366,
+      "readyMsWith": 37165,
+      "readyMsWithout": 4643,
       "errors": 0,
       "ok": true,
       "pictures": [
-        "8ded1d998a3a2a77",
-        "ca0d4eac798feaf5"
+        "287a9ed9bc5bc016",
+        "08517cfa939e8e5f"
       ],
       "night": {
         "night": 1,
         "seed": 7,
-        "win": true,
-        "reason": "dawn",
-        "caughtBy": null,
-        "endT": 719.75,
-        "clock": "5:59 AM",
+        "win": false,
+        "reason": "caught",
+        "caughtBy": "lamp",
+        "endT": 343,
+        "clock": "2:51 AM",
         "jobs": [
           "J1",
-          "J9",
-          "J7"
+          "J9"
         ],
-        "jobsFixed": 3,
+        "jobsFixed": 1,
         "order": [
           "lamp",
           "statue",
@@ -108,7 +106,7 @@
           "H20",
           "H21"
         ],
-        "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+        "line": "Night 1: The Lamplighter caught you at 2:51 AM, with 1 of 3 faults fixed."
       },
       "jobs": null,
       "errorLines": []

@@ -66,11 +66,17 @@ export function makeInput() {
       }
     }
     for (const [name, pad] of [['left', L], ['right', R]]) { wish.curl[name].index = pad?.buttons[0]?.value ?? 0; wish.curl[name].rest = pad?.buttons[1]?.value ?? 0; }
-    // The left hand's swing: from where it was `swing.over` seconds ago to where it is now (with slow pictures: from the
-    // picture before). Read at every picture; kept at the picture the hand opens, for the throw.
+    // The left hand's swing: from where it was `swing.over` seconds ago to where it is now. Read at every picture; kept at the
+    // picture the hand opens, for the throw.
+    // The speed is known only from pictures near each other (R83). A picture that comes more than `swing.late` s after the one
+    // before says where the hand is and not how it came there (it may have moved and be at rest again): the trail starts anew
+    // with it, the swing is none, and a thing let go at that picture falls. A picture of no time (the check's held night,
+    // between two pictures it asked for) moves the trail's last place and adds none.
     const S = wish.swing, hl = wish.hands.left;
     if (hl) {
-      trail.push({ t: now, p: hl.grip });
+      const end = trail[trail.length - 1];
+      if (end && now - end.t > XR.swing.late + 1e-6) trail.length = 0;
+      if (trail.length && now - trail[trail.length - 1].t < 1e-9) trail[trail.length - 1].p = hl.grip; else trail.push({ t: now, p: hl.grip });
       while (trail.length > 2 && trail[1].t <= now - XR.swing.over) trail.shift();
       const a = trail[0], b = trail[trail.length - 1], over = b.t - a.t;
       S.far = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]); S.over = over;
@@ -114,7 +120,10 @@ export function makeInput() {
     trail.length = 0;
     for (const k in was) delete was[k];
   }
-  return { wish, read, reset };
+  // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
+  // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
+  function away() { trail.length = 0; }
+  return { wish, read, reset, away };
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
