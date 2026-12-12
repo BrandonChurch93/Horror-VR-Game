@@ -14,8 +14,9 @@ import { XR } from './numbers.js';
 //   right trigger  flashlight on and off
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go to throw it
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
-//   A and B held together  the tuning panel (later)
+//   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
+// What the source adds to the game's intent (src/game/input.js) for the rules to use when they are ready to: `flashlightAim`.
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -27,6 +28,7 @@ export function makeInput() {
     grab: false, use: false,   // held
     tablet: false,
     tune: false,               // the held pair of buttons
+    panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
     trigger: false,            // either trigger, held (the title's way to start)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), grip, rot (the grip's turn, x y z w) } in the headset's floor space
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
@@ -58,10 +60,12 @@ export function makeInput() {
     }
     // left stick: move
     const mx = dead(L?.axes[2] ?? 0), my = dead(-(L?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
-    wish.move.x = mx; wish.move.y = my;
-    if (!tilt) running = false; else if (edge('run', pressed(L, 3))) running = true;
-    if (!tilt) was.run = pressed(L, 3);
-    wish.pace = !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
+    // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
+    const P = wish.panel;
+    P.x = mx; P.y = my; P.press = edge('panel', P.on && pressed(L, 0));
+    wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
+    if (P.on || !tilt) { running = false; was.run = pressed(L, 3); } else if (edge('run', pressed(L, 3))) running = true;
+    wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
     const tx = dead(R?.axes[2] ?? 0);
     if (XR.turn.mode === 'snap') {
@@ -71,7 +75,7 @@ export function makeInput() {
     } else wish.turn = tx;
     if (edge('crouch', pressed(R, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
-    const grab = pressed(L, 1), use = pressed(L, 0);
+    const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
     if (grab && !wish.grab) wish.fresh.closed = true;
     if (!grab && wish.grab) wish.fresh.opened = true;
     if (use) wish.fresh.use = true;
@@ -79,13 +83,14 @@ export function makeInput() {
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
     if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
-    wish.trigger = pressed(L, 0) || pressed(R, 0);
+    wish.trigger = !P.on && (pressed(L, 0) || pressed(R, 0));
     wish.pictures++;
     return wish;
   }
   function reset() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
+    Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
     Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false });
     for (const k in was) delete was[k];
   }
@@ -111,6 +116,15 @@ export function makeSource({ input, body, hands, onStart }) {
         use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: f.opened && b.holding >= 0,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
       };
+      // The flashlight's aim (R27): the light is in the right hand, so the beam goes where that hand points and not where
+      // the body faces. On the map: yaw as the body's own (0 looks along -z, left is positive), pitch up positive, and
+      // where the light is. Left out when there is no right hand: the beam then goes the way the body faces.
+      const R = wish.hands.right, s = body.state;
+      if (R) {
+        const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+        i.flashlightAim = { yaw: Math.atan2(Math.sin(s.yaw + Math.atan2(-R.aim[0], -R.aim[2])), Math.cos(s.yaw + Math.atan2(-R.aim[0], -R.aim[2]))), pitch: Math.asin(Math.max(-1, Math.min(1, R.aim[1]))),
+          from: [s.rx + c * R.pos[0] + n * R.pos[2], R.pos[1] + s.ry, s.rz - n * R.pos[0] + c * R.pos[2]] };
+      }
       f.use = f.closed = f.opened = f.cam = false;
       asked++; last = i;
       return i;
