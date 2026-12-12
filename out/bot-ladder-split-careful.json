@@ -1,0 +1,101 @@
+{
+ "nights": 600,
+ "firstSeed": 1,
+ "players": {
+  "careful": {
+   "simulator": {
+    "wins": 434,
+    "share": 72.3,
+    "fromTheSimulator": 0,
+    "caughtByTheStatue": 4.2,
+    "caughtByTheLamplighter": 4.2,
+    "caughtByTheListener": 16,
+    "dawnWithAFaultLeft": 3.3,
+    "faultsFixedANight": 2.67,
+    "knocksANight": 0.06,
+    "hidesANight": 4.2
+   },
+   "on time": {
+    "wins": 419,
+    "share": 69.8,
+    "fromTheSimulator": -2.5,
+    "caughtByTheStatue": 7.5,
+    "caughtByTheLamplighter": 3.8,
+    "caughtByTheListener": 14,
+    "dawnWithAFaultLeft": 4.8,
+    "faultsFixedANight": 2.63,
+    "knocksANight": 0,
+    "hidesANight": 4.18
+   },
+   "walking late": {
+    "wins": 383,
+    "share": 63.8,
+    "fromTheSimulator": -8.5,
+    "caughtByTheStatue": 12,
+    "caughtByTheLamplighter": 5.2,
+    "caughtByTheListener": 13.3,
+    "dawnWithAFaultLeft": 5.7,
+    "faultsFixedANight": 2.52,
+    "knocksANight": 0,
+    "hidesANight": 4.06
+   },
+   "hands late": {
+    "wins": 392,
+    "share": 65.3,
+    "fromTheSimulator": -7,
+    "caughtByTheStatue": 13,
+    "caughtByTheLamplighter": 3.7,
+    "caughtByTheListener": 14.5,
+    "dawnWithAFaultLeft": 3.5,
+    "faultsFixedANight": 2.56,
+    "knocksANight": 0,
+    "hidesANight": 4.07
+   }
+  }
+ },
+ "counts": {
+  "careful": {
+   "simulator": {
+    "wins": 434,
+    "statue": 25,
+    "lamp": 25,
+    "listener": 96,
+    "left": 20,
+    "fixed": 1603,
+    "bumps": 34,
+    "hides": 2518
+   },
+   "on time": {
+    "wins": 419,
+    "statue": 45,
+    "lamp": 23,
+    "listener": 84,
+    "left": 29,
+    "fixed": 1579,
+    "bumps": 0,
+    "hides": 2510
+   },
+   "walking late": {
+    "wins": 383,
+    "statue": 72,
+    "lamp": 31,
+    "listener": 80,
+    "left": 34,
+    "fixed": 1512,
+    "bumps": 0,
+    "hides": 2436
+   },
+   "hands late": {
+    "wins": 392,
+    "statue": 78,
+    "lamp": 22,
+    "listener": 87,
+    "left": 21,
+    "fixed": 1534,
+    "bumps": 0,
+    "hides": 2441
+   }
+  }
+ },
+ "seconds": 331.9
+}

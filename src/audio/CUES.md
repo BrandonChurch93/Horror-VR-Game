@@ -124,11 +124,11 @@ Placed at the listener: the feet land 0.2 m to the left and right in turn.
 | `hand.tablet.up`, `hand.tablet.down` | 0.50 | hit | -20 | the state: `player.tablet` changes | cloth and two short notes (rising for up, falling for down) | stand-in |
 | `hand.tablet.static` | 1.5 | loop | -14 | the state: the tablet is up while `effects.camerasOut` | high-passed noise with 20 small crackles: snow on the screen | stand-in |
 | `breath.calm.in.0`, `breath.calm.in.1` | 1.1 | hit | -24 | no entry of the list asks for a calm breath yet. `breath` with `pace` `calm` (or the feet's `sneak`, `walk`) every step: one breath in and out every 4 s | a band of noise sweeping up (in) or down (out) with a soft swell | stand-in |
-| `breath.hard.in.0`, `breath.hard.in.1` | 0.60 | hit | -24 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `breath`, every step, with `how` `fast` (or `pace` `hard`, `run`): three breaths in four seconds. With `how` `held`: one breath in when the holding starts, and nothing while it lasts | the same, shorter and brighter, with a low band under it | stand-in |
+| `breath.hard.in.0`, `breath.hard.in.1` | 0.60 | hit | -24 | `breath`, every step, with `how` `fast` (or `pace` `hard`, `run`): three breaths in four seconds. With `how` `held`: one breath in when the holding starts, and nothing while it lasts | the same, shorter and brighter, with a low band under it | stand-in |
 | `breath.calm.out.0`, `breath.calm.out.1` | 1.4 | hit | -24 | the same entry: the breath out | the same band falling, softer | stand-in |
 | `breath.hard.out.0`, `breath.hard.out.1` | 0.70 | hit | -24 | the same entry: the breath out | the same band falling | stand-in |
-| `heart.beat` | 0.45 | hit | -16 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `heartbeat`, every step it is heard; 64 beats a minute calm to 150 at its hardest, by the entry's `near` (0 to 1; with `hunted` never under 0.6) or `rate`, or with neither by how near the warning music says a creature is. Not placed; not pulled down with the other effects under the music | two low thumps 0.16 s apart (58 and 50 Hz, each with a little of its octave) | stand-in |
-| `cloth.move.0` to `cloth.move.3` (4) | 0.23 to 0.26 | hit | -26 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `cloth`, once for a move, with `why` (`crouch`, `stand`, `hide`, `out`). Also every step with `pace` as for the feet (about one rustle for two footfalls), which no entry asks for yet | a short band of noise with a quick flutter | stand-in |
+| `heart.beat` | 0.45 | hit | -16 | `heartbeat`, every step it is heard; 64 beats a minute calm to 150 at its hardest, by the entry's `near` (0 to 1; with `hunted` never under 0.6) or `rate`, or with neither by how near the warning music says a creature is. Not placed; not pulled down with the other effects under the music | two low thumps 0.16 s apart (58 and 50 Hz, each with a little of its octave) | stand-in |
+| `cloth.move.0` to `cloth.move.3` (4) | 0.23 to 0.26 | hit | -26 | `cloth`, once for a move, with `why` (`crouch`, `stand`, `hide`, `out`). Also every step with `pace` as for the feet (about one rustle for two footfalls), which no entry asks for yet | a short band of noise with a quick flutter | stand-in |
 
 ## Noise makers
 
@@ -210,7 +210,7 @@ Each creature's sounds come from where its `creature` entry puts it, and move wi
 | `creature.listener.click.0` to `creature.listener.click.3` (4) | 0.03 | hit | -11 | `creature` with who `listener`: 5 a second in `patrol`, 9 in `goto` and `search`, 12 in `hunt`, 16 in `chase`, not quite even; none once it has stood for two steps (it is listening) | three very short ringing tones (near 1700, 4000 and 6800 Hz) and a tick of noise, 30 ms in all | stand-in |
 | `creature.listener.claw.0` to `creature.listener.claw.3` (4) | 0.09 | hit | -18 | `creature` with who `listener`: one for every 0.22 m it moves | a short bright scratch of noise with a longer faint one | stand-in |
 | `creature.listener.ear.0` to `creature.listener.ear.2` (3) | 0.30 | hit | -16 | `creature` with who `listener`: once, as it stops to listen | two soft low bands of noise swelling for a fifth of a second: leathery ears turning | stand-in |
-| `creature.listener.wake` | 2.6 | hit | -12 | `wake` with who `listener` | clicks that speed up, a thump (the lid of the crate) and fourteen claw scratches | stand-in |
+| `creature.listener.wake` | 2.6 | hit | -4 | `wake` with who `listener` | clicks that speed up, a thump (the lid of the crate) and fourteen claw scratches | stand-in |
 | `creature.listener.hunt` | 1.8 | hit | -12 | `hunt starts` with who `listener` | a short rising screech and a fast run of clicks | stand-in |
 | `creature.listener.lost` | 1.8 | hit | -12 | `hunt ends` with who `listener` | a run of clicks slowing down | stand-in |
 | `creature.listener.scream` | 1.6 | hit | -3 | `scream` with who `listener`: everything else stops in 40 ms; not placed | a screech rising from 2400 to 5200 Hz, shaking, with clicks 60 to 80 a second and a blow in the chest; driven hard | stand-in |
@@ -232,8 +232,8 @@ Each creature's sounds come from where its `creature` entry puts it, and move wi
 | `light.dead.resting` | 0.70 | hit | -15 | `dead switch` with why `resting` | a dull clack and a few faint ticks: the breaker still warm | stand-in |
 | `light.snuff` | 1 | hit | -15 | `light put out` (the Lamplighter put the room's light out) | a high ping, a soft breath of low noise and a hum falling away | stand-in |
 | `door.bang` | 1.2 | hit | -5 | `fire door bangs`; placed at the door | a heavy thud, two wooden knocks, a metal ring and a rattle | stand-in |
-| `hour.chime` | 3.2 | hit | -12 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `hour` (or `hour chime`), once, when the night's clock turns an hour. Not placed: heard wherever the guard is | one stroke of a small bell (392 Hz and four partials) | stand-in |
-| `catch.hit` | 1.6 | hit | -16 | From the night builder's `night-05` on (STATED; not on `build` when this was written): `catch hit` (or `catch`), once, in the scream's step, landing `after` seconds into it. On the creatures' bus, which a scream leaves open; not placed. Its level is set so that the scream and the hit together do not bend the master | a blow with nothing before it: a boom falling from 150 to 42 Hz, a crack of noise, and a low clang dying | stand-in |
+| `hour.chime` | 3.2 | hit | -12 | `hour` (or `hour chime`), once, when the night's clock turns an hour. Not placed: heard wherever the guard is | one stroke of a small bell (392 Hz and four partials) | stand-in |
+| `catch.hit` | 1.6 | hit | -16 | `catch hit` (or `catch`), once, in the scream's step, landing `after` seconds into it. On the creatures' bus, which a scream leaves open; not placed. Its level is set so that the scream and the hit together do not bend the master | a blow with nothing before it: a boom falling from 150 to 42 Hz, a crack of noise, and a low clang dying | stand-in |
 
 ## Film extras
 
@@ -284,11 +284,11 @@ a few single reflections ahead of it; no recorded rooms), and a take never repla
 | `echo.slap` | the service corridor (with its two walls answering each other every 17.5 ms) | 0.55 s | see the line "echo" of the check |
 | `echo.close` | the back rooms, the office, the restrooms | 0.38 s | see the line "echo" of the check |
 
-## In the kit's list, not here yet
+## The kit's list: what came late, and what is not here yet
 
-- The hour chime, the heartbeat, breath, cloth and the catch hit are made (see their rows above) and play when the list of sounds
-  gives `hour`, `heartbeat`, `breath`, `cloth` or `catch hit`, which it does from the night builder's `night-05` on (STATED; not on
-  `build` when this was written, so the fields are as the lead passed them on). The title's music is made and switched off.
-- Ordinary doors: a door that the state names in `doors.shut` muffles what is behind it. From `night-05` on the state lists the
-  eight corridor fire doors there while fault J10 lasts (STATED); no other door is ever named.
+- The hour chime, the heartbeat, breath, cloth and the catch hit play when the list of sounds gives `hour`, `heartbeat`,
+  `breath`, `cloth` or `catch hit` (`src/game/SOUNDS.md`, from `night-05` on). MEASURED in a real night in the test browser
+  (`npm run sound:check`, the lines starting `night:`): the entries the night gives are played. The title's music is made and switched off.
+- Doors: a door that the state names in `doors.shut` muffles what is behind it. The game lists the eight corridor fire doors there
+  while fault J10 lasts, the same eight that `effects.fireDoors` shuts; they are muffled once, not twice. No other door is ever named.
 - The film extras and the trailer score (see Film extras).

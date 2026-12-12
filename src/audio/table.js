@@ -153,8 +153,9 @@ export const PLAY = {
   },
   'doors unchain'(c) { c.e.shot('doors.unchain', { at: c.frontDoors, when: c.when }); },
 
-  // ---- The six cues the kit lists that the list of sounds does not name yet (request R17). Each plays the day an
-  // entry with its `what` comes; the fields are read if they are there, and none is needed.
+  // ---- The six cues of the kit that the list of sounds names from `night-05` on (request R17: `hour`, `heartbeat`,
+  // `breath`, `cloth`, `catch hit`; the title's music goes by `game.onScreen`). Each plays when an entry with its `what`
+  // comes; the fields are read if they are there, and none is needed.
   // once, when the night's clock turns an hour. Not placed: it is heard wherever the guard is
   'hour chime'(c) { c.e.shot('hour.chime', { when: c.when }); },
   // every step the heart is heard. `rate` (beats a minute) or `fear` (0 to 1) says how hard; with neither, it follows

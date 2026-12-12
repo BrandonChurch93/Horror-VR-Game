@@ -41,7 +41,12 @@ for (const [k, v] of params) if (k.startsWith('look.')) {
   o[path.at(-1)] = v.includes(',') ? v.split(',').map(Number) : Number.isNaN(Number(v)) ? v : Number(v);
 }
 const noAir = params.get('air') === '0';
-const firstTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : 'desktop';
+// The first setting (R36). The address may name it (?tier=); capture mode draws the film; Meta's own browser, which is the browser
+// of a Quest headset, starts on `quest`, so that the models and reflection pictures loaded below are the ones the headset draws;
+// anything else starts on `desktop`. Meta's browser is told by the word OculusBrowser in its name (STATED by Meta's pages for
+// web developers, not tried on a headset here). If the Play settings supply a better test, it replaces this one line.
+const inMetaBrowser = !capture && /OculusBrowser/.test(globalThis.navigator?.userAgent ?? '');
+const firstTier = SHOW.tiers[params.get('tier')] ? params.get('tier') : capture ? 'film' : inMetaBrowser && SHOW.tiers.quest ? 'quest' : 'desktop';
 installGrade();
 installLampFalloff();
 const random = new Random(seed);
@@ -258,6 +263,7 @@ async function boot() {
   // the loose props (things that can be knocked over or broken) stand in finished rooms only; ?props=0 leaves them out
   if (params.get('props') !== '0') {
     const mine = { ...Object.fromEntries(Object.entries(PROPS).filter(([, p]) => p.place.every((at) => finished[at.room]))), ...scans };
+    // `draw` (R35, from the Play settings): the first setting's drawing numbers, so a setting that names light copies loads them
     props = await loadProps(mine, import.meta.env.BASE_URL, { res: film ? '2k' : '1k', air, aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), film ? 16 : 8), draw: SHOW.tiers[firstTier].draw });
     scene.add(props.group);
   }
