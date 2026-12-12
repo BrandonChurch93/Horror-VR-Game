@@ -100,7 +100,11 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = tr
       else eyes = 'ahead';
       if (both != null) i.turn[0] = Math.max(-TURN, Math.min(TURN, wrap(both - b.yaw)));
       else if (look && Math.hypot(look[0] - b.x, look[1] - b.z) > 0.05) { const d = wrap(yawTo(look[0] - b.x, look[1] - b.z) - b.yaw); i.turn[0] = Math.max(-TURN, Math.min(TURN, d)); }
-      i.turn[1] = Math.max(-TURN, Math.min(TURN, -b.pitch));
+      // its view tips down to a light switch's plate while it looks at the switch (R70, way b): the switch's place is a node of the
+      // walking graph, a quarter to half a metre from the wall, and from there a level view passes over the plate. The rules are told
+      // only which way it faces on the floor, never how far it looks up or down, so no night changes by this.
+      const tip = both == null && face && look === face && want?.kind === 'switch' ? Math.atan2(rules.stage.switchAt - b.eye, Math.max(0.05, Math.hypot(face[0] - b.x, face[1] - b.z))) : 0;
+      i.turn[1] = Math.max(-TURN, Math.min(TURN, tip - b.pitch));
 
       if (to) {
         const dx = to[0] - b.x, dz = to[1] - b.z, d = Math.hypot(dx, dz), yaw = b.yaw + i.turn[0], sin = Math.sin(yaw), cos = Math.cos(yaw);

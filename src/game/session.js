@@ -129,11 +129,14 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
       up: 1 - (e0 + (e1 - e0) * k), heard: c.i === 2 && c.heardAt > night.t - 1 ? c.last : -1 };
   }
 
+  // The clock. A night that is not ended by a catch ends at 6 AM: the rules' last step is a quarter second before it (5:59 AM),
+  // and the title and the closing words say 6 AM, so the night's record says 6:00 AM too (R81 a). A catch keeps its own time.
+  const clockNow = () => clockText(night.done && night.result.reason !== 'caught' ? Math.max(cfg.night, night.t) : night.t, cfg.night);
   // the rules state, for tests (window.__game.night()) and the tuning panel's log
   function state() {
     const P = night.P, b = body.state, M = night.result;
     return {
-      seed, t: night.t, step: night.step, clock: clockText(night.t, cfg.night), over: night.done, brain,
+      seed, t: night.t, step: night.step, clock: clockNow(), over: night.done, brain,
       result: night.done ? { win: M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, jobs: M.jobs, faultsAtEnd: M.faultsAtEnd, jobsFixed: M.jobsFixed, hides: M.hides, lightsOn: M.lightsOn, bumps: M.bumps, chases: M.chases, closeCalls: M.closeCalls } : null,
       player: { x: +b.x.toFixed(3), z: +b.z.toFixed(3), room: roomIds[nav.room[P.node]], pace: P.mode, hidden: P.hidden >= 0 ? nav.hides[P.hidden].code : null, gettingIn: P.entering > 0, gettingOut: P.exiting > 0,
         fixing: P.fixing >= 0 ? night.jobs[P.fixing].code : null, flashlight: P.flash, tablet: P.tablet, cam: b.cam, crouch: b.crouch, holding: b.holding >= 0 ? nav.noise[b.holding].code : null, lit: night.playerLit() },
@@ -157,7 +160,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     night, body, source, seed, brain, cfg, step, state, creature, R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
-    get over() { return night.done; }, get clock() { return clockText(night.t, cfg.night); },
+    get over() { return night.done; }, get clock() { return clockNow(); },
     // fn(sounds, told, session) is called after every step of the rules: the sound maker's way in
     onStep(fn) { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },
   };

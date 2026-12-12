@@ -329,6 +329,15 @@ try {
     say('each of the 33 noise makers makes its noise: thrown, set going, or knocked at a walk', rows.length === 33 && rows.every((r) => r.ok),
       { thrown: `${by('thrown').filter((r) => r.ok).length} of ${by('thrown').length}`, setGoing: `${by('set going').filter((r) => r.ok).length} of ${by('set going').length}`,
         knocked: `${by('knocked at a walk').filter((r) => r.ok).length} of ${by('knocked at a walk').length}`, failed: rows.filter((r) => !r.ok).map((r) => r.code) });
+    // R69: a thing that was knocked and did not shatter is drawn fallen where it stood; one that shattered is drawn broken; nothing knocked still stands
+    {
+      const now = await G(() => window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, drawn: m.drawn })));
+      const heard = await G(() => window.__heard.filter((e) => e.what === 'knocked').map((e) => e.thing));
+      const want = (m) => (!heard.includes(m.code) || m.kind === 'auto' || m.kind === 'lure' ? null : m.kind === 'shatter' ? 'broken' : 'fallen');
+      const hit = now.filter((m) => want(m)), wrong = hit.filter((m) => m.drawn !== want(m) && m.drawn !== 'where it landed');      // a thing that was thrown lies where it landed
+      say('a knocked thing is drawn fallen where it stood, a shattered one broken (R69)', hit.length > 0 && wrong.length === 0,
+        { knocked: hit.length, fallen: now.filter((m) => m.drawn === 'fallen').length, broken: now.filter((m) => m.drawn === 'broken').length, wrong: wrong.map((m) => `${m.code} ${m.kind} drawn ${m.drawn}`) });
+    }
     // sneaking past does not knock: the first thing on the floor that has not been touched, at a sneak (Ctrl)
     const end = await state();
     say('the noise makers night: no page errors', N.errors.length === 0, { errors: N.errors, at: end.clock, knocks: end.result?.bumps ?? null });

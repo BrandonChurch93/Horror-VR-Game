@@ -115,6 +115,13 @@ try {
     await field.fill('1.25', long); await field.dispatchEvent('change', undefined, long);
     const log = await G(() => window.__game.tuning());
     const hard = log.changes.filter((c) => c.why === 'preset hard').length, first = log.changes.filter((c) => c.why === 'first night'), hand = log.changes.filter((c) => c.why === 'by hand');
+    // what the headset's board reads (R77, R78): the panel's own words, a number set by hand takes the preset off, and the save
+    const handPreset = await G(() => window.__game.panel().preset);
+    await page.click('#tuning button:has-text("Easy")', long);
+    const easy = await G(() => window.__game.panel().preset), byHand = await G(() => window.__game.byHand('player.sneak', 1.25));
+    const board = await G(() => { const r = window.__game.panel(), q = document.getElementById('tuning'); return { says: r.says, labels: r.presetLabels, note: r.note,
+      onThePage: [...q.querySelectorAll('label')].map((l) => l.textContent.trim()), buttons: [...q.querySelectorAll('button')].map((b) => b.textContent) }; });
+    const saved = await G(() => window.__game.saveLog());
     say('?tune=1 shows the tuning panel and the night still starts', up && began.ok, P.took(began));
     say('the panel\'s title names the key that hides and shows it', titleWords.startsWith('Tuning') && titleWords.includes('`'), { title: titleWords });
     say('the Hard preset changes numbers in the night in play', hard > 0, { numbersChanged: hard });
@@ -122,6 +129,11 @@ try {
     say('the row "Turn to the way out on hiding" is on as shipped, and a click takes it off in the one field the page and the headset read (stage.hide.turn)', turnWas.row === true && turnWas.live === true && turnNow.row === false && turnNow.live === false && turnBack === true, { before: turnWas.live, afterAClick: turnNow.live, afterASecond: turnBack });
     say('the row "Flashlight off once hidden" is on as shipped, and a click takes it off in its one field (stage.hide.lightOff)', lightWas === true && lightNow === false && lightBack === true, { before: lightWas, afterAClick: lightNow, afterASecond: lightBack });
     say('a number typed by hand is taken', hand.length === 1 && hand[0].path === 'player.sneak' && hand[0].value === 1.25, { change: hand.map((c) => `${c.path} = ${c.value} at step ${c.step}`) });
+    say('a number set by hand takes the preset off, at the page\'s field and through game.tuning.apply (R78)', handPreset === 'by hand' && easy === 'easy' && byHand === 'by hand', { afterTheField: handPreset, afterEasy: easy, afterApply: byHand });
+    say('the panel\'s rows carry its own words: the three switches, the preset buttons, the save button and its note (R77)',
+      [board.says.firstNight, board.says.hideTurn, board.says.hideLightOff].every((w) => board.onThePage.includes(w)) && Object.values(board.labels).every((w) => board.buttons.includes(w)) && board.buttons.includes(board.says.save) && board.note.length > 0,
+      { says: board.says, labels: board.labels, note: board.note });
+    say('the save through game.tuning.save() saves the log and gives back the line under the button (R77)', typeof saved === 'string' && saved.startsWith('Saved: ') && saved.includes(`seed ${a.seed}`), { line: saved });
     say('the log holds the seed, the settings at the start and what happened', log.seed === Number(a.seed) && !!log.settingsAtStart && Array.isArray(log.story) && log.inputs.length > 0, { seed: log.seed, inputs: log.inputs.length });
     say('` hides the panel and shows it again, and showing it frees the mouse', hid && back && freed.ok, P.took(freed));
     say('no page errors with the panel', errors.length === 0, { errors });

@@ -10,15 +10,25 @@ export function buildScreens(projectName, hideView) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const root = el('div', 'position:fixed;inset:0;pointer-events:none;font:16px/1.5 system-ui,sans-serif;color:#d8d2c4;user-select:none');
   root.id = 'screens';
-  const [b0, b1, b2, b3] = hideView.band, dim = `rgba(0,0,0,${hideView.dim})`;
-  const hide = el('div', `position:absolute;inset:0;opacity:0;background:linear-gradient(#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`);
+  // the dark of a hiding spot is made again whenever its numbers change (the tuning panel, a test's set: R81 c) or the kind of spot does.
+  // One slot at eye height for every spot as shipped; with stage.hide.byKind on, each kind of spot has its own shape (R63 b, stage.hide.views):
+  // a band across the view (its four heights from the top) or, with upright, a gap down it (its four places from the left).
+  const hide = el('div', 'position:absolute;inset:0;opacity:0'); let hideIs = '';
+  const hideLook = (kind) => {
+    const V = (hideView.byKind && hideView.views?.[kind]) || hideView, [b0, b1, b2, b3] = V.band, dim = `rgba(0,0,0,${V.dim})`;
+    const g = `linear-gradient(${V.upright ? 'to right,' : ''}#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`;
+    if (g !== hideIs) { hideIs = g; hide.style.background = g; }
+  };
+  hideLook();
   const black = el('div', 'position:absolute;inset:0;background:#000;opacity:0');
   // the two lines under the view stand on a dark ground of their own, so that they can be read on a lit, pale wall too (R54)
   const GROUND = 'position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;padding:3px 12px;border-radius:4px;background:rgba(0,0,0,0.62);display:none;text-shadow:0 1px 3px #000,0 0 8px #000';
   const prompt = el('div', GROUND + ';bottom:16%');
   const said = el('div', GROUND + ';bottom:22%;color:#e6c79a');
   const show = (e, text) => { set(e, text); e.style.display = text ? 'block' : 'none'; };
-  const words = el('div', 'position:absolute;left:0;right:0;top:42%;text-align:center;font-size:26px;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0');
+  // the closing words at dawn stand on the same dark ground, low in the view and clear of the bright window of the front doors, and over
+  // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
+  const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
   const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center');
   const name = el('div', 'font:600 56px/1.1 Georgia,serif;letter-spacing:.04em;margin-bottom:18px', projectName);
@@ -29,7 +39,7 @@ export function buildScreens(projectName, hideView) {
   const source = (w) => { start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
   source(WORDS.keys);
   title.append(name, last, start, help);
-  root.append(hide, dot, said, prompt, words, black, title);
+  root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
   let onStart = null;
   title.addEventListener('click', () => onStart?.());
@@ -41,7 +51,7 @@ export function buildScreens(projectName, hideView) {
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
-    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k) { hide.style.opacity = k; },
+    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { hideLook(kind); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
     // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
     // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when

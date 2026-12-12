@@ -86,6 +86,9 @@ export function buildCreatures(map, rules) {
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+  // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
+  // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
+  const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
   const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
@@ -153,24 +156,33 @@ export function buildCreatures(map, rules) {
       r.root.rotation.set(0, s.yaw, 0);
     });
   }
-  // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake
-  function lunge(i, from, eye, yawToPlayer, k, t) {
-    const r = rigs[i], e = k * k * (3 - 2 * k);
+  // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake.
+  // It ends at the player's head (R79): the middle of its head stage.catch.reach from the eyes, drawn stage.catch.loom times its size
+  // (a stand-in's box of a body is thin; the real creatures bring their own catch), and it does not hold still there: its head weaves
+  // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
+  // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true) {
+    const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
+    spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
     r.root.visible = true;
     r.root.rotation.set(0, yawToPlayer, 0);
+    r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
-    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, 0, 0); }
-    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = -0.9 * e; }       // it rears, the mouth opens
-    // the head ends a forearm from the eyes, whatever the pose: measure where the head is, then move the whole creature
+    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); }                     // the head turns from side to side on its neck
+    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
+    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature
     r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
     r.head.getWorldPosition(headAt);
-    const face = rules.stage.catch.reach, hx = eye[0] - (dx / d) * face - headAt.x, hy = eye[1] - headAt.y, hz = eye[2] - (dz / d) * face - headAt.z;
+    const face = C.reach, w = (C.weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
+    const hx = eye[0] - (dx / d) * face - (dz / d) * sx - headAt.x, hy = eye[1] + sy - headAt.y, hz = eye[2] - (dz / d) * face + (dx / d) * sx - headAt.z;
     r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
   }
   const headAt = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); }); }
-  return { group, rigs, step, place, lunge, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
+  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  // the catch is over, or the picture has gone black: the spill is put out
+  function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
+  return { group, rigs, step, place, lunge, dark, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
 }
