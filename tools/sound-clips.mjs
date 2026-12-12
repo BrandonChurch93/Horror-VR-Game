@@ -44,7 +44,7 @@ for (let i = 0; i < count; i++) {
   c.file = path.relative(ROOT, file); c.bytes = fs.statSync(file).size;
   made.push(c);
   console.log(`${i + 1}. ${path.basename(file)}\n   ${c.about}\n   ${c.seconds} s, ${Math.round(c.bytes / 1024)} KB; mix ${c.mix.level} dBFS (highest sample ${c.mix.peak} dBFS in the render, ${c.decoded.dB} dBFS in the file as read back); music ${c.music.level}, effects ${c.effects.level}, creatures ${c.creatures.level}; left ear ${c.left}, right ear ${c.right}; ${c.facts.dropped} dropped, ${c.facts.missing.length} cues missing\n   each second, dBFS: ${c.eachSecond.join(' ')}`
-    + (c.parts.length ? `\n   by part: ${c.parts.map((q) => `${q.from} to ${q.to} s, ${q.words}: ${q.mix} dBFS in the clip, ${q.alone} dBFS without the room's tone`).join('; ')}` : ''));
+    + (c.parts.length ? `\n   by part: ${c.parts.map((q) => `${q.from} to ${q.to} s, ${q.words}: the alarm alone ${q.alone} dBFS, the room's tone alone ${q.tone} dBFS, both as in the clip ${q.mix} dBFS`).join('; ')}` : ''));
 }
 fs.writeFileSync(path.join(dir, 'clips.json'), JSON.stringify({ errors, bad, clips: made }, null, 1));
 console.log(`\nsound:clips: ${made.length} clips in out/sound-clips/${errors.length ? '; PAGE ERRORS: ' + errors.slice(0, 3).join(' | ') : ', no page error'}. ${bad.length ? ' FAILED: ' + bad.join(' | ') + '.' : ` No file's highest sample is over ${N.master.top} (${(20 * Math.log10(N.master.top)).toFixed(1)} dBFS), and each is its render's own.`} These are stand-ins made in code; nobody has heard them.`);
