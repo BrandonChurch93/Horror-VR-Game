@@ -64,12 +64,17 @@ height, and an outside wall has an outer skin with the same cuts as its inner fa
 texels of the light sheet and are never in sight from inside. Before them a band of moonlight ran along the top of
 a wall that faces the moon (the Restrooms' west wall, MEASURED Dec 12: 989 pixels of one still, 32.4 -> 17.3 of 255).
 
+Where a taller room stands across a wall, the lid and the roof over that wall stop at the wall's middle: run to the
+taller room's wall face they ended exactly in its plane and showed there as a row of single pale pixels (request
+R104, the Staff room's strips seen from the Workshop). The taller room's own lid and roof stand over the other half.
+
 The lid and the ceiling are made once more 0.3 m higher (the roof), which cures the last bright line under the
 ceiling. That roof stands above the room's ceiling, and the game never leaves out a part that rises above its
 room's ceiling when the room is behind walls; so the room's record says how high its roof stands (`cover`, written
 by the builder) and `src/world/visible.js` lets that much pass. A record without `cover` is a room built before
 this: it has no roof and nothing changes for it. In the same way the record says `outside_windows` when windows
-were cut into its outside walls, and only then does the grey-box move their night sky into the middle of the wall.
+were cut into its outside walls, and only then does the grey-box move their night sky off the wall's inside face (see
+Lamps for where it stands).
 
 ## No edge with another piece's corner inside it
 
@@ -79,12 +84,51 @@ is made again as a fan of triangles that has it (`close_edges` in `room.py`). Th
 `edges_with_a_corner_inside: {found, left}` in its `ROOM` line; `left` must be 0. A card may leave single pixels
 open along such an edge: the dotted line down a door frame of request R85.
 
-## Lamps (NOT RULED YET: do not use)
+## Lamps
 
-`LAMPS = [{'kind': 'yard', 'at': (x, y, z)}]` in a room's file, or `--lamp yard:x,y,z` for a try, bakes a bare point
-of light into the room's light sheet and air as a third pass with its shadows; nothing of it is live, and it costs
-no draw call. A kind's colour and strength are in `config/showcase.json`, `look.lamps`. Tried Dec 12 outside the
-Paintings gallery's window (request R92); the lead rules where lamps stand, and the fitting one can see is not made.
+A room's file may ask for small lamps:
+
+```
+LAMPS = [{'kind': 'yard', 'at': (x, y, z)}]      # x, z as on the map; y is the height of the light itself
+LAMPS = [{'kind': 'night', 'door': 'D15'}]       # over that door of the room, placed by the builder
+```
+
+Each is baked into the room's light sheet and air as a third pass, with its shadows. Nothing of it is live and it
+costs no draw call. A kind's colour and strength are in `config/showcase.json`, `look.lamps`; a room never sets its
+own. `--lamp kind:x,y,z`, `--lamp-color`, `--lamp-candela`, `--lamp-back-samples` and `--lamp-clamp` are for a try into
+another folder (`--out`) and are refused for `public/rooms`.
+
+What comes back off the room from a lamp is grainy at the bake's own 64 paths a texel: single bright hits stood on
+the sheet as pale blotches. A kind carries its own cure in `look.lamps`: `back` (that many paths for the lamp's
+bounce; the yard lantern has 512, which adds 77 s to the Paintings gallery's bake on four threads, 153 s in place of
+76) or `clamp` (a cap on any one path; the night light has it, because its shade's inside is hundreds of times
+brighter than its pool and more paths do not cure that). A room with both kinds takes both.
+
+`yard` (ruled by the lead Dec 12, request R92: cold `#a9c0ff`, 0.8 cd): an old hooded lantern on a bracket, hung
+OUTSIDE the building over the head of a window. Put it 0.75 m out from the wall line, over the middle of the window,
+with the light 0.15 m above the window's head (for the Paintings gallery's window that is `(58.0, 2.75, 40.75)`). The
+builder makes the lantern and its bracket in the room's `metal` part (or `plaster` if the room has no metal); the hood
+keeps the light a pool under the window, not a fill. Three things go with it, all done by the builder and the game:
+
+- A window in an outside wall is cut through the whole wall, so the lantern is seen through the glass. The record
+  says `windows_through`, and the grey-box then stands the night sky 1.6 m out from the wall instead of in it.
+- The record lists the room's `lamps`. A window with a lantern outside it loses the grey-box's stand-in light
+  (`src/world/greybox.js`); the room's other stand-in lights stay as they are.
+- One duty for whoever builds the room: with the stand-in light gone the room is darker away from the pool. Bring
+  the stand-in sheet for it (the three stand-ins at about 5 m, flashlight off, as drawn and brightened four times).
+
+A room with a window in an outside wall is built once more for this, with or without a lantern. A room without
+such a window gets nothing from `yard`.
+
+`night` (a working lamp of the rough pass, Dec 12; cold `#a9c0ff`): an old night light in a scoop shade on the wall
+over a door, for a room without a window. Name the door by its code on the map (`data/map.json`); the builder puts
+the light over the door's middle, `above` metres over its head and `off` metres out from the room's own wall face,
+and makes the shade and its wall plate in the room's `metal` part. Its strength is set by what it gives the floor
+straight under it (`look.lamps.night.floor`), so a lamp over a 3.5 m arch throws the same pool as one over a 2.1 m
+door. The shade is open downward and to the room, so the light is a pool in front of the door and a patch on the
+door's head, and the far walls and the ceiling get next to nothing. One a room; choose the door by where a creature
+comes in and by what the hides look at. The pool ends at the middle of the wall under the door: the neighbour's half
+of the threshold is the neighbour's sheet and has none of it.
 
 ## Building one
 

@@ -5,3 +5,5 @@
 # table cases and of the wall cases are oak. The glass of the cases is a part of its own (`case`), one draw call more
 # than the four.
 ROUGH = True
+# One small night light over the door a creature comes in by (README, Lamps).
+LAMPS = [{'kind': 'night', 'door': 'D14'}]

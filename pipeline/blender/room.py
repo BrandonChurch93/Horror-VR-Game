@@ -366,9 +366,11 @@ def windows(r):
     """The windows in run r, for a room of the rough pass only (the court's files were built and judged without, and
     none is in sight of it). Three kinds, all from the map's wallmarks:
       between two rooms   kind 'window' with a room on both sides: cut, and glazed by window_fitting
-      in an outside wall  kind 'window' with a room on one side only ('out'): cut to the middle of the wall and
-                          glazed by window_fitting; the night sky behind the glass is the grey-box's pale pane, which
-                          src/world/greybox.js stands in the middle of the wall for a rough room
+      in an outside wall  kind 'window' with a room on one side only ('out'): cut through the whole wall (ruled
+                          Dec 12, request R92) and glazed by window_fitting, so that a lantern hung outside over
+                          its head is seen through the glass (LAMPS). The night sky behind it is the grey-box's
+                          pale pane, which src/world/greybox.js stands out from the wall for a room whose record
+                          says `windows_through`.
       the front doors     kind 'exit' ('out', 'leaf'): the two panes of glass in the doors, cut so that the bake lets
                           the sky in where the game shows glass. The doors themselves are still the grey-box's and
                           stand in front of the cut, so nothing is fitted here and the cut has no reveal.
@@ -460,8 +462,33 @@ def wall_face(r, mat='wall'):
         # All lie in this face's patch of the light sheet on a line without area: they take no texels.
         top = [(lo, CEIL), (hi, CEIL), (hi, CEIL), (lo, CEIL)]
         s0, s1 = r['lo'] - T, r['hi'] + T
+        # Where a taller room stands across the wall, its wall face rises past this ceiling, and a lid that ran to
+        # that face ended exactly in its plane: a row of single pale pixels in the taller room (request R104, the
+        # Staff room's lid seen from the Workshop). There the lid and the roof stop at the middle of the wall, 15 cm
+        # behind that face; the taller room's own lid and roof stand over the rest.
+        tall = [q for room in M['rooms'] if room['id'] != RID and room['ceil'] > CEIL + 1e-6 for q in room['rects']]
+
+        def under_taller(sa, sb, da, db):
+            x, _, z = P(r, (sa + sb) / 2, (da + db) / 2, 0)
+            return any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in tall)
+
+        cuts_s = sorted({s0, s1, lo, hi, *[v for q in tall for v in ((q[0], q[2]) if r['o'] == 'h' else (q[1], q[3])) if s0 < v < s1]})
+        cells = [(sa, sb, da, db) for sa, sb in zip(cuts_s, cuts_s[1:]) for da, db in ((-T, 0), (-2 * T, -T))]
+        if not any(under_taller(*c) for c in cells):
+            strips = [(s0, s1, -2 * T, 0)]
+        else:
+            strips = []
+            for da, db in ((-T, 0), (-2 * T, -T)):
+                for sa, sb in zip(cuts_s, cuts_s[1:]):
+                    if under_taller(sa, sb, da, db):
+                        continue
+                    if strips and strips[-1][2] == da and abs(strips[-1][1] - sa) < 1e-9:
+                        strips[-1] = (strips[-1][0], sb, da, db)
+                    else:
+                        strips.append((sa, sb, da, db))
         for h in (CEIL, CEIL + ROOF):
-            S.quad(mat, [P(r, s0, 0, h), P(r, s1, 0, h), P(r, s1, -2 * T, h), P(r, s0, -2 * T, h)], [(s0, 0), (s1, 0), (s1, 2 * T), (s0, 2 * T)], N(r, 0, -1), lay=top, kind='jacket')
+            for sa, sb, da, db in strips:
+                S.quad(mat, [P(r, sa, db, h), P(r, sb, db, h), P(r, sb, da, h), P(r, sa, da, h)], [(sa, -db), (sb, -db), (sb, -da), (sa, -da)], N(r, 0, -1), lay=top, kind='jacket')
         if r['at'] in (0, M['W'] if r['o'] == 'v' else M['H']):
             for a, b, h0, h1 in plain:
                 a, b = (s0 if a == lo else a), (s1 if b == hi else b)
@@ -473,23 +500,24 @@ def wall_face(r, mat='wall'):
         # this room's half of the reveal: two jambs and the soffit, from the wall face back to the middle of the wall
         # (and under a window its sill)
         sill = o.get('sill', 0)
+        D = 2 * T if o.get('out') else T      # a window in an outside wall is cut right through, so that what stands outside is seen
         for s, sign in ((o['a'], 1), (o['b'], -1)):
             hs = [a for a, b in bands(sill, o['head'])] + [o['head']]
             if len(hs) == 2:
-                S.quad('reveal', [P(r, s, -T, sill), P(r, s, 0, sill), P(r, s, 0, o['head']), P(r, s, -T, o['head'])], [(0, sill), (T, sill), (T, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+                S.quad('reveal', [P(r, s, -D, sill), P(r, s, 0, sill), P(r, s, 0, o['head']), P(r, s, -D, o['head'])], [(0, sill), (D, sill), (D, o['head']), (0, o['head'])], N(r, 0, 0, sign))
                 continue
             # A jamb whose edge at the wall face is cut by a level: a fan of triangles from its far corner at the
             # sill (each written as a quad with its last corner twice), so that its edge in the middle of the
             # wall, which the room on the other side shares, stays in one piece.
-            far0, far1 = P(r, s, -T, sill), P(r, s, -T, o['head'])
+            far0, far1 = P(r, s, -D, sill), P(r, s, -D, o['head'])
             S.patch()
             for a, b in zip(hs, hs[1:]):
-                S.quad('reveal', [far0, P(r, s, 0, a), P(r, s, 0, b), P(r, s, 0, b)], [(0, sill), (T, a), (T, b), (T, b)], N(r, 0, 0, sign))
-            S.quad('reveal', [far0, P(r, s, 0, o['head']), far1, far1], [(0, sill), (T, o['head']), (0, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+                S.quad('reveal', [far0, P(r, s, 0, a), P(r, s, 0, b), P(r, s, 0, b)], [(0, sill), (D, a), (D, b), (D, b)], N(r, 0, 0, sign))
+            S.quad('reveal', [far0, P(r, s, 0, o['head']), far1, far1], [(0, sill), (D, o['head']), (0, o['head']), (0, o['head'])], N(r, 0, 0, sign))
             S.done()
-        S.quad('reveal', [P(r, o['a'], -T, o['head']), P(r, o['b'], -T, o['head']), P(r, o['b'], 0, o['head']), P(r, o['a'], 0, o['head'])], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, -1))
+        S.quad('reveal', [P(r, o['a'], -D, o['head']), P(r, o['b'], -D, o['head']), P(r, o['b'], 0, o['head']), P(r, o['a'], 0, o['head'])], [(o['a'], 0), (o['b'], 0), (o['b'], D), (o['a'], D)], N(r, 0, -1))
         if sill:
-            S.quad('reveal', [P(r, o['a'], -T, sill), P(r, o['b'], -T, sill), P(r, o['b'], 0, sill), P(r, o['a'], 0, sill)], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, 1))
+            S.quad('reveal', [P(r, o['a'], -D, sill), P(r, o['b'], -D, sill), P(r, o['b'], 0, sill), P(r, o['a'], 0, sill)], [(o['a'], 0), (o['b'], 0), (o['b'], D), (o['a'], D)], N(r, 0, 1))
 
 
 def window_fitting(r, o):
@@ -1424,6 +1452,117 @@ if ROUGH:
     if 'pieces' in OWN:
         OWN['pieces'](globals())
 
+# The room's small lamps (ruled Dec 12, request R92): a room's own file names them,
+# LAMPS = [{'kind': ..., 'at': (x, y, z)}], and a try into another folder may add some with
+# --lamp kind:x,y,z;kind:x,y,z. A lamp that stands outside the building gets a fitting one can see through the
+# glass: a plain hooded lantern on a bracket from the wall's outer face. The hood is what keeps its light a pool:
+# its rim hangs HOOD[1] under the light, so nothing leaves it flatter than atan(HOOD[1] / HOOD[0]) under level.
+
+def lamp_place(l):
+    """Where a lamp of the room's file stands: its own 'at', or over the middle of the door it names ('door': a
+    door's code on the map), look.lamps.<kind>.above over the door's head and .off out from this room's wall face."""
+    if 'at' in l:
+        return tuple(float(v) for v in l['at'])
+    d = next(d for d in M['doors'] if d['code'] == l['door'])
+    spec = json.load(open(os.path.join(ROOT, 'config', 'showcase.json')))['look']['lamps'][l['kind']]
+    for r in runs():
+        along, across = (d['x'], d['y']) if r['o'] == 'h' else (d['y'], d['x'])
+        if (r['o'] == 'h') == (d['wall'] == 'h') and abs(across - r['at']) < 1e-6 and r['lo'] < along < r['hi']:
+            return tuple(round(v, 4) for v in P(r, along, spec['off'], (M['arch_h'] if d['kind'] == 'arch' else M['door_h']) + spec['above']))
+    raise SystemExit(f"lamp: door {l['door']} is not in a wall of this room")
+
+
+LAMPS = [{'kind': l['kind'], 'at': lamp_place(l), **({'door': l['door']} if 'door' in l else {})} for l in OWN.get('LAMPS', [])] if ROUGH else []
+TRY_LAMPS = [k for k in ('lamp', 'lamp-color', 'lamp-candela', 'lamp-back-samples', 'lamp-clamp') if k in opt]
+if TRY_LAMPS and os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
+    raise SystemExit('--' + TRY_LAMPS[0] + " is for a try into another folder (--out): a built room's lamps stand in its own file (LAMPS)")
+for word in filter(None, opt.get('lamp', '').split(';')):
+    kind_, at_ = word.split(':')
+    LAMPS.append({'kind': kind_, 'at': tuple(float(v) for v in at_.split(','))})
+HOOD = (0.12, 0.09, 0.09)      # half its width, how far its rim hangs under the light, how far its top stands over it
+
+
+SCOOP = (0.12, 0.09, 0.45, 0.09)      # an inside lamp's shade: half its width, how far its rim hangs under the light on the room's side and on the wall's side, how far its top stands over it
+
+
+def wall_lamp(l):
+    """The fitting of a lamp inside the room: a scoop shade on a plate on the nearest wall, open downward and to
+    the room. Its side toward the wall hangs low, so that the wall close under the lamp is not lit from a hand's
+    breadth away (which would be the brightest thing in the room) and the light falls as a pool in front of the
+    wall. Each face is there twice, outside and inside, so that the shade keeps the light in the bake."""
+    x, y, z = l['at']
+    w, rim, back, top = SCOOP
+    best = None
+    for r in runs():
+        s, d = (x, r['side'] * (z - r['at']) - T) if r['o'] == 'h' else (z, r['side'] * (x - r['at']) - T)
+        if r['lo'] <= s <= r['hi'] and d > 0 and (best is None or d < best[0]):
+            best = (d, s, r)
+    if not best or not (w + 0.02 <= best[0] <= 0.5):
+        return False                     # no wall near enough, or too near for a shade: a bare point
+    d0, s0, r = best
+    mat = 'iron' if 'metal' in S.parts else 'wall'
+    e = 0.006
+
+    def face(pts, want, inner):          # pts: (s, d, h) corners; the face, and the same again just inside it facing back
+        for q, n in ((pts, want), (inner, tuple(-v for v in want))):
+            a_, b_, c_ = q[0], q[1], q[3]
+            du = math.dist(a_, b_); dv = math.dist(a_, c_)
+            S.quad(mat, [P(r, *c) for c in q], [(0, 0), (du, 0), (du, dv), (0, dv)], N(r, n[1], n[2], n[0]))
+
+    lo_r, lo_w, hi = y - rim, y - back, y + top
+    # the top, the side to the room, the side to the wall, and the two cheeks (their lower edge runs from the one rim to the other)
+    face([(s0 - w, d0 - w, hi), (s0 + w, d0 - w, hi), (s0 + w, d0 + w, hi), (s0 - w, d0 + w, hi)], (0, 0, 1),
+         [(s0 - w, d0 - w, hi - 0.015), (s0 + w, d0 - w, hi - 0.015), (s0 + w, d0 + w, hi - 0.015), (s0 - w, d0 + w, hi - 0.015)])
+    face([(s0 - w, d0 + w, lo_r), (s0 + w, d0 + w, lo_r), (s0 + w, d0 + w, hi), (s0 - w, d0 + w, hi)], (0, 1, 0),
+         [(s0 - w, d0 + w - e, lo_r), (s0 + w, d0 + w - e, lo_r), (s0 + w, d0 + w - e, hi), (s0 - w, d0 + w - e, hi)])
+    face([(s0 - w, d0 - w, lo_w), (s0 + w, d0 - w, lo_w), (s0 + w, d0 - w, hi), (s0 - w, d0 - w, hi)], (0, -1, 0),
+         [(s0 - w, d0 - w + e, lo_w), (s0 + w, d0 - w + e, lo_w), (s0 + w, d0 - w + e, hi), (s0 - w, d0 - w + e, hi)])
+    for sg in (-1, 1):
+        S_ = s0 + sg * w
+        face([(S_, d0 - w, lo_w), (S_, d0 + w, lo_r), (S_, d0 + w, hi), (S_, d0 - w, hi)], (sg, 0, 0),
+             [(S_ - sg * e, d0 - w, lo_w), (S_ - sg * e, d0 + w, lo_r), (S_ - sg * e, d0 + w, hi), (S_ - sg * e, d0 - w, hi)])
+    # the plate on the wall, and the stub that carries the shade
+    a0, a1, b0, b1 = s0 - w - 0.04, s0 + w + 0.04, lo_w - 0.06, hi + 0.1
+    S.quad(mat, [P(r, a0, 0.02, b0), P(r, a1, 0.02, b0), P(r, a1, 0.02, b1), P(r, a0, 0.02, b1)], [(0, 0), (a1 - a0, 0), (a1 - a0, b1 - b0), (0, b1 - b0)], N(r))
+    for sa, sb, ha, hb, n in ((a0, a0, b0, b1, (-1, 0, 0)), (a1, a1, b0, b1, (1, 0, 0)), (a0, a1, b0, b0, (0, 0, -1)), (a0, a1, b1, b1, (0, 0, 1))):
+        S.quad(mat, [P(r, sa, 0, ha), P(r, sb, 0, ha if sa == sb else hb), P(r, sb, 0.02, hb), P(r, sa, 0.02, hb if sa == sb else ha)], [(0, 0), (0.02, 0), (0.02, 0.02), (0, 0.02)], N(r, 0, n[2], n[0]))
+    if d0 - w > 0.02 + 1e-6:
+        for sa, sb, ha, hb, n in ((s0 - 0.03, s0 - 0.03, hi - 0.06, hi, (-1, 0, 0)), (s0 + 0.03, s0 + 0.03, hi - 0.06, hi, (1, 0, 0)), (s0 - 0.03, s0 + 0.03, hi - 0.06, hi - 0.06, (0, 0, -1)), (s0 - 0.03, s0 + 0.03, hi, hi, (0, 0, 1))):
+            S.quad(mat, [P(r, sa, 0.02, ha), P(r, sb, 0.02, ha if sa == sb else hb), P(r, sb, d0 - w, hb), P(r, sa, d0 - w, hb if sa == sb else ha)], [(0, 0), (0.06, 0), (0.06, d0 - w - 0.02), (0, d0 - w - 0.02)], N(r, 0, n[2], n[0]))
+    return 'inside'
+
+
+def lantern(l):
+    x, y, z = l['at']
+    w, rim, top = HOOD
+    out = [(-x, 'x', -1), (x - M['W'], 'x', 1), (-z, 'z', -1), (z - M['H'], 'z', 1)]
+    far, axis, sign = max(out)
+    if far < 0:
+        return wall_lamp(l)              # inside the building
+    if far < T + w:
+        return False                     # too near the wall for a hood: a bare point
+    mat = 'iron' if 'metal' in S.parts else 'wall'
+    S.box(mat, x - w, y - rim, z - w, x + w, y + top, z + w, 'y')
+    e, y0, y1 = 0.006, y - rim, y + top - 0.015
+    for X, want in ((x - w + e, (1, 0, 0)), (x + w - e, (-1, 0, 0))):
+        S.quad(mat, [(X, y0, z - w), (X, y0, z + w), (X, y1, z + w), (X, y1, z - w)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want)
+    for Z, want in ((z - w + e, (0, 0, 1)), (z + w - e, (0, 0, -1))):
+        S.quad(mat, [(x - w, y0, Z), (x + w, y0, Z), (x + w, y1, Z), (x - w, y1, Z)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want)
+    S.quad(mat, [(x - w, y1, z - w), (x + w, y1, z - w), (x + w, y1, z + w), (x - w, y1, z + w)], [(0, 0), (2 * w, 0), (2 * w, 2 * w), (0, 2 * w)], (0, -1, 0))
+    # the bracket: an arm from the wall's outer face to over the hood, and a plate on the wall
+    face = (0 if sign < 0 else (M['W'] if axis == 'x' else M['H'])) + sign * T
+    a0, a1 = sorted((face, x if axis == 'x' else z))
+    if axis == 'x':
+        S.box(mat, a0, y + top, z - 0.02, a1, y + top + 0.04, z + 0.02, 'xX')
+        S.box(mat, min(face, face + sign * 0.02), y - 0.1, z - 0.06, max(face, face + sign * 0.02), y + top + 0.14, z + 0.06, 'x' if sign > 0 else 'X')
+    else:
+        S.box(mat, x - 0.02, y + top, a0, x + 0.02, y + top + 0.04, a1, 'zZ')
+        S.box(mat, x - 0.06, y - 0.1, min(face, face + sign * 0.02), x + 0.06, y + top + 0.14, max(face, face + sign * 0.02), 'z' if sign > 0 else 'Z')
+    return 'outside'
+
+
+LANTERNS = [lantern(l) for l in LAMPS]
+
 PROPS = []      # the fixed fittings this file holds, for the report
 if RID == 'sculpture':
     job = next(j for j in M['jobs'] if j['room'] == RID)
@@ -2051,8 +2190,11 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
         # (src/world/visible.js): this much it lets pass, since that roof faces down and is seen from nowhere.
         entry['cover'] = ROOF
         cut = sum(1 for r in runs() for o in windows(r) if o.get('out') and not o.get('leaf'))
-        if cut:     # windows cut into its outside walls: there the grey-box stands the night sky in the wall's middle
-            entry['outside_windows'] = cut
+        if cut:     # windows cut through its outside walls: there the grey-box stands the night sky out from the wall
+            entry['outside_windows'] = cut      # (a record with this alone was cut to the wall's middle: the sky stands there)
+            entry['windows_through'] = True
+        if LAMPS:   # where its lamps stand; one that hangs outside takes the place of the grey-box's stand-in light at its window
+            entry['lamps'] = [{'kind': l['kind'], 'at': [round(v, 4) for v in l['at']], **({'door': l['door']} if 'door' in l else {}), 'outside': hung == 'outside', 'fitting': bool(hung)} for l, hung in zip(LAMPS, LANTERNS)]
     # the command that makes the room file again, and with it the baked light, the air and the wear sheet when kept
     entry['recipe'] = recipe_for(entry)
     index_write(entry)
@@ -2162,6 +2304,8 @@ if opt.get('bake') or opt.get('wear'):
             cuts = outside_cuts()
             for r, o, own in cuts:
                 d0 = 0.0 if o.get('leaf') else -T      # from where the room's own faces end, out to the wall's outer face
+                if own and not o.get('leaf'):
+                    continue                           # the room's own reveal runs through the wall
                 a, b, sill, head = o['a'], o['b'], o['sill'], o['head']
                 for s in (a, b):
                     S.quad('wall', [P(r, s, -2 * T, sill), P(r, s, d0, sill), P(r, s, d0, head), P(r, s, -2 * T, head)], [(0, sill), (T, sill), (T, head), (0, head)], N(r, 0, 0, 1))
@@ -2298,18 +2442,33 @@ if opt.get('bake') or opt.get('wear'):
             sc.collection.objects.link(po)
             portals.append(po)
 
-    # The room's small lamps: a room's own file names them, LAMPS = [{'kind': ..., 'at': (x, y, z)}], and a try may
-    # add some with --lamp kind:x,y,z;kind:x,y,z. A kind's colour and strength are in config/showcase.json,
+    # The room's small lamps (LAMPS, above). A kind's colour and strength are in config/showcase.json,
     # look.lamps: candela in the units of the flashlight's (look.torch), so at d metres straight on it gives
     # candela / d^2 of what the moon gives at look.moon.lux 1. A lamp is a bare point here: it is baked into the
     # light sheet and the air as a third pass, with its shadows, and nothing of it is live in the game.
-    LAMPS = list(OWN.get('LAMPS', []))
-    for word in filter(None, opt.get('lamp', '').split(';')):
-        kind, at = word.split(':')
-        LAMPS.append({'kind': kind, 'at': tuple(float(v) for v in at.split(','))})
+    # What comes back off the room from a lamp (its bounce) is grainy at the bake's own number of paths: single
+    # bright hits stand on the sheet as pale blotches. Two cures, each a kind's own in look.lamps:
+    #   back: the bounce is counted with that many paths a texel (the yard lantern: 512 in place of 64 cleared the
+    #     blotched wall beside the Paintings gallery's window, MEASURED Dec 12; the bounce took 88.0 s in place of 11.1).
+    #   clamp: a cap on any one path, in the bake's own units (the floor in the middle of a pool sends about 0.01).
+    #     For a lamp in a shade on a wall: the shade's inside is lit from a hand's breadth away and is hundreds of
+    #     times brighter than the pool, a ceiling texel finds that small patch with one path in thousands, and more
+    #     paths do not cure that. Capped, the shade's glow onto the room is given up, which is little light. It
+    #     also takes a little of the pool's own bounce (the yard's pool read 35.6 of 255 with it, 37.7 without).
+    # A room with lamps of several kinds takes the largest back and the smallest clamp. --lamp-back-samples and
+    # --lamp-clamp (0 = none) are for a try into another folder.
+    kinds = [LOOK['lamps'][l['kind']] for l in LAMPS]
+    LAMP_BACK = int(opt['lamp-back-samples']) if 'lamp-back-samples' in opt else max([int(k.get('back', 0)) for k in kinds] or [0])
+    LAMP_CLAMP = float(opt['lamp-clamp']) if 'lamp-clamp' in opt else min([float(k['clamp']) for k in kinds if k.get('clamp')] or [0.0])
     lamps = []
     for l in LAMPS:
-        spec = LOOK['lamps'][l['kind']]
+        spec = dict(LOOK['lamps'][l['kind']])
+        if opt.get('lamp-color'):       # a try of another colour or strength, never a built file's
+            spec['color'] = '#' + opt['lamp-color'].lstrip('#')
+        if opt.get('lamp-candela'):
+            spec['candela'] = float(opt['lamp-candela'])
+        if 'candela' not in spec:       # a kind that says how much light falls on the floor straight under it instead
+            spec['candela'] = spec['floor'] * l['at'][1] ** 2
         pl = bpy.data.lights.new('lamp', 'POINT')
         pl.energy = spec['candela'] * 4 * math.pi ** 2      # Blender's point lamp of P watts shines P / (4 pi^2) a steradian
         pl.color = colour(spec['color'])
@@ -2428,7 +2587,9 @@ if opt.get('bake') or opt.get('wear'):
             # a lamp's own light keeps its edges (the shape of a window on the floor); what comes back off the
             # room is smoothed as the moon's bounce is
             lamplight, _, t_lamps = bake({'DIRECT'}, False, 0.0, samples, with_lamps=True)
-            lampback, _, t_back = bake({'INDIRECT'}, False, 0.0, samples, with_lamps=True)
+            sc.cycles.sample_clamp_indirect = LAMP_CLAMP
+            lampback, _, t_back = bake({'INDIRECT'}, False, 0.0, LAMP_BACK or samples, with_lamps=True)
+            sc.cycles.sample_clamp_indirect = 0.0
             t_lamps = round(t_lamps + t_back, 1)
         worn = wear_inside(sheet)
         shut, _, t_shut = bake({'DIRECT'}, False, 0.0, 32)
@@ -2593,7 +2754,9 @@ if opt.get('bake') or opt.get('wear'):
         a_bounce, a_wrote, ta1 = bake({'INDIRECT'}, True, 0.0, samples * 32, air_img)
         a_sky, _, ta2 = bake({'DIRECT', 'INDIRECT'}, False, sky['bake'], samples * 8, air_img)
         if lamps:
+            sc.cycles.sample_clamp_indirect = LAMP_CLAMP
             a_lamps, _, ta4 = bake({'DIRECT', 'INDIRECT'}, False, 0.0, samples * 8, air_img, with_lamps=True)
+            sc.cycles.sample_clamp_indirect = 0.0
             a_sky = a_sky + a_lamps
         worn = wear_inside(air_img)
         a_shut, _, ta3 = bake({'DIRECT'}, False, 0.0, 64, air_img)
@@ -2643,7 +2806,7 @@ if opt.get('bake') or opt.get('wear'):
             'texels': {'in_pieces': int((label >= 0).sum()), 'written': int(wrote.sum()), 'both': int(((label >= 0) & wrote).sum()), 'in_the_open': int(seen.sum())},
             'grain': {'moon_bounce': grain(bounce, soft_bounce), 'sky': grain(skylight, soft_sky)},
             'moon_bounce': facts(soft_bounce), 'sky': facts(soft_sky), 'one': facts(one), 'file': os.path.relpath(path1, ROOT), 'bytes': light['bytes'],
-            **({'lamps': {'count': len(lamps), 'seconds': t_lamps, 'air_seconds': ta4, 'light': facts(soft_lamps), 'back': facts(soft_back), 'grain': {'light': grain(lamplight, soft_lamps), 'back': grain(lampback, soft_back)}}} if lamps else {})}))
+            **({'lamps': {'count': len(lamps), 'clamp': LAMP_CLAMP, 'back_samples': LAMP_BACK or samples, 'seconds': t_lamps, 'back_seconds': t_back, 'air_seconds': ta4, 'light': facts(soft_lamps), 'back': facts(soft_back), 'grain': {'light': grain(lamplight, soft_lamps), 'back': grain(lampback, soft_back)}}} if lamps else {})}))
         if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry = index_read()
             entry['light'] = light
