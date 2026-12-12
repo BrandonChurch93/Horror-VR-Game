@@ -96,6 +96,14 @@ try {
     const freed = await within(() => !document.pointerLockElement, null, 3);
     await page.click('#tuning button:has-text("Hard")', long);
     await page.click('#tuning input[type=checkbox]', long);
+    // the one checkbox row for hiding (R66): on as config/rules.json has it, a click takes it off for the page and the headset alike
+    const turnRow = page.locator('#tuning label', { hasText: 'Turn to the way out on hiding' }).locator('input[type=checkbox]');
+    const turnWas = await G(() => ({ row: document.querySelector('#tuning').querySelectorAll('input[type=checkbox]')[1]?.checked, live: window.__game.panel().hideTurn }));
+    await turnRow.click(long);
+    const turnNow = await G(() => ({ row: document.querySelector('#tuning').querySelectorAll('input[type=checkbox]')[1]?.checked, live: window.__game.panel().hideTurn }));
+    await turnRow.click(long);
+    const turnBack = await G(() => window.__game.panel().hideTurn);
+    // typed last: a click on another row after it would make the browser send the field's change a second time
     const field = page.locator('#tuning input[type=number]').nth(5);       // the player's sneak speed
     await field.fill('1.25', long); await field.dispatchEvent('change', undefined, long);
     const log = await G(() => window.__game.tuning());
@@ -104,6 +112,7 @@ try {
     say('the panel\'s title names the key that hides and shows it', titleWords.startsWith('Tuning') && titleWords.includes('`'), { title: titleWords });
     say('the Hard preset changes numbers in the night in play', hard > 0, { numbersChanged: hard });
     say('the first-night switch moves the second and third wake', first.length === 2 && first.every((c) => c.path === 'wakes.1' || c.path === 'wakes.2'), { changes: first.map((c) => `${c.path} = ${c.value}`) });
+    say('the row "Turn to the way out on hiding" is on as shipped, and a click takes it off in the one field the page and the headset read (stage.hide.turn)', turnWas.row === true && turnWas.live === true && turnNow.row === false && turnNow.live === false && turnBack === true, { before: turnWas.live, afterAClick: turnNow.live, afterASecond: turnBack });
     say('a number typed by hand is taken', hand.length === 1 && hand[0].path === 'player.sneak' && hand[0].value === 1.25, { change: hand.map((c) => `${c.path} = ${c.value} at step ${c.step}`) });
     say('the log holds the seed, the settings at the start and what happened', log.seed === Number(a.seed) && !!log.settingsAtStart && Array.isArray(log.story) && log.inputs.length > 0, { seed: log.seed, inputs: log.inputs.length });
     say('` hides the panel and shows it again, and showing it frees the mouse', hid && back && freed.ok, P.took(freed));

@@ -98,11 +98,20 @@ async function everyWhat() {
     if (!(before === 0 && inStep > 1e-4 && first >= 0 && first < dt)) bad.push(row);
   }
   const whats = new Set(rows.map((r) => r.what.split(',')[0])), q = worst(rows, 'level', 1), late = worst(rows, 'first', -1);
+  // The game's list, in the step a loud job is fixed, can hold one `fixing` more with no job (seen in scripted nights): the work
+  // is over and nothing may be played or looked for under that entry. Two nights, with and without it, must be the same samples.
+  const J = job('J4'), end = async (more) => {
+    const d = await A.render(script({ n: 10, tail: 0.5, ear: HALL, add: (i) => (i >= 2 && i < 6 ? [{ what: 'fault', ...J }, { what: 'fixing', loud: true, ...J }] : i === 6 ? [{ what: 'fault fixed', ...J }, ...more] : []) }));
+    return { hash: await A.hash(d), missing: d.facts.missing, unknown: d.facts.unknown, loops: d.facts.loops, tail: dB(A.rms(d, 'mix', 6 * dt, 7 * dt)) };
+  };
+  const plain = await end([]), odd = await end([{ what: 'fixing', job: null, loud: true }]);
   return {
-    rows,
+    rows, noJob: { plain, odd },
     lines: [
       line(!bad.length, 'every `what` of the table makes sound within its own step, and none before it',
         `${rows.length - bad.length} of ${rows.length} entries of ${whats.size} kinds of \`what\`; exactly nothing before the step in each; the quietest is "${q.what}" at ${q.level} dBFS within its step; the latest to start is "${late.what}", ${Math.round(late.first * 1000)} ms into its step` + (bad.length ? `; FAILED: ${bad.map((b) => `${b.what} (before ${b.before}, ${b.level} dBFS, first ${b.first})`).join('; ')}` : '')),
+      line(odd.hash === plain.hash && !odd.missing.length && !odd.unknown.length && !odd.loops.some((l) => /null|undefined/.test(l)), 'a `fixing` with no job, as the game\'s list can hold in the step a loud job is fixed, plays nothing and looks for no cue',
+        `a loud job worked at for four steps and fixed in the fifth, once with \`{ what: 'fixing', job: null, loud: true }\` beside the \`fault fixed\` and once without: ${odd.hash === plain.hash ? `the same samples (hash ${odd.hash.slice(0, 12)})` : `NOT the same samples (${odd.hash.slice(0, 12)} and ${plain.hash.slice(0, 12)})`}; cues looked for and not found: ${odd.missing.join(', ') || 'none'}; the step of the fix is at ${odd.tail} dBFS`),
       line(!unknown.size && !missing.size, 'no entry is left without a cue', unknown.size || missing.size ? `no handler for: ${[...unknown].join(', ') || 'none'}; no cue named: ${[...missing].join(', ') || 'none'}` : `${rows.length} entries, each found its cue`),
     ],
   };
@@ -585,15 +594,102 @@ async function six() {
 async function bank() {
   const b = A.bank(), rows = []; let bad = 0, seconds = 0, bytes = 0;
   for (const name of b.names) {
-    const c = b.get(name); let p = 0, nan = false;
+    const c = b.stand(name); let p = 0, nan = false;
     for (const ch of c.ch) { for (let i = 0; i < ch.length; i++) { const v = ch[i]; if (!(v === v) || v > 1.0001 || v < -1.0001) { nan = true; break; } if (Math.abs(v) > p) p = Math.abs(v); } bytes += ch.byteLength; }
     seconds += c.seconds; if (nan || p === 0) bad++;
     rows.push({ name, seconds: +c.seconds.toFixed(2), loop: c.loop, channels: c.ch.length, peak: dB(p), level: dB(c.gain), bad: nan || p === 0 });
   }
-  return { rows, lines: [line(!bad, 'every stand-in is made in code, is not silent and holds no bad number', `${rows.length} cues, ${Math.round(seconds)} s of sound, ${Math.round(bytes / 1e6)} MB in memory once all are made; no file is read and nothing is fetched` + (bad ? `; FAILED: ${rows.filter((r) => r.bad).map((r) => r.name).join(', ')}` : ''))] };
+  return { rows, lines: [line(!bad, 'every stand-in is made in code, is not silent and holds no bad number', `${rows.length} cues, ${Math.round(seconds)} s of sound, ${Math.round(bytes / 1e6)} MB in memory once all are made; no file is read for them and nothing is fetched` + (bad ? `; FAILED: ${rows.filter((r) => r.bad).map((r) => r.name).join(', ')}` : ''))] };
 }
 
-export const PARTS = { bank, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, six, heard, clips, same };
+// ---------------------------------------------------------------------------------------------------------------
+// Kept takes: a .wav in the place of a stand-in, cue by cue (src/audio/bank.js, `keep`). Every .wav here is made in this
+// page from the stand-in itself: nothing is fetched and nothing is called. One step of a 16-bit file is 1/32767 of the
+// highest sample; a hit is brought to a highest sample of 1, so a take made from its own stand-in can differ from it by
+// rounding only, and a loop (an average of 0.1) by a few steps more.
+async function takes() {
+  const lines = [], data = {}, HIT = 'hour.chime', LOOP = 'fault.J5', WIDE = 'sting.statue', STEP = 1 / 32767, LIMIT = -60;
+  const plain = A.makeBank();                                          // stand-ins only: nothing is ever read into this one
+  const wavOf = (name, f = (x) => x, rate = plain.rate, pick = (ch) => ch) => A.writeWav(pick(plain.stand(name).ch.map((c) => Float32Array.from(c, f))), rate);
+  const withTake = (name, bytes) => { const b = A.makeBank(); return { b, said: b.keep(name, bytes) }; };
+  const apart = (x, y) => { let m = 0; const n = Math.min(x.length, y.length); for (let i = 0; i < n; i++) { const d = Math.abs(x[i] - y[i]); if (d > m) m = d; } return x.length === y.length ? m : Infinity; };
+  const same = (a, b) => a.ch.length === b.ch.length && a.ch.every((c, k) => apart(c, b.ch[k]) === 0);
+  // the chime in a quiet night with no room tone, and the alarm of the roller door for five seconds (its loop goes round two and a half times)
+  const chime = (bank) => A.render({ ...script({ n: 20, tail: 0, beds: false, add: (i) => (i === 2 ? [{ what: 'hour', hour: 1 }] : []) }), bank });
+  const alarm = (bank) => A.render({ ...script({ n: 20, tail: 1, beds: false, add: () => [{ what: 'fault', ...job('J5') }] }), bank });
+  const under = (r, ref, t0, t1) => +(A.toDb(A.rms(r, 'mix', t0, t1)) - A.toDb(A.rms(ref, 'mix', t0, t1))).toFixed(1);
+  const c0 = await chime(plain), a0 = await alarm(plain);
+
+  // 1. the stand-in itself as a .wav: the same sound
+  const own = withTake(HIT, wavOf(HIT)), cOwn = await chime(own.b);
+  const loop = withTake(LOOP, wavOf(LOOP)), aOwn = await alarm(loop.b);
+  data.own = { said: own.said, steps: +(apart(own.b.get(HIT).ch[0], plain.stand(HIT).ch[0]) / STEP).toFixed(2), under: under(A.minus(cOwn, c0), c0, 0.5, 4), played: cOwn.facts.played[HIT], isTake: own.b.get(HIT) !== own.b.stand(HIT) };
+  data.loop = { said: loop.said, steps: +(apart(loop.b.get(LOOP).ch[0], plain.stand(LOOP).ch[0]) / STEP).toFixed(2), under: under(A.minus(aOwn, a0), a0, 0.5, 5), level: dB(A.rms(aOwn, 'mix', 0.5, 5)), standIn: dB(A.rms(a0, 'mix', 0.5, 5)), looped: own.b.get(LOOP).loop && loop.b.get(LOOP).loop };
+  lines.push(line(data.own.said.ok && data.own.isTake && data.own.played === 1 && data.own.steps <= 1 && data.own.under < LIMIT && data.loop.said.ok && data.loop.looped && data.loop.under < LIMIT,
+    'takes: a .wav made from a stand-in, put in its place, gives the same sound, for a hit and for a loop',
+    `\`${HIT}\` (${data.own.said.seconds} s, a hit) written as a 16-bit .wav and kept in place of its stand-in: no sample of the cue differs by more than ${data.own.steps} steps of 16 bits, and the hour chime in a quiet night differs from the stand-in's by a sound ${-data.own.under} dB under it; `
+    + `\`${LOOP}\` (${data.loop.said.seconds} s, a loop, held 5 s so that it goes round two and a half times): at most ${data.loop.steps} steps a sample, ${-data.loop.under} dB under (${data.loop.level} dBFS with the take, ${data.loop.standIn} with the stand-in). The limit is ${-LIMIT} dB under`));
+
+  // 2. it is the file that sounds: the stand-in upside down gives the stand-in's night upside down
+  const flip = withTake(HIT, wavOf(HIT, (x) => -x)), cFlip = await chime(flip.b);
+  const sum = { ...c0, ch: c0.ch.map((x, k) => Float32Array.from(x, (v, i) => v + cFlip.ch[k][i])) };
+  data.flip = { said: flip.said, sum: under(sum, c0, 0.5, 4), minus: under(A.minus(cFlip, c0), c0, 0.5, 4) };
+  lines.push(line(flip.said.ok && data.flip.sum < LIMIT && data.flip.minus > 5.9 && data.flip.minus < 6.1,
+    'takes: what sounds is the file\'s own samples, not the stand-in\'s',
+    `\`${HIT}\` kept from a .wav of its stand-in turned upside down (every sample times -1: the same to an ear, another thing to a meter): the night with the take and the stand-in's night, added, leave a sound ${-data.flip.sum} dB under the stand-in's (they cancel); taken one from the other they leave one ${data.flip.minus} dB above it (twice the sound)`));
+
+  // 3. the file's own loudness and its channels change nothing
+  const half = withTake(HIT, wavOf(HIT, (x) => x * 0.5)), cHalf = await chime(half.b);
+  const two = withTake(HIT, wavOf(HIT, (x) => x, plain.rate, (ch) => [ch[0], ch[0].slice()])), oneOfTwo = withTake(WIDE, wavOf(WIDE, (x) => x, plain.rate, (ch) => [ch[0]]));
+  data.half = { said: half.said, under: under(A.minus(cHalf, c0), c0, 0.5, 4), level: dB(A.rms(cHalf, 'mix', 0.5, 4)), standIn: dB(A.rms(c0, 'mix', 0.5, 4)) };
+  data.channels = { twoForOne: two.said, oneForTwo: oneOfTwo.said, wide: plain.stand(WIDE).ch.length };
+  lines.push(line(half.said.ok && data.half.under < LIMIT && two.said.ok && two.said.channels === 1 && two.said.file.channels === 2 && oneOfTwo.said.ok && oneOfTwo.said.channels === 2 && oneOfTwo.said.file.channels === 1,
+    'takes: a take is brought to its cue\'s level and channels, however loud or wide the file is',
+    `the same .wav at half its loudness (highest sample ${half.said.file.peak.toFixed(3)}): the chime is at ${data.half.level} dBFS, with the stand-in ${data.half.standIn}; the two differ by a sound ${-data.half.under} dB under it. `
+    + `A file of two channels for \`${HIT}\` (its stand-in has 1) is kept as ${two.said.channels}; a file of one channel for \`${WIDE}\` (its stand-in has ${data.channels.wide}) is kept as ${oneOfTwo.said.channels}`));
+
+  // 4. a cue with no file is its stand-in, sample for sample; a file that cannot be taken is refused and the stand-in stays
+  const others = ['step.stone.0', LOOP, 'music.statue.0', 'bed.lobby'].filter((n) => n !== HIT);
+  data.others = others.map((n) => ({ name: n, same: same(own.b.get(n), plain.stand(n)), standIn: own.b.get(n) === own.b.stand(n) }));
+  const bad = A.makeBank(), tries = [
+    ['at another rate', HIT, wavOf(HIT, (x) => x, 44100)],
+    ['not a .wav', HIT, new Uint8Array(64)],
+    ['silent', HIT, wavOf(HIT, () => 0)],
+    ['a name that is no cue', 'hour.bell', wavOf(HIT)],
+    ['an echo', 'echo.long', wavOf(HIT)],
+  ];
+  data.refused = tries.map(([label, name, bytes]) => { const r = bad.keep(name, bytes); return { label, name, ok: r.ok, why: r.why ?? null, standIn: !bad.has(name) || bad.get(name) === bad.stand(name) }; });
+  // a good take first and a bad file after it: the stand-in comes back
+  const back = A.makeBank(); back.keep(HIT, wavOf(HIT)); const second = back.keep(HIT, wavOf(HIT, (x) => x, 44100));
+  data.back = { ok: second.ok, standIn: back.get(HIT) === back.stand(HIT), kept: back.kept().length, refused: back.refused().length };
+  // and the list a bank reads its files from: read in the order of the names, once; a file that cannot be read is refused
+  const listed = A.makeBank(), bytesOf = { a: wavOf(HIT), b: wavOf(LOOP) }; let reads = 0;
+  await listed.load({ [LOOP]: 'b', [HIT]: 'a', 'cloth.move.0': 'gone' }, async (url) => { reads++; if (!bytesOf[url]) throw new Error('the file could not be read (404)'); return bytesOf[url].buffer; });
+  await listed.load({ [HIT]: 'a' }, async () => { reads++; return bytesOf.a.buffer; });
+  data.listed = { reads, kept: listed.kept().map((k) => k.name), refused: listed.refused() };
+  const empty = A.makeBank(); let emptyReads = 0; await empty.load({}, async () => { emptyReads++; });
+  lines.push(line(data.others.every((o) => o.same && o.standIn) && data.refused.every((r) => !r.ok && r.why && r.standIn) && !data.back.ok && data.back.standIn && data.back.kept === 0
+    && reads === 3 && data.listed.kept.join() === [LOOP, HIT].sort().join() && data.listed.refused.length === 1 && emptyReads === 0 && !empty.kept().length,
+    'takes: a cue with no file plays its stand-in, and a file that cannot be taken is refused and says why',
+    `with \`${HIT}\` kept, ${data.others.map((o) => `\`${o.name}\``).join(', ')} are their stand-ins sample for sample. Refused, the stand-in left in place: ${data.refused.map((r) => `${r.label} ("${r.why}")`).join('; ')}. `
+    + `A good take and then a file at another rate under the same name: the stand-in plays again. A list of three files, one of them not there: ${reads} read, once each (asked twice), kept ${data.listed.kept.join(', ')}, refused ${data.listed.refused.map((r) => `${r.name} ("${r.why}")`).join(', ')}; an empty list: ${emptyReads} read`));
+
+  // 5. what is kept today in src/audio/kept/, as the game and every render of this check read it
+  const shared = A.bank(); await shared.load(A.KEPT);
+  data.kept = { files: Object.keys(A.KEPT), kept: shared.kept(), refused: shared.refused() };
+  lines.push(line(!data.kept.refused.length && data.kept.kept.length === data.kept.files.length,
+    'takes: every .wav in src/audio/kept/ is a cue\'s and is taken',
+    data.kept.files.length ? `${data.kept.files.length} files: ${data.kept.kept.map((k) => `\`${k.name}\` (${k.seconds.toFixed(2)} s, ${k.file.bits} bits, ${k.file.channels} channel${k.file.channels > 1 ? 's' : ''})`).join(', ') || 'none taken'}`
+      + (data.kept.refused.length ? `; REFUSED: ${data.kept.refused.map((r) => `${r.name}.wav ("${r.why}")`).join('; ')}` : '') + '. Every other line of this check measures the night with these takes in it'
+      : 'no file is there: every cue is its stand-in, and every other line of this check measures the stand-ins'));
+
+  // for the live line (tools/sound-check.mjs): the first half of the chime's stand-in as a .wav, to be laid in the folder as a file
+  const cut = plain.stand(HIT).ch.map((c) => c.slice(0, c.length >> 1));
+  const bytes = A.writeWav(cut, plain.rate); let text = ''; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { ...data, lines, file: { cue: HIT, seconds: cut[0].length / plain.rate, standIn: plain.stand(HIT).seconds, bytes: bytes.length, base64: btoa(text) } };
+}
+
+export const PARTS = { bank, takes, everyWhat, loops, music, covered, creatures, sides, placing, echo, shatter, state, six, heard, clips, same };
 // Full scale: the highest sample of every render this page has made, part by part.
 const tops = {};
 async function top() {

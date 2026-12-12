@@ -1,0 +1,2103 @@
+{
+ "skill": "average",
+ "whatIf": null,
+ "seeds": "the nights the records name as ended by the Statue",
+ "played": 1000,
+ "caughtByTheStatue": 62,
+ "simulatorCaughtByTheStatue": 158,
+ "caughtWhile": {
+  "body": {
+   "hidden": 42,
+   "getting in": 4,
+   "travel": 15,
+   "idle": 1
+  },
+  "simulator": {
+   "hidden": 129,
+   "getting in": 7,
+   "flee": 22
+  }
+ },
+ "nights": [
+  {
+   "seed": 2,
+   "tCatch": 486.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 98.75,
+   "startedAt": 21.7,
+   "headAtStart": "avoid",
+   "bodyMetres": 8.9,
+   "statueMetres": 67.5,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 89.75,
+    "getting in": 2.5,
+    "getting out": 0.75,
+    "flashlight off, the Lamplighter near": 0.5,
+    "too far": 5.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 14.5
+   }
+  },
+  {
+   "seed": 15,
+   "tCatch": 69.5,
+   "caughtWhile": "getting in",
+   "statueWas": "chase",
+   "simulator": "caught by statue",
+   "last": "getting in",
+   "main": "flashlight off",
+   "darkSeconds": 20,
+   "startedAt": 6,
+   "headAtStart": "travel",
+   "bodyMetres": 6.6,
+   "statueMetres": 16.2,
+   "walkedIn": false,
+   "seconds": {
+    "getting in": 1.25,
+    "flashlight off": 17.75,
+    "the head did not hold it": 1
+   },
+   "lastSteps": [
+    "getting in",
+    "getting in",
+    "getting in",
+    "getting in"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 22,
+   "tCatch": 449.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "getting in",
+   "main": "flashlight off",
+   "darkSeconds": 3.5,
+   "startedAt": 10.4,
+   "headAtStart": "flee",
+   "bodyMetres": 0.1,
+   "statueMetres": 10.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 0.5,
+    "getting in": 1.25,
+    "flashlight off": 1.75
+   },
+   "lastSteps": [
+    "getting in",
+    "getting in",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H1",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 3.2
+   }
+  },
+  {
+   "seed": 38,
+   "tCatch": 343.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 4.5,
+   "startedAt": 10.3,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 14,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 1.75,
+    "getting in": 1.25,
+    "a wall between": 1,
+    "turning": 0.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 6.2
+   }
+  },
+  {
+   "seed": 67,
+   "tCatch": 622.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 3.75,
+   "startedAt": 10.1,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 11.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 1.75,
+    "getting in": 1.25,
+    "a wall between": 0.5,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 6.3
+   }
+  },
+  {
+   "seed": 81,
+   "tCatch": 394.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 63.75,
+   "startedAt": 36.3,
+   "headAtStart": "travel",
+   "bodyMetres": 11.9,
+   "statueMetres": 63.7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 29.75,
+    "getting in": 1,
+    "getting out": 0.75,
+    "flashlight off": 19.5,
+    "too far": 12.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H11",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 16.1
+   }
+  },
+  {
+   "seed": 90,
+   "tCatch": 118,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 42,
+   "startedAt": 6,
+   "headAtStart": "travel",
+   "bodyMetres": 14.3,
+   "statueMetres": 22.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 7.75,
+    "getting in": 0.5,
+    "flashlight off": 29.5,
+    "too far": 1.75,
+    "a wall between": 1,
+    "the head did not hold it": 1.25,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H13",
+    "kind": "soft",
+    "seenGettingIn": false,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 10.9
+   }
+  },
+  {
+   "seed": 97,
+   "tCatch": 537.75,
+   "caughtWhile": "getting in",
+   "statueWas": "chase",
+   "simulator": "a fault left",
+   "last": "getting in",
+   "main": "flashlight off",
+   "darkSeconds": 8.25,
+   "startedAt": 5.9,
+   "headAtStart": "idle",
+   "bodyMetres": 1.4,
+   "statueMetres": 5.2,
+   "walkedIn": false,
+   "seconds": {
+    "getting in": 1,
+    "flashlight off": 6.75,
+    "a wall between": 0.5
+   },
+   "lastSteps": [
+    "getting in",
+    "getting in",
+    "getting in",
+    "getting in"
+   ],
+   "hide": {
+    "spot": "H13",
+    "kind": "soft",
+    "seenGettingIn": false,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "asleep",
+    "far": 7.7
+   }
+  },
+  {
+   "seed": 113,
+   "tCatch": 598,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by lamp",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 100,
+   "startedAt": 17,
+   "headAtStart": "hide",
+   "bodyMetres": 6.4,
+   "statueMetres": 67,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 63.5,
+    "getting in": 3.75,
+    "getting out": 2.25,
+    "flashlight off": 27.75,
+    "too far": 2.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H14",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 18.8
+   }
+  },
+  {
+   "seed": 132,
+   "tCatch": 396.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 5.75,
+   "startedAt": 18.6,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 18.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 5.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 19
+   }
+  },
+  {
+   "seed": 174,
+   "tCatch": 78.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 28.75,
+   "startedAt": 13.3,
+   "headAtStart": "idle",
+   "bodyMetres": 1.9,
+   "statueMetres": 30.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 9.25,
+    "getting in": 1.25,
+    "flashlight off": 13.75,
+    "too far": 4.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H9",
+    "kind": "under",
+    "seenGettingIn": false,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 11.8
+   }
+  },
+  {
+   "seed": 191,
+   "tCatch": 75.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "the head did not hold it",
+   "main": "a wall between",
+   "darkSeconds": 2.5,
+   "startedAt": 9.1,
+   "headAtStart": "flee",
+   "bodyMetres": 2.3,
+   "statueMetres": 7.9,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 0.75,
+    "a wall between": 1,
+    "the head did not hold it": 0.75
+   },
+   "lastSteps": [
+    "flashlight off",
+    "the head did not hold it",
+    "the head did not hold it",
+    "the head did not hold it"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 203,
+   "tCatch": 437.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 5.25,
+   "startedAt": 14.4,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 16.7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 3,
+    "getting in": 1.25,
+    "too far": 0.75,
+    "a wall between": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 10
+   }
+  },
+  {
+   "seed": 207,
+   "tCatch": 512.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 100,
+   "startedAt": 53.6,
+   "headAtStart": "hide",
+   "bodyMetres": 0.5,
+   "statueMetres": 64.8,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 44.75,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off": 41.5,
+    "too far": 11.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H11",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 13.6
+   }
+  },
+  {
+   "seed": 218,
+   "tCatch": 142.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.5,
+   "startedAt": 14.1,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 22.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2,
+    "getting in": 1.25,
+    "flashlight off": 2,
+    "too far": 0.75,
+    "a wall between": 1.25,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "goto",
+    "far": 7.8
+   }
+  },
+  {
+   "seed": 253,
+   "tCatch": 649,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by lamp",
+   "last": "in a hiding spot",
+   "main": "flashlight off, the Lamplighter near",
+   "darkSeconds": 7.75,
+   "startedAt": 13.6,
+   "headAtStart": "flee",
+   "bodyMetres": 0.9,
+   "statueMetres": 21,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 0.75,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 4.75,
+    "a wall between": 0.75,
+    "the head did not see it": 0.25
+   },
+   "lastSteps": [
+    "getting in",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H9",
+    "kind": "under",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 2.9
+   }
+  },
+  {
+   "seed": 259,
+   "tCatch": 56,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 6.5,
+   "startedAt": 4.7,
+   "headAtStart": "travel",
+   "bodyMetres": 4.7,
+   "statueMetres": 4,
+   "walkedIn": true,
+   "seconds": {
+    "flashlight off": 5.5,
+    "the head did not hold it": 1
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 267,
+   "tCatch": 136.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 4,
+   "startedAt": 11.1,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 12.6,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2,
+    "getting in": 1.25,
+    "a wall between": 0.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 6.8
+   }
+  },
+  {
+   "seed": 285,
+   "tCatch": 406.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 3.5,
+   "startedAt": 15.3,
+   "headAtStart": "flee",
+   "bodyMetres": 3.7,
+   "statueMetres": 11.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 1.25,
+    "getting in": 1.25,
+    "flashlight off": 1
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 4.5
+   }
+  },
+  {
+   "seed": 294,
+   "tCatch": 437.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 100,
+   "startedAt": 11.9,
+   "headAtStart": "hide",
+   "bodyMetres": 0.1,
+   "statueMetres": 53.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 69.75,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off": 28.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H19",
+    "kind": "soft",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 18.3
+   }
+  },
+  {
+   "seed": 305,
+   "tCatch": 676.75,
+   "caughtWhile": "idle",
+   "statueWas": "chase",
+   "simulator": "caught by statue",
+   "last": "turning",
+   "main": "a wall between",
+   "darkSeconds": 2.25,
+   "startedAt": 4.7,
+   "headAtStart": "flee",
+   "bodyMetres": 0.1,
+   "statueMetres": 5.9,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 0.25,
+    "a wall between": 1.25,
+    "the head did not hold it": 0.25,
+    "turning": 0.5
+   },
+   "lastSteps": [
+    "a wall between",
+    "the head did not hold it",
+    "turning",
+    "turning"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 317,
+   "tCatch": 354.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "the head did not hold it",
+   "main": "a wall between",
+   "darkSeconds": 2.5,
+   "startedAt": 7.5,
+   "headAtStart": "travel",
+   "bodyMetres": 0.5,
+   "statueMetres": 7.3,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 0.5,
+    "a wall between": 1.5,
+    "the head did not hold it": 0.5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "a wall between",
+    "the head did not hold it",
+    "the head did not hold it"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 339,
+   "tCatch": 64.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 15,
+   "startedAt": 13.3,
+   "headAtStart": "idle",
+   "bodyMetres": 0.1,
+   "statueMetres": 28.2,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 4.75,
+    "getting in": 1.25,
+    "flashlight off": 4.75,
+    "too far": 3.75,
+    "the head did not hold it": 0.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H23",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 14.8
+   }
+  },
+  {
+   "seed": 348,
+   "tCatch": 587.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.25,
+   "startedAt": 14.1,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 21.5,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 2,
+    "too far": 0.75,
+    "a wall between": 1.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 7.5
+   }
+  },
+  {
+   "seed": 365,
+   "tCatch": 700.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 54.9,
+   "headAtStart": "idle",
+   "bodyMetres": 0,
+   "statueMetres": 75.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2.25,
+    "getting in": 1.25,
+    "flashlight off": 96.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H13",
+    "kind": "soft",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 9
+   }
+  },
+  {
+   "seed": 375,
+   "tCatch": 540.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 82,
+   "startedAt": 28.9,
+   "headAtStart": "hide",
+   "bodyMetres": 2.6,
+   "statueMetres": 47.7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 50.75,
+    "getting in": 3.75,
+    "getting out": 2.25,
+    "flashlight off, the Lamplighter near": 11.75,
+    "flashlight off": 10.75,
+    "too far": 2.25,
+    "a wall between": 0.25,
+    "the head did not hold it": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H9",
+    "kind": "under",
+    "seenGettingIn": false,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 8.3
+   }
+  },
+  {
+   "seed": 382,
+   "tCatch": 577,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 2.25,
+   "startedAt": 8.1,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H11",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 8.3
+   }
+  },
+  {
+   "seed": 404,
+   "tCatch": 305.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 46,
+   "headAtStart": "idle",
+   "bodyMetres": 13.2,
+   "statueMetres": 55.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2.75,
+    "getting in": 1.25,
+    "flashlight off": 85.25,
+    "too far": 8.75,
+    "a wall between": 1.5,
+    "the head did not hold it": 0.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 8.6
+   }
+  },
+  {
+   "seed": 421,
+   "tCatch": 608,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.5,
+   "startedAt": 14.2,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 22.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 1.75,
+    "too far": 0.75,
+    "a wall between": 1.5,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "goto",
+    "far": 7.8
+   }
+  },
+  {
+   "seed": 447,
+   "tCatch": 452,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.25,
+   "startedAt": 14.4,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 21.4,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2.25,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 1.75,
+    "too far": 0.5,
+    "a wall between": 1.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "goto",
+    "far": 7.9
+   }
+  },
+  {
+   "seed": 465,
+   "tCatch": 292.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "getting in",
+   "main": "flashlight off",
+   "darkSeconds": 23,
+   "startedAt": 28.5,
+   "headAtStart": "idle",
+   "bodyMetres": 6.4,
+   "statueMetres": 21.5,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 0.5,
+    "getting in": 1.25,
+    "flashlight off": 21.25
+   },
+   "lastSteps": [
+    "getting in",
+    "getting in",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H8",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 2
+   }
+  },
+  {
+   "seed": 477,
+   "tCatch": 528.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by lamp",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 19,
+   "startedAt": 26.4,
+   "headAtStart": "travel",
+   "bodyMetres": 19.1,
+   "statueMetres": 14.1,
+   "walkedIn": true,
+   "seconds": {
+    "in a hiding spot": 1,
+    "getting in": 1.25,
+    "flashlight off": 10.5,
+    "too far": 5.25,
+    "a wall between": 0.75,
+    "the head did not hold it": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H13",
+    "kind": "soft",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 4.9
+   }
+  },
+  {
+   "seed": 498,
+   "tCatch": 417,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by lamp",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 16.1,
+   "headAtStart": "avoid",
+   "bodyMetres": 18.5,
+   "statueMetres": 63.9,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 8,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 18.5,
+    "flashlight off": 64.25,
+    "too far": 8
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H13",
+    "kind": "soft",
+    "seenGettingIn": false,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "goto",
+    "far": 6.3
+   }
+  },
+  {
+   "seed": 526,
+   "tCatch": 356.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "a wall between",
+   "main": "a wall between",
+   "darkSeconds": 3,
+   "startedAt": 10.2,
+   "headAtStart": "travel",
+   "bodyMetres": 1.9,
+   "statueMetres": 9.1,
+   "walkedIn": false,
+   "seconds": {
+    "a wall between": 2.5,
+    "the head did not see it": 0.25,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "a wall between",
+    "a wall between",
+    "a wall between",
+    "the head did not see it"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 560,
+   "tCatch": 591.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 61.6,
+   "headAtStart": "idle",
+   "bodyMetres": 32.8,
+   "statueMetres": 54.4,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 32.5,
+    "getting in": 3.75,
+    "getting out": 1.5,
+    "flashlight off, the Lamplighter near": 2.25,
+    "flashlight off": 52.25,
+    "too far": 7.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 11.9
+   }
+  },
+  {
+   "seed": 582,
+   "tCatch": 321.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.75,
+   "startedAt": 14.3,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 23.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 2,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 2,
+    "too far": 0.75,
+    "a wall between": 1.25,
+    "the head did not see it": 0.25,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H16",
+    "kind": "among",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 7.2
+   }
+  },
+  {
+   "seed": 592,
+   "tCatch": 616.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 6.5,
+   "startedAt": 11.9,
+   "headAtStart": "flee",
+   "bodyMetres": 1.8,
+   "statueMetres": 20,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 2.75,
+    "a wall between": 2.5,
+    "the head did not hold it": 0.75,
+    "turning": 0.5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "the head did not hold it",
+    "the head did not hold it"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 611,
+   "tCatch": 586.25,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "caught by listener",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 0.5,
+   "startedAt": 1.5,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 1.4,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 0.5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 626,
+   "tCatch": 317.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 35.5,
+   "headAtStart": "idle",
+   "bodyMetres": 3.9,
+   "statueMetres": 54.8,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 9,
+    "getting in": 1.25,
+    "flashlight off": 89.25,
+    "a wall between": 0.25,
+    "the head did not hold it": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H9",
+    "kind": "under",
+    "seenGettingIn": false,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 9.3
+   }
+  },
+  {
+   "seed": 653,
+   "tCatch": 509.75,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 100,
+   "startedAt": 11.8,
+   "headAtStart": "hide",
+   "bodyMetres": 1.1,
+   "statueMetres": 40.6,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 74.25,
+    "getting in": 2.5,
+    "getting out": 1.5,
+    "flashlight off": 21.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 16.3
+   }
+  },
+  {
+   "seed": 666,
+   "tCatch": 601.5,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "caught by listener",
+   "last": "flashlight off, the Lamplighter near",
+   "main": "flashlight off, the Lamplighter near",
+   "darkSeconds": 0.25,
+   "startedAt": 1.9,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 1.8,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off, the Lamplighter near": 0.25
+   },
+   "lastSteps": [
+    "flashlight off, the Lamplighter near"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 677,
+   "tCatch": 518.5,
+   "caughtWhile": "getting in",
+   "statueWas": "chase",
+   "simulator": "a fault left",
+   "last": "getting in",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 50.8,
+   "headAtStart": "idle",
+   "bodyMetres": 11.2,
+   "statueMetres": 67.4,
+   "walkedIn": false,
+   "seconds": {
+    "getting in": 0.75,
+    "flashlight off": 91.75,
+    "too far": 5,
+    "a wall between": 0.75,
+    "the head did not hold it": 1.75
+   },
+   "lastSteps": [
+    "the head did not hold it",
+    "getting in",
+    "getting in",
+    "getting in"
+   ],
+   "hide": {
+    "spot": "H1",
+    "kind": "shut",
+    "seenGettingIn": false,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "goto",
+    "far": 12.4
+   }
+  },
+  {
+   "seed": 688,
+   "tCatch": 334.25,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "a wall between",
+   "main": "a wall between",
+   "darkSeconds": 0.25,
+   "startedAt": 3.1,
+   "headAtStart": "travel",
+   "bodyMetres": 0,
+   "statueMetres": 2.7,
+   "walkedIn": false,
+   "seconds": {
+    "a wall between": 0.25
+   },
+   "lastSteps": [
+    "a wall between"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 697,
+   "tCatch": 598,
+   "caughtWhile": "getting in",
+   "statueWas": "chase",
+   "simulator": "a fault left",
+   "last": "flashlight off",
+   "main": "in a hiding spot",
+   "darkSeconds": 100,
+   "startedAt": 21.4,
+   "headAtStart": "idle",
+   "bodyMetres": 46.9,
+   "statueMetres": 29.5,
+   "walkedIn": true,
+   "seconds": {
+    "in a hiding spot": 38.75,
+    "getting in": 1.5,
+    "getting out": 0.75,
+    "flashlight off, the Lamplighter near": 13.5,
+    "flashlight off": 37.5,
+    "too far": 7.5,
+    "a wall between": 0.5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "flashlight off",
+    "getting in"
+   ],
+   "hide": {
+    "spot": "H20",
+    "kind": "shut",
+    "seenGettingIn": false,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "patrol",
+    "far": 12.1
+   }
+  },
+  {
+   "seed": 712,
+   "tCatch": 542.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by listener",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 12.75,
+   "startedAt": 3.5,
+   "headAtStart": "travel",
+   "bodyMetres": 0.3,
+   "statueMetres": 15.5,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 1.5,
+    "getting in": 1.25,
+    "flashlight off, the Lamplighter near": 2,
+    "flashlight off": 5.75,
+    "a wall between": 1.25,
+    "the head did not hold it": 1
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 5.6
+   }
+  },
+  {
+   "seed": 725,
+   "tCatch": 630.5,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off, the Lamplighter near",
+   "main": "flashlight off, the Lamplighter near",
+   "darkSeconds": 0.5,
+   "startedAt": 2.1,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 1.6,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off, the Lamplighter near": 0.5
+   },
+   "lastSteps": [
+    "flashlight off, the Lamplighter near",
+    "flashlight off, the Lamplighter near"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 741,
+   "tCatch": 560.25,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 50.75,
+   "startedAt": 28.3,
+   "headAtStart": "idle",
+   "bodyMetres": 6.1,
+   "statueMetres": 32.2,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 11.5,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off, the Lamplighter near": 0.5,
+    "flashlight off": 31.75,
+    "too far": 5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 753,
+   "tCatch": 453.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 38.75,
+   "startedAt": 11,
+   "headAtStart": "hide",
+   "bodyMetres": 2.6,
+   "statueMetres": 35.3,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 35,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off": 1.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 16.9
+   }
+  },
+  {
+   "seed": 762,
+   "tCatch": 332.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 5.75,
+   "startedAt": 18.9,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 18.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 5.75
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 19.3
+   }
+  },
+  {
+   "seed": 788,
+   "tCatch": 58.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 10.5,
+   "startedAt": 19.3,
+   "headAtStart": "travel",
+   "bodyMetres": 0,
+   "statueMetres": 27.7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 4.75,
+    "getting in": 1.25,
+    "too far": 4.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H23",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 15.3
+   }
+  },
+  {
+   "seed": 796,
+   "tCatch": 401,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 19.2,
+   "headAtStart": "idle",
+   "bodyMetres": 5.9,
+   "statueMetres": 39.6,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 30.25,
+    "getting in": 2.5,
+    "getting out": 0.75,
+    "flashlight off": 66.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H23",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": false,
+    "statueWas": "chase",
+    "far": 4.6
+   }
+  },
+  {
+   "seed": 801,
+   "tCatch": 623.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 1,
+   "startedAt": 3.6,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 3.2,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 1
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 8.6
+   }
+  },
+  {
+   "seed": 827,
+   "tCatch": 566.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "caught by lamp",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 11.7,
+   "headAtStart": "idle",
+   "bodyMetres": 19.7,
+   "statueMetres": 21.4,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 36.5,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off, the Lamplighter near": 14.25,
+    "flashlight off": 41.5,
+    "too far": 5.25,
+    "a wall between": 0.5
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 852,
+   "tCatch": 603.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 3.5,
+   "startedAt": 12,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 11.1,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 3.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H22",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 12.1
+   }
+  },
+  {
+   "seed": 870,
+   "tCatch": 517,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by statue",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 7.5,
+   "startedAt": 20.9,
+   "headAtStart": "idle",
+   "bodyMetres": 0,
+   "statueMetres": 20.3,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 4,
+    "getting in": 1.25,
+    "flashlight off": 2.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H11",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 13.1
+   }
+  },
+  {
+   "seed": 876,
+   "tCatch": 357.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 87.75,
+   "startedAt": 46.3,
+   "headAtStart": "idle",
+   "bodyMetres": 2.1,
+   "statueMetres": 59.3,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 49.25,
+    "getting in": 2.5,
+    "getting out": 0.75,
+    "flashlight off": 25.75,
+    "too far": 9,
+    "the head did not hold it": 0.5
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H17",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 7.2
+   }
+  },
+  {
+   "seed": 909,
+   "tCatch": 629.25,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "won",
+   "last": "in a hiding spot",
+   "main": "flashlight off",
+   "darkSeconds": 100,
+   "startedAt": 28.7,
+   "headAtStart": "idle",
+   "bodyMetres": 43,
+   "statueMetres": 34.3,
+   "walkedIn": true,
+   "seconds": {
+    "in a hiding spot": 30.25,
+    "getting in": 2.5,
+    "getting out": 0.75,
+    "flashlight off, the Lamplighter near": 1.25,
+    "flashlight off": 52,
+    "too far": 12,
+    "a wall between": 0.25,
+    "the head did not hold it": 0.75,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot",
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H23",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": true,
+    "playerInLight": true,
+    "statueWas": "chase",
+    "far": 7.7
+   }
+  },
+  {
+   "seed": 916,
+   "tCatch": 324,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off",
+   "main": "flashlight off",
+   "darkSeconds": 1.25,
+   "startedAt": 4.7,
+   "headAtStart": "flee",
+   "bodyMetres": 0.6,
+   "statueMetres": 3.7,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off": 0.75,
+    "a wall between": 0.5
+   },
+   "lastSteps": [
+    "a wall between",
+    "flashlight off",
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 934,
+   "tCatch": 571.75,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "caught by lamp",
+   "last": "a wall between",
+   "main": "a wall between",
+   "darkSeconds": 1.25,
+   "startedAt": 3.6,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 3.8,
+   "walkedIn": false,
+   "seconds": {
+    "a wall between": 1,
+    "turning": 0.25
+   },
+   "lastSteps": [
+    "a wall between",
+    "a wall between",
+    "a wall between",
+    "turning"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 948,
+   "tCatch": 560.5,
+   "caughtWhile": "hidden",
+   "statueWas": "open",
+   "simulator": "caught by lamp",
+   "last": "in a hiding spot",
+   "main": "in a hiding spot",
+   "darkSeconds": 0.25,
+   "startedAt": 1.8,
+   "headAtStart": "hide",
+   "bodyMetres": 0,
+   "statueMetres": 0.8,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 0.25
+   },
+   "lastSteps": [
+    "in a hiding spot"
+   ],
+   "hide": {
+    "spot": "H23",
+    "kind": "shut",
+    "seenGettingIn": true,
+    "flashlightOn": false,
+    "playerInLight": true,
+    "statueWas": "goto",
+    "far": 3.7
+   }
+  },
+  {
+   "seed": 972,
+   "tCatch": 350.5,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "won",
+   "last": "flashlight off",
+   "main": "in a hiding spot",
+   "darkSeconds": 81,
+   "startedAt": 23.2,
+   "headAtStart": "idle",
+   "bodyMetres": 18.9,
+   "statueMetres": 49.7,
+   "walkedIn": false,
+   "seconds": {
+    "in a hiding spot": 47.75,
+    "getting in": 1.25,
+    "getting out": 0.75,
+    "flashlight off": 31.25
+   },
+   "lastSteps": [
+    "flashlight off",
+    "flashlight off",
+    "flashlight off",
+    "flashlight off"
+   ],
+   "hide": null
+  },
+  {
+   "seed": 986,
+   "tCatch": 300.25,
+   "caughtWhile": "travel",
+   "statueWas": "chase",
+   "simulator": "caught by statue",
+   "last": "flashlight off, the Lamplighter near",
+   "main": "flashlight off, the Lamplighter near",
+   "darkSeconds": 0.75,
+   "startedAt": 2.6,
+   "headAtStart": "flee",
+   "bodyMetres": 0,
+   "statueMetres": 2.4,
+   "walkedIn": false,
+   "seconds": {
+    "flashlight off, the Lamplighter near": 0.75
+   },
+   "lastSteps": [
+    "flashlight off, the Lamplighter near",
+    "flashlight off, the Lamplighter near",
+    "flashlight off, the Lamplighter near"
+   ],
+   "hide": null
+  }
+ ],
+ "seconds": 276.2
+}

@@ -2,11 +2,17 @@ import * as THREE from 'three';
 import { XR } from './numbers.js';
 
 // The tuning panel in the headset.
-// The panel is the game's own (src/game/tune.js): a page element with the presets, the "first night" switch, a number
-// for every knob and the button that saves the night's log. A page element is not drawn in a headset, so this draws
-// the same rows on a board in the world and works the page's own controls for the player: it sets the page's number
-// field and tells it that it changed, or clicks the page's button. So every change goes the game's own way, is written
-// in the night's log, and shows on the flat page as well. Nothing here knows what a knob means, and no word is VR's own.
+// The panel is the game's own (src/game/tune.js): the presets, the "first night" switch, a number for every knob and the
+// button that saves the night's log. On the page it is a page element, and a page element is not drawn in a headset, so
+// this draws the same rows on a board in the world. What it shows and what it sets go through the game's own door for
+// that, `game.tuning` (R46): rows() is what the panel holds, apply(path, value) sets one number as a hand at the page's
+// panel does, preset(k) and firstNight(on) are its buttons. So every change goes the game's own way, is written in the
+// night's log, and shows on the flat page as well. Nothing here knows what a knob means, and how the page's panel is put
+// together does not matter to the board.
+// Two things `game.tuning` does not hold yet are still taken from the page when the page has them, and the board stands
+// without them when it has not: the sentence beside the first-night switch (without it the row says "First night"), and
+// the button that saves the night's log with the line under it (without it the board has no such row). The three presets
+// are named by their own names with a capital letter, as the page names them.
 //
 //   A and B held together (XR.tune.hold seconds)   the panel comes up; held again, it goes
 //   while it is up, the left hand is the panel's:
@@ -20,33 +26,33 @@ import { XR } from './numbers.js';
 const PX = 1024, LINE = 46, TOP = 78, FOOT = 112;
 const GOLD = '#e6c79a', INK = '#e9e5d8', DIM = 'rgba(190, 186, 174, 0.8)';
 
-// what the page's panel holds, in its own order
-function readPanel(panel) {
-  const rows = []; let title = '', note = null;
-  const kids = [...panel.children];
-  kids.forEach((el, k) => {
-    if (el.tagName === 'BUTTON') rows.push({ kind: 'button', el, label: () => el.textContent });
-    else if (el.tagName === 'LABEL') {
-      const inp = el.querySelector('input');
-      if (!inp) return;
-      if (inp.type === 'checkbox') rows.push({ kind: 'check', el: inp, label: () => el.textContent.trim() });
-      else rows.push({ kind: 'number', el: inp, label: () => el.querySelector('span')?.textContent ?? '' });
-    } else if (el.tagName === 'DIV') {
-      const bs = el.querySelectorAll('button');
-      if (bs.length) for (const b of bs) rows.push({ kind: 'choice', el: b, label: () => b.textContent });
-      else if (k === 0) title = el.textContent.replace(/\s*\(.*$/, '');      // the page adds which key hides it; a headset has no keys
-      else if (k === kids.length - 1) note = el;                              // the line under the save button: it changes when a log is saved
-      else rows.push({ kind: 'head', label: () => el.textContent });
-    }
-  });
-  return { rows, title, note };
+// what the game's panel holds (`game.tuning`), in the order the page shows it
+function readPanel(t) {
+  const R = t.rows(), rows = [], bits = pageBits();
+  for (const k of R.presets) rows.push({ kind: 'choice', key: k, label: () => k.charAt(0).toUpperCase() + k.slice(1) });
+  rows.push({ kind: 'check', label: () => bits.firstNight || 'First night' });
+  for (const grp of R.groups) {
+    rows.push({ kind: 'head', label: () => grp.head });
+    for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
+  }
+  if (bits.save) rows.push({ kind: 'button', el: bits.save, label: () => bits.save.textContent });
+  return { rows, note: bits.note ?? null, shape: shapeOf(R) };
 }
-const chosen = (b) => /230,\s*199,\s*154|e6c79a/i.test(b.style.borderColor);   // the page marks the preset in force with this colour
+// which rows there are: the board is made again when this changes
+const shapeOf = (R) => R.presets.join(',') + '|' + R.groups.map((grp) => grp.head + ':' + grp.rows.map((r) => r.path).join(',')).join('|');
+// the two things the page still has alone (see the note at the top); every one of them may be missing
+function pageBits() {
+  const p = document.getElementById('tuning'); if (!p) return {};
+  const box = p.querySelector('input[type=checkbox]'), label = box ? box.closest('label') : null;
+  const save = [...p.children].filter((e) => e.tagName === 'BUTTON').at(-1) ?? null, under = save ? save.nextElementSibling : null;
+  return { firstNight: label ? label.textContent.trim() : '', save, note: under && under.tagName === 'DIV' ? under : null };
+}
 // one step of a number: small numbers in small steps (the page's field takes any number)
 const stepOf = (v) => { const a = Math.abs(v); return a <= 1 ? 0.05 : a < 10 ? 0.25 : a < 30 ? 1 : a < 100 ? 5 : 10; };
 const tidy = (v) => Math.round(v * 100) / 100;
 
-export function makeTune({ scene }) {
+// tuning: () => the game's `game.tuning`, or null when the game made no panel (tune=0)
+export function makeTune({ scene, tuning }) {
   const T = XR.tune;
   const canvas = document.createElement('canvas');
   canvas.width = PX; canvas.height = Math.round(PX * T.height / T.width);
@@ -61,8 +67,18 @@ export function makeTune({ scene }) {
   let model = null, key = '', held = 0, toggled = false, first = 0, at = [0, 0], yawAt = 0;
   const rep = { y: { dir: 0, t: 0 }, x: { dir: 0, t: 0 } };
 
-  const panel = () => document.getElementById('tuning');
-  function load() { const p = panel(); state.has = !!p; if (p && (!model || model.panel !== p)) { model = { panel: p, ...readPanel(p) }; state.rows = model.rows.length; state.sel = model.rows.findIndex((r) => r.kind !== 'head'); } return !!p; }
+  // now: what the game's panel says at this picture (its title, the preset in force, the first-night switch, every number)
+  let now = null; const vals = {};
+  const valueOf = (r) => (r.kind === 'number' ? vals[r.path] : r.kind === 'check' ? now.firstNight : r.kind === 'choice' ? now.preset === r.key : null);
+  function load() {
+    const t = tuning(); state.has = !!t;
+    if (!t) { model = null; now = null; return false; }
+    now = t.rows();
+    for (const grp of now.groups) for (const r of grp.rows) vals[r.path] = r.value;
+    if (!model || model.shape !== shapeOf(now)) { model = { t, ...readPanel(t) }; state.rows = model.rows.length; state.sel = model.rows.findIndex((r) => r.kind !== 'head'); }
+    model.t = t;
+    return true;
+  }
   const font = (px, bold) => { g.font = `${bold ? '700' : '400'} ${px}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`; };
   // text that must fit `max` pixels: written smaller until it does
   function fit(text, x, y, max, px, bold, align = 'left') {
@@ -77,7 +93,7 @@ export function makeTune({ scene }) {
     g.fillStyle = 'rgba(8, 9, 11, 0.92)'; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(200, 196, 184, 0.35)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12);
     g.textBaseline = 'middle';
-    g.fillStyle = INK; fit(model.title, pad, 44, W - 2 * pad, 36, true);
+    g.fillStyle = INK; fit(now.title, pad, 44, W - 2 * pad, 36, true);
     for (let k = first; k < Math.min(rows.length, first + n); k++) {
       const r = rows[k], y = TOP + (k - first) * LINE + LINE / 2, on = k === state.sel;
       if (on) { g.fillStyle = 'rgba(230, 199, 154, 0.2)'; g.fillRect(pad - 12, y - LINE / 2 + 2, W - 2 * pad + 24, LINE - 4); }
@@ -85,14 +101,14 @@ export function makeTune({ scene }) {
       g.fillStyle = on ? '#ffffff' : INK;
       if (r.kind === 'number') {
         fit(r.label(), pad + 14, y, W - 2 * pad - 190, 27, false);
-        g.fillStyle = on ? GOLD : INK; fit(r.el.value, W - pad - 34, y, 120, 28, on, 'right');
+        g.fillStyle = on ? GOLD : INK; fit(String(valueOf(r)), W - pad - 34, y, 120, 28, on, 'right');
         if (on) { g.fillStyle = GOLD; tri(W - pad - 168, y, -1); tri(W - pad - 12, y, 1); }
       } else if (r.kind === 'check') {
         fit(r.label(), pad + 14, y, W - 2 * pad - 90, 27, false);
         g.strokeStyle = on ? GOLD : INK; g.lineWidth = 3; g.strokeRect(W - pad - 46, y - 13, 26, 26);
-        if (r.el.checked) { g.fillStyle = GOLD; g.fillRect(W - pad - 40, y - 7, 14, 14); }
+        if (valueOf(r)) { g.fillStyle = GOLD; g.fillRect(W - pad - 40, y - 7, 14, 14); }
       } else {
-        const mark = r.kind === 'choice' && chosen(r.el);
+        const mark = r.kind === 'choice' && valueOf(r);
         g.strokeStyle = mark ? GOLD : 'rgba(200, 196, 184, 0.5)'; g.lineWidth = mark ? 4 : 2; g.strokeRect(pad + 8, y - LINE / 2 + 6, W - 2 * pad - 16, LINE - 12);
         g.fillStyle = mark ? GOLD : on ? '#ffffff' : INK; fit(r.label(), W / 2, y, W - 2 * pad - 60, 27, mark, 'center');
       }
@@ -117,7 +133,7 @@ export function makeTune({ scene }) {
     g.closePath(); g.fill();
   }
   // everything the board shows, as one string: it is drawn again only when this changes
-  const look = () => `${state.sel}|${model.note?.textContent ?? ''}|` + model.rows.map((r) => (r.kind === 'number' ? r.el.value : r.kind === 'check' ? (r.el.checked ? 1 : 0) : r.kind === 'choice' ? (chosen(r.el) ? 1 : 0) : '')).join(',');
+  const look = () => `${state.sel}|${now.title}|${model.note?.textContent ?? ''}|` + model.rows.map((r) => (r.kind === 'number' ? valueOf(r) : r.kind === 'check' || r.kind === 'choice' ? (valueOf(r) ? 1 : 0) : '')).join(',');
 
   function move(dir) {
     const rows = model.rows; let k = state.sel;
@@ -126,15 +142,15 @@ export function makeTune({ scene }) {
   }
   function change(dir) {
     const r = model.rows[state.sel]; if (!r || r.kind !== 'number') return;
-    const v = Number(r.el.value); if (!Number.isFinite(v)) return;
-    r.el.value = String(Math.max(0, tidy(v + dir * stepOf(dir > 0 ? v : v - 1e-9))));
-    r.el.dispatchEvent(new Event('change'));            // the page's own way: into the numbers in force, the running night and its log
+    const v = Number(valueOf(r)); if (!Number.isFinite(v)) return;
+    model.t.apply(r.path, Math.max(0, tidy(v + dir * stepOf(dir > 0 ? v : v - 1e-9))));   // the game's own way: into the numbers in force, the running night and its log
     state.changes++;
   }
   function press() {
     const r = model.rows[state.sel]; if (!r) return;
-    if (r.kind === 'check') { r.el.checked = !r.el.checked; r.el.dispatchEvent(new Event('change')); state.presses++; }
-    else if (r.kind === 'button' || r.kind === 'choice') { r.el.click(); state.presses++; }
+    if (r.kind === 'check') { model.t.firstNight(!now.firstNight); state.presses++; }
+    else if (r.kind === 'choice') { model.t.preset(r.key); state.presses++; }
+    else if (r.kind === 'button') { r.el.click(); state.presses++; }                     // the page's own button that saves the log
   }
   // a stick pushed one way: once at the push, then again and again while it is held
   function held1(r, dir, dt, act) {
@@ -160,6 +176,7 @@ export function makeTune({ scene }) {
     held1(rep.y, p.y > a ? -1 : p.y < -a ? 1 : 0, d, move);                // stick up is the row above
     held1(rep.x, Math.abs(p.y) > a ? 0 : p.x > a ? 1 : p.x < -a ? -1 : 0, d, change);
     if (p.press) press();
+    if (!load()) { close(); return false; }                                // what the stick or the trigger just changed is read back from the game
     const k = look(); if (k !== key) { key = k; draw(); }
     let turn = yaw - yawAt; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
     if (Math.abs(turn) > T.turnAway * Math.PI / 180 || Math.hypot(head[0] - at[0], head[2] - at[1]) > T.walkAway) put(head, yaw);
@@ -170,8 +187,8 @@ export function makeTune({ scene }) {
   // for the check: what is on the board
   function report() {
     const r = model && state.open ? model.rows[state.sel] : null;
-    return { ...state, has: !!panel(), shown: mesh.visible, row: r ? { kind: r.kind, label: r.label(), value: r.kind === 'number' ? Number(r.el.value) : r.kind === 'check' ? r.el.checked : r.kind === 'choice' ? chosen(r.el) : null } : null,
-      title: model?.title ?? '', note: model?.note?.textContent ?? '', first,
+    return { ...state, has: !!tuning(), shown: mesh.visible, row: r ? { kind: r.kind, label: r.label(), value: r.kind === 'number' ? Number(valueOf(r)) : valueOf(r) } : null,
+      title: now?.title ?? '', note: model?.note?.textContent ?? '', first,
       at: mesh.visible ? { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z } : null,
       labels: model ? model.rows.map((x) => x.label()) : [] };
   }
