@@ -11,8 +11,11 @@ import { XR } from './numbers.js';
 // It is drawn over everything but the words, without asking what is nearer: the spot's own stand-in and whatever else
 // is inside the shell must not show through the dark. It decides nothing: whether the player is seen is the rules' own.
 // Numbers: `hide` in numbers.js. Nothing here is drawn outside a headset, or outside a hiding spot.
+// How black the pane in the opening is, is the game's one number for the page and the headset: `stage.hide.dim` in
+// config/rules.json, the share of BLACK laid over what is seen (0 none, 1 all; at 0.25 three quarters of the light come
+// through). It is read from the rules in force (dim(), handed over by index.js) each time the shell is put up.
 
-export function makeHide({ scene }) {
+export function makeHide({ scene, dim }) {
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.name = 'xr hide'; mesh.renderOrder = 997; mesh.frustumCulled = false; mesh.visible = false;
@@ -20,14 +23,14 @@ export function makeHide({ scene }) {
   let built = '';
 
   // The shell in its own space: the spot's place at the height of the eyes is 0 0 0, the way out is -z.
-  function build(wide, tall) {
+  function build(wide, tall, black) {
     const H = XR.hide, w = wide / 2, h = tall / 2, R = Math.max(H.room, w + H.soft), pos = [], col = [], idx = [];
     // the front: a grid of 6 by 6 corners. The four in the middle are the opening (the pane), all others black;
     // between the pane and the next ring the black comes in over `soft` metres.
     const xs = [-R, -(w + H.soft), -w, w, w + H.soft, R], ys = [-3, -(h + H.soft), -h, h, h + H.soft, 3];
     for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) {
       pos.push(xs[i], ys[j], -H.far);
-      col.push(0, 0, 0, (i === 2 || i === 3) && (j === 2 || j === 3) ? H.dim : 1);
+      col.push(0, 0, 0, (i === 2 || i === 3) && (j === 2 || j === 3) ? black : 1);
     }
     for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const a = j * 6 + i, b = a + 1, c = a + 6, d = c + 1; idx.push(a, b, c, b, d, c); }
     // the two sides, the back, the top and the floor: black
@@ -50,6 +53,7 @@ export function makeHide({ scene }) {
     at: null,              // the middle of the opening on the map [x, y, z]
     look: 0,               // the way out, as a turn of the head (radians; 0 looks along -z)
     wide: 0, tall: 0,      // the opening, m
+    dim: 0,                // how black its pane is (0 clear, 1 black)
   };
   // the way out of a spot, as a turn of the head
   const wayOut = (h) => Math.atan2(-(h.ex - h.x), -(h.ez - h.z));
@@ -58,11 +62,11 @@ export function makeHide({ scene }) {
   function frame({ spot, eye }) {
     if (!spot) { if (s.on) hide(); return; }
     if (s.on && s.i === spot.i) return;                       // it stands where it was put: nothing follows the head
-    const o = spot.kind === 'shut' ? XR.hide.shut : XR.hide.open, key = `${o.wide} ${o.tall}`;
-    if (built !== key) { build(o.wide, o.tall); built = key; }
+    const o = spot.kind === 'shut' ? XR.hide.shut : XR.hide.open, black = Math.min(1, Math.max(0, dim())), key = `${o.wide} ${o.tall} ${black}`;
+    if (built !== key) { build(o.wide, o.tall, black); built = key; }
     const look = wayOut(spot), d = Math.hypot(spot.ex - spot.x, spot.ez - spot.z) || 1;
     mesh.position.set(spot.x, eye, spot.z); mesh.rotation.set(0, look, 0); mesh.visible = true;
-    s.on = true; s.i = spot.i; s.look = look; s.wide = o.wide; s.tall = o.tall;
+    s.on = true; s.i = spot.i; s.look = look; s.wide = o.wide; s.tall = o.tall; s.dim = black;
     s.at = [spot.x + ((spot.ex - spot.x) / d) * XR.hide.far, eye, spot.z + ((spot.ez - spot.z) / d) * XR.hide.far];
   }
   function hide() { s.on = false; s.i = -1; s.at = null; mesh.visible = false; }

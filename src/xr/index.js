@@ -8,6 +8,8 @@ import { makeWords } from './words.js';
 import { makeTune } from './tune.js';
 import { makeVeil } from './veil.js';
 import { makeHide } from './hide.js';
+import { makeHeadsetProbe } from './probe.js';
+import { tick, share } from '../core/pace.js';
 import { XR, readOptions } from './numbers.js';
 import sightUrl from '../../data/sight.u8?url';
 import SHOW from '../../config/showcase.json';
@@ -42,9 +44,11 @@ export function installXR(o) {
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
-  const hide = makeHide({ scene });                          // the dark of a hiding spot, standing in the world
+  const hide = makeHide({ scene, dim: () => (Number.isFinite(live.stage?.hide?.dim) ? live.stage.hide.dim : XR.hide.dim) });                          // the dark of a hiding spot, standing in the world
   const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
+  // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
+  const probe = makeHeadsetProbe({ renderer, scene, camera, session, words, applyView: o.applyView, tier: o.tier, drawn: () => doors() });
 
   // counts, for the check and for the cuts
   const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0 };
@@ -89,11 +93,14 @@ export function installXR(o) {
     input.reset(); hands.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
     s.addEventListener('visibilitychange', () => visibility(s));
     if (Number.isFinite(HX?.rate) && s.updateTargetFrameRate && [...(s.supportedFrameRates ?? [])].includes(HX.rate)) s.updateTargetFrameRate(HX.rate).catch(() => {});
+    pace.asked = null;
+    if (probe.state.page) probe.start(s);
   });
   session.on('leave', () => {
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
+    probe.stop();
     veil.hide(); hide.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
@@ -110,6 +117,7 @@ export function installXR(o) {
     if (session.presenting) session.leave();
     else session.enter().then(() => { button.textContent = 'Leave VR'; }).catch((err) => { if (o.note) o.note.textContent = 'Could not enter VR: ' + err.message; });
   });
+  if (probe.state.page) button.style.zIndex = '901';         // the page's own probe panel (900) covers the page when its walk is done
   document.body.appendChild(button);
   session.supported().then((yes) => { if (yes) button.style.display = 'block'; });
 
@@ -154,6 +162,23 @@ export function installXR(o) {
     catchAim = { yaw, pitch };
   }
 
+  // Holding the pace (R61, src/core/pace.js). In a headset the page's own picture times stop, so the pace is told of each
+  // headset frame here, and each eye is asked to be drawn at the share it answers: one view.requestViewportScale(share())
+  // for each eye, each frame. The headset takes it up at the next frame (STATED, the WebXR rules). Whether Meta's browser
+  // does through three.js is UNKNOWN; the emulator takes the number and draws the eye at the same size (MEASURED, xrtest).
+  // The time: main.js hands frame() the seconds between two frames; summed they are the times the headset gave, less
+  // where the sum began, and the pace only ever looks at the time between two. Not told while the night holds (the
+  // headset off, its menu up): those are not pictures of play, and the gap is passed over as a pause.
+  const pace = { ms: 0, ticks: 0, asked: null, asks: 0, can: null };
+  function paceFrame(pose, dt) {
+    pace.ms += dt * 1000;
+    if (seen.now !== 'visible') return;
+    tick(pace.ms); pace.ticks++;
+    const k = share();
+    for (const view of pose.views) { pace.can = typeof view.requestViewportScale === 'function'; if (pace.can) view.requestViewportScale(k); }
+    if (k !== pace.asked) { pace.asked = k; pace.asks++; }
+  }
+
   // one frame in the headset
   const _hq = new THREE.Quaternion(), _he = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
   const lowered = () => wish.crouch || (gb.state.phase !== 'free' && G.phase === 'night' && gb.hides[gb.state.hidden]?.posture === 'crouch');
@@ -163,6 +188,7 @@ export function installXR(o) {
     const pose = f && space ? f.getViewerPose(space) : null;
     n.pictures++;
     if (pose) {
+      paceFrame(pose, dt);
       const t = pose.transform;
       _he.setFromQuaternion(_hq.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w));
       body.setHead(t.position.x, t.position.y, t.position.z, _he.y, _he.x);
@@ -207,7 +233,8 @@ export function installXR(o) {
       // Getting into a hiding spot: under the black of that cut the head is turned to the way out, as a person turns round
       // getting into a cupboard. The player used the spot facing it, and would else stand in there looking at its back.
       const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
-      if (spot && hidWas === 'free') { body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
+      // One switch (XR.hide.turn, on unless ?xrhideturn=0). Getting out turns nothing back.
+      if (spot && hidWas === 'free') { if (XR.hide.turn) body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
       hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
@@ -227,9 +254,13 @@ export function installXR(o) {
     renderer.info.reset();
     renderer.clear();
     renderer.render(scene, camera);
-    if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }   // with the state of the frame that was read
-    if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
+    doors();
     return true;
+  }
+  // the check's doors, asked after a picture is drawn: the eyes' numbers or the picture itself, with the state of the frame that was read
+  function doors() {
+    if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }
+    if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
   }
 
   // The game's own flashlight, held where the right hand is and pointed where it points.
@@ -334,6 +365,9 @@ export function installXR(o) {
       tablet: { shown: G.tablet.shown, eyes: tabletInEyes() },
       headset: { ...headset, foveation: session.presenting ? renderer.xr.getFoveation() ?? null : null, rate: session.session?.frameRate ?? null },
       seen: { ...seen },
+      // holding the pace: the share asked of each eye, how often it changed, and the size each eye was drawn at
+      pace: { share: share(), asked: pace.asked, asks: pace.asks, ticks: pace.ticks, can: pace.can, eyes: session.presenting ? renderer.xr.getCamera().cameras.map((e) => [e.viewport.z, e.viewport.w]) : [] },
+      probe: { ...probe.state },
       words: { ...words.state, at: words.where() },
       tune: tune.report(),
       catch: cr ? { who, shown: cr.root.visible, head: ch.toArray(), aim: catchAim, steps: n.caughtSteps } : null,
