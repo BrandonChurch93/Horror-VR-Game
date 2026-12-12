@@ -28002,7 +28002,7 @@
      "out/play/dock-statue-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -28113,28 +28113,28 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 66,
-      "share": 0.002,
+      "changed": 68,
+      "share": 0.0021,
       "meanDifferenceOfAll": 0.1,
       "box": [
        0.45,
        0.489,
-       0.512,
+       0.517,
        0.711
       ],
-      "meanDifference": 38,
-      "greatestDifference": 216.6,
-      "brightnessInFirst": 49.9,
-      "brightnessInSecond": 11.9
+      "meanDifference": 37.3,
+      "greatestDifference": 218.3,
+      "brightnessInFirst": 49.6,
+      "brightnessInSecond": 12.3
      },
-     "itsBrightness": 49.9,
-     "behindIt": 11.9,
+     "itsBrightness": 49.6,
+     "behindIt": 12.3,
      "fainter": {
       "moreThan2": {
-       "squares": 208,
-       "meanDifference": 16.2,
+       "squares": 207,
+       "meanDifference": 16.3,
        "itsBrightness": 30.8,
-       "behindIt": 14.7,
+       "behindIt": 14.6,
        "box": [
         0.446,
         0.489,
@@ -28143,9 +28143,9 @@
        ]
       },
       "moreThan4": {
-       "squares": 166,
-       "meanDifference": 19.6,
-       "itsBrightness": 33.4,
+       "squares": 168,
+       "meanDifference": 19.4,
+       "itsBrightness": 33.1,
        "behindIt": 13.8,
        "box": [
         0.45,
@@ -28155,10 +28155,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 107,
-       "meanDifference": 27.2,
-       "itsBrightness": 39.8,
-       "behindIt": 12.6,
+       "squares": 102,
+       "meanDifference": 28.2,
+       "itsBrightness": 40.5,
+       "behindIt": 12.3,
        "box": [
         0.45,
         0.489,
@@ -28203,13 +28203,13 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 20.8,
-      "shareBrighterThan16": 0.358
+      "shareBrighterThan16": 0.36
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 233,
-      "share": 0.0072,
+      "changed": 231,
+      "share": 0.0071,
       "meanDifferenceOfAll": 0.4,
       "box": [
        0.463,
@@ -28217,19 +28217,19 @@
        0.521,
        0.719
       ],
-      "meanDifference": 45.9,
-      "greatestDifference": 114.4,
-      "brightnessInFirst": 140.4,
-      "brightnessInSecond": 115.6
+      "meanDifference": 46.3,
+      "greatestDifference": 115.6,
+      "brightnessInFirst": 140.7,
+      "brightnessInSecond": 115.2
      },
-     "itsBrightness": 140.4,
-     "behindIt": 115.6,
+     "itsBrightness": 140.7,
+     "behindIt": 115.2,
      "fainter": {
       "moreThan2": {
-       "squares": 277,
-       "meanDifference": 39.5,
-       "itsBrightness": 138.1,
-       "behindIt": 116.7,
+       "squares": 278,
+       "meanDifference": 39.6,
+       "itsBrightness": 137.2,
+       "behindIt": 115.7,
        "box": [
         0.458,
         0.504,
@@ -28238,10 +28238,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 265,
-       "meanDifference": 41.2,
-       "itsBrightness": 139.7,
-       "behindIt": 117.3,
+       "squares": 269,
+       "meanDifference": 40.8,
+       "itsBrightness": 138.7,
+       "behindIt": 116.5,
        "box": [
         0.458,
         0.504,
@@ -28250,10 +28250,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 245,
-       "meanDifference": 44.1,
-       "itsBrightness": 141,
-       "behindIt": 116.9,
+       "squares": 244,
+       "meanDifference": 44.4,
+       "itsBrightness": 141.3,
+       "behindIt": 116.8,
        "box": [
         0.463,
         0.504,
@@ -28270,7 +28270,7 @@
      "out/play/dock-lamp-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -28636,7 +28636,7 @@
      "out/play/dock-listener-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -28648,7 +28648,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -28787,33 +28787,33 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 10.5,
-      "shareBrighterThan16": 0.211
+      "shareBrighterThan16": 0.212
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 20,
-      "share": 0.0006,
+      "changed": 7,
+      "share": 0.0002,
       "meanDifferenceOfAll": 0.1,
       "box": [
-       0.496,
-       0.43,
-       0.512,
+       0.492,
+       0.437,
+       0.508,
        0.496
       ],
-      "meanDifference": 13,
-      "greatestDifference": 14.7,
-      "brightnessInFirst": 6.9,
-      "brightnessInSecond": 19.9
+      "meanDifference": 13.1,
+      "greatestDifference": 13.9,
+      "brightnessInFirst": 7.3,
+      "brightnessInSecond": 20.4
      },
-     "itsBrightness": 6.9,
-     "behindIt": 19.9,
+     "itsBrightness": 7.3,
+     "behindIt": 20.4,
      "fainter": {
       "moreThan2": {
-       "squares": 255,
-       "meanDifference": 7.1,
-       "itsBrightness": 8.5,
-       "behindIt": 15.4,
+       "squares": 258,
+       "meanDifference": 6.6,
+       "itsBrightness": 8.6,
+       "behindIt": 15,
        "box": [
         0.479,
         0.333,
@@ -28822,27 +28822,27 @@
        ]
       },
       "moreThan4": {
-       "squares": 191,
-       "meanDifference": 8.5,
-       "itsBrightness": 8.1,
-       "behindIt": 16.4,
-       "box": [
-        0.479,
-        0.333,
-        0.521,
-        0.637
-       ]
-      },
-      "moreThan8": {
-       "squares": 115,
-       "meanDifference": 10.3,
-       "itsBrightness": 8.2,
-       "behindIt": 18.2,
+       "squares": 189,
+       "meanDifference": 7.9,
+       "itsBrightness": 8.5,
+       "behindIt": 16.2,
        "box": [
         0.483,
         0.333,
-        0.521,
-        0.593
+        0.525,
+        0.644
+       ]
+      },
+      "moreThan8": {
+       "squares": 83,
+       "meanDifference": 10.1,
+       "itsBrightness": 8.5,
+       "behindIt": 18.4,
+       "box": [
+        0.483,
+        0.333,
+        0.525,
+        0.578
        ]
       }
      }
@@ -28881,14 +28881,14 @@
      "partsLeftOut": 15,
      "sameInstantTwice": 0,
      "picture": {
-      "brightness": 17.5,
-      "shareBrighterThan16": 0.349
+      "brightness": 17.6,
+      "shareBrighterThan16": 0.355
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 304,
-      "share": 0.0094,
+      "changed": 307,
+      "share": 0.0095,
       "meanDifferenceOfAll": 0.3,
       "box": [
        0.471,
@@ -28896,19 +28896,19 @@
        0.521,
        0.637
       ],
-      "meanDifference": 26,
-      "greatestDifference": 72.7,
-      "brightnessInFirst": 61.6,
-      "brightnessInSecond": 87.6
+      "meanDifference": 25.9,
+      "greatestDifference": 73.1,
+      "brightnessInFirst": 61.5,
+      "brightnessInSecond": 87.5
      },
-     "itsBrightness": 61.6,
-     "behindIt": 87.6,
+     "itsBrightness": 61.5,
+     "behindIt": 87.5,
      "fainter": {
       "moreThan2": {
        "squares": 447,
-       "meanDifference": 19.7,
-       "itsBrightness": 64.2,
-       "behindIt": 83.9,
+       "meanDifference": 19.8,
+       "itsBrightness": 64.3,
+       "behindIt": 84.1,
        "box": [
         0.471,
         0.296,
@@ -28917,10 +28917,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 413,
-       "meanDifference": 21.1,
+       "squares": 416,
+       "meanDifference": 21,
        "itsBrightness": 64,
-       "behindIt": 85.1,
+       "behindIt": 85,
        "box": [
         0.471,
         0.296,
@@ -28929,10 +28929,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 344,
-       "meanDifference": 24.1,
-       "itsBrightness": 61.3,
-       "behindIt": 85.4,
+       "squares": 345,
+       "meanDifference": 24.2,
+       "itsBrightness": 61.4,
+       "behindIt": 85.6,
        "box": [
         0.471,
         0.304,
@@ -28949,7 +28949,7 @@
      "out/play/armour-statue-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -29108,14 +29108,14 @@
      "partsLeftOut": 22,
      "sameInstantTwice": 0,
      "picture": {
-      "brightness": 13,
-      "shareBrighterThan16": 0.295
+      "brightness": 13.1,
+      "shareBrighterThan16": 0.296
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 88,
-      "share": 0.0027,
+      "changed": 90,
+      "share": 0.0028,
       "meanDifferenceOfAll": 0.1,
       "box": [
        0.412,
@@ -29124,18 +29124,18 @@
        0.711
       ],
       "meanDifference": 30.3,
-      "greatestDifference": 204.8,
-      "brightnessInFirst": 42,
-      "brightnessInSecond": 11.7
+      "greatestDifference": 202.9,
+      "brightnessInFirst": 42.1,
+      "brightnessInSecond": 11.8
      },
-     "itsBrightness": 42,
-     "behindIt": 11.7,
+     "itsBrightness": 42.1,
+     "behindIt": 11.8,
      "fainter": {
       "moreThan2": {
-       "squares": 202,
-       "meanDifference": 17.2,
-       "itsBrightness": 30,
-       "behindIt": 12.9,
+       "squares": 203,
+       "meanDifference": 17.4,
+       "itsBrightness": 30.1,
+       "behindIt": 12.8,
        "box": [
         0.408,
         0.496,
@@ -29144,10 +29144,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 173,
-       "meanDifference": 19.6,
-       "itsBrightness": 31.6,
-       "behindIt": 12.2,
+       "squares": 175,
+       "meanDifference": 19.7,
+       "itsBrightness": 31.7,
+       "behindIt": 12.1,
        "box": [
         0.412,
         0.496,
@@ -29156,10 +29156,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 136,
-       "meanDifference": 23.1,
-       "itsBrightness": 35.1,
-       "behindIt": 12.1,
+       "squares": 141,
+       "meanDifference": 23,
+       "itsBrightness": 34.9,
+       "behindIt": 12,
        "box": [
         0.412,
         0.504,
@@ -29204,13 +29204,13 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 21.7,
-      "shareBrighterThan16": 0.43
+      "shareBrighterThan16": 0.429
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 256,
-      "share": 0.0079,
+      "changed": 258,
+      "share": 0.008,
       "meanDifferenceOfAll": 0.6,
       "box": [
        0.471,
@@ -29218,18 +29218,18 @@
        0.542,
        0.726
       ],
-      "meanDifference": 70.1,
-      "greatestDifference": 119.1,
-      "brightnessInFirst": 150.1,
+      "meanDifference": 69.5,
+      "greatestDifference": 120.6,
+      "brightnessInFirst": 149.6,
       "brightnessInSecond": 88.5
      },
-     "itsBrightness": 150.1,
+     "itsBrightness": 149.6,
      "behindIt": 88.5,
      "fainter": {
       "moreThan2": {
-       "squares": 343,
-       "meanDifference": 53.6,
-       "itsBrightness": 133.8,
+       "squares": 338,
+       "meanDifference": 54.3,
+       "itsBrightness": 134.6,
        "behindIt": 87.7,
        "box": [
         0.471,
@@ -29239,26 +29239,26 @@
        ]
       },
       "moreThan4": {
-       "squares": 300,
-       "meanDifference": 60.8,
-       "itsBrightness": 139.2,
-       "behindIt": 86.6,
+       "squares": 299,
+       "meanDifference": 61,
+       "itsBrightness": 140.2,
+       "behindIt": 87.4,
        "box": [
         0.471,
         0.489,
-        0.542,
+        0.546,
         0.726
        ]
       },
       "moreThan8": {
-       "squares": 270,
-       "meanDifference": 66.9,
-       "itsBrightness": 146.4,
-       "behindIt": 88,
+       "squares": 272,
+       "meanDifference": 66.5,
+       "itsBrightness": 146,
+       "behindIt": 87.9,
        "box": [
         0.471,
         0.489,
-        0.542,
+        0.546,
         0.726
        ]
       }
@@ -29271,7 +29271,7 @@
      "out/play/armour-lamp-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -29322,10 +29322,10 @@
        "listenerRoom": "storage",
        "listenerMode": "hunt",
        "playerAtTheKnock": [
-        11,
+        11.1,
         24.3
        ],
-       "metresToTheListenerInAStraightLine": 22.8,
+       "metresToTheListenerInAStraightLine": 22.7,
        "metresToTheListenerByAWalk": 34.1
       }
      },
@@ -29482,62 +29482,62 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 10.8,
-      "shareBrighterThan16": 0.225
+      "shareBrighterThan16": 0.222
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 57,
-      "share": 0.0018,
+      "changed": 53,
+      "share": 0.0016,
       "meanDifferenceOfAll": 0.1,
       "box": [
-       0.496,
-       0.593,
-       0.558,
+       0.487,
+       0.6,
+       0.542,
        0.696
       ],
-      "meanDifference": 28.4,
-      "greatestDifference": 102.1,
-      "brightnessInFirst": 40.2,
-      "brightnessInSecond": 11.8
+      "meanDifference": 32.7,
+      "greatestDifference": 103.3,
+      "brightnessInFirst": 44.7,
+      "brightnessInSecond": 12
      },
-     "itsBrightness": 40.2,
-     "behindIt": 11.8,
+     "itsBrightness": 44.7,
+     "behindIt": 12,
      "fainter": {
       "moreThan2": {
-       "squares": 148,
-       "meanDifference": 15.4,
-       "itsBrightness": 27.2,
+       "squares": 150,
+       "meanDifference": 16.6,
+       "itsBrightness": 28.4,
        "behindIt": 11.8,
        "box": [
-        0.492,
+        0.483,
         0.563,
-        0.563,
+        0.558,
         0.704
        ]
       },
       "moreThan4": {
-       "squares": 129,
-       "meanDifference": 17.2,
-       "itsBrightness": 29.2,
-       "behindIt": 11.9,
+       "squares": 133,
+       "meanDifference": 18.3,
+       "itsBrightness": 30.2,
+       "behindIt": 11.8,
        "box": [
-        0.492,
-        0.57,
+        0.483,
+        0.563,
         0.558,
-        0.696
+        0.704
        ]
       },
       "moreThan8": {
-       "squares": 102,
-       "meanDifference": 20.3,
-       "itsBrightness": 32.3,
-       "behindIt": 12.1,
+       "squares": 105,
+       "meanDifference": 21.6,
+       "itsBrightness": 33.6,
+       "behindIt": 12,
        "box": [
-        0.496,
+        0.487,
         0.57,
         0.558,
-        0.696
+        0.704
        ]
       }
      }
@@ -29577,7 +29577,7 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 18.8,
-      "shareBrighterThan16": 0.363
+      "shareBrighterThan16": 0.365
      },
      "differs": {
       "squares": 32400,
@@ -29591,31 +29591,31 @@
        0.537,
        0.733
       ],
-      "meanDifference": 50.3,
-      "greatestDifference": 123.3,
-      "brightnessInFirst": 110.7,
-      "brightnessInSecond": 68.9
+      "meanDifference": 50.8,
+      "greatestDifference": 124.6,
+      "brightnessInFirst": 111.4,
+      "brightnessInSecond": 69.3
      },
-     "itsBrightness": 110.7,
-     "behindIt": 68.9,
+     "itsBrightness": 111.4,
+     "behindIt": 69.3,
      "fainter": {
       "moreThan2": {
        "squares": 281,
-       "meanDifference": 41.3,
-       "itsBrightness": 101.6,
-       "behindIt": 68.6,
+       "meanDifference": 41.8,
+       "itsBrightness": 101.9,
+       "behindIt": 68.4,
        "box": [
         0.446,
         0.563,
-        0.542,
+        0.537,
         0.741
        ]
       },
       "moreThan4": {
-       "squares": 261,
-       "meanDifference": 44.2,
-       "itsBrightness": 104.6,
-       "behindIt": 68.9,
+       "squares": 263,
+       "meanDifference": 44.4,
+       "itsBrightness": 104.4,
+       "behindIt": 68.6,
        "box": [
         0.446,
         0.563,
@@ -29624,10 +29624,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 236,
+       "squares": 239,
        "meanDifference": 48.3,
-       "itsBrightness": 109,
-       "behindIt": 69.4,
+       "itsBrightness": 108.6,
+       "behindIt": 69,
        "box": [
         0.446,
         0.563,
@@ -29644,7 +29644,7 @@
      "out/play/armour-listener-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -29656,7 +29656,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -29857,60 +29857,60 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 11.3,
-      "shareBrighterThan16": 0.23
+      "shareBrighterThan16": 0.233
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 227,
-      "share": 0.007,
+      "changed": 215,
+      "share": 0.0066,
       "meanDifferenceOfAll": 0.3,
       "box": [
-       0.483,
+       0.487,
        0.333,
        0.537,
        0.57
       ],
-      "meanDifference": 41.2,
-      "greatestDifference": 99.2,
-      "brightnessInFirst": 15.2,
-      "brightnessInSecond": 56.3
+      "meanDifference": 42.1,
+      "greatestDifference": 97.2,
+      "brightnessInFirst": 15.3,
+      "brightnessInSecond": 57.1
      },
-     "itsBrightness": 15.2,
-     "behindIt": 56.3,
+     "itsBrightness": 15.3,
+     "behindIt": 57.1,
      "fainter": {
       "moreThan2": {
-       "squares": 310,
-       "meanDifference": 31.4,
-       "itsBrightness": 15.3,
-       "behindIt": 46.3,
+       "squares": 303,
+       "meanDifference": 31.2,
+       "itsBrightness": 16.2,
+       "behindIt": 47.1,
        "box": [
-        0.483,
-        0.326,
+        0.487,
+        0.333,
         0.537,
-        0.696
+        0.689
        ]
       },
       "moreThan4": {
-       "squares": 272,
-       "meanDifference": 35.4,
-       "itsBrightness": 15.9,
-       "behindIt": 50.9,
+       "squares": 261,
+       "meanDifference": 35.8,
+       "itsBrightness": 16.7,
+       "behindIt": 52,
        "box": [
-        0.483,
-        0.326,
+        0.487,
+        0.333,
         0.537,
-        0.652
+        0.644
        ]
       },
       "moreThan8": {
-       "squares": 237,
-       "meanDifference": 39.9,
-       "itsBrightness": 16.5,
-       "behindIt": 56.1,
+       "squares": 226,
+       "meanDifference": 40.5,
+       "itsBrightness": 16.4,
+       "behindIt": 56.6,
        "box": [
-        0.483,
-        0.326,
+        0.487,
+        0.333,
         0.537,
         0.57
        ]
@@ -29954,33 +29954,33 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 18,
-      "shareBrighterThan16": 0.369
+      "shareBrighterThan16": 0.367
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 310,
-      "share": 0.0096,
+      "changed": 301,
+      "share": 0.0093,
       "meanDifferenceOfAll": 0.4,
       "box": [
        0.475,
        0.304,
        0.533,
-       0.644
+       0.637
       ],
-      "meanDifference": 34.7,
-      "greatestDifference": 64.9,
-      "brightnessInFirst": 68.9,
+      "meanDifference": 35.1,
+      "greatestDifference": 67.2,
+      "brightnessInFirst": 68.5,
       "brightnessInSecond": 103.6
      },
-     "itsBrightness": 68.9,
+     "itsBrightness": 68.5,
      "behindIt": 103.6,
      "fainter": {
       "moreThan2": {
        "squares": 480,
-       "meanDifference": 24.6,
-       "itsBrightness": 68.3,
-       "behindIt": 93,
+       "meanDifference": 24.5,
+       "itsBrightness": 67.8,
+       "behindIt": 92.3,
        "box": [
         0.467,
         0.296,
@@ -29989,10 +29989,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 441,
-       "meanDifference": 26.5,
-       "itsBrightness": 68.7,
-       "behindIt": 95.2,
+       "squares": 446,
+       "meanDifference": 26.1,
+       "itsBrightness": 68.6,
+       "behindIt": 94.7,
        "box": [
         0.467,
         0.296,
@@ -30001,12 +30001,12 @@
        ]
       },
       "moreThan8": {
-       "squares": 363,
-       "meanDifference": 31,
-       "itsBrightness": 68.9,
-       "behindIt": 99.9,
+       "squares": 361,
+       "meanDifference": 30.9,
+       "itsBrightness": 68.7,
+       "behindIt": 99.7,
        "box": [
-        0.475,
+        0.471,
         0.296,
         0.533,
         0.674
@@ -30021,7 +30021,7 @@
      "out/play/antiq-statue-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -30242,13 +30242,13 @@
      "partsLeftOut": 22,
      "sameInstantTwice": 0,
      "picture": {
-      "brightness": 16.7,
-      "shareBrighterThan16": 0.367
+      "brightness": 16.6,
+      "shareBrighterThan16": 0.364
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 79,
+      "changed": 78,
       "share": 0.0024,
       "meanDifferenceOfAll": 0.1,
       "box": [
@@ -30257,19 +30257,19 @@
        0.529,
        0.711
       ],
-      "meanDifference": 31.1,
-      "greatestDifference": 211.9,
-      "brightnessInFirst": 44.7,
-      "brightnessInSecond": 16.5
+      "meanDifference": 31.5,
+      "greatestDifference": 210.4,
+      "brightnessInFirst": 45.4,
+      "brightnessInSecond": 17.1
      },
-     "itsBrightness": 44.7,
-     "behindIt": 16.5,
+     "itsBrightness": 45.4,
+     "behindIt": 17.1,
      "fainter": {
       "moreThan2": {
-       "squares": 207,
-       "meanDifference": 16.1,
-       "itsBrightness": 30.9,
-       "behindIt": 17.1,
+       "squares": 208,
+       "meanDifference": 16,
+       "itsBrightness": 30.8,
+       "behindIt": 16.9,
        "box": [
         0.479,
         0.511,
@@ -30278,9 +30278,9 @@
        ]
       },
       "moreThan4": {
-       "squares": 173,
-       "meanDifference": 18.7,
-       "itsBrightness": 32.9,
+       "squares": 170,
+       "meanDifference": 19,
+       "itsBrightness": 33.2,
        "behindIt": 16.8,
        "box": [
         0.479,
@@ -30291,9 +30291,9 @@
       },
       "moreThan8": {
        "squares": 130,
-       "meanDifference": 22.9,
+       "meanDifference": 23,
        "itsBrightness": 36.3,
-       "behindIt": 15.9,
+       "behindIt": 15.6,
        "box": [
         0.479,
         0.519,
@@ -30340,12 +30340,12 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 24.6,
-      "shareBrighterThan16": 0.471
+      "shareBrighterThan16": 0.472
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 220,
+      "changed": 221,
       "share": 0.0068,
       "meanDifferenceOfAll": 0.4,
       "box": [
@@ -30354,31 +30354,31 @@
        0.529,
        0.719
       ],
-      "meanDifference": 59.3,
-      "greatestDifference": 108.5,
-      "brightnessInFirst": 153.5,
-      "brightnessInSecond": 97.9
+      "meanDifference": 59.1,
+      "greatestDifference": 109.5,
+      "brightnessInFirst": 152.9,
+      "brightnessInSecond": 97.7
      },
-     "itsBrightness": 153.5,
-     "behindIt": 97.9,
+     "itsBrightness": 152.9,
+     "behindIt": 97.7,
      "fainter": {
       "moreThan2": {
-       "squares": 277,
-       "meanDifference": 48.2,
-       "itsBrightness": 139.7,
-       "behindIt": 95.9,
+       "squares": 278,
+       "meanDifference": 48.1,
+       "itsBrightness": 139.6,
+       "behindIt": 96.2,
        "box": [
-        0.467,
-        0.489,
+        0.471,
+        0.481,
         0.529,
         0.719
        ]
       },
       "moreThan4": {
-       "squares": 255,
-       "meanDifference": 52.1,
-       "itsBrightness": 145.1,
-       "behindIt": 97.5,
+       "squares": 261,
+       "meanDifference": 51.1,
+       "itsBrightness": 143.2,
+       "behindIt": 97,
        "box": [
         0.471,
         0.489,
@@ -30387,12 +30387,12 @@
        ]
       },
       "moreThan8": {
-       "squares": 231,
-       "meanDifference": 56.9,
-       "itsBrightness": 150.8,
+       "squares": 232,
+       "meanDifference": 56.7,
+       "itsBrightness": 150.5,
        "behindIt": 98.2,
        "box": [
-        0.471,
+        0.475,
         0.489,
         0.529,
         0.719
@@ -30407,7 +30407,7 @@
      "out/play/antiq-lamp-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -30671,7 +30671,7 @@
       "moreThan4": {
        "squares": 95,
        "meanDifference": 21.9,
-       "itsBrightness": 34.5,
+       "itsBrightness": 34.6,
        "behindIt": 14,
        "box": [
         0.463,
@@ -30798,7 +30798,7 @@
      "out/play/antiq-listener-flashlight-without.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -30810,7 +30810,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -31009,45 +31009,45 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 10.5,
-      "shareBrighterThan16": 0.023
+      "shareBrighterThan16": 0.022
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 107,
-      "share": 0.0033,
+      "changed": 114,
+      "share": 0.0035,
       "meanDifferenceOfAll": 0.1,
       "box": [
-       0.471,
+       0.475,
        0.333,
        0.508,
        0.6
       ],
-      "meanDifference": 29.2,
+      "meanDifference": 28,
       "greatestDifference": 39.8,
-      "brightnessInFirst": 9.9,
-      "brightnessInSecond": 38.7
+      "brightnessInFirst": 10.7,
+      "brightnessInSecond": 38.5
      },
-     "itsBrightness": 9.9,
-     "behindIt": 38.7,
+     "itsBrightness": 10.7,
+     "behindIt": 38.5,
      "fainter": {
       "moreThan2": {
-       "squares": 290,
-       "meanDifference": 14.9,
-       "itsBrightness": 10.1,
-       "behindIt": 24.7,
+       "squares": 292,
+       "meanDifference": 15,
+       "itsBrightness": 9.6,
+       "behindIt": 24.3,
        "box": [
         0.471,
-        0.333,
+        0.326,
         0.517,
         0.689
        ]
       },
       "moreThan4": {
-       "squares": 243,
+       "squares": 247,
        "meanDifference": 17.2,
-       "itsBrightness": 10,
-       "behindIt": 26.9,
+       "itsBrightness": 9.5,
+       "behindIt": 26.5,
        "box": [
         0.471,
         0.333,
@@ -31056,10 +31056,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 186,
-       "meanDifference": 20.6,
-       "itsBrightness": 8.8,
-       "behindIt": 29,
+       "squares": 187,
+       "meanDifference": 20.7,
+       "itsBrightness": 9.5,
+       "behindIt": 29.9,
        "box": [
         0.471,
         0.333,
@@ -31173,7 +31173,7 @@
      "out/play/dock-statue-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -31279,7 +31279,7 @@
      "sameInstantTwice": 0,
      "picture": {
       "brightness": 13.2,
-      "shareBrighterThan16": 0.134
+      "shareBrighterThan16": 0.133
      },
      "differs": {
       "squares": 32400,
@@ -31293,19 +31293,19 @@
        0.517,
        0.711
       ],
-      "meanDifference": 35.2,
+      "meanDifference": 35,
       "greatestDifference": 220.6,
-      "brightnessInFirst": 46.9,
+      "brightnessInFirst": 46.7,
       "brightnessInSecond": 11.7
      },
-     "itsBrightness": 46.9,
+     "itsBrightness": 46.7,
      "behindIt": 11.7,
      "fainter": {
       "moreThan2": {
-       "squares": 191,
-       "meanDifference": 17.8,
-       "itsBrightness": 32.5,
-       "behindIt": 14.7,
+       "squares": 193,
+       "meanDifference": 17.6,
+       "itsBrightness": 32.3,
+       "behindIt": 14.8,
        "box": [
         0.45,
         0.489,
@@ -31315,8 +31315,8 @@
       },
       "moreThan4": {
        "squares": 167,
-       "meanDifference": 20,
-       "itsBrightness": 33.6,
+       "meanDifference": 19.9,
+       "itsBrightness": 33.5,
        "behindIt": 13.7,
        "box": [
         0.45,
@@ -31327,8 +31327,8 @@
       },
       "moreThan8": {
        "squares": 108,
-       "meanDifference": 27.7,
-       "itsBrightness": 40.2,
+       "meanDifference": 27.6,
+       "itsBrightness": 40,
        "behindIt": 12.4,
        "box": [
         0.45,
@@ -31373,7 +31373,7 @@
      "partsLeftOut": 22,
      "sameInstantTwice": 0,
      "picture": {
-      "brightness": 19.5,
+      "brightness": 19.4,
       "shareBrighterThan16": 0.241
      },
      "differs": {
@@ -31390,16 +31390,16 @@
       ],
       "meanDifference": 62.1,
       "greatestDifference": 155.6,
-      "brightnessInFirst": 124.4,
-      "brightnessInSecond": 90.8
+      "brightnessInFirst": 124.6,
+      "brightnessInSecond": 90.9
      },
-     "itsBrightness": 124.4,
-     "behindIt": 90.8,
+     "itsBrightness": 124.6,
+     "behindIt": 90.9,
      "fainter": {
       "moreThan2": {
-       "squares": 280,
-       "meanDifference": 55.1,
-       "itsBrightness": 117.7,
+       "squares": 279,
+       "meanDifference": 55.3,
+       "itsBrightness": 117.9,
        "behindIt": 88.4,
        "box": [
         0.454,
@@ -31409,10 +31409,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 270,
-       "meanDifference": 57,
-       "itsBrightness": 120.8,
-       "behindIt": 90.3,
+       "squares": 269,
+       "meanDifference": 57.3,
+       "itsBrightness": 120.7,
+       "behindIt": 90,
        "box": [
         0.458,
         0.504,
@@ -31422,8 +31422,8 @@
       },
       "moreThan8": {
        "squares": 255,
-       "meanDifference": 60,
-       "itsBrightness": 124,
+       "meanDifference": 60.1,
+       "itsBrightness": 124.1,
        "behindIt": 91.6,
        "box": [
         0.463,
@@ -31441,7 +31441,7 @@
      "out/play/dock-lamp-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -31492,10 +31492,10 @@
        "listenerRoom": "storage",
        "listenerMode": "hunt",
        "playerAtTheKnock": [
-        9.6,
+        9.57,
         7
        ],
-       "metresToTheListenerInAStraightLine": 13.3,
+       "metresToTheListenerInAStraightLine": 13.4,
        "metresToTheListenerByAWalk": null
       }
      },
@@ -31650,8 +31650,8 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 100,
-      "share": 0.0031,
+      "changed": 94,
+      "share": 0.0029,
       "meanDifferenceOfAll": 0.1,
       "box": [
        0.463,
@@ -31659,43 +31659,43 @@
        0.521,
        0.689
       ],
-      "meanDifference": 25,
-      "greatestDifference": 104.7,
-      "brightnessInFirst": 36.7,
+      "meanDifference": 25.3,
+      "greatestDifference": 100.4,
+      "brightnessInFirst": 37,
       "brightnessInSecond": 11.7
      },
-     "itsBrightness": 36.7,
+     "itsBrightness": 37,
      "behindIt": 11.7,
      "fainter": {
       "moreThan2": {
-       "squares": 132,
+       "squares": 128,
        "meanDifference": 20.5,
-       "itsBrightness": 31.7,
+       "itsBrightness": 31.8,
        "behindIt": 11.6,
        "box": [
         0.458,
         0.57,
-        0.525,
-        0.696
+        0.521,
+        0.689
        ]
       },
       "moreThan4": {
-       "squares": 125,
-       "meanDifference": 21.4,
-       "itsBrightness": 32.8,
-       "behindIt": 11.7,
+       "squares": 120,
+       "meanDifference": 21.6,
+       "itsBrightness": 33,
+       "behindIt": 11.5,
        "box": [
-        0.463,
+        0.458,
         0.57,
-        0.525,
-        0.696
+        0.521,
+        0.689
        ]
       },
       "moreThan8": {
-       "squares": 107,
-       "meanDifference": 24.1,
-       "itsBrightness": 35.7,
-       "behindIt": 11.7,
+       "squares": 109,
+       "meanDifference": 23.2,
+       "itsBrightness": 34.7,
+       "behindIt": 11.5,
        "box": [
         0.463,
         0.57,
@@ -31755,12 +31755,12 @@
        0.726
       ],
       "meanDifference": 66.2,
-      "greatestDifference": 143.1,
-      "brightnessInFirst": 107.1,
-      "brightnessInSecond": 63.7
+      "greatestDifference": 143.6,
+      "brightnessInFirst": 107.6,
+      "brightnessInSecond": 64.3
      },
-     "itsBrightness": 107.1,
-     "behindIt": 63.7,
+     "itsBrightness": 107.6,
+     "behindIt": 64.3,
      "fainter": {
       "moreThan2": {
        "squares": 232,
@@ -31789,7 +31789,7 @@
       "moreThan8": {
        "squares": 198,
        "meanDifference": 63.4,
-       "itsBrightness": 105,
+       "itsBrightness": 105.1,
        "behindIt": 64.1,
        "box": [
         0.467,
@@ -31807,7 +31807,7 @@
      "out/play/dock-listener-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "dock",
@@ -31819,7 +31819,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -31963,51 +31963,51 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 23,
-      "share": 0.0007,
+      "changed": 25,
+      "share": 0.0008,
       "meanDifferenceOfAll": 0.1,
       "box": [
        0.492,
-       0.348,
+       0.333,
        0.508,
        0.519
       ],
-      "meanDifference": 13,
+      "meanDifference": 12.9,
       "greatestDifference": 16.2,
-      "brightnessInFirst": 5.4,
-      "brightnessInSecond": 18.3
+      "brightnessInFirst": 7.1,
+      "brightnessInSecond": 18
      },
-     "itsBrightness": 5.4,
-     "behindIt": 18.3,
+     "itsBrightness": 7.1,
+     "behindIt": 18,
      "fainter": {
       "moreThan2": {
-       "squares": 246,
-       "meanDifference": 6.8,
-       "itsBrightness": 7,
-       "behindIt": 13.6,
+       "squares": 254,
+       "meanDifference": 6.7,
+       "itsBrightness": 6.9,
+       "behindIt": 13.5,
        "box": [
         0.479,
         0.333,
         0.525,
-        0.689
+        0.696
        ]
       },
       "moreThan4": {
-       "squares": 188,
-       "meanDifference": 7.9,
+       "squares": 191,
+       "meanDifference": 8,
        "itsBrightness": 6.8,
        "behindIt": 14.5,
        "box": [
-        0.483,
+        0.479,
         0.333,
         0.521,
         0.644
        ]
       },
       "moreThan8": {
-       "squares": 81,
-       "meanDifference": 10.7,
-       "itsBrightness": 7.2,
+       "squares": 84,
+       "meanDifference": 10.8,
+       "itsBrightness": 7.1,
        "behindIt": 17.4,
        "box": [
         0.483,
@@ -32120,7 +32120,7 @@
      "out/play/armour-statue-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -32279,45 +32279,33 @@
      "partsLeftOut": 22,
      "sameInstantTwice": 0,
      "picture": {
-      "brightness": 14.9,
-      "shareBrighterThan16": 0.138
+      "brightness": 15,
+      "shareBrighterThan16": 0.139
      },
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 110,
-      "share": 0.0034,
+      "changed": 107,
+      "share": 0.0033,
       "meanDifferenceOfAll": 0.1,
       "box": [
-       0.412,
+       0.417,
        0.504,
-       0.512,
+       0.517,
        0.711
       ],
-      "meanDifference": 28.1,
-      "greatestDifference": 192.6,
+      "meanDifference": 28.6,
+      "greatestDifference": 205.3,
       "brightnessInFirst": 39.3,
-      "brightnessInSecond": 11.3
+      "brightnessInSecond": 10.8
      },
      "itsBrightness": 39.3,
-     "behindIt": 11.3,
+     "behindIt": 10.8,
      "fainter": {
       "moreThan2": {
        "squares": 185,
-       "meanDifference": 19.8,
-       "itsBrightness": 31.4,
-       "behindIt": 11.7,
-       "box": [
-        0.412,
-        0.496,
-        0.517,
-        0.719
-       ]
-      },
-      "moreThan4": {
-       "squares": 174,
-       "meanDifference": 20.9,
-       "itsBrightness": 32.2,
+       "meanDifference": 19.7,
+       "itsBrightness": 31.1,
        "behindIt": 11.5,
        "box": [
         0.412,
@@ -32326,13 +32314,25 @@
         0.719
        ]
       },
-      "moreThan8": {
-       "squares": 153,
-       "meanDifference": 22.9,
-       "itsBrightness": 34.1,
-       "behindIt": 11.3,
+      "moreThan4": {
+       "squares": 171,
+       "meanDifference": 21.1,
+       "itsBrightness": 32.1,
+       "behindIt": 11.2,
        "box": [
         0.412,
+        0.504,
+        0.517,
+        0.719
+       ]
+      },
+      "moreThan8": {
+       "squares": 150,
+       "meanDifference": 23.2,
+       "itsBrightness": 33.9,
+       "behindIt": 10.9,
+       "box": [
+        0.417,
         0.504,
         0.517,
         0.719
@@ -32380,57 +32380,57 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 257,
-      "share": 0.0079,
+      "changed": 251,
+      "share": 0.0077,
       "meanDifferenceOfAll": 0.9,
       "box": [
        0.471,
        0.489,
-       0.546,
-       0.726
+       0.542,
+       0.719
       ],
-      "meanDifference": 114.6,
-      "greatestDifference": 215.4,
-      "brightnessInFirst": 127.9,
-      "brightnessInSecond": 22.9
+      "meanDifference": 117.4,
+      "greatestDifference": 215.3,
+      "brightnessInFirst": 130.1,
+      "brightnessInSecond": 23
      },
-     "itsBrightness": 127.9,
-     "behindIt": 22.9,
+     "itsBrightness": 130.1,
+     "behindIt": 23,
      "fainter": {
       "moreThan2": {
-       "squares": 306,
-       "meanDifference": 97.3,
-       "itsBrightness": 110.4,
-       "behindIt": 22.5,
+       "squares": 294,
+       "meanDifference": 101.1,
+       "itsBrightness": 114,
+       "behindIt": 23,
        "box": [
         0.471,
-        0.489,
-        0.546,
+        0.481,
+        0.542,
         0.726
        ]
       },
       "moreThan4": {
-       "squares": 295,
-       "meanDifference": 100.8,
-       "itsBrightness": 114,
-       "behindIt": 22.8,
+       "squares": 278,
+       "meanDifference": 106.7,
+       "itsBrightness": 119.6,
+       "behindIt": 23.3,
        "box": [
         0.471,
-        0.489,
-        0.546,
-        0.726
+        0.481,
+        0.542,
+        0.719
        ]
       },
       "moreThan8": {
-       "squares": 269,
-       "meanDifference": 110,
-       "itsBrightness": 123.1,
-       "behindIt": 22.9,
+       "squares": 259,
+       "meanDifference": 114.1,
+       "itsBrightness": 127,
+       "behindIt": 23.5,
        "box": [
         0.471,
         0.489,
-        0.546,
-        0.726
+        0.542,
+        0.719
        ]
       }
      }
@@ -32442,7 +32442,7 @@
      "out/play/armour-lamp-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -32493,7 +32493,7 @@
        "listenerRoom": "storage",
        "listenerMode": "hunt",
        "playerAtTheKnock": [
-        10.97,
+        11,
         24.3
        ],
        "metresToTheListenerInAStraightLine": 22.8,
@@ -32658,57 +32658,57 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 69,
+      "changed": 68,
       "share": 0.0021,
       "meanDifferenceOfAll": 0.1,
       "box": [
-       0.492,
-       0.57,
-       0.554,
-       0.681
+       0.496,
+       0.578,
+       0.558,
+       0.696
       ],
-      "meanDifference": 27.5,
-      "greatestDifference": 104.9,
-      "brightnessInFirst": 39.6,
-      "brightnessInSecond": 12.1
+      "meanDifference": 28.2,
+      "greatestDifference": 108.7,
+      "brightnessInFirst": 40.2,
+      "brightnessInSecond": 12
      },
-     "itsBrightness": 39.6,
-     "behindIt": 12.1,
+     "itsBrightness": 40.2,
+     "behindIt": 12,
      "fainter": {
       "moreThan2": {
-       "squares": 140,
-       "meanDifference": 17.3,
-       "itsBrightness": 29.3,
+       "squares": 151,
+       "meanDifference": 16.8,
+       "itsBrightness": 28.8,
        "behindIt": 12,
        "box": [
-        0.487,
+        0.492,
         0.563,
-        0.558,
-        0.689
+        0.563,
+        0.704
        ]
       },
       "moreThan4": {
-       "squares": 128,
+       "squares": 133,
        "meanDifference": 18.7,
        "itsBrightness": 30.8,
        "behindIt": 12.1,
        "box": [
-        0.487,
-        0.563,
+        0.492,
+        0.57,
         0.558,
-        0.681
+        0.704
        ]
       },
       "moreThan8": {
-       "squares": 102,
-       "meanDifference": 21.9,
-       "itsBrightness": 34.3,
-       "behindIt": 12.4,
+       "squares": 107,
+       "meanDifference": 21.7,
+       "itsBrightness": 34.1,
+       "behindIt": 12.3,
        "box": [
-        0.487,
-        0.563,
+        0.492,
+        0.57,
         0.558,
-        0.681
+        0.696
        ]
       }
      }
@@ -32753,8 +32753,8 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 234,
-      "share": 0.0072,
+      "changed": 235,
+      "share": 0.0073,
       "meanDifferenceOfAll": 0.5,
       "box": [
        0.446,
@@ -32762,19 +32762,19 @@
        0.537,
        0.733
       ],
-      "meanDifference": 69.3,
-      "greatestDifference": 159.8,
-      "brightnessInFirst": 92.1,
-      "brightnessInSecond": 34.9
+      "meanDifference": 69.2,
+      "greatestDifference": 159.9,
+      "brightnessInFirst": 92,
+      "brightnessInSecond": 34.8
      },
-     "itsBrightness": 92.1,
-     "behindIt": 34.9,
+     "itsBrightness": 92,
+     "behindIt": 34.8,
      "fainter": {
       "moreThan2": {
-       "squares": 283,
+       "squares": 284,
        "meanDifference": 58.2,
-       "itsBrightness": 81.7,
-       "behindIt": 34.6,
+       "itsBrightness": 81.5,
+       "behindIt": 34.4,
        "box": [
         0.446,
         0.563,
@@ -32783,10 +32783,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 266,
-       "meanDifference": 61.8,
-       "itsBrightness": 85.6,
-       "behindIt": 35.4,
+       "squares": 262,
+       "meanDifference": 62.8,
+       "itsBrightness": 85.8,
+       "behindIt": 34.6,
        "box": [
         0.446,
         0.563,
@@ -32795,9 +32795,9 @@
        ]
       },
       "moreThan8": {
-       "squares": 243,
-       "meanDifference": 67.1,
-       "itsBrightness": 90,
+       "squares": 246,
+       "meanDifference": 66.6,
+       "itsBrightness": 89.5,
        "behindIt": 34.9,
        "box": [
         0.446,
@@ -32815,7 +32815,7 @@
      "out/play/armour-listener-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "armour",
@@ -32827,7 +32827,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -33033,7 +33033,7 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 177,
+      "changed": 178,
       "share": 0.0055,
       "meanDifferenceOfAll": 0.1,
       "box": [
@@ -33076,7 +33076,7 @@
       },
       "moreThan8": {
        "squares": 206,
-       "meanDifference": 21,
+       "meanDifference": 21.1,
        "itsBrightness": 10.4,
        "behindIt": 30.9,
        "box": [
@@ -33192,7 +33192,7 @@
      "out/play/antiq-statue-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -33578,7 +33578,7 @@
      "out/play/antiq-lamp-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -33629,8 +33629,8 @@
        "listenerRoom": "storage",
        "listenerMode": "hunt",
        "playerAtTheKnock": [
-        44.52,
-        19.39
+        44.49,
+        19.38
        ],
        "metresToTheListenerInAStraightLine": 26,
        "metresToTheListenerByAWalk": 37.1
@@ -33810,28 +33810,28 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 65,
-      "share": 0.002,
+      "changed": 72,
+      "share": 0.0022,
       "meanDifferenceOfAll": 0.1,
       "box": [
        0.467,
        0.578,
-       0.512,
-       0.696
+       0.508,
+       0.689
       ],
-      "meanDifference": 31.7,
-      "greatestDifference": 114.8,
-      "brightnessInFirst": 42.7,
-      "brightnessInSecond": 11.9
+      "meanDifference": 29.3,
+      "greatestDifference": 113.6,
+      "brightnessInFirst": 40.2,
+      "brightnessInSecond": 11.7
      },
-     "itsBrightness": 42.7,
-     "behindIt": 11.9,
+     "itsBrightness": 40.2,
+     "behindIt": 11.7,
      "fainter": {
       "moreThan2": {
-       "squares": 106,
-       "meanDifference": 21.9,
-       "itsBrightness": 34.3,
-       "behindIt": 13.9,
+       "squares": 112,
+       "meanDifference": 21,
+       "itsBrightness": 33.2,
+       "behindIt": 13.5,
        "box": [
         0.463,
         0.57,
@@ -33840,10 +33840,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 96,
-       "meanDifference": 23.9,
-       "itsBrightness": 36.1,
-       "behindIt": 13.8,
+       "squares": 102,
+       "meanDifference": 22.8,
+       "itsBrightness": 34.6,
+       "behindIt": 13.3,
        "box": [
         0.463,
         0.57,
@@ -33852,14 +33852,14 @@
        ]
       },
       "moreThan8": {
-       "squares": 81,
-       "meanDifference": 27.2,
-       "itsBrightness": 38.7,
-       "behindIt": 12.9,
+       "squares": 84,
+       "meanDifference": 26.5,
+       "itsBrightness": 37.8,
+       "behindIt": 12.6,
        "box": [
         0.463,
         0.57,
-        0.512,
+        0.508,
         0.696
        ]
       }
@@ -33907,8 +33907,8 @@
      "differs": {
       "squares": 32400,
       "squarePixels": 4,
-      "changed": 157,
-      "share": 0.0048,
+      "changed": 160,
+      "share": 0.0049,
       "meanDifferenceOfAll": 0.4,
       "box": [
        0.471,
@@ -33916,19 +33916,19 @@
        0.537,
        0.733
       ],
-      "meanDifference": 71.9,
-      "greatestDifference": 177.6,
-      "brightnessInFirst": 104.8,
-      "brightnessInSecond": 48.7
+      "meanDifference": 70.7,
+      "greatestDifference": 177.7,
+      "brightnessInFirst": 104.7,
+      "brightnessInSecond": 49.8
      },
-     "itsBrightness": 104.8,
-     "behindIt": 48.7,
+     "itsBrightness": 104.7,
+     "behindIt": 49.8,
      "fainter": {
       "moreThan2": {
-       "squares": 220,
-       "meanDifference": 52.8,
-       "itsBrightness": 90.1,
-       "behindIt": 50.4,
+       "squares": 218,
+       "meanDifference": 53.2,
+       "itsBrightness": 90.4,
+       "behindIt": 50.3,
        "box": [
         0.467,
         0.563,
@@ -33937,10 +33937,10 @@
        ]
       },
       "moreThan4": {
-       "squares": 193,
-       "meanDifference": 59.8,
-       "itsBrightness": 96.2,
-       "behindIt": 50.7,
+       "squares": 195,
+       "meanDifference": 59.2,
+       "itsBrightness": 96,
+       "behindIt": 51,
        "box": [
         0.467,
         0.563,
@@ -33949,10 +33949,10 @@
        ]
       },
       "moreThan8": {
-       "squares": 165,
-       "meanDifference": 68.9,
-       "itsBrightness": 104,
-       "behindIt": 50.5,
+       "squares": 166,
+       "meanDifference": 68.5,
+       "itsBrightness": 104.1,
+       "behindIt": 51,
        "box": [
         0.471,
         0.563,
@@ -33969,7 +33969,7 @@
      "out/play/antiq-listener-flashlight-without-quest.png"
     ]
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   },
   {
    "kind": "antiq",
@@ -33981,7 +33981,7 @@
     "errors": [],
     "nights": 3
    },
-   "commit": "a8dd7c4"
+   "commit": "fec64a6"
   }
  ],
  "run": {
@@ -34707,7 +34707,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 4,
    "fail": 0,
    "notTested": 0
@@ -34730,7 +34730,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 3,
    "fail": 1,
    "notTested": 0
@@ -34753,7 +34753,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 4,
    "fail": 0,
    "notTested": 0
@@ -34776,7 +34776,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 4,
    "fail": 0,
    "notTested": 0
@@ -34799,7 +34799,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 4,
    "fail": 0,
    "notTested": 0
@@ -34822,7 +34822,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.",
-   "commit": "a8dd7c4",
+   "commit": "fec64a6",
    "pass": 3,
    "fail": 1,
    "notTested": 0
