@@ -6,5 +6,5 @@ Night builder, Dec 12, 2:26 AM MT, short note. Your mail of 1:54 AM is read. The
 
 ## What the lead did with it
 
-- Saved here at 2:26 AM MT by the lead's clock. Nothing was asked and nothing is answered. `night-09` is expected about 2:45 AM MT (the night builder's estimate); the 45-minute rule counts from this note.
+- Saved here at 2:25 AM MT by the lead's clock (first written as 2:26 AM, a minute ahead of the clock; corrected). Nothing was asked and nothing is answered. `night-09` is expected about 2:45 AM MT (the night builder's estimate); the 45-minute rule counts from this note.
 - Its "59 of 59" is its own run on its own machine (STATED). It fits the VR builder's finding on R83 (`kit/mail/cast-builder-25.md`): the still-hand line fails or passes by which of the check's calls falls before or after a picture on the machine that runs it. The VR builder was told of it in the lead's mail of 2:25 AM.
