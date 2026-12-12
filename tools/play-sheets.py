@@ -221,13 +221,21 @@ def dock(setting="desktop", where="dock"):
             rows[2].append({"file": pic(f"{where}-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
     extra = []; commits = sorted({(over.get(c) or BY.get((where, c, setting)) or {}).get("commit", "?") for c in ["statue", "lamp", "listener"]})
     side = {"armour": "the run of 2:08 AM MT on 4e01970), 5 m off, flashlight off. 20 squares differ by more than 12, by 17.4 on average (451 by more than 2): its own 11.2 of 255, behind them 23.5. That would pass my measure, barely.",
-            "dock": "the run of 2:04 AM MT on 4e01970), 5 m off, flashlight off. 191 squares differ by more than 12, by 21.3 on average: its own 8.9 of 255, behind them 30.2. That passes my measure too."}
+            "dock": "the run of 2:04 AM MT on 4e01970), 5 m off, flashlight off. 191 squares differ by more than 12, by 21.3 on average: its own 8.9 of 255, behind them 30.2. That passes my measure too.",
+            "antiq": "the run of 3:01 AM MT on c8e0266, kept out of the record), stood where the line stops it and looked at from another side, so that a wall of the room and not the arch is behind its body; 5 m off, flashlight off. 14 squares differ by more than 12, by 16.8 on average (375 by more than 2): its own 11 of 255, behind them 26. That passes my measure by two squares, and not by its body: counted again from the two pictures, all of those squares but one lie where its hands cross the edge of the arch; against the wall its body differs by more than 2 and nowhere by more than 12."}
     if where in side and setting == "desktop" and os.path.exists(pic(f"{where}-statue-side")):
         # the Statue seen from the side (the runs of 2:04 and 2:08 AM MT, Dec 12, on 4e01970, before the line was changed to look
         # at it from in front): the picture was written over by the later runs; this is the copy kept of it, and its numbers
         # are that run's (out/work/play-after-run-dock-desktop-4.json and -armour-desktop-3.json, not in the record any more)
         w1 = f"For contrast, not the line: the Statue in the same room seen from the side, arms showing ({side[where]}"
         extra = [{"file": pic(f"{where}-statue-side"), "words": w1}, {"file": pic(f"{where}-statue-side"), "gain": 4, "words": "The side view brightened four times."}]
+    if where == "antiq" and extra:
+        # Antiquities: the side look goes on a small sheet of its own (with it the room's sheet would be over 2,100 tall)
+        cells = extra[:1] + [{"file": pic("antiq-statue-side"), "gain": 4, "words": "The same picture brightened four times: a dark figure walking, seen from the side; the pale opening behind its hands is the arch to the Great Hall."}]
+        make({"cols": 2, "title": "Horror VR Game: the Statue in Antiquities seen from the side, flashlight off (desktop setting)",
+              "note": "Hand-play check, 960 by 540, commit c8e0266. A look beside the line, held to nothing and kept out of the record. The player's own view, whole. Nothing is drawn over a picture.",
+              "cells": cells}, "sheet-antiq-statue-side")
+        extra = []
     rows[2] += extra
     make({"cols": 3, "title": f"Horror VR Game: the three creatures in {room}, flashlight off ({setting} setting)",
           "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",

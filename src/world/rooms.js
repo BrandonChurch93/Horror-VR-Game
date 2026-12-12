@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { surfacesFor, fetchSurfaces } from './materials.js';
-import { floorLit } from '../core/play.js';
+import { floorLit, ownStandIns } from '../core/play.js';
+import MAP from '../../data/map.json';
 
 // Finished rooms, built by pipeline/blender/room.py and listed in data/rooms.json.
 // Each replaces its part of the grey-box: its own floor, ceiling, wall faces and half of every door reveal.
@@ -120,6 +121,8 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
         // is left alone, and the Film setting names no floor light, so there the bake stands alone everywhere.
         if (index[id].rough) floorLit(m.material, { under: true });
       }
+      // and it takes the grey-box's stand-in lights only from inside its own walls (core/play.js)
+      if (index[id].rough && m.material.isMeshStandardMaterial) ownStandIns(m.material, MAP.rooms.find((r) => r.id === id).rects);
       m.name = src.name;
       m.userData.part = part;
       m.userData.flag = FLAG[part] ?? part;

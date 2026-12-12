@@ -76,6 +76,37 @@ export function floorLit(material, { under = false } = {}) {
   });
 }
 
+// The grey-box's stand-in lights (world/greybox.js: one under each window, one at each glowing thing) cast no shadow and
+// shine through walls. On a grey-box room that is all the light there is; on a room with real walls and a bake it is
+// a fault: the corridor's window lit a strip of the Armour hall's floor through the wall between them (MEASURED Dec 12:
+// that part of the still 21.0 of 255 in the mean and 218 at most with the light, 10.3 and 18.7 without).
+// So a surface of a rough room takes a stand-in light only when the light stands inside that room.
+//   A stand-in light is known in the shader by its fall-off: under STAND_IN_DECAY (the night's lamps, beacon and strobe
+//   fall off by 2 and are left alone). world/greybox.js makes them and checks its own numbers against this one.
+//   rects: the room's rectangles on the map, [x0, z0, x1, z1] each; two at most are read (no room has more).
+export const STAND_IN_DECAY = 1.9;
+export function ownStandIns(material, rects) {
+  if (rects.length > 2) throw new Error('a room of more than two rectangles: core/play.js reads two');
+  const own = { value: [0, 1].map((k) => new THREE.Vector4(...(rects[k] ?? [0, 0, 0, 0]))) };
+  return add(material, 'playOwnStandIns', (shader) => {
+    shader.uniforms.uPlayOwn = own;
+    shader.fragmentShader = swap(swap(shader.fragmentShader, '#include <common>', [
+      '#include <common>',
+      'uniform vec4 uPlayOwn[ 2 ];',
+      '// at: a light\'s place as the eye sees it; is that place inside this room?',
+      'bool playOwn( vec3 at ) {',
+      '\tvec3 w = ( vec4( at, 0.0 ) * viewMatrix ).xyz + cameraPosition;',
+      '\treturn ( w.x > uPlayOwn[ 0 ].x && w.z > uPlayOwn[ 0 ].y && w.x < uPlayOwn[ 0 ].z && w.z < uPlayOwn[ 0 ].w )',
+      '\t\t|| ( w.x > uPlayOwn[ 1 ].x && w.z > uPlayOwn[ 1 ].y && w.x < uPlayOwn[ 1 ].z && w.z < uPlayOwn[ 1 ].w );',
+      '}',
+    ].join('\n')), '#include <lights_fragment_begin>', swap(THREE.ShaderChunk.lights_fragment_begin,
+      'getPointLightInfo( pointLight, geometryPosition, directLight );', [
+        'getPointLightInfo( pointLight, geometryPosition, directLight );',
+        `\t\tif ( pointLight.decay < ${STAND_IN_DECAY.toFixed(2)} && ! playOwn( pointLight.position ) ) directLight.color = vec3( 0.0 );`,
+      ].join('\n')));
+  });
+}
+
 // A creature's body takes the setting's glow on its edges only, so that its shape reads against a dark wall (the edges are
 // lighter than the wall) and against a lit one (its faces stay as dark as the room leaves them); the body is never made
 // bright. Give it the creature's root (every standard material under it is changed) or one material.

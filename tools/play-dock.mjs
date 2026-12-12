@@ -43,7 +43,7 @@ const ROOMS = {
   // Antiquities, asked by the lead on Dec 12 (2:33 AM MT, with play-10): "the fourth rough room". The middle of the room is the
   // tomb; the walks end in the open floor south-east of it (54, 23.5), 52 m from the court and 62 m from the dock by my walk.
   antiq: { room: 'antiq', name: 'Antiquities', which: 'the fourth rough room', short: 'Antiquities',
-    statue: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'], deep: { via: [48, 22], to: [53.7, 26.3], inside: 6.5 } }, listener: { thing: 'N22', doors: ['D12', 'D14', 'D17'] }, lamp: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'] } },
+    statue: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'], deep: { from: [49.4, 18.8] } }, listener: { thing: 'N22', doors: ['D12', 'D14', 'D17'] }, lamp: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'] } },
 };
 let ROOM = 'dock';
 
@@ -182,7 +182,7 @@ export async function runIn(ctx, opt, where) {
               if (!hit) return null;
               game.put(...a.far);
               const s = n.creatures.find((q) => q.id === 'listener');
-              // kit/02: "A sting plays when a hunt starts within 30 m." Given here, held to nothing in this kind (the kind `answers` holds it)
+              // kit/02: "A sting plays when a hunt starts within 30 m" (on foot: the lead, Dec 12, 3:20 AM MT). Given here, held to nothing in this kind (the kind `answers` holds it)
               return { t: e.t, knocked: hit, sting: !!e.sounds.sting, huntStarts: [].concat(e.sounds['hunt starts'] ?? []).map((q) => q.who), listenerAt: [s.x, s.z], listenerRoom: s.room, listenerMode: s.mode,
                 playerAtTheKnock: [+e.x.toFixed(2), +e.z.toFixed(2)], metresToTheListenerInAStraightLine: +Math.hypot(s.x - e.x, s.z - e.z).toFixed(1) };
             }, { code: n1.code, far: FAR }, 0.25, 60);
@@ -204,19 +204,16 @@ export async function runIn(ctx, opt, where) {
             }
           }
         } else {
-          // --deep (a look beside the line, kept out of the record with --to): the walk goes on to a second place and the Statue is
-          // stopped only when it is `deep.inside` metres from every door, so that it is seen against the room's own walls and
-          // not against a doorway with another room behind it
+          // --deep (a look beside the line, kept out of the record with --to): the Statue is led and stopped as in the line, and
+          // is then looked at not from in front but from the side of `deep.from`, a place chosen on the map so that what is
+          // behind it in the picture is the room's own wall and not a doorway with another room behind it. (Three tries at
+          // leading it further in, 2:46 to 2:54 AM MT on Dec 12, ended with the player caught: it cuts the corners of my walk.)
           const deep = opt.deep ? R.statue.deep : null;
-          let W = walk([c.wake.x, c.wake.y + 1.2], deep ? deep.via : R.statue.to);
-          if (deep && W) {                                                     // the same way in as the line's, then on to the second place
-            const W2 = walk(deep.via, deep.to);
-            W = W2 ? { pts: [...W.pts, ...W2.pts.slice(1)], cum: [...W.cum, ...W2.cum.slice(1).map((v) => round(W.cum[W.cum.length - 1] + v, 3))], metres: round(W.metres + W2.metres, 1) } : null;
-          }
-          o.how = { way: `the player is stood 5 m ahead of it, picture by picture, on a walk from the court into ${R.short}; it follows by sight` + (deep ? `; it is stopped ${deep.inside} m or more from every door` : ''), walkMetres: W?.metres ?? null };
+          const W = walk([c.wake.x, c.wake.y + 1.2], R.statue.to);
+          o.how = { way: `the player is stood 5 m ahead of it, picture by picture, on a walk from the court into ${R.short}; it follows by sight` + (deep ? `; for the picture it is looked at from the side of ${deep.from.join(', ')}, so that the room's own wall is behind it` : ''), walkMetres: W?.metres ?? null };
           if (!W) why = `no walk found from the court to ${R.short}`;
           else {
-            const r = await lead(P, c.id, W, R.statue.doors, deep ? deep.inside : 2.5);
+            const r = await lead(P, c.id, W, R.statue.doors);
             Object.assign(o.how, r); o.set = r.got?.set ?? null;
             o.how.itsWay = await P.G(() => (window.__way ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1));
             if (!r.ok) why = `the Statue did not follow into ${R.short} in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
@@ -233,7 +230,7 @@ export async function runIn(ctx, opt, where) {
         // `put` gives false for a place (the dock, 2:17 AM: 7.71, 2.42), the next place round is tried.
         const live = () => P.G(() => { const b = window.__hand.body; return { x: +b.x.toFixed(2), z: +b.z.toFixed(2), yaw: b.yaw }; });
         // the Statue hunts by sight and is turned to the player: it is looked at from in front (see lookFrom)
-        const last = await P.last(), toward = c.id === 'statue' ? [last.x, last.z] : null;
+        const last = await P.last(), toward = c.id === 'statue' ? (opt.deep && R.statue.deep ? R.statue.deep.from : [last.x, last.z]) : null;
         o.playerAtTheLastStepOfTheRules = [round(last.x), round(last.z)];
         let s = me(await P.night()), from = lookFrom(s.x, s.z, toward);
         o.stood = [];
@@ -249,6 +246,7 @@ export async function runIn(ctx, opt, where) {
           from = lookFrom(s.x, s.z, toward, refused);
         }
         o.itStandsAt = [s.x, s.z]; o.lookedFrom = from;
+        if (from && opt.deep && c.id === 'statue' && R.statue.deep) o.lookedFrom = { x: from.x, z: from.z, notFromInFront: true, theSideChosen: R.statue.deep.from, degreesOffTheLineToThatSide: from.degreesOffTheLineToWhereThePlayerStood };
         if (!from) why = `no free place 5 m from it in ${R.short} with a clear line to it`;
         else {
           await P.page.setViewportSize(P.size);

@@ -30,7 +30,8 @@
 //                   kit gives it for going somewhere in a hurry ("to a sound 2.6, charge 5.0"); the line says which. The kit
 //                   does not say which noise gets which.
 //   the sting       the lead's ruling of Dec 11, 9:59 PM MT, on kit/02's "A sting plays when a hunt starts within 30 m" (a hunt
-//                   of the player): a knocked thing within 30 m gives `sting` and `hunt starts` in the step of the knock; a
+//                   of the player): a knocked thing within 30 m gives `sting` and `hunt starts` in the step of the knock
+//                   (30 m on foot, not in a straight line: the lead's ruling of Dec 12, 3:20 AM MT, on R88); a
 //                   thrown thing gives neither, and the Listener goes where the thing landed and not to the player (held
 //                   here as: at its nearest to the landing place it is nearer to it than to the player). For the radio
 //                   the two are given and not held to anything.
@@ -180,7 +181,7 @@ export async function run(ctx, opt = {}) {
           ok: { theNoise: !!a.sound && a.sound.thing === n.code, inReach: a.atTheNoise.walkingMetres <= n.reachMetres && a.atTheNoise.straightMetres <= n.reachMetres, itComes: arrive >= 0 && arrive <= most, notInTheQuietNight: !!qa && qa.fromThePlace - a.track[arrive].fromThePlace >= 5 } };
         sum.whichSpeed = sum.speedOnTheWay === null ? null : Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 ? `to a sound (${LI.investigate} m/s)` : Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2 ? `charge (${LI.charge} m/s)` : 'neither of the kit\'s two';
         sum.ok.atItsSpeed = sum.speedOnTheWay !== null && (Math.abs(sum.speedOnTheWay - LI.investigate) <= 0.2 || Math.abs(sum.speedOnTheWay - LI.charge) <= 0.2);
-        if (how === 'knock') sum.ok.stingAndHuntStartsInTheStepOfTheKnock = a.atTheNoise.straightMetres > rules.sting || (a.began.stingAtStep === 0 && a.began.huntStartsAtStep === 0);
+        if (how === 'knock') { const onFoot = Math.max(a.atTheNoise.walkingMetres, a.atTheNoise.straightMetres); sum.stingHeldTo = { metresOnFoot: onFoot, within: rules.sting, how: 'my own walk over the walking grid from the place of the noise to the Listener, never less than the straight line (the lead, Dec 12, 3:20 AM MT: the kit\'s 30 m is the distance on foot)' }; sum.ok.stingAndHuntStartsInTheStepOfTheKnock = onFoot > rules.sting || (a.began.stingAtStep === 0 && a.began.huntStartsAtStep === 0); }
         if (how === 'throw') { const near = a.track.reduce((p, f) => (f.fromThePlace < p.fromThePlace ? f : p)); sum.atItsNearestToThePlace = { fromThePlace: near.fromThePlace, fromThePlayer: near.fromThePlayer }; sum.ok.noStingAndNoHuntOfThePlayer = a.began.stingAtStep === null && a.began.huntStartsAtStep === null; sum.ok.toThePlaceNotToThePlayer = near.fromThePlace < near.fromThePlayer; }
         const late = a.playersLastSoundStep + stepsFor(LI.memory);
         sum.still = { playersLastSoundAtStep: a.playersLastSoundStep, stepsWithinAMetreLaterThanTheKitsSeconds: a.track.filter((f) => f.step > late && f.fromThePlayer <= rules.catchR).length, firstStepWithinAMetre: a.track.find((f) => f.fromThePlayer <= rules.catchR)?.step ?? null };
