@@ -15,6 +15,14 @@ const KIND = {
 const T = 0.15; // half the thickness of a wall
 const PANE = new THREE.PlaneGeometry(1, 1), _pane = new THREE.Matrix4(), _size = new THREE.Vector3();
 
+// Where a fire door's leaf, held open, lies along the wall at z: FIRE_LEAF m east of the mark, or west of it when a
+// door of that wall (its opening and FIRE_CLEAR m each side, the width of a door's surround) would stand behind it.
+const FIRE_LEAF = 1.4, FIRE_CLEAR = 0.2;
+export function fireLeaf(M, w, z) {
+  const hit = (a, b) => M.doors.some((d) => d.wall === 'h' && d.y === z && a < d.x + d.w / 2 + FIRE_CLEAR && b > d.x - d.w / 2 - FIRE_CLEAR);
+  return hit(w.x0, w.x0 + FIRE_LEAF) && !hit(w.x0 - FIRE_LEAF, w.x0) ? [w.x0 - FIRE_LEAF, w.x0] : [w.x0, w.x0 + FIRE_LEAF];
+}
+
 // every edge between two different rooms (or a room and outside)
 export function wallSegments(M) {
   const xs = new Set([0, M.W]), ys = new Set([0, M.H]);
@@ -189,8 +197,12 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       else if (inCut((w.x0 + w.x1) / 2, M.H - 0.5)) sky.box(w.x0, 1.2, M.H, w.x1, 2.6, M.H + 0.03, '#b9ceff');
       else sky.box(w.x0, 1.2, M.H - 0.18, w.x1, 2.6, M.H - 0.15, '#b9ceff');
     } else if (w.kind === 'firedoor') {
-      solid.box(w.x0, 0, w.y0 + 0.15, w.x0 + 1.4, 2.1, w.y0 + 0.21, '#6b3b33');
-      solid.box(w.x0, 0, w.y1 - 0.21, w.x0 + 1.4, 2.1, w.y1 - 0.15, '#6b3b33');
+      // A leaf held open lies flat on the wall, east of the map's mark, unless a door in that wall stands there: the
+      // leaf at x 20 on the north wall covered 1.1 m of D2's 1.4 m opening (request R120). It then lies west of the
+      // mark. The same rule in pipeline/blender/room.py (slabs), where a rough room's skirting stops at the leaf.
+      const [n0, n1] = fireLeaf(M, w, w.y0), [s0, s1] = fireLeaf(M, w, w.y1);
+      solid.box(n0, 0, w.y0 + 0.15, n1, 2.1, w.y0 + 0.21, '#6b3b33');
+      solid.box(s0, 0, w.y1 - 0.21, s1, 2.1, w.y1 - 0.15, '#6b3b33');
     }
   }
 
