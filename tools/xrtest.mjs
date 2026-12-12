@@ -78,7 +78,7 @@ const LINES = {
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
     'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger',
     'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)',
-    'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'holding the left trigger at a fault fixes it', 'the prompts are seen in the headset',
+    'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
     'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
@@ -646,13 +646,20 @@ try {
   }
 
   // a thing taken and thrown: the throw is the left hand's own swing
-  let thr = null, drop = null;
+  let thr = null, drop = null, late = null;
+  // The hand's speed is read from pictures near each other (R83): the swing and the still hand are given pictures of FINE steps
+  // (3: 0.05 s) and not of PER; the late picture is one of LATE steps (12: 0.2 s). Each move of the hand reaches the page in the
+  // same call that asks for the next picture, so no picture the check did not ask for comes between the two.
+  const FINE = Math.min(PER, 3), LATE = 12;
+  const holdAt = async (per) => track(await xr((p) => window.__gameXR.hold(true, p), per));
+  const handThen = async (p, open, steps) => track(await xr(([p, open, n]) => { const c = window.__headset.controllers.left; c.position.set(...p); if (open) c.setButtonValueImmediate('squeeze', 0); return window.__gameXR.after(n); }, [p, open, steps]));
   const G0 = RULES.hand.gravity, DT = 1 / 60;
   // where a thing lands that leaves `from` at `v`, by the game's own fixed steps with nothing in its way
   const landing = (from, v) => { let [x, y, z] = from, vy = v[1], n = 0; while (y > 0 && n < 6000) { vy -= G0 * DT; x += v[0] * DT; z += v[2] * DT; y += vy * DT; n++; } return [x, z, n]; };
+  const handFarFrom = (a, b) => (a?.hands?.left && b?.hands?.left ? Math.hypot(...a.hands.left.map((v, k) => v - b.hands.left[k])) : null);
   const restOf = async (i) => { let land = null, was = null; for (let k = 0; k < 40 && !land; k++) { const q = (await G(() => window.__game.things())).makers[i]; if (was && q.x === was.x && q.z === was.z) land = q; was = q; await after(15); } return land; };
   for (const m of things.makers.filter((q) => q.canThrow)) {
-    if (thr && drop) break;
+    if (thr && drop && late) break;
     let s = null;
     for (let k = 0; k < 8 && !s; k++) {
       const px = m.x + Math.cos((k * Math.PI) / 4) * 0.7, pz = m.z + Math.sin((k * Math.PI) / 4) * 0.7;
@@ -675,10 +682,9 @@ try {
       // hold the hand out in front, and let go at the end of a swing forward and up
       await headTo(0, 1.7, 0, 180, 0); await after(2);
       const A = [-0.15, 1.25, 0.3], SW = [0, 0.18, 0.52];                // the head looks along +z of the headset's floor now
-      await xr((p) => window.__headset.controllers.left.position.set(...p), A); const aim = await after(8);
+      await holdAt(FINE); const aim = await handThen(A, false, 8);
       // the swing and the opening of the hand reach the page between the same two pictures
-      await xr(([p, w]) => { const c = window.__headset.controllers.left; c.position.set(p[0] + w[0], p[1] + w[1], p[2] + w[2]); c.setButtonValueImmediate('squeeze', 0); }, [A, SW]);
-      const let1 = await after(2), T = let1.thrown, land = await restOf(m.i);
+      const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 2), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
       const ry = rad(aim.rig.yaw), c = Math.cos(ry), sn = Math.sin(ry), wantDir = [c * SW[0] + sn * SW[2], SW[1], -sn * SW[0] + c * SW[2]], wl = Math.hypot(...SW);
       const dirOff = T?.dir && T.speed > 0 ? degOf(Math.acos(Math.max(-1, Math.min(1, T.dir.reduce((t, v, i) => t + v * wantDir[i], 0) / (Math.hypot(...T.dir) * wl))))) : 999;
       const cut = Math.min(RULES.hand.throwMax, T?.speed ?? 0), tl = T?.dir ? Math.hypot(...T.dir) || 1 : 1, want = T?.from ? landing(T.from, T.dir.map((v) => (v / tl) * cut)) : null;
@@ -688,21 +694,32 @@ try {
     } else {
       // a second thing: the hand is held out and opens without moving
       await headTo(0, 1.7, 0, 180, 0); await after(2);
-      await xr((p) => window.__headset.controllers.left.position.set(...p), [-0.15, 1.25, 0.3]); const st0 = await after(8);
-      await button('left', 'squeeze', 0);
-      const let1 = await after(2), T = let1.thrown, land = await restOf(m.i);
-      drop = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: st0.hands.left, landed: land, off: land && st0.hands.left ? Math.hypot(land.x - st0.hands.left[0], land.z - st0.hands.left[2]) : 999 };
+      const A = [-0.15, 1.25, 0.3];
+      if (!drop) {
+        await holdAt(FINE); const st0 = await handThen(A, false, 8);
+        const let1 = await handThen(A, true, 2), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
+        drop = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: st0.hands.left, moved: handFarFrom(held, st0), swing: st0.swing, landed: land, off: land && st0.hands.left ? Math.hypot(land.x - st0.hands.left[0], land.z - st0.hands.left[2]) : 999 };
+      } else {
+        // a third thing (R83): the hand is at rest for one picture, then one late picture finds it somewhere else, and open
+        const SW = [0, 0.18, 0.52];
+        await holdAt(LATE); const st0 = await handThen(A, false, 1);
+        const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 1), T = let1.thrown; await holdAt(PER); const land = await restOf(m.i);
+        late = { name: m.name, i: m.i, held: held.game.holding, after: let1.game.holding, thrown: T, hand: let1.hands.left, moved: handFarFrom(st0, let1), apart: (let1.step - st0.step) / 60, landed: land, off: land && let1.hands.left ? Math.hypot(land.x - let1.hands.left[0], land.z - let1.hands.left[2]) : 999 };
+      }
     }
   }
-  out.throw = thr; out.drop = drop;
+  out.throw = thr; out.drop = drop; out.late = late;
   check('the left grip takes a thing within reach, and letting go throws it', !!thr && !thr.farCan && thr.notHeld === -1 && thr.nearCan && thr.held === thr.i && thr.handFar < 0.01 && thr.after === -1
     && !!thr.thrown && thr.thrown.thing === thr.i && Math.abs(thr.thrown.far - thr.swung) < 0.002 && thr.thrown.over > 0 && Math.abs(thr.thrown.speed - (thr.swung / thr.thrown.over) * N.swing.gain) < 0.01 && thr.dirOff < 0.5 && thr.miss < 0.15 && thr.flew > 0.1,
     thr ? `${thr.name}: grip with the hand ${r(N.hand.reach + 0.3, 2)} m from it: holds ${thr.notHeld === -1 ? 'nothing' : 'it'}; with the hand at it: holds ${thr.held === thr.i ? 'it' : 'nothing'}, its foot drawn ${r(thr.handFar * 1000, 1)} mm from the left controller; the board said "${thr.prompt}" then "${thr.promptHeld}"; `
       + (thr.thrown ? `the hand swung ${r(thr.swung, 3)} m forward and up and opened: the source read a swing of ${r(thr.thrown.far, 3)} m in ${r(thr.thrown.over, 3)} s of the game's clock, ${r(thr.thrown.speed, 2)} m/s, ${r(thr.dirOff, 2)} degrees from the way the hand moved, and gave the game that as the throw${thr.thrown.speed > RULES.hand.throwMax ? ` (the game cuts it to ${RULES.hand.throwMax} m/s)` : ''}; it landed ${r(thr.flew, 2)} m from the hand, ${r(thr.miss * 100, 1)} cm from where a thing leaving the hand that way at ${r(thr.cut, 2)} m/s comes down` : 'no throw reached the game') : 'no thing that can be thrown could be stood at',
-    `the throw is the hand's own swing (R26): its speed is taken over the last ${N.swing.over} s before the hand opens, or from the picture before when pictures are slower than that, as here; the most it may be is the rules' own (hand.throwMax ${RULES.hand.throwMax} m/s). How a real swing feels is UNKNOWN`);
+    `the throw is the hand's own swing (R26): its speed is taken over the last ${N.swing.over} s before the hand opens, from the last picture that is at least that old (here pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'}: ${r(FINE / 60, 3)} s each); the most it may be is the rules' own (hand.throwMax ${RULES.hand.throwMax} m/s). How a real swing feels is UNKNOWN`);
   check('a thing let go with a still hand falls where the hand is', !!drop && drop.held === drop.i && drop.after === -1 && !!drop.thrown && drop.thrown.speed === 0 && drop.off < 0.05,
     drop ? `${drop.name}: held, the hand still for ${drop.thrown ? r(drop.thrown.over, 3) : '?'} s, then opened: the throw given to the game had a speed of ${drop.thrown ? r(drop.thrown.speed, 3) : '?'} m/s; it came down ${r(drop.off * 100, 1)} cm from under the hand` : 'no second thing that can be thrown could be stood at',
     'on keys a click throws the way the view looks; in a headset an open hand that does not move throws nothing');
+  check('a hand that moved between two pictures far apart throws nothing (R83)', !!late && late.held === late.i && late.after === -1 && !!late.thrown && late.thrown.thing === late.i && late.thrown.speed === 0 && late.off < 0.05 && late.apart > (N.swing.late ?? 99),
+    late ? `${late.name}: held, the hand at rest for one picture; the next picture came ${r(late.apart, 3)} s of the game's clock later and found the hand ${r(late.moved, 3)} m away and open: the throw given to the game had a speed of ${late.thrown ? r(late.thrown.speed, 3) : '?'} m/s; it came down ${r(late.off * 100, 1)} cm from under the hand` : 'no third thing that can be thrown could be stood at',
+    `a picture that comes more than ${N.swing.late ?? '(no number)'} s after the one before says where the hand is and not how fast it moves (it may have moved and be at rest again), so a thing let go at it falls (swing.late in src/xr/numbers.js). For that the throw and the still hand above are given pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'} each, and this one a picture of ${LATE} steps, whatever --per is. A headset that draws fewer than ${N.swing.late ? r(1 / N.swing.late, 0) : '?'} pictures a second cannot throw`);
 
   // a fault: hold the left trigger at it, with still feet, until it is fixed
   let job = null;
