@@ -10,7 +10,7 @@ export const XR = {
     walkAt: 0.7,       // left stick: tilt from `dead` to here sneaks, from here up walks; a click runs until the stick is let go
   },
   turn: {
-    mode: 'smooth',    // 'smooth' or 'snap' (the option)
+    mode: 'smooth',    // 'smooth' or 'snap' (the option): in the headset the row "Snap turn" of the tuning board (tune.js, R102); in the address ?xrturn=snap
     smooth: 90,        // degrees a second at full tilt of the right stick
     snap: 30,          // degrees in one snap
     snapAt: 0.7,       // tilt that makes one snap
