@@ -22,6 +22,8 @@
     { "id": "storage", "what": "Storage from its north-west corner, corner to corner; the stacks hide the doors to the Workshop and to the corridor", "eye": [12.5, 1.62, 0.6], "aim": [18.2, 1.4, 8.8] },
     { "id": "workshop", "what": "the Workshop from its north-west corner, corner to corner, its three doors in sight", "eye": [30.4, 1.62, 1.4], "aim": [36, 1.4, 9.7] },
     { "id": "lobby", "what": "the Lobby from its north-east corner: the arches to the Great Hall and to the court, the door to the office and the office window in sight (no corner has all five doors in sight)", "eye": [39.5, 1.62, 30.5], "aim": [28.6, 1.8, 35.6] },
+    { "id": "plant", "what": "the Plant room from its north-east corner, corner to corner", "eye": [59.4, 1.62, 0.6], "aim": [52.4, 1.4, 7.6] },
+    { "id": "hall-air", "what": "the Great Hall from the air over its south-east corner, where a balcony would be (no balcony is built)", "eye": [41.5, 7.62, 28.5], "aim": [27, 2.5, 19.5] },
     { "id": "line-galleries", "what": "armour, Great Hall and antiquities in one line through both arches (59 m)", "eye": [0.8, 1.62, 21.5], "aim": [60, 1.6, 21.5] },
     { "id": "line-court", "what": "paintings, lobby and the court in one line through both arches (59 m), the court's casts at the far end", "eye": [59.2, 1.62, 32.5], "aim": [0, 1.6, 32.5] },
     { "id": "line-north", "what": "the lobby's south end, north through the arch, the Great Hall and the corridor door (27 m)", "eye": [30, 1.62, 39.2], "aim": [30, 1.6, 10] }

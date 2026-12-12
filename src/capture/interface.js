@@ -1,6 +1,6 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put(), leaveOut(), set(), look(), panel(), hideTurn(), hideLightOff() (the game, in live
+// screen(), start(), nights(), tuning(), things(), put(), leaveOut(), set(), look(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
 // and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
@@ -39,6 +39,8 @@ export function installInterface(app) {
     panel: () => app.game?.tuning?.rows() ?? null,     // for tests only: what the tuning panel shows, read from the numbers in force
     hideTurn: (on) => app.game?.tuning?.hideTurn(on) ?? null,   // for tests only: the panel's row "Turn to the way out on hiding", set as a click sets it
     hideLightOff: (on) => app.game?.tuning?.hideLightOff(on) ?? null,   // for tests only: the panel's row "Flashlight off once hidden"
+    byHand: (path, value) => { const t = app.game?.tuning; if (!t) return null; t.apply(path, value); return t.rows().preset; },   // for tests only: one number of the panel set as a hand sets it (game.tuning.apply, the headset's way in); gives back the preset then in force
+    saveLog: () => app.game?.tuning?.save() ?? null,   // for tests only: the panel's save button, by the way the headset's board presses it; gives back the line under the button
     onScreen: (fn) => app.game?.onScreen(fn),          // fn(phase) at every change of screen, and once at once
     onSounds: (fn) => app.game?.onSounds(fn),          // fn(sounds, told, session) after every step of the rules (src/game/SOUNDS.md)
     clock: () => app.clock(),                          // { steps, pictures }: body steps since the page opened (60 to a second of game time) and pictures drawn in live and bot mode
