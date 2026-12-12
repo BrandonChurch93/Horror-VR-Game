@@ -900,7 +900,7 @@
  },
  "staff": {
   "air": {
-   "bytes": 1479,
+   "bytes": 1427,
    "cells": [
     8,
     4,
@@ -912,8 +912,8 @@
     0
    ],
    "one": "rooms/staff_air.exr",
-   "room_sha256": "e5dea7b0a5c94f2a8e7d23896e65f08ec784839f45cc9add9baa4fc1a80a5e06",
-   "sha256": "8ecd74b9d4510f879936b613d4522ffa5690dd7f613c4db40f59b5b906aedd1f",
+   "room_sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
+   "sha256": "2492534375472504d0bf0815e983f29baf229e91dc8c8c83ec847cdd8cc742f3",
    "size": [
     8,
     3.33333,
@@ -927,15 +927,15 @@
    "staff_table",
    "vending"
   ],
-  "bytes": 60836,
+  "bytes": 62900,
   "cover": 0.3,
   "file": "rooms/staff.glb",
   "light": {
-   "bytes": 74338,
+   "bytes": 73527,
    "one": "rooms/staff_light.exr",
-   "room_sha256": "e5dea7b0a5c94f2a8e7d23896e65f08ec784839f45cc9add9baa4fc1a80a5e06",
+   "room_sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
    "samples": 64,
-   "sha256": "73798f858ec32033bbff388956fd1409856547382ec42e6b696c877dc1a7128c",
+   "sha256": "fb983ab7dfe45eb421ae5e9699c56b52633b96ee3b75934efe937f8b515de2de",
    "size": 512
   },
   "parts": [
@@ -957,7 +957,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "e5dea7b0a5c94f2a8e7d23896e65f08ec784839f45cc9add9baa4fc1a80a5e06",
+  "sha256": "cd8b05a061ff39efd6dfb013757731cdf05336dd96c584b97dea096cab99ff37",
   "shape": {
    "box": [
     42.15,
@@ -991,7 +991,7 @@
     0
    ],
    "one": "rooms/storage_air.exr",
-   "room_sha256": "73df2643b52dc6b8b3df8284da721dc75027cb422ff9f0be69c2676ebf972e26",
+   "room_sha256": "6a98dd866af94c01d8e5f44418efbeb08607f25542f1b17b4a154ca2d7a570ef",
    "sha256": "60d99bd560d28c31577aa9ae777b1831a795ec2da6aa5b853b6fe5a3c62b999f",
    "size": [
     18,
@@ -1018,13 +1018,13 @@
    "sheeted4",
    "wardrobe"
   ],
-  "bytes": 126296,
+  "bytes": 127672,
   "cover": 0.3,
   "file": "rooms/storage.glb",
   "light": {
    "bytes": 18734,
    "one": "rooms/storage_light.exr",
-   "room_sha256": "73df2643b52dc6b8b3df8284da721dc75027cb422ff9f0be69c2676ebf972e26",
+   "room_sha256": "6a98dd866af94c01d8e5f44418efbeb08607f25542f1b17b4a154ca2d7a570ef",
    "samples": 64,
    "sha256": "1fbdb41628a0260f80ddc000219839484c8e3d35111ff5758679bc91b269e4a1",
    "size": 512
@@ -1047,7 +1047,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "73df2643b52dc6b8b3df8284da721dc75027cb422ff9f0be69c2676ebf972e26",
+  "sha256": "6a98dd866af94c01d8e5f44418efbeb08607f25542f1b17b4a154ca2d7a570ef",
   "shape": {
    "box": [
     12.15,
