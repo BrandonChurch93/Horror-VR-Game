@@ -182,7 +182,7 @@ export async function runIn(ctx, opt, where) {
               if (!hit) return null;
               game.put(...a.far);
               const s = n.creatures.find((q) => q.id === 'listener');
-              // kit/02: "A sting plays when a hunt starts within 30 m." Given here, held to nothing in this kind (the kind `answers` holds it)
+              // kit/02: "A sting plays when a hunt starts within 30 m" (on foot: the lead, Dec 12, 3:20 AM MT). Given here, held to nothing in this kind (the kind `answers` holds it)
               return { t: e.t, knocked: hit, sting: !!e.sounds.sting, huntStarts: [].concat(e.sounds['hunt starts'] ?? []).map((q) => q.who), listenerAt: [s.x, s.z], listenerRoom: s.room, listenerMode: s.mode,
                 playerAtTheKnock: [+e.x.toFixed(2), +e.z.toFixed(2)], metresToTheListenerInAStraightLine: +Math.hypot(s.x - e.x, s.z - e.z).toFixed(1) };
             }, { code: n1.code, far: FAR }, 0.25, 60);

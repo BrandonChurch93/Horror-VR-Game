@@ -15110,683 +15110,6 @@
    "commit": "b0b2a30"
   },
   {
-   "kind": "cameras",
-   "id": "C1",
-   "setting": "desktop",
-   "what": "digit 1 shows camera 1, Lobby: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 0,
-    "tabletSays": {
-     "camera": 1,
-     "cameras": 9,
-     "name": "Lobby",
-     "clock": "12:05 AM",
-     "lines": [
-      "12:05 AM    Camera 1 of 9: Lobby",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:63 AN = Camera 1 of 9: Lobby Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 87.5,
-     "shareBrighterThan16": 0.988,
-     "p95": 136
-    },
-    "nearestOther": {
-     "cam": 5,
-     "apart": 19.8
-    },
-    "roomLit": {
-     "switchAt": [
-      26.2,
-      36.5
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 16,
-      "t": 3.75,
-      "what": "light on",
-      "room": "lobby"
-     },
-     "shareOfPictureChanged": 0.988,
-     "mean": 171.1,
-     "shareBrighterThan16": 1,
-     "t": 9.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 10,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C2",
-   "setting": "desktop",
-   "what": "digit 2 shows camera 2, Great Hall: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 1,
-    "tabletSays": {
-     "camera": 2,
-     "cameras": 9,
-     "name": "Great Hall",
-     "clock": "12:07 AM",
-     "lines": [
-      "12:07 AM    Camera 2 of 9: Great Hall",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:66 AN Camera 2 of 9: Great Mall Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 83.2,
-     "shareBrighterThan16": 0.999,
-     "p95": 120
-    },
-    "nearestOther": {
-     "cam": 6,
-     "apart": 20.4
-    },
-    "roomLit": {
-     "switchAt": [
-      28.2,
-      29.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 20,
-      "t": 4.75,
-      "what": "light on",
-      "room": "hall"
-     },
-     "shareOfPictureChanged": 0.894,
-     "mean": 134.4,
-     "shareBrighterThan16": 1,
-     "t": 11.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 15,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C3",
-   "setting": "desktop",
-   "what": "digit 3 shows camera 3, Armour hall: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 2,
-    "tabletSays": {
-     "camera": 3,
-     "cameras": 9,
-     "name": "Armour hall",
-     "clock": "12:10 AM",
-     "lines": [
-      "12:10 AM    Camera 3 of 9: Armour hall",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:08 AN Camera 3 of 9: Araour hell Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 71.2,
-     "shareBrighterThan16": 0.982,
-     "p95": 119
-    },
-    "nearestOther": {
-     "cam": 5,
-     "apart": 15.8
-    },
-    "roomLit": {
-     "switchAt": [
-      16.8,
-      19.7
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 16,
-      "t": 3.75,
-      "what": "light on",
-      "room": "armour"
-     },
-     "shareOfPictureChanged": 0.997,
-     "mean": 142.2,
-     "shareBrighterThan16": 1,
-     "t": 11.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 20,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C4",
-   "setting": "desktop",
-   "what": "digit 4 shows camera 4, Sculpture court: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 3,
-    "tabletSays": {
-     "camera": 4,
-     "cameras": 9,
-     "name": "Sculpture court",
-     "clock": "12:05 AM",
-     "lines": [
-      "12:05 AM    Camera 4 of 9: Sculpture court",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:63 AM © Camera 4 of 9: Sculpture court Nething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 52.5,
-     "shareBrighterThan16": 0.969,
-     "p95": 136
-    },
-    "nearestOther": {
-     "cam": 8,
-     "apart": 34.4
-    },
-    "roomLit": {
-     "switchAt": [
-      19.8,
-      34.3
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 16,
-      "t": 3.75,
-      "what": "light on",
-      "room": "sculpture"
-     },
-     "shareOfPictureChanged": 0.92,
-     "mean": 107.6,
-     "shareBrighterThan16": 0.987,
-     "t": 11.5,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 10.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C5",
-   "setting": "desktop",
-   "what": "digit 5 shows camera 5, Antiquities: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 4,
-    "tabletSays": {
-     "camera": 5,
-     "cameras": 9,
-     "name": "Antiquities",
-     "clock": "12:08 AM",
-     "lines": [
-      "12:08 AM    Camera 5 of 9: Antiquities",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:66 AM = Camera 5 of 9: Antiquities Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 79.7,
-     "shareBrighterThan16": 0.997,
-     "p95": 119
-    },
-    "nearestOther": {
-     "cam": 3,
-     "apart": 15.8
-    },
-    "roomLit": {
-     "switchAt": [
-      43.2,
-      19.7
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 20,
-      "t": 4.75,
-      "what": "light on",
-      "room": "antiq"
-     },
-     "shareOfPictureChanged": 1,
-     "mean": 154.2,
-     "shareBrighterThan16": 1,
-     "t": 13.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 16.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C6",
-   "setting": "desktop",
-   "what": "digit 6 shows camera 6, Paintings: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 5,
-    "tabletSays": {
-     "camera": 6,
-     "cameras": 9,
-     "name": "Paintings",
-     "clock": "12:05 AM",
-     "lines": [
-      "12:05 AM    Camera 6 of 9: Paintings",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:04 AN Camera 6 of 9: Paintings Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 85.2,
-     "shareBrighterThan16": 0.997,
-     "p95": 124
-    },
-    "nearestOther": {
-     "cam": 1,
-     "apart": 20.1
-    },
-    "roomLit": {
-     "switchAt": [
-      40.2,
-      34.3
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 20,
-      "t": 4.75,
-      "what": "light on",
-      "room": "paintings"
-     },
-     "shareOfPictureChanged": 0.96,
-     "mean": 139,
-     "shareBrighterThan16": 1,
-     "t": 11.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 10.5,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C7",
-   "setting": "desktop",
-   "what": "digit 7 shows camera 7, Service corridor: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 6,
-    "tabletSays": {
-     "camera": 7,
-     "cameras": 9,
-     "name": "Service corridor",
-     "clock": "12:07 AM",
-     "lines": [
-      "12:07 AM    Camera 7 of 9: Service corridor",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:06 AM = Camera 7 of 9: Service corridor Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 111.5,
-     "shareBrighterThan16": 1,
-     "p95": 148
-    },
-    "nearestOther": {
-     "cam": 1,
-     "apart": 36.4
-    },
-    "roomLit": {
-     "switchAt": [
-      7.2,
-      12.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 20,
-      "t": 4.75,
-      "what": "light on",
-      "room": "corridor"
-     },
-     "shareOfPictureChanged": 1,
-     "mean": 186.2,
-     "shareBrighterThan16": 1,
-     "t": 11.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 14.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C8",
-   "setting": "desktop",
-   "what": "digit 8 shows camera 8, Storage: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 7,
-    "tabletSays": {
-     "camera": 8,
-     "cameras": 9,
-     "name": "Storage",
-     "clock": "12:09 AM",
-     "lines": [
-      "12:09 AM    Camera 8 of 9: Storage",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:68 AN Camera 8 of 9: Storage Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 61.6,
-     "shareBrighterThan16": 0.999,
-     "p95": 117
-    },
-    "nearestOther": {
-     "cam": 9,
-     "apart": 19.1
-    },
-    "roomLit": {
-     "switchAt": [
-      21.9,
-      9.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 16,
-      "t": 3.75,
-      "what": "light on",
-      "room": "storage"
-     },
-     "shareOfPictureChanged": 0.892,
-     "mean": 127,
-     "shareBrighterThan16": 1,
-     "t": 10.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 19.5,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C9",
-   "setting": "desktop",
-   "what": "digit 9 shows camera 9, Loading dock: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 8,
-    "tabletSays": {
-     "camera": 9,
-     "cameras": 9,
-     "name": "Loading dock",
-     "clock": "12:05 AM",
-     "lines": [
-      "12:05 AM    Camera 9 of 9: Loading dock",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:64 AM Camera 9 of 9: Loading dock Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 73,
-     "shareBrighterThan16": 0.997,
-     "p95": 120
-    },
-    "nearestOther": {
-     "cam": 8,
-     "apart": 19.1
-    },
-    "roomLit": {
-     "switchAt": [
-      6.9,
-      9.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 20,
-      "t": 4.75,
-      "what": "light on",
-      "room": "dock"
-     },
-     "shareOfPictureChanged": 0.964,
-     "mean": 129.1,
-     "shareBrighterThan16": 1,
-     "t": 12.5,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 10.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "J11",
-   "setting": "desktop",
-   "what": "with the fault that takes the cameras out (J11), the tablet says so",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "stoodAt": [
-     59.05,
-     2.75
-    ],
-    "stand": "the Plant room breaker (J1)",
-    "put": true,
-    "saysBreaksAt": 52.75,
-    "brokeAt": 52.75,
-    "effect": true,
-    "tabletSays": {
-     "noPicture": [
-      "No picture.",
-      "The camera server is down."
-     ],
-     "sheet": "Broken: The cameras drop out (Security office)",
-     "name": "Lobby"
-    },
-    "wordsOnThePicture": "No picture. The camera server is down.",
-    "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
-    "saysNoPicture": true,
-    "jobSheetNamesIt": true,
-    "picture": {
-     "mean": 10.7,
-     "shareBrighterThan16": 0.108,
-     "p95": 19
-    },
-    "t": 66.5
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "C4-statue",
-   "setting": "desktop",
-   "what": "extra, asked by the lead: in camera 4's picture, room dark, the Statue on its plinth can be told from the room",
-   "result": "FAIL",
-   "measured": {
-    "seed": 5,
-    "look": "full",
-    "statueThere": {
-     "t": 10.25,
-     "room": "sculpture",
-     "at": [
-      8.55,
-      34.55
-     ],
-     "awake": false
-    },
-    "statueGone": {
-     "t": 64.25,
-     "room": "armour",
-     "at": [
-      9.25,
-      24.45
-     ],
-     "awake": true
-    },
-    "nothingElseChanged": true,
-    "faultsBroken": [
-     "J7"
-    ],
-    "over": false,
-    "playerStoodAt": [
-     23,
-     37.4
-    ],
-    "whatDiffers": {
-     "squares": 3354,
-     "squarePixels": 4,
-     "changed": 6,
-     "share": 0.0018,
-     "meanDifferenceOfAll": 0.9,
-     "box": [
-      0.628,
-      0.186,
-      0.679,
-      0.419
-     ],
-     "meanDifference": 42.9,
-     "greatestDifference": 82.2,
-     "brightnessInFirst": 88.9,
-     "brightnessInSecond": 65
-    },
-    "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "tablet-whole",
-   "setting": "desktop",
-   "what": "extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault",
-   "result": "PASS",
-   "measured": {
-    "places": 28,
-    "whole": 28,
-    "cut": [],
-    "theRest": {
-     "greatestShareThatDiffers": 0.0135
-    },
-    "notBeforeAWakeOrFault": [],
-    "nights": 5,
-    "picture": null,
-    "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
-    "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
-   },
-   "commit": "43812e4"
-  },
-  {
-   "kind": "cameras",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the cameras",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 14
-   },
-   "commit": "43812e4"
-  },
-  {
    "kind": "prompts",
    "id": "light-off-S1",
    "setting": "desktop",
@@ -33836,6 +33159,683 @@
     "nights": 3
    },
    "commit": "c8e0266"
+  },
+  {
+   "kind": "cameras",
+   "id": "C1",
+   "setting": "desktop",
+   "what": "digit 1 shows camera 1, Lobby: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 0,
+    "tabletSays": {
+     "camera": 1,
+     "cameras": 9,
+     "name": "Lobby",
+     "clock": "12:04 AM",
+     "lines": [
+      "12:04 AM    Camera 1 of 9: Lobby",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AN = Camera 1 of 9: Lobby Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 87.5,
+     "shareBrighterThan16": 0.989,
+     "p95": 136
+    },
+    "nearestOther": {
+     "cam": 6,
+     "apart": 20.9
+    },
+    "roomLit": {
+     "switchAt": [
+      26.2,
+      36.5
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "lobby"
+     },
+     "shareOfPictureChanged": 0.99,
+     "mean": 171.1,
+     "shareBrighterThan16": 1,
+     "t": 12,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9.25,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C2",
+   "setting": "desktop",
+   "what": "digit 2 shows camera 2, Great Hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 1,
+    "tabletSays": {
+     "camera": 2,
+     "cameras": 9,
+     "name": "Great Hall",
+     "clock": "12:06 AM",
+     "lines": [
+      "12:06 AM    Camera 2 of 9: Great Hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:06 AM Camera 2 of 9: Great Mell Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 81.9,
+     "shareBrighterThan16": 0.983,
+     "p95": 120
+    },
+    "nearestOther": {
+     "cam": 6,
+     "apart": 21.2
+    },
+    "roomLit": {
+     "switchAt": [
+      28.2,
+      29.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "hall"
+     },
+     "shareOfPictureChanged": 0.896,
+     "mean": 133.3,
+     "shareBrighterThan16": 0.998,
+     "t": 13.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 13.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C3",
+   "setting": "desktop",
+   "what": "digit 3 shows camera 3, Armour hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 2,
+    "tabletSays": {
+     "camera": 3,
+     "cameras": 9,
+     "name": "Armour hall",
+     "clock": "12:09 AM",
+     "lines": [
+      "12:09 AM    Camera 3 of 9: Armour hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:60 AM = Camera 3 of 9: Areour hell Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 69.8,
+     "shareBrighterThan16": 0.997,
+     "p95": 192
+    },
+    "nearestOther": {
+     "cam": 8,
+     "apart": 26.3
+    },
+    "roomLit": {
+     "switchAt": [
+      16.8,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "armour"
+     },
+     "shareOfPictureChanged": 0.932,
+     "mean": 123.7,
+     "shareBrighterThan16": 0.996,
+     "t": 11.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 18.5,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C4",
+   "setting": "desktop",
+   "what": "digit 4 shows camera 4, Sculpture court: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 3,
+    "tabletSays": {
+     "camera": 4,
+     "cameras": 9,
+     "name": "Sculpture court",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 4 of 9: Sculpture court",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AN = Camera 4 of 9: Sculpture court Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 52.8,
+     "shareBrighterThan16": 0.969,
+     "p95": 137
+    },
+    "nearestOther": {
+     "cam": 5,
+     "apart": 27.1
+    },
+    "roomLit": {
+     "switchAt": [
+      19.8,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "sculpture"
+     },
+     "shareOfPictureChanged": 0.92,
+     "mean": 107.7,
+     "shareBrighterThan16": 0.987,
+     "t": 11.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 10.25,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C5",
+   "setting": "desktop",
+   "what": "digit 5 shows camera 5, Antiquities: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 4,
+    "tabletSays": {
+     "camera": 5,
+     "cameras": 9,
+     "name": "Antiquities",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 5 of 9: Antiquities",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:66 AN = Camera 5 of 9: Antiquities Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 39.4,
+     "shareBrighterThan16": 0.921,
+     "p95": 134
+    },
+    "nearestOther": {
+     "cam": 4,
+     "apart": 27.1
+    },
+    "roomLit": {
+     "switchAt": [
+      43.2,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "antiq"
+     },
+     "shareOfPictureChanged": 0.962,
+     "mean": 132.6,
+     "shareBrighterThan16": 0.997,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 15.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C6",
+   "setting": "desktop",
+   "what": "digit 6 shows camera 6, Paintings: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 5,
+    "tabletSays": {
+     "camera": 6,
+     "cameras": 9,
+     "name": "Paintings",
+     "clock": "12:10 AM",
+     "lines": [
+      "12:10 AM    Camera 6 of 9: Paintings",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:69 AN = Camera 6 of 9: Paintings Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 84.3,
+     "shareBrighterThan16": 0.989,
+     "p95": 124
+    },
+    "nearestOther": {
+     "cam": 1,
+     "apart": 20.9
+    },
+    "roomLit": {
+     "switchAt": [
+      40.2,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "paintings"
+     },
+     "shareOfPictureChanged": 0.964,
+     "mean": 138.3,
+     "shareBrighterThan16": 1,
+     "t": 13.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 20.25,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C7",
+   "setting": "desktop",
+   "what": "digit 7 shows camera 7, Service corridor: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 6,
+    "tabletSays": {
+     "camera": 7,
+     "cameras": 9,
+     "name": "Service corridor",
+     "clock": "12:04 AM",
+     "lines": [
+      "12:04 AM    Camera 7 of 9: Service corridor",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AM «= Camera 7 of 9: Service corridor Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 111.5,
+     "shareBrighterThan16": 1,
+     "p95": 148
+    },
+    "nearestOther": {
+     "cam": 1,
+     "apart": 36.4
+    },
+    "roomLit": {
+     "switchAt": [
+      7.2,
+      12.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "corridor"
+     },
+     "shareOfPictureChanged": 1,
+     "mean": 186.2,
+     "shareBrighterThan16": 1,
+     "t": 12.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C8",
+   "setting": "desktop",
+   "what": "digit 8 shows camera 8, Storage: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 7,
+    "tabletSays": {
+     "camera": 8,
+     "cameras": 9,
+     "name": "Storage",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 8 of 9: Storage",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:65 AM = Camera 8 of 9: Storage Nething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 61.6,
+     "shareBrighterThan16": 0.999,
+     "p95": 117
+    },
+    "nearestOther": {
+     "cam": 9,
+     "apart": 24.2
+    },
+    "roomLit": {
+     "switchAt": [
+      21.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "storage"
+     },
+     "shareOfPictureChanged": 0.894,
+     "mean": 127,
+     "shareBrighterThan16": 1,
+     "t": 12,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 14,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C9",
+   "setting": "desktop",
+   "what": "digit 9 shows camera 9, Loading dock: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 8,
+    "tabletSays": {
+     "camera": 9,
+     "cameras": 9,
+     "name": "Loading dock",
+     "clock": "12:09 AM",
+     "lines": [
+      "12:09 AM    Camera 9 of 9: Loading dock",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:08 AM = Camera © of 9: Loading dock Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 52.8,
+     "shareBrighterThan16": 0.98,
+     "p95": 132
+    },
+    "nearestOther": {
+     "cam": 8,
+     "apart": 24.2
+    },
+    "roomLit": {
+     "switchAt": [
+      6.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 20,
+      "t": 4.75,
+      "what": "light on",
+      "room": "dock"
+     },
+     "shareOfPictureChanged": 0.899,
+     "mean": 105,
+     "shareBrighterThan16": 0.967,
+     "t": 11.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 18.25,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "J11",
+   "setting": "desktop",
+   "what": "with the fault that takes the cameras out (J11), the tablet says so",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodAt": [
+     59.05,
+     2.75
+    ],
+    "stand": "the Plant room breaker (J1)",
+    "put": true,
+    "saysBreaksAt": 52.75,
+    "brokeAt": 52.75,
+    "effect": true,
+    "tabletSays": {
+     "noPicture": [
+      "No picture.",
+      "The camera server is down."
+     ],
+     "sheet": "Broken: The cameras drop out (Security office)",
+     "name": "Lobby"
+    },
+    "wordsOnThePicture": "No picture. The camera server is down.",
+    "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
+    "saysNoPicture": true,
+    "jobSheetNamesIt": true,
+    "picture": {
+     "mean": 10.6,
+     "shareBrighterThan16": 0.109,
+     "p95": 19
+    },
+    "t": 64.25
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "C4-statue",
+   "setting": "desktop",
+   "what": "extra, asked by the lead: in camera 4's picture, room dark, the Statue on its plinth can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "look": "full",
+    "statueThere": {
+     "t": 10.25,
+     "room": "sculpture",
+     "at": [
+      8.55,
+      34.55
+     ],
+     "awake": false
+    },
+    "statueGone": {
+     "t": 64.5,
+     "room": "armour",
+     "at": [
+      9.25,
+      24.45
+     ],
+     "awake": true
+    },
+    "nothingElseChanged": true,
+    "faultsBroken": [
+     "J7"
+    ],
+    "over": false,
+    "playerStoodAt": [
+     23,
+     37.4
+    ],
+    "whatDiffers": {
+     "squares": 3354,
+     "squarePixels": 4,
+     "changed": 16,
+     "share": 0.0048,
+     "meanDifferenceOfAll": 1.1,
+     "box": [
+      0.641,
+      0.186,
+      0.679,
+      0.395
+     ],
+     "meanDifference": 61.1,
+     "greatestDifference": 92.4,
+     "brightnessInFirst": 96.4,
+     "brightnessInSecond": 35.2
+    },
+    "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "tablet-whole",
+   "setting": "desktop",
+   "what": "extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault",
+   "result": "PASS",
+   "measured": {
+    "places": 28,
+    "whole": 28,
+    "cut": [],
+    "theRest": {
+     "greatestShareThatDiffers": 0.013
+    },
+    "notBeforeAWakeOrFault": [],
+    "nights": 6,
+    "picture": null,
+    "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
+    "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
+   },
+   "commit": "dbf3a3a"
+  },
+  {
+   "kind": "cameras",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the cameras",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 13
+   },
+   "commit": "dbf3a3a"
   }
  ],
  "run": {
@@ -33867,15 +33867,15 @@
    "setting": "desktop",
    "seed": 1,
    "look": "full",
-   "nights": 14,
+   "nights": 13,
    "measure": {
     "notBlack": "half of the picture or more brighter than 16 of 255",
     "itsOwn": "nearest other camera 4 of 255 or more apart",
     "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
    },
-   "commit": "43812e4",
-   "pass": 12,
-   "fail": 1,
+   "commit": "dbf3a3a",
+   "pass": 13,
+   "fail": 0,
    "notTested": 0
   },
   "flow@quest": {
