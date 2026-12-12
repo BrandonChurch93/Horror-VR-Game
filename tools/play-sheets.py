@@ -169,16 +169,16 @@ def catch(setting="desktop", way="seen"):
         for k, (i, f) in enumerate(lit):
             head = f"{l['result']}. {name[0].upper() + name[1:]}, seed {m['seed']}. " if k == 0 else ""
             cells.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{head}{f['since']:.2f} s into the catch: it covers {pct(f['covers'])} of the frame. Mean brightness {f['brightness']} of 255."})
-        while len(cells) % 5: cells.append({"blank": True})
-        dark = [(i, f) for i, f in enumerate(m["frames"]) if f["black"]]
+        dark = [(i, f) for i, f in enumerate(m["frames"]) if f["black"]]; ends = []
         if dark:
             i, f = dark[0]; ends.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{name[0].upper() + name[1:]}: the black, {f['since']:.2f} s into the catch. {pct(f['shareBrighterThan16'])} of the picture is brighter than 16 of 255."})
         t = m.get("title") or {}
         ends.append({"file": pic(f"catch-{cid}-{way}-title{tag}"), "words": f"Then the title. Its line on the night, the game's words: '{t.get('lineOnTheNight')}'. Read from the picture: {'yes' if t.get('readFromThePicture') is True else t.get('readFromThePicture')}."})
-    cells += ends[:5] if way == "seen" else ends[:5]
+        cells += ends                                    # each creature's band of rows ends in its black and its title
+        while len(cells) % 6: cells.append({"blank": True})
     run = PLAY["run"].get("catch" + ("" if setting == "desktop" else "@" + setting), {})
     how = "the player faces the creature" if way == "seen" else "the player's back is to the creature (a catch from out of view)"
-    make({"cols": 5, "size": 15, "title": f"Horror VR Game: the frames of a catch in a row ({setting} setting, {how})",
+    make({"cols": 6, "size": 14, "title": f"Horror VR Game: the frames of a catch in a row ({setting} setting, {how})",
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Nobody here can watch video: the check stops the game's clock in the picture the catch begins in and steps it on 0.15 s a frame. Each frame was drawn twice, once with the creature left out; the squares that differ are what it covers. 'Fills the view' is held to half the frame or more at its most: that measure is the check's own, not the kit's. Nothing is drawn over a picture.",
           "cells": cells}, f"sheet-catch-{way}" + tag)
 
@@ -200,6 +200,24 @@ def meets(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each fault in the night in which it breaks first. Left, the player stood back from it, facing it; right, stood where the game stands a player at it. The words at the foot of each picture are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-faults" + tag)
 
+def dock(setting="desktop"):
+    """The three creatures in the loading dock (the first rough room), flashlight off, five metres off: as the player gets it,
+    the same brightened four times, and with the flashlight on. One sheet a Play setting."""
+    tag = "" if setting == "desktop" else "-" + setting
+    names = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}; rows = [[], [], []]
+    run = PLAY["run"]["dock" + ("" if setting == "desktop" else "@" + setting)]
+    for c in ["statue", "lamp", "listener"]:
+        l = BY.get(("dock", c, setting))
+        if not l or not os.path.exists(pic(f"dock-{c}{tag}")): continue
+        m = l["measured"]; o = m.get("off") or {}; d = o.get("differs") or {}; f2 = (o.get("fainter") or {}).get("moreThan2") or {}; on = m.get("on") or {}; dn = on.get("differs") or {}
+        rows[0].append({"file": pic(f"dock-{c}{tag}"), "words": f"{l['result']}. {names[c]} in the loading dock, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}). {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more."})
+        rows[1].append({"file": pic(f"dock-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
+        if os.path.exists(pic(f"dock-{c}-flashlight{tag}")):
+            rows[2].append({"file": pic(f"dock-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
+    make({"cols": 3, "title": f"Horror VR Game: the three creatures in the loading dock, flashlight off ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
+          "cells": rows[0] + rows[1] + rows[2]}, "sheet-dock" + tag)
+
 def dawn(setting="desktop"):
     """Dawn: the frames of the dawn in a row (0.5 s a frame), then the title with its line."""
     tag = "" if setting == "desktop" else "-" + setting
@@ -216,4 +234,4 @@ def dawn(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"dock": dock, "dock-quest": lambda: dock("quest"), "cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
