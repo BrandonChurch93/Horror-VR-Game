@@ -34,6 +34,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a hiding spot | Face it, reach to it with the left hand and pull the left trigger. |
 | Get out of a hiding spot | Left trigger. |
+| Flashlight in a hiding spot | It goes off by itself once you are in. The right trigger puts it on again; it stays as you leave it when you get out. To keep it on, switch off the row "Flashlight off once hidden" of the tuning panel. |
 | Fix a fault | Face it, reach to it with the left hand and hold the left trigger until the count is done. |
 | Pick up a thing to throw | Reach to it with the left hand and hold the left grip (the side button). It hangs from the hand while the grip is held. |
 | Throw | Swing the left hand and let the grip go in the swing. The thing flies the way the hand was moving and as fast as it moved, up to 14 metres a second (the rules' number). A hand that is at rest when it opens lets the thing fall. So does a picture that comes more than a tenth of a second late: the headset then knows where the hand is, not how fast it moves. |

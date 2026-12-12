@@ -60,6 +60,8 @@ export function installXR(o) {
     input, body, hands,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
     onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.started++; },
+    // the game's own switch, the row "Flashlight off once hidden" of the tuning panel (config/rules.json, stage.hide.lightOff; R86)
+    lightOff: () => live.stage?.hide?.lightOff !== false,
   });
 
   // The headset's own drawing numbers: `xr` in the Play setting `quest` (config/showcase.json, tiers.quest.draw.xr), when the
