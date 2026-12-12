@@ -22294,12 +22294,22 @@
      "itsRoom": true
     },
     "camInState": 0,
-    "wordsRead": "12:63 AN Ss Camera 1 of 9: Lobby Methiang broken yet.",
+    "tabletSays": {
+     "camera": 1,
+     "cameras": 9,
+     "name": "Lobby",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 1 of 9: Lobby",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AN = Camera 1 of 9: Lobby Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 87.5,
-     "shareBrighterThan16": 0.989,
+     "shareBrighterThan16": 0.988,
      "p95": 136
     },
     "nearestOther": {
@@ -22319,17 +22329,17 @@
       "what": "light on",
       "room": "lobby"
      },
-     "shareOfPictureChanged": 0.991,
+     "shareOfPictureChanged": 0.988,
      "mean": 171.1,
      "shareBrighterThan16": 1,
-     "t": 10.75,
+     "t": 9.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 9,
+    "t": 10,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22345,7 +22355,17 @@
      "itsRoom": true
     },
     "camInState": 1,
-    "wordsRead": "12:65 AM = Camera 2 of 9: Great Mall Methiag broken yet.",
+    "tabletSays": {
+     "camera": 2,
+     "cameras": 9,
+     "name": "Great Hall",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 2 of 9: Great Hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:66 AN Camera 2 of 9: Great Mall Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -22355,7 +22375,7 @@
     },
     "nearestOther": {
      "cam": 6,
-     "apart": 20.5
+     "apart": 20.4
     },
     "roomLit": {
      "switchAt": [
@@ -22365,22 +22385,22 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": {
-      "step": 21,
-      "t": 5,
+      "step": 20,
+      "t": 4.75,
       "what": "light on",
       "room": "hall"
      },
      "shareOfPictureChanged": 0.894,
      "mean": 134.4,
      "shareBrighterThan16": 1,
-     "t": 12,
+     "t": 11.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 14,
+    "t": 15,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22396,12 +22416,22 @@
      "itsRoom": true
     },
     "camInState": 2,
-    "wordsRead": "12:68 AM Camera 3 of 9: Araour hall Mething broken yet.",
+    "tabletSays": {
+     "camera": 3,
+     "cameras": 9,
+     "name": "Armour hall",
+     "clock": "12:10 AM",
+     "lines": [
+      "12:10 AM    Camera 3 of 9: Armour hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:08 AN Camera 3 of 9: Araour hell Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 71.2,
-     "shareBrighterThan16": 0.981,
+     "shareBrighterThan16": 0.982,
      "p95": 119
     },
     "nearestOther": {
@@ -22416,22 +22446,22 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": {
-      "step": 17,
-      "t": 4,
+      "step": 16,
+      "t": 3.75,
       "what": "light on",
       "room": "armour"
      },
      "shareOfPictureChanged": 0.997,
      "mean": 142.2,
      "shareBrighterThan16": 1,
-     "t": 10.25,
+     "t": 11.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 18.5,
+    "t": 20,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22447,13 +22477,23 @@
      "itsRoom": true
     },
     "camInState": 3,
-    "wordsRead": "12:63 AM = Camera 4 of 9: Sculpture court Methiag broken yet.",
+    "tabletSays": {
+     "camera": 4,
+     "cameras": 9,
+     "name": "Sculpture court",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 4 of 9: Sculpture court",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AM © Camera 4 of 9: Sculpture court Nething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 52.5,
      "shareBrighterThan16": 0.969,
-     "p95": 137
+     "p95": 136
     },
     "nearestOther": {
      "cam": 8,
@@ -22472,17 +22512,17 @@
       "what": "light on",
       "room": "sculpture"
      },
-     "shareOfPictureChanged": 0.925,
+     "shareOfPictureChanged": 0.92,
      "mean": 107.6,
      "shareBrighterThan16": 0.987,
-     "t": 10.5,
+     "t": 11.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 10.25,
+    "t": 10.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22498,12 +22538,22 @@
      "itsRoom": true
     },
     "camInState": 4,
-    "wordsRead": "12:66 AM Camera 5 of 9: Antiquities Mething broken yet.",
+    "tabletSays": {
+     "camera": 5,
+     "cameras": 9,
+     "name": "Antiquities",
+     "clock": "12:08 AM",
+     "lines": [
+      "12:08 AM    Camera 5 of 9: Antiquities",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:66 AM = Camera 5 of 9: Antiquities Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 79.7,
-     "shareBrighterThan16": 0.998,
+     "shareBrighterThan16": 0.997,
      "p95": 119
     },
     "nearestOther": {
@@ -22526,14 +22576,14 @@
      "shareOfPictureChanged": 1,
      "mean": 154.2,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 13.25,
      "beforeAnyWakeOrFault": true
     },
-    "t": 15.5,
+    "t": 16.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22549,7 +22599,17 @@
      "itsRoom": true
     },
     "camInState": 5,
-    "wordsRead": "12:09 AM = Camera 6 of 9: Paintings Mething broken yet.",
+    "tabletSays": {
+     "camera": 6,
+     "cameras": 9,
+     "name": "Paintings",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 6 of 9: Paintings",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:04 AN Camera 6 of 9: Paintings Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -22569,22 +22629,22 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": {
-      "step": 21,
-      "t": 5,
+      "step": 20,
+      "t": 4.75,
       "what": "light on",
       "room": "paintings"
      },
      "shareOfPictureChanged": 0.96,
      "mean": 139,
      "shareBrighterThan16": 1,
-     "t": 12.25,
+     "t": 11.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 19.75,
+    "t": 10.5,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22600,12 +22660,22 @@
      "itsRoom": true
     },
     "camInState": 6,
-    "wordsRead": "12:64 AM = Camera 7 of 9: Service corridor Mething broken yet.",
+    "tabletSays": {
+     "camera": 7,
+     "cameras": 9,
+     "name": "Service corridor",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 7 of 9: Service corridor",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:06 AM = Camera 7 of 9: Service corridor Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
      "mean": 111.5,
-     "shareBrighterThan16": 0.999,
+     "shareBrighterThan16": 1,
      "p95": 148
     },
     "nearestOther": {
@@ -22620,22 +22690,22 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": {
-      "step": 21,
-      "t": 5,
+      "step": 20,
+      "t": 4.75,
       "what": "light on",
       "room": "corridor"
      },
      "shareOfPictureChanged": 1,
      "mean": 186.2,
      "shareBrighterThan16": 1,
-     "t": 12,
+     "t": 11.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 10.25,
+    "t": 14.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22651,7 +22721,17 @@
      "itsRoom": true
     },
     "camInState": 7,
-    "wordsRead": "12:06 AM = Camera 8 of 9: Storage Mething broken yet.",
+    "tabletSays": {
+     "camera": 8,
+     "cameras": 9,
+     "name": "Storage",
+     "clock": "12:09 AM",
+     "lines": [
+      "12:09 AM    Camera 8 of 9: Storage",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:68 AN Camera 8 of 9: Storage Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -22671,22 +22751,22 @@
      "prompt": "E: light on",
      "lightOn": true,
      "soundInTheStep": {
-      "step": 12,
-      "t": 2.75,
+      "step": 16,
+      "t": 3.75,
       "what": "light on",
       "room": "storage"
      },
-     "shareOfPictureChanged": 0.894,
+     "shareOfPictureChanged": 0.892,
      "mean": 127,
      "shareBrighterThan16": 1,
-     "t": 9.5,
+     "t": 10.75,
      "beforeAnyWakeOrFault": true
     },
-    "t": 15,
+    "t": 19.5,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22702,11 +22782,21 @@
      "itsRoom": true
     },
     "camInState": 8,
-    "wordsRead": "12:08 AN = Camera ® of 9: Loading dock Mething broken yet.",
+    "tabletSays": {
+     "camera": 9,
+     "cameras": 9,
+     "name": "Loading dock",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 9 of 9: Loading dock",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:64 AM Camera 9 of 9: Loading dock Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
-     "mean": 73.1,
+     "mean": 73,
      "shareBrighterThan16": 0.997,
      "p95": 120
     },
@@ -22727,17 +22817,17 @@
       "what": "light on",
       "room": "dock"
      },
-     "shareOfPictureChanged": 0.962,
+     "shareOfPictureChanged": 0.964,
      "mean": 129.1,
      "shareBrighterThan16": 1,
-     "t": 11.25,
+     "t": 12.5,
      "beforeAnyWakeOrFault": true
     },
-    "t": 19.75,
+    "t": 10.75,
     "beforeAnyWakeOrFault": true,
     "nightsNeeded": 1
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22756,18 +22846,26 @@
     "saysBreaksAt": 52.75,
     "brokeAt": 52.75,
     "effect": true,
+    "tabletSays": {
+     "noPicture": [
+      "No picture.",
+      "The camera server is down."
+     ],
+     "sheet": "Broken: The cameras drop out (Security office)",
+     "name": "Lobby"
+    },
     "wordsOnThePicture": "No picture. The camera server is down.",
     "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
     "saysNoPicture": true,
     "jobSheetNamesIt": true,
     "picture": {
-     "mean": 10.6,
-     "shareBrighterThan16": 0.109,
+     "mean": 10.7,
+     "shareBrighterThan16": 0.108,
      "p95": 19
     },
-    "t": 62.75
+    "t": 66.5
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22779,7 +22877,7 @@
     "seed": 5,
     "look": "full",
     "statueThere": {
-     "t": 9.25,
+     "t": 10.25,
      "room": "sculpture",
      "at": [
       8.55,
@@ -22788,7 +22886,7 @@
      "awake": false
     },
     "statueGone": {
-     "t": 64.75,
+     "t": 64.25,
      "room": "armour",
      "at": [
       9.25,
@@ -22817,14 +22915,14 @@
       0.679,
       0.419
      ],
-     "meanDifference": 42.5,
-     "greatestDifference": 81.7,
-     "brightnessInFirst": 88.8,
-     "brightnessInSecond": 65.1
+     "meanDifference": 42.9,
+     "greatestDifference": 82.2,
+     "brightnessInFirst": 88.9,
+     "brightnessInSecond": 65
     },
     "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22845,7 +22943,7 @@
     "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
     "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
   },
   {
    "kind": "cameras",
@@ -22855,9 +22953,656 @@
    "result": "PASS",
    "measured": {
     "errors": [],
-    "nights": 13
+    "nights": 14
    },
-   "commit": "b0b2a30"
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S1",
+   "setting": "desktop",
+   "what": "switch 1, Loading dock: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "dock",
+    "stoodAt": [
+     6.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on » — a! Bt",
+     "theWholeStripReadsIt": true,
+     "ground": 10,
+     "ink": 206.3,
+     "ratio": 12.62
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 77.1,
+     "ink": 210.2,
+     "ratio": 5.59
+    },
+    "t": 24,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S2",
+   "setting": "desktop",
+   "what": "switch 2, Storage: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "storage",
+    "stoodAt": [
+     21.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on a",
+     "theWholeStripReadsIt": true,
+     "ground": 10,
+     "ink": 206.3,
+     "ratio": 12.62
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 78.1,
+     "ink": 210.5,
+     "ratio": 5.52
+    },
+    "t": 41.25,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S3",
+   "setting": "desktop",
+   "what": "switch 3, Workshop: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "workshop",
+    "stoodAt": [
+     36.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on -~- — ~~)",
+     "theWholeStripReadsIt": true,
+     "ground": 10.9,
+     "ink": 206.3,
+     "ratio": 12.56
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 80.9,
+     "ink": 217.2,
+     "ratio": 5.65
+    },
+    "t": 58,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S4",
+   "setting": "desktop",
+   "what": "switch 4, Staff room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "staff",
+    "stoodAt": [
+     46.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on ~*~ | — ~~)",
+     "theWholeStripReadsIt": true,
+     "ground": 12.8,
+     "ink": 206.4,
+     "ratio": 12.41
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 82.1,
+     "ink": 221.3,
+     "ratio": 5.76
+    },
+    "t": 18.5,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S5",
+   "setting": "desktop",
+   "what": "switch 5, Plant room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "plant",
+    "stoodAt": [
+     55.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on a light -",
+     "theWholeStripReadsIt": true,
+     "ground": 16.3,
+     "ink": 206.4,
+     "ratio": 12.12
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "al E: light off P",
+     "theWholeStripReadsIt": true,
+     "ground": 81.1,
+     "ink": 218.1,
+     "ratio": 5.67
+    },
+    "t": 37,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S6",
+   "setting": "desktop",
+   "what": "switch 6, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     7.25,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 10.4,
+     "ink": 206.3,
+     "ratio": 12.59
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 91.7,
+     "ink": 246.3,
+     "ratio": 6.23
+    },
+    "t": 54.5,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S7",
+   "setting": "desktop",
+   "what": "switch 7, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     30.55,
+     12.55
+    ],
+    "dark": "not taken: the room was lit already (the corridor has three switches for one light)",
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 90.4,
+     "ink": 246.8,
+     "ratio": 6.39
+    },
+    "t": 60.5,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S8",
+   "setting": "desktop",
+   "what": "switch 8, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     52.75,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 10.7,
+     "ink": 206.3,
+     "ratio": 12.57
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off 7 | a7",
+     "theWholeStripReadsIt": true,
+     "ground": 90.9,
+     "ink": 244.7,
+     "ratio": 6.22
+    },
+    "t": 24.25,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S9",
+   "setting": "desktop",
+   "what": "switch 9, Armour hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "armour",
+    "stoodAt": [
+     16.55,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on |",
+     "theWholeStripReadsIt": true,
+     "ground": 9,
+     "ink": 206.3,
+     "ratio": 12.69
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 76,
+     "ink": 210.1,
+     "ratio": 5.68
+    },
+    "t": 39.5,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S10",
+   "setting": "desktop",
+   "what": "switch 10, Great Hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "hall",
+    "stoodAt": [
+     28.25,
+     29.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 8.8,
+     "ink": 206.2,
+     "ratio": 12.69
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 60.3,
+     "ink": 210.1,
+     "ratio": 7.28
+    },
+    "t": 57.25,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S11",
+   "setting": "desktop",
+   "what": "switch 11, Antiquities: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "antiq",
+    "stoodAt": [
+     43.45,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 9.2,
+     "ink": 206.3,
+     "ratio": 12.68
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 76.1,
+     "ink": 210.1,
+     "ratio": 5.68
+    },
+    "t": 75,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S12",
+   "setting": "desktop",
+   "what": "switch 12, Sculpture court: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "sculpture",
+    "stoodAt": [
+     19.55,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 4.1,
+     "ink": 206.3,
+     "ratio": 13.06
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off 7",
+     "theWholeStripReadsIt": true,
+     "ground": 48,
+     "ink": 210.1,
+     "ratio": 8.73
+    },
+    "t": 91,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S13",
+   "setting": "desktop",
+   "what": "switch 13, Lobby: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "lobby",
+    "stoodAt": [
+     26.45,
+     36.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on —_",
+     "theWholeStripReadsIt": true,
+     "ground": 8.5,
+     "ink": 206.2,
+     "ratio": 12.71
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 78,
+     "ink": 210.4,
+     "ratio": 5.52
+    },
+    "t": 108.75,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S14",
+   "setting": "desktop",
+   "what": "switch 14, Security office: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "office",
+    "stoodAt": [
+     25.55,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on | = 4 a",
+     "theWholeStripReadsIt": true,
+     "ground": 56,
+     "ink": 206.9,
+     "ratio": 7.52
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "a E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 86.1,
+     "ink": 240.6,
+     "ratio": 6.47
+    },
+    "t": 124.75,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S15",
+   "setting": "desktop",
+   "what": "switch 15, Restrooms: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "rest",
+    "stoodAt": [
+     34.45,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "4 E: light on ¢",
+     "theWholeStripReadsIt": true,
+     "ground": 19.9,
+     "ink": 206.6,
+     "ratio": 11.78
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 85.3,
+     "ink": 240.1,
+     "ratio": 6.52
+    },
+    "t": 18.5,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S16",
+   "setting": "desktop",
+   "what": "switch 16, Paintings: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "paintings",
+    "stoodAt": [
+     40.45,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on |",
+     "theWholeStripReadsIt": true,
+     "ground": 8.9,
+     "ink": 206.3,
+     "ratio": 12.7
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 73.1,
+     "ink": 210.1,
+     "ratio": 5.95
+    },
+    "t": 33,
+    "roomLit": true
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "tablet-prompt",
+   "setting": "desktop",
+   "what": "stood at H9 with the tablet lifted: the prompt for E is not on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 16,
+    "spot": "H9",
+    "tabletDown": {
+     "prompt": "E: hide in here (Trolley under a dust sheet)",
+     "read": "E: hide in here (Trolley under a dust sheet)",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) Li",
+     "theWholeStripReadsIt": true,
+     "ground": 21.6,
+     "ink": 210,
+     "ratio": 12.02
+    },
+    "tabletUp": {
+     "prompt": "",
+     "read": "",
+     "readsIt": null,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": null,
+     "ground": 136.5,
+     "ink": 23,
+     "ratio": 5.09,
+     "readWhereThePromptWas": "",
+     "stateSaysTablet": true,
+     "readsThePromptOfBefore": false,
+     "readsHideInHere": false
+    }
+   },
+   "commit": "43812e4"
+  },
+  {
+   "kind": "prompts",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the prompts",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "43812e4"
   }
  ],
  "run": {
@@ -22889,13 +23634,13 @@
    "setting": "desktop",
    "seed": 1,
    "look": "full",
-   "nights": 13,
+   "nights": 14,
    "measure": {
     "notBlack": "half of the picture or more brighter than 16 of 255",
     "itsOwn": "nearest other camera 4 of 255 or more apart",
     "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
    },
-   "commit": "b0b2a30",
+   "commit": "43812e4",
    "pass": 12,
    "fail": 1,
    "notTested": 0
@@ -23517,6 +24262,29 @@
    "pass": 4,
    "fail": 0,
    "notTested": 1
+  },
+  "prompts": {
+   "setting": "desktop",
+   "seed": 5,
+   "nights": [
+    {
+     "seed": 5,
+     "look": "full",
+     "restarts": 3
+    },
+    {
+     "seed": 16,
+     "look": "full"
+    }
+   ],
+   "measure": {
+    "readsIt": "mine, not the kit's: the reader of words (tesseract) gives back the prompt's words from the plate they stand on (the middle of the frame, as wide as the words), three times bigger, nothing brightened, two letters wrong allowed; what it gives back from the whole strip is in the line too",
+    "ratio": "the words against the plate behind them as light (see `ink` in tools/play-lib.mjs); given, not a pass rule"
+   },
+   "commit": "43812e4",
+   "pass": 18,
+   "fail": 0,
+   "notTested": 0
   }
  }
 }
