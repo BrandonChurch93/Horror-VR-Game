@@ -462,8 +462,33 @@ def wall_face(r, mat='wall'):
         # All lie in this face's patch of the light sheet on a line without area: they take no texels.
         top = [(lo, CEIL), (hi, CEIL), (hi, CEIL), (lo, CEIL)]
         s0, s1 = r['lo'] - T, r['hi'] + T
+        # Where a taller room stands across the wall, its wall face rises past this ceiling, and a lid that ran to
+        # that face ended exactly in its plane: a row of single pale pixels in the taller room (request R104, the
+        # Staff room's lid seen from the Workshop). There the lid and the roof stop at the middle of the wall, 15 cm
+        # behind that face; the taller room's own lid and roof stand over the rest.
+        tall = [q for room in M['rooms'] if room['id'] != RID and room['ceil'] > CEIL + 1e-6 for q in room['rects']]
+
+        def under_taller(sa, sb, da, db):
+            x, _, z = P(r, (sa + sb) / 2, (da + db) / 2, 0)
+            return any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in tall)
+
+        cuts_s = sorted({s0, s1, lo, hi, *[v for q in tall for v in ((q[0], q[2]) if r['o'] == 'h' else (q[1], q[3])) if s0 < v < s1]})
+        cells = [(sa, sb, da, db) for sa, sb in zip(cuts_s, cuts_s[1:]) for da, db in ((-T, 0), (-2 * T, -T))]
+        if not any(under_taller(*c) for c in cells):
+            strips = [(s0, s1, -2 * T, 0)]
+        else:
+            strips = []
+            for da, db in ((-T, 0), (-2 * T, -T)):
+                for sa, sb in zip(cuts_s, cuts_s[1:]):
+                    if under_taller(sa, sb, da, db):
+                        continue
+                    if strips and strips[-1][2] == da and abs(strips[-1][1] - sa) < 1e-9:
+                        strips[-1] = (strips[-1][0], sb, da, db)
+                    else:
+                        strips.append((sa, sb, da, db))
         for h in (CEIL, CEIL + ROOF):
-            S.quad(mat, [P(r, s0, 0, h), P(r, s1, 0, h), P(r, s1, -2 * T, h), P(r, s0, -2 * T, h)], [(s0, 0), (s1, 0), (s1, 2 * T), (s0, 2 * T)], N(r, 0, -1), lay=top, kind='jacket')
+            for sa, sb, da, db in strips:
+                S.quad(mat, [P(r, sa, db, h), P(r, sb, db, h), P(r, sb, da, h), P(r, sa, da, h)], [(sa, -db), (sb, -db), (sb, -da), (sa, -da)], N(r, 0, -1), lay=top, kind='jacket')
         if r['at'] in (0, M['W'] if r['o'] == 'v' else M['H']):
             for a, b, h0, h1 in plain:
                 a, b = (s0 if a == lo else a), (s1 if b == hi else b)

@@ -64,6 +64,10 @@ height, and an outside wall has an outer skin with the same cuts as its inner fa
 texels of the light sheet and are never in sight from inside. Before them a band of moonlight ran along the top of
 a wall that faces the moon (the Restrooms' west wall, MEASURED Dec 12: 989 pixels of one still, 32.4 -> 17.3 of 255).
 
+Where a taller room stands across a wall, the lid and the roof over that wall stop at the wall's middle: run to the
+taller room's wall face they ended exactly in its plane and showed there as a row of single pale pixels (request
+R104, the Staff room's strips seen from the Workshop). The taller room's own lid and roof stand over the other half.
+
 The lid and the ceiling are made once more 0.3 m higher (the roof), which cures the last bright line under the
 ceiling. That roof stands above the room's ceiling, and the game never leaves out a part that rises above its
 room's ceiling when the room is behind walls; so the room's record says how high its roof stands (`cover`, written
