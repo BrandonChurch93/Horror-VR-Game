@@ -7,11 +7,16 @@
 // One line a check, PASS or FAIL, with the number measured, and how many headset pictures and game steps went by since
 // the line before. Nothing here waits on seconds: every wait is a number of the game's own steps (1/60 s each), so a
 // machine that needs seconds for one picture gets the same answers. The whole result is written to out/xrtest.json.
-// The night is held for the check (the door `hold` in src/xr/index.js), from the line "the night steps in the headset"
-// on: the clock on the wall steps nothing in the headset; a picture the check asks for is `--per` steps of the game (10:
-// a headset that draws six pictures a second, steadily) and every other picture is none. So every line takes the same
-// steps on a fast machine and on a slow one. Not held: the lines before that one, the flat game between leaving VR and
-// coming back (the page's own loop, not VR's), and the pages after the first (the pace, the probe), which count pictures.
+// The night is held for the check (the door `hold` in src/xr/index.js, which does nothing on a page without the check's
+// emulated headset) from the line "the night steps in the headset" up to the line about the Statue: the clock on the wall
+// steps nothing in the headset; a picture the check asks for is `--per` steps of the game (10: a headset that draws six
+// pictures a second, steadily) and every other picture is none. After each part that went by the clock on the wall the
+// held night is brought to one fixed step of its rules. So every held line takes the same steps on a fast machine and on a
+// slow one.
+// Not held, so that the night is also proven as a player gets it, by the clock on the wall: the lines up to and with "the
+// night steps in the headset"; the flat game between leaving VR and coming back; the catch, the black and the title after
+// it, and the short night to 6 AM (a night of its own); and the pages after the first (the pace, the probe), which count
+// pictures. The first night is 36,000 s long for the check, so it cannot run out under a slow machine.
 // A line that could not be judged says NOT JUDGED with the reason, and is counted apart: it is not a pass and not a fail.
 // The last line is XRTEST PASS (all passed; exit 0), XRTEST FAIL (a line failed; exit 1) or XRTEST NOT JUDGED (none failed,
 // some could not be judged; exit 2).
@@ -26,6 +31,7 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
 const a = args({ width: 1280, height: 640, seed: 1, per: 10, night: 36000 });
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10));
+const SYNC = 240;   // steps of the rules (60 s of the night) the held night is brought to after each part that went by the clock on the wall
 const size = { width: +a.width, height: +a.height };
 const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
 const emulatorVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/iwer/package.json'), 'utf8')).version;
@@ -132,6 +138,26 @@ try {
   // waits until `good(state)`, looking every `every` steps, for `most` steps of the game at the longest
   const until = async (good, most = 1200, every = 2) => { let st = await state(); const end = st.step + most; while (!good(st) && st.step < end) st = await after(every); return st; };
   const probe = () => xr(() => window.__gameXR.probe());
+  // Brings the held night to one fixed step of its rules (4 a second), so that the lines after it start from the same step on every
+  // machine: the part before went by the clock on the wall, and a slower machine is further into the night when it ends. One step a
+  // picture until the rules have just stepped, then whole pictures of 60 steps and one of the rest. Answers what it did.
+  const syncTo = async (rulesStep) => {
+    const rulesNow = () => xr(() => window.__game.night().step);
+    const first = await state(), r0 = await rulesNow(); let r = r0;
+    await xr(() => window.__gameXR.hold(true, 1));
+    for (let k = 0; r === r0 && k < 20; k++) { await after(1); r = await rulesNow(); }
+    let aim = rulesStep; while (aim < r) aim += 40;                       // already past it: the next ten seconds of the night
+    let go = 15 * (aim - r);
+    if (go >= 60) { await xr(() => window.__gameXR.hold(true, 60)); await after(go - (go % 60)); go %= 60; }
+    if (go > 0) { await xr((n) => window.__gameXR.hold(true, n), go); await after(go); }
+    const last = track(await xr((p) => window.__gameXR.hold(true, p), PER)), got = await rulesNow();
+    const did = { asked: rulesStep, from: r0, to: got, steps: last.step - first.step, fixed: aim === rulesStep && got === aim && r === r0 + 1 };
+    (out.held ??= []).push(did);
+    return did;
+  };
+  const synced = (d, where) => (d.fixed
+    ? `the held night was then brought to step ${d.to} of its rules (${where}), the same on every machine, in ${d.steps} steps`
+    : `the held night could not be brought to step ${d.asked} of its rules (it stood at ${d.from}; it is at ${d.to} now): on this machine the lines after this one may take a few steps more or less than on another`);
   const G = (f, arg) => page.evaluate(f, arg);
   // a picture as the headset is given it: read inside the page in the very frame that drew it (the test browser's own
   // screenshot takes seconds here, and the game goes on meanwhile). Answers the state of that frame.
@@ -249,13 +275,14 @@ try {
     `the check's night is ${NIGHT_LONG} s long for this page only (the game's is ${nightWas} s); this machine draws a picture in ${out.machine.msAPicture} ms here`);
   const { s: n1, night: rules1 } = await both(60);
   const dSteps = n1.step - n0.step, dNight = n1.counts.nightSteps - n0.counts.nightSteps, dAsked = n1.asked - n0.asked, dRules = rules1.step - rules0.step;
-  check('the night steps in the headset', dNight === dSteps && dAsked === dSteps && dRules >= Math.floor(dSteps / 15) - 1 && dRules <= Math.ceil(dSteps / 15) + 1 && rules1.t > rules0.t,
-    `${dSteps} steps of the clock: the night stepped ${dNight} times, the VR source was asked for the player's wish ${dAsked} times, the rules stepped ${dRules} times (4 a second), the night's clock went from ${r(rules0.t, 2)} s to ${r(rules1.t, 2)} s`,
-    'up to here the night went by the clock on the wall, as it does for a player; from here on the check holds it');
   // From here the night is held for the check: no step by the clock on the wall. A picture the check asks for is PER steps of
   // the game and every other picture is none, so each line below takes the same steps however slowly the machine draws.
   const heldAt = await xr((p) => window.__gameXR.hold(true, p), PER);
   out.hold = { per: PER, fromStep: heldAt.step, note: `from this step on, in the headset, a picture the check asks for is ${PER} steps of the game and any other picture is none` };
+  const sync1 = await syncTo(SYNC);
+  check('the night steps in the headset', dNight === dSteps && dAsked === dSteps && dRules >= Math.floor(dSteps / 15) - 1 && dRules <= Math.ceil(dSteps / 15) + 1 && rules1.t > rules0.t,
+    `${dSteps} steps of the clock: the night stepped ${dNight} times, the VR source was asked for the player's wish ${dAsked} times, the rules stepped ${dRules} times (4 a second), the night's clock went from ${r(rules0.t, 2)} s to ${r(rules1.t, 2)} s`,
+    `up to here the night went by the clock on the wall, as it does for a player; from here on the check holds it; ${synced(sync1, `${sync1.to / 4} s into the night`)}`);
 
   // ---- the body, the sticks ----
   // the map, read here as the game reads it: a long free run to walk along, and a wall to lean into
@@ -894,7 +921,7 @@ try {
   check('left alone, nothing moves the view', restM < 1e-6 && rest1.head.yaw === rest0.head.yaw && rest1.head.pitch === rest0.head.pitch && rest1.head.roll === 0, `the head moved ${r(restM * 1000, 4)} mm and turned ${r(rest1.head.yaw - rest0.head.yaw, 4)} degrees in ${rest1.step - rest0.step} steps with the sticks at rest; roll ${rest1.head.roll}`);
 
   // ---- out of VR in the middle of the night, and back in ----
-  const before = await state();
+  const before = await state(), rulesBefore = await xr(() => window.__game.night().step);
   await xr(() => window.__gameXR.leave());
   await page.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: T(120000) }).catch(() => {});
   const after0 = await state(), later = await after(30), pg = await G(() => window.__game.screen());
@@ -907,8 +934,9 @@ try {
   await page.click('#enter-vr', { timeout: T(120000) }).catch(() => {});
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: T(120000) }).catch(() => {});
   const back = await after(30), backOn = Math.hypot(back.head.x - back.game.shownX, back.head.z - back.game.shownZ);
+  const sync2 = await syncTo(rulesBefore + SYNC);
   check('back into VR in the middle of the night', back.presenting && back.phase === 'night' && back.source === 'VR sticks and hands' && backOn < 0.001 && turnApart(back.head.yaw, back.game.yaw) < 0.01 && Math.hypot(back.game.x - before.game.x, back.game.z - before.game.z) < 0.001,
-    `presenting ${back.presenting}; the game is at: ${back.phase}; the body is driven by: ${back.source}; the head stands ${r(backOn * 1000, 3)} mm from over the body and looks ${r(turnApart(back.head.yaw, back.game.yaw), 3)} degrees from the way the body faces (head ${r(back.head.yaw, 2)}, body ${r(back.game.yaw, 2)}, rig ${r(back.rig.yaw, 2)}; before leaving: head ${r(before.head.yaw, 2)}, body ${r(before.game.yaw, 2)}); the body has not moved (${r(Math.hypot(back.game.x - before.game.x, back.game.z - before.game.z) * 1000, 2)} mm)`, held ? 'the flat night held the mouse, as any flat night does; the check let it go as Esc does, then clicked Enter VR' : 'by a click on Enter VR');
+    `presenting ${back.presenting}; the game is at: ${back.phase}; the body is driven by: ${back.source}; the head stands ${r(backOn * 1000, 3)} mm from over the body and looks ${r(turnApart(back.head.yaw, back.game.yaw), 3)} degrees from the way the body faces (head ${r(back.head.yaw, 2)}, body ${r(back.game.yaw, 2)}, rig ${r(back.rig.yaw, 2)}; before leaving: head ${r(before.head.yaw, 2)}, body ${r(before.game.yaw, 2)}); the body has not moved (${r(Math.hypot(back.game.x - before.game.x, back.game.z - before.game.z) * 1000, 2)} mm)`, `${held ? 'the flat night held the mouse, as any flat night does; the check let it go as Esc does, then clicked Enter VR' : 'by a click on Enter VR'}; the flat night went by the clock on the wall; ${synced(sync2, `${(sync2.to - rulesBefore) / 4} s of the night after it left VR`)}`);
 
   // ---- the Statue and the beam in the hand (R27, end to end) ----
   // The check wakes the Statue only, stands the body a few metres from it with a clear line and the head looking at it, and
@@ -995,11 +1023,16 @@ try {
 
   // ---- the catch ----
   // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
-  // The creature is held in the face for as long as the check needs: it comes over 8 s instead of
+  // From here to the end of this page the night is not held: the catch, the black after it, the title and the short night to 6 AM go
+  // by the clock on the wall, as they do for a player, with the pictures drawn between two steps as a player sees them. The long
+  // night cannot run out under them, and the last of them is a night of its own.
+  // The creature is held in the face for as long as the check needs, at any picture rate: it comes over 40 s instead of
   // 1.2 s (the rules' own way of coming, slower), and once it has come the check pushes the end of the catch out ahead of
   // itself at every look, until it has read a picture of it with the head turned three ways. Then it lets the catch end.
-  const FACE = 8, WANT = 3;
+  const FACE = 40, WANT = 3;
   mustBe = null;                                                 // from here the night ends because the check asks it to
+  const freed = track(await xr(() => window.__gameXR.hold(false)));
+  out.hold.untilStep = freed.step; out.hold.after = 'the catch, the black and title after it and the night to 6 AM go by the clock on the wall';
   await xr((f) => { window.__gameXR.rules.stage.catch.face = f; return window.__gameXR.wake(); }, FACE);
   await press('right', 'trigger');                               // flashlight off
   await headTo(0, 1.6, 0, 100, -15);
@@ -1034,14 +1067,14 @@ try {
   const facesOk = faces.length >= WANT && faces.every((f) => f.off < 12 && Math.abs(f.far - C.reach) < 0.12 && f.dark === 0);
   check('the catch: the creature is in the face wherever the player looks', !!who && who.reason === 'caught' && facesOk,
     who ? `caught by: ${who.caughtBy}; ${faces.length} pictures of it in the face were read (${WANT} wanted): ${faces.map((f) => `step ${f.steps} of the catch, head turned ${r(f.headYaw, 0)} and tipped ${r(f.headPitch, 0)} degrees: its head ${r(f.far, 2)} m from the eyes, ${r(f.off, 1)} degrees off the middle of the view`).join('; ')}` : `no catch came in ${tries} tries`,
-    `the rules end it ${C.reach} m from the eyes; for the check it comes over ${FACE} s and stays until ${WANT} pictures are read, not ${C.face} s`);
+    `the rules end it ${C.reach} m from the eyes; for the check it comes over ${FACE} s and stays until ${WANT} pictures are read, not ${C.face} s; the night is not held here or after: it goes by the clock on the wall, as it does for a player`);
   // now the catch may end: the face is over in a third of a second, and the black after it stays until a picture of it is read
   await xr(([turn]) => { const c = window.__gameXR.rules.stage.catch, k = window.__gameXR.state().catch; if (k) c.face = k.steps / 60 - turn + 0.3; c.black = 3600; }, [C.turn]);
   // black, then the title with the one line on how the night ended
   // Every picture from here on is read in the frame that drew it, with the state of that frame, until one is black
   // or the catch is over. (Reading the picture after the one whose state said "black" read a picture already coming up.)
   let blackPic = null;
-  for (let k = 0; k < 600; k++) { const p = await xr(() => window.__gameXR.probe(true)); track(p.state); if (p.state.phase !== 'caught') break; if (p.state.veil.dark >= 1) { blackPic = p; break; } }
+  for (let k = 0; k < 600; k++) { const p = await probe(); track(p.state); if (p.state.phase !== 'caught') break; if (p.state.veil.dark >= 1) { blackPic = p; break; } }
   await xr((b) => { window.__gameXR.rules.stage.catch.black = b; }, C.black);                    // the black has been read: on to the title
   const title2 = await until((s) => s.phase === 'title' && s.words.screen === 'title' && s.veil.dark < 0.01, 900, 2);
   const pg2 = await G(() => window.__game.screen());
