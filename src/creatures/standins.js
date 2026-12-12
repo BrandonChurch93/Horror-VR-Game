@@ -24,14 +24,16 @@ function ball(rx, ry, rz, color, glow = 0) {
   return m;
 }
 
-// 3.0 m and far too thin: dark suit, bronze egg head, bronze hands at the knees
-function statue(H) {
-  const root = new THREE.Group(), suit = '#1b1a1c', bronze = '#6e5a3c', hip = H * 0.485, sh = H * 0.84;
+// 3.0 m and far too thin: dark suit, bronze egg head, long bronze hands that end at the knees.
+// S: config/rules.json stage.statue: the bronze's colour and the size of a hand (R135). The finger tips stay where they were:
+// a longer hand takes its length from the sleeve.
+function statue(H, S) {
+  const root = new THREE.Group(), suit = '#1b1a1c', bronze = S.bronze, hip = H * 0.485, sh = H * 0.84, reach = H * 0.47 + 0.22, sleeve = reach - S.hand[1] + 0.02;   // reach: shoulder to finger tips
   const body = new THREE.Group(); body.position.y = hip; root.add(body);          // leans and sways from the hips
   const torso = part(0.36, sh - hip + 0.04, 0.2, suit, 0.05); torso.position.y = (sh - hip) / 2; body.add(torso);
   const neck = new THREE.Group(); neck.position.y = sh - hip + 0.04; body.add(neck);
   const head = ball(0.13, 0.2, 0.15, bronze, 0.18); head.position.y = H - sh - 0.24; neck.add(head);
-  const arms = [-1, 1].map((sx) => { const a = limb(0.075, H * 0.47, 0.09, suit, 0.05); a.position.set(sx * 0.225, sh - hip - 0.03, 0); const hand = part(0.07, 0.24, 0.05, bronze, 0.18); hand.position.y = -H * 0.47 - 0.1; a.add(hand); body.add(a); return a; });
+  const arms = [-1, 1].map((sx) => { const a = limb(0.075, sleeve, 0.09, suit, 0.05); a.position.set(sx * 0.225, sh - hip - 0.03, 0); const hand = part(S.hand[0], S.hand[1], S.hand[2], bronze, 0.18); hand.position.y = -reach + S.hand[1] / 2; a.add(hand); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
   // cloth: the suit's own materials, which a camera's picture draws lighter (see onCamera below)
   const cloth = [torso, ...arms.map((a) => a.children[0]), ...legs.map((l) => l.children[0])].map((m) => m.material);
@@ -83,7 +85,7 @@ const turnTo = (from, to, most) => { let d = (to - from) % TAU; if (d > Math.PI)
 export function buildCreatures(map, rules) {
   const group = new THREE.Group(); group.name = 'night creatures';
   const tall = Object.fromEntries(map.creatures.map((c) => [c.id, c.tall]));
-  const rigs = [statue(tall.statue), lamplighter(tall.lamplighter ?? tall.lamp, rules.lamp.lampR, rules.stage.lantern), listener(tall.listener)];
+  const rigs = [statue(tall.statue, rules.stage.statue), lamplighter(tall.lamplighter ?? tall.lamp, rules.lamp.lampR, rules.stage.lantern), listener(tall.listener)];
   // the Statue stands on its plinth until it wakes: the height of whatever it was set on
   const wake = map.creatures.find((c) => c.id === 'statue').wake;
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
@@ -93,9 +95,11 @@ export function buildCreatures(map, rules) {
   const st = rigs.map((_, i) => ({ yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
-  // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the Statue,
-  // which stays a dark figure carried by what is lit behind it, and not the Lamplighter's bulb, which is drawn as it is.
+  // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
+  // Lamplighter's bulb, which is drawn as it is. Of the Statue the bronze takes it, the head and the hands (R135), and the suit
+  // does not: it stays a dark figure, and where nothing is lit behind it the bronze is what is seen of it.
   for (const r of [rigs[1], rigs[2]]) r.root.traverse((o) => { if (o.material?.isMeshStandardMaterial) floorLit(o.material); });
+  if (rules.stage.statue.floor) for (const m of rigs[0].metal) floorLit(m);
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
