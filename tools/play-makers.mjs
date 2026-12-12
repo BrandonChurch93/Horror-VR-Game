@@ -47,7 +47,7 @@ export async function run(ctx, opt = {}) {
   const LIST = all.things.makers.things, H = rules.hand;
   // a seed whose Listener wakes last (it comes to every noise) and whose first creature is not the Lamplighter
   const seed = opt.seed ?? 9;
-  const errors = [], nights = [];
+  const errors = [], nights = [], WAKE = Math.min(...rules.wakes);
   const res = {}, thrown = {}, tries = {}, triesT = {};
   const list = (v) => [].concat(v ?? []);
   const NEAR = [0, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8];                  // to use a thing by hand: as near as a body can stand, but not near enough to knock it
@@ -58,7 +58,9 @@ export async function run(ctx, opt = {}) {
     await fresh();
     for (const n of LIST) {
       if (!codes.includes(n.code)) continue;
-      if ((await P.last()).over) await fresh();
+      // every thing is tried while the three creatures are still asleep (the first wakes at WAKE s): a creature that comes
+      // would make the line depend on how fast this machine draws. A lure sounds for seconds of its own, so it gets more room.
+      { const e = await P.last(), need = (n.kind === 'lure' && !doThrows ? (H.lure?.[n.code] ?? 0) : 0) + 8 * m; if (e.over || e.t > WAKE - need) await fresh(); }
       const [mx, mz] = n.at, s0 = await P.stepNow(); say(n.code, doThrows ? 'throw' : n.kind, 'night at', (await P.last()).t, 's');
       if (doThrows) {
         const A = approaches(mx, mz, H.bump + 0.15, NEAR)[0];

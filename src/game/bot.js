@@ -11,7 +11,15 @@ import { makeWalker } from './walk.js';
 // Things that make a noise: a person steps round them or does not. The scripted player's chance of a knock (its bumpRun,
 // bumpWalk and bumpAuto) is rolled once for each thing each time it comes near: careful, it slows to a sneak and passes;
 // careless, it keeps its pace and the body knocks it.
-export function makeBot({ sim, nav, body, skill, rules }) {
+// While it fixes a fault it looks at the fault, as a person does, and the beam leaves the Statue for as long: every skill does, as
+// soon as it stands at the fault and until the fault is fixed or its head wants something else (its head, the Round 15 scripted
+// player, decides when to leave a fault). stare (off; `npm run bot -- --dry N --stare`, a what-if that does not ship) is the old
+// way: its eyes stay on the Statue, so a fault to one side of its view is never taken and it stands there for minutes.
+// back and near are what-ifs of tools/bot.mjs (--hold, --near); they do not ship. back: with a body that keeps a hold wherever the
+// view points, it looks at the fault to take it and then puts its eyes and beam back on the Statue. near: it does not look at the
+// fault while the Statue is awake, held by its beam, and near enough to reach it before the fault is fixed (the Statue's chase
+// speed times the seconds the fault still needs and half a second more); it holds the Statue instead and fixes nothing.
+export function makeBot({ sim, nav, body, skill, rules, stare = false, back = false, near: nearStatue = false }) {
   const TURN = 9 * BODY_DT, hand = rules.hand;                 // how fast the body turns (radians a body step)
   const walker = makeWalker(body, nav);
   let dice = null, cool = 0, near = new Map(), camT = 0;
@@ -49,10 +57,15 @@ export function makeBot({ sim, nav, body, skill, rules }) {
       else if (have && want.kind === 'hide') tap(i, 40);
       else if (have && want.kind === 'switch') tap(i, 40);
 
-      // eyes: on the Statue while the beam is to hold it (but for a glance to press something), else on the thing in hand, else where the feet go
+      // eyes: on the Statue while the beam is to hold it (but for a glance to press something, and while a fault is fixed), else on the thing in hand, else where the feet go
       let look = null;
       const quick = want && want.kind !== 'job' && !have && dGoal < hand.use && cool === 0;   // a glance away to press a switch or open a hiding spot
-      if (w.aim >= 0 && night.C[w.aim].awake && !quick) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; }
+      let fixing = !stare && want && want.kind === 'job' && dGoal < hand.use;                     // eyes on the fault while it is fixed
+      if (fixing && w.aim >= 0 && night.C[w.aim].awake) {
+        if (back && have && P.fixing >= 0) fixing = false;
+        if (nearStatue) { const c = session.creature(w.aim, 1), j = night.jobs[w.fix]; if (Math.hypot(c.x - b.x, c.z - b.z) <= rules.statue.chase * (j.secs - j.prog + 0.5)) fixing = false; }
+      }
+      if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; }
       else if (want && dGoal < hand.use) look = face;
       else if (to) look = to;
       if (look && Math.hypot(look[0] - b.x, look[1] - b.z) > 0.05) { const d = wrap(yawTo(look[0] - b.x, look[1] - b.z) - b.yaw); i.turn[0] = Math.max(-TURN, Math.min(TURN, d)); }

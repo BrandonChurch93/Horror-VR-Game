@@ -34,15 +34,18 @@
 // The words for what the hand does are the source's own (R23): a keyboard says "E" and "Click", a headset "left trigger" and
 // "left grip". A source may carry `words`: one of the names below, or a table of its own with the same six lines. With none,
 // the keyboard's words are shown. use: the press that acts; hold: the same, held; grab: the pick up and the throw;
-// start: the title's line; help: the lines under it.
+// start: the title's line; help: the lines under it; tune: the tuning panel's title, which names the key that shows it (R46;
+// left out, the title is the one word "Tuning").
 export const WORDS = {
   keys: {
     use: 'E', hold: 'Hold E', grab: 'Click', start: 'Click to start the night',
     help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
+    tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
   headset: {
     use: 'Left trigger', hold: 'Hold the left trigger', grab: 'Left grip', start: 'Pull a trigger to start the night',
     help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use, and hold it to fix.  Left grip: pick up, then throw.  X: tablet.'],
+    tune: 'Tuning',
   },
 };
 export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;

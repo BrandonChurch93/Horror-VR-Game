@@ -135,7 +135,8 @@ export async function run(ctx, opt = {}) {
       const s = T.switches.find((q) => q.i === i) ?? T.switches[i];
       for (let k = 0; k < 3 && !pic[i]?.after; k++) {
         const n = await P.last();
-        if (n.over || n.effects.dark || n.lit.includes(s.room) || n.resting.includes(s.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); T = await P.things(); }
+        // a new night unless no room's light is on: the picture before E is then the dark the player stands in
+        if (n.over || n.effects.dark || n.lit.length > 0 || n.resting.includes(s.room) || n.t > 20 || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); T = await P.things(); }
         const s0 = await P.stepNow();
         await P.put(s.node[0], s.node[1], s.x, s.z);
         await P.screenIs(() => /light on/.test(window.__game.screen().prompt), null, 8);

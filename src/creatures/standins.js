@@ -129,12 +129,14 @@ export function buildCreatures(map, rules) {
       }
     });
   }
+  const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
+  const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
   // puts each one where it is for this picture
   function place(at) {
     glow();
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i];
-      r.root.visible = c.awake || i === 0;                 // the other two wait in their crates until they wake
+      r.root.visible = (c.awake || i === 0) && !out.has(i);                 // the other two wait in their crates until they wake
       r.root.position.set(c.x, i === 0 ? plinth * (c.awake ? c.up ?? 0 : 1) : 0, c.z);       // up: how much of the step down from the plinth is still to come
       r.root.rotation.set(0, s.yaw, 0);
     });
@@ -158,5 +160,5 @@ export function buildCreatures(map, rules) {
   const headAt = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
   function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); }); }
-  return { group, rigs, step, place, lunge, reset, heights: [0, 1, 2].map(tallOf) };
+  return { group, rigs, step, place, lunge, reset, leaveOut, heights: [0, 1, 2].map(tallOf) };
 }

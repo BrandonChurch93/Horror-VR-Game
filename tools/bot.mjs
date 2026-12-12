@@ -21,7 +21,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), '
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 
 // the rules' world and the body in Node, as the game builds them in the browser
-async function nodeGame() {
+async function nodeGame({ stare = false, anyFace = false, hold = false, near = false } = {}) {
   const { createSim, SKILLS } = await import('../src/sim/night.js');
   const { loadWorld } = await import('./lib/world-node.mjs');
   const { makeBody } = await import('../src/game/body.js');
@@ -31,7 +31,7 @@ async function nodeGame() {
   const sim = createSim(W), nav = W.nav, map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
   const free = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/free.u8')));
   const cfg = structuredClone(rules); delete cfg._from;
-  const player = (skill) => { const body = makeBody({ nav, map, free, sight: W.sight, rules }); return { body, source: makeBot({ sim, nav, body, skill: SKILLS[skill], rules }) }; };
+  const player = (skill) => { const body = makeBody({ nav, map, free, sight: W.sight, rules, anyFace, keepHold: hold }); return { body, source: makeBot({ sim, nav, body, skill: SKILLS[skill], rules, stare, back: hold, near }) }; };
   return { sim, nav, map, cfg, SKILLS, player, open: (p, skill, seed) => openSession({ sim, nav, map, rules, seed, body: p.body, source: p.source, brain: skill }) };
 }
 
@@ -42,10 +42,23 @@ if (arg('dry', false)) {
   //              the body does not have to turn its view to it, nor look away to press a thing
   // --hands      the hands act as soon as the scripted player means them to and the rules allow the reach (config hand.reach), as the
   //              simulator's player's do: no walking up to the thing, no turning to face it, no standing still first
-  const noKnocks = !!arg('no-knocks', false), aim = !!arg('aim', false), hands = !!arg('hands', false);
+  // --stare      the old way of the scripted body: its eyes stay on the Statue while it means to hold it, also at a fault. A fault
+  //              to one side of its view is then never taken, and it stands there for minutes (the test's own fault, not a player's)
+  // --anyface    keyboard and mouse, what if: the hand takes the fault the body stands at wherever the view points (inside the
+  //              hand's reach), so the key can be held with the beam left on the Statue. It is run with --stare
+  // --beam N     a headset, what if (with --aim): the flashlight is in the right hand and stays on the Statue while the view and the
+  //              left hand go to a fault or a switch, as long as the beam is within N degrees of the view; past N it stops at N.
+  //              The beam is still tested from the body's own place to the Statue's own place
+  // --hold       keyboard and mouse, what if: once the use key holds a fault the hold goes on while the key is down and the body stands
+  //              still in reach, wherever the view points. The scripted body looks at the fault to take it, then looks back at the Statue
+  // --near       keyboard and mouse, what if, a way of playing: the scripted body does not look at a fault while the Statue is awake,
+  //              held by its beam and near enough to reach it before the fault is fixed; it holds the Statue and fixes nothing
+  const hold = !!arg('hold', false), near = !!arg('near', false);
+  const noKnocks = !!arg('no-knocks', false), aim = !!arg('aim', false), hands = !!arg('hands', false), stare = !!arg('stare', false), anyFace = !!arg('anyface', false);
+  const beam = arg('beam', false) === false ? null : Number(arg('beam', 180)), cosBeam = beam == null ? -2 : Math.cos(beam * Math.PI / 180), sinBeam = beam == null ? 0 : Math.sin(beam * Math.PI / 180);
   if (noKnocks) { rules.hand.bump = -1e6; rules.hand.brush = -1e6; rules.hand.auto = -1e6; }
-  const ifs = [noKnocks && 'no-knocks', aim && 'aim', hands && 'hands'].filter(Boolean);
-  const G = await nodeGame(), { sim, cfg, SKILLS } = G;
+  const ifs = [noKnocks && 'no-knocks', aim && 'aim', beam != null && 'beam' + beam, hands && 'hands', stare && 'stare', anyFace && 'anyface', hold && 'hold', near && 'near'].filter(Boolean);
+  const G = await nodeGame({ stare, anyFace, hold, near }), { sim, cfg, SKILLS } = G;
   const n = Number(arg('dry', 40)) || 40, first = Number(arg('seed', 1)), only = arg('skill', null), t0 = Date.now(), out = { nights: n, firstSeed: first, whatIf: ifs.length ? ifs : null, players: {} };
   for (const skill of only ? [only] : ['careless', 'average', 'careful']) {
     const p = G.player(skill), body = p.body;
@@ -54,7 +67,15 @@ if (arg('dry', false)) {
       const human = body.human;
       body.human = () => {
         const h = human(), night = now.night, w = night.wish;
-        if (aim && w.aim >= 0 && night.C[w.aim].awake) { h.fx = G.nav.x[night.C[w.aim].node] - h.x; h.fy = G.nav.y[night.C[w.aim].node] - h.y; }
+        if (aim && w.aim >= 0 && night.C[w.aim].awake) {
+          // toward the creature's own place; with --beam, no further from the view than the angle
+          const c = night.C[w.aim], dx = c.px - h.x, dy = c.py - h.y, d = Math.hypot(dx, dy), v = Math.hypot(h.fx, h.fy);
+          if (d > 1e-6 && v > 1e-6) {
+            const vx = h.fx / v, vy = h.fy / v, cos = (dx * vx + dy * vy) / d, side = Math.sign(vx * dy - vy * dx) || 1;
+            if (cos >= cosBeam) { h.fx = dx / d; h.fy = dy / d; }
+            else { h.fx = vx * cosBeam - vy * sinBeam * side; h.fy = vy * cosBeam + vx * sinBeam * side; }
+          }
+        }
         if (hands) { if (w.sw >= 0) h.sw = w.sw; if (w.hide >= 0) h.hide = w.hide; if (w.leave) h.leave = true; if (w.fix >= 0 && night.jobs[w.fix]?.fixedAt < 0) h.fix = w.fix; }
         return h;
       };
@@ -76,7 +97,7 @@ if (arg('dry', false)) {
   }
   out.seconds = +((Date.now() - t0) / 1000).toFixed(1);
   const part = arg('part', null);                  // --part <word>: more seeds of the same thing, kept beside the first run (out/bot-dry-more-<word>.json)
-  const file = part ? `out/bot-dry-more-${part}.json` : ifs.length ? `out/bot-dry-${ifs.join('-')}.json` : 'out/bot-dry.json';
+  const file = part && ifs.length ? `out/bot-dry-${ifs.join('-')}-part-${part}.json` : part ? `out/bot-dry-more-${part}.json` : ifs.length ? `out/bot-dry-${ifs.join('-')}.json` : 'out/bot-dry.json';
   fs.writeFileSync(path.join(ROOT, file), JSON.stringify(out, null, 1));
   console.log(`BOT DRY DONE in ${out.seconds} s (${file})`);
   process.exit(0);
@@ -105,7 +126,8 @@ try {
     if (p.hidden) k.push('hidden in ' + p.hidden);
     if (p.tablet) k.push('tablet up');
     if (p.holding) k.push('carrying ' + p.holding);
-    for (const c of near) k.push(`${c.id} ${c.mode === 'patrol' ? 'near' : 'hunting near'}`);
+    // the name says how near the creature is by the rules, not that it is in the picture: the scripted player looks where it walks
+    for (const c of near) k.push(`${c.id} ${c.mode === 'patrol' ? 'on patrol' : 'hunting'} within 9 m, in view or not`);
     if (n.lit.length) k.push('a room light on');
     if (n.effects.strobe || n.effects.haze || n.effects.water.length || n.effects.dark) k.push('a fault at work');
     return k;
