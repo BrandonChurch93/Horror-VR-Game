@@ -12,6 +12,12 @@
 # the room's picture (references/rooms/room_hall.jpg):
 # four legs, the spine with its spikes, seven pairs of ribs, the skull, two tusks, the hips and the tail. It joins
 # `plaster`, so it costs no draw call. The map and the grey box have the dais only.
+# The three wolves of the east diorama are this file's own pieces too (the lead's ruling of Dec 12, 2:00 PM MT, for the
+# film's moment T3, "among the stuffed wolves"): STAND-INS, each a plain solid of blocks (body, chest, head, muzzle,
+# ears, legs) with a round neck and tail, in the wall's plaster, so they cost no draw call and are the colour of the
+# room's stone, not of fur. They stand on the diorama's ground (the top of its wooden base, 0.9 m up) in a row west of
+# where the hidden player stands (H16: 38.6, 14.0), none nearer than 0.9 m, none between that place and the look point
+# (37.6, 17.8) or on the way out to the east. The map and the grey box have the empty glass box only.
 # The look-only balcony of the plan is in no data file and is not made here.
 # PARTS (request R123 of the Play settings builder, Dec 12): the roof's iron bars (`metal`) join `wood` and the roof's
 # glass joins the cases' glass (`case`), so the room draws five parts and not seven. The cost: the bars wear the room's
@@ -85,3 +91,31 @@ def pieces(R):
     for s in (-1, 1):
         run([(head[0] - 0.26, head[1] - 0.55, zc + s * 0.14), (x0 + 0.52, 1.75, zc + s * 0.34),
              (x0 + 0.26, 1.18, zc + s * 0.46), (x0 + 0.20, 1.42, zc + s * 0.30)], [0.07, 0.055, 0.04])
+    wolves(R)
+
+
+def wolves(R):
+    """Three stand-in wolves in the east diorama: (x, z) of the body's middle on the map, the way it faces in degrees
+    (0 east, 90 south: towards the glass and the hall), and how the head is carried."""
+    import math
+    tube, obox = R['tube'], R['obox']
+    box = next(f for f in R['M']['furn'] if f['id'] == 'diorama_e')
+    ground = min(0.9, box['h'] * 0.4)                      # the top of the diorama's base, as the shared builder makes it
+    M, UP = 'plaster', (0.0, 1.0, 0.0)
+    for cx, cz, turn, head in ((36.75, 13.85, 12.0, 'level'), (35.35, 14.20, 25.0, 'low'), (33.45, 13.80, 5.0, 'high')):
+        a = math.radians(turn)
+        F, Sd = (math.cos(a), 0.0, math.sin(a)), (-math.sin(a), 0.0, math.cos(a))      # forward and to its right
+        at = lambda f, y, s=0.0: (cx + F[0] * f + Sd[0] * s, ground + y, cz + F[2] * f + Sd[2] * s)
+        blk = lambda f, y, s, hf, hy, hs, skip='': obox(M, at(f, y, s), F, UP, Sd, hf, hy, hs, skip)
+        for f in (0.30, -0.30):                             # four legs, from the ground into the body
+            for s in (-0.09, 0.09):
+                blk(f, 0.22, s, 0.035, 0.22, 0.035, 'yY')
+        blk(0.0, 0.58, 0.0, 0.40, 0.16, 0.12)               # the body
+        blk(0.30, 0.62, 0.0, 0.17, 0.19, 0.14)              # the chest and shoulders, 0.81 m high
+        hf, hy = {'level': (0.66, 0.86), 'low': (0.70, 0.60), 'high': (0.58, 1.02)}[head]
+        tube(M, at(0.40, 0.70), at(hf, hy), 0.085, 8, '')   # the neck
+        blk(hf, hy, 0.0, 0.10, 0.08, 0.085)                 # the head
+        blk(hf + 0.17, hy - 0.025, 0.0, 0.085, 0.045, 0.045, 'x')      # the muzzle
+        for s in (-0.055, 0.055):                           # the ears
+            blk(hf - 0.05, hy + 0.115, s, 0.02, 0.045, 0.028, 'y')
+        tube(M, at(-0.38, 0.66), at(-0.66, 0.36), 0.05, 8, 'b')         # the tail, hanging
