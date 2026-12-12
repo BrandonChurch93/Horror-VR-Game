@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-12T01:39:00.557Z",
-  "commit": "ef9bc5d",
+  "when": "2026-12-12T02:50:25.092Z",
+  "commit": "3ec5936",
   "gpu": false,
   "rows": [
     {
@@ -16,14 +16,14 @@
       "texturesAtReady": 38,
       "texturesAtDawn": 39,
       "nightEnded": true,
-      "loadingStepMs": 27649,
-      "readyMsWith": 35037,
-      "readyMsWithout": 3751,
+      "loadingStepMs": 28649,
+      "readyMsWith": 37463,
+      "readyMsWithout": 3641,
       "errors": 0,
       "ok": true,
       "pictures": [
-        "7f01d888e548b166",
-        "f7c09210e00cbfe8"
+        "383094ef5ecaed74",
+        "84d677850d03509c"
       ],
       "night": {
         "night": 1,
@@ -71,9 +71,9 @@
       "texturesAtReady": 55,
       "texturesAtDawn": 56,
       "nightEnded": true,
-      "loadingStepMs": 21199,
-      "readyMsWith": 30339,
-      "readyMsWithout": 4091,
+      "loadingStepMs": 21316,
+      "readyMsWith": 30853,
+      "readyMsWithout": 4073,
       "errors": 0,
       "ok": true,
       "pictures": [
