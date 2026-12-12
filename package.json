@@ -41,7 +41,8 @@
     "hidelight": "node tools/hidelight.mjs",
     "stand": "node tools/stand.mjs",
     "standcheck": "node tools/standcheck.mjs",
-    "textures": "node pipeline/assets/textures.mjs"
+    "textures": "node pipeline/assets/textures.mjs",
+    "madeout": "node tools/madeout.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
