@@ -1,5 +1,6 @@
 import { BASE, merge } from '../sim/night.js';
 import { PRE } from '../sim/presets.js';
+import { WORDS } from './input.js';
 
 // The tuning panel: hidden until the ` key (or ?tune=1). It shows the Round 15 knobs (wake times, music distance, speeds, hearing
 // and sight) with the Easy, Balanced and Hard presets and the "first night" switch, changes them while the night runs, and saves a
@@ -23,7 +24,8 @@ export function buildTuning(c) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const panel = el('div', 'position:fixed;right:10px;top:10px;bottom:10px;width:360px;overflow:auto;padding:10px 12px;background:rgba(8,8,10,.92);border:1px solid #444;color:#d8d2c4;font:12px/1.4 system-ui,sans-serif;z-index:5');
   panel.id = 'tuning'; panel.style.display = c.show ? 'block' : 'none';
-  panel.append(el('div', 'font-weight:600;font-size:14px;margin-bottom:6px', 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)'));
+  const title = el('div', 'font-weight:600;font-size:14px;margin-bottom:6px', WORDS.keys.tune);          // names the key of whatever fills the intent (R23, R46): source() below
+  panel.append(title);
   const fields = {}, changes = [], late = c.live.stage.firstNight;
   let preset = 'balanced', firstNight = false, record = null;
   const presetOf = (k) => merge(BASE, PRE[k]);
@@ -52,6 +54,7 @@ export function buildTuning(c) {
   const mark = () => { for (const k of Object.keys(buttons)) buttons[k].style.borderColor = k === preset ? '#e6c79a' : '#555'; };
   const fn = el('label', 'display:block;margin:6px 0'); const fb = document.createElement('input'); fb.type = 'checkbox';
   fb.onchange = () => { const d = fb.checked ? late : -late; firstNight = fb.checked; for (const p of ['wakes.1', 'wakes.2']) apply(p, get(c.live, p) + d, 'first night'); };
+  const setFirstNight = (on) => { if (!!on !== fb.checked) { fb.checked = !!on; fb.onchange(); } return fb.checked; };
   fn.append(fb, ' First night: the second and third wake come a minute later'); panel.append(fn);
   for (const [head, rows] of KNOBS) {
     panel.append(el('div', 'margin-top:8px;color:#e6c79a', head));
@@ -86,7 +89,12 @@ export function buildTuning(c) {
     note.textContent = `Saved: ${a.download}`;
   };
   return {
-    panel, log, apply, usePreset,
+    panel, log, apply, usePreset, setFirstNight,
+    // what the panel shows, without the page: its title, the presets and the one in force, the first-night switch, and every number in its groups
+    rows: () => ({ title: title.textContent, presets: Object.keys(buttons), preset, firstNight, shown: panel.style.display !== 'none',
+      groups: KNOBS.map(([head, rows]) => ({ head, rows: rows.map(([path, label]) => ({ path, label, value: get(c.live, path) })) })) }),
+    show(on = true) { panel.style.display = on ? 'block' : 'none'; return on; },
+    source(words) { title.textContent = words?.tune ?? 'Tuning'; },
     opened(session, night) { record = { night, settings: structuredClone(session.cfg), line: '' }; },
     closed(session, night, line) { if (record) record.line = line; },
   };

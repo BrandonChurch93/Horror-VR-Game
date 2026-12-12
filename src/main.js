@@ -289,8 +289,9 @@ async function boot() {
     return; // draws only when asked
   }
 
-  const fit = () => setFormat({ width: innerWidth, height: innerHeight });
-  addEventListener('resize', fit);
+  // a headset that is showing the game owns the picture's size: the window is fitted again when it lets go (R56)
+  const fit = () => { if (!renderer.xr.isPresenting) setFormat({ width: innerWidth, height: innerHeight }); };
+  addEventListener('resize', fit); renderer.xr.addEventListener('sessionend', fit);
   fit();
 
   if (mode === 'autopilot' || mode === 'probe') {
@@ -323,6 +324,9 @@ async function boot() {
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,
     // What a camera's picture on the tablet leaves out (kit/REQUESTS.md R15): the dust, the rooms the camera cannot see into,
     // and the loose things and casts in the other rooms that no straight line from the camera reaches (src/game/tablet.js: sees).
+    // A camera's picture is small: it is drawn from the light copies of the casts where a setting keeps them beside the models
+    // (R21, src/world/props.js). On a setting with no copies beside the models this does nothing.
+    cameraPicture: (on) => props?.lightCopies?.(on),
     hideFromCameras: ({ rooms, reach }) => {
       const out = [dust], box = new THREE.Box3();
       for (const room of built.group.children) if (!rooms.has(room.name)) out.push(room);

@@ -29,11 +29,11 @@ export async function makeGame(o) {
     next ??= keys;
     if (brain || !next?.read) return false;
     if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
-    body.words(wordsOf(filler)); screens.source(wordsOf(filler));          // the prompts and the title name this source's keys or buttons
+    body.words(wordsOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body });
-  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project);
+  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
@@ -137,8 +137,10 @@ export async function makeGame(o) {
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     creatures.place(phase === 'night' ? [0, 1, 2].map((i) => session.creature(i, alpha)) : at);
     things.show(session, nt, drop);
-    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [] });
-    screens.prompt(phase === 'night' ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
+    if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: o.cameraPicture });
+    // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
+    // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
+    screens.prompt(phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : ''); screens.say(phase === 'night' && b.steps < b.saidUntil ? b.said : '');
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0);
     if (phase === 'caught') {
       const c = live.stage.catch, s = secs(T) + alpha * BODY_DT, who = end.who, eye = v.pos;
@@ -179,7 +181,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
@@ -187,15 +189,20 @@ export async function makeGame(o) {
       hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, from: walkUp(o) })),
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o) })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
     put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
+    // for tests only: leaves creature i (0 the Statue, 1 the Lamplighter, 2 the Listener) out of every picture, or puts it back
+    leaveOut: (i, out = true) => creatures.leaveOut(i, out),
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
     // fn(phase) at every change of screen ('title', 'night', 'caught', 'dawn'), and once now with the screen that is up
     onScreen(fn) { screenListeners.push(fn); fn(phase); },
+    // the tuning panel without the page (R46), or null when none was made (tune=0): rows() is what it shows, apply(path, value) sets one number as a
+    // hand at the panel does, preset('easy' | 'balanced' | 'hard') and firstNight(true | false) are its buttons, show(true | false) shows or hides it
+    get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, show: tuning.show } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
   };
 }

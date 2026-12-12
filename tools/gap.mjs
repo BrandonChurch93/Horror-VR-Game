@@ -98,10 +98,19 @@ if (ladder) {
     const body = { won: share((e) => e.win), statue: share((e) => !e.win && e.reason === 'caught' && e.by === 'statue'), lamp: share((e) => !e.win && e.reason === 'caught' && e.by === 'lamp'),
       listener: share((e) => !e.win && e.reason === 'caught' && e.by === 'listener'), left: share((e) => !e.win && e.reason !== 'caught') };
     const simSame = share((e) => e.simulator.win), gap = +(body.won - simSame).toFixed(1);
-    const d = (a, b) => +(L[a].share - L[b].share).toFixed(1), full = L['late, placed, turns, knocks'], sum = +(full.share - L.simulator.share).toFixed(1);
+    const now = !!L['on time with all three'];           // the ladder as it is run since night-07: the scripted body acts in the step its head thinks in
+    const d = (a, b) => +(L[a].share - L[b].share).toFixed(1), full = L[now ? 'on time with all three' : 'late, placed, turns, knocks'], sum = +(full.share - L.simulator.share).toFixed(1);
     const moved = (a, b) => `Statue ${(L[a].caughtByTheStatue - L[b].caughtByTheStatue).toFixed(1)}, Lamplighter ${(L[a].caughtByTheLamplighter - L[b].caughtByTheLamplighter).toFixed(1)}, Listener ${(L[a].caughtByTheListener - L[b].caughtByTheListener).toFixed(1)}, 6 AM with a fault left ${(L[a].dawnWithAFaultLeft - L[b].dawnWithAFaultLeft).toFixed(1)}`;
-    const one = +(d('late, placed', 'late') + d('late, turns', 'late') + d('late, knocks', 'late')).toFixed(1);
-    const rows = [
+    const one = now ? +(d('on time and placed', 'on time') + d('on time and turns', 'on time') + d('on time and knocks', 'on time')).toFixed(1) : +(d('late, placed', 'late') + d('late, turns', 'late') + d('late, knocks', 'late')).toFixed(1);
+    const rows = now ? [
+      { cause: 'the Statue: the beam has to be pointed', points: d('on time', 'simulator'), losses: moved('on time', 'simulator'), realPlayer: 'meets it too',
+        why: 'the simulator\'s player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam' },
+      { cause: 'the body has a place of its own, between the points of the walking graph', points: d('on time and placed', 'on time'), losses: moved('on time and placed', 'on time'), realPlayer: 'meets it too',
+        why: 'the body is told to the rules by where it is: they count it part of the way along the link it stands nearest, and test the beam from its own place to the creature\'s own place' },
+      { cause: 'the Statue: how fast the beam comes round', points: d('on time and turns', 'on time'), losses: moved('on time and turns', 'on time'), realPlayer: 'meets it too (a hand turns faster than the scripted body)', why: 'the scripted body turns at 9 radians a second' },
+      { cause: 'knocks', points: d('on time and knocks', 'on time'), losses: moved('on time and knocks', 'on time'), realPlayer: 'meets them too, and so does the simulator\'s player', why: 'the point body knocks by the scripted player\'s own chances' },
+      { cause: 'the last three together are not their sum', points: +(sum - d('on time', 'simulator') - one).toFixed(1), losses: '', realPlayer: '', why: 'a night lost to two causes is counted once' },
+    ] : [
       { cause: 'the Statue: the beam has to be pointed', points: d('on time', 'simulator'), losses: moved('on time', 'simulator'), realPlayer: 'meets it too',
         why: 'the simulator\'s player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam, tested from the body\'s point of the walking graph' },
       { cause: 'feet and hands one rules step late', points: d('feet and hands late', 'on time'), losses: moved('feet and hands late', 'on time'), realPlayer: 'only the scripted player',
@@ -127,6 +136,35 @@ if (ladder) {
     for (const r of rows) console.log(`  ${String(r.points >= 0 ? '+' + r.points : r.points).padStart(6)}  ${r.cause.padEnd(70)} ${r.realPlayer}${r.losses ? `\n          nights lost more, in points: ${r.losses}` : ''}`);
     const H = out.table[skill].howNightsEnd, line = (k, o) => `  ${k.padEnd(28)} Statue ${String(o.statue).padStart(5)} %  Lamplighter ${String(o.lamplighter).padStart(5)} %  Listener ${String(o.listener).padStart(5)} %  6 AM with a fault left ${String(o.faultLeft).padStart(5)} %`;
     console.log('  how the nights end, of all nights:'); console.log(line('simulator', H.simulator)); console.log(line('point body, every cause', H.pointBodyWithEveryCause)); console.log(line('3D body', H.body));
+  }
+}
+// THE BODIES: the same scripted head in every way a player can hold the game. Each line is every night there is of it:
+// out/bot-dry<-name>.json and its parts (out/bot-dry-more-*.json for the body that ships, out/bot-dry-<name>-part-*.json for the rest).
+{
+  const BODIES = [
+    ['', 'keyboard and mouse: looks at the fault while it fixes it', 'the body the game has'],
+    ['stare', 'keyboard and mouse, the old scripted way: eyes held on the Statue', "the test's own fault: it stands at a fault for minutes"],
+    ['stare-anyface', 'keyboard and mouse, what if: the hand takes the fault wherever the view points', 'what if; does not ship'],
+    ['hold', 'keyboard and mouse, what if: once the key holds a fault the hold goes on wherever the view points', 'what if; does not ship'],
+    ['near', 'keyboard and mouse, what if: it holds the Statue and does not fix while the Statue could reach it first', 'what if, a way of playing; does not ship'],
+    ['aim-beam60', 'headset, what if: the beam stays on the Statue up to 60 degrees from the view', 'what if; does not ship'],
+    ['aim-beam90', 'headset, what if: up to 90 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
+    ['aim-beam120', 'headset, what if: up to 120 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
+  ];
+  const files = fs.readdirSync(path.join(ROOT, 'out'));
+  out.bodies = {};
+  console.log('\nTHE BODIES, nights won and how the rest end, in shares of all nights. MEASURED; the simulator is the Round 15 player on the same seeds.');
+  for (const skill of ['average', 'careful']) {
+    out.bodies[skill] = []; console.log(`\n${skill}`);
+    for (const [name, what, note] of BODIES) {
+      const list = files.filter((f) => (name ? f === `bot-dry-${name}.json` || f.startsWith(`bot-dry-${name}-part-`) : f === 'bot-dry.json' || /^bot-dry-more-/.test(f)) && f.endsWith('.json'));
+      const ends = new Map(); for (const f of list) for (const e of read('out/' + f).players?.[skill]?.ends ?? []) if (e.simulator) ends.set(e.seed, e);
+      const E = [...ends.values()], n = E.length; if (!n) continue;
+      const share = (f) => pct(E.filter(f).length, n), by = (k) => share((e) => !e.win && e.reason === 'caught' && e.by === k);
+      const row = { body: name || 'default', what, note, nights: n, won: share((e) => e.win), simulator: share((e) => e.simulator.win), statue: by('statue'), lamplighter: by('lamp'), listener: by('listener'), faultLeft: share((e) => !e.win && e.reason !== 'caught') };
+      row.gapPoints = +(row.won - row.simulator).toFixed(1); out.bodies[skill].push(row);
+      console.log(`  ${what.padEnd(106)} ${String(row.won).padStart(5)} %  simulator ${String(row.simulator).padStart(5)} %  gap ${String(row.gapPoints).padStart(6)}   Statue ${String(row.statue).padStart(5)}  Lamplighter ${String(row.lamplighter).padStart(5)}  Listener ${String(row.listener).padStart(5)}  fault left ${String(row.faultLeft).padStart(5)}   ${n} seeds`);
+    }
   }
 }
 fs.writeFileSync(path.join(ROOT, 'out/bot-gap.json'), JSON.stringify(out, null, 1));

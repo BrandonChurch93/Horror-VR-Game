@@ -67,9 +67,9 @@ function night(skill, seed, v) {
     const k = nh >= 0 && len > 0 ? b.budget / len : 0;
     h.x = nh >= 0 ? X[b.node] + (X[nh] - X[b.node]) * k : X[b.node]; h.y = nh >= 0 ? Y[b.node] + (Y[nh] - Y[b.node]) * k : Y[b.node];
     if (!v.placed) { h.node = b.node; h.along = nh >= 0 ? [nh, b.budget] : null; }
-    // the flashlight: on the Statue (or whatever the head means to hold it on), else the way the feet go
+    // the flashlight: on the Statue (or whatever the head means to hold it on), else the way the feet go (placed: at the creature where it is, as the game's body aims)
     let want = Math.atan2(b.fy, b.fx);
-    if (wb.aim >= 0 && n.C[wb.aim].awake) { const c = n.C[wb.aim], dx = X[c.node] - h.x, dy = Y[c.node] - h.y; if (Math.hypot(dx, dy) > 0.01) want = Math.atan2(dy, dx); }
+    if (wb.aim >= 0 && n.C[wb.aim].awake) { const c = n.C[wb.aim], at = v.placed ? n.posOf(c) : [X[c.node], Y[c.node]], dx = at[0] - h.x, dy = at[1] - h.y; if (Math.hypot(dx, dy) > 0.01) want = Math.atan2(dy, dx); }
     if (v.turns) { const d = wrap(want - b.face), most = TURN * dt; b.face += Math.max(-most, Math.min(most, d)); } else b.face = want;
     h.fx = Math.cos(b.face); h.fy = Math.sin(b.face);
     return h;
@@ -82,7 +82,10 @@ function night(skill, seed, v) {
   }
 }
 
-const STEPS = [['on time', { time: 'on' }], ['walking late', { time: 'walk late' }], ['hands late', { time: 'hands late' }], ['feet and hands late', { time: 'feet late' }], ['flashlight late', { time: 'beam late' }], ['late', {}], ['late, placed', { placed: true }], ['late, turns', { turns: true }], ['late, knocks', { knocks: true }], ['late, placed, turns, knocks', { placed: true, turns: true, knocks: true }]];
+const STEPS = [['on time', { time: 'on' }], ['walking late', { time: 'walk late' }], ['hands late', { time: 'hands late' }], ['feet and hands late', { time: 'feet late' }], ['flashlight late', { time: 'beam late' }], ['late', {}], ['late, placed', { placed: true }], ['late, turns', { turns: true }], ['late, knocks', { knocks: true }], ['late, placed, turns, knocks', { placed: true, turns: true, knocks: true }],
+  // since night-07 the game's scripted body acts in the step its head thinks in: the same three things, on time
+  ['on time and placed', { time: 'on', placed: true }], ['on time and turns', { time: 'on', turns: true }], ['on time and knocks', { time: 'on', knocks: true }],
+  ['on time with all three', { time: 'on', placed: true, turns: true, knocks: true }]];
 if (arg('rows', null)) { const want = String(arg('rows')).split(',').map((w) => w.trim()); for (let i = STEPS.length - 1; i >= 0; i--) if (!want.includes(STEPS[i][0])) STEPS.splice(i, 1); }   // --rows "on time,walking late": only these
 const out = { nights: N, firstSeed: first, players: {}, counts: {} };
 const tally = () => ({ wins: 0, statue: 0, lamp: 0, listener: 0, left: 0, fixed: 0, bumps: 0, hides: 0 });

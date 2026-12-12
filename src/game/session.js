@@ -98,6 +98,9 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     for (const e of told) story.push({ t: night.t, ...e });
     sounds = soundsOf();
     for (const fn of listeners) fn(sounds, told, session);
+    // The scripted player thinks now what it wants for the next step of the rules, so that its body does it in the quarter second
+    // before that step, as the simulator's player acts in the step it thinks in. A real player's night has no such head.
+    if (brain) night.think();
   }
 
   // one body step; every fifteenth is also a step of the rules
