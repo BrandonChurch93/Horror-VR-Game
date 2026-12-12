@@ -13,7 +13,8 @@ The court (`sculpture`) has no file here; its pieces are written in `room.py` an
 | `def pieces(R)` | the room's own pieces, added after the furniture. `R` holds `room.py`'s names: `R['S'].box('plaster', x0, y0, z0, x1, y1, z1)`, `R['lathe'](...)`, `R['obox'](...)` |
 
 Which surface a piece of furniture joins follows its kind in `data/map.json` (`KIND_PART` in `room.py`): metal, armour,
-gold, grate and rope are `metal`; oak, crate, rack and the base of a glass case are `wood`; stone, bone, sheet, fabric
+gold, grate, rope and rack (the shelving, painted metal in the room's picture of Storage, R101) are `metal`; oak, crate
+and the base of a glass case are `wood`; stone, bone, sheet, fabric
 and partitions are `plaster`.
 
 ## The budget
