@@ -21,6 +21,10 @@ export function clockText(t, nightSeconds) {
 
 // One night. `body` is the player's body (body.js), `source` fills its intent (input.js).
 // brain: null for a person; 'careless', 'average' or 'careful' lets that scripted player think for the body (the bot).
+// the fastest each creature walks in the rules (metres a second): Statue, Lamplighter, Listener
+export const topSpeeds = (cfg) => [Math.max(cfg.statue.chase, cfg.statue.patrol), Math.max(cfg.lamp.chase, cfg.lamp.patrol),
+  Math.max(cfg.listener.charge, cfg.listener.investigate, cfg.listener.patrol, cfg.listener.searchSpeed)];
+
 export function openSession({ sim, nav, map, rules, seed, body, source, brain = null }) {
   const cfg = structuredClone(rules); delete cfg._from;
   const night = sim.openNight(cfg, brain ? SKILLS[brain] : null, seed, { tell: true, wish: !!brain });
@@ -29,6 +33,21 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const doorAt = Object.fromEntries(nav.doors.map((d) => [d.code, d]));
   // where each creature was at the last two steps of the rules, to draw it between them
   const places = night.C.map((c) => { const [x, z] = night.posOf(c); return { x0: x, z0: z, x1: x, z1: z, b0: 0, b1: 0 }; });
+  // The same for the place the rules have it at, step by step, with nothing smoothed: the scripted player reads this one, as it
+  // always did (R89: what is drawn follows the rules' place; what the scripted player aims at is the rules' place itself).
+  const ruled = places.map((p) => ({ ...p }));
+  // R89. The rules keep a creature at a point of the graph and the part of the next link it has walked. When its target changes
+  // (the player crosses to another point) the next link can be another one, and the same part is then counted along it: the
+  // place swings sideways by up to a link in one step, though the point the rules read has not moved. What is drawn does not
+  // swing: it walks toward the rules' place, in a step by no more than stage.follow.slack times what the creature walked in that
+  // step. When it is further off than stage.follow.near metres, what it walked counts as stage.follow.least metres a second at
+  // the least, so that one that stands still gets there too; nearer than that, one that stands still stays where it is drawn.
+  // It is never faster than stage.follow.most times the fastest the creature walks, never left further behind than
+  // stage.follow.lag metres, and the Statue's does not move while a light is on it.
+  // trail: the point and the part of a link at the last step.
+  const nodePlace = (node) => night.posOf({ node }), follow = cfg.stage.follow ?? null;
+  const topSpeed = topSpeeds(cfg);
+  const trail = night.C.map((c) => { const [x, z] = nodePlace(c.node); return { x, z, budget: c.budget ?? 0 }; });
   const wakeAt = night.C.map((c) => map.creatures.find((m) => m.id === c.id).wake);
   const listeners = [], inputs = [], story = [];
   let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
@@ -91,9 +110,20 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     inputs.push(h);
     night.tick(h);
     night.C.forEach((c, i) => {
-      const p = places[i], [x, z] = night.posOf(c); p.x0 = p.x1; p.z0 = p.z1; p.x1 = x; p.z1 = z; p.b0 = p.b1;
+      const p = places[i], q = ruled[i], f = trail[i], [x, z] = night.posOf(c), [nx, nz] = nodePlace(c.node);
+      // how far the rules walked it in this step: from point to point, and the change in the part of the next link
+      const went = Math.max(0, Math.hypot(nx - f.x, nz - f.z) + (c.budget ?? 0) - f.budget);
+      f.x = nx; f.z = nz; f.budget = c.budget ?? 0;
+      q.x0 = q.x1; q.z0 = q.z1; q.x1 = x; q.z1 = z; q.b0 = q.b1;
+      p.x0 = p.x1; p.z0 = p.z1; p.b0 = p.b1;
+      const dx = x - p.x1, dz = z - p.z1, d = Math.hypot(dx, dz);       // d: how far the drawn place is from the rules' place
+      const least = !follow || (i === 0 && c.lit) || d <= follow.near ? 0 : follow.least * RULES_DT;
+      const may = !follow ? 0 : Math.min(Math.max(went, least) * follow.slack, Math.max(went, topSpeed[i] * follow.most * RULES_DT));
+      if (!follow || !c.awake || d <= may) { p.x1 = x; p.z1 = z; }
+      else { const k = Math.max(may, d - follow.lag) / d; p.x1 += dx * k; p.z1 += dz * k; }
       // b: how far it has come from where it waited (0 to 1). The Statue does not take a step of it while a light is on it.
       if (c.awake && p.b1 < 1 && !(i === 0 && c.lit)) p.b1 = Math.min(1, p.b1 + RULES_DT / Math.max(RULES_DT, cfg.stage.wakeStep));
+      q.b1 = p.b1;
     });
     told = night.told ?? [];
     for (const e of told) story.push({ t: night.t, ...e });
@@ -120,8 +150,8 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   // where creature i is drawn, `alpha` of the way through the current body step. A creature that has just woken comes from
   // where the map says it waited to where the rules have it, in stage.wakeStep seconds.
   const ease = (u) => u * u * (3 - 2 * u);
-  function creature(i, alpha) {
-    const c = night.C[i], p = places[i], w = wakeAt[i], k = Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
+  function creature(i, alpha, from = places) {
+    const c = night.C[i], p = from[i], w = wakeAt[i], k = Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
     if (!c.awake) return { id: c.id, awake: false, mode: c.mode, lit: c.lit, x: w.x, z: w.y, vx: 0, vz: 0, up: 1, heard: -1 };
     const e0 = ease(p.b0), e1 = ease(p.b1);
     const x0 = w.x + (p.x0 - w.x) * e0, z0 = w.y + (p.z0 - w.y) * e0, x1 = w.x + (p.x1 - w.x) * e1, z1 = w.y + (p.z1 - w.y) * e1;
@@ -157,7 +187,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   }
 
   const session = {
-    night, body, source, seed, brain, cfg, step, state, creature, R: sim.R, roomIds,
+    night, body, source, seed, brain, cfg, step, state, creature, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get over() { return night.done; }, get clock() { return clockNow(); },
