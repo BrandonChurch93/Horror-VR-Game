@@ -44,6 +44,7 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
     const rec = (window.__hand = { steps: [], nights: 0 });
     window.__game.onSounds((sounds, told, session) => {
       const s = session.state(), b = session.body.state;
+      rec.body = b;                                               // the body's own state, live: where the player stands between two steps of the rules
       rec.steps.push({
         step: s.step, t: s.t, night: session.seed, x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: +b.eye.toFixed(3), prompt: b.prompt, said: b.steps < b.saidUntil ? b.said : '',
         player: s.player, faults: s.faults, effects: s.effects, lit: s.lit, resting: s.resting, over: s.over, result: s.result,

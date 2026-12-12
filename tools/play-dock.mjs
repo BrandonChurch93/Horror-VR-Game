@@ -69,14 +69,18 @@ export function walk(a, b, keep = 0.3, cell = 0.2) {
   const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(round(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]), 3));
   return { pts, cum, metres: round(cum[cum.length - 1], 1) };
 }
-// where to look from: in the dock, OFF metres from the creature, the floor free there and the straight line clear up to a
-// metre short of it. The first that holds, going round from east in steps of five degrees.
-function lookFrom(cx, cz) {
+// where to look from: in the room, OFF metres from the creature, the floor free there and the straight line clear up to a
+// metre short of it. With `toward` (where the player stood at the last step of the rules, which is where a creature that hunts
+// the player is turned to): the nearest that holds to the line from the creature to that place, going out from it in steps of
+// five degrees to either side, so that the creature is seen from in front, as a player it comes for sees it. (Runs 1 to 4
+// went round from east, and from the side the Statue shows its arms; from in front it is a thin post.) Without it: from east.
+function lookFrom(cx, cz, toward = null) {
+  const a0 = toward ? Math.atan2(toward[1] - cz, toward[0] - cx) : 0;
   for (let k = 0; k < 72; k++) {
-    const a = k * Math.PI / 36, x = cx + Math.cos(a) * OFF, z = cz + Math.sin(a) * OFF;
+    const off = toward ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 36 : k * Math.PI / 36, a = a0 + off, x = cx + Math.cos(a) * OFF, z = cz + Math.sin(a) * OFF;
     if (!isFree(x, z) || roomAt(x, z) !== ROOM || roomAt(x + 0.3, z) !== ROOM || roomAt(x - 0.3, z) !== ROOM || roomAt(x, z + 0.3) !== ROOM || roomAt(x, z - 0.3) !== ROOM) continue;
     if (!clearWalk(x, z, cx + Math.cos(a) * 1.0, cz + Math.sin(a) * 1.0, 0.05)) continue;
-    return { x: round(x), z: round(z), degreesRoundFromEast: k * 5 };
+    return toward ? { x: round(x), z: round(z), degreesOffTheLineToWhereThePlayerStood: round(off * 180 / Math.PI, 0) } : { x: round(x), z: round(z), degreesRoundFromEast: k * 5 };
   }
   return null;
 }
@@ -173,10 +177,13 @@ export async function runIn(ctx, opt, where) {
               if (!hit) return null;
               game.put(...a.far);
               const s = n.creatures.find((q) => q.id === 'listener');
-              return { t: e.t, knocked: hit, sting: !!e.sounds.sting, huntStarts: [].concat(e.sounds['hunt starts'] ?? []).map((q) => q.who), listenerAt: [s.x, s.z], listenerRoom: s.room, listenerMode: s.mode };
+              // kit/02: "A sting plays when a hunt starts within 30 m." Given here, held to nothing in this kind (the kind `answers` holds it)
+              return { t: e.t, knocked: hit, sting: !!e.sounds.sting, huntStarts: [].concat(e.sounds['hunt starts'] ?? []).map((q) => q.who), listenerAt: [s.x, s.z], listenerRoom: s.room, listenerMode: s.mode,
+                playerAtTheKnock: [+e.x.toFixed(2), +e.z.toFixed(2)], metresToTheListenerInAStraightLine: +Math.hypot(s.x - e.x, s.z - e.z).toFixed(1) };
             }, { code: n1.code, far: FAR }, 0.25, 60);
             await P.up('KeyW');
             o.how.knock = k;
+            if (k.ok) { const w = walk(k.got.listenerAt, [A.x, A.z]); k.got.metresToTheListenerByAWalk = w?.metres ?? null; }   // my own walk, 0.3 m kept from things, to where the player's run at the thing began
             if (!k.ok) why = `the walk into ${n1.code} gave no knock`;
             else {
               const r = await drive(P, (n, a, hand, game) => {
@@ -204,35 +211,41 @@ export async function runIn(ctx, opt, where) {
         }
       }
       if (!why) {
-        // the picture: the clock is stopped; the player 5 m from it, facing it; as drawn and with it left out, the same instant
-        // it may still take a step or two after its speeds are set (the Statue did, 0.44 m, in the first run): the player is
-        // stood again, up to six times, until the creature has not moved in two steps of the rules
-        let s = me(await P.night()), from = lookFrom(s.x, s.z);
-        o.stoodAgain = [];
+        // the picture: the clock is stopped; the player 5 m from it, facing it; as drawn and with it left out, the same instant.
+        // The player is stood with `put` and the clock goes on by 0.02 s in one picture: the body takes the put and the view
+        // moves, but no step of the rules is taken (a step is 0.25 s), so the creature stays where it is. Runs 1 and 2 let two
+        // steps of the rules pass after the put, and in them the Statue, its speeds at a centimetre a second, changed place by
+        // 0.44 to 0.62 m a time (between 6.25, 7.61 and 6.85, 7.55), so the pair was not at 5 m. If a step of the rules does
+        // fall in the 0.02 s and the creature has moved, the player is stood again (up to six times).
+        const live = () => P.G(() => { const b = window.__hand.body; return { x: +b.x.toFixed(2), z: +b.z.toFixed(2), yaw: b.yaw }; });
+        // the Statue hunts by sight and is turned to the player: it is looked at from in front (see lookFrom)
+        const last = await P.last(), toward = c.id === 'statue' ? [last.x, last.z] : null;
+        o.playerAtTheLastStepOfTheRules = [round(last.x), round(last.z)];
+        let s = me(await P.night()), from = lookFrom(s.x, s.z, toward);
+        o.stood = [];
         for (let i = 0; from && i < 6; i++) {
-          await P.put(from.x, from.z, s.x, s.z);
-          await F.on(0.25); await F.on(0.25);
-          const s2 = me(await P.night()), moved = round(Math.hypot(s2.x - s.x, s2.z - s.z));
-          o.stoodAgain.push({ t: (await P.night()).t, itsPlace: [s2.x, s2.z], movedMetres: moved, mode: s2.mode });
+          const step0 = await P.stepNow(), put = await P.put(from.x, from.z, s.x, s.z);
+          await F.on(0.02);
+          const s2 = me(await P.night()), moved = round(Math.hypot(s2.x - s.x, s2.z - s.z)), b = await live();
+          o.stood.push({ put, player: [b.x, b.z], itsPlace: [s2.x, s2.z], movedMetres: moved, mode: s2.mode, stepsOfTheRulesSinceThePut: (await P.stepNow()) - step0 });
           s = s2;
-          if (moved <= 0.02) break;
-          from = lookFrom(s.x, s.z);
+          if (put && moved <= 0.02) break;
+          from = lookFrom(s.x, s.z, toward);
         }
         o.itStandsAt = [s.x, s.z]; o.lookedFrom = from;
         if (!from) why = `no free place 5 m from it in ${R.short} with a clear line to it`;
         else {
-          await P.put(from.x, from.z, s.x, s.z);
           await P.page.setViewportSize(P.size);
-          await F.on(0.25); await F.wait(3);
+          await F.wait(4);
           const pair = async (tag) => {
-            const n = await P.now(), q = me(n), A = await P.png(`${where}-${c.id}${tag}`), A2 = await P.png(null);
+            const n = await P.now(), q = me(await P.night()), b = await live(), A = await P.png(`${where}-${c.id}${tag}`), A2 = await P.png(null);
             const left = await F.show('night creatures', c.id, false); await F.wait(2);
             const B = await P.png(`${where}-${c.id}${tag}-without`);
             await F.show('night creatures', c.id, true); await F.wait(1);
             const d = await differ(ctx, A, B, WHOLE, 4, 12), r = (await read(ctx, A, { v: WHOLE })).parts.v, by = {};
             for (const t of [2, 4, 8]) { const x = await differ(ctx, A, B, WHOLE, 4, t); by[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond, box: x.box }; }
-            return { t: n.t, phase: n.screen.phase, over: n.over, flashlight: n.player.flashlight, pace: n.player.pace, player: [round(n.x), round(n.z)], eye: n.eye, itsPlace: [q.x, q.z], itsRoom: q.room, itsMode: q.mode, awake: q.awake,
-              metresFromThePlayer: round(Math.hypot(q.x - n.x, q.z - n.z)), roomLit: n.lit.includes(ROOM), effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe }, faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code),
+            return { t: n.t, phase: n.screen.phase, over: n.over, flashlight: n.player.flashlight, pace: n.player.pace, player: [b.x, b.z], playerAtTheLastStepOfTheRules: [round(n.x), round(n.z)], eye: n.eye, itsPlace: [q.x, q.z], itsRoom: q.room, itsMode: q.mode, awake: q.awake,
+              metresFromThePlayer: round(Math.hypot(q.x - b.x, q.z - b.z)), roomLit: n.lit.includes(ROOM), effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe }, faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code),
               shownOnTheScreen: n.screen.creatures?.find((w) => w.name === c.id)?.shown ?? null, partsLeftOut: left, sameInstantTwice: (await differ(ctx, A, A2, WHOLE, 4, 2)).changed,
               picture: { brightness: r.mean, shareBrighterThan16: r.notBlack }, differs: d, itsBrightness: d.brightnessInFirst, behindIt: d.brightnessInSecond, fainter: by };
           };
