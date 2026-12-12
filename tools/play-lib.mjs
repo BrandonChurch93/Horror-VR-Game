@@ -262,6 +262,64 @@ export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
   }, { a: pngA.toString('base64'), b: pngB.toString('base64'), part, cell, by });
 }
 // a word on how far a long kind has got, to the terminal only (never part of a line)
+// several nights at once, each on a page of its own: the waits count the game's steps, so a page that draws more slowly
+// because others are drawing gives the same answers. Results come back in the order of `items`.
+export async function pool(items, most, fn) {
+  const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(most, items.length) }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
+  return out;
+}
+// A page whose pictures the check can take one by one (for motion judged from frames in a row). Nothing of the game is edited:
+// a script of the check's own runs in the page before the game loads and does two things.
+//   the clock   the game is handed the time of each picture by the browser. Here the check hands it a time of its own instead:
+//               `window.__frames.inc` seconds on for every picture (null: the real time, as a player gets it; 0: time stands
+//               still and the same instant is drawn again). So a catch can be stepped a tenth of a second at a time and each
+//               instant held while its picture is taken, on any machine, the same every time. `hold` names a phase of the
+//               game (`caught`): the clock is stopped by itself in the picture in which the game enters it.
+//   the scene   three.js tells a listener called __THREE_DEVTOOLS__ about each scene it makes; the check keeps the scene, so
+//               that one object (a creature, by its name in the scene) can be left out of a picture and put back: the same
+//               instant with and without it, compared, is how much of the picture the creature covers.
+// Use: openPage(framesCtx(ctx), seed, look, extra); then framesOf(P).
+export function framesCtx(ctx) {
+  return { ...ctx, browser: { newPage: async (o) => {
+    const page = await ctx.browser.newPage(o);
+    await page.addInitScript(() => {
+      const t = new EventTarget(), F = (window.__frames = { scenes: [], inc: null, hold: null, held: false, pictures: 0, v: 0 });
+      t.addEventListener('observe', (e) => { if (e.detail?.isScene) F.scenes.push(e.detail); });
+      window.__THREE_DEVTOOLS__ = t;
+      const raf = window.requestAnimationFrame.bind(window); let lastReal = null;
+      window.requestAnimationFrame = (cb) => raf((ms) => {
+        if (ms !== lastReal) { F.v += F.inc === null ? (lastReal === null ? 0 : ms - lastReal) : F.inc * 1000; lastReal = ms; F.pictures++; }
+        cb(F.v);
+        if (F.hold && !F.held && window.__game?.night?.().phase === F.hold) { F.inc = 0; F.held = true; window.__game.speed?.(1); }   // (a scripted night: back to one picture for each instant)
+      });
+    });
+    return page;
+  } } };
+}
+export function framesOf(P) {
+  const G = P.G;
+  const wait = (n) => G((n) => new Promise((done) => { const to = window.__frames.pictures + n; const tick = () => (window.__frames.pictures >= to ? done(window.__frames.pictures) : requestAnimationFrame(tick)); requestAnimationFrame(tick); }), n);
+  return {
+    wait,
+    // seconds of game time for every picture from now on (null: real time)
+    pace: (inc) => G((inc) => { window.__frames.inc = inc; }, inc),
+    // stop the clock by itself in the picture in which the game enters this phase
+    holdAt: (phase) => G((p) => { window.__frames.hold = p; window.__frames.held = false; }, phase),
+    held: () => G(() => window.__frames.held),
+    // time on by `seconds`, in one picture, and stopped again
+    async on(seconds) { await G((s) => { const F = window.__frames, p = F.pictures; F.inc = s; const tick = () => { if (F.pictures > p) F.inc = 0; else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, seconds); return wait(3); },
+    // leave the object called `name` (under the scene's group `group`) out of the drawing, or put it back. Its lights stay.
+    // where an object of the scene is, by the names on the way to it: { visible, x, y, z } or null
+    where: (...names) => G((names) => { for (const sc of window.__frames.scenes) { let o = sc; for (const n of names) o = o?.children.find((c) => c.name === n); if (o) { const p = o.getWorldPosition(o.position.clone()); return { visible: o.visible, x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: +p.z.toFixed(3), parts: o.children.map((c) => ({ visible: c.visible, y: +c.position.y.toFixed(3), rx: +c.rotation.x.toFixed(3), rz: +c.rotation.z.toFixed(3) })).slice(0, 6) }; } } return null; }, names),
+    show: (group, name, on) => G(([group, name, on]) => {
+      let n = 0;
+      for (const sc of window.__frames.scenes) { const g = sc.children.find((c) => c.name === group), o = g?.children.find((c) => c.name === name); if (!o) continue;
+        o.traverse((q) => { if (q.isLight) return; if (on) q.layers.set(0); else q.layers.set(31); n++; }); }
+      return n;
+    }, [group, name, on]),
+  };
+}
 export const say = (...a) => process.stderr.write(`   . ${a.join(' ')}\n`);
 // how far apart two small pictures of brightness are: the mean difference, 0 to 255 (0: the same picture)
 export const apart = (a, b) => +(a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length).toFixed(1);

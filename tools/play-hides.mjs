@@ -54,7 +54,7 @@ export async function run(ctx, opt = {}) {
       } else {
         const inn = await P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, h.code, stepsFor(ENTER) + 8 * m, s0);
         const rec = await P.record(s0), g0 = rec.find((e) => e.player.gettingIn), snd = rec.find((e) => e.sounds['in hiding']);
-        const r = { seed, put, prompt, wait: m, hidden: !!inn, enterSeconds: inn && g0 ? round((inn.step - g0.step) * DT) : null, enterWanted: ENTER, sound: snd ? snd.sounds['in hiding'] : null, soundAt: snd ? round(snd.t - (g0?.t ?? snd.t)) : null, eyeInside: inn?.eye ?? null, promptInside: null };
+        const r = { seed, put, prompt, wait: m, hidden: !!inn, enterSeconds: inn && g0 ? round((inn.step - g0.step) * DT) : null, enterWanted: ENTER, sound: snd ? [].concat(snd.sounds['in hiding'])[0] : null, soundAt: snd ? round(snd.t - (g0?.t ?? snd.t)) : null, eyeInside: inn?.eye ?? null, promptInside: null };
         if (inn) {
           await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8 * m);
           r.promptInside = (await P.screen()).prompt;
@@ -145,8 +145,9 @@ export async function run(ctx, opt = {}) {
       shutNeverTraps: shutOk(h),
     };
     const pass = Object.values(ok).every(Boolean);
-    line(h.code, `${h.code}, ${h.name} (${h.kindName}, ${h.room}): E gets in within ${ENTER} s; the view from inside is not black and shows the room; E gets out within ${EXIT} s; shut, it says so or does nothing and never traps`, pass, {
-      ok, open: r.open, view: v ?? (opt.noviews ? 'NOT TESTED in this run (--noviews)' : null),
+    line(h.code, `${h.code}, ${h.name} (${h.kindName}, ${h.room}): E gets in within ${ENTER} s, and the step's list has its noise (${h.entry === 'noisy' ? 'a noisy spot' : 'a quiet spot'}); the view from inside is not black and shows the room; E gets out within ${EXIT} s; shut, it says so or does nothing and never traps`, pass, {
+      ok, noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
+      open: r.open, view: v ?? (opt.noviews ? 'NOT TESTED in this run (--noviews)' : null),
       shut: r.shut ?? `not shut in seeds ${seeds.join(' and ')}${h.openEveryNight ? ': the map has it open every night' : ''}`,
       tries: tries[h.code], ...(tries[h.code] > 1 ? { slow: pass ? 'passed only with a longer wait: a slow machine, not a fault' : 'failed three times with the wait doubled each time: not a slow machine' } : {}),
     });
