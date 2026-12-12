@@ -1,0 +1,94 @@
+{
+ "air": {
+  "bytes": 168667,
+  "cells": [
+   26,
+   14,
+   17
+  ],
+  "min": [
+   17,
+   -0.19231,
+   13
+  ],
+  "one": "rooms/hall_air.exr",
+  "room_sha256": "c96472bd07a59e4a797684582ae2f1d81ccc96749f9906a4e856ad4c65059046",
+  "sha256": "f36e621228179714f80ea13d47a95dba28a0a8e2b7f37cb96332dacddefd9be6",
+  "size": [
+   26,
+   12.38462,
+   17
+  ]
+ },
+ "built": [
+  "case_h0",
+  "case_h1",
+  "case_h2",
+  "case_h3",
+  "dais",
+  "diorama_e",
+  "diorama_w",
+  "globe",
+  "jar_table",
+  "pier0",
+  "pier1",
+  "pier2",
+  "pier3",
+  "pier4",
+  "pier5",
+  "pier6",
+  "pier7",
+  "trunk"
+ ],
+ "bytes": 461248,
+ "cover": 0.3,
+ "file": "rooms/hall.glb",
+ "light": {
+  "bytes": 949847,
+  "one": "rooms/hall_light.exr",
+  "room_sha256": "c96472bd07a59e4a797684582ae2f1d81ccc96749f9906a4e856ad4c65059046",
+  "samples": 64,
+  "sha256": "54b2655b583a8b564738157f850086f3646691848565b57e1c8ce4df0e1c55b6",
+  "size": 512
+ },
+ "parts": [
+  "case",
+  "floor",
+  "glass",
+  "metal",
+  "plaster",
+  "sky",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room hall --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/hall.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "c96472bd07a59e4a797684582ae2f1d81ccc96749f9906a4e856ad4c65059046",
+ "shape": {
+  "box": [
+   17.15,
+   13.15,
+   42.85,
+   29.85
+  ],
+  "ceil": 12.0,
+  "cornice": 11.42,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_stone",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
