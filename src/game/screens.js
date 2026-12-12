@@ -3,11 +3,15 @@
 // Nothing here is made in capture mode.
 import { WORDS } from './input.js';
 
-export function buildScreens(projectName) {
+// hideView (config/rules.json, stage.hide): what the eyes get inside a hiding spot. dim: how much black lies over the open band
+// (0 none, 1 all); band: the band's four heights in hundredths of the view's height, from the top: black down to, clear from,
+// clear to, black from. The headset reads the same numbers.
+export function buildScreens(projectName, hideView) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const root = el('div', 'position:fixed;inset:0;pointer-events:none;font:16px/1.5 system-ui,sans-serif;color:#d8d2c4;user-select:none');
   root.id = 'screens';
-  const hide = el('div', 'position:absolute;inset:0;opacity:0;background:linear-gradient(#000 0,#000 38%,rgba(0,0,0,.25) 44%,rgba(0,0,0,.25) 56%,#000 62%,#000 100%)');
+  const [b0, b1, b2, b3] = hideView.band, dim = `rgba(0,0,0,${hideView.dim})`;
+  const hide = el('div', `position:absolute;inset:0;opacity:0;background:linear-gradient(#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`);
   const black = el('div', 'position:absolute;inset:0;background:#000;opacity:0');
   // the two lines under the view stand on a dark ground of their own, so that they can be read on a lit, pale wall too (R54)
   const GROUND = 'position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;padding:3px 12px;border-radius:4px;background:rgba(0,0,0,0.62);display:none;text-shadow:0 1px 3px #000,0 0 8px #000';

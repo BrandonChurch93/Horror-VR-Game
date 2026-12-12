@@ -33,7 +33,7 @@ export async function makeGame(o) {
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body });
-  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project);
+  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
