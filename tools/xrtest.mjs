@@ -77,7 +77,7 @@ const LINES = {
     'the flashlight points where the hand points', 'the source gives the game the flashlight\'s aim (R27)', 'the right trigger turns the flashlight off and on',
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
     'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger',
-    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)',
+    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)',
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
@@ -605,10 +605,14 @@ try {
       for (const far of [3, 6]) {
         await xr(([x, z, yw]) => window.__gameXR.stand(0, x, z, yw), [W.m.x + W.u[0] * far, W.m.y + W.u[1] * far, degOf(Math.atan2(-W.u[0], -W.u[1]))]);
         await after(2); await keep('fig'); await shot(`hidden-statue-${far}m${light ? '' : '-flashlight-off'}`);
+        if (far === 3) await xr((n) => { window.__kept[n] = window.__kept.fig; }, light ? 'lit3' : 'unlit3');   // for R99: the same picture, kept under its own name
         await xr(() => window.__gameXR.stand()); await after(2); await keep('none'); await after(2); await keep('none2');
         inn.figs.push({ far, light: lt.game.torch, aimOff: inView(lt, lt.torch.aim).off, fig: await apart('fig', 'none'), noise: await apart('none2', 'none') });
       }
     }
+    // R99: what the flashlight, put on again inside, lights outside the spot: the picture with it on against the picture with it off,
+    // the stand-in 3 m out in both
+    if (inn.figs.length === 4) inn.reach = await apart('lit3', 'unlit3');
     await press('left', 'trigger');
     const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
     // out again: the flashlight is as it was left inside (off), and the right trigger puts it on for the rest of the check
@@ -680,6 +684,13 @@ try {
       L ? `${hid.name} (${hid.code}): the flashlight on all through the getting-in: ${L.gettingIn}; in the first picture in which the check sees the body hidden it is ${L.wasOn ? 'on' : 'off'}, and it is off ${L.goneAfter} steps after that one (a picture of the check is ${PER} steps); inside: the game's flashlight ${L.in ? 'on' : 'off'}, the right trigger's switch ${L.wish ? 'on' : 'off'}; a press of the right trigger inside: ${figs[0]?.light ? 'on' : 'off'}; a second press: ${figs[2]?.light ? 'on' : 'off'}; after getting out: ${L.out ? 'on' : 'off'}, and a press: ${L.back ? 'on' : 'off'}; `
         + `in again twice more with the switch on: ${q.offField?.light ? 'on' : 'off'} and ${q.off?.light ? 'on' : 'off'} inside; with the game's switch off (\`stage.hide.lightOff\` in config/rules.json, set as the tuning panel's row \"Flashlight off once hidden\" sets it: ${q.offLight?.field}): ${q.offLight?.light ? 'on' : 'off'} inside; the switch put back: ${q.offLight?.back}; in once more with the switch on and one step of the game with each picture: the flashlight on at all ${L.fine?.entering} steps of the getting-in: ${L.fine?.enteringOn}; in the first step the body is hidden (step ${L.fine?.hiddenAt}) it is ${L.fine?.onAtHidden ? 'on' : 'off'}; it is off at step ${L.fine?.offAt}, ${(L.fine?.offAt ?? 0) - (L.fine?.hiddenAt ?? 0)} after` : 'no hiding spot was entered',
       'as the keys do (src/game/input.js): the flashlight goes off in the step in which the source first finds the body hidden (passes when, seen a step at a time, it is on in the step the body is first hidden and off in the next: the source reads the body before each step), never while it gets in, so the rules judge who saw the getting-in with the flashlight as the player had it. The rest of the check goes on with the flashlight on');
+    // R99: Brandon may put the flashlight on again inside a hiding spot at his own risk, and must then see what it shows him out there.
+    // Before the cure the hiding spot's own furniture stood in the flashlight's way and it lit nothing outside.
+    const rc = q?.reach ?? null, REACH = 0.01;
+    check('in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', !!rc && rc.n / rc.of >= REACH && rc.a > rc.b,
+      rc ? `${hid.name} (${hid.code}): the Statue's stand-in 3 m out along the way out, the right hand pointing out of the opening; the left eye's picture with the flashlight on against the same with it off: ${rc.n} of ${rc.of} pixels differ by more than 3 of 255 (${pc(rc.n / rc.of)}); their mean level ${r(rc.a ?? 0, 1)} of 255 with the flashlight and ${r(rc.b ?? 0, 1)} without`
+        : 'no hiding spot with a clear way out was entered',
+      `passes when at least ${pc(REACH)} of the eye's pixels change and are brighter with the flashlight. Whether an eye in a headset makes the creature out is UNKNOWN: nobody on the build has a headset`);
   }
 
   // a thing taken and thrown: the throw is the left hand's own swing
