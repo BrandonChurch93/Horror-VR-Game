@@ -67,7 +67,7 @@ export function buildThings({ map, nav, rules, body }) {
   // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark
   const switches = nav.switches.map((s) => {
     const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add([0.045, 0.045, 0.16], '#3dff7a', 1);
-    B.place(plate, s.x, 1.25, s.y); B.place(dot, s.x, 1.3, s.y);
+    B.place(plate, s.x, st.switchAt, s.y); B.place(dot, s.x, st.switchAt + 0.05, s.y);
     return { dot, room: s.room, was: '#3dff7a' };
   });
 
@@ -113,7 +113,7 @@ export function buildThings({ map, nav, rules, body }) {
     const base = topAt(m.x, m.z), size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     K.place(k, m.x, base + size[1] / 2, m.z);
-    return { k, shards, base, half: size[1] / 2, size, color: tint[m.kind], was: '' };
+    return { k, shards, base, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing' };
   });
   // the one thing in the hand is a mesh of its own, named 'held thing' (R26): it is drawn where the body holds it, and whoever
   // draws a hand (a headset) can find it by name and move it there after the game's frame. It is shown only while a thing is held.
@@ -164,15 +164,22 @@ export function buildThings({ map, nav, rules, body }) {
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1; if (h.open !== open) { h.open = open; h.set(open); } });
     body.makers.forEach((m, i) => {
-      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, was = `${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
+      // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
+      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, fallen = home && !m.broken && (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0;
+      const was = `${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${m.x} ${y} ${m.z}`;
       if (inHand) { held.position.set(m.x, y + v.half, m.z); if (heldWas !== i) { heldWas = i; H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       if (v.was === was) return; v.was = was;
-      K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand }); B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
+      v.drawn = m.broken ? 'broken' : inHand ? 'in the hand' : fallen ? 'fallen' : home ? 'standing' : 'where it landed';
+      if (fallen) K.place(v.k, m.x, y + v.size[0] / 2, m.z, { rz: Math.PI / 2, ry: 0.5 + i * 0.9 });      // on its side: its width is its height now
+      else K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand });
+      B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
     for (const c of cams) if (c.on !== led) { c.on = led; B.place(c.led, ...c.at, { shown: led }); }
     held.visible = b.holding >= 0;
     hang(drop);
   }
-  return { group, show, doors, boxes: { all: B.mesh, makers: K.mesh } };
+  // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
+  return { group, show, doors, drawn: (i) => makers[i].drawn, boxes: { all: B.mesh, makers: K.mesh } };
 }

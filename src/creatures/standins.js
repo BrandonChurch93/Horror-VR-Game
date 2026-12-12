@@ -34,7 +34,9 @@ function statue(H) {
   const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
   // cloth: the suit's own materials, which a camera's picture draws lighter (see onCamera below)
   const cloth = [torso, ...arms.map((a) => a.children[0]), ...legs.map((l) => l.children[0])].map((m) => m.material);
-  return { root, body, neck, head, arms, legs, cloth, stride: 1.5 };
+  // metal: the bronze of the head and the hands, which a camera's picture draws as a pale grey too (R95)
+  const metal = [head, ...arms.map((a) => a.children[1])].map((m) => m.material);
+  return { root, body, neck, head, arms, legs, cloth, metal, stride: 1.5 };
 }
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
 function lamplighter(H, lampR, L) {
@@ -86,6 +88,9 @@ export function buildCreatures(map, rules) {
   const plinth = map.furn.filter((f) => f.shape === 'rect' && wake.x >= f.x0 && wake.x <= f.x1 && wake.y >= f.y0 && wake.y <= f.y1).reduce((h, f) => Math.max(h, f.h), 0);
   const st = rigs.map(() => ({ yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false }));
   rigs.forEach((r, i) => { r.root.name = ['statue', 'lamp', 'listener'][i]; group.add(r.root); });
+  // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
+  // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
+  const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);
   // What a part gives off by itself is written above as its share; config/rules.json stage.glow scales it for each creature
   // (kit/REQUESTS.md R16: a creature is seen, it does not shine). Read again for every picture, so the tuning panel can change it.
   const shares = rigs.map((r) => { const l = []; r.root.traverse((o) => { if (o.material?.emissiveIntensity > 0) l.push([o.material, o.material.emissiveIntensity]); }); return l; });
@@ -95,7 +100,7 @@ export function buildCreatures(map, rules) {
   function step(at, hear) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
-      if (!s.has) { s.has = true; s.yaw = i === 0 ? Math.PI : 0; }
+      if (!s.has) { s.has = true; s.yaw = i === 0 ? yawTo(...rules.stage.plinthFaces) : 0; }                // on its plinth the Statue faces into the court (R95)
       if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
       s.t += BODY_DT;
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
@@ -131,15 +136,22 @@ export function buildCreatures(map, rules) {
       }
     });
   }
-  // A camera's picture (kit/REQUESTS.md R72). The Statue's suit is near black, and in a dark room a camera's picture showed the
-  // bronze head and hands and no body. A security camera sees by infrared, in which dark cloth is pale: while a camera's picture
-  // is drawn (on true) the suit's colour is the grey of config/rules.json stage.feed.cloth (0 leaves it as the eyes have it), and
-  // after it (on false) its own again. It is still lit only by the camera's plain light: it gives off nothing, and the eyes'
-  // own view, the capture frames and the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`.
-  const cloth = rigs.flatMap((r) => r.cloth ?? []), own = cloth.map((m) => m.color.clone());
-  function onCamera(on) {
-    const k = on ? rules.stage.feed.cloth ?? 0 : 0;
-    cloth.forEach((m, i) => { if (k > 0) m.color.setScalar(k); else m.color.copy(own[i]); });
+  // A camera's picture (kit/REQUESTS.md R72, R95). The Statue's suit is near black, and in a dark room a camera's picture showed
+  // the bronze head and hands and no body. A security camera sees by infrared, in which dark cloth is pale and nothing has a
+  // colour: while a camera's picture is drawn (on true) the suit is the grey of config/rules.json stage.feed.cloth and the head
+  // and hands the grey of stage.feed.metal (0 leaves either as the eyes have it), and after it (on false) their own again.
+  // tint: the colour of the light the cameras see by (src/game/tablet.js). A grey gives back the light's own colour, which is a
+  // pale green, and the figure came out green (R95): so each grey is divided by the tint, colour by colour, and as bright as it
+  // was. It is still lit only by the camera's plain light: it gives off nothing, and the eyes' own view, the capture frames and
+  // the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`, its metal in `metal`.
+  const feedParts = rigs.flatMap((r) => [...(r.cloth ?? []).map((m) => [m, 'cloth']), ...(r.metal ?? []).map((m) => [m, 'metal'])]), own = feedParts.map(([m]) => m.color.clone());
+  function onCamera(on, tint = null) {
+    const lum = tint ? 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b : 1;
+    feedParts.forEach(([m, key], i) => {
+      const k = on ? rules.stage.feed[key] ?? 0 : 0;
+      if (k > 0) { if (tint) m.color.setRGB(k * lum / Math.max(tint.r, 1e-3), k * lum / Math.max(tint.g, 1e-3), k * lum / Math.max(tint.b, 1e-3)); else m.color.setScalar(k); }
+      else m.color.copy(own[i]);
+    });
   }
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
@@ -153,24 +165,38 @@ export function buildCreatures(map, rules) {
       r.root.rotation.set(0, s.yaw, 0);
     });
   }
-  // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake
-  function lunge(i, from, eye, yawToPlayer, k, t) {
-    const r = rigs[i], e = k * k * (3 - 2 * k);
+  // the catch: creature i comes to the face. eye: [x, y, z] of the player's eyes; k: 0 to 1 through the lunge; t: seconds, for the shake.
+  // It ends at the player's head (R79): the middle of its head stage.catch.reach from the eyes, drawn stage.catch.loom times its size
+  // (a stand-in's box of a body is thin; the real creatures bring their own catch), and it does not hold still there: its head weaves
+  // stage.catch.weave to either side, the Lamplighter's turns on its neck, the Listener's jaw works.
+  // beam: is the flashlight on (the Statue's gutters): its spill lights what the beam's narrow cone passes by, this close.
+  // weave: how far the head sways (m); the game gives stage.catch.weave, and stage.catch.weaveHeadset in a headset.
+  function lunge(i, from, eye, yawToPlayer, k, t, beam = true, weave = rules.stage.catch.weave) {
+    const C = rules.stage.catch, r = rigs[i], e = k * k * (3 - 2 * k);
+    spill.position.set(eye[0], eye[1], eye[2]); spill.distance = C.spill.reach; spill.decay = C.spill.fall; spill.intensity = beam ? C.spill.candela : 0;      // at the eyes, on while the flashlight is
     const dx = eye[0] - from[0], dz = eye[2] - from[1], d = Math.hypot(dx, dz) || 1;     // from: [x, z] on the map
     r.root.visible = true;
     r.root.rotation.set(0, yawToPlayer, 0);
+    r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
-    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, 0, 0); }
-    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = -0.9 * e; }       // it rears, the mouth opens
-    // the head ends a forearm from the eyes, whatever the pose: measure where the head is, then move the whole creature
+    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); }                     // the head turns from side to side on its neck
+    if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
+    // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature
     r.root.position.set(from[0], 0, from[1]); r.root.updateWorldMatrix(true, true);
     r.head.getWorldPosition(headAt);
-    const face = rules.stage.catch.reach, hx = eye[0] - (dx / d) * face - headAt.x, hy = eye[1] - headAt.y, hz = eye[2] - (dz / d) * face - headAt.z;
+    const face = C.reach, w = (weave ?? 0) * e, sx = Math.sin(t * 7.3) * w, sy = Math.sin(t * 9.7) * w * 0.6;   // the weave: across the view, and up and down
+    const hx = eye[0] - (dx / d) * face - (dz / d) * sx - headAt.x, hy = eye[1] + sy - headAt.y, hz = eye[2] - (dz / d) * face + (dx / d) * sx - headAt.z;
     r.root.position.set(from[0] + hx * e + Math.sin(t * 71) * 0.012 * e, hy * e + Math.sin(t * 53) * 0.012 * e, from[1] + hz * e);
   }
   const headAt = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); }); }
-  return { group, rigs, step, place, lunge, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
+  function reset() { st.forEach((s) => Object.assign(s, { yaw: 0, phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  // the catch is over, or the picture has gone black: the spill is put out
+  function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
+  // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
+  // lunge has set it (applyView in src/main.js). In the flat game the two are always the same; in a headset a check can leave the
+  // flashlight out of a picture, and the spill then goes with it.
+  function flashlightDrawn(on) { if (!on) spill.intensity = 0; }
+  return { group, rigs, step, place, lunge, dark, flashlightDrawn, reset, leaveOut, onCamera, heights: [0, 1, 2].map(tallOf) };
 }

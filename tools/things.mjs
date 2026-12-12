@@ -114,14 +114,16 @@ try {
       // looked at and held, then the view turns away: it goes on, and the words say what keeps it
       await turn([f.x, f.z]); const seen = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^Hold E: ' + esc(f.fix), 2);
       await N.P.down('KeyE'); const took = await until((c) => window.__game.night().faults.find((q) => q.code === c).worked >= 0.5, f.code, 4);
-      await turn(away); const w1 = await worked(); await N.P.pass(1.5); const w2 = await worked(), kept = await N.prompt(); await N.pictures(2); await N.shot(`the hold kept with the view turned away, ${f.code}`);
-      // a step of the feet ends it, and with the view still away it is not taken again
+      await turn(away); const w1 = await worked(); await N.P.pass(1.5); const w2 = await worked(), kept = await N.prompt();
+      // a step of the feet ends it, and with the view still away it is not taken again. (No picture is taken while the hold is kept:
+      // a picture takes seconds of the night on a slow machine, and the fault was once fixed in them before the step came.)
       await N.P.down('KeyW'); await until(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 0.05; }, [me.x, me.z], 2); await N.P.up('KeyW');
       await N.P.pass(0.5); const w3 = await worked(); await N.P.pass(1.5); const w4 = await worked(), after = await N.prompt(); await N.P.up('KeyE');
+      await N.pictures(2); await N.shot(`after the hold, ${f.code}, a step of the feet has ended it`);
       const row = { fault: f.code, seconds: secs, heldLookingAway: none, wordsLookingAway: wordsAway, wordsLookedAt: words, taken: took, workedWhenTheViewTurned: w1, aSecondAndAHalfLater: w2, wordsWhileKept: kept, afterAStep: w3, aSecondAndAHalfAfterThat: w4, wordsAfterAStep: after };
       say('a fault has to be looked at to be taken: E held with the view turned away fixes nothing', !!words && none === 0 && !/^(Hold|Keep) E/.test(wordsAway), { fault: f.code, worked: none, words: wordsAway });
       say('once E holds a fault the fix goes on with the view turned away, and the words say what keeps it', seen && took && w2 - w1 >= 1.0 && kept.startsWith(K + ': ' + f.fix), { fault: f.code, workedBefore: w1, after: w2, words: kept });
-      say('a step of the feet ends the hold; the seconds worked are kept', w4 === w3 && w3 >= w2 && !after.startsWith(K), { fault: f.code, worked: w3, later: w4, words: after });
+      say('a step of the feet ends the hold; the seconds worked are kept', w4 === w3 && w3 >= w2 && w3 < secs && !after.startsWith(K), { fault: f.code, worked: w3, later: w4, of: secs, words: after });
       record.parts.hold = row; console.log(JSON.stringify(row)); }
 
     const flagOf = { J1: 'dark', J3: 'haze', J6: 'strobe', J9: 'pa', J10: 'fireDoors', J11: 'camerasOut' }, rows = [];
@@ -329,6 +331,15 @@ try {
     say('each of the 33 noise makers makes its noise: thrown, set going, or knocked at a walk', rows.length === 33 && rows.every((r) => r.ok),
       { thrown: `${by('thrown').filter((r) => r.ok).length} of ${by('thrown').length}`, setGoing: `${by('set going').filter((r) => r.ok).length} of ${by('set going').length}`,
         knocked: `${by('knocked at a walk').filter((r) => r.ok).length} of ${by('knocked at a walk').length}`, failed: rows.filter((r) => !r.ok).map((r) => r.code) });
+    // R69: a thing that was knocked and did not shatter is drawn fallen where it stood; one that shattered is drawn broken; nothing knocked still stands
+    {
+      const now = await G(() => window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, drawn: m.drawn })));
+      const heard = await G(() => window.__heard.filter((e) => e.what === 'knocked').map((e) => e.thing));
+      const want = (m) => (!heard.includes(m.code) || m.kind === 'auto' || m.kind === 'lure' ? null : m.kind === 'shatter' ? 'broken' : 'fallen');
+      const hit = now.filter((m) => want(m)), wrong = hit.filter((m) => m.drawn !== want(m) && m.drawn !== 'where it landed');      // a thing that was thrown lies where it landed
+      say('a knocked thing is drawn fallen where it stood, a shattered one broken (R69)', hit.length > 0 && wrong.length === 0,
+        { knocked: hit.length, fallen: now.filter((m) => m.drawn === 'fallen').length, broken: now.filter((m) => m.drawn === 'broken').length, wrong: wrong.map((m) => `${m.code} ${m.kind} drawn ${m.drawn}`) });
+    }
     // sneaking past does not knock: the first thing on the floor that has not been touched, at a sneak (Ctrl)
     const end = await state();
     say('the noise makers night: no page errors', N.errors.length === 0, { errors: N.errors, at: end.clock, knocks: end.result?.bumps ?? null });

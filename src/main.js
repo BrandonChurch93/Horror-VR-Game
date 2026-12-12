@@ -63,6 +63,7 @@ scene.add(camera);
 
 // ?rooms=0 shows the plain grey-box everywhere (a check; finished rooms are on by default)
 // (from the Play settings) a room of the rough pass stands in only on a setting that says so; the Film setting does not
+// (R80: kept as the Play settings builder wrote it; it has to stand here, before the grey-box and the rooms are built)
 const finished = params.get('rooms') === '0' ? {} : roomsOf(ROOMS, SHOW.tiers[firstTier].draw);
 // the scanned sculptures stand with the loose props; a pedestal whose statue has come loses its block figure
 const scans = params.get('props') === '0' ? {} : Object.fromEntries(Object.entries(STATUES).filter(([, p]) => p.place.every((at) => finished[at.room])));
@@ -175,6 +176,8 @@ function setFormat(f) {
   return format;
 }
 
+// the game's stand-ins' word for the flashlight's spill at a catch; none in a capture
+let catchSpill = null;
 // everything the picture needs for one instant
 function applyView(v) {
   camera.position.set(v.pos[0], v.pos[1], v.pos[2]);
@@ -195,6 +198,7 @@ function applyView(v) {
   torch.updateMatrixWorld(true);
   torch.target.updateMatrixWorld(true);
   torch.visible = !!v.torch.on;
+  catchSpill?.(torch.visible);            // the spill at a catch is the flashlight's: out when the flashlight drawn is out (src/creatures/standins.js)
   if (dust) {
     const u = dust.material.uniforms;
     u.uTime.value = v.t; u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(_dir); u.uOn.value = v.torch.on ? 1 : 0;
@@ -332,6 +336,7 @@ async function boot() {
     },
   });
   standIns.visible = false;                                  // the game has its own, which move
+  catchSpill = game.creatures.flashlightDrawn;
   app.game = game;
   app.night = () => game.state();
   // speed: body steps to a picture in bot mode (1: real time, as a person plays). Outside the night (the catch, dawn, the title)
