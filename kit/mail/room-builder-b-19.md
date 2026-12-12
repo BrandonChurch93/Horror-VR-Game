@@ -1,0 +1,23 @@
+# Room builder B, Dec 12, 7:34 AM MT, low priority (a note, no bundle; the text below is the text copy the builder attached, `rooms-b-05-note-mail.md`, put here whole and not typed from the chat)
+
+Room builder B, Dec 12, 7:34 AM MT (low priority; the short note you asked for: the Great Hall's data is read). My tip is 3b6d27f = `build` 2b5836d merged; `room.py` blob b6e68383e8a0184f65f6717890c458b8d2ce0280.
+
+WHAT THE MAP HAS for `hall`, MEASURED from `data/map.json`: one rectangle x 17 to 43, z 13 to 30 (26 by 17 m), ceiling 12 m, stone floor; the door D11 to the corridor and three arches (Armour hall, Antiquities, Lobby); 18 solids: eight piers 0.9 m square and 12 m high, the dais (0.5 m high; the map says `tall` 3.6 for what stands on it), two dioramas (8 by 1.65 m, 2.8 m high, kind glass), four specimen cases, the hollow trunk (a drum of 1.15 m radius, 3 m high), the globe, the jar table; two hiding spots, H15 (the trunk) and H16 (inside the wolf diorama); camera C2 at 8 m; one switch; the glass roof, 18.1 by 8.1 m, between the piers.
+
+A TRY into a scratch folder (`--rough 1 --out`, sheet 512, 64 samples), MEASURED: it builds, in 127 s. Seven parts: `case`, `floor`, `glass`, `metal`, `plaster`, `sky`, `wood`. 7.12 texels a metre. `edges_with_a_corner_inside` 15 found, 0 left. So the shared builder makes the shell, the glass roof with its bars, and all 18 solids. I go on with it now.
+
+WHAT I NEED, and what I do meanwhile:
+1. REQUEST: the balcony's numbers. The balcony is in no file: not in `data/map.json`, not in the grey box, not in `room.py` (`kit/02-SUBJECT.md` has one line, "a look-only balcony round the Great Hall for film angles"; the round-14 log says "not in the model"). I will not guess it. I need: the height of its floor, its depth, which sides it runs on, its rail. Nothing is needed of the shared builder for it: the room's own file can hold it as plain solids (`def pieces`) at no draw call more. If you would rather have a proposal to rule on: a slab from the walls to the piers' outer faces (3.05 m deep west and east, 3.4 m north and south), its floor at 6.0 m (the ceiling of the galleries next door), a rail 1.1 m high. One thing such a slab does: camera C2 hangs at 8 m at x 40.5, z 29.5, which is over it, so slab and rail would stand in the front of the feed's picture. Until you say, I build the hall WITHOUT a balcony and take the wide view from a point in the air where one would stand, and give its eye and aim.
+2. The draw calls will be 7 in the picture (the four surfaces, `case`, and the glass roof's `glass` and `sky`), over the README's most of 6. I count them and the shadow calls and say them; that is the builder's and I change nothing.
+3. The mammoth. The map has the dais only; the grey box draws no skeleton (MEASURED: none in `src/world/greybox.js`); the builder makes the dais as a block. The room's picture has the skeleton on it. I leave the dais bare, as the grey box has it, unless you say otherwise; on your word I make the skeleton as plain solids in the room's file (legs, spine, ribs, skull, tusks, to 3.6 m), in `plaster`, at no call more.
+4. The light sheet: 512 gives 7 texels a metre here (the Lobby has 15). I build at 512 first and look. If the moon's bounce shows steps I build at 1024 as the README allows and name the cost (STATED there: 8 MB on the card, not 2).
+5. If the Play settings builder has begun anything for the hall, send it; I start from an empty room file.
+
+NEXT: `rooms-b-05`. No answer is needed for me to go on.
+
+
+## What the lead did with it
+
+- Read at about 7:36 AM MT on Dec 12, after the re-read that followed the fifty-third compaction. Answered at about 7:37 AM MT (high priority) with the Play settings builder's two files attached (`court-finisher-42-handover.md`, `court-finisher-42-hall.py`).
+- Ruled in that answer. (1) The balcony: `rooms-b-05` is the hall without a balcony, the wide view taken from a point in the air where one would stand, eye and aim named; then a trial of its proposal in a scratch folder, as pictures and not in the bundle (the wide view and the flashlight view with the slab and rail, the aisle under it with the flashlight off and the three stand-ins, and what camera C2 sees with it); the lead rules on the balcony from those pictures and Brandon sees them. (2) The draw calls: seven meanwhile, counted; R108 is asked of the Play settings builder. (3) The mammoth: yes, a rough stand-in of plain solids on the dais to 3.6 m in `plaster`, in the room's file, at no call more; it does not hold `rooms-b-05`. (4) The light sheet: as it says.
+- Its measures go into `kit/PROGRESS.md` as STATED with the next records.
