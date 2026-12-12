@@ -16,6 +16,7 @@
     { "id": "armour", "what": "the Armour hall from its north-west corner, corner to corner, the arches to the Great Hall and to the court both in sight", "eye": [0.8, 1.62, 13.8], "aim": [17, 1.5, 30] },
     { "id": "antiq", "what": "Antiquities from its north-west corner, corner to corner, the arch to the paintings in sight", "eye": [43.8, 1.62, 13.8], "aim": [60, 1.5, 30] },
     { "id": "rest", "what": "the Restrooms from their north-east corner, both doors in sight", "eye": [39.5, 1.62, 35.5], "aim": [37.4, 1.2, 38.9] },
+    { "id": "paintings", "what": "the Paintings gallery from its south-east corner, the camera's corner, every door in sight", "eye": [59.5, 1.62, 39.5], "aim": [49.1, 1.5, 30.1] },
     { "id": "line-galleries", "what": "armour, Great Hall and antiquities in one line through both arches (59 m)", "eye": [0.8, 1.62, 21.5], "aim": [60, 1.6, 21.5] },
     { "id": "line-court", "what": "paintings, lobby and the court in one line through both arches (59 m), the court's casts at the far end", "eye": [59.2, 1.62, 32.5], "aim": [0, 1.6, 32.5] },
     { "id": "line-north", "what": "the lobby's south end, north through the arch, the Great Hall and the corridor door (27 m)", "eye": [30, 1.62, 39.2], "aim": [30, 1.6, 10] }

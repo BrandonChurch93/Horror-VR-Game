@@ -1,0 +1,78 @@
+{
+ "air": {
+  "bytes": 4669,
+  "cells": [
+   6,
+   4,
+   5
+  ],
+  "min": [
+   20,
+   -0.16667,
+   35
+  ],
+  "one": "rooms/office_air.exr",
+  "room_sha256": "61f40c97d7b4b610d70b4a39483f2f873f05edf8f1e4ae91428f6ba74a4ad88e",
+  "sha256": "5150705b4974fc75e06d388c77f858079fecef3db2cde6f795b0600a341b8553",
+  "size": [
+   6,
+   3.33333,
+   5
+  ]
+ },
+ "built": [
+  "desk",
+  "kettle",
+  "office_lockers",
+  "recorder"
+ ],
+ "bytes": 43264,
+ "file": "rooms/office.glb",
+ "light": {
+  "bytes": 746449,
+  "one": "rooms/office_light.exr",
+  "room_sha256": "61f40c97d7b4b610d70b4a39483f2f873f05edf8f1e4ae91428f6ba74a4ad88e",
+  "samples": 64,
+  "sha256": "de5eb0cefc27575253fac8c5bbc158fad68bd5cac8d0b654459ab9f0a5424612",
+  "size": 512
+ },
+ "parts": [
+  "case",
+  "floor",
+  "glow",
+  "metal",
+  "plaster",
+  "wood"
+ ],
+ "recipe": {
+  "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room office --bake 512 --bake-samples 64",
+  "inputs": [
+   "pipeline/blender/room.py",
+   "data/map.json",
+   "pipeline/blender/rooms/office.py",
+   "data/materials.json",
+   "config/showcase.json"
+  ],
+  "tool": "Blender 4.5.3 LTS"
+ },
+ "rough": true,
+ "sha256": "61f40c97d7b4b610d70b4a39483f2f873f05edf8f1e4ae91428f6ba74a4ad88e",
+ "shape": {
+  "box": [
+   20.15,
+   35.15,
+   25.85,
+   39.85
+  ],
+  "ceil": 3.0,
+  "cornice": 2.42,
+  "dado": 0.98,
+  "skirt": 0.34
+ },
+ "surfaces": {
+  "floor": "floor_wood",
+  "metal": "metal",
+  "plaster": "plaster",
+  "wood": "wood"
+ }
+}
