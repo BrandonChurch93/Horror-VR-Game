@@ -350,6 +350,31 @@ def openings(r):
     return sorted(ops, key=lambda o: o['a'])
 
 
+WINDOW_SILL, WINDOW_HEAD = 1.0, 2.2      # a window between two rooms, as the grey-box cuts it (src/world/greybox.js)
+
+
+def windows(r):
+    """The windows in run r that look into another room (the map's wallmarks of kind 'window' on a wall between two
+    rooms; a window in an outside wall is not cut here). Only a room of the rough pass cuts them: the court's
+    files were built and judged without, and none is in sight of it."""
+    if not ROUGH:
+        return []
+    ops = []
+    for w in M['wallmarks']:
+        if w['kind'] != 'window':
+            continue
+        along = (w['x0'], w['x1']) if r['o'] == 'h' else (w['y0'], w['y1'])
+        across = (w['y0'], w['y1']) if r['o'] == 'h' else (w['x0'], w['x1'])
+        if abs(across[0] - r['at']) > 1e-6 or abs(across[1] - r['at']) > 1e-6 or not (r['lo'] < along[0] < along[1] < r['hi']):
+            continue
+        m, e = (along[0] + along[1]) / 2, 0.01
+        both = [any(x0 < x < x1 and z0 < z < z1 for room in M['rooms'] for x0, z0, x1, z1 in room['rects'])
+                for x, z in (((m, r['at'] - e), (m, r['at'] + e)) if r['o'] == 'h' else ((r['at'] - e, m), (r['at'] + e, m)))]
+        if all(both):
+            ops.append({'a': along[0], 'b': along[1], 'sill': WINDOW_SILL, 'head': WINDOW_HEAD, 'win': w})
+    return ops
+
+
 def wall_face(r, mat='wall'):
     lo, hi = ends(r)
     cur = lo
@@ -357,18 +382,41 @@ def wall_face(r, mat='wall'):
         if s1 - s0 < 1e-6 or h1 - h0 < 1e-6:
             return
         S.quad(mat, [P(r, s0, 0, h0), P(r, s1, 0, h0), P(r, s1, 0, h1), P(r, s0, 0, h1)], [(s0, h0), (s1, h0), (s1, h1), (s0, h1)], N(r))
+    cut = sorted(openings(r) + windows(r), key=lambda o: o['a'])
     S.patch()      # the whole face of this run is one patch of the baked light; the reveals are their own
-    for o in openings(r):
+    for o in cut:
         piece(cur, o['a'], 0, CEIL)
+        piece(o['a'], o['b'], 0, o.get('sill', 0))
         piece(o['a'], o['b'], o['head'], CEIL)
         cur = o['b']
     piece(cur, hi, 0, CEIL)
     S.done()
-    for o in openings(r):
+    for o in cut:
         # this room's half of the reveal: two jambs and the soffit, from the wall face back to the middle of the wall
+        # (and under a window its sill)
+        sill = o.get('sill', 0)
         for s, sign in ((o['a'], 1), (o['b'], -1)):
-            S.quad('reveal', [P(r, s, -T, 0), P(r, s, 0, 0), P(r, s, 0, o['head']), P(r, s, -T, o['head'])], [(0, 0), (T, 0), (T, o['head']), (0, o['head'])], N(r, 0, 0, sign))
+            S.quad('reveal', [P(r, s, -T, sill), P(r, s, 0, sill), P(r, s, 0, o['head']), P(r, s, -T, o['head'])], [(0, sill), (T, sill), (T, o['head']), (0, o['head'])], N(r, 0, 0, sign))
         S.quad('reveal', [P(r, o['a'], -T, o['head']), P(r, o['b'], -T, o['head']), P(r, o['b'], 0, o['head']), P(r, o['a'], 0, o['head'])], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, -1))
+        if sill:
+            S.quad('reveal', [P(r, o['a'], -T, sill), P(r, o['b'], -T, sill), P(r, o['b'], 0, sill), P(r, o['a'], 0, sill)], [(o['a'], 0), (o['b'], 0), (o['b'], T), (o['a'], T)], N(r, 0, 1))
+
+
+def window_fitting(r, o):
+    """What a window between two rooms holds on this room's side: its pane (the part `case`, 2 cm on this side of
+    the middle of the wall, so the two rooms' panes are the two faces of one sheet of glass 4 cm thick, as the
+    grey-box draws it) and a board under and over the opening, 3 cm proud of the wall, as the grey-box's."""
+    a, b, sill, head = o['a'], o['b'], o['sill'], o['head']
+    g = -T + 0.02
+    S.quad('case', [P(r, a, g, sill), P(r, b, g, sill), P(r, b, g, head), P(r, a, g, head)], [(a, sill), (b, sill), (b, head), (a, head)], N(r))
+    d = 0.03
+    for h0, h1 in ((sill - 0.06, sill + 0.02), (head - 0.02, head + 0.06)):
+        s0, s1 = a - 0.06, b + 0.06
+        block(r, 'wood', s0, s1, d, h0, h1)
+        S.quad('wood', [P(r, s0, 0, h0), P(r, s1, 0, h0), P(r, s1, d, h0), P(r, s0, d, h0)], [(s0, 0), (s1, 0), (s1, d), (s0, d)], N(r, 0, -1))
+        # the board's own depth into the opening, level with the reveal: the sill's top and the head's underside
+        hh, up = (h1, 1) if h0 < sill else (h0, -1)
+        S.quad('wood', [P(r, a, -T, hh), P(r, b, -T, hh), P(r, b, 0, hh), P(r, a, 0, hh)], [(a, 0), (b, 0), (b, T), (a, T)], N(r, 0, up))
 
 
 def strip(r, mat, profile, s0=None, s1=None, cap0=False, cap1=False, smooth=()):
@@ -521,6 +569,8 @@ for r in runs():
         strip(r, 'trim', prof, cuts[-1][1], None, True, False)
     for o in (ops if 'surround' in MOULD else []):
         surround(r, o)
+    for o in windows(r):
+        window_fitting(r, o)
     lo, hi = ends(r)
     stops = [lo] + [v for c in cuts for v in c] + [hi]
     for a, b in (zip(stops[0::2], stops[1::2]) if 'panels' in MOULD else []):
