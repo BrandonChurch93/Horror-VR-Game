@@ -56,7 +56,7 @@ export const XR = {
                        // head, for the length of the lunge. Beside the head, where the flat game carries the flashlight (0.22, -0.2, -0.1),
                        // it lit less than half of a head that is 0.44 m from the eyes (MEASURED, xrtest). How it looks in a headset is UNKNOWN
   },
-  hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out
+  hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out (or the spot's look point, R141)
     far: 0.5,          // m from the spot's place to the opening
     room: 0.6,         // m from the spot's place to the shell's sides and back
     shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it (a slot at the height of the eyes)
