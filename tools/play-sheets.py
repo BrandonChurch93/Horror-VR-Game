@@ -219,15 +219,18 @@ def dock(setting="desktop", where="dock"):
         rows[1].append({"file": pic(f"{where}-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
         if os.path.exists(pic(f"{where}-{c}-flashlight{tag}")):
             rows[2].append({"file": pic(f"{where}-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
-    extra = []
-    if where == "armour" and setting == "desktop" and os.path.exists(pic("armour-statue-run1-small")):
-        # the first run's pair of the Statue in the Armour hall, which failed: its picture was written over by the later run; this
-        # is a copy of it reduced to 640 by 360, and its numbers are the first run's (out/work, not in the record)
-        w1 = "FAIL, the first run (2:01 AM MT, same commit): The Statue 0.9 m from where it stands above, seen from the other side, 5 m off, flashlight off. 1 square differs by more than 12 (by 14.2), 170 by more than 2: its own 8.4 of 255, behind them 13.4. A copy reduced to 640 by 360."
-        extra = [{"file": pic("armour-statue-run1-small"), "words": w1}, {"file": pic("armour-statue-run1-small"), "gain": 4, "words": "The first run's picture brightened four times."}]
+    extra = []; commits = sorted({(over.get(c) or BY.get((where, c, setting)) or {}).get("commit", "?") for c in ["statue", "lamp", "listener"]})
+    side = {"armour": "the run of 2:08 AM MT on 4e01970), 5 m off, flashlight off. 20 squares differ by more than 12, by 17.4 on average (451 by more than 2): its own 11.2 of 255, behind them 23.5. That would pass my measure, barely.",
+            "dock": "the run of 2:04 AM MT on 4e01970), 5 m off, flashlight off. 191 squares differ by more than 12, by 21.3 on average: its own 8.9 of 255, behind them 30.2. That passes my measure too."}
+    if where in side and setting == "desktop" and os.path.exists(pic(f"{where}-statue-side")):
+        # the Statue seen from the side (the runs of 2:04 and 2:08 AM MT, Dec 12, on 4e01970, before the line was changed to look
+        # at it from in front): the picture was written over by the later runs; this is the copy kept of it, and its numbers
+        # are that run's (out/work/play-after-run-dock-desktop-4.json and -armour-desktop-3.json, not in the record any more)
+        w1 = f"For contrast, not the line: the Statue in the same room seen from the side, arms showing ({side[where]}"
+        extra = [{"file": pic(f"{where}-statue-side"), "words": w1}, {"file": pic(f"{where}-statue-side"), "gain": 4, "words": "The side view brightened four times."}]
     rows[2] += extra
     make({"cols": 3, "title": f"Horror VR Game: the three creatures in {room}, flashlight off ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
           "cells": rows[0] + rows[1] + rows[2]}, f"sheet-{where}" + tag)
 
 def rough(setting="desktop"):

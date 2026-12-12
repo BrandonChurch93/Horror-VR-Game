@@ -74,12 +74,13 @@ export function walk(a, b, keep = 0.3, cell = 0.2) {
 // the player is turned to): the nearest that holds to the line from the creature to that place, going out from it in steps of
 // five degrees to either side, so that the creature is seen from in front, as a player it comes for sees it. (Runs 1 to 4
 // went round from east, and from the side the Statue shows its arms; from in front it is a thin post.) Without it: from east.
-function lookFrom(cx, cz, toward = null) {
+function lookFrom(cx, cz, toward = null, refused = null) {
   const a0 = toward ? Math.atan2(toward[1] - cz, toward[0] - cx) : 0;
   for (let k = 0; k < 72; k++) {
     const off = toward ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 36 : k * Math.PI / 36, a = a0 + off, x = cx + Math.cos(a) * OFF, z = cz + Math.sin(a) * OFF;
     if (!isFree(x, z) || roomAt(x, z) !== ROOM || roomAt(x + 0.3, z) !== ROOM || roomAt(x - 0.3, z) !== ROOM || roomAt(x, z + 0.3) !== ROOM || roomAt(x, z - 0.3) !== ROOM) continue;
     if (!clearWalk(x, z, cx + Math.cos(a) * 1.0, cz + Math.sin(a) * 1.0, 0.05)) continue;
+    if (refused?.has(`${round(x)},${round(z)}`)) continue;                       // the game's `put` would not stand the player there
     return toward ? { x: round(x), z: round(z), degreesOffTheLineToWhereThePlayerStood: round(off * 180 / Math.PI, 0) } : { x: round(x), z: round(z), degreesRoundFromEast: k * 5 };
   }
   return null;
@@ -216,21 +217,24 @@ export async function runIn(ctx, opt, where) {
         // moves, but no step of the rules is taken (a step is 0.25 s), so the creature stays where it is. Runs 1 and 2 let two
         // steps of the rules pass after the put, and in them the Statue, its speeds at a centimetre a second, changed place by
         // 0.44 to 0.62 m a time (between 6.25, 7.61 and 6.85, 7.55), so the pair was not at 5 m. If a step of the rules does
-        // fall in the 0.02 s and the creature has moved, the player is stood again (up to six times).
+        // fall in the 0.02 s and the creature has moved, the player is stood again (up to twelve times). Where the game's
+        // `put` gives false for a place (the dock, 2:17 AM: 7.71, 2.42), the next place round is tried.
         const live = () => P.G(() => { const b = window.__hand.body; return { x: +b.x.toFixed(2), z: +b.z.toFixed(2), yaw: b.yaw }; });
         // the Statue hunts by sight and is turned to the player: it is looked at from in front (see lookFrom)
         const last = await P.last(), toward = c.id === 'statue' ? [last.x, last.z] : null;
         o.playerAtTheLastStepOfTheRules = [round(last.x), round(last.z)];
         let s = me(await P.night()), from = lookFrom(s.x, s.z, toward);
         o.stood = [];
-        for (let i = 0; from && i < 6; i++) {
+        const refused = new Set();                                               // places the game's `put` gave false for: the next is tried
+        for (let i = 0; from && i < 12; i++) {
           const step0 = await P.stepNow(), put = await P.put(from.x, from.z, s.x, s.z);
           await F.on(0.02);
           const s2 = me(await P.night()), moved = round(Math.hypot(s2.x - s.x, s2.z - s.z)), b = await live();
-          o.stood.push({ put, player: [b.x, b.z], itsPlace: [s2.x, s2.z], movedMetres: moved, mode: s2.mode, stepsOfTheRulesSinceThePut: (await P.stepNow()) - step0 });
+          o.stood.push({ put, wanted: [from.x, from.z], player: [b.x, b.z], itsPlace: [s2.x, s2.z], movedMetres: moved, mode: s2.mode, stepsOfTheRulesSinceThePut: (await P.stepNow()) - step0 });
           s = s2;
           if (put && moved <= 0.02) break;
-          from = lookFrom(s.x, s.z, toward);
+          if (!put) refused.add(`${from.x},${from.z}`);
+          from = lookFrom(s.x, s.z, toward, refused);
         }
         o.itStandsAt = [s.x, s.z]; o.lookedFrom = from;
         if (!from) why = `no free place 5 m from it in ${R.short} with a clear line to it`;
