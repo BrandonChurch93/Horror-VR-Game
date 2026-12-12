@@ -7,3 +7,8 @@
 # one draw call more than the four.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
+# One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
+# the room stays dark first). The room's picture shows no small lamp of its own (the vending machine's lit panel
+# is the `glow` part). It stands by D9, the door to the Plant room, in the wall the lockers end at: under this 3 m
+# ceiling the builder stands it beside the door, not over it (README, Lamps).
+LAMPS = [{'kind': 'night', 'door': 'D9'}]
