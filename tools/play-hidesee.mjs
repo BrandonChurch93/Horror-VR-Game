@@ -16,8 +16,9 @@
 //      line is on 3 m alone and says so; where it is too short for 3 m the line is NOT TESTED.
 //   3. The player is stood `AHEAD` metres ahead of the Statue, picture by picture, on a walk from the court to a place on that
 //      line; it follows by sight. Once it is within 3 m of that place its two speeds are set to `MID` m/s with the game's
-//      test-only `window.__game.set`, and the player is stood on the line 1.6 m from it, nearer the spot or farther, until the
-//      Statue itself stands on the line (within `SIDE` m of it) between 0.5 and 0.9 m farther off than the first distance. Then
+//      test-only `window.__game.set`, and the player goes on ahead of it down the line towards the spot, never
+//      nearer to it than `SAFE` m, until it is in the part of the view 0.5 to 0.9 m farther off than the first distance
+//      (44 degrees or less off the middle of the view, a clear line to the way out). Then
 //      the player is stood at the spot's way in, the speeds are set to `IN` m/s (getting in takes 1.2 s), E is pressed, and
 //      once the player is inside the speeds are set to `SLOW` m/s.
 //      The clock goes on a step of the rules a picture until the player is hidden in the spot; then until the Statue is 6 m or
@@ -39,11 +40,15 @@ import { walk } from './play-dock.mjs';
 import { nightOf } from './play-seeds.mjs';
 
 export const kind = 'hidesee';
-const WHOLE = [0, 0, 1, 1], AT = [6, 3], AHEAD = 7.4, MID = 0.8, IN = 0.2, SLOW = 0.4, SIDE = 0.5;
+const WHOLE = [0, 0, 1, 1], AT = [6, 3], AHEAD = 7.4, MID = 0.8, IN = 0.2, SLOW = 0.4, ROUND = 9, SAFE = 2.4, APART = 5;
 // The Statue is led with the flashlight off (it sees the player in the dark at 8 m, and does not move while a light is on it).
 // The Lamplighter is led with the flashlight on (config/rules.json lamp.seeFlash: it sees the flashlight at 30 m; without it,
 // only within its lamp's 4.5 m); the game switches the flashlight off once the player is inside (stage.hide.lightOff), and a
 // pair counts only if it is off. The Listener cannot be led by sight at all: its line is NOT TESTED until the game gives the
+// (Tried on 96350f0: led straight from the dock it came onto the line from the spot's side, 1.31 m from the player, and caught
+// the player. So it is led round by a place 9 m back on the Statue's walk, the player never nearer than 5 m on the way.)
+// While a creature is stood on the line the player is never put nearer to it than SAFE (2.4 m): tried at 1.3 and 1.8 m the
+// Lamplighter caught the player from 1.3 to 1.9 m off, while the Statue did not at 1.6 m in five runs.
 // tests a way to stand a creature (R111).
 const THEM = [
   { id: 'statue', name: 'the Statue', tag: '', set: ['statue.chase', 'statue.patrol'], ledWithTheFlashlight: false },
@@ -120,42 +125,84 @@ export async function run(ctx, opt = {}) {
         await F.pace(0); await F.wait(2);
         // the place on the line the Statue is led to: 2.2 m beyond the first distance, or as far as the line is clear
         // the walk starts beside the creature's waking place (the place itself is a plinth or a crate)
-        for (const back of [0, 0.2, 0.4]) for (const keep of [0.3, 0.2, 0.1, 0]) for (const [sx, sy] of [[0, 1.2], [1.2, 0], [0, -1.2], [-1.2, 0], [0, 0]]) {
+        // The Lamplighter wakes in the dock and would come onto the line from the hiding spot's side; so it is led by way of
+        // a place `ROUND` metres back on the walk the Statue takes (from the court), and comes to the line as the Statue does.
+        const SIDES = [[0, 1.2], [1.2, 0], [0, -1.2], [-1.2, 0], [0, 0]], c0 = C.ledWithTheFlashlight ? map.creatures.find((q) => q.id === 'statue') : c;
+        for (const back of [0, 0.2, 0.4]) for (const keep of [0.3, 0.2, 0.1, 0]) for (const [sx, sy] of SIDES) {
           if (W) break;
           let q = line0.clear - back; while (q > 0.5 && fromBody(onLine(q)) > TOP + 2 - back) q -= 0.1; B = onLine(q);
-          W = walk([c.wake.x + sx, c.wake.y + sy], B, keep); if (W) o.walk = { metres: W.metres, keptFromThings: keep, toThePlaceOnTheLine: [round(B[0]), round(B[1])], metresFromTheHiddenPlayer: round(fromBody(B)) };
+          W = walk([c0.wake.x + sx, c0.wake.y + sy], B, keep); if (W) o.walk = { metres: W.metres, keptFromThings: keep, toThePlaceOnTheLine: [round(B[0]), round(B[1])], metresFromTheHiddenPlayer: round(fromBody(B)) };
         }
         if (!W) why = 'no walk found from the court to the place on the line of the view';
+        if (W && C.ledWithTheFlashlight) {
+          const end = W.cum[W.cum.length - 1]; let k = W.pts.length - 1; while (k > 0 && end - W.cum[k] < ROUND) k--;
+          let W1 = null; for (const keep of [0.3, 0.2, 0.1, 0]) for (const [sx, sy] of SIDES) { if (!W1) W1 = walk([c.wake.x + sx, c.wake.y + sy], W.pts[k], keep); }
+          if (!W1) { why = 'no walk found from the dock to the place the Lamplighter is led round by'; W = null; }
+          else {
+            const pts = W1.pts.concat(W.pts.slice(k + 1)), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(round(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]), 3));
+            o.walk = { ...o.walk, metres: round(cum[cum.length - 1], 1), fromTheDockByWayOf: W.pts[k], metresBackOnTheStatuesWalk: round(end - W.cum[k], 1), metresToThatPlace: W1.metres };
+            W = { pts, cum, metres: round(cum[cum.length - 1], 1), split: W1.pts.length - 1 };
+          }
+        }
+      }
+      // the part of the view the creature is brought into before the player gets in: squares of 20 cm of floor, TOP+0.5 to
+      // TOP+0.9 m from the hidden player, 44 degrees or less off the middle of the view, a clear line to the way out
+      const ZONE = [];
+      if (!why) {
+        for (let x = m.x - 10; x <= m.x + 10; x += 0.2) for (let z = m.y - 10; z <= m.y + 10; z += 0.2) {
+          const vx = x - m.x, vz = z - m.y, d = Math.hypot(vx, vz); if (d < TOP + 0.5 || d > TOP + 0.9) continue;
+          if (Math.abs(Math.atan2(u0[0] * vz - u0[1] * vx, u0[0] * vx + u0[1] * vz)) * 180 / Math.PI > 44) continue;
+          if (clearWalk(m.ex, m.ey, x, z, 0.05)) ZONE.push([round(x), round(z)]);
+        }
+        o.partOfTheView = { squares: ZONE.length };
+        if (!ZONE.length) why = `no floor in the view ${TOP + 0.5} to ${TOP + 0.9} m from the hidden player with a clear line to the way out`;
       }
       if (!why) {
-        // 3. it is led to the line by sight, then stood on it
+        // 3. it is led to the line by sight, then stood in the view
+        // the walk goes on from that place down the line of the view towards the spot's way out
+        const iB = W.pts.length - 1, qB = (B[0] - m.ex) * line0.dir[0] + (B[1] - m.ey) * line0.dir[1], PTS = W.pts.slice(), CUM = W.cum.slice();
+        for (let q = qB - 0.2; q >= 0.3; q -= 0.2) { const p = onLine(q), l = PTS[PTS.length - 1]; CUM.push(round(CUM[CUM.length - 1] + Math.hypot(p[0] - l[0], p[1] - l[1]), 3)); PTS.push([round(p[0]), round(p[1])]); }
         const r = await drive(P, (n, a, hand, game) => {
           const s = n.creatures.find((q) => q.id === a.id);
           if (n.phase !== 'night') throw new Error('the night ended: ' + n.phase);
           const st = (window.__lead ??= { stage: 1, way: [] });
           const proj = (s.x - a.org[0]) * a.dir[0] + (s.z - a.org[1]) * a.dir[1], lat = Math.abs((s.x - a.org[0]) * a.dir[1] - (s.z - a.org[1]) * a.dir[0]), dist = Math.hypot(s.x - a.body[0], s.z - a.body[1]);
           const note = (p, w) => st.way.push([n.t, +s.x.toFixed(2), +s.z.toFixed(2), s.room, s.mode, +p[0].toFixed(2), +p[1].toFixed(2), +dist.toFixed(2), +lat.toFixed(2), w]);
+          const far = (i) => Math.hypot(a.pts[i][0] - s.x, a.pts[i][1] - s.z), last = a.pts.length - 1;
+          let bi = 0, bd = 1e9, j = 0;
+          const near = (i0, i1) => { for (let i = i0; i <= i1; i++) { const d = far(i); if (d < bd) { bd = d; bi = i; } } };
           if (st.stage === 1) {
-            let bi = 0, bd = 1e9; for (let i = 0; i < a.pts.length; i++) { const d = Math.hypot(a.pts[i][0] - s.x, a.pts[i][1] - s.z); if (d < bd) { bd = d; bi = i; } }
-            let j = bi; while (j < a.pts.length - 1 && a.cum[j] - a.cum[bi] < a.ahead) j++;
-            const last = a.pts.length - 1, dB = Math.hypot(s.x - a.pts[last][0], s.z - a.pts[last][1]);
-            if (j === last && dB <= 3) { st.stage = 2; st.slowedAt = n.t; st.set = a.set.map((p) => [p, game.set(p, a.mid)]); }
+            // far ahead of it, as far as the place on the line of the view (the point `iB` of the walk)
+            if (a.split === undefined) { near(0, a.iB); j = bi; while (j < a.iB && a.cum[j] - a.cum[bi] < a.ahead) j++; }
+            else {
+              // a walk in two legs (the Lamplighter's): to the place it is led round by, the player never beyond that place;
+              // then, once it is within 5.5 m of that place, down the second leg, the player never nearer than `apart`
+              if (!st.round) {
+                near(0, a.split); j = bi; while (j < a.split && a.cum[j] - a.cum[bi] < a.ahead) j++;
+                if (far(a.split) <= 5.5) st.round = n.t;
+                else { game.put(a.pts[j][0], a.pts[j][1], s.x, s.z); note(a.pts[j], 'led round'); return null; }
+              }
+              bi = a.split; bd = 1e9; near(a.split, a.iB); j = bi;
+              while (j < a.iB && (a.cum[j] - a.cum[bi] < a.ahead || far(j) < a.apart)) j++;
+            }
+            if (j === a.iB && far(a.iB) <= 3.4) { st.stage = 2; st.slowedAt = n.t; st.set = a.set.map((p) => [p, game.set(p, a.mid)]); st.bi = Math.max(0, a.iB - 25); st.from = [+s.x.toFixed(2), +s.z.toFixed(2)]; }
             else { game.put(a.pts[j][0], a.pts[j][1], s.x, s.z); note(a.pts[j], 'led'); return null; }
           }
-          if (lat <= a.side && proj > 0 && dist >= a.top + 0.5 && dist <= a.top + 0.9) {
+          // 4. close ahead of it, round the last corner and down the line of the view, until it is in the part of the view
+          // `top`+0.5 to `top`+0.9 m off; the player is never nearer to it than `safe`
+          if (a.zone.some((c) => Math.hypot(c[0] - s.x, c[1] - s.z) <= 0.15)) {
             game.put(a.node[0], a.node[1], a.spot[0], a.spot[1]);
-            return { at: [+s.x.toFixed(2), +s.z.toFixed(2)], room: s.room, mode: s.mode, t: n.t, metresFromTheHiddenPlayer: +dist.toFixed(2), offTheLine: +lat.toFixed(2), slowedAt: st.slowedAt, set: st.set.concat(a.set.map((p) => [p, game.set(p, a.slow)])) };
+            return { at: [+s.x.toFixed(2), +s.z.toFixed(2)], room: s.room, mode: s.mode, t: n.t, metresFromTheHiddenPlayer: +dist.toFixed(2), offTheLine: +lat.toFixed(2), slowedAt: st.slowedAt, itWasAtWhenSlowed: st.from, set: st.set.concat(a.set.map((p) => [p, game.set(p, a.slow)])) };
           }
-          const at = (q) => [a.org[0] + a.dir[0] * q, a.org[1] + a.dir[1] * q], far = (p) => Math.hypot(p[0] - s.x, p[1] - s.z);
-          let p = at(dist < a.top + 0.5 ? Math.min(a.clear, proj + 1.6) : Math.max(a.least, proj - 1.6)), w = dist < a.top + 0.5 ? 'farther' : 'nearer';
-          if (far(p) < 1.3) { p = at(Math.max(a.least, proj - 1.6)); w = 'nearer'; }
-          if (far(p) < 1.3) { p = at(Math.min(a.clear, proj + 1.6)); w = 'farther'; }
-          if (far(p) < 1.3) throw new Error('no place on the line 1.3 m or more from it');
-          game.put(p[0], p[1], s.x, s.z); note(p, w);
+          if (dist < a.top + 0.3) throw new Error('it came nearer than that part of the view without having been in it (it was at ' + st.from.join(', ') + ' when it was slowed)');
+          bi = st.bi; bd = 1e9; near(st.bi, Math.min(last, st.bi + 20)); st.bi = bi; j = bi;
+          while (j < last && (a.cum[j] - a.cum[bi] < a.safe + 0.3 || far(j) < a.safe + 0.3)) j++;
+          if (far(j) < a.safe) throw new Error('no place on the line ' + a.safe + ' m or more ahead of it (it was at ' + st.from.join(', ') + ' when it was slowed)');
+          game.put(a.pts[j][0], a.pts[j][1], s.x, s.z); note(a.pts[j], 'close');
           return null;
-        }, { id: ID, pts: W.pts, cum: W.cum, ahead: AHEAD, body: [m.x, m.y], org: [m.ex, m.ey], dir: line0.dir, clear: line0.clear, least: 0.3, top: TOP, side: SIDE, node: [g.node[0], g.node[1]], spot: [g.x, g.z], set: SET, mid: MID, slow: IN }, 0.25, 900);
+        }, { id: ID, pts: PTS, cum: CUM, iB, ahead: AHEAD, body: [m.x, m.y], org: [m.ex, m.ey], dir: line0.dir, top: TOP, node: [g.node[0], g.node[1]], spot: [g.x, g.z], set: SET, mid: MID, slow: IN, safe: SAFE, apart: APART, zone: ZONE, ...(W.split !== undefined ? { split: W.split } : {}) }, 0.25, 480);
         o.led = { ...r, itsWay: await P.G(() => (window.__lead?.way ?? []).filter((_, i, w) => i % 10 === 0 || i === w.length - 1)) };
-        if (!r.ok) why = `${C.name} was not brought onto the line of the view ${TOP + 0.5} to ${TOP + 0.9} m from the hidden player's place in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
+        if (!r.ok) why = `${C.name} was not brought into the part of the view ${TOP + 0.5} to ${TOP + 0.9} m from the hidden player's place in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
       }
       if (!why) {
         // 3. E, and the clock on until the player is inside

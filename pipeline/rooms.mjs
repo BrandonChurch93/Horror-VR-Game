@@ -1,4 +1,4 @@
-// node pipeline/rooms.mjs [--check]
+// node pipeline/rooms.mjs [--check] [--only <room>,<room>]
 // Folds the rough rooms' own records, data/rooms/<room>.json (written by pipeline/blender/room.py for a room whose
 // file sets ROUGH), into data/rooms.json, which the game reads. The entry of a room that has no record of its own
 // (the court) is kept exactly as it stands. A record is taken only when the built files it names are there and are
@@ -6,6 +6,8 @@
 // One builder runs this (the one who owns data/rooms.json); a room's builder commits data/rooms/<room>.json and the
 // built files, never data/rooms.json, so two builders at two rooms never write the same file.
 // --check: writes nothing; exits 1 when data/rooms.json is not what this would write.
+// --only: folds the records of these rooms and no other; every other entry is kept exactly as it stands. For a
+// record that is on the branch before its turn to be folded has come (the lead says when a room is folded).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -37,7 +39,11 @@ const problems = [], lines = [];
 
 // a rough room whose record is gone is dropped; any other entry stays
 for (const id of Object.keys(index)) if (index[id].rough && !own.includes(id + '.json')) { delete index[id]; lines.push(`${id}: dropped (no data/rooms/${id}.json)`); }
+const onlyAt = process.argv.indexOf('--only'), only = onlyAt < 0 ? null : (process.argv[onlyAt + 1] ?? '').split(',').filter(Boolean);
+if (only) for (const id of only) if (!own.includes(id + '.json')) problems.push(`--only ${id}: no data/rooms/${id}.json`);
+const asItStands = new Set();
 for (const f of own) {
+  if (only && !only.includes(f.slice(0, -5))) { asItStands.add(f.slice(0, -5)); lines.push(`${f.slice(0, -5)}: left as it stands (--only)`); continue; }
   const id = f.slice(0, -5), entry = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
   if (!entry.rough) { problems.push(`${f}: not a rough room's record`); continue; }
   const files = [[entry.file, entry.bytes, entry.sha256], ...['light', 'air'].filter((k) => entry[k]).map((k) => [entry[k].one, entry[k].bytes, entry[k].sha256])];
@@ -55,7 +61,7 @@ for (const f of own) {
   index[id] = entry;
   lines.push(`${id}: ${entry.parts.length} parts (${entry.parts.join(', ')}), ${entry.built.length} pieces of furniture, ${bytes} bytes in ${files.length} files`);
 }
-const text = '{\n' + Object.keys(index).sort().map((k) => (index[k].rough ? laid(k, index[k]) : kept[k]).join('\n')).join(',\n') + '\n}';
+const text = '{\n' + Object.keys(index).sort().map((k) => (index[k].rough && !asItStands.has(k) ? laid(k, index[k]) : kept[k]).join('\n')).join(',\n') + '\n}';
 if (JSON.stringify(sorted(JSON.parse(text))) !== JSON.stringify(sorted(index))) throw new Error('the text made for data/rooms.json does not hold what it should');
 for (const l of lines) console.log(l);
 if (problems.length) { for (const p of problems) console.error('PROBLEM ' + p); process.exit(1); }
