@@ -6,3 +6,8 @@
 # plain block and the figure under a dust sheet a cone with a rounded head, both in the wall's plaster.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
+# One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
+# the room stays dark first). The room's picture shows no small lamp of its own. It stands over D7, the door to
+# Storage: the door in front of the spray booth's opening (seen from the hiding spot H5 a little left of straight
+# ahead; the booth's own wall hides D8 from there), and the doorway one looks into from Storage.
+LAMPS = [{'kind': 'night', 'door': 'D7'}]

@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 5449,
+  "bytes": 13143,
   "cells": [
    10,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/plant_air.exr",
-  "room_sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
-  "sha256": "2c5de93adcc5ecaedcc84ef5aed91e23f59cf459965d8ee2532d7dd4dfd0d3fb",
+  "room_sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
+  "sha256": "3aba9ce22514eb81d9909a9c701c8fde6f952b1feb90ca448e36b93793ea9e41",
   "size": [
    10,
    4.13333,
@@ -28,15 +28,28 @@
   "plant_bench",
   "tank"
  ],
- "bytes": 55744,
+ "bytes": 59356,
  "cover": 0.3,
  "file": "rooms/plant.glb",
+ "lamps": [
+  {
+   "at": [
+    55,
+    3.0,
+    9.69
+   ],
+   "door": "D5",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  }
+ ],
  "light": {
-  "bytes": 330494,
+  "bytes": 803421,
   "one": "rooms/plant_light.exr",
-  "room_sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
+  "room_sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
   "samples": 64,
-  "sha256": "e8efe1dca4b64589fdd07f888080317c1a27d734b8f55087213815da86c66d43",
+  "sha256": "e426a5c56a8b8d35256690d9216511752e91bb376d54d1560059eda0851cd758",
   "size": 512
  },
  "parts": [
@@ -57,7 +70,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "3f3344bde3ace8fd56ec516c4602bf54996844c538008ccbce3000b83c96ae32",
+ "sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
  "shape": {
   "box": [
    50.15,
