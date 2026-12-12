@@ -169,16 +169,16 @@ def catch(setting="desktop", way="seen"):
         for k, (i, f) in enumerate(lit):
             head = f"{l['result']}. {name[0].upper() + name[1:]}, seed {m['seed']}. " if k == 0 else ""
             cells.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{head}{f['since']:.2f} s into the catch: it covers {pct(f['covers'])} of the frame. Mean brightness {f['brightness']} of 255."})
-        while len(cells) % 5: cells.append({"blank": True})
-        dark = [(i, f) for i, f in enumerate(m["frames"]) if f["black"]]
+        dark = [(i, f) for i, f in enumerate(m["frames"]) if f["black"]]; ends = []
         if dark:
             i, f = dark[0]; ends.append({"file": pic(f"catch-{cid}-{way}-{i:02d}{tag}"), "words": f"{name[0].upper() + name[1:]}: the black, {f['since']:.2f} s into the catch. {pct(f['shareBrighterThan16'])} of the picture is brighter than 16 of 255."})
         t = m.get("title") or {}
         ends.append({"file": pic(f"catch-{cid}-{way}-title{tag}"), "words": f"Then the title. Its line on the night, the game's words: '{t.get('lineOnTheNight')}'. Read from the picture: {'yes' if t.get('readFromThePicture') is True else t.get('readFromThePicture')}."})
-    cells += ends[:5] if way == "seen" else ends[:5]
+        cells += ends                                    # each creature's band of rows ends in its black and its title
+        while len(cells) % 6: cells.append({"blank": True})
     run = PLAY["run"].get("catch" + ("" if setting == "desktop" else "@" + setting), {})
     how = "the player faces the creature" if way == "seen" else "the player's back is to the creature (a catch from out of view)"
-    make({"cols": 5, "size": 15, "title": f"Horror VR Game: the frames of a catch in a row ({setting} setting, {how})",
+    make({"cols": 6, "size": 14, "title": f"Horror VR Game: the frames of a catch in a row ({setting} setting, {how})",
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Nobody here can watch video: the check stops the game's clock in the picture the catch begins in and steps it on 0.15 s a frame. Each frame was drawn twice, once with the creature left out; the squares that differ are what it covers. 'Fills the view' is held to half the frame or more at its most: that measure is the check's own, not the kit's. Nothing is drawn over a picture.",
           "cells": cells}, f"sheet-catch-{way}" + tag)
 

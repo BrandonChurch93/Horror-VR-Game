@@ -23781,6 +23781,3122 @@
     "nights": 5
    },
    "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "statue-seen",
+   "setting": "desktop",
+   "what": "the Statue, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 0,
+    "way": "seen",
+    "wakesFirst": "statue",
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       9.91,
+       28.4
+      ],
+      "itWasAt": [
+       9.12,
+       30.77
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 33
+     }
+    ],
+    "given": "flashlight off: no light on it",
+    "catch": {
+     "t": 33.5,
+     "flashlight": false,
+     "pace": "still",
+     "secondsAfterTheWake": 3.5,
+     "secondsAfterThePut": 0.25,
+     "over": true,
+     "reason": "caught",
+     "by": "statue",
+     "scream": [
+      "statue"
+     ],
+     "catchHit": [
+      {
+       "who": "statue",
+       "after": 0.82
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 0,
+     "stepsThatCarriedIt": 0,
+     "firstAt": null,
+     "secondsBeforeTheCatch": 0,
+     "far": null,
+     "within": null,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0.017,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 24.8,
+      "shareBrighterThan16": 0.678,
+      "covers": 0.1054,
+      "partsLeftOut": 15,
+      "box": [
+       0.392,
+       0,
+       0.563,
+       0.881
+      ]
+     },
+     {
+      "since": 0.167,
+      "lunge": 0.035,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 20,
+      "shareBrighterThan16": 0.578,
+      "covers": 0.0797,
+      "partsLeftOut": 15,
+      "box": [
+       0.438,
+       0,
+       0.563,
+       0.822
+      ]
+     },
+     {
+      "since": 0.317,
+      "lunge": 0.248,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.8,
+      "shareBrighterThan16": 0.573,
+      "covers": 0.0836,
+      "partsLeftOut": 15,
+      "box": [
+       0.425,
+       0,
+       0.575,
+       0.822
+      ]
+     },
+     {
+      "since": 0.467,
+      "lunge": 0.46,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.3,
+      "shareBrighterThan16": 0.559,
+      "covers": 0.0969,
+      "partsLeftOut": 15,
+      "box": [
+       0.396,
+       0,
+       0.596,
+       0.83
+      ]
+     },
+     {
+      "since": 0.617,
+      "lunge": 0.673,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 18.8,
+      "shareBrighterThan16": 0.544,
+      "covers": 0.1144,
+      "partsLeftOut": 15,
+      "box": [
+       0.371,
+       0,
+       0.625,
+       0.837
+      ]
+     },
+     {
+      "since": 0.767,
+      "lunge": 0.886,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 18.8,
+      "shareBrighterThan16": 0.542,
+      "covers": 0.1245,
+      "partsLeftOut": 15,
+      "box": [
+       0.342,
+       0.17,
+       0.637,
+       0.844
+      ]
+     },
+     {
+      "since": 0.917,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 20.4,
+      "shareBrighterThan16": 0.591,
+      "covers": 0.1501,
+      "partsLeftOut": 15,
+      "box": [
+       0.346,
+       0.17,
+       0.65,
+       0.881
+      ]
+     },
+     {
+      "since": 1.067,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 20.4,
+      "shareBrighterThan16": 0.592,
+      "covers": 0.1501,
+      "partsLeftOut": 15,
+      "box": [
+       0.346,
+       0.17,
+       0.65,
+       0.889
+      ]
+     },
+     {
+      "since": 1.217,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 20.4,
+      "shareBrighterThan16": 0.59,
+      "covers": 0.1501,
+      "partsLeftOut": 15,
+      "box": [
+       0.346,
+       0.17,
+       0.65,
+       0.889
+      ]
+     },
+     {
+      "since": 1.367,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 20.4,
+      "shareBrighterThan16": 0.592,
+      "covers": 0.1499,
+      "partsLeftOut": 15,
+      "box": [
+       0.346,
+       0.17,
+       0.65,
+       0.889
+      ]
+     },
+     {
+      "since": 1.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.017,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "statue",
+     "name": "The Statue",
+     "from": [
+      9.4,
+      29.96
+     ],
+     "metresOff": 1.64
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Statue caught you at 12:16 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 10.2
+    },
+    "mostCovered": 0.1501
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "statue-unseen",
+   "setting": "desktop",
+   "what": "the Statue, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 0,
+    "way": "unseen",
+    "wakesFirst": "statue",
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 10,
+      "at": [
+       4.65,
+       21.83
+      ],
+      "itWasAt": [
+       9.12,
+       30.77
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 45,
+      "facing": "away from it",
+      "t": 33
+     },
+     {
+      "metresAhead": 6,
+      "at": [
+       19.25,
+       21.55
+      ],
+      "itWasAt": [
+       13.25,
+       21.55
+      ],
+      "itWasWalking": false,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "away from it",
+      "t": 49
+     }
+    ],
+    "given": "the player's back and light turned from it",
+    "catch": {
+     "t": 50.75,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 20.75,
+     "secondsAfterThePut": 1.5,
+     "over": true,
+     "reason": "caught",
+     "by": "statue",
+     "scream": [
+      "statue"
+     ],
+     "catchHit": [
+      {
+       "who": "statue",
+       "after": 0.82
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 5,
+     "stepsThatCarriedIt": 5,
+     "firstAt": 49.25,
+     "secondsBeforeTheCatch": 1.5,
+     "far": 5.2,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 50.3,
+      "shareBrighterThan16": 0.941,
+      "covers": 0,
+      "partsLeftOut": 15,
+      "box": null
+     },
+     {
+      "since": 0.15,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17,
+      "shareBrighterThan16": 0.539,
+      "covers": 0.047,
+      "partsLeftOut": 15,
+      "box": [
+       0.142,
+       0.296,
+       0.383,
+       0.644
+      ]
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.212,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.3,
+      "shareBrighterThan16": 0.563,
+      "covers": 0.0423,
+      "partsLeftOut": 15,
+      "box": [
+       0.408,
+       0.296,
+       0.592,
+       0.637
+      ]
+     },
+     {
+      "since": 0.45,
+      "lunge": 0.425,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.1,
+      "shareBrighterThan16": 0.553,
+      "covers": 0.0493,
+      "partsLeftOut": 15,
+      "box": [
+       0.388,
+       0.281,
+       0.617,
+       0.644
+      ]
+     },
+     {
+      "since": 0.6,
+      "lunge": 0.638,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.1,
+      "shareBrighterThan16": 0.554,
+      "covers": 0.0501,
+      "partsLeftOut": 15,
+      "box": [
+       0.35,
+       0.281,
+       0.646,
+       0.689
+      ]
+     },
+     {
+      "since": 0.75,
+      "lunge": 0.85,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.5,
+      "shareBrighterThan16": 0.567,
+      "covers": 0.082,
+      "partsLeftOut": 15,
+      "box": [
+       0.346,
+       0.089,
+       0.65,
+       0.726
+      ]
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.5,
+      "shareBrighterThan16": 0.62,
+      "covers": 0.1494,
+      "partsLeftOut": 15,
+      "box": [
+       0.333,
+       0.17,
+       0.658,
+       0.896
+      ]
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.5,
+      "shareBrighterThan16": 0.62,
+      "covers": 0.1493,
+      "partsLeftOut": 15,
+      "box": [
+       0.333,
+       0.17,
+       0.658,
+       0.896
+      ]
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.5,
+      "shareBrighterThan16": 0.62,
+      "covers": 0.1493,
+      "partsLeftOut": 15,
+      "box": [
+       0.333,
+       0.17,
+       0.658,
+       0.896
+      ]
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.4,
+      "shareBrighterThan16": 0.618,
+      "covers": 0.1497,
+      "partsLeftOut": 15,
+      "box": [
+       0.333,
+       0.17,
+       0.658,
+       0.896
+      ]
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "statue",
+     "name": "The Statue",
+     "from": [
+      18.1,
+      21.55
+     ],
+     "metresOff": 1.15
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Statue caught you at 12:25 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 10.6
+    },
+    "mostCovered": 0.1497
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "lamp-seen",
+   "setting": "desktop",
+   "what": "the Lamplighter, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 2,
+    "way": "seen",
+    "wakesFirst": "lamp",
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       11.05,
+       5.22
+      ],
+      "itWasAt": [
+       8.78,
+       4.17
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 33.5
+     }
+    ],
+    "given": "the flashlight on",
+    "catch": {
+     "t": 34.25,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 4.25,
+     "secondsAfterThePut": 0.5,
+     "over": true,
+     "reason": "caught",
+     "by": "lamp",
+     "scream": [
+      "lamp"
+     ],
+     "catchHit": [
+      {
+       "who": "lamp",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 1,
+     "stepsThatCarriedIt": 1,
+     "firstAt": 33.75,
+     "secondsBeforeTheCatch": 0.5,
+     "far": 1.93,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0.017,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.6,
+      "shareBrighterThan16": 0.509,
+      "covers": 0.0844,
+      "partsLeftOut": 22,
+      "box": [
+       0.338,
+       0.4,
+       0.65,
+       1
+      ]
+     },
+     {
+      "since": 0.167,
+      "lunge": 0.222,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 26.4,
+      "shareBrighterThan16": 0.53,
+      "covers": 0.1123,
+      "partsLeftOut": 22,
+      "box": [
+       0.338,
+       0.348,
+       0.662,
+       1
+      ]
+     },
+     {
+      "since": 0.317,
+      "lunge": 0.722,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 21.6,
+      "shareBrighterThan16": 0.512,
+      "covers": 0.0965,
+      "partsLeftOut": 22,
+      "box": [
+       0.342,
+       0.304,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 0.467,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.5,
+      "shareBrighterThan16": 0.514,
+      "covers": 0.1093,
+      "partsLeftOut": 22,
+      "box": [
+       0.346,
+       0.296,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 0.617,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.8,
+      "shareBrighterThan16": 0.515,
+      "covers": 0.1124,
+      "partsLeftOut": 22,
+      "box": [
+       0.35,
+       0.281,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 0.767,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.1,
+      "shareBrighterThan16": 0.517,
+      "covers": 0.1068,
+      "partsLeftOut": 22,
+      "box": [
+       0.35,
+       0.289,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 0.917,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.9,
+      "shareBrighterThan16": 0.517,
+      "covers": 0.1064,
+      "partsLeftOut": 22,
+      "box": [
+       0.35,
+       0.289,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 1.067,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.2,
+      "shareBrighterThan16": 0.517,
+      "covers": 0.1116,
+      "partsLeftOut": 22,
+      "box": [
+       0.358,
+       0.281,
+       0.6,
+       1
+      ]
+     },
+     {
+      "since": 1.217,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.4,
+      "shareBrighterThan16": 0.518,
+      "covers": 0.1087,
+      "partsLeftOut": 22,
+      "box": [
+       0.358,
+       0.281,
+       0.596,
+       1
+      ]
+     },
+     {
+      "since": 1.367,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.2,
+      "shareBrighterThan16": 0.52,
+      "covers": 0.107,
+      "partsLeftOut": 22,
+      "box": [
+       0.354,
+       0.281,
+       0.596,
+       1
+      ]
+     },
+     {
+      "since": 1.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.017,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "lamp",
+     "name": "The Lamplighter",
+     "from": [
+      10.11,
+      4.72
+     ],
+     "metresOff": 1.07
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:17 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 10.2
+    },
+    "mostCovered": 0.1124
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "lamp-unseen",
+   "setting": "desktop",
+   "what": "the Lamplighter, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 2,
+    "way": "unseen",
+    "wakesFirst": "lamp",
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 10,
+      "at": [
+       19.01,
+       5.68
+      ],
+      "itWasAt": [
+       9.1,
+       4.31
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 15,
+      "facing": "away from it",
+      "t": 33.75
+     }
+    ],
+    "given": "the flashlight on",
+    "catch": {
+     "t": 37.25,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 7.25,
+     "secondsAfterThePut": 3.25,
+     "over": true,
+     "reason": "caught",
+     "by": "lamp",
+     "scream": [
+      "lamp"
+     ],
+     "catchHit": [
+      {
+       "who": "lamp",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 12,
+     "stepsThatCarriedIt": 12,
+     "firstAt": 34,
+     "secondsBeforeTheCatch": 3.25,
+     "far": 9.82,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0.033,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 21.6,
+      "shareBrighterThan16": 0.43,
+      "covers": 0,
+      "partsLeftOut": 22,
+      "box": null
+     },
+     {
+      "since": 0.183,
+      "lunge": 0.278,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.7,
+      "shareBrighterThan16": 0.33,
+      "covers": 0.1075,
+      "partsLeftOut": 22,
+      "box": [
+       0.354,
+       0.407,
+       0.675,
+       1
+      ]
+     },
+     {
+      "since": 0.333,
+      "lunge": 0.778,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 16.7,
+      "shareBrighterThan16": 0.307,
+      "covers": 0.0913,
+      "partsLeftOut": 22,
+      "box": [
+       0.383,
+       0.296,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 0.483,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.4,
+      "shareBrighterThan16": 0.309,
+      "covers": 0.0961,
+      "partsLeftOut": 22,
+      "box": [
+       0.388,
+       0.281,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 0.633,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.2,
+      "shareBrighterThan16": 0.308,
+      "covers": 0.0939,
+      "partsLeftOut": 22,
+      "box": [
+       0.383,
+       0.289,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 0.783,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17,
+      "shareBrighterThan16": 0.304,
+      "covers": 0.0897,
+      "partsLeftOut": 22,
+      "box": [
+       0.388,
+       0.281,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 0.933,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.3,
+      "shareBrighterThan16": 0.306,
+      "covers": 0.0899,
+      "partsLeftOut": 22,
+      "box": [
+       0.392,
+       0.274,
+       0.583,
+       1
+      ]
+     },
+     {
+      "since": 1.083,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.7,
+      "shareBrighterThan16": 0.307,
+      "covers": 0.0941,
+      "partsLeftOut": 22,
+      "box": [
+       0.392,
+       0.274,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 1.233,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.8,
+      "shareBrighterThan16": 0.309,
+      "covers": 0.0959,
+      "partsLeftOut": 22,
+      "box": [
+       0.392,
+       0.267,
+       0.588,
+       1
+      ]
+     },
+     {
+      "since": 1.383,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17.8,
+      "shareBrighterThan16": 0.306,
+      "covers": 0.0941,
+      "partsLeftOut": 22,
+      "box": [
+       0.396,
+       0.267,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 1.533,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.033,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.533,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "lamp",
+     "name": "The Lamplighter",
+     "from": [
+      17.99,
+      5.88
+     ],
+     "metresOff": 1.04
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:18 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 10
+    },
+    "mostCovered": 0.1075
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-seen",
+   "setting": "desktop",
+   "what": "the Listener, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 1,
+    "way": "seen",
+    "wakesFirst": "listener",
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "still": {
+     "stoodAt": [
+      20.91,
+      9.15
+     ],
+     "itWasAt": [
+      21.55,
+      7.79
+     ],
+     "itWasWalking": true,
+     "seconds": 6.5,
+     "nearestItCame": 0.61,
+     "stepsWithin1m": 4,
+     "playerSounds": [],
+     "caught": false,
+     "modes": [
+      "patrol"
+     ]
+    },
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       28.27,
+       12.45
+      ],
+      "itWasAt": [
+       25.82,
+       11.98
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 39.5
+     }
+    ],
+    "given": "the player walking (W held)",
+    "catch": {
+     "t": 40,
+     "flashlight": true,
+     "pace": "walk",
+     "secondsAfterTheWake": 10,
+     "secondsAfterThePut": 0.25,
+     "over": true,
+     "reason": "caught",
+     "by": "listener",
+     "scream": [
+      "listener"
+     ],
+     "catchHit": [
+      {
+       "who": "listener",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 0,
+     "stepsThatCarriedIt": 0,
+     "firstAt": null,
+     "secondsBeforeTheCatch": 0,
+     "far": null,
+     "within": null,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.9,
+      "shareBrighterThan16": 0.599,
+      "covers": 0.0134,
+      "partsLeftOut": 19,
+      "box": [
+       0.508,
+       0.881,
+       0.658,
+       1
+      ]
+     },
+     {
+      "since": 0.15,
+      "lunge": 0.167,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 24.9,
+      "shareBrighterThan16": 0.591,
+      "covers": 0.0197,
+      "partsLeftOut": 19,
+      "box": [
+       0.358,
+       0.852,
+       0.667,
+       1
+      ]
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.667,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 25.7,
+      "shareBrighterThan16": 0.579,
+      "covers": 0.1281,
+      "partsLeftOut": 19,
+      "box": [
+       0.304,
+       0.23,
+       0.696,
+       1
+      ]
+     },
+     {
+      "since": 0.45,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 26.8,
+      "shareBrighterThan16": 0.591,
+      "covers": 0.2379,
+      "partsLeftOut": 19,
+      "box": [
+       0.258,
+       0.2,
+       0.758,
+       1
+      ]
+     },
+     {
+      "since": 0.6,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 28.1,
+      "shareBrighterThan16": 0.605,
+      "covers": 0.235,
+      "partsLeftOut": 19,
+      "box": [
+       0.25,
+       0.178,
+       0.754,
+       1
+      ]
+     },
+     {
+      "since": 0.75,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 27.8,
+      "shareBrighterThan16": 0.602,
+      "covers": 0.2257,
+      "partsLeftOut": 19,
+      "box": [
+       0.254,
+       0.2,
+       0.746,
+       1
+      ]
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 26.6,
+      "shareBrighterThan16": 0.588,
+      "covers": 0.2331,
+      "partsLeftOut": 19,
+      "box": [
+       0.263,
+       0.215,
+       0.754,
+       1
+      ]
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 27.5,
+      "shareBrighterThan16": 0.597,
+      "covers": 0.2369,
+      "partsLeftOut": 19,
+      "box": [
+       0.258,
+       0.2,
+       0.754,
+       1
+      ]
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 28.4,
+      "shareBrighterThan16": 0.607,
+      "covers": 0.2313,
+      "partsLeftOut": 19,
+      "box": [
+       0.254,
+       0.185,
+       0.75,
+       1
+      ]
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 27.5,
+      "shareBrighterThan16": 0.598,
+      "covers": 0.2398,
+      "partsLeftOut": 19,
+      "box": [
+       0.258,
+       0.193,
+       0.754,
+       1
+      ]
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "listener",
+     "name": "The Listener",
+     "from": [
+      26.52,
+      11.86
+     ],
+     "metresOff": 1.06
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Listener caught you at 12:20 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 9.9
+    },
+    "mostCovered": 0.2398
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-unseen",
+   "setting": "desktop",
+   "what": "the Listener, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "FAIL",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": false,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 1,
+    "way": "unseen",
+    "wakesFirst": "listener",
+    "wokeAt": 30,
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       21.11,
+       10.25
+      ],
+      "itWasAt": [
+       21.55,
+       7.79
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 15,
+      "facing": "away from it",
+      "t": 33
+     }
+    ],
+    "given": "the player walking (W held)",
+    "catch": {
+     "t": 34.75,
+     "flashlight": true,
+     "pace": "walk",
+     "secondsAfterTheWake": 4.75,
+     "secondsAfterThePut": 1.5,
+     "over": true,
+     "reason": "caught",
+     "by": "listener",
+     "scream": [
+      "listener"
+     ],
+     "catchHit": [
+      {
+       "who": "listener",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 5,
+     "stepsThatCarriedIt": 5,
+     "firstAt": 33.25,
+     "secondsBeforeTheCatch": 1.5,
+     "far": 2.06,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0.017,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 7,
+      "shareBrighterThan16": 0.075,
+      "covers": 0,
+      "partsLeftOut": 19,
+      "box": null
+     },
+     {
+      "since": 0.167,
+      "lunge": 0.222,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 26.5,
+      "shareBrighterThan16": 0.411,
+      "covers": 0.0217,
+      "partsLeftOut": 19,
+      "box": [
+       0.321,
+       0.815,
+       0.592,
+       1
+      ]
+     },
+     {
+      "since": 0.317,
+      "lunge": 0.722,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 23.4,
+      "shareBrighterThan16": 0.508,
+      "covers": 0.1295,
+      "partsLeftOut": 19,
+      "box": [
+       0.283,
+       0.207,
+       0.704,
+       1
+      ]
+     },
+     {
+      "since": 0.467,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 25.1,
+      "shareBrighterThan16": 0.534,
+      "covers": 0.2237,
+      "partsLeftOut": 19,
+      "box": [
+       0.254,
+       0.193,
+       0.754,
+       1
+      ]
+     },
+     {
+      "since": 0.617,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 25.5,
+      "shareBrighterThan16": 0.532,
+      "covers": 0.2252,
+      "partsLeftOut": 19,
+      "box": [
+       0.258,
+       0.178,
+       0.758,
+       1
+      ]
+     },
+     {
+      "since": 0.767,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 24.6,
+      "shareBrighterThan16": 0.532,
+      "covers": 0.2215,
+      "partsLeftOut": 19,
+      "box": [
+       0.246,
+       0.207,
+       0.742,
+       1
+      ]
+     },
+     {
+      "since": 0.917,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 24.4,
+      "shareBrighterThan16": 0.527,
+      "covers": 0.2217,
+      "partsLeftOut": 19,
+      "box": [
+       0.254,
+       0.207,
+       0.746,
+       1
+      ]
+     },
+     {
+      "since": 1.067,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 25.6,
+      "shareBrighterThan16": 0.528,
+      "covers": 0.2297,
+      "partsLeftOut": 19,
+      "box": [
+       0.263,
+       0.185,
+       0.762,
+       1
+      ]
+     },
+     {
+      "since": 1.217,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 25.6,
+      "shareBrighterThan16": 0.534,
+      "covers": 0.2312,
+      "partsLeftOut": 19,
+      "box": [
+       0.25,
+       0.185,
+       0.75,
+       1
+      ]
+     },
+     {
+      "since": 1.367,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 24.5,
+      "shareBrighterThan16": 0.528,
+      "covers": 0.2251,
+      "partsLeftOut": 19,
+      "box": [
+       0.254,
+       0.207,
+       0.746,
+       1
+      ]
+     },
+     {
+      "since": 1.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.017,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.517,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "listener",
+     "name": "The Listener",
+     "from": [
+      20.95,
+      11.58
+     ],
+     "metresOff": 1.05
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Listener caught you at 12:17 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 10
+    },
+    "mostCovered": 0.2312
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-still",
+   "setting": "desktop",
+   "what": "extra, from the kit's table (the Listener: \"You beat it by: standing still\"): the player standing still and silent 1.5 m ahead of the patrolling Listener is not taken",
+   "result": "PASS",
+   "measured": {
+    "stoodAt": [
+     20.91,
+     9.15
+    ],
+    "itWasAt": [
+     21.55,
+     7.79
+    ],
+    "itWasWalking": true,
+    "seconds": 6.5,
+    "nearestItCame": 0.61,
+    "stepsWithin1m": 4,
+    "playerSounds": [],
+    "caught": false,
+    "modes": [
+     "patrol"
+    ]
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "catch",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the catches",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "a3d7e02"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S1",
+   "setting": "quest",
+   "what": "switch 1, Loading dock: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "dock",
+    "stoodAt": [
+     6.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on ,> _ ~~!",
+     "theWholeStripReadsIt": true,
+     "ground": 9.7,
+     "ink": 206.3,
+     "ratio": 12.65
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off P",
+     "theWholeStripReadsIt": true,
+     "ground": 79.1,
+     "ink": 213.2,
+     "ratio": 5.58
+    },
+    "t": 23,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S2",
+   "setting": "quest",
+   "what": "switch 2, Storage: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "storage",
+    "stoodAt": [
+     21.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on - | _— ~~!",
+     "theWholeStripReadsIt": true,
+     "ground": 9.7,
+     "ink": 206.3,
+     "ratio": 12.65
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off P",
+     "theWholeStripReadsIt": true,
+     "ground": 80,
+     "ink": 214.7,
+     "ratio": 5.59
+    },
+    "t": 29.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S3",
+   "setting": "quest",
+   "what": "switch 3, Workshop: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "workshop",
+    "stoodAt": [
+     36.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on | _- ~~]",
+     "theWholeStripReadsIt": true,
+     "ground": 9.9,
+     "ink": 206.3,
+     "ratio": 12.63
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off ;",
+     "theWholeStripReadsIt": true,
+     "ground": 82.1,
+     "ink": 221.4,
+     "ratio": 5.76
+    },
+    "t": 26.75,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S4",
+   "setting": "quest",
+   "what": "switch 4, Staff room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "staff",
+    "stoodAt": [
+     46.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on - | _— wi",
+     "theWholeStripReadsIt": true,
+     "ground": 12.9,
+     "ink": 206.4,
+     "ratio": 12.4
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off P",
+     "theWholeStripReadsIt": true,
+     "ground": 83.9,
+     "ink": 225.1,
+     "ratio": 5.81
+    },
+    "t": 21.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S5",
+   "setting": "quest",
+   "what": "switch 5, Plant room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "plant",
+    "stoodAt": [
+     55.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on , _ a, i",
+     "theWholeStripReadsIt": true,
+     "ground": 9.7,
+     "ink": 206.3,
+     "ratio": 12.65
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "pat E: light off F",
+     "theWholeStripReadsIt": true,
+     "ground": 82.1,
+     "ink": 221.3,
+     "ratio": 5.76
+    },
+    "t": 23.25,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S6",
+   "setting": "quest",
+   "what": "switch 6, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     7.25,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 11,
+     "ink": 206.3,
+     "ratio": 12.55
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 91.8,
+     "ink": 247.1,
+     "ratio": 6.27
+    },
+    "t": 19.75,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S7",
+   "setting": "quest",
+   "what": "switch 7, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     30.55,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": ": E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "‘ E: light on 4",
+     "theWholeStripReadsIt": true,
+     "ground": 21.1,
+     "ink": 206.6,
+     "ratio": 11.66
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 90.5,
+     "ink": 247.5,
+     "ratio": 6.42
+    },
+    "t": 22.75,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S8",
+   "setting": "quest",
+   "what": "switch 8, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     52.75,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 10.9,
+     "ink": 206.3,
+     "ratio": 12.55
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off - lie",
+     "theWholeStripReadsIt": true,
+     "ground": 91,
+     "ink": 245.5,
+     "ratio": 6.26
+    },
+    "t": 19.25,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S9",
+   "setting": "quest",
+   "what": "switch 9, Armour hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "armour",
+    "stoodAt": [
+     16.55,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on",
+     "theWholeStripReadsIt": true,
+     "ground": 9.9,
+     "ink": 206.3,
+     "ratio": 12.63
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 77.4,
+     "ink": 210.1,
+     "ratio": 5.56
+    },
+    "t": 22,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S10",
+   "setting": "quest",
+   "what": "switch 10, Great Hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "hall",
+    "stoodAt": [
+     28.25,
+     29.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 8.9,
+     "ink": 206.3,
+     "ratio": 12.7
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 62.3,
+     "ink": 210.1,
+     "ratio": 7.06
+    },
+    "t": 23,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S11",
+   "setting": "quest",
+   "what": "switch 11, Antiquities: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "antiq",
+    "stoodAt": [
+     43.45,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 9.9,
+     "ink": 206.3,
+     "ratio": 12.63
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 77.4,
+     "ink": 210.1,
+     "ratio": 5.56
+    },
+    "t": 17.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S12",
+   "setting": "quest",
+   "what": "switch 12, Sculpture court: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "sculpture",
+    "stoodAt": [
+     19.55,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 4,
+     "ink": 206.3,
+     "ratio": 13.07
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off ,",
+     "theWholeStripReadsIt": true,
+     "ground": 50,
+     "ink": 210.1,
+     "ratio": 8.48
+    },
+    "t": 25.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S13",
+   "setting": "quest",
+   "what": "switch 13, Lobby: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "lobby",
+    "stoodAt": [
+     26.45,
+     36.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on a.",
+     "theWholeStripReadsIt": true,
+     "ground": 8.9,
+     "ink": 206.3,
+     "ratio": 12.7
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 79.8,
+     "ink": 213.9,
+     "ratio": 5.56
+    },
+    "t": 19.75,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S14",
+   "setting": "quest",
+   "what": "switch 14, Security office: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "office",
+    "stoodAt": [
+     25.55,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on ’ a",
+     "theWholeStripReadsIt": true,
+     "ground": 33.9,
+     "ink": 206.5,
+     "ratio": 10.16
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 86.1,
+     "ink": 241.6,
+     "ratio": 6.52
+    },
+    "t": 13.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S15",
+   "setting": "quest",
+   "what": "switch 15, Restrooms: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "rest",
+    "stoodAt": [
+     34.45,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "1 E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "4 E: light on 4",
+     "theWholeStripReadsIt": true,
+     "ground": 21,
+     "ink": 206.6,
+     "ratio": 11.67
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off J",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 86.1,
+     "ink": 241.5,
+     "ratio": 6.52
+    },
+    "t": 19.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S16",
+   "setting": "quest",
+   "what": "switch 16, Paintings: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "paintings",
+    "stoodAt": [
+     40.45,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on",
+     "theWholeStripReadsIt": true,
+     "ground": 9.7,
+     "ink": 206.3,
+     "ratio": 12.64
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off |",
+     "theWholeStripReadsIt": true,
+     "ground": 75.1,
+     "ink": 210.1,
+     "ratio": 5.77
+    },
+    "t": 19.75,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "tablet-prompt",
+   "setting": "quest",
+   "what": "stood at H9 with the tablet lifted: the prompt for E is not on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 16,
+    "spot": "H9",
+    "tabletDown": {
+     "prompt": "E: hide in here (Trolley under a dust sheet)",
+     "read": "E: hide in here (Trolley under a dust sheet)",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) ————e ti (i‘zx",
+     "theWholeStripReadsIt": true,
+     "ground": 21.4,
+     "ink": 210,
+     "ratio": 12.04
+    },
+    "tabletUp": {
+     "prompt": "",
+     "read": "",
+     "readsIt": null,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": null,
+     "ground": 145.5,
+     "ink": 29.4,
+     "ratio": 5.36,
+     "readWhereThePromptWas": "",
+     "stateSaysTablet": true,
+     "readsThePromptOfBefore": false,
+     "readsHideInHere": false
+    }
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "prompts",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the prompts",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "hideview",
+   "id": "dim",
+   "setting": "desktop",
+   "what": "from the config: inside a hiding spot the clear part of the band (44 to 56 hundredths of the height) lets through 0.75 of the picture (1 - `stage.hide.dim` 0.25)",
+   "result": "PASS",
+   "measured": {
+    "wanted": 0.75,
+    "spots": [
+     {
+      "spot": "H4",
+      "seed": 16,
+      "room": "storage",
+      "roomLit": true,
+      "hidden": true,
+      "darkLeftOut": true,
+      "setTo0": true,
+      "setBack": true,
+      "t": {
+       "before": 9.25,
+       "asItIs": 14.75,
+       "back": 23
+      },
+      "stillLitAndInside": true,
+      "creaturesAwake": [],
+      "theEye": {
+       "before": {
+        "x": 28.35,
+        "z": 2.95,
+        "height": 1.62,
+        "yaw": -0.245,
+        "pitch": 0
+       },
+       "inside": {
+        "x": 28.4,
+        "z": 1.5,
+        "height": 1.62,
+        "yaw": -0.245,
+        "pitch": 0
+       },
+       "moved": true
+      },
+      "rows": {
+       "of": 540,
+       "blackDownTo": 205,
+       "clearFrom": 238,
+       "clearTo": 302,
+       "blackFrom": 335
+      },
+      "backIsTheSecondAgain": 0.08,
+      "theSetChangedThePicture": 0.1,
+      "leavingTheDarkOutChangedThePicture": 197.82,
+      "byTheSet": "not to be had: set gave true, the picture changed by 0.1 of 255 at most, back differs by 0.08",
+      "byLeavingTheDarkOut": {
+       "clear": {
+        "rows": 62,
+        "meanAsItIs": 147.1,
+        "meanOfTheOther": 196.3,
+        "share": 0.749,
+        "least": 0.749,
+        "most": 0.75
+       },
+       "softEdges": {
+        "rowsWithLight": 62,
+        "least": 0.031,
+        "most": 0.726
+       }
+      },
+      "byBeforeE": "not to be had: getting in moved the eye",
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowWithTheWordsForE": 0.25
+      },
+      "theLight": {
+       "firstRow": 206,
+       "lastRow": 333,
+       "asHundredths": [
+        38.1,
+        61.9
+       ]
+      }
+     },
+     {
+      "spot": "H3",
+      "seed": 8,
+      "room": "storage",
+      "roomLit": true,
+      "hidden": true,
+      "darkLeftOut": true,
+      "setTo0": true,
+      "setBack": true,
+      "t": {
+       "before": 8.5,
+       "asItIs": 14.5,
+       "back": 22.75
+      },
+      "stillLitAndInside": true,
+      "creaturesAwake": [],
+      "theEye": {
+       "before": {
+        "x": 13.85,
+        "z": 7.75,
+        "height": 1.62,
+        "yaw": 0.588,
+        "pitch": 0
+       },
+       "inside": {
+        "x": 12.7,
+        "z": 7.6,
+        "height": 1.62,
+        "yaw": 0.588,
+        "pitch": 0
+       },
+       "moved": true
+      },
+      "rows": {
+       "of": 540,
+       "blackDownTo": 205,
+       "clearFrom": 238,
+       "clearTo": 302,
+       "blackFrom": 335
+      },
+      "backIsTheSecondAgain": 0.16,
+      "theSetChangedThePicture": 0.15,
+      "leavingTheDarkOutChangedThePicture": 204.21,
+      "byTheSet": "not to be had: set gave true, the picture changed by 0.15 of 255 at most, back differs by 0.16",
+      "byLeavingTheDarkOut": {
+       "clear": {
+        "rows": 62,
+        "meanAsItIs": 138.7,
+        "meanOfTheOther": 185.1,
+        "share": 0.749,
+        "least": 0.749,
+        "most": 0.75
+       },
+       "softEdges": {
+        "rowsWithLight": 62,
+        "least": 0.031,
+        "most": 0.725
+       }
+      },
+      "byBeforeE": "not to be had: getting in moved the eye",
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowWithTheWordsForE": 0.25
+      },
+      "theLight": {
+       "firstRow": 206,
+       "lastRow": 333,
+       "asHundredths": [
+        38.1,
+        61.9
+       ]
+      }
+     }
+    ],
+    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
+    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
+    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average"
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "hideview",
+   "id": "band",
+   "setting": "desktop",
+   "what": "from the config: the dark of a hiding spot is black down to 38 and from 62 hundredths of the height, and its soft edges let through no more than the clear part",
+   "result": "PASS",
+   "measured": {
+    "spots": [
+     {
+      "spot": "H4",
+      "rows": {
+       "of": 540,
+       "blackDownTo": 205,
+       "clearFrom": 238,
+       "clearTo": 302,
+       "blackFrom": 335
+      },
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowWithTheWordsForE": 0.25
+      },
+      "theLight": {
+       "firstRow": 206,
+       "lastRow": 333,
+       "asHundredths": [
+        38.1,
+        61.9
+       ]
+      },
+      "softEdges": [
+       {
+        "rowsWithLight": 62,
+        "least": 0.031,
+        "most": 0.726
+       }
+      ]
+     },
+     {
+      "spot": "H3",
+      "rows": {
+       "of": 540,
+       "blackDownTo": 205,
+       "clearFrom": 238,
+       "clearTo": 302,
+       "blackFrom": 335
+      },
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowWithTheWordsForE": 0.25
+      },
+      "theLight": {
+       "firstRow": 206,
+       "lastRow": 333,
+       "asHundredths": [
+        38.1,
+        61.9
+       ]
+      },
+      "softEdges": [
+       {
+        "rowsWithLight": 62,
+        "least": 0.031,
+        "most": 0.725
+       }
+      ]
+     }
+    ],
+    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
+    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
+    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average"
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "hideview",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "dawn",
+   "id": "win",
+   "setting": "desktop",
+   "what": "a night that reaches six o'clock ends in the win (three faults fixed, the chain drops), and goes back to the title with one line on the night; the walking by the scripted player (?mode=bot, careful, speed 240)",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "player": "the scripted player, careful",
+    "speed": 240,
+    "night": {
+     "firstStepOnRecord": 4,
+     "lastStep": 719.75,
+     "over": true,
+     "result": {
+      "win": true,
+      "reason": "dawn",
+      "caughtBy": null,
+      "endT": 719.75,
+      "jobs": [
+       "J4",
+       "J9",
+       "J7"
+      ],
+      "faultsAtEnd": [],
+      "jobsFixed": 3,
+      "hides": 4,
+      "lightsOn": 0,
+      "bumps": 0,
+      "chases": [
+       0,
+       0,
+       1
+      ],
+      "closeCalls": 0
+     },
+     "picturesDrawn": 194
+    },
+    "hours": [
+     {
+      "hour": 1,
+      "t": 120
+     },
+     {
+      "hour": 2,
+      "t": 240
+     },
+     {
+      "hour": 3,
+      "t": 360
+     },
+     {
+      "hour": 4,
+      "t": 480
+     },
+     {
+      "hour": 5,
+      "t": 600
+     }
+    ],
+    "dawnSound": [
+     {
+      "chain": true
+     }
+    ],
+    "faults": [
+     {
+      "code": "J4",
+      "brokeAt": 35.75,
+      "fixedAt": 73
+     },
+     {
+      "code": "J9",
+      "brokeAt": 283.75,
+      "fixedAt": 322.5
+     },
+     {
+      "code": "J7",
+      "brokeAt": 522,
+      "fixedAt": 559.25
+     }
+    ],
+    "looksAtTheFault": [
+     {
+      "job": "J4",
+      "stepsFixing": 23,
+      "metresFromTheThing": 1.27,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J9",
+      "stepsFixing": 7,
+      "metresFromTheThing": 1.28,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J7",
+      "stepsFixing": 11,
+      "metresFromTheThing": 1.29,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     }
+    ],
+    "frames": [
+     {
+      "seconds": 0,
+      "brightness": 36.3,
+      "shareBrighterThan16": 0.69,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 0.5,
+      "brightness": 36.2,
+      "shareBrighterThan16": 0.687,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1,
+      "brightness": 36.3,
+      "shareBrighterThan16": 0.692,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1.5,
+      "brightness": 36.5,
+      "shareBrighterThan16": 0.688,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.036,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2,
+      "brightness": 36.6,
+      "shareBrighterThan16": 0.688,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.643,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2.5,
+      "brightness": 36.6,
+      "shareBrighterThan16": 0.693,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3,
+      "brightness": 36.4,
+      "shareBrighterThan16": 0.687,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3.5,
+      "brightness": 36.5,
+      "shareBrighterThan16": 0.689,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4,
+      "brightness": 10.6,
+      "shareBrighterThan16": 0.252,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.71,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4.5,
+      "brightness": 5.4,
+      "shareBrighterThan16": 0.071,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5,
+      "brightness": 5.4,
+      "shareBrighterThan16": 0.071,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5.5,
+      "brightness": 5.4,
+      "shareBrighterThan16": 0.071,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 6,
+      "brightness": 5.4,
+      "shareBrighterThan16": 0.071,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     }
+    ],
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.",
+     "readFromThePicture": true,
+     "brightness": 10.7,
+     "nights": [
+      {
+       "night": 1,
+       "seed": 1,
+       "win": true,
+       "reason": "dawn",
+       "caughtBy": null,
+       "endT": 719.75,
+       "clock": "5:59 AM",
+       "jobs": [
+        "J4",
+        "J9",
+        "J7"
+       ],
+       "jobsFixed": 3,
+       "order": [
+        "listener",
+        "statue",
+        "lamp"
+       ],
+       "shut": [
+        "H1",
+        "H4",
+        "H12",
+        "H14",
+        "H18",
+        "H19",
+        "H21"
+       ],
+       "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+      }
+     ]
+    },
+    "chain": {
+     "atTheFirstFrame": {
+      "drawn": true,
+      "y": 1.15
+     },
+     "atTheLastFrame": {
+      "drawn": true,
+      "y": 0.05
+     },
+     "partsMoved": 0
+    },
+    "ok": {
+     "reachesSix": true,
+     "theHours": true,
+     "theChain": true,
+     "theWords": true,
+     "theTitle": true
+    },
+    "end": "dawn",
+    "nightsTriedBefore": []
+   },
+   "commit": "2608649"
+  },
+  {
+   "kind": "dawn",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the dawn",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "2608649"
   }
  ],
  "run": {
@@ -24461,6 +27577,80 @@
    },
    "commit": "43812e4",
    "pass": 18,
+   "fail": 0,
+   "notTested": 0
+  },
+  "catch": {
+   "setting": "desktop",
+   "nights": 6,
+   "measure": {
+    "fillsTheView": "mine, not the kit's: at its most the creature covers half the frame or more (squares of 4 pixels that differ by more than 8 of 255 between the frame as drawn and the same instant with the creature left out)",
+    "black": "mine: under a hundredth of the picture brighter than 16 of 255",
+    "warned": "mine: every step of the rules from the put to the catch carried `music` naming the creature"
+   },
+   "commit": "a3d7e02",
+   "pass": 2,
+   "fail": 6,
+   "notTested": 0
+  },
+  "prompts@quest": {
+   "setting": "quest",
+   "seed": 5,
+   "nights": [
+    {
+     "seed": 5,
+     "look": "full",
+     "restarts": 15
+    },
+    {
+     "seed": 16,
+     "look": "full"
+    }
+   ],
+   "measure": {
+    "readsIt": "mine, not the kit's: the reader of words (tesseract) gives back the prompt's words from the plate they stand on (the middle of the frame, as wide as the words), three times bigger, nothing brightened, two letters wrong allowed; what it gives back from the whole strip is in the line too",
+    "ratio": "the words against the plate behind them as light (see `ink` in tools/play-lib.mjs); given, not a pass rule"
+   },
+   "commit": "2608649",
+   "pass": 18,
+   "fail": 0,
+   "notTested": 0
+  },
+  "hideview": {
+   "setting": "desktop",
+   "spots": [
+    {
+     "code": "H4",
+     "seed": 16
+    },
+    {
+     "code": "H3",
+     "seed": 8
+    }
+   ],
+   "config": {
+    "dim": 0.25,
+    "band": [
+     38,
+     44,
+     56,
+     62
+    ]
+   },
+   "commit": "2608649",
+   "pass": 3,
+   "fail": 0,
+   "notTested": 0
+  },
+  "dawn": {
+   "setting": "desktop",
+   "seedsTried": [
+    1
+   ],
+   "player": "careful",
+   "speed": 240,
+   "commit": "2608649",
+   "pass": 2,
    "fail": 0,
    "notTested": 0
   }

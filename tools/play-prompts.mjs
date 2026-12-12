@@ -43,7 +43,10 @@ export async function run(ctx, opt = {}) {
     const s = T.switches.find((q) => q.i === i) ?? T.switches[i], r = { seed, room: s.room, stoodAt: s.node };
     for (let k = 0; k < 2; k++) {
       const n = await P.last();
-      if (n.over || n.resting.includes(s.room) || n.effects.dark || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; }
+      // a night of its own for each switch, so that all three creatures are still asleep (the first wakes at 30 s): on `quest`
+      // (a3d7e02, seed 5) switches 7 and 15 were reached 74 s and 118 s into a night shared with others, and the Statue had
+      // ended it: the picture read was the title, and then the black of the catch. That was this check's fault, not the game's.
+      if (n.over || n.t > 3 || n.lit.length || n.resting.includes(s.room) || n.effects.dark || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; }
       const s0 = await P.stepNow();
       await P.put(s.node[0], s.node[1], s.x, s.z);
       await P.screenIs(() => /light/.test(window.__game.screen().prompt), null, 8);
@@ -52,14 +55,14 @@ export async function run(ctx, opt = {}) {
         r.dark = await readAt(P, `prompt-S${i + 1}-dark`);
         await P.tap('KeyE');
         if (!(await P.until((e, room) => e.lit.includes(room), s.room, 12, s0))) continue;
-      } else r.dark = 'not taken: the room was lit already (the corridor has three switches for one light)';
+      } else r.dark = 'not taken: the room was lit already';
       await P.screenIs(() => /light off/.test(window.__game.screen().prompt), null, 8);
       await P.settle(() => true, null, 2);
-      r.lit = await readAt(P, `prompt-S${i + 1}-lit`); r.t = (await P.last()).t; r.roomLit = (await P.last()).lit.includes(s.room);
+      r.lit = await readAt(P, `prompt-S${i + 1}-lit`); { const e = await P.last(); r.t = e.t; r.roomLit = e.lit.includes(s.room); r.nightOver = e.over; r.creaturesAwake = e.creatures.filter((c) => c.awake).map((c) => c.id); }
       break;
     }
     say(id, JSON.stringify(r.lit ?? null));
-    line(id, `switch ${i + 1}, ${roomName(s.room)}: with the room's light on, the words for E can be read on the picture`, !!r.lit && r.roomLit && r.lit.readsIt === true, r);
+    line(id, `switch ${i + 1}, ${roomName(s.room)}: with the room's light on, the words for E can be read on the picture`, !!r.lit && r.roomLit && !r.nightOver && r.lit.readsIt === true, r);
   }
   errors.push(...P.errors); await P.close(); nights.push(note);
 

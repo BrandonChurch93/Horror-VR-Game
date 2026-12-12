@@ -29,6 +29,7 @@ export async function run(ctx, opt = {}) {
   const LIST = all.things.hides.things.filter((h) => !WHO || WHO.includes(h.code)), ENTER = rules.player.hideEnter, EXIT = rules.player.hideExit;
   const pair = all.seeds.hidingSpots.seeds ?? all.seeds.hidingSpots.fewest ?? [8, 16];
   const seeds = opt.seed !== undefined ? [opt.seed] : pair;
+  const TAG = opt.shared ? '-shared' : '';
   const errors = [], nights = [], FIRSTWAKE = Math.min(...[].concat(rules.wakes ?? rules.night?.wakes ?? [30]).map(Number).filter((x) => x > 0));
   const res = Object.fromEntries(LIST.map((h) => [h.code, { open: null, shut: null, view: null }]));
 
@@ -154,12 +155,15 @@ export async function run(ctx, opt = {}) {
         for (let k = 0; k < 3 && !v.lit; k++) {
           const n = await P.last();
           // a night of its own for each spot, so that the creatures are still asleep
-          if (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
+          // `--shared` is the way the lines of check-04 were run (one night for all the spots of a seed, a new one only when the
+          // night was over or this room's light was on or cooling): kept to tell a difference made by the way of running from
+          // one made by the game (the lead, Dec 11, 11:58 PM MT). Its pictures carry `-shared` in their names.
+          if (opt.shared ? (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) : (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0)) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
           const a = await getIn(); if (!a) continue;
           const sa = await P.last();
-          const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, asLeft: { png: await P.png(`hide-${h.code}-dark`) } };
+          const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, roomsLit: sa.lit, creaturesAwake: sa.creatures.filter((c) => c.awake).map((c) => c.id), asLeft: { png: await P.png(`hide-${h.code}-dark${TAG}`) } };
           if (!(await inside('room dark, as left'))) continue;
-          dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out`) };
+          dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out${TAG}`) };
           if (!(await inside('room dark, turned round'))) continue;
           v.dark = dark;
           if (!(await getOut())) continue;
@@ -168,9 +172,9 @@ export async function run(ctx, opt = {}) {
           const on = await P.until((e, room) => e.lit.includes(room), h.room, 16, s0);
           const b = await getIn(); if (!b) continue;
           const sb = await P.last();
-          const lit = { t: sb.t, asLeft: { png: await P.png(`hide-${h.code}-lit`), roomLit: !!on && (await P.last()).lit.includes(h.room) } };
+          const lit = { t: sb.t, asLeft: { png: await P.png(`hide-${h.code}-lit${TAG}`), roomLit: !!on && (await P.last()).lit.includes(h.room) } };
           if (!(await inside('room lit, as left'))) continue;
-          lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out`) };
+          lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out${TAG}`) };
           lit.turnedRound.roomLit = !!on && (await P.last()).lit.includes(h.room);
           if (!(await inside('room lit, turned round'))) continue;
           v.lit = lit;
@@ -185,7 +189,7 @@ export async function run(ctx, opt = {}) {
           const on = await P.until((e, room) => e.lit.includes(room), h.room, 16, s0);
           if (await getIn()) {
             const before = v.lit.turnedRound;
-            v.lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out`), takenAgain: 'in a night of its own: the room\'s light had gone out before the first one was taken' };
+            v.lit.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-lit-out${TAG}`), takenAgain: 'in a night of its own: the room\'s light had gone out before the first one was taken' };
             v.lit.turnedRound.roomLit = !!on && (await P.last()).lit.includes(h.room);
             if (!(await inside('room lit, turned round, taken again'))) v.lit.turnedRound = before;
             else await getOut();
