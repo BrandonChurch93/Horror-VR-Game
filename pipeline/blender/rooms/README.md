@@ -20,8 +20,21 @@ and partitions are `plaster`.
 
 At most 4 draw calls in the picture and 1 in a shadow map for a rough room (the four surfaces; their shadow is joined
 into one mesh by `src/world/joined.js` on the Play settings). What cannot join the four is a part of its own and one
-more call, and the room's mail says so with its number: the see-through part of a glass case (`case`), a lit panel
-(`glow`), a skylight's glass and the sky above it (`glass`, `sky`).
+more call, and the room's mail says so with its number: the see-through part of a glass case or of a window onto
+another room (`case`), a lit panel (`glow`), a skylight's glass and the sky above it (`glass`, `sky`).
+Five in the picture and one in a shadow map are accepted for a room with glass (the lead, Dec 12). The working budget
+of a frame of two eyes on `quest` is 200 calls, and every part of a room is drawn twice wherever the room is in sight.
+
+## Windows
+
+A window in a wall between two rooms (the map's `wallmarks` of kind `window` with a room on both sides: the office's
+onto the lobby) is cut by the shared builder in both rooms: the wall is open from 1.0 to 2.2 m up over the window's
+width, with jambs, soffit and sill to the middle of the wall, a pane (part `case`) 2 cm on the room's side of the
+wall's middle, and a wood board under and over it. The bake's copy of the rooms next door has the hole too.
+While only one of the two rooms is a rough room the grey-box draws the pane's other face.
+
+A window in an outside wall (the corridor's two, the Paintings gallery's, the glass of the lobby's front door) is
+NOT cut yet and the bake takes no light from it: such a wall is plain in a rough room.
 
 ## Building one
 
@@ -47,8 +60,11 @@ A try of a room that has no file yet, without touching the game: `... -- --room 
 
 - No wear, no reflection picture of its own (bare metal would have nothing to mirror, so the rough `metal` is painted).
 - No switch hides its ceiling: it is one mesh with the walls.
-- The stand-in lights under windows and at glowing things stay as the grey-box had them. They shine through walls,
-  and leaving one out changes the Film setting's pictures of the court (measured Dec 11).
+- The stand-in lights under windows and at glowing things stay in the scene as the grey-box had them (leaving one
+  out changes the Film setting's pictures of the court, measured Dec 11). They cast no shadow and shine through walls,
+  so a rough room's surfaces take one only when it stands inside the room (`ownStandIns` in `src/core/play.js`).
+  Before that the corridor's window lit a strip of the Armour hall's floor through the wall (measured Dec 12), and
+  a rough room next to a window looked lighter than it is.
 - It stands in only on the Play settings (`tiers.<setting>.draw.rough`, read by `roomsOf` in `src/world/rooms.js`).
   The Film setting keeps the grey-box in its place: its pictures of the court were judged with the grey-box next
   door, and a rough room in sight of the court changes them (measured Dec 11 with the Armour hall, whose arch opens

@@ -6,11 +6,12 @@ const _m4 = new THREE.Matrix4();
 const _m3 = new THREE.Matrix3();
 const _col = new THREE.Color();
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
+const BOX_FACE = ['x+', 'x-', 'y+', 'y-', 'z+', 'z-'];   // the order three's box is made in, six index numbers a face
 
 export class Mesher {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; }
   get empty() { return this.p.length === 0; }
-  add(geo, m4, hex) {
+  add(geo, m4, hex, skip = -1) {
     _col.set(hex);
     const pos = geo.attributes.position, nor = geo.attributes.normal;
     const base = this.p.length / 3;
@@ -24,13 +25,14 @@ export class Mesher {
       this.c.push(_col.r, _col.g, _col.b);
     }
     const idx = geo.index.array;
-    for (let k = 0; k < idx.length; k++) this.i.push(base + idx[k]);
+    for (let k = 0; k < idx.length; k++) if (skip < 0 || Math.floor(k / 6) !== skip) this.i.push(base + idx[k]);
     return this;
   }
-  // a box by its corners. x: across the building, y: up, z: back to front
-  box(x0, y0, z0, x1, y1, z1, hex) {
+  // a box by its corners. x: across the building, y: up, z: back to front. `without` leaves one face undrawn
+  // ('x+', 'x-', 'y+', 'y-', 'z+', 'z-': the face that looks that way), for a face nothing may ever see.
+  box(x0, y0, z0, x1, y1, z1, hex, without = '') {
     _m4.makeScale(Math.max(1e-4, x1 - x0), Math.max(1e-4, y1 - y0), Math.max(1e-4, z1 - z0)).setPosition((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    return this.add(UNIT_BOX, _m4, hex);
+    return this.add(UNIT_BOX, _m4, hex, BOX_FACE.indexOf(without));
   }
   cyl(cx, cz, rTop, rBot, y0, y1, hex, seg = 20) {
     const g = new THREE.CylinderGeometry(rTop, rBot, y1 - y0, seg);

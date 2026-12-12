@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
-import { floorLit } from '../core/play.js';
+import { floorLit, STAND_IN_DECAY } from '../core/play.js';
 import ROOMS from '../../data/rooms.json';
 
 // The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
@@ -13,6 +13,7 @@ const KIND = {
   rack: '#5c6064', sheet: '#d8d2c4', fabric: '#7a2f2f', gold: '#b8923a', grate: '#3c3f42', bone: '#d9cdb4', rope: '#8c2b2b',
 };
 const T = 0.15; // half the thickness of a wall
+const PANE = new THREE.PlaneGeometry(1, 1), _pane = new THREE.Matrix4(), _size = new THREE.Vector3();
 
 // every edge between two different rooms (or a room and outside)
 export function wallSegments(M) {
@@ -56,6 +57,9 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   const RID = Object.fromEntries(M.rooms.map((r) => [r.id, r]));
   const done = new Set(finished);
   const inDone = (x, z) => M.rooms.some((r) => done.has(r.id) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+  // the rooms of the rough pass among the finished ones (the Play settings only: the Film setting loads none)
+  const roughRoom = (r) => !!r && done.has(r.id) && !!ROOMS[r.id]?.rough;
+  const inRough = (x, z) => M.rooms.some((r) => roughRoom(r) && r.rects.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
   const solid = new Mesher(), walls = new Mesher(), floors = new Mesher(), ceils = new Mesher();
   const glass = new Mesher(), sky = new Mesher(), moon = new Mesher(), glow = new Mesher();
 
@@ -87,19 +91,28 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     else moon.flat(m.x0, m.y0, m.x1, m.y1, 0.012, '#9db8ff', true);
   }
 
-  const wallBox = (s, u0, u1, y0, y1, hex, grow = 0) => {
+  // `bare`: a plain piece of wall. Where it is the far half of a rough room's wall, its face in the middle of the
+  // wall, looking into that room, is not drawn: the room's own wall face stands 15 cm in front of the whole of it,
+  // so nothing may see it, and lit by this side's stand-in light it showed as a bright column one pixel wide in the
+  // room's corner wherever the room's wall was seen nearly edge-on (request R85). The sculpture court's walls keep
+  // the face: with it gone the Film setting's five pictures change, and they may not.
+  const wallBox = (s, u0, u1, y0, y1, hex, grow = 0, bare = false) => {
     if (u1 - u0 < 1e-6 || y1 - y0 < 1e-6) return;
     const n0 = s.at + s.n0 - (s.n0 ? grow : 0), n1 = s.at + s.n1 + (s.n1 ? grow : 0);
-    if (s.o === 'h') walls.box(u0, y0, n0, u1, y1, n1, hex);
-    else walls.box(n0, y0, u0, n1, y1, u1, hex);
+    const hid = !bare ? '' : !s.n0 && roughRoom(M.rooms[s.a]) ? '-' : !s.n1 && roughRoom(M.rooms[s.b]) ? '+' : '';
+    if (s.o === 'h') walls.box(u0, y0, n0, u1, y1, n1, hex, hid && 'z' + hid);
+    else walls.box(n0, y0, u0, n1, y1, u1, hex, hid && 'x' + hid);
   };
   for (const s of wallSegments(M)) {
     // the half of the wall on a finished room's side belongs to that room's file
     s.n0 = s.a >= 0 && done.has(M.rooms[s.a].id) ? 0 : -T;
     s.n1 = s.b >= 0 && done.has(M.rooms[s.b].id) ? 0 : T;
     if (s.n0 === s.n1) continue;
-    // a wall that ends at a finished room stops at that room's edge instead of running on into its wall
-    const mid = (u) => (s.o === 'h' ? inDone(u, s.at) : inDone(s.at, u));
+    // a wall that ends at a finished room stops at that room's edge instead of running on into its wall. An outside
+    // wall lies on the map's own edge, which is in no room: beside a rough room it is asked a little inside the
+    // building, or its end would stand on the very line of the rough room's corner (R85)
+    const in1 = s.at + (s.a < 0 ? 0.01 : s.b < 0 ? -0.01 : 0);
+    const mid = (u) => (s.o === 'h' ? inDone(u, s.at) || inRough(u, in1) : inDone(s.at, u) || inRough(in1, u));
     s.e0 = mid(s.lo - T / 2) ? 0 : T;
     s.e1 = mid(s.hi + T / 2) ? 0 : T;
     const top = Math.max(s.a >= 0 ? M.rooms[s.a].ceil : 0, s.b >= 0 ? M.rooms[s.b].ceil : 0);
@@ -116,11 +129,18 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     ops.sort((p, q) => p.a - q.a);
     let cur = s.lo - s.e0;
     for (const o of ops) {
-      wallBox(s, cur, o.a, 0, top, WALLC);
-      wallBox(s, o.a, o.b, 0, o.sill, WALLC);
-      wallBox(s, o.a, o.b, o.head, top, WALLC);
+      wallBox(s, cur, o.a, 0, top, WALLC, 0, true);
+      wallBox(s, o.a, o.b, 0, o.sill, WALLC, 0, true);
+      wallBox(s, o.a, o.b, o.head, top, WALLC, 0, true);
       if (o.win) {
-        if (s.o === 'h') glass.box(o.a, o.sill, s.at - 0.02, o.b, o.head, s.at + 0.02, '#a9d3e6');
+        // the glass: a sheet 4 cm thick. Where the room on one side is finished, that room's file holds the face on
+        // its side (pipeline/blender/room.py, window_fitting) and only the face on the other side is drawn here.
+        if (s.o === 'h' && s.n0 && s.n1) glass.box(o.a, o.sill, s.at - 0.02, o.b, o.head, s.at + 0.02, '#a9d3e6');
+        else if (s.o === 'h') {
+          const far = !!s.n1;   // the unfinished room lies on the larger side of the wall
+          _pane.makeRotationY(far ? 0 : Math.PI).scale(_size.set(o.b - o.a, o.head - o.sill, 1)).setPosition((o.a + o.b) / 2, (o.sill + o.head) / 2, s.at + (far ? 0.02 : -0.02));
+          glass.add(PANE, _pane, '#a9d3e6');
+        }
         wallBox(s, o.a - 0.06, o.b + 0.06, o.sill - 0.06, o.sill + 0.02, '#4a3a2b', 0.03);
         wallBox(s, o.a - 0.06, o.b + 0.06, o.head - 0.02, o.head + 0.06, '#4a3a2b', 0.03);
       } else {
@@ -132,7 +152,7 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
       }
       cur = o.b;
     }
-    wallBox(s, cur, s.hi + s.e1, 0, top, WALLC);
+    wallBox(s, cur, s.hi + s.e1, 0, top, WALLC, 0, true);
   }
 
   for (const w of M.wallmarks) {
@@ -217,7 +237,8 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   // A room of the rough pass does not count here: each of these lights reaches a long way (the west corridor window's
   // reaches the court, 18.5 m off), and leaving one out changes the Film setting's pictures of the court (MEASURED
   // Dec 11: all five of them, with that one light gone). So a rough room keeps the stand-in lights it had as a
-  // grey-box, on top of its bake, until the room that holds the window is finished.
+  // grey-box in the scene, until the room that holds the window is finished. Its own surfaces take them only when the
+  // light stands inside the room (core/play.js, ownStandIns): through a real wall they are a fault.
   const lights = new THREE.Group();
   lights.name = 'moon lights';
   const fine = new Set(finished.filter((id) => !ROOMS[id]?.rough));
@@ -238,6 +259,8 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     p.position.set(g.x, 1.3, g.y);
     lights.add(p);
   }
+  // a rough room's surfaces know these lights by their fall-off and take them only from inside their own walls
+  for (const p of lights.children) if (!(p.decay < STAND_IN_DECAY)) throw new Error('a stand-in light must fall off by less than ' + STAND_IN_DECAY + ' (core/play.js)');
   group.add(lights);
   return { group, rooms: RID };
 }
