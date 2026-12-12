@@ -27,6 +27,9 @@
     "flow": "node tools/flow.mjs",
     "play": "node tools/play.mjs",
     "things": "node tools/things.mjs",
+    "draws": "node tools/draws.mjs",
+    "gap": "node tools/gap.mjs",
+    "ladder": "node tools/ladder.mjs",
     "tablet": "node tools/tablet.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
