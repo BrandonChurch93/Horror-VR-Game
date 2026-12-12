@@ -13,7 +13,11 @@
 # four legs, the spine with its spikes, seven pairs of ribs, the skull, two tusks, the hips and the tail. It joins
 # `plaster`, so it costs no draw call. The map and the grey box have the dais only.
 # The look-only balcony of the plan is in no data file and is not made here.
+# PARTS (request R123 of the Play settings builder, Dec 12): the roof's iron bars (`metal`) join `wood` and the roof's
+# glass joins the cases' glass (`case`), so the room draws five parts and not seven. The cost: the bars wear the room's
+# wood, and the roof's glass is drawn as the cases' glass, a little denser.
 ROUGH = True
+PARTS = {'metal': 'wood', 'glass': 'case'}
 
 
 def pieces(R):
