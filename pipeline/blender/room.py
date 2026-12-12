@@ -74,8 +74,8 @@ WEARS = {'plaster': 'plaster', 'floor': 'floor_' + ROOM['floor'], 'wood': 'wood'
 # the rough pass draws a room in four surfaces: the part a quad is asked for -> the part it joins
 PART = {'wall': 'plaster', 'trim': 'plaster', 'reveal': 'plaster', 'ceiling': 'plaster', 'well': 'plaster', 'iron': 'metal'} if ROUGH else {}
 # which of them each kind of furniture (data/map.json, `furn`) is made of in a rough room
-KIND_PART = {'metal': 'metal', 'armour': 'metal', 'gold': 'metal', 'grate': 'metal', 'rope': 'metal',
-             'oak': 'wood', 'crate': 'wood', 'rack': 'wood', 'glass': 'wood',
+KIND_PART = {'metal': 'metal', 'armour': 'metal', 'gold': 'metal', 'grate': 'metal', 'rope': 'metal', 'rack': 'metal',
+             'oak': 'wood', 'crate': 'wood', 'glass': 'wood',
              'stone': 'plaster', 'bone': 'plaster', 'sheet': 'plaster', 'fabric': 'plaster', 'wall': 'plaster'}
 
 

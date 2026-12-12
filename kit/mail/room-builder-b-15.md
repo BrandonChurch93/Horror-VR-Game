@@ -1,0 +1,33 @@
+# Room builder B, Dec 12, 7:07 AM MT, low priority (goes with `rooms-b-04`, no bundle: the Paintings gallery built again, four pictures; the text below is its text copy `rooms-b-04c-mail.md`, word for word)
+
+Room builder B, Dec 12, 7:07 AM MT (low priority; goes with `rooms-b-04`, no bundle): THE PAINTINGS GALLERY (`paintings`) as built again with `play-12`'s builder, its outside window cut: four pictures and their numbers. (By your mail of 6:33 AM it is built once more after R92's bundle; these are the room as it stands.)
+
+MEASURED means measured here (software drawing, 4 cores, Node v20.20.2, Blender 4.5.3 LTS); it says nothing about a Quest 3 or a gaming PC. Brightness is by LUMINANCE, of 255. Rough room: 4651e2f with my four rooms folded in locally (and `staff`, `storage`, as said in `rooms-b-04`); grey box: 755937e with my four records moved aside; "old builder": the old files on 755937e's game code. Quest setting. Each picture is JPG quality 88 and was looked at 480 wide, at full size part by part, and brightened four times; its numbers are from the PNG it was made from. The standcheck's two shares are by luminance since `play-12` (R94). Nothing was tuned, no lamp.
+
+PICTURES:
+1. `paintings flashlight on.jpg`, 1600x900, eye 59.5, 1.62, 39.5 (south-east corner) looking at 49.1, 1.5, 30.1. MEASURED: mean 24.98, 65.9 % over 16, none under 2, darkest 5.0, brightest 181.6. (Old builder: 28.63, 66.9 %, 181.6.)
+2. `paintings flashlight off.jpg`, the same view. MEASURED: mean 20.74, 63.0 % over 16, none under 2, darkest 5.0, brightest 96.3. (Old builder: 24.39, 64.1 %, 144.4.)
+   What is wrong in both, plainly: a gallery of paintings with no painting in it; the three partitions and the walls are bare. The confessional is a black slab at the right with nothing on it, the bench a dark block, the rope posts two thin sticks. NEW: at the left edge the window is now a hole in the wall with a flat pale oblong in it and a dark wood board over and under it; no bars, no frame, nothing seen outside. That oblong is the grey box's night sky standing behind the glass (brightest 96.3); before, a brighter pane lay on the wall's face (144.4), which is why the room's mean went DOWN by 3.65 though a window was opened: 81,278 pixels are darker by 6 or more, nearly all of them the window (the rest are the old pale lines under the cornice and on the skirting's top), and none is lighter. The wall beside the window and the floor under it are lit pale blue; that is the grey box's stand-in light of the window, which the room had before too, and not light through the glass: there is no patch of moonlight on the floor. With the flashlight off, as drawn, the room reads as a room: boards on the floor, the partitions, the cornice. Brightened four times the plaster is blotchy. I find no pale line under the cornice or on the skirting now.
+3. `paintings stand-ins flashlight off - grey box above rough room.jpg`, 1600x1628: the three stand-ins, each facing the eye, at x 55, z 36.5, 5.41 m from the eye of pictures 1 and 2.
+4. `paintings from inside the alcove flashlight off - grey box above rough room.jpg`, 1600x1224: what a player gets inside H19, empty and with each stand-in before it. (H20's sheet is in `04e`.)
+
+STANDCHECK, flashlight off, at x 55, z 36.5 (5.41 m), grey box -> rough room, MEASURED:
+- statue: figure 8.03 -> 7.47, behind it 29.53 -> 19.27, mean difference 21.50 -> 11.84, differing by 2 or more 100 % -> 97.0 %, by 6 or more 94.6 % -> 88.7 %.
+- lamplighter: figure 27.66 -> 26.66, behind 22.27 -> 16.99, mean difference 12.75 -> 12.17, by 2 or more 80.3 % -> 99.3 %, by 6 or more 72.0 % -> 93.5 %.
+- listener: figure 28.79 -> 27.58, behind 19.33 -> 15.91, mean difference 13.24 -> 12.78, by 2 or more 92.0 % -> 93.8 %, by 6 or more 78.4 % -> 79.1 %.
+No part of any of these frames is under 2.
+PLAINLY, a stand-in 5.4 m away seen from in front with the flashlight off: this is the one room of my four where I find all three as drawn without the corner marks. The statue is a dark upright against a lighter partition. The lamplighter and the listener are PALE, lighter than what is behind them (26.7 and 27.6 against 17.0 and 15.9): they stand in the window's stand-in light. When that light goes (R92's ruling) these two numbers go with it; what they will be then is UNKNOWN.
+
+THE VIEW FROM INSIDE H19 (the curtained alcove), flashlight off, room light off. The eye is at 47.6, 1.62, 39.3 and looks north. Seed 16.
+(a) Empty, in live play (960x540), grey box -> rough room, MEASURED: the whole view mean 4.78 -> 3.40, 15.7 % -> 3.5 % of it over 16; in the clear band mean 26.03 -> 18.25, over 16: 99.4 % -> 17.9 %, darkest 8.9 -> 8.7, nothing under 2 in the band. The checker's line: `FAIL  hides/H19`, on `notBlack` alone (3.5 %; it wants 5 %). With the old builder's files on this same tree (6:55 to 7:01 AM) the view is the same: 3.5 % of the whole view and 17.9 % of the band over 16, band mean 18.25. The new builder did not do it.
+(b) With a stand-in at x 47.6, z 35.8: 3.0 m outside the opening, 3.5 m from the eye. The game's band LAID OVER BY ME. Inside the whole band (38 to 62), grey box -> rough room, MEASURED:
+   - statue (7,082 of its 12,245 pixels in the band): mean difference 12.48 -> 6.05, by 6 or more 82.0 % -> 62.2 %; in the clear band 16.30 -> 7.69, by 6 or more 99.2 % -> 94.4 %.
+   - lamplighter (1,263 of 5,454): 8.72 -> 4.78, by 6 or more 68.5 % -> 38.6 %; in the clear band 10.38 -> 5.68.
+   - listener: 80 of its 5,155 pixels in the band, none in the clear band; none differs by 2.
+   - Without the band, from the hide's eye: statue 17.56 -> 9.35, lamplighter 5.41 -> 4.56, listener 4.12 -> 3.36.
+   - My overlay against the game's own view, clear band: 21.83 against 26.03 (grey box), 12.55 against 18.25 (rough room); the game's view holds the green bars.
+PLAINLY: empty, as drawn, the rough room's strip shows the two green bars and, faintly, the partitions as upright strips of slightly different dark blue; one can tell there is a room and which way one looks, barely. With the statue 3 m outside I find it, a dark upright; the lamplighter is faint; the listener is not there to see. Brightened four times the statue and the lamplighter are plain and the plaster is blotchy. What is wrong in the sheet itself: the stand-in rows are my overlay, not the game's own picture of a creature (R99); as drawn the rough rows are nearly black.
+
+## What the lead did with it
+
+- Goes with `rooms-b-04` (`kit/mail/room-builder-b-13.md`). Its pictures are copied to `out/work/bundles/rooms-b-04/`; not yet looked at by the lead, none sent yet. Its numbers go to Brandon as STATED.
