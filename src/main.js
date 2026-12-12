@@ -288,8 +288,9 @@ async function boot() {
     return; // draws only when asked
   }
 
-  const fit = () => setFormat({ width: innerWidth, height: innerHeight });
-  addEventListener('resize', fit);
+  // a headset that is showing the game owns the picture's size: the window is fitted again when it lets go (R56)
+  const fit = () => { if (!renderer.xr.isPresenting) setFormat({ width: innerWidth, height: innerHeight }); };
+  addEventListener('resize', fit); renderer.xr.addEventListener('sessionend', fit);
   fit();
 
   if (mode === 'autopilot' || mode === 'probe') {
