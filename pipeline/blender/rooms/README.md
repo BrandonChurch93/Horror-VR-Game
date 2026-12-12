@@ -33,8 +33,43 @@ width, with jambs, soffit and sill to the middle of the wall, a pane (part `case
 wall's middle, and a wood board under and over it. The bake's copy of the rooms next door has the hole too.
 While only one of the two rooms is a rough room the grey-box draws the pane's other face.
 
-A window in an outside wall (the corridor's two, the Paintings gallery's, the glass of the lobby's front door) is
-NOT cut yet and the bake takes no light from it: such a wall is plain in a rough room.
+A window in an outside wall (the corridor's two at x 0 and x 60, the Paintings gallery's at y 40) is cut by the
+shared builder too, through the whole wall: 1.0 to 2.4 m up in a west or east wall, 1.2 to 2.6 m in the south wall
+(the heights of the grey-box's pale pane), with jambs, soffit and sill to the middle of the wall, the same pane
+(`case`) and boards. The glass of the lobby's front doors (two panes, 0.9 to 2.9 m up) is cut the same way without a
+reveal or a pane: the grey-box's door and its glass stand in front of it. The grey-box moves its pale pane to the
+wall's middle behind a rough room's glass. Nothing is set in the room's file for any of this.
+
+In the bake every outside window of the whole building stands open, whichever room is being built, the rest of the
+wall's thickness stands round each cut, and the ground lies outside. So the night sky and the moon's bounce off the
+ground come in through the glass, into the room and on into its neighbours through their doorways.
+MEASURED Dec 12 in the Paintings gallery: this light is on the window's reveals and next to nowhere else (the
+brightest texel of the sheet 0.034, 95 in 100 texels under 0.0007); it gives no patch one can see on the floor. The
+moon itself does not come in through any of these windows: it stands too high (it drops 1.88 m while it crosses the
+south wall's 30 cm).
+
+## What is never seen and keeps the moon out
+
+The moon is one live light with one shadow sheet for the whole building, and a surface throws a shadow into it only
+when it faces away from the moon. So every wall of a rough room has a lid over its whole thickness at the ceiling's
+height, and an outside wall has an outer skin with the same cuts as its inner face. Both are in `plaster`, take no
+texels of the light sheet and are never in sight from inside. Before them a band of moonlight ran along the top of
+a wall that faces the moon (the Restrooms' west wall, MEASURED Dec 12: 989 pixels of one still, 32.4 -> 17.3 of 255).
+
+## No edge with another piece's corner inside it
+
+Every piece of wall in a rough room is cut at the height of every sill and head in the room, the floor and the
+ceiling have a line at every opening's sides, and whatever piece still has another's corner inside one of its edges
+is made again as a fan of triangles that has it (`close_edges` in `room.py`). The builder counts them and prints
+`edges_with_a_corner_inside: {found, left}` in its `ROOM` line; `left` must be 0. A card may leave single pixels
+open along such an edge: the dotted line down a door frame of request R85.
+
+## Lamps (NOT RULED YET: do not use)
+
+`LAMPS = [{'kind': 'yard', 'at': (x, y, z)}]` in a room's file, or `--lamp yard:x,y,z` for a try, bakes a bare point
+of light into the room's light sheet and air as a third pass with its shadows; nothing of it is live, and it costs
+no draw call. A kind's colour and strength are in `config/showcase.json`, `look.lamps`. Tried Dec 12 outside the
+Paintings gallery's window (request R92); the lead rules where lamps stand, and the fitting one can see is not made.
 
 ## Building one
 
