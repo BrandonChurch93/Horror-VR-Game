@@ -304,7 +304,7 @@ async function night() {
 }
 // ---- a kept take as a file: laid in src/audio/kept/ under its cue's name, found by the site, read by the way in, played, and
 // taken away again. The file is the first half of the chime's stand-in, made offline by the part `takes`. If a take of that
-// name is already kept there, it is left alone and measured as it is.
+// name is already kept there, it is left alone and measured as it is. (The dev server finds the file as it comes: no new start.)
 async function keptFile() {
   const f = results.takes?.file; if (!f) return;
   const { readWav } = await import('../src/audio/wav.js');
@@ -335,8 +335,17 @@ async function keptFile() {
     r = { was, seconds, file: { bytes: fs.statSync(file).size, bits: w.bits, channels: w.ch.length, rate: w.rate }, before: before.facts.takes, contexts: before.made, takes: end.facts.takes, refused: end.facts.refused,
       played: end.facts.played[f.cue] ?? 0, missing: end.facts.missing, tops: { before: top(-0.9, -0.1), inTake: top(0.1, Math.min(seconds, f.standIn) - 0.2), afterTake: top(seconds + 0.3, f.standIn) } };
   } finally {
+    // The dev server tells its pages to load again when a file comes or goes, and keeps that word for the next page of
+    // the site if none is listening (Vite: a `full-reload` with no client is held back). The next page would be the
+    // night's, loaded again under its own feet. So a page of the check's own listens: one takes what is held back from
+    // the file's coming, a second is listening while the file goes. Both wait on the server's "connected", not on seconds.
+    // (a page the server itself gives, a file of the site shown as text: the browser lets only such a page listen to the server)
+    const listen = async () => { const q = await browser.newPage(); const up = new Promise((done) => q.on('console', (m) => { if (m.text().includes('[vite] connected')) done(); })); await q.goto(site.url + 'src/audio/kept.js'); await q.evaluate(() => { import('/@vite/client'); }); await up; return q; };
+    await (await listen()).close();
+    const q = await listen();
     away(); process.off('exit', away);
     gone = was ? null : await until(false);
+    await q.close();
   }
   results.takesLive = { found, gone, ...r };
   const t = r.takes.find((k) => k.name === f.cue);
