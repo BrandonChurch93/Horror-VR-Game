@@ -241,6 +241,13 @@ def dock(setting="desktop", where="dock"):
           "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
           "cells": rows[0] + rows[1] + rows[2]}, f"sheet-{where}" + tag)
 
+def bars(path):
+    """In 100 of the whole picture: brighter than 16 of 255 and green (the hide's own two bars). The rule for green is the
+    check's own, the same as in tools/play-bars.py: green over 1.25 times red and blue and 8 or more over both."""
+    from PIL import Image
+    im = Image.open(path).convert("RGB"); n = im.size[0] * im.size[1]
+    return round(100 * sum(1 for r, g, b in im.getdata() if 0.2126 * r + 0.7152 * g + 0.0722 * b > 16 and g > 1.25 * r and g > 1.25 * b and g - r >= 8 and g - b >= 8) / n, 1)
+
 def rough(setting="desktop"):
     """The view from inside the hiding spots of the two rough rooms (H1, H2 in the loading dock; H11, H12 in the Armour hall),
     room dark: as the player gets it, the same brightened four times, and with the room's light on. The lines are read from
@@ -257,14 +264,16 @@ def rough(setting="desktop"):
         if not l or not isinstance(l["measured"].get("view"), dict) or not os.path.exists(pic(f"hide-{c}-dark{tag}")): continue
         v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
         a = d["asLeft"]; b = d["turnedRound"]
-        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once the player is hidden)'}, as the game leaves the view on getting in, as the player gets it. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in the better direction. Mean brightness in the band {a['inTheBand']['mean']} of 255."})
+        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once hidden)'}, the view as the game leaves it on getting in. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in one of the two. Of the first, {bars(pic(f"hide-{c}-dark{tag}"))} in 100 is the spot's own two green bars (my rule for green)."})
         rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
         rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
     if "--six" in sys.argv:   # six spots of three rough rooms: three across, as the player gets it and brightened four times; no row with the light on
         cells = rows[0][:3] + rows[1][:3] + rows[0][3:] + rows[1][3:]
-        make({"cols": 3, "title": f"Horror VR Game: the view from inside the hiding spots of the three rough rooms, room dark ({setting} setting)",
+        # --of="..." and --called=...: the same sheet for other rough rooms (Dec 12, 7:40 AM MT: Storage, the Paintings gallery, the Staff room, the Security office)
+        of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), "the three rough rooms"); called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "six")
+        make({"cols": 3, "title": f"Horror VR Game: the view from inside the hiding spots of {of}, room dark ({setting} setting)",
               "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. Under each picture is the same picture brightened four times. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
-              "cells": cells}, "sheet-rough-hides-six" + tag)
+              "cells": cells}, "sheet-rough-hides-" + called + tag)
         return
     make({"cols": len(rows[0]) or 1, "title": f"Horror VR Game: the view from inside the hiding spots {"of the two rough rooms" if codes[0] == "H1" else " and ".join(codes) + " of a rough room"}, room dark ({setting} setting)",
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
@@ -284,6 +293,27 @@ def dawn(setting="desktop"):
           "note": f"Hand-play check, seed {m.get('seed')}, 960 by 540, commit {l.get('commit', '?')}. The walking was the night builder's scripted player ({m.get('player')}, speed {m.get('speed')}), not a person's keys. The check stops the game's clock in the picture the dawn begins in and steps it on 0.5 s a frame. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-dawn" + tag)
 
+def faults(setting="desktop"):
+    """The twelve faults as the player meets them: the player's whole view, stood at the fault by the tests' own `put`, the
+    game's prompt in the picture. The lines are read from the file given with --from (a run kept out of the record), or from
+    the record; the pictures are kept by `--only faults --look full --shots`."""
+    from PIL import Image
+    tag = "" if setting == "desktop" else "-" + setting
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
+    by = {l["id"]: l for l in data["lines"] if l["kind"] == "faults" and l.get("setting", "desktop") == setting}
+    cells = []; commits = set(); looks = set()
+    for f in PLAY["things"]["faults"]["things"]:
+        l = by.get(f["code"]); name = f"fault-{f['code']}-at{tag}"
+        if not l or not os.path.exists(pic(name)): continue
+        m = l["measured"]; commits.add(l.get("commit") or data.get("commit", "?")); looks.add((m.get("pictureAtTheFault") or {}).get("look", "?"))
+        g = Image.open(pic(name)).convert("L"); h = g.histogram(); n = sum(h)
+        mean = round(sum(i * c for i, c in enumerate(h)) / n, 1); share = round(sum(h[17:]) / n * 100)
+        cells.append({"file": pic(name), "words": f"{l['result']}. {f['code']}, {f['what']} ({f['place']}), seed {m.get('seed')}. The game's prompt: '{m.get('prompt')}'. {share} in 100 of the view is brighter than 16 of 255; mean brightness {mean} of 255."})
+    make({"cols": 4, "size": 16, "title": f"Horror VR Game: the twelve faults as the player meets them ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}, drawn {' and '.join(sorted(looks))}. The player's whole view, stood at the fault by the tests' own put and facing it, before E is held; the fault is broken. PASS or FAIL is the fault's line in the check (starts, effect, the hold, the job sheet), not a mark for the picture. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-faults" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
