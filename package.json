@@ -33,6 +33,7 @@
     "ladder": "node tools/ladder.mjs",
     "tablet": "node tools/tablet.mjs",
     "feed": "node tools/feed.mjs",
+    "why": "node tools/why.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },

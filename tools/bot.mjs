@@ -21,7 +21,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), '
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 
 // the rules' world and the body in Node, as the game builds them in the browser
-async function nodeGame({ stare = false, anyFace = false, hold = false, near = false } = {}) {
+async function nodeGame({ stare = false, anyFace = false, keep = true, near = false, glance = true, edge = false, stand = true } = {}) {
   const { createSim, SKILLS } = await import('../src/sim/night.js');
   const { loadWorld } = await import('./lib/world-node.mjs');
   const { makeBody } = await import('../src/game/body.js');
@@ -31,7 +31,7 @@ async function nodeGame({ stare = false, anyFace = false, hold = false, near = f
   const sim = createSim(W), nav = W.nav, map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
   const free = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/free.u8')));
   const cfg = structuredClone(rules); delete cfg._from;
-  const player = (skill) => { const body = makeBody({ nav, map, free, sight: W.sight, rules, anyFace, keepHold: hold }); return { body, source: makeBot({ sim, nav, body, skill: SKILLS[skill], rules, stare, back: hold, near }) }; };
+  const player = (skill) => { const body = makeBody({ nav, map, free, sight: W.sight, rules, anyFace }); return { body, source: makeBot({ sim, nav, body, skill: SKILLS[skill], rules, stare, keep, near, glance, edge, stand }) }; };
   return { sim, nav, map, cfg, SKILLS, player, open: (p, skill, seed) => openSession({ sim, nav, map, rules, seed, body: p.body, source: p.source, brain: skill }) };
 }
 
@@ -49,16 +49,25 @@ if (arg('dry', false)) {
   // --beam N     a headset, what if (with --aim): the flashlight is in the right hand and stays on the Statue while the view and the
   //              left hand go to a fault or a switch, as long as the beam is within N degrees of the view; past N it stops at N.
   //              The beam is still tested from the body's own place to the Statue's own place
-  // --hold       keyboard and mouse, what if: once the use key holds a fault the hold goes on while the key is down and the body stands
-  //              still in reach, wherever the view points. The scripted body looks at the fault to take it, then looks back at the Statue
+  // --nohold     the way before night-08, and a headset's way: a fault is held only while the view is on it, so the scripted body looks
+  //              at the fault for as long as it fixes it. (The game's way on a keyboard since night-08, and this tool's default: once
+  //              the use key holds a fault the hold goes on while the key is down and the body stands still in reach, wherever the
+  //              view points; the scripted body looks at the fault to take it, then looks back at the Statue.) --beam, --stare and
+  //              --anyface are run with it: they were measured on that body, and a headset's hand keeps no hold
   // --near       keyboard and mouse, what if, a way of playing: the scripted body does not look at a fault while the Statue is awake,
   //              held by its beam and near enough to reach it before the fault is fixed; it holds the Statue and fixes nothing
-  const hold = !!arg('hold', false), near = !!arg('near', false);
+  const near = !!arg('near', false);
+  // --edge       keyboard and mouse, what if, a way of playing: to take a thing while it holds the Statue, the scripted body turns only as
+  //              far as puts the thing inside the view, and keeps the Statue in the beam when both can be had at once
+  const edge = !!arg('edge', false);
+  const stand = !arg('nostand', false);                 // --nostand: the scripted player as it went to a fault before night-08 (see src/game/bot.js)
   const noKnocks = !!arg('no-knocks', false), aim = !!arg('aim', false), hands = !!arg('hands', false), stare = !!arg('stare', false), anyFace = !!arg('anyface', false);
   const beam = arg('beam', false) === false ? null : Number(arg('beam', 180)), cosBeam = beam == null ? -2 : Math.cos(beam * Math.PI / 180), sinBeam = beam == null ? 0 : Math.sin(beam * Math.PI / 180);
   if (noKnocks) { rules.hand.bump = -1e6; rules.hand.brush = -1e6; rules.hand.auto = -1e6; }
-  const ifs = [noKnocks && 'no-knocks', aim && 'aim', beam != null && 'beam' + beam, hands && 'hands', stare && 'stare', anyFace && 'anyface', hold && 'hold', near && 'near'].filter(Boolean);
-  const G = await nodeGame({ stare, anyFace, hold, near }), { sim, cfg, SKILLS } = G;
+  const keep = !(arg('nohold', false) || beam != null || stare || anyFace);
+  const glance = !arg('noglance', false);                // --noglance: the scripted player as it pressed before night-08 (see src/game/bot.js); every record made before night-08 was made that way
+  const ifs = [noKnocks && 'no-knocks', aim && 'aim', beam != null && 'beam' + beam, hands && 'hands', stare && 'stare', anyFace && 'anyface', !keep && beam == null && !stare && !anyFace && 'nohold', !glance && 'noglance', keep && !stand && 'nostand', edge && 'edge', near && 'near'].filter(Boolean);
+  const G = await nodeGame({ stare, anyFace, keep, near, glance, edge, stand }), { sim, cfg, SKILLS } = G;
   const n = Number(arg('dry', 40)) || 40, first = Number(arg('seed', 1)), only = arg('skill', null), t0 = Date.now(), out = { nights: n, firstSeed: first, whatIf: ifs.length ? ifs : null, players: {} };
   for (const skill of only ? [only] : ['careless', 'average', 'careful']) {
     const p = G.player(skill), body = p.body;

@@ -115,7 +115,8 @@ export const PLAY = {
       if (s.wet) c.e.shot(take(c, 'step.wet', 4, f * 89), { at: p, when, level: P.level * N.steps.wet });
     }
   },
-  fixing(c, s) { c.e.loop(`fix ${s.job}`, `fix.${s.job}`, { at: { x: s.x, z: s.z }, when: c.when, level: s.loud ? N.fix.loud : N.fix.quiet }); },
+  // (in the step a loud job is fixed the list can hold a `fixing` with no job: the work is over, nothing is played for it)
+  fixing(c, s) { if (s.job == null) return; c.e.loop(`fix ${s.job}`, `fix.${s.job}`, { at: { x: s.x, z: s.z }, when: c.when, level: s.loud ? N.fix.loud : N.fix.quiet }); },
   fault(c, s) { c.e.loop(`fault ${s.job}`, `fault.${s.job}`, { at: N.everywhere[s.job] ? null : { x: s.x, z: s.z }, when: c.when }); },
   'fault starts'(c, s) { c.e.shot(`fault.${s.job}.start`, { at: { x: s.x, z: s.z }, when: c.when }); },
   'fault fixed'(c, s) { c.e.shot(`fault.${s.job}.fixed`, { at: { x: s.x, z: s.z }, when: c.when }); },

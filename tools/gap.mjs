@@ -125,7 +125,7 @@ if (ladder) {
     ];
     const rest = +(gap - sum).toFixed(1);
     const restBy = `Statue ${(body.statue - full.caughtByTheStatue).toFixed(1)}, Lamplighter ${(body.lamp - full.caughtByTheLamplighter).toFixed(1)}, Listener ${(body.listener - full.caughtByTheListener).toFixed(1)}, 6 AM with a fault left ${(body.left - full.dawnWithAFaultLeft).toFixed(1)}`;
-    rows.push({ cause: 'what is left: the 3D body itself', points: rest, losses: restBy, realPlayer: 'meets most of it (walking a real floor), not the scripted body\'s own clumsiness',
+    rows.push({ cause: 'what is left: the 3D body itself', points: rest, losses: restBy, realPlayer: 'UNKNOWN how much of it a real player meets: no record says what the body was doing when these nights were lost (tools/why.mjs reads the Statue\'s)',
       why: 'walking round corners and through doors instead of along links, turning to face a thing and stopping before the hands act, being held up' });
     out.table[skill] = { ladderNights: nL, ladderRange95Points: +(196 * Math.sqrt(0.25 / nL) * Math.SQRT2).toFixed(1), bodyNights: n, bodyRange95Points: +(196 * Math.sqrt(0.25 / n) * Math.SQRT2).toFixed(1),
       simulator: L.simulator.share, simulatorOnTheBodysSeeds: simSame, body: body.won, gapPoints: gap, pointBodyWithEveryCause: full.share, rows,
@@ -142,11 +142,14 @@ if (ladder) {
 // out/bot-dry<-name>.json and its parts (out/bot-dry-more-*.json for the body that ships, out/bot-dry-<name>-part-*.json for the rest).
 {
   const BODIES = [
-    ['', 'keyboard and mouse: looks at the fault while it fixes it', 'the body the game has'],
+    ['', 'keyboard and mouse: once the key holds a fault the hold goes on wherever the view points', 'the body the game has (since night-08)'],
+    ['edge', 'keyboard and mouse, what if: to take a thing it turns only as far as keeps the Statue in the beam, when both can be had', 'what if, a way of playing; does not ship'],
+    ['nostand', 'the body the game has, the scripted player with the press fix and without feet first at a fault', 'the scripted player between the two fixes of night-08'],
+    ['noglance', 'the body the game has, the scripted player before both fixes of night-08', 'the scripted player as it was until night-08'],
+    ['nohold', 'keyboard and mouse, the way before night-08: it looks at the fault for as long as it fixes it', 'the default until night-08; does not ship on a keyboard'],
     ['stare', 'keyboard and mouse, the old scripted way: eyes held on the Statue', "the test's own fault: it stands at a fault for minutes"],
     ['stare-anyface', 'keyboard and mouse, what if: the hand takes the fault wherever the view points', 'what if; does not ship'],
-    ['hold', 'keyboard and mouse, what if: once the key holds a fault the hold goes on wherever the view points', 'what if; does not ship'],
-    ['near', 'keyboard and mouse, what if: it holds the Statue and does not fix while the Statue could reach it first', 'what if, a way of playing; does not ship'],
+    ['nohold-near', 'the way before night-08, what if: it holds the Statue and does not fix while the Statue could reach it first', 'what if, a way of playing; does not ship'],
     ['aim-beam60', 'headset, what if: the beam stays on the Statue up to 60 degrees from the view', 'what if; does not ship'],
     ['aim-beam90', 'headset, what if: up to 90 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
     ['aim-beam120', 'headset, what if: up to 120 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
@@ -154,6 +157,7 @@ if (ladder) {
   const files = fs.readdirSync(path.join(ROOT, 'out'));
   out.bodies = {};
   console.log('\nTHE BODIES, nights won and how the rest end, in shares of all nights. MEASURED; the simulator is the Round 15 player on the same seeds.');
+  console.log('Only the first line has both fixes of the scripted player (src/game/bot.js: glance, stand). The edge line was measured with the press fix only: compare it with the line below it. The what-ifs under the line "before both fixes" were measured before them: compare those with that line.');
   for (const skill of ['average', 'careful']) {
     out.bodies[skill] = []; console.log(`\n${skill}`);
     for (const [name, what, note] of BODIES) {

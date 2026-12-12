@@ -9,6 +9,9 @@
 //   flashlight  true while the flashlight is on
 //   use         true while the use button is held: a press acts on the thing in front (a switch, a hiding spot, a lure);
 //               a hold with the feet still works on a fault
+//   keep        true: once `use` holds a fault, the hold goes on while it is held and the feet stand still in reach, wherever
+//               the view points (the keyboard and mouse, and the scripted player). Left out or false (a headset): a fault is
+//               held only while the view is on it
 //   grab        true in the step the hand closes on a thing that can be thrown
 //   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
 //               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
@@ -33,13 +36,16 @@
 
 // The words for what the hand does are the source's own (R23): a keyboard says "E" and "Click", a headset "left trigger" and
 // "left grip". A source may carry `words`: one of the names below, or a table of its own with the same six lines. With none,
-// the keyboard's words are shown. use: the press that acts; hold: the same, held; grab: the pick up and the throw;
+// the keyboard's words are shown. use: the press that acts; hold: the same, held; keep: what is said while a hold is kept with
+// the view free (only a source whose intent says `keep` has this line); grab: the pick up and the throw;
 // start: the title's line; help: the lines under it; tune: the tuning panel's title, which names the key that shows it (R46;
 // left out, the title is the one word "Tuning").
+import { BODY_HZ } from '../core/time.js';
+
 export const WORDS = {
   keys: {
-    use: 'E', hold: 'Hold E', grab: 'Click', start: 'Click to start the night',
-    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix.  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
+    use: 'E', hold: 'Hold E', keep: 'Keep E held, stand still, look anywhere', grab: 'Click', start: 'Click to start the night',
+    help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
   headset: {
@@ -51,18 +57,25 @@ export const WORDS = {
 export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
 
 export function blankIntent() {
-  return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, grab: false, throw: false, tablet: false, cam: -1, hand: null, beam: null };
+  return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, keep: false, grab: false, throw: false, tablet: false, cam: -1, hand: null, beam: null };
 }
 
 // Keyboard and mouse: W A S D, mouse look, Shift runs, Ctrl sneaks, C crouches (press to go down, press to stand), F flashlight,
 // Tab tablet, 1 to 9 cameras, E to use and hold, click to grab and to throw.
-export function makeKeyboardMouse(canvas, { look = 0.0022 } = {}) {
+// hide: { spots (the body's hiding spots: x, z and the place in front of each, ex, ez), turn() (is the turn on: config/rules.json,
+// stage.hide.turn), seconds() (how long getting in takes: player.hideEnter) }. While the body gets into a spot the view is turned,
+// evenly over that time, to the spot's own way out into the room and levelled, so that the first thing seen from inside is the room a
+// creature comes through (R63, R66). The mouse still turns the view meanwhile, and is alone again once the body is in. A headset turns
+// its own head-rig the same way from the same two places (src/xr/).
+export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
   // When the window loses the keyboard every key is let go: the page never hears a key come up while it is away.
   const held = new Set(), WALKING = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Control(Left|Right))$/;
   let yaw = 0, pitch = 0, flashlight = true, tablet = false, crouch = false, cam = -1, click = false, on = false;
+  let getIn = 0;                                 // body steps left of the turn to the way out, while the body gets into a hiding spot
+  const wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
   const down = (e) => {
     held.add(e.code);
     if (!on) return;
@@ -95,9 +108,19 @@ export function makeKeyboardMouse(canvas, { look = 0.0022 } = {}) {
       i.move[0] = (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0);
       i.move[1] = (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0);
       i.turn[0] = yaw; i.turn[1] = pitch; yaw = pitch = 0;
+      if (body.phase !== 'entering') getIn = 0;
+      else if (hide?.turn() && hide.spots[body.hidden]) {
+        const h = hide.spots[body.hidden];
+        if (getIn === 0) getIn = Math.max(1, Math.round(hide.seconds() * BODY_HZ) - 1);          // the body is in its first step of getting in
+        if (getIn > 0) {
+          const out = Math.atan2(-(h.ex - h.x), -(h.ez - h.z));                                 // the yaw that looks from the spot to the place in front of it
+          i.turn[0] += wrap(out - (body.yaw + i.turn[0])) / getIn; i.turn[1] += -(body.pitch + i.turn[1]) / getIn;
+          if (--getIn === 0) getIn = -1;                                                         // turned: nothing more until the body is in
+        }
+      }
       i.pace = has('ShiftLeft', 'ShiftRight') ? 'run' : has('ControlLeft', 'ControlRight') ? 'sneak' : 'walk';
       i.crouch = crouch; i.flashlight = flashlight; i.tablet = tablet; i.cam = cam; cam = -1;
-      i.use = has('KeyE');
+      i.use = has('KeyE'); i.keep = true;
       if (click) { if (body.holding >= 0) i.throw = true; else i.grab = true; click = false; }
       fresh.clear();
       return i;

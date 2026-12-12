@@ -45,7 +45,7 @@ export function installXR(o) {
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
   const hide = makeHide({ scene, dim: () => (Number.isFinite(live.stage?.hide?.dim) ? live.stage.hide.dim : XR.hide.dim) });                          // the dark of a hiding spot, standing in the world
-  const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
+  const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
   // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
   const probe = makeHeadsetProbe({ renderer, scene, camera, session, words, applyView: o.applyView, tier: o.tier, drawn: () => doors() });
@@ -201,13 +201,22 @@ export function installXR(o) {
     }
     if (placed) {
       const held = seen.now !== 'visible';                 // the headset is off or its own menu is up: the night holds
+      // For the check only (the door `hold`): the check holds the night and gives it out a picture at a time, `test.per` steps
+      // with each picture it asks for and none with any other. `fed` is what this picture gets; -1: no hold, the clock feeds.
+      let fed = -1;
+      if (test.hold) {
+        fed = 0;
+        for (const w of test.wants) { w.took = true; if (!held && !fed && w.left > 0) fed = test.per; }
+        if (fed) for (const w of test.wants) w.left = Math.max(0, w.left - 1);
+      }
+      if (fed >= 0) dt = fed * BODY_DT;                    // held, a picture is as long as the steps it was given
       if (!held) input.read(session.session, f, space, dt);   // (the hands are the menu's then: no button is read, and the hands stay where they were)
       // a trigger at the title starts the night (the page's own way is a click)
       if (G.phase === 'title' && wish.trigger && !triggerWas && n.titleSteps >= XR.words.startAfter / BODY_DT) G.start();
       triggerWas = wish.trigger;
       if (G.phase === 'night' && body.carry(gb.state) > 0.5) cutNow();       // a test stood the body somewhere
       // not while it holds. (With the headset off a real one asks for no picture, so this is never reached; the emulated one goes on asking)
-      if (!held) clock.feed(dt, () => {
+      const step1 = () => {
         const was = G.phase;
         G.step(); n.steps++;
         if (was === 'night') { body.after(gb.state, lowered()); n.nightSteps++; } else body.idle(wish, lowered());
@@ -215,7 +224,9 @@ export function installXR(o) {
         n.titleSteps = now === 'title' ? n.titleSteps + 1 : 0;
         n.caughtSteps = now === 'caught' ? (was === 'caught' ? n.caughtSteps + 1 : 0) : 0;
         if (now !== 'caught') caughtFrom = null;
-      });
+      };
+      if (fed >= 0) { for (let i = 0; i < fed; i++) clock.advance(step1); clock.alpha = 0; clock.carry = 0; }
+      else if (!held) clock.feed(dt, step1);
       // the game's own picture of this instant: the creatures, the things, the tablet's camera picture, the page's words.
       // (The tablet draws a camera's picture in there: the game itself keeps the headset's eyes out of that one drawing, R29.)
       const v = G.frame(clock.alpha);
@@ -260,6 +271,7 @@ export function installXR(o) {
   // the check's doors, asked after a picture is drawn: the eyes' numbers or the picture itself, with the state of the frame that was read
   function doors() {
     if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }
+    if (test.wants.length) { const done = test.wants.filter((w) => w.took && w.left === 0); if (done.length) { test.wants = test.wants.filter((w) => !done.includes(w)); const st = state(); for (const w of done) w.res(st); } }
     if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
   }
 
@@ -282,6 +294,7 @@ export function installXR(o) {
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
   let probeWanted = null, pictureWanted = null, stoodAt = null;
+  const test = { hold: false, per: 10, wants: [] };          // the check's hold on the night (the door `hold`)
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
     const gl = renderer.getContext(), s = session.session;
@@ -347,7 +360,7 @@ export function installXR(o) {
     const b = body.state, g = gb.state, a = clock.alpha, who = ['statue', 'lamp', 'listener'].indexOf(G.caught()?.who);
     const cr = who >= 0 ? G.creatures.rigs[who] : null, ch = cr ? cr.head.getWorldPosition(new THREE.Vector3()) : null;
     return {
-      presenting: session.presenting, views: session.presenting ? renderer.xr.getCamera().cameras.length : 0, tier: o.tier(), step: clock.step,
+      presenting: session.presenting, views: session.presenting ? renderer.xr.getCamera().cameras.length : 0, tier: o.tier(), step: clock.step, hold: test.hold ? test.per : 0,
       phase: G.phase, source: G.source.name, counts: { ...n },
       head: head(),
       rig: { x: session.rig.position.x, y: session.rig.position.y, z: session.rig.position.z, yaw: deg(session.rig.rotation.y) },
@@ -382,7 +395,15 @@ export function installXR(o) {
     picture: (type = 'image/jpeg', quality = 0.88) => new Promise((done) => { pictureWanted = { done, type, quality }; }),
     // resolves once the game has gone on `steps` steps of 1/60 s and a picture has been drawn after them
     // (the check measures against the game's own steps, never against seconds)
+    // With the night held (`hold`): `steps` rounded up to whole pictures of `per` steps each, and the answer is the state
+    // of the last of them, read when it has been drawn; after(0) is one picture with no step.
     after: (steps) => new Promise((res) => {
+      if (test.hold && session.presenting) {
+        const w = { left: Math.ceil(Math.max(0, steps) / test.per), took: false, res };
+        test.wants.push(w);
+        const t = setInterval(() => { if (!test.wants.includes(w)) clearInterval(t); else if (!session.presenting || !test.hold) { clearInterval(t); test.wants = test.wants.filter((x) => x !== w); res(state()); } }, 50);
+        return;
+      }
       const to = clock.step + steps; let pic = -1;
       const t = setInterval(() => { if (clock.step >= to) { if (pic < 0) pic = n.pictures; if (n.pictures > pic || !session.presenting) { clearInterval(t); res(state()); } } }, 5);
     }),
@@ -391,6 +412,13 @@ export function installXR(o) {
     // for the check only: a creature's stand-in is drawn at a place of the check's choosing, facing `yawDeg`, in every picture until
     // stand() is called with nothing. The night knows nothing of it: the creature itself is where the rules have it.
     stand: (who = -1, x = 0, z = 0, yawDeg = 0) => { stoodAt = who >= 0 ? { who, x, z, yaw: THREE.MathUtils.degToRad(yawDeg) } : null; return !!stoodAt; },
+    // for the check only: the night is held for the check. From here on the clock on the wall steps nothing in the headset:
+    // a picture the check asks for with `after` is `per` steps of the game (1/60 s each; 10: a headset that draws six pictures a
+    // second, steadily), and every other picture is none. So the same check takes the same steps on a machine that draws a
+    // picture in a tenth of a second and on one that needs ten seconds. The flat game is not held.
+    // Off for a player, always: nothing in the game calls this, and it does nothing on a page that does not carry the check's
+    // emulated headset (`window.__headset`, which tools/xrtest.mjs puts into its own test browser before the page loads).
+    hold: (on = true, per = 10) => { if (window.__headset) { test.hold = !!on; test.per = Math.min(60, Math.max(1, Math.round(per))); } return state(); },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
