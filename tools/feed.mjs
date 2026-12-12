@@ -63,14 +63,23 @@ try {
     };
     const A = await lum(a), B = await lum(b), starts = [];
     for (let oy = 0; oy < 4; oy++) for (let ox = 0; ox < 4; ox++) {
-      const W = Math.floor((A.w - ox) / 4), H = Math.floor((A.h - oy) / 4); let n = 0, sum = 0, bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+      const W = Math.floor((A.w - ox) / 4), H = Math.floor((A.h - oy) / 4), on = new Uint8Array(W * H); let n = 0, sum = 0;
       for (let qy = 0; qy < H; qy++) for (let qx = 0; qx < W; qx++) {
         let va = 0, vb = 0;
         for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const i = (oy + qy * 4 + y) * A.w + ox + qx * 4 + x; va += A.l[i]; vb += B.l[i]; }
         const dif = Math.abs(va - vb) / 16;
-        if (dif > 12) { n++; sum += dif; bx0 = Math.min(bx0, qx); bx1 = Math.max(bx1, qx); by0 = Math.min(by0, qy); by1 = Math.max(by1, qy); }
+        if (dif > 12) { n++; sum += dif; on[qy * W + qx] = 1; }
       }
-      starts.push({ changed: n, of: W * H, meanDifference: n ? +(sum / n).toFixed(1) : 0, wide: n ? bx1 - bx0 + 1 : 0, tall: n ? by1 - by0 + 1 : 0 });
+      // the figure is the largest group of changed squares that touch (side or corner): its shadow on a wall behind it also
+      // changes a square or two, away from it, and is not part of how wide and tall the figure is (R95)
+      let best = { squares: 0, wide: 0, tall: 0 };
+      for (let k = 0; k < W * H; k++) if (on[k] === 1) {
+        const todo = [k]; on[k] = 2; let m = 0, bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+        while (todo.length) { const q = todo.pop(), qx = q % W, qy = (q - qx) / W; m++; bx0 = Math.min(bx0, qx); bx1 = Math.max(bx1, qx); by0 = Math.min(by0, qy); by1 = Math.max(by1, qy);
+          for (let y = Math.max(0, qy - 1); y <= Math.min(H - 1, qy + 1); y++) for (let x = Math.max(0, qx - 1); x <= Math.min(W - 1, qx + 1); x++) if (on[y * W + x] === 1) { on[y * W + x] = 2; todo.push(y * W + x); } }
+        if (m > best.squares) best = { squares: m, wide: bx1 - bx0 + 1, tall: by1 - by0 + 1 };
+      }
+      starts.push({ changed: n, of: W * H, meanDifference: n ? +(sum / n).toFixed(1) : 0, wide: best.wide, tall: best.tall, inTheFigure: best.squares });
     }
     const least = starts.reduce((x, y) => (y.changed < x.changed ? y : x)), most = starts.reduce((x, y) => (y.changed > x.changed ? y : x));
     return { checkersGrid: starts[0], least, most, counts: starts.map((q) => q.changed) };
@@ -111,7 +120,7 @@ try {
     const j = out.statue.at(-1), fig = j.least;
     say("R72, by the hand-play checker's line: in the view with the tablet up, the Statue on its plinth changes twelve squares or more of the camera's picture, by 16 of 255 or more on average, wherever the grid of squares starts",
       fig.changed >= 12 && fig.meanDifference >= 16 && j.checkersGrid.changed >= 12 && j.checkersGrid.meanDifference >= 16, { cloth: j.cloth, checkersGrid: j.checkersGrid, least: j.least, most: j.most, counts: j.counts });
-    say('R72: what changes is a standing figure: eight squares or more tall and over twice as tall as it is wide, at every start of the grid', fig.tall >= 8 && fig.tall > 2 * fig.wide && j.most.tall > 2 * j.most.wide, { least: { wide: fig.wide, tall: fig.tall }, most: { wide: j.most.wide, tall: j.most.tall } });
+    say('R72, R95: what changes is a standing figure (the largest group of changed squares that touch): eight squares or more tall and over twice as tall as it is wide, at the starts of the grid with the fewest and the most squares', fig.tall >= 8 && fig.tall > 2 * fig.wide && j.most.tall > 2 * j.most.wide, { least: { wide: fig.wide, tall: fig.tall }, most: { wide: j.most.wide, tall: j.most.tall } });
   }
   if (a.only !== 'wall' && a.only !== 'statue') {
   say('every camera has half its picture or more brighter than 16 of 255, the room dark', out.cameras.every((c) => c.over16 >= 50), { over16: out.cameras.map((c) => c.over16), means: out.cameras.map((c) => c.mean) });

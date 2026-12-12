@@ -34,7 +34,9 @@ function statue(H) {
   const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
   // cloth: the suit's own materials, which a camera's picture draws lighter (see onCamera below)
   const cloth = [torso, ...arms.map((a) => a.children[0]), ...legs.map((l) => l.children[0])].map((m) => m.material);
-  return { root, body, neck, head, arms, legs, cloth, stride: 1.5 };
+  // metal: the bronze of the head and the hands, which a camera's picture draws as a pale grey too (R95)
+  const metal = [head, ...arms.map((a) => a.children[1])].map((m) => m.material);
+  return { root, body, neck, head, arms, legs, cloth, metal, stride: 1.5 };
 }
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
 function lamplighter(H, lampR, L) {
@@ -98,7 +100,7 @@ export function buildCreatures(map, rules) {
   function step(at, hear) {
     at.forEach((c, i) => {
       const r = rigs[i], s = st[i], speed = Math.hypot(c.vx, c.vz);
-      if (!s.has) { s.has = true; s.yaw = i === 0 ? Math.PI : 0; }
+      if (!s.has) { s.has = true; s.yaw = i === 0 ? yawTo(...rules.stage.plinthFaces) : 0; }                // on its plinth the Statue faces into the court (R95)
       if (i === 0 && (c.lit || !c.awake)) return;                         // the Statue under a light, or not yet awake: nothing moves
       s.t += BODY_DT;
       s.moving += ((speed > 0.05 ? 1 : 0) - s.moving) * 0.15;
@@ -134,15 +136,22 @@ export function buildCreatures(map, rules) {
       }
     });
   }
-  // A camera's picture (kit/REQUESTS.md R72). The Statue's suit is near black, and in a dark room a camera's picture showed the
-  // bronze head and hands and no body. A security camera sees by infrared, in which dark cloth is pale: while a camera's picture
-  // is drawn (on true) the suit's colour is the grey of config/rules.json stage.feed.cloth (0 leaves it as the eyes have it), and
-  // after it (on false) its own again. It is still lit only by the camera's plain light: it gives off nothing, and the eyes'
-  // own view, the capture frames and the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`.
-  const cloth = rigs.flatMap((r) => r.cloth ?? []), own = cloth.map((m) => m.color.clone());
-  function onCamera(on) {
-    const k = on ? rules.stage.feed.cloth ?? 0 : 0;
-    cloth.forEach((m, i) => { if (k > 0) m.color.setScalar(k); else m.color.copy(own[i]); });
+  // A camera's picture (kit/REQUESTS.md R72, R95). The Statue's suit is near black, and in a dark room a camera's picture showed
+  // the bronze head and hands and no body. A security camera sees by infrared, in which dark cloth is pale and nothing has a
+  // colour: while a camera's picture is drawn (on true) the suit is the grey of config/rules.json stage.feed.cloth and the head
+  // and hands the grey of stage.feed.metal (0 leaves either as the eyes have it), and after it (on false) their own again.
+  // tint: the colour of the light the cameras see by (src/game/tablet.js). A grey gives back the light's own colour, which is a
+  // pale green, and the figure came out green (R95): so each grey is divided by the tint, colour by colour, and as bright as it
+  // was. It is still lit only by the camera's plain light: it gives off nothing, and the eyes' own view, the capture frames and
+  // the rules never have it. Any creature's model can carry it: its dark cloth goes in `cloth`, its metal in `metal`.
+  const feedParts = rigs.flatMap((r) => [...(r.cloth ?? []).map((m) => [m, 'cloth']), ...(r.metal ?? []).map((m) => [m, 'metal'])]), own = feedParts.map(([m]) => m.color.clone());
+  function onCamera(on, tint = null) {
+    const lum = tint ? 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b : 1;
+    feedParts.forEach(([m, key], i) => {
+      const k = on ? rules.stage.feed[key] ?? 0 : 0;
+      if (k > 0) { if (tint) m.color.setRGB(k * lum / Math.max(tint.r, 1e-3), k * lum / Math.max(tint.g, 1e-3), k * lum / Math.max(tint.b, 1e-3)); else m.color.setScalar(k); }
+      else m.color.copy(own[i]);
+    });
   }
   const out = new Set();                                  // for tests only: creatures left out of the picture (leaveOut)
   const leaveOut = (i, off) => { if (off) out.add(i); else out.delete(i); return true; };
