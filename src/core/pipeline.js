@@ -5,6 +5,7 @@ import { installCounts } from './counts.js';
 import { setPlay } from './play.js';
 import { setUnseen, watchUnseen } from '../world/visible.js';
 import { lightCopies, setCopies } from '../world/props.js';
+import { setJoined, watchJoined, joinedShadows } from '../world/joined.js';
 
 // The drawing path. Three settings share it:
 //   direct  the scene straight to the screen, graded inside each material (Quest)
@@ -200,9 +201,10 @@ export function makePipeline(renderer) {
   // a cast's shadow costs a seventh of the triangles and falls in the same place. The Film setting does not name it.
   const maps = renderer.shadowMap, drawMaps = maps.render;
   maps.render = function (lights, scene, camera) {
-    if (!draw?.shadowCopies) return drawMaps.call(this, lights, scene, camera);
-    lightCopies(true);
-    try { return drawMaps.call(this, lights, scene, camera); } finally { lightCopies(false); }
+    const copies = !!draw?.shadowCopies;
+    if (copies) lightCopies(true);
+    joinedShadows(true);   // a setting that names `join`: one mesh casts for all the parts of a body (world/joined.js)
+    try { return drawMaps.call(this, lights, scene, camera); } finally { joinedShadows(false); if (copies) lightCopies(false); }
   };
   // A setting that names `dither` (tiers.quest.draw.dither) has three.js's own dither switched on in every solid material
   // it draws. The Quest setting draws straight to the screen with no grain over it, so a slow fall of light (the
@@ -300,6 +302,7 @@ export function makePipeline(renderer) {
       setPlay(d);   // the Play settings' floor light and creature glow (play.js); the Film setting names neither
       setCopies(d);   // a setting that names lightCopies shows the casts' light copies where both were loaded (world/props.js)
       setUnseen(d);   // the Play settings leave out what is behind walls (world/visible.js); the Film setting does not
+      setJoined(d);   // the Play settings join the parts of a body where the picture stays the same (world/joined.js)
       build();
     },
     setSize(w, h) { if (w !== W || h !== H) { W = w; H = h; build(); } },
@@ -311,6 +314,7 @@ export function makePipeline(renderer) {
       renderer.info.reset();
       last = { scene, lights };
       watchUnseen(scene);
+      watchJoined(scene);   // after watchUnseen: it joins what is left
       if (!draw || draw.path === 'direct') {
         renderer.setRenderTarget(null);
         renderer.clear();
