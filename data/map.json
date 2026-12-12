@@ -2630,6 +2630,10 @@
    "y": 14.0,
    "ex": 41.2,
    "ey": 14.0,
+   "look": [
+    37.6,
+    17.8
+   ],
    "obj": "diorama_e",
    "name": "Inside the wolf diorama",
    "kind": "among",

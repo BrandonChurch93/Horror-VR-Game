@@ -63,10 +63,11 @@ export function blankIntent() {
 
 // Keyboard and mouse: W A S D, mouse look, Shift runs, Ctrl sneaks, C crouches (press to go down, press to stand), F flashlight,
 // Tab tablet, 1 to 9 cameras, E to use and hold, click to grab and to throw.
-// hide: { spots (the body's hiding spots: x, z and the place in front of each, ex, ez), turn() (is the turn on: config/rules.json,
+// hide: { spots (the body's hiding spots: x, z, the place in front of each, ex, ez, and its look point, lx, lz), turn() (is the turn on: config/rules.json,
 // stage.hide.turn), seconds() (how long getting in takes: player.hideEnter) }. While the body gets into a spot the view is turned,
-// evenly over that time, to the spot's own way out into the room and levelled, so that the first thing seen from inside is the room a
-// creature comes through (R63, R66). The mouse still turns the view meanwhile, and is alone again once the body is in. A headset turns
+// evenly over that time, to the spot's own look point and levelled, so that the first thing seen from inside is the room a
+// creature comes through (R63, R66). The look point is the way out into the room, or where the map's `view` names something else
+// (the wolf diorama looks through its glass into the hall, not at its way in at the end) the map's own (R116). The mouse still turns the view meanwhile, and is alone again once the body is in. A headset turns
 // its own head-rig the same way from the same two places (src/xr/).
 // hide.lightOff() (config/rules.json, stage.hide.lightOff): once the body is in, the flashlight is switched off, as a person hiding
 // would. Not at the start of getting in: the rules' own test of who saw the getting-in is made with the flashlight as the player had
@@ -120,7 +121,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
         const h = hide.spots[body.hidden];
         if (getIn === 0) getIn = Math.max(1, Math.round(hide.seconds() * BODY_HZ) - 1);          // the body is in its first step of getting in
         if (getIn > 0) {
-          const out = Math.atan2(-(h.ex - h.x), -(h.ez - h.z));                                 // the yaw that looks from the spot to the place in front of it
+          const out = Math.atan2(-((h.lx ?? h.ex) - h.x), -((h.lz ?? h.ez) - h.z));                 // the yaw that looks from the spot to its look point (the place in front of it, or the map's own: R116)
           i.turn[0] += wrap(out - (body.yaw + i.turn[0])) / getIn; i.turn[1] += -(body.pitch + i.turn[1]) / getIn;
           if (--getIn === 0) getIn = -1;                                                         // turned: nothing more until the body is in
         }

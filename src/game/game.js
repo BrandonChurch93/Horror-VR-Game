@@ -175,8 +175,31 @@ export async function makeGame(o) {
   if (o.tune !== false) tuning = buildTuning({ live, base: o.rules, show: !!o.tune, project: o.project, commit: o.commit, get session() { return session; }, get night() { return nightNo; }, seed });
   if (brain) startNight();
 
+  // R99. A hiding spot lies inside its piece of furniture, which is drawn as a closed block that casts shadows: a flashlight put
+  // on again inside it lit nothing outside. While the body is in a hiding spot (or on its way in or out) and the flashlight is
+  // inside that block, the flashlight that is drawn stands on the line from the spot to its look point (the way out, or the map's
+  // own: R116), stage.hide.lightPast metres past the block's face, at the height it is held at and pointing as it pointed. What
+  // the rules are told is not changed.
+  // blocks: the pieces of the map's furniture a spot is inside of and its way out is not (a roof slab covers both).
+  const inPiece = (f, x, z, m = 0) => f.shape === 'circle' ? Math.hypot(x - f.cx, z - f.cy) <= f.r + m : x >= f.x0 - m && x <= f.x1 + m && z >= f.y0 - m && z <= f.y1 + m;
+  const lightOut = body.hides.map((h) => {
+    const blocks = map.furn.filter((f) => inPiece(f, h.x, h.z) && !inPiece(f, h.ex, h.ez)), len = Math.hypot(h.lx - h.x, h.lz - h.z);
+    if (!blocks.length || len < 1e-6) return null;
+    const ux = (h.lx - h.x) / len, uz = (h.lz - h.z) / len;
+    let face = 0; for (let d = 0; d <= len; d += 0.01) if (blocks.some((f) => inPiece(f, h.x + ux * d, h.z + uz * d))) face = d;
+    return { blocks, x: h.x, z: h.z, ux, uz, face, len };
+  });
+  // pos: where the flashlight is held (a THREE.Vector3); it is moved in place. True when it was moved.
+  function flashlightOut(pos) {
+    const past = live.stage.hide.lightPast, b = body.state;
+    if (phase !== 'night' || b.phase === 'free' || !(past >= 0)) return false;
+    const o = lightOut[b.hidden]; if (!o || !o.blocks.some((f) => inPiece(f, pos.x, pos.z, 0.05))) return false;
+    const d = Math.min(o.len, o.face + past); pos.x = o.x + o.ux * d; pos.z = o.z + o.uz * d;
+    return true;
+  }
+
   return {
-    step, frame, start: startNight,
+    step, frame, start: startNight, flashlightOut,
     get phase() { return phase; }, get session() { return session; }, get nights() { return nights; },
     // the rules state of the night in play (or of the last one), with where the game is
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
@@ -187,7 +210,7 @@ export async function makeGame(o) {
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
-      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, spot: [o.x, o.z], node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
