@@ -23,13 +23,16 @@ import { makeWalker } from './walk.js';
 // its eyes back to the Statue in the very step of the press, the thing left the middle of its view before the hand took it, and
 // the press went into the air: it stood at the switch or the spot glancing and pressing again while the Statue came on. Found by
 // playing again the nights the Statue ends (tools/why.mjs). Off (`npm run bot -- --dry N --noglance`): the way before.
+// stand (on since night-08): with the Statue held by its beam and a fault to take, it walks to the fault's place with its eyes
+// still on the Statue and looks at the fault only once its feet stand. Before, it turned to the fault 1.3 m short of its place
+// and walked the rest with the Statue in the dark. Off (`--nostand`): the way before.
 // edge is a what-if of tools/bot.mjs (--edge); it does not ship: when it must look at a fault, a switch or a hiding spot while its
 // head means to hold the Statue, it turns only as far as puts the thing inside the view (half the view's angle from the middle)
 // and keeps the Statue inside the beam if both can be had at once; if not, it looks at the thing as before.
 // near is a what-if of tools/bot.mjs (--near); it does not ship: it does not look at the fault while the Statue is awake, held by
 // its beam, and near enough to reach it before the fault is fixed (the Statue's chase speed times the seconds the fault still
 // needs and half a second more); it holds the Statue instead and fixes nothing.
-export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = true, glance = true, edge = false, near: nearStatue = false }) {
+export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = true, glance = true, stand = true, edge = false, near: nearStatue = false }) {
   const TURN = 9 * BODY_DT, hand = rules.hand;                 // how fast the body turns (radians a body step)
   const walker = makeWalker(body, nav);
   let dice = null, cool = 0, near = new Map(), camT = 0;
@@ -65,6 +68,9 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = tr
       let to = null;
       const mine = want && (want.kind === 'switch' || dGoal < 2.5 || sim.nodeAt(b.x, b.z) === w.target);
       if (pace !== 'still' && !(have && want.kind !== 'switch' && dGoal < 0.6)) to = mine ? walker.toward(b.x, b.z, goal[0], goal[1]) : walker.toward(b.x, b.z, X[w.target], Y[w.target]);
+      // feet first: with the Statue held, it walks to the fault's place with its eyes still on the Statue, and stops there
+      const feetFirst = stand && keep && want && want.kind === 'job' && w.aim >= 0 && night.C[w.aim].awake;
+      if (feetFirst && dGoal < 0.3) to = null;
       // hands: face it and press (a fault is held, with the feet still)
       let pressed = false;
       if (have && want.kind === 'job') { to = null; i.use = true; }
@@ -77,6 +83,7 @@ export function makeBot({ sim, nav, body, skill, rules, stare = false, keep = tr
       let fixing = !stare && want && want.kind === 'job' && dGoal < hand.use;                     // eyes on the fault while it is fixed
       if (fixing && w.aim >= 0 && night.C[w.aim].awake) {
         if (keep && have && P.fixing >= 0) fixing = false;
+        else if (feetFirst && b.pace !== 'still') fixing = false;                                 // not before its feet stand
         if (nearStatue) { const c = session.creature(w.aim, 1), j = night.jobs[w.fix]; if (Math.hypot(c.x - b.x, c.z - b.z) <= rules.statue.chase * (j.secs - j.prog + 0.5)) fixing = false; }
       }
       if (w.aim >= 0 && night.C[w.aim].awake && !quick && !fixing) { const c = session.creature(w.aim, 1); look = [c.x, c.z]; eyes = 'creature'; }
