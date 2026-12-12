@@ -61,6 +61,10 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #   MOULDINGS = (...)  which of 'skirting', 'dado', 'cornice', 'surround', 'panels' the walls carry
 #   SURFACES = {...}   which rough surface (data/materials.json, "rough") a part wears when it is not the usual one:
 #                      {'wood': 'boards'} for a room of crates. The floor's follows the map's floor type.
+#   PARTS = {...}      a part that joins another in this room, so that the two are one mesh and one draw call
+#                      (request R108): {'iron': 'wood', 'glass': 'case'}. The joined part takes the surface of the
+#                      part it joins, in the game and in the bake alike. Rough rooms only; a part joins a part that
+#                      does not itself join another.
 #   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
 # The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
 OWN = {}
@@ -73,6 +77,13 @@ MOULD = tuple(OWN.get('MOULDINGS', ('skirting', 'cornice', 'surround') if ROUGH 
 WEARS = {'plaster': 'plaster', 'floor': 'floor_' + ROOM['floor'], 'wood': 'wood', 'metal': 'metal', **OWN.get('SURFACES', {})} if ROUGH else {}
 # the rough pass draws a room in four surfaces: the part a quad is asked for -> the part it joins
 PART = {'wall': 'plaster', 'trim': 'plaster', 'reveal': 'plaster', 'ceiling': 'plaster', 'well': 'plaster', 'iron': 'metal'} if ROUGH else {}
+JOINED = dict(OWN.get('PARTS', {})) if ROUGH else {}      # the room's own joins (R108), said in its record
+for _from, _to in JOINED.items():
+    if _to in JOINED or PART.get(_to, _to) != _to:
+        raise SystemExit('PARTS: %r joins %r, which itself joins another part' % (_from, _to))
+PART.update(JOINED)
+for _from, _to in list(PART.items()):      # a part that joined a part which now joins another goes with it
+    PART[_from] = PART.get(_to, _to)
 # which of them each kind of furniture (data/map.json, `furn`) is made of in a rough room
 KIND_PART = {'metal': 'metal', 'armour': 'metal', 'gold': 'metal', 'grate': 'metal', 'rope': 'metal', 'rack': 'metal',
              'oak': 'wood', 'crate': 'wood', 'glass': 'wood',
@@ -2213,6 +2224,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     if ROUGH:       # a rough room: which rough surface (data/materials.json, "rough") each of its parts wears; no wear
         entry['rough'] = True
         entry['surfaces'] = {part: WEARS[part] for part in sorted(S.parts) if part in WEARS}
+        if JOINED:      # the room's own joins of parts (PARTS in its file, request R108)
+            entry['joined'] = JOINED
         if LAYOUT['size'] != 512:
             entry['sheet'] = LAYOUT['size']
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
