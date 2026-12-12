@@ -15,11 +15,13 @@ LAMPS = [{'kind': 'night', 'door': 'D5'}]
 def pieces(R):
     """The breaker cabinet of the fault J1 (the map's job: 'Open the panel and throw the big lever back up'), on the
     east wall where the game stands its fault box (0.34 by 0.44 by 0.34 m, middle on the wall's face at 1.25 m, with
-    its tell-tale): a steel cabinet standing open round that box, two rows of breakers on its face and three conduits
-    from its top to the ceiling, held by two straps. All of it is the room's painted metal: no part more. The lever,
-    the tell-tale and whatever moves or lights stay the game's. The cabinet's face stands 10 cm off the wall and the
-    game's box 17 cm, and the opening is 3 cm wider than the box all round, so that no face of mine lies in a face
-    of the game's."""
+    its tell-tale): a steel cabinet in two parts, one over that box and one under it, each with a row of eight
+    breakers on its face, and three conduits from the upper part to the ceiling, held by two straps. All of it is
+    the room's painted metal: no part more. The lever, the tell-tale and whatever moves or lights stay the game's.
+    The wall to the left and the right of the game's box is left bare: on this wall the game's tell-tale shows only
+    at the two sides of its box, 5 cm off the wall, and a cabinet standing round the box hid it from the side
+    (measured in live play). The cabinet's face stands 10 cm off the wall and the game's box 17 cm, and each part
+    ends 3 cm clear of the box, so that no face of mine lies in a face of the game's."""
     S, tube = R['S'], R['tube']
 
     def block(x0, y0, z0, x1, y1, z1, skip=''):
@@ -40,17 +42,11 @@ def pieces(R):
     job = next(j for j in R['M']['jobs'] if j['code'] == 'J1')
     wall, zc, yc = job['wx'], job['wy'], 1.25               # the wall's face (east wall: the room is to its west)
     face = wall - 0.10
-    zs = (zc - 0.45, zc - 0.20, zc + 0.20, zc + 0.45)       # left side, the opening, right side
-    ys = (yc - 0.55, yc - 0.25, yc + 0.25, yc + 0.65)       # under the opening, the opening, over it
-    for i in range(3):
-        for k in range(3):
-            if i == 1 and k == 1:
-                continue                                     # the opening: the game's box stands in it
-            # faces left out: the back (on the wall) and every face that lies on a neighbour block of the cabinet
-            skip = 'X' + ('' if i == 0 or (i == 2 and k == 1) else 'z') + ('' if i == 2 or (i == 0 and k == 1) else 'Z') \
-                + ('' if k == 0 or (k == 2 and i == 1) else 'y') + ('' if k == 2 or (k == 0 and i == 1) else 'Y')
-            block(face, ys[k], zs[i], wall, ys[k + 1], zs[i + 1], skip)
-    # two rows of eight breakers: small blocks standing 2.5 cm off the cabinet's face, over and under the opening
+    zs = (zc - 0.45, zc + 0.45)                             # the cabinet's two sides
+    ys = (yc - 0.55, yc - 0.25, yc + 0.25, yc + 0.65)       # the lower part, the game's box between, the upper part
+    block(face, ys[0], zs[0], wall, ys[1], zs[1], 'X')
+    block(face, ys[2], zs[0], wall, ys[3], zs[1], 'X')
+    # two rows of eight breakers: small blocks standing 2.5 cm off the cabinet's face, one row on each part
     for y in (ys[2] + 0.14, ys[0] + 0.10):
         for n in range(8):
             z = zs[0] + 0.075 + 0.10 * n
