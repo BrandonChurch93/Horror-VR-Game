@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing, WALL } from './lib/play.mjs';
+import { WORDS } from '../src/game/input.js';
 
 const a = args({ seed: 1, only: 'faults,hides,makers' });
 const parts = String(a.only).split(','), seed = Number(a.seed);
@@ -102,6 +103,27 @@ try {
     await tap('Tab'); await until(() => window.__game.night().player.tablet === true); await N.pictures(4); await N.shot('00 the tablet with the cameras out');
     await tap('Tab'); await until(() => window.__game.night().player.tablet === false);
 
+    // ---- the hold (the lead's ruling of Dec 11, 8:46 PM MT), on the fault that takes longest. A thing has to be looked at to be
+    // taken; once E holds a fault the fix goes on while E is held and the feet stand still, wherever the view points; a step ends it.
+    { const f = things.faults.find((q) => q.code === 'J11'), secs = s0.faults.find((q) => q.code === f.code).secs, K = WORDS.keys.keep;
+      const worked = async () => (await state()).faults.find((q) => q.code === f.code).worked;
+      const words = await N.stand([f.x, f.z], f.node, '^Hold E: ' + esc(f.fix)), me = (await state()).player, away = [2 * me.x - f.x, 2 * me.z - f.z];
+      const turn = (to) => G(([p, a]) => window.__game.put(p[0], p[1], a[0], a[1]), [[me.x, me.z], to]);
+      // looking away first: the key takes nothing
+      await turn(away); await N.P.down('KeyE'); await N.P.pass(1); const none = await worked(), wordsAway = await N.prompt(); await N.P.up('KeyE');
+      // looked at and held, then the view turns away: it goes on, and the words say what keeps it
+      await turn([f.x, f.z]); const seen = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^Hold E: ' + esc(f.fix), 2);
+      await N.P.down('KeyE'); const took = await until((c) => window.__game.night().faults.find((q) => q.code === c).worked >= 0.5, f.code, 4);
+      await turn(away); const w1 = await worked(); await N.P.pass(1.5); const w2 = await worked(), kept = await N.prompt(); await N.pictures(2); await N.shot(`the hold kept with the view turned away, ${f.code}`);
+      // a step of the feet ends it, and with the view still away it is not taken again
+      await N.P.down('KeyW'); await until(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 0.05; }, [me.x, me.z], 2); await N.P.up('KeyW');
+      await N.P.pass(0.5); const w3 = await worked(); await N.P.pass(1.5); const w4 = await worked(), after = await N.prompt(); await N.P.up('KeyE');
+      const row = { fault: f.code, seconds: secs, heldLookingAway: none, wordsLookingAway: wordsAway, wordsLookedAt: words, taken: took, workedWhenTheViewTurned: w1, aSecondAndAHalfLater: w2, wordsWhileKept: kept, afterAStep: w3, aSecondAndAHalfAfterThat: w4, wordsAfterAStep: after };
+      say('a fault has to be looked at to be taken: E held with the view turned away fixes nothing', !!words && none === 0 && !/^(Hold|Keep) E/.test(wordsAway), { fault: f.code, worked: none, words: wordsAway });
+      say('once E holds a fault the fix goes on with the view turned away, and the words say what keeps it', seen && took && w2 - w1 >= 1.0 && kept.startsWith(K + ': ' + f.fix), { fault: f.code, workedBefore: w1, after: w2, words: kept });
+      say('a step of the feet ends the hold; the seconds worked are kept', w4 === w3 && w3 >= w2 && !after.startsWith(K), { fault: f.code, worked: w3, later: w4, words: after });
+      record.parts.hold = row; console.log(JSON.stringify(row)); }
+
     const flagOf = { J1: 'dark', J3: 'haze', J6: 'strobe', J9: 'pa', J10: 'fireDoors', J11: 'camerasOut' }, rows = [];
     for (const f of things.faults) {
       const row = { code: f.code, what: f.what, room: f.room, words: null, fixed: false, sound: false, heldSeconds: null, rulesSeconds: null, effectOff: null };
@@ -110,7 +132,7 @@ try {
       if (row.words) {
         await N.pictures(2); await N.shot(`fault ${f.code} broken, ${f.what}`);
         const m = await N.mark(), t0 = (await state()).t, me = before.faults.find((q) => q.code === f.code);
-        row.rulesSeconds = me.secs;
+        row.rulesSeconds = +(me.secs - me.worked).toFixed(2);                 // what is left of it: a broken hold keeps its seconds (the hold's check above leaves J11 part done)
         await N.P.down('KeyE');
         row.fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, f.code, me.secs + 5);
         await N.P.up('KeyE');
@@ -195,14 +217,20 @@ try {
       const s0 = await state();
       console.log(JSON.stringify({ night: sd, shut: s0.hides.shut.join(' ') }));
       let kept = 0;
+      // how far the view is from looking out of a spot along its way out, and how far from level, in degrees
+      const view = (code) => N.G((c) => { const h = window.__game.things().hides.find((q) => q.code === c), v = window.__game.look(), w = Math.atan2(-(h.x - h.spot[0]), -(h.z - h.spot[1])) - v.yaw;
+        const deg = (a) => +(Math.abs(a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI) * 180 / Math.PI).toFixed(1); return { off: deg(w), pitch: deg(v.pitch) }; }, code);
       for (const h of things.hides) {
         const r = (spots[h.code] ??= { code: h.code, name: h.name, in: false, out: false, sounds: false, refused: null });
         if (s0.hides.open.includes(h.code)) {
           if (r.in && r.out) continue;                          // tried open in the first night already
           const m = await N.mark(), words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name));
           if (!words) { r.note = 'no words at the way in'; continue; }
+          const before = await view(h.code);
           await tap('KeyE');
           r.in = await until((c) => window.__game.night().player.hidden === c, h.code, 15);
+          // R63 (a): in, the view looks along the spot's own way out (from x, z to ex, ez) and is level
+          const after = await view(h.code); r.turn = { walkedInAt: before.off, off: after.off, pitch: after.pitch };
           const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4), getOut = (await N.prompt()) === 'E: get out';
           if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
           await tap('KeyE');
@@ -219,11 +247,24 @@ try {
         }
         console.log(JSON.stringify({ night: sd, ...r }));
       }
+      if (sd === seeds.at(-1)) {                                 // the switch (R66): off, the view is left as the player walked in
+        const h = things.hides.find((q) => s0.hides.open.includes(q.code));
+        const had = await N.G(() => window.__game.hideTurn(false));
+        const words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name)), was = await view(h.code);
+        await tap('KeyE');
+        const went = !!words && await until((c) => window.__game.night().player.hidden === c, h.code, 15), now = await view(h.code);
+        await tap('KeyE'); await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
+        const back = await N.G(() => window.__game.hideTurn(true));
+        say('with the switch "Turn to the way out on hiding" off the view is left as the player walked in', had === false && went && Math.abs(now.off - was.off) < 1 && back === true, { spot: h.code, offBefore: was.off, offInside: now.off });
+      }
       say(`hiding spots, night ${sd}: no page errors`, N.errors.length === 0, { errors: N.errors, at: (await state()).clock });
       await N.page.close();
     }
     const list = Object.values(spots), ok = list.filter((r) => r.in && r.out && r.sounds), shut = list.filter((r) => r.refused !== null);
     say('each of the 23 hiding spots: E gets in, the words say how to get out, E gets out, both sounds are sent', ok.length === 23, { worked: ok.length, of: 23, failed: list.filter((r) => !ok.includes(r)).map((r) => r.code) });
+    const turned = list.filter((r) => r.turn && r.turn.off <= 1 && r.turn.pitch <= 1);
+    say('on getting in the view is turned to the spot\'s own way out and levelled: within 1 degree in every spot (R63)', turned.length === 23, { turned: turned.length, of: 23,
+      walkedInFacing: list.filter((r) => r.turn).map((r) => `${r.code} ${r.turn.walkedInAt}`).join(', '), failed: list.filter((r) => !turned.includes(r)).map((r) => ({ code: r.code, ...r.turn })) });
     say('a spot shut for the night says so in its own words and does not let the player in', shut.length > 0 && shut.every((r) => r.refused), { tried: shut.length, refused: shut.filter((r) => r.refused).length, nights: seeds });
     record.parts.hides = { nights: seeds, spots: list };
   }

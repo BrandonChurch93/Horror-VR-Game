@@ -2,8 +2,10 @@
 
 Every sound Horror VR Game can make, by name: what starts it, and how it is made. Every one of them is a **stand-in**: made in code
 from tones, filtered noise and simple hits (`src/audio/cues/`), with no sound file, nothing fetched and no paid tool. Nobody has
-heard them; what they are like to the ear is UNKNOWN until Brandon listens. In Phase 6 a cue's entry in the bank (`src/audio/bank.js`)
-is given a recorded or generated take; the name, what starts it, where it is placed and its level stay as they are here.
+heard them; what they are like to the ear is UNKNOWN until Brandon listens. In Phase 6 a cue is given a recorded or generated take:
+a `.wav` named by the cue, laid in `src/audio/kept/` (`hour.chime.wav` for `hour.chime`; `src/audio/kept/README.md` says what the file
+has to be). The bank (`src/audio/bank.js`) then plays the file where it played the stand-in, and the stand-in for every cue with no
+file; the name, what starts it, where it is placed and its level stay as they are here. No take is kept yet.
 
 - **Seconds**, **Kind** and **Level** are MEASURED from the bank by the script that wrote this table. A loop plays round for as long as the
   list of sounds keeps asking for it; a hit plays once. Level is the cue's own level in dB from `N.level` in `src/audio/numbers.js`

@@ -12,6 +12,8 @@ import * as THREE from 'three';
 // Furniture is left out of the picture on purpose: a cube picture can only place things on the box's faces, and a
 // bench or a pedestal smeared onto the wall behind it is worse than none. Things in the room are mirrored by the
 // film's floor mirror, a later step.
+// A room of the rough pass has no picture of its own (its surfaces get no mirror light; a picture a room is a cost the
+// rough pass does not pay). In another room's picture it is drawn whole, as the grey-box in its place was.
 
 // the parts of a finished room that make its shell (data/rooms.json, "parts")
 const SHELL = new Set(['floor', 'wall', 'trim', 'reveal', 'ceiling', 'well', 'iron', 'glass', 'sky']);
@@ -76,13 +78,14 @@ export function makeMirror(renderer, M, look, { size = 256 } = {}) {
     const hidden = [];
     const off = (o) => { if (o && o.visible) { o.visible = false; hidden.push(o); } };
     hide.forEach(off);
-    for (const room of built.group.children) for (const o of room.children) if (!SHELL.has(o.userData.part)) off(o);
+    for (const room of built.group.children) for (const o of room.children) if (!SHELL.has(o.userData.part) && !(room.userData.rough && o.castShadow)) off(o);
     if (torch) torch.visible = false;
     scene.fog = null;
     renderer.autoClear = true;
     renderer.setClearColor(0x000000, 1);
     const filter = new THREE.PMREMGenerator(renderer);
     for (const id of built.ids) {
+      if (built.group.getObjectByName(id)?.userData.rough) continue;
       const box = boxOf(id);
       const raw = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false });
       const eye = new THREE.CubeCamera(0.05, 140, raw);

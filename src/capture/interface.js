@@ -1,6 +1,7 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put(), leaveOut(), set() (the game, in live and bot mode),
+// screen(), start(), nights(), tuning(), things(), put(), leaveOut(), set(), look(), panel(), hideTurn() (the game, in live
+// and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
 async function sha256(bytes) {
@@ -34,6 +35,9 @@ export function installInterface(app) {
     put: (x, z, faceX, faceZ) => app.game?.put(x, z, faceX, faceZ) ?? false,   // for tests only: stands the player at a place, facing a point
     leaveOut: (i, out = true) => app.game?.leaveOut(i, out) ?? false,          // for tests only: leaves a creature out of every picture, or puts it back
     set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
+    look: () => app.game?.look() ?? null,              // for tests only: where the view points, { yaw, pitch } in radians
+    panel: () => app.game?.tuning?.rows() ?? null,     // for tests only: what the tuning panel shows, read from the numbers in force
+    hideTurn: (on) => app.game?.tuning?.hideTurn(on) ?? null,   // for tests only: the panel's row "Turn to the way out on hiding", set as a click sets it
     onScreen: (fn) => app.game?.onScreen(fn),          // fn(phase) at every change of screen, and once at once
     onSounds: (fn) => app.game?.onSounds(fn),          // fn(sounds, told, session) after every step of the rules (src/game/SOUNDS.md)
     clock: () => app.clock(),                          // { steps, pictures }: body steps since the page opened (60 to a second of game time) and pictures drawn in live and bot mode
