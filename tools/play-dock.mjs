@@ -40,6 +40,10 @@ const ROOMS = {
     statue: { to: [6.1, 3.1], doors: ['D1'] }, listener: { thing: 'N1', doors: ['D6'] }, lamp: null },
   armour: { room: 'armour', name: 'the Armour hall', which: 'the second rough room', short: 'the Armour hall',
     statue: { to: [8.3, 18.5], doors: ['D10', 'D13', 'D15'] }, listener: { thing: 'N15', doors: ['D10', 'D13', 'D15'] }, lamp: { to: [8.3, 24.5], doors: ['D10', 'D13', 'D15'] } },
+  // Antiquities, asked by the lead on Dec 12 (2:33 AM MT, with play-10): "the fourth rough room". The middle of the room is the
+  // tomb; the walks end in the open floor south-east of it (54, 23.5), 52 m from the court and 62 m from the dock by my walk.
+  antiq: { room: 'antiq', name: 'Antiquities', which: 'the fourth rough room', short: 'Antiquities',
+    statue: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'], deep: { via: [48, 22], to: [53.7, 26.3], inside: 6.5 } }, listener: { thing: 'N22', doors: ['D12', 'D14', 'D17'] }, lamp: { to: [54, 23.5], doors: ['D12', 'D14', 'D17'] } },
 };
 let ROOM = 'dock';
 
@@ -119,7 +123,7 @@ export async function runIn(ctx, opt, where) {
   const door = (code) => { const d = map.doors.find((q) => q.code === code); return [d.x, d.y]; };
   // in the page, once a picture: the player is stood `ahead` metres along the walk in front of the creature, facing it, until
   // the creature is in the room and `inside` metres or more from each of the doors; then its speeds are set
-  const lead = (P, id, W, doors) => drive(P, (n, a, hand, game) => {
+  const lead = (P, id, W, doors, inside = 2.5) => drive(P, (n, a, hand, game) => {
     const s = n.creatures.find((q) => q.id === a.id);
     if (n.phase !== 'night') throw new Error('the night ended: ' + n.phase);
     if (s.room === a.room && a.doors.every((d) => Math.hypot(s.x - d[0], s.z - d[1]) >= a.inside)) return { at: [s.x, s.z], room: s.room, mode: s.mode, t: n.t, set: a.set.map((p) => [p, game.set(p, 0.01)]) };
@@ -128,7 +132,7 @@ export async function runIn(ctx, opt, where) {
     game.put(a.pts[j][0], a.pts[j][1], s.x, s.z);
     (window.__way ??= []).push([n.t, s.x, s.z, s.room, s.mode, a.pts[j][0], a.pts[j][1], +bd.toFixed(2)]);
     return null;
-  }, { id, room: ROOM, doors: doors.map(door), inside: 2.5, pts: W.pts, cum: W.cum, ahead: OFF, set: speeds(id) }, 0.25, 400);
+  }, { id, room: ROOM, doors: doors.map(door), inside, pts: W.pts, cum: W.cum, ahead: OFF, set: speeds(id) }, 0.25, 400);
 
   for (const c of map.creatures) {
     if (opt.who && opt.who !== c.id) continue;                                 // npm run play -- --only dock --who statue
@@ -200,11 +204,19 @@ export async function runIn(ctx, opt, where) {
             }
           }
         } else {
-          const W = walk([c.wake.x, c.wake.y + 1.2], R.statue.to);
-          o.how = { way: `the player is stood 5 m ahead of it, picture by picture, on a walk from the court into ${R.short}; it follows by sight`, walkMetres: W?.metres ?? null };
+          // --deep (a look beside the line, kept out of the record with --to): the walk goes on to a second place and the Statue is
+          // stopped only when it is `deep.inside` metres from every door, so that it is seen against the room's own walls and
+          // not against a doorway with another room behind it
+          const deep = opt.deep ? R.statue.deep : null;
+          let W = walk([c.wake.x, c.wake.y + 1.2], deep ? deep.via : R.statue.to);
+          if (deep && W) {                                                     // the same way in as the line's, then on to the second place
+            const W2 = walk(deep.via, deep.to);
+            W = W2 ? { pts: [...W.pts, ...W2.pts.slice(1)], cum: [...W.cum, ...W2.cum.slice(1).map((v) => round(W.cum[W.cum.length - 1] + v, 3))], metres: round(W.metres + W2.metres, 1) } : null;
+          }
+          o.how = { way: `the player is stood 5 m ahead of it, picture by picture, on a walk from the court into ${R.short}; it follows by sight` + (deep ? `; it is stopped ${deep.inside} m or more from every door` : ''), walkMetres: W?.metres ?? null };
           if (!W) why = `no walk found from the court to ${R.short}`;
           else {
-            const r = await lead(P, c.id, W, R.statue.doors);
+            const r = await lead(P, c.id, W, R.statue.doors, deep ? deep.inside : 2.5);
             Object.assign(o.how, r); o.set = r.got?.set ?? null;
             o.how.itsWay = await P.G(() => (window.__way ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1));
             if (!r.ok) why = `the Statue did not follow into ${R.short} in ${round(r.pictures * 0.25)} s` + (r.error ? ` (${r.error})` : '');
