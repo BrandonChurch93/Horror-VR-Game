@@ -1,7 +1,8 @@
 // npm run sound:clips
 // Short offline renders of what matters most in the sound, for Brandon to judge by ear: the three warning musics from
 // far to near, the three creatures passing, a hunt from its sting to the catch, a shatter and the Listener's answer,
-// the kit's six sounds (the hour, the heart, breath, cloth, the catch hit) and the title's music.
+// the kit's six sounds (the hour, the heart, breath, cloth, the catch hit), the title's music, and one fault alarm with
+// the doors open, through one shut fire door and through two.
 // The scripts are in tools/sound-clip-scripts.js; they go through the real sound core (src/audio/offline.js) in the
 // test browser. Writes out/sound-clips/*.wav and out/sound-clips/clips.json. Not committed.
 // The clips are .wav (16 bits, 48 kHz, two channels) and nothing else: MEASURED Dec 11, 2026, ffmpeg's AAC at 192k turned
@@ -42,7 +43,8 @@ for (let i = 0; i < count; i++) {
   if (back.peak > N.master.top + 1e-3 || Math.abs(back.peak - want) > 0.02 * want + 1e-4) bad.push(`${c.name}: decodes to a highest sample of ${c.decoded.peak}, the render's was ${want.toFixed(4)} and the master's top is ${N.master.top}`);
   c.file = path.relative(ROOT, file); c.bytes = fs.statSync(file).size;
   made.push(c);
-  console.log(`${i + 1}. ${path.basename(file)}\n   ${c.about}\n   ${c.seconds} s, ${Math.round(c.bytes / 1024)} KB; mix ${c.mix.level} dBFS (highest sample ${c.mix.peak} dBFS in the render, ${c.decoded.dB} dBFS in the file as read back); music ${c.music.level}, effects ${c.effects.level}, creatures ${c.creatures.level}; left ear ${c.left}, right ear ${c.right}; ${c.facts.dropped} dropped, ${c.facts.missing.length} cues missing\n   each second, dBFS: ${c.eachSecond.join(' ')}`);
+  console.log(`${i + 1}. ${path.basename(file)}\n   ${c.about}\n   ${c.seconds} s, ${Math.round(c.bytes / 1024)} KB; mix ${c.mix.level} dBFS (highest sample ${c.mix.peak} dBFS in the render, ${c.decoded.dB} dBFS in the file as read back); music ${c.music.level}, effects ${c.effects.level}, creatures ${c.creatures.level}; left ear ${c.left}, right ear ${c.right}; ${c.facts.dropped} dropped, ${c.facts.missing.length} cues missing\n   each second, dBFS: ${c.eachSecond.join(' ')}`
+    + (c.parts.length ? `\n   by part: ${c.parts.map((q) => `${q.from} to ${q.to} s, ${q.words}: ${q.mix} dBFS in the clip, ${q.alone} dBFS without the room's tone`).join('; ')}` : ''));
 }
 fs.writeFileSync(path.join(dir, 'clips.json'), JSON.stringify({ errors, bad, clips: made }, null, 1));
 console.log(`\nsound:clips: ${made.length} clips in out/sound-clips/${errors.length ? '; PAGE ERRORS: ' + errors.slice(0, 3).join(' | ') : ', no page error'}. ${bad.length ? ' FAILED: ' + bad.join(' | ') + '.' : ` No file's highest sample is over ${N.master.top} (${(20 * Math.log10(N.master.top)).toFixed(1)} dBFS), and each is its render's own.`} These are stand-ins made in code; nobody has heard them.`);
