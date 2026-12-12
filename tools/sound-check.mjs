@@ -2,7 +2,7 @@
 // The check of the sound that needs no ears. Opens a blank page of the dev server in the test browser, feeds scripted
 // steps (tools/sound-cases.js, written to the table of src/game/SOUNDS.md) through the real sound core into an
 // OfflineAudioContext, and measures what a listener would get. Prints PASS or FAIL per line; writes out/sound-check.json.
-//   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `live` and `night`)
+//   --only music,sides   run some parts only (the parts of tools/sound-cases.js, and `takes`, `live`, `twin`, `night`, `others`, `cues`)
 //   --seed 16 --skill careless --slow 4   the night of the last part: which one the scripted player plays, and how many times slower
 //                                          the page's processor is made (--speed 30: many body steps a picture instead)
 import fs from 'node:fs';
@@ -66,6 +66,18 @@ const SETUP = `
     join.call(c.__out, m); join.call(m, z); join.call(z, c.destination);
     m.port.onmessage = (e) => { const M = window.__meter, [t, v] = e.data; M.blocks++; if (v > 1e-4) M.heard++; if (v > M.top) M.top = v; M.list.push([+t.toFixed(2), v]); };
     return true;
+  };
+  // and a tape of the way out, every sample of it, kept on the sound's own thread. Each block of 128 is numbered by the
+  // tape's own count from its first (the thread's \`currentFrame\` was MEASURED to name a block by the block before it now
+  // and then, and to jump at the start; the samples themselves come whole and in order).
+  window.__tape = [];
+  const TAPE = 'registerProcessor("tape", class extends AudioWorkletProcessor { constructor() { super(); this.k = 0; this.f0 = -1; } process(i) { if (this.f0 < 0) this.f0 = currentFrame; const a = i[0], f = this.f0 + 128 * this.k++; if (a && a[0]) this.port.postMessage([f, a[0].slice(), (a[1] || a[0]).slice(), currentFrame]); return true; } });';
+  window.__tapeOn = async () => {
+    const c = window.__ctx;
+    await c.audioWorklet.addModule(URL.createObjectURL(new Blob([TAPE], { type: 'text/javascript' })));
+    const m = new AudioWorkletNode(c, 'tape', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit' }), z = c.createGain(); z.gain.value = 0;
+    join.call(c.__out, m); join.call(m, z); join.call(z, c.destination);
+    m.port.onmessage = (e) => window.__tape.push(e.data);
   };
   window.__peak = () => { const an = window.__ctx && window.__ctx.__ear; if (!an) return 0; const x = new Float32Array(an.fftSize); an.getFloatTimeDomainData(x); let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); return p; };
 `;
@@ -211,6 +223,121 @@ async function live() {
   results.live = out;
 }
 
+// ---- twin: the live sound at the way out against the same steps offline, sample by sample, with the room's echo in it.
+// The game's way in is given its steps on the sound's own clock (each when the one before is less than half a step
+// ahead), so every step lies a step after the one before, as offline. The ear stands in the Great Hall, then in the
+// corridor, then in a back room, and a chair is knocked over 3 m ahead of it in each. The way out is taped, every sample.
+// The same steps are then rendered offline twice, through the same core: once as they are, and once with nothing sent to
+// any echo. What is left when the first is taken from the tape says whether the live sound is the offline sound; what is
+// left when the second is taken from it is the room's echo as it left the way out. (So what the offline lines of this
+// check prove of the placing, the levels and the echo holds for what the game plays, for these steps.)
+// A second line, on the same page: giving the long echo to its node was MEASURED here to hold the page for longer than a
+// live step lies ahead (N.live.lead), so what that step started came a block late and the tape was not the twin. The
+// sound now makes its echo nodes ahead and uses a creature's own again once silent (engine.js, `warm`): the line counts
+// the nodes made, those to spare while the Statue is in hearing, gone and back, and the steps whose work overran.
+const ROOMS = [['the Great Hall', { x: 30, z: 21.5 }], ['the corridor', { x: 30, z: 11.5 }], ['a back room, the storage', { x: 21, z: 5 }]];
+const TWIN = async (ears) => {
+  const A = await import('/src/audio/offline.js'), { makeSound } = await import('/src/audio/core.js');
+  const N = A.N, dt = A.RULES.dt, R = A.RATE, QUIET = 4, EACH = 14, COUNT = EACH * ears.length, s = window.__live.sound, ctx = window.__ctx, body = window.__live.session.body.state;
+  const chair = A.MAP.noise.find((q) => q.code === 'N9');
+  const earAt = (i) => ({ ...ears[Math.floor(i / EACH)], yaw: -Math.PI / 2 });        // looking along +x: the chair is straight ahead
+  const list = (i) => { const e = earAt(i); return [{ what: 'music', near: [] }, ...(i % EACH === QUIET ? [{ what: 'knocked', thing: 'N9', kind: chair.kind, name: chair.name, x: e.x + 3, z: e.z }] : [])]; };
+  const nap = (ms) => new Promise((d) => setTimeout(d, ms));
+  // live: the steps, on the sound's own clock
+  const given = [];
+  for (let i = 0; i < COUNT; i++) {
+    while (s.facts().ahead > dt / 2) await nap(4);
+    Object.assign(body, earAt(i));
+    const t = ctx.currentTime; window.__live.game.fn(list(i), [], window.__live.session); const f = s.facts();
+    given.push({ t, ahead: f.ahead, n: f.steps });
+  }
+  const first = Math.round((given[0].t + N.live.lead) * R);              // the frame the first step should lie at
+  while (ctx.currentTime < first / R + COUNT * dt + 0.2) await nap(20);
+  const facts = s.facts(), state = window.__live.game.state();
+  // then, untaped: a creature's own echo. The Statue comes into hearing in the Great Hall for two steps, is gone until
+  // its echo has rung out (the steps go on; at most 80 of them), and comes again for two steps
+  const turn = async (l) => { while (s.facts().ahead > dt / 2) await nap(4); window.__live.game.fn(l, [], window.__live.session); };
+  const none = [{ what: 'music', near: [] }], statue = [...none, { what: 'creature', who: 'statue', mode: 'hunt', still: false, x: ears[0].x + 4, z: ears[0].z - 4.5, far: 6 }];
+  Object.assign(body, earAt(0));
+  while (s.facts().warming) await turn(none);
+  const own = { before: s.facts().echoes, away: 0 };
+  await turn(statue); await turn(statue); own.there = s.facts().echoes;
+  do { await turn(none); own.away++; } while (s.facts().echoes.spare < own.before.spare && own.away < 80);
+  own.gone = s.facts().echoes;
+  await turn(statue); await turn(statue); own.again = s.facts().echoes;
+  own.kinds = Object.keys(N.echo.send).length; own.each = N.live.echoes; own.overran = s.facts().lateSteps; own.steps = s.facts().steps - given[0].n + 1;
+  s.stop(); await nap(100);
+  const late = given.filter((g, i) => i > 0 && g.ahead < dt / 2).length;   // a step that came after its time is played at once, off the others' beat
+  const tape = window.__tape, len = tape[tape.length - 1][0] + 128, L = new Float32Array(len), Rt = new Float32Array(len);
+  for (const [f, l, r] of tape) { L.set(l, f); Rt.set(r, f); }
+  const jumps = []; for (let k = 1; k < tape.length; k++) if (tape[k][3] - tape[k][0] !== tape[k - 1][3] - tape[k - 1][0]) jumps.push([tape[k][0], tape[k][3] - tape[k][0]]);
+  // offline: the same steps with the same numbers, the first as far into a block of 128 as it lay live
+  const off = first % 128;
+  const twin = async (echo) => {
+    const keep = { ...N.echo.send }; for (const k of Object.keys(keep)) if (!echo) N.echo.send[k] = 0;
+    try {
+      const o = new OfflineAudioContext({ numberOfChannels: 8, length: off + Math.ceil(COUNT * dt * R), sampleRate: R });
+      await A.bank().load(A.KEPT);
+      const snd = makeSound(o, { map: A.MAP, rules: A.RULES, stems: true, level: facts.level, bank: A.bank() });
+      const st = { player: state.player, lit: state.lit, effects: state.effects, doors: state.doors, phase: state.phase };
+      for (let i = 0; i < COUNT; i++) snd.step(list(i), { n: given[0].n + i, when: off / R + i * dt, listener: earAt(i), state: st });
+      const buf = await o.startRendering();
+      return { l: buf.getChannelData(0), r: buf.getChannelData(1), n: buf.length };
+    } finally { for (const k of Object.keys(keep)) N.echo.send[k] = keep[k]; }
+  };
+  const te = await twin(true), t0 = await twin(false);
+  const dB = (v) => +(v > 0 ? 20 * Math.log10(v) : -200).toFixed(1);
+  // the tape slid by d frames against a twin, over a span of the twin: the level of the tape, and of what is left of it
+  const left = (t, d, a, b) => { let x = 0, y = 0, top = 0; a = Math.max(0, Math.round(a)); b = Math.min(t.n, Math.round(b)); for (let i = a; i < b; i++) { const l = L[i + d] ?? 0, r = Rt[i + d] ?? 0, p = l - t.l[i], q = r - t.r[i]; x += p * p + q * q; y += l * l + r * r; top = Math.max(top, Math.abs(p), Math.abs(q)); } const n = Math.max(1, 2 * (b - a)); return { left: Math.sqrt(x / n), live: Math.sqrt(y / n), top }; };
+  // where the tape lies against the twin: by its own count of blocks, give or take whole blocks (see the tape)
+  const at0 = off + QUIET * dt * R; let slide = first - off, best = Infinity;
+  for (let m = -40; m <= 40; m++) { const d = first - off + 128 * m, q = left(te, d, at0, at0 + R / 2).left; if (q < best) { best = q; slide = d; } }
+  const whole = left(te, slide, off, te.n);
+  const spans = [[0, 0.5], [0.5, 1], [1, 2.5]];
+  const rooms = ears.map((e, k) => {
+    const at = off + (k * EACH + QUIET) * dt * R;
+    return { kind: A.places(e.x, e.z).echo, room: A.places(e.x, e.z).room, spans: spans.map(([a, b]) => { const w = left(te, slide, at + a * R, at + b * R), n = left(t0, slide, at + a * R, at + b * R); return { live: dB(w.live), twin: dB(w.left), echo: dB(n.left) }; }) };
+  });
+  return { jumps: jumps.length, made: window.__echoMs ?? [], own, overran: facts.lateSteps, rate: ctx.sampleRate, steps: COUNT, seconds: COUNT * dt, late, first: given[0].n, blocksOff: (slide - (first - off)) / 128, played: facts.played['knock.N9'] ?? 0, missing: facts.missing, dropped: facts.dropped,
+    whole: { live: dB(whole.live), left: dB(whole.left), top: whole.top }, rooms };
+};
+async function twin() {
+  let r = null, tries = 0; const t0 = Date.now();
+  do {
+    tries++;
+    const p = await open('', SETUP); await p.evaluate(ATTACH);
+    await p.waitForFunction(() => { const x = window.__live.sound.facts(); return x.takesRead && x.made; }, null, { timeout: 60000 });
+    // how long the page is held each time an echo is given to its node (the test's own clock; no sample is made from it)
+    await p.evaluate(() => {
+      const d = Object.getOwnPropertyDescriptor(ConvolverNode.prototype, 'buffer'); window.__echoMs = [];
+      Object.defineProperty(ConvolverNode.prototype, 'buffer', { get() { return d.get.call(this); }, set(b) { const t = performance.now(); d.set.call(this, b); if (this.context === window.__ctx) window.__echoMs.push([+(b.length / b.sampleRate).toFixed(2), +(performance.now() - t).toFixed(1), window.__live.sound.facts().steps]); } });
+    });
+    await p.keyboard.press('KeyW');
+    await p.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 10000 });
+    await p.evaluate(() => window.__tapeOn());
+    r = await p.evaluate(TWIN, ROOMS.map(([, ear]) => ear));
+    await p.close();
+  } while ((r.late || r.overran) && tries < 3);       // a step given late, or held up by the test browser, is not the sound's: the take is made again, three times at most
+  results.twin = { tries, ms: Date.now() - t0, ...r };
+  const kinds = ['long', 'slap', 'close'], limit = 60;
+  const ok = !r.late && !r.overran && r.played === ROOMS.length && !r.missing.length && r.whole.left <= r.whole.live - limit && r.rooms.every((q, k) => q.kind === kinds[k] && q.spans[0].twin <= q.spans[0].echo - limit);
+  say({ ok, name: 'live: what leaves the way out is the same steps\' offline sound, sample for sample, and the room\'s echo is in it: the Great Hall, the corridor, a back room',
+    detail: `the game's way in given ${r.steps} steps on the sound's own clock (${r.seconds} s; ${r.late} came late, ${r.overran} were still at work when their time came; take ${tries}), the ear in ${ROOMS.map(([n]) => n).join(', then in ')}, a chair knocked over 3 m ahead of it in each `
+      + `(\`knock.N9\` started ${r.played} times, ${r.missing.length} cues missing, ${r.dropped} dropped), the way out taped, every sample, at ${r.rate} Hz. Against the same steps offline: over the whole take the tape is at ${r.whole.live} dBFS `
+      + `and what is left when the offline sound is taken from it at ${r.whole.left} dBFS; no sample differs by more than ${r.whole.top.toExponential(1)} (the limit: ${limit} dB under). Against the same steps offline with nothing sent to any echo, `
+      + `what is left is the room's echo as it left the way out, in the first half second after the chair starts, the next half second, and the 1.5 s after: `
+      + r.rooms.map((q, k) => `${ROOMS[k][0]} (${q.kind}) ${q.spans.map((w) => w.echo).join(', ')} dBFS (with the echo offline too: ${q.spans.map((w) => w.twin).join(', ')}; the tape itself ${q.spans.map((w) => w.live).join(', ')})`).join('; ')
+      + `. -200 stands for nothing at all. The room's tone and the lit hall's hum play all the while` });
+  const o = r.own, ms = (list) => list.map(([sec, t]) => `${sec} s ${t} ms`).join(', ') || 'none', sum = (list) => +list.reduce((x, q) => x + q[1], 0).toFixed(1);
+  const ahead = r.made.slice(0, o.kinds), rest = r.made.slice(o.kinds);
+  say({ ok: !o.overran && ahead.every((q) => q[2] === 0) && r.made.length === o.kinds * o.each && o.before.made === o.kinds * o.each && o.there.spare < o.before.spare && o.gone.spare === o.before.spare && o.again.spare === o.there.spare && o.again.made === o.before.made,
+    name: 'live: an echo is made before the step that needs it, and a creature\'s own echo is used again once it has rung out',
+    detail: `the same page. Giving an echo to its node holds the page (by the test's own clock): the first of each kind, made when the sound starts and before any step, ${ms(ahead)} (${sum(ahead)} ms in all); `
+      + `the ${rest.length} others, one a turn of the timer, ${sum(rest)} ms in all, the longest ${Math.max(0, ...rest.map((q) => q[1]))} ms (${rest.filter((q) => q[2] > 0).length} of them after the first step had been given). ${r.made.length} nodes made in all (${o.each} of each of ${o.kinds} kinds) and none after: `
+      + `${o.before.made} made and ${o.before.spare} to spare before the Statue came into hearing, ${o.there.spare} to spare while it was there (2 steps), ${o.gone.spare} again ${o.away} steps after it had gone, ${o.again.spare} when it came again (2 steps), ${o.again.made} made. `
+      + `Of the ${o.steps} steps of this page ${o.overran} were still at work when their time came (a step's sound lies ${N.live.lead} s ahead of its work)` });
+}
+
 // ---- night: a whole night of the real game (?mode=bot), with the hook of src/main.js. Everything here waits on steps of
 // the game and never on seconds: a slow machine falls behind the clock on the wall, and the check must not mind.
 // The night is played as a person plays it (speed 1: the game is fed the real time between two pictures, at most a second
@@ -319,7 +446,7 @@ async function night(o = {}) {
     detail: `${speed > 1 ? `${speed} body steps a picture` : `played as a person plays, the page's processor slowed ${slow} times`}: ${gaps.length} pictures in the night, ${mid.toFixed(2)} s apart in the middle of them and ${longest.toFixed(2)} s at the longest, ${late} of them more than 0.75 s after the one before; `
       + `steps to a picture: ${Object.entries(T.bunches).map(([k, v]) => `${k} in ${v} pictures`).join(', ')}; the last step of a bunch was played up to ${T.aheadMost.toFixed(2)} s after it came; `
       + `the loops were let go ${letInNight} times before the night's last step; each loop the lists begin was started as often as they begin it: ${runs.map((r) => `${r.cue} begun ${r.begun}, started ${r.started}`).join('; ')}; `
-      + `at the way out, from half a second after the first step to the night's last: ${holes} of ${inNight.length} tenths of a second below 0.0001, the lowest ${lowest.toFixed(4)}` });
+      + `at the way out, from half a second after the first step to the night's last: ${holes} of ${inNight.length} tenths of a second below 0.0001, the lowest ${lowest.toFixed(4)}. Not asked of this line, counted only: ${end.facts.lateSteps} of the night's steps were still at work when their time came (the page ${slow} times slower), ${end.facts.echoes?.made} echo nodes made` });
   say({ ok: !after.facts.loops.length && !after.facts.groups.length && quietEnd < 1e-2 && after.facts.letGo.state >= 1, name: 'night: back at the title nothing is left sounding', detail: `the loops were let go by the game's state ${after.facts.letGo.state} time, by pictures without a step ${after.facts.letGo.pictures} times; ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the last tenth of a second at the way out ${quietEnd.toExponential(1)}; the title's line: "${after.line}"` });
   say({ ok: !errs.length, name: 'night: no page error in the night', detail: errs.length ? errs.slice(0, 5).join(' | ') : 'none' });
 }
@@ -380,6 +507,7 @@ async function keptFile() {
 }
 if (!only || only.includes('takes')) { try { await keptFile(); } catch (e) { say({ ok: false, name: 'the kept file\'s part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }
+if (!only || only.includes('twin')) { try { await twin(); } catch (e) { say({ ok: false, name: 'the twin part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('night')) { try { await night(); } catch (e) { say({ ok: false, name: 'the night part ran', detail: String(e).slice(0, 600) }); } }
 // (`--only others` runs the two other nights alone; a night named with --seed or --skill is played alone)
 if ((!only || only.includes('night') || only.includes('others')) && a.seed === undefined && a.skill === undefined) for (const o of OTHERS) { try { await night(o); } catch (e) { say({ ok: false, name: `the night of ${WHO[o.who]} ran`, detail: String(e).slice(0, 600) }); } }
