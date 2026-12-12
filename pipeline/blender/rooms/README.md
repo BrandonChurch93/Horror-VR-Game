@@ -84,6 +84,16 @@ is made again as a fan of triangles that has it (`close_edges` in `room.py`). Th
 `edges_with_a_corner_inside: {found, left}` in its `ROOM` line; `left` must be 0. A card may leave single pixels
 open along such an edge: the dotted line down a door frame of request R85.
 
+## The grey-box's flat doors
+
+The dock's roller door, the front doors and the corridor's fire doors held open are still the grey-box's: slabs 6 cm
+thick standing on the wall face (`src/world/greybox.js`, the map's `wallmarks`). The skirting stands 6 cm out too, so
+its front lay in the plane of the slab's front and the two flickered in stripes at the slab's foot (request R107: a
+wedge of 27 by 28 pixels at the left foot of the Lobby's front doors, MEASURED Dec 12). In a rough room the skirting
+(and a dado, where a room has one) now stops at such a slab with its end left open: the slab's side covers it (`slabs`
+and `stops` in `room.py`). A room with such a door has to be built again for it: the dock, the Lobby, and the corridor
+once it is a rough room. No other room's geometry changes.
+
 ## Lamps
 
 A room's file may ask for small lamps:

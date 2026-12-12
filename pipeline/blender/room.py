@@ -590,6 +590,45 @@ def cornice(top):
 
 
 SURROUND = 0.28        # width of the surround of an arch; skirting and dado stop against it
+
+
+def slabs(r):
+    """The stretches of run r where the grey-box stands a flat door against the wall on this room's side: the dock's
+    roller door, the front doors, the corridor's fire doors held open (src/world/greybox.js, the map's wallmarks).
+    Each is a slab 6 cm thick on the wall face, and the skirting stands 6 cm out too: its front lay in the plane of
+    the slab's front and the two flickered in stripes at the slab's foot (request R107, the Lobby's front doors).
+    So the skirting stops at such a slab, as it would at a door's frame, and its end is left open there: the
+    slab's side covers the whole of it, and a closing face would lie in the plane of that side. Rough rooms only."""
+    if not ROUGH:
+        return []
+    out = []
+    for w in M['wallmarks']:
+        if w['kind'] in ('roller', 'exit'):
+            o = 'v' if w['x0'] == w['x1'] else 'h'
+            at = w['x0'] if o == 'v' else w['y0']
+            spans = [(o, at, 1 if at < 1e-6 else -1, *((w['y0'], w['y1']) if o == 'v' else (w['x0'], w['x1'])))]
+        elif w['kind'] == 'firedoor':
+            spans = [('h', w['y0'], 1, w['x0'], w['x0'] + 1.4), ('h', w['y1'], -1, w['x0'], w['x0'] + 1.4)]
+        else:
+            continue
+        lo, hi = ends(r)
+        out += [(max(a, lo), min(b, hi)) for o, at, side, a, b in spans
+                if r['o'] == o and abs(r['at'] - at) < 1e-6 and r['side'] == side and max(a, lo) < min(b, hi)]
+    return out
+
+
+def stops(r, ops, sur):
+    """Where the skirting and the dado of run r stop: at every opening (and its surround), with a closed end, and
+    at every flat door of the grey-box (slabs), with an open one. (from, to, closed at from, closed at to), in
+    order along the run; stretches that touch or lie over one another are one stop."""
+    out = []
+    for a, b, cap in sorted([(o['a'] - o['sur'] * sur, o['b'] + o['sur'] * sur, True) for o in ops] + [(a, b, False) for a, b in slabs(r)]):
+        if out and a <= out[-1][1] + 1e-6:
+            if b > out[-1][1]:
+                out[-1] = (out[-1][0], b, out[-1][2], cap)
+        else:
+            out.append((a, b, cap, cap))
+    return out
 SURROUND_DOOR = 0.20   # and of a door
 COVE = set(range(4, 11))   # the points of the cornice profile that lie inside its cove
 
@@ -679,22 +718,24 @@ for r in runs():
         strip(r, 'trim', cornice(CEIL), smooth=COVE)
     ops = openings(r)
     sur = 1 if 'surround' in MOULD else 0      # without surrounds the skirting runs up to the opening itself
-    cuts = [(o['a'] - o['sur'] * sur, o['b'] + o['sur'] * sur) for o in ops]
+    cuts = stops(r, ops, sur)
     for prof in [p for k, p in (('skirting', skirting()), ('dado', dado())) if k in MOULD]:
         if not cuts:
             strip(r, 'trim', prof)
             continue
-        strip(r, 'trim', prof, None, cuts[0][0], False, True)
-        for (a0, b0), (a1, b1) in zip(cuts, cuts[1:]):
-            strip(r, 'trim', prof, b0, a1, True, True)
-        strip(r, 'trim', prof, cuts[-1][1], None, True, False)
+        if cuts[0][0] > ends(r)[0] + 1e-6:
+            strip(r, 'trim', prof, None, cuts[0][0], False, cuts[0][2])
+        for c0, c1 in zip(cuts, cuts[1:]):
+            strip(r, 'trim', prof, c0[1], c1[0], c0[3], c1[2])
+        if cuts[-1][1] < ends(r)[1] - 1e-6:
+            strip(r, 'trim', prof, cuts[-1][1], None, cuts[-1][3], False)
     for o in (ops if 'surround' in MOULD else []):
         surround(r, o)
     for o in windows(r):
         window_fitting(r, o)
     lo, hi = ends(r)
-    stops = [lo] + [v for c in cuts for v in c] + [hi]
-    for a, b in (zip(stops[0::2], stops[1::2]) if 'panels' in MOULD else []):
+    bays = [lo] + [v for c in cuts for v in c[:2]] + [hi]
+    for a, b in (zip(bays[0::2], bays[1::2]) if 'panels' in MOULD else []):
         panels(r, a, b)
 
 def pedestal(mat, x0, z0, x1, z1, profile):
