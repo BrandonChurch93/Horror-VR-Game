@@ -1,4 +1,5 @@
 import { BODY_DT } from '../core/time.js';
+import { WORDS } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -55,7 +56,7 @@ export function makeBody({ nav, map, free, sight, rules }) {
   }
   start();
 
-  const fwd = () => [-Math.sin(s.yaw), -Math.cos(s.yaw)];
+  const fwd = () => [-Math.sin(s.yaw), -Math.cos(s.yaw)], tall = map.creatures.map((c) => c.tall);
   function say(text) { s.said = text; s.saidUntil = s.steps + 150; }
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
@@ -78,19 +79,20 @@ export function makeBody({ nav, map, free, sight, rules }) {
     for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
     return best;
   }
+  let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
   function promptFor(night) {
     const f = s.focus;
-    if (s.phase === 'hidden') return 'E: get out';
+    if (s.phase === 'hidden') return `${W.use}: get out`;
     if (s.phase !== 'free') return '';
-    if (f?.kind === 'job') return `Hold E: ${f.o.fix} (${f.left.toFixed(1)} s)`;
-    if (f?.kind === 'hide') return f.open ? `E: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
+    if (f?.kind === 'job') return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
+    if (f?.kind === 'hide') return f.open ? `${W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
-      return night.roomLit[r] ? 'E: light off' : night.F.dark ? 'E: light switch (the breaker is out)' : night.t < night.coolUntil[r] ? 'E: light switch (the breaker is resting)' : 'E: light on';
+      return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
     }
-    if (f?.kind === 'lure') return `E: set it going (${f.o.name})`;
-    if (s.holding >= 0) return `Click: throw (${makers[s.holding].name})`;
-    const t = nearestThrowable(); if (t) return `Click: pick up (${t.name})`;
+    if (f?.kind === 'lure') return `${W.use}: set it going (${f.o.name})`;
+    if (s.holding >= 0) return `${W.grab}: throw (${makers[s.holding].name})`;
+    const t = nearestThrowable(); if (t) return `${W.grab}: pick up (${t.name})`;
     return '';
   }
 
@@ -98,6 +100,8 @@ export function makeBody({ nav, map, free, sight, rules }) {
   function step(i, night) {
     s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;
     s.yaw += i.turn[0]; s.pitch = Math.max(-1.45, Math.min(1.45, s.pitch + i.turn[1]));
+    s.beam = null; s.beamFrom = null; s.hand = i.hand ?? null;
+    if (i.beam) { const d = i.beam.dir ?? i.beam, l = Math.hypot(d[0], d[1], d[2]); if (l > 1e-6) { s.beam = [d[0] / l, d[1] / l, d[2] / l]; s.beamFrom = i.beam.from ?? null; } }
     s.torch = !!i.flashlight; s.tablet = !!i.tablet; if (i.cam >= 0) s.cam = i.cam; s.crouch = !!i.crouch;
     const P = night.P, press = i.use && !useWas; useWas = !!i.use;
 
@@ -141,10 +145,16 @@ export function makeBody({ nav, map, free, sight, rules }) {
     if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m) { s.holding = m.i; m.moved = true; } }
     if (i.throw && s.holding >= 0) {
       const cp = Math.cos(s.pitch), d = [-sin * cp, Math.sin(s.pitch), -cos * cp];
-      flying.push({ i: s.holding, x: s.x + d[0] * 0.3, y: s.eye - 0.15, z: s.z + d[2] * 0.3, vx: d[0] * hand.throw, vy: d[1] * hand.throw + 1.5, vz: d[2] * hand.throw });
+      const from = s.hand ?? [s.x + d[0] * 0.3, s.eye - 0.15, s.z + d[2] * 0.3], w = i.throw.dir, wl = w ? Math.hypot(w[0], w[1], w[2]) : 0;
+      if (wl > 1e-6) { const v = Math.min(hand.throwMax, Math.max(0, i.throw.speed ?? hand.throw)) / wl; flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: w[0] * v, vy: w[1] * v, vz: w[2] * v }); }   // the hand's own swing
+      else flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: d[0] * hand.throw, vy: d[1] * hand.throw + 1.5, vz: d[2] * hand.throw });
       s.holding = -1;
     }
-    if (s.holding >= 0) { const m = makers[s.holding]; m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
+    if (s.holding >= 0) {
+      const m = makers[s.holding];
+      if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
+      else { m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
+    }
     // things in the air: a fixed-step arc; whatever blocks sight (a wall, a tall cabinet) stops them and they drop
     for (const p of flying) {
       p.vy -= hand.gravity * BODY_DT;
@@ -166,13 +176,22 @@ export function makeBody({ nav, map, free, sight, rules }) {
   // what the rules are told at their next step; the tally starts again
   function human() {
     const [fx, fz] = fwd(), a = acc; acc = freshAcc();
-    return { x: s.x, y: s.z, fx, fy: fz, pace: a.pace, flash: s.torch, tablet: s.tablet, hide: a.hide, leave: a.leave, fix: a.fix, sw: a.sw, bumps: a.bumps, throws: a.throws, lures: a.lures };
+    const h = { x: s.x, y: s.z, fx, fy: fz, pace: a.pace, flash: s.torch, tablet: s.tablet, hide: a.hide, leave: a.leave, fix: a.fix, sw: a.sw, bumps: a.bumps, throws: a.throws, lures: a.lures };
+    if (s.beam) {
+      // a flashlight held in a hand: the rules are told the way it really points, its rise, the height it is held at, and how tall each creature is
+      const b = s.beam, g = Math.hypot(b[0], b[2]), level = g > 1e-3;
+      h.fx = level ? b[0] / g : 0; h.fy = level ? b[2] / g : 0; h.fup = level ? b[1] / g : Math.sign(b[1]) * 1e3; h.fh = s.beamFrom?.[1] ?? s.eye; h.ftall = tall;
+    }
+    return h;
   }
 
   function view(alpha, t) {
     return {
       t, pos: [s.px + (s.x - s.px) * alpha, s.peye + (s.eye - s.peye) * alpha, s.pz + (s.z - s.pz) * alpha], yaw: s.yaw, pitch: s.pitch, fov: hand.fov,
-      torch: { on: s.torch, yaw: 0, pitch: 0 },
+      // the flashlight: with the view, or where the source's hand holds and points it
+      torch: !s.beam ? { on: s.torch, yaw: 0, pitch: 0 }
+        : s.beamFrom ? { on: s.torch, yaw: 0, pitch: 0, pos: s.beamFrom, aim: [s.beamFrom[0] + s.beam[0] * 10, s.beamFrom[1] + s.beam[1] * 10, s.beamFrom[2] + s.beam[2] * 10] }
+          : { on: s.torch, yaw: Math.atan2(-s.beam[0], -s.beam[2]) - s.yaw, pitch: Math.asin(s.beam[1]) - s.pitch },
     };
   }
   // can a body walk the straight line between two places?
@@ -188,5 +207,5 @@ export function makeBody({ nav, map, free, sight, rules }) {
     if (faceX !== undefined && faceZ !== undefined) s.yaw = Math.atan2(-(faceX - x), -(faceZ - z));
     return true;
   }
-  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say };
+  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w) { W = w ?? WORDS.keys; } };
 }

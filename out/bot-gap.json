@@ -1,0 +1,605 @@
+{
+ "nights": 200,
+ "firstSeed": 1,
+ "players": {
+  "careless": {
+   "nights": 200,
+   "bodyWins": 10,
+   "bodyShare": 5,
+   "bodyRange95": [
+    2.7,
+    9
+   ],
+   "simulatorWins": 6,
+   "simulatorShare": 3,
+   "simulatorRange95": [
+    1.4,
+    6.4
+   ],
+   "gapPoints": 2,
+   "sameSeeds": {
+    "bothWon": 2,
+    "bothLost": 186,
+    "simulatorWonBodyLost": 4,
+    "bodyWonSimulatorLost": 8
+   },
+   "simulatorWonBodyLost": {
+    "howTheBodysNightEnded": {
+     "caught by the Lamplighter": 1,
+     "caught by the Statue": 3
+    },
+    "withAKnockTheSimulatorDidNotMake": 0,
+    "heldUpOverFiveSeconds": 0,
+    "fixedFewerFaults": 3,
+    "neitherAKnockNorHeldUp": 4,
+    "knocksANight": {
+     "body": 0.25,
+     "simulator": 0.75
+    },
+    "hidesANight": {
+     "body": 1.75,
+     "simulator": 2.75
+    },
+    "secondsHeldUpANight": 0
+   },
+   "bodyWonSimulatorLost": {
+    "howTheSimulatorsNightEnded": {
+     "caught by the Lamplighter": 5,
+     "caught by the Listener": 2,
+     "caught by the Statue": 1
+    }
+   },
+   "allNights": {
+    "knocksANight": {
+     "body": 0.29,
+     "simulator": 0.48
+    },
+    "hidesANight": {
+     "body": 1.4,
+     "simulator": 1.24
+    },
+    "faultsFixedANight": {
+     "body": 1.18,
+     "simulator": 1.18
+    },
+    "secondsHeldUpANight": 0.2,
+    "caughtBy": {
+     "body": {
+      "caught by the Listener": 63,
+      "caught by the Statue": 62,
+      "caught by the Lamplighter": 64,
+      "6 AM with a fault left": 1
+     },
+     "simulator": {
+      "caught by the Listener": 72,
+      "caught by the Lamplighter": 63,
+      "caught by the Statue": 58,
+      "6 AM with a fault left": 1
+     }
+    }
+   },
+   "ifTheBodyCouldNotKnock": {
+    "bodyWins": 10,
+    "bodyShare": 5,
+    "gapPoints": 2,
+    "pointsTheKnocksCost": 0
+   }
+  },
+  "average": {
+   "nights": 200,
+   "bodyWins": 72,
+   "bodyShare": 36,
+   "bodyRange95": [
+    29.7,
+    42.9
+   ],
+   "simulatorWins": 108,
+   "simulatorShare": 54,
+   "simulatorRange95": [
+    47.1,
+    60.8
+   ],
+   "gapPoints": -18,
+   "sameSeeds": {
+    "bothWon": 48,
+    "bothLost": 68,
+    "simulatorWonBodyLost": 60,
+    "bodyWonSimulatorLost": 24
+   },
+   "simulatorWonBodyLost": {
+    "howTheBodysNightEnded": {
+     "caught by the Statue": 27,
+     "caught by the Listener": 15,
+     "6 AM with a fault left": 11,
+     "caught by the Lamplighter": 7
+    },
+    "withAKnockTheSimulatorDidNotMake": 5,
+    "heldUpOverFiveSeconds": 1,
+    "fixedFewerFaults": 56,
+    "neitherAKnockNorHeldUp": 55,
+    "knocksANight": {
+     "body": 0.15,
+     "simulator": 0.42
+    },
+    "hidesANight": {
+     "body": 4.22,
+     "simulator": 7.12
+    },
+    "secondsHeldUpANight": 0.65
+   },
+   "bodyWonSimulatorLost": {
+    "howTheSimulatorsNightEnded": {
+     "caught by the Lamplighter": 3,
+     "caught by the Statue": 10,
+     "caught by the Listener": 9,
+     "6 AM with a fault left": 2
+    }
+   },
+   "allNights": {
+    "knocksANight": {
+     "body": 0.2,
+     "simulator": 0.34
+    },
+    "hidesANight": {
+     "body": 5.13,
+     "simulator": 5.71
+    },
+    "faultsFixedANight": {
+     "body": 2.07,
+     "simulator": 2.4
+    },
+    "secondsHeldUpANight": 1.91,
+    "caughtBy": {
+     "body": {
+      "caught by the Statue": 56,
+      "caught by the Listener": 32,
+      "6 AM with a fault left": 19,
+      "caught by the Lamplighter": 21
+     },
+     "simulator": {
+      "caught by the Statue": 38,
+      "caught by the Listener": 32,
+      "caught by the Lamplighter": 14,
+      "6 AM with a fault left": 8
+     }
+    }
+   },
+   "ifTheBodyCouldNotKnock": {
+    "bodyWins": 86,
+    "bodyShare": 43,
+    "gapPoints": -11,
+    "pointsTheKnocksCost": 7
+   }
+  },
+  "careful": {
+   "nights": 200,
+   "bodyWins": 111,
+   "bodyShare": 55.5,
+   "bodyRange95": [
+    48.6,
+    62.2
+   ],
+   "simulatorWins": 142,
+   "simulatorShare": 71,
+   "simulatorRange95": [
+    64.4,
+    76.8
+   ],
+   "gapPoints": -15.5,
+   "sameSeeds": {
+    "bothWon": 88,
+    "bothLost": 35,
+    "simulatorWonBodyLost": 54,
+    "bodyWonSimulatorLost": 23
+   },
+   "simulatorWonBodyLost": {
+    "howTheBodysNightEnded": {
+     "caught by the Lamplighter": 4,
+     "caught by the Statue": 25,
+     "6 AM with a fault left": 10,
+     "caught by the Listener": 15
+    },
+    "withAKnockTheSimulatorDidNotMake": 1,
+    "heldUpOverFiveSeconds": 4,
+    "fixedFewerFaults": 53,
+    "neitherAKnockNorHeldUp": 49,
+    "knocksANight": {
+     "body": 0.02,
+     "simulator": 0.06
+    },
+    "hidesANight": {
+     "body": 3.13,
+     "simulator": 4.44
+    },
+    "secondsHeldUpANight": 1.33
+   },
+   "bodyWonSimulatorLost": {
+    "howTheSimulatorsNightEnded": {
+     "caught by the Listener": 12,
+     "caught by the Statue": 5,
+     "6 AM with a fault left": 3,
+     "caught by the Lamplighter": 3
+    }
+   },
+   "allNights": {
+    "knocksANight": {
+     "body": 0.01,
+     "simulator": 0.06
+    },
+    "hidesANight": {
+     "body": 3.88,
+     "simulator": 4.11
+    },
+    "faultsFixedANight": {
+     "body": 2.31,
+     "simulator": 2.67
+    },
+    "secondsHeldUpANight": 1.04,
+    "caughtBy": {
+     "body": {
+      "caught by the Lamplighter": 8,
+      "caught by the Statue": 41,
+      "caught by the Listener": 28,
+      "6 AM with a fault left": 12
+     },
+     "simulator": {
+      "caught by the Listener": 29,
+      "6 AM with a fault left": 7,
+      "caught by the Statue": 12,
+      "caught by the Lamplighter": 10
+     }
+    }
+   },
+   "ifTheBodyCouldNotKnock": {
+    "bodyWins": 112,
+    "bodyShare": 56,
+    "gapPoints": -15,
+    "pointsTheKnocksCost": 0.5
+   }
+  }
+ },
+ "byCause": {
+  "careless": [
+   {
+    "whatIf": "no-knocks",
+    "what": "the body neither knocks a noise maker nor slows to a sneak to pass one",
+    "bodyShare": 5,
+    "pointsGivenBack": 0,
+    "gapLeft": 2,
+    "caughtByTheStatue": 65,
+    "caughtByTheLamplighter": 60,
+    "caughtByTheListener": 64,
+    "dawnWithAFaultLeft": 1,
+    "faultsFixedANight": 1.18,
+    "knocksANight": 0
+   },
+   {
+    "whatIf": "aim",
+    "what": "the flashlight is on the Statue whenever the scripted player means it to be, without turning the view",
+    "bodyShare": 5.5,
+    "pointsGivenBack": 0.5,
+    "gapLeft": 2.5,
+    "caughtByTheStatue": 63,
+    "caughtByTheLamplighter": 63,
+    "caughtByTheListener": 62,
+    "dawnWithAFaultLeft": 1,
+    "faultsFixedANight": 1.18,
+    "knocksANight": 0.3
+   },
+   {
+    "whatIf": "hands",
+    "what": "the hands act as soon as the scripted player means them to, from as far as the rules allow",
+    "bodyShare": 4.5,
+    "pointsGivenBack": -0.5,
+    "gapLeft": 1.5,
+    "caughtByTheStatue": 60,
+    "caughtByTheLamplighter": 67,
+    "caughtByTheListener": 63,
+    "dawnWithAFaultLeft": 1,
+    "faultsFixedANight": 1.15,
+    "knocksANight": 0.29
+   },
+   {
+    "whatIf": "no-knocks-aim-hands",
+    "what": "all three",
+    "bodyShare": 2,
+    "pointsGivenBack": -3,
+    "gapLeft": -1,
+    "caughtByTheStatue": 64,
+    "caughtByTheLamplighter": 65,
+    "caughtByTheListener": 67,
+    "dawnWithAFaultLeft": 0,
+    "faultsFixedANight": 1.17,
+    "knocksANight": 0
+   }
+  ],
+  "average": [
+   {
+    "whatIf": "no-knocks",
+    "what": "the body neither knocks a noise maker nor slows to a sneak to pass one",
+    "bodyShare": 43,
+    "pointsGivenBack": 7,
+    "gapLeft": -11,
+    "caughtByTheStatue": 57,
+    "caughtByTheLamplighter": 11,
+    "caughtByTheListener": 31,
+    "dawnWithAFaultLeft": 15,
+    "faultsFixedANight": 2.17,
+    "knocksANight": 0
+   },
+   {
+    "whatIf": "aim",
+    "what": "the flashlight is on the Statue whenever the scripted player means it to be, without turning the view",
+    "bodyShare": 37,
+    "pointsGivenBack": 1,
+    "gapLeft": -17,
+    "caughtByTheStatue": 50,
+    "caughtByTheLamplighter": 18,
+    "caughtByTheListener": 37,
+    "dawnWithAFaultLeft": 21,
+    "faultsFixedANight": 2.08,
+    "knocksANight": 0.18
+   },
+   {
+    "whatIf": "hands",
+    "what": "the hands act as soon as the scripted player means them to, from as far as the rules allow",
+    "bodyShare": 34,
+    "pointsGivenBack": -2,
+    "gapLeft": -20,
+    "caughtByTheStatue": 72,
+    "caughtByTheLamplighter": 12,
+    "caughtByTheListener": 36,
+    "dawnWithAFaultLeft": 12,
+    "faultsFixedANight": 2.12,
+    "knocksANight": 0.16
+   },
+   {
+    "whatIf": "no-knocks-aim-hands",
+    "what": "all three",
+    "bodyShare": 37,
+    "pointsGivenBack": 1,
+    "gapLeft": -17,
+    "caughtByTheStatue": 63,
+    "caughtByTheLamplighter": 7,
+    "caughtByTheListener": 45,
+    "dawnWithAFaultLeft": 11,
+    "faultsFixedANight": 2.17,
+    "knocksANight": 0
+   }
+  ],
+  "careful": [
+   {
+    "whatIf": "no-knocks",
+    "what": "the body neither knocks a noise maker nor slows to a sneak to pass one",
+    "bodyShare": 56,
+    "pointsGivenBack": 0.5,
+    "gapLeft": -15,
+    "caughtByTheStatue": 35,
+    "caughtByTheLamplighter": 10,
+    "caughtByTheListener": 30,
+    "dawnWithAFaultLeft": 13,
+    "faultsFixedANight": 2.32,
+    "knocksANight": 0
+   },
+   {
+    "whatIf": "aim",
+    "what": "the flashlight is on the Statue whenever the scripted player means it to be, without turning the view",
+    "bodyShare": 59,
+    "pointsGivenBack": 3.5,
+    "gapLeft": -12,
+    "caughtByTheStatue": 24,
+    "caughtByTheLamplighter": 13,
+    "caughtByTheListener": 29,
+    "dawnWithAFaultLeft": 16,
+    "faultsFixedANight": 2.39,
+    "knocksANight": 0.01
+   },
+   {
+    "whatIf": "hands",
+    "what": "the hands act as soon as the scripted player means them to, from as far as the rules allow",
+    "bodyShare": 54,
+    "pointsGivenBack": -1.5,
+    "gapLeft": -17,
+    "caughtByTheStatue": 38,
+    "caughtByTheLamplighter": 9,
+    "caughtByTheListener": 36,
+    "dawnWithAFaultLeft": 9,
+    "faultsFixedANight": 2.31,
+    "knocksANight": 0.01
+   },
+   {
+    "whatIf": "no-knocks-aim-hands",
+    "what": "all three",
+    "bodyShare": 56.5,
+    "pointsGivenBack": 1,
+    "gapLeft": -14.5,
+    "caughtByTheStatue": 31,
+    "caughtByTheLamplighter": 9,
+    "caughtByTheListener": 40,
+    "dawnWithAFaultLeft": 7,
+    "faultsFixedANight": 2.4,
+    "knocksANight": 0
+   }
+  ]
+ },
+ "table": {
+  "average": {
+   "ladderNights": 1000,
+   "ladderRange95Points": 4.4,
+   "bodyNights": 1000,
+   "bodyRange95Points": 4.4,
+   "simulator": 54.7,
+   "simulatorOnTheBodysSeeds": 54.7,
+   "body": 39.8,
+   "gapPoints": -14.9,
+   "pointBodyWithEveryCause": 39.5,
+   "rows": [
+    {
+     "cause": "the Statue: the beam has to be pointed",
+     "points": -3,
+     "losses": "Statue 3.4, Lamplighter -0.2, Listener -0.1, 6 AM with a fault left -0.1",
+     "realPlayer": "meets it too",
+     "why": "the simulator's player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam, tested from the body's point of the walking graph"
+    },
+    {
+     "cause": "feet and hands one rules step late",
+     "points": -8.4,
+     "losses": "Statue 7.1, Lamplighter -0.2, Listener 2.3, 6 AM with a fault left -0.8",
+     "realPlayer": "only the scripted player",
+     "why": "the scripted head thinks inside a rules step and its body acts in the quarter second after; the simulator's player acts in the step it thinks in. A real player's own slowness is what the skill's react time already stands for"
+    },
+    {
+     "cause": "the flashlight one rules step late",
+     "points": -0.1,
+     "losses": "Statue 1.2, Lamplighter -0.2, Listener -1.1, 6 AM with a fault left 0.2",
+     "realPlayer": "only the scripted player",
+     "why": "as above, for the switch of the flashlight and where it points"
+    },
+    {
+     "cause": "the body counts as standing on its nearest point of the walking graph",
+     "points": -3.7,
+     "losses": "Statue -3.1, Lamplighter -0.4, Listener 5.8, 6 AM with a fault left 1.4",
+     "realPlayer": "meets it too",
+     "why": "the simulator's player is counted part of the way along a link; a body is told to the rules by where it is, and they take the nearest point"
+    },
+    {
+     "cause": "the Statue: how fast the beam comes round",
+     "points": 0.4,
+     "losses": "Statue 0.3, Lamplighter -0.1, Listener -0.2, 6 AM with a fault left -0.4",
+     "realPlayer": "meets it too (a hand turns faster than the scripted body)",
+     "why": "the scripted body turns at 9 radians a second"
+    },
+    {
+     "cause": "knocks",
+     "points": -0.2,
+     "losses": "Statue -0.1, Lamplighter 0.0, Listener 0.4, 6 AM with a fault left -0.1",
+     "realPlayer": "meets them too, and so does the simulator's player",
+     "why": "the point body knocks by the scripted player's own chances. The 3D body knocks less often than the simulator's player, so knocks are not a cause of the gap"
+    },
+    {
+     "cause": "the last three together are not their sum",
+     "points": -0.2,
+     "losses": "",
+     "realPlayer": "",
+     "why": "a night lost to two causes is counted once"
+    },
+    {
+     "cause": "what is left: the 3D body itself",
+     "points": 0.3,
+     "losses": "Statue 0.4, Lamplighter 2.5, Listener -6.2, 6 AM with a fault left 3.0",
+     "realPlayer": "meets most of it (walking a real floor), not the scripted body's own clumsiness",
+     "why": "walking round corners and through doors instead of along links, turning to face a thing and stopping before the hands act, being held up"
+    }
+   ],
+   "howNightsEnd": {
+    "simulator": {
+     "statue": 15.8,
+     "lamplighter": 7.3,
+     "listener": 18,
+     "faultLeft": 4.2
+    },
+    "pointBodyWithEveryCause": {
+     "statue": 25.5,
+     "lamplighter": 6.2,
+     "listener": 24.1,
+     "faultLeft": 4.7
+    },
+    "body": {
+     "statue": 25.9,
+     "lamplighter": 8.7,
+     "listener": 17.9,
+     "faultLeft": 7.7
+    }
+   }
+  },
+  "careful": {
+   "ladderNights": 1000,
+   "ladderRange95Points": 4.4,
+   "bodyNights": 1000,
+   "bodyRange95Points": 4.4,
+   "simulator": 70.3,
+   "simulatorOnTheBodysSeeds": 70.3,
+   "body": 55.6,
+   "gapPoints": -14.7,
+   "pointBodyWithEveryCause": 58.5,
+   "rows": [
+    {
+     "cause": "the Statue: the beam has to be pointed",
+     "points": -2.4,
+     "losses": "Statue 2.3, Lamplighter 0.0, Listener -0.7, 6 AM with a fault left 0.8",
+     "realPlayer": "meets it too",
+     "why": "the simulator's player lights the Statue by naming it; any body lights it only if it is inside the 25 degree beam, tested from the body's point of the walking graph"
+    },
+    {
+     "cause": "feet and hands one rules step late",
+     "points": -7.4,
+     "losses": "Statue 9.3, Lamplighter -1.1, Listener 0.4, 6 AM with a fault left -1.2",
+     "realPlayer": "only the scripted player",
+     "why": "the scripted head thinks inside a rules step and its body acts in the quarter second after; the simulator's player acts in the step it thinks in. A real player's own slowness is what the skill's react time already stands for"
+    },
+    {
+     "cause": "the flashlight one rules step late",
+     "points": -2,
+     "losses": "Statue 2.4, Lamplighter -0.5, Listener 0.1, 6 AM with a fault left 0.0",
+     "realPlayer": "only the scripted player",
+     "why": "as above, for the switch of the flashlight and where it points"
+    },
+    {
+     "cause": "the body counts as standing on its nearest point of the walking graph",
+     "points": 1.2,
+     "losses": "Statue -2.7, Lamplighter 1.0, Listener 0.3, 6 AM with a fault left 0.2",
+     "realPlayer": "meets it too",
+     "why": "the simulator's player is counted part of the way along a link; a body is told to the rules by where it is, and they take the nearest point"
+    },
+    {
+     "cause": "the Statue: how fast the beam comes round",
+     "points": 0.5,
+     "losses": "Statue -0.1, Lamplighter -0.3, Listener -0.1, 6 AM with a fault left 0.0",
+     "realPlayer": "meets it too (a hand turns faster than the scripted body)",
+     "why": "the scripted body turns at 9 radians a second"
+    },
+    {
+     "cause": "knocks",
+     "points": -0.1,
+     "losses": "Statue 0.0, Lamplighter 0.0, Listener 0.1, 6 AM with a fault left 0.0",
+     "realPlayer": "meets them too, and so does the simulator's player",
+     "why": "the point body knocks by the scripted player's own chances. The 3D body knocks less often than the simulator's player, so knocks are not a cause of the gap"
+    },
+    {
+     "cause": "the last three together are not their sum",
+     "points": -1.6,
+     "losses": "",
+     "realPlayer": "",
+     "why": "a night lost to two causes is counted once"
+    },
+    {
+     "cause": "what is left: the 3D body itself",
+     "points": -2.9,
+     "losses": "Statue -0.5, Lamplighter -0.1, Listener -1.1, 6 AM with a fault left 4.6",
+     "realPlayer": "meets most of it (walking a real floor), not the scripted body's own clumsiness",
+     "why": "walking round corners and through doors instead of along links, turning to face a thing and stopping before the hands act, being held up"
+    }
+   ],
+   "howNightsEnd": {
+    "simulator": {
+     "statue": 5.3,
+     "lamplighter": 5.3,
+     "listener": 15.3,
+     "faultLeft": 3.8
+    },
+    "pointBodyWithEveryCause": {
+     "statue": 18.2,
+     "lamplighter": 4.5,
+     "listener": 15,
+     "faultLeft": 3.8
+    },
+    "body": {
+     "statue": 17.7,
+     "lamplighter": 4.4,
+     "listener": 13.9,
+     "faultLeft": 8.4
+    }
+   }
+  }
+ }
+}
