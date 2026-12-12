@@ -138,5 +138,34 @@ if (ladder) {
     console.log('  how the nights end, of all nights:'); console.log(line('simulator', H.simulator)); console.log(line('point body, every cause', H.pointBodyWithEveryCause)); console.log(line('3D body', H.body));
   }
 }
+// THE BODIES: the same scripted head in every way a player can hold the game. Each line is every night there is of it:
+// out/bot-dry<-name>.json and its parts (out/bot-dry-more-*.json for the body that ships, out/bot-dry-<name>-part-*.json for the rest).
+{
+  const BODIES = [
+    ['', 'keyboard and mouse: looks at the fault while it fixes it', 'the body the game has'],
+    ['stare', 'keyboard and mouse, the old scripted way: eyes held on the Statue', "the test's own fault: it stands at a fault for minutes"],
+    ['stare-anyface', 'keyboard and mouse, what if: the hand takes the fault wherever the view points', 'what if; does not ship'],
+    ['hold', 'keyboard and mouse, what if: once the key holds a fault the hold goes on wherever the view points', 'what if; does not ship'],
+    ['near', 'keyboard and mouse, what if: it holds the Statue and does not fix while the Statue could reach it first', 'what if, a way of playing; does not ship'],
+    ['aim-beam60', 'headset, what if: the beam stays on the Statue up to 60 degrees from the view', 'what if; does not ship'],
+    ['aim-beam90', 'headset, what if: up to 90 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
+    ['aim-beam120', 'headset, what if: up to 120 degrees', 'what if; UNKNOWN whether a real arm and headset reach it'],
+  ];
+  const files = fs.readdirSync(path.join(ROOT, 'out'));
+  out.bodies = {};
+  console.log('\nTHE BODIES, nights won and how the rest end, in shares of all nights. MEASURED; the simulator is the Round 15 player on the same seeds.');
+  for (const skill of ['average', 'careful']) {
+    out.bodies[skill] = []; console.log(`\n${skill}`);
+    for (const [name, what, note] of BODIES) {
+      const list = files.filter((f) => (name ? f === `bot-dry-${name}.json` || f.startsWith(`bot-dry-${name}-part-`) : f === 'bot-dry.json' || /^bot-dry-more-/.test(f)) && f.endsWith('.json'));
+      const ends = new Map(); for (const f of list) for (const e of read('out/' + f).players?.[skill]?.ends ?? []) if (e.simulator) ends.set(e.seed, e);
+      const E = [...ends.values()], n = E.length; if (!n) continue;
+      const share = (f) => pct(E.filter(f).length, n), by = (k) => share((e) => !e.win && e.reason === 'caught' && e.by === k);
+      const row = { body: name || 'default', what, note, nights: n, won: share((e) => e.win), simulator: share((e) => e.simulator.win), statue: by('statue'), lamplighter: by('lamp'), listener: by('listener'), faultLeft: share((e) => !e.win && e.reason !== 'caught') };
+      row.gapPoints = +(row.won - row.simulator).toFixed(1); out.bodies[skill].push(row);
+      console.log(`  ${what.padEnd(106)} ${String(row.won).padStart(5)} %  simulator ${String(row.simulator).padStart(5)} %  gap ${String(row.gapPoints).padStart(6)}   Statue ${String(row.statue).padStart(5)}  Lamplighter ${String(row.lamplighter).padStart(5)}  Listener ${String(row.listener).padStart(5)}  fault left ${String(row.faultLeft).padStart(5)}   ${n} seeds`);
+    }
+  }
+}
 fs.writeFileSync(path.join(ROOT, 'out/bot-gap.json'), JSON.stringify(out, null, 1));
 console.log('written: out/bot-gap.json');
