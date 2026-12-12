@@ -280,7 +280,7 @@ try {
   // From here the night is held for the check: no step by the clock on the wall. A picture the check asks for is PER steps of
   // the game and every other picture is none, so each line below takes the same steps however slowly the machine draws.
   const heldAt = await xr((p) => window.__gameXR.hold(true, p), PER);
-  out.hold = { per: PER, fromStep: heldAt.step, note: `from this step on, in the headset, a picture the check asks for is ${PER} steps of the game and any other picture is none` };
+  out.hold = { per: PER, fromStep: heldAt.step, note: `from this step on, in the headset, a picture the check asks for is ${PER} ${PER === 1 ? 'step' : 'steps'} of the game and any other picture is none` };
   const sync1 = await syncTo(SYNC);
   check('the night steps in the headset', dNight === dSteps && dAsked === dSteps && dRules >= Math.floor(dSteps / 15) - 1 && dRules <= Math.ceil(dSteps / 15) + 1 && rules1.t > rules0.t,
     `${dSteps} steps of the clock: the night stepped ${dNight} times, the VR source was asked for the player's wish ${dAsked} times, the rules stepped ${dRules} times (4 a second), the night's clock went from ${r(rules0.t, 2)} s to ${r(rules1.t, 2)} s`,
@@ -458,10 +458,13 @@ try {
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
   check('the source gives the game the flashlight\'s aim (R27)', given === hands.length && worstGiven < 0.5 && worstFrom < 0.08, `\`beam: { dir, from }\` was in the intent at ${given} of ${hands.length} hand places, in the world (map metres, y up): its way ${r(worstGiven, 3)} degrees at worst from the way the right controller points, its place ${r(worstFrom * 1000, 2)} mm at worst from the controller; the hand pointed ${hands.map((h) => r(degOf(Math.acos(Math.cos(rad(h.yaw)) * Math.cos(rad(h.pitch)))), 0)).join(', ')} degrees from the way the head looked`,
     'the one shape for it, as the lead decided; the rules test the Statue against it (the line on the Statue below)');
-  const on0 = await after(1); await press('right', 'trigger'); const off1 = await after(1); const rOff = await G(() => window.__game.night().player.flashlight);
+  const on0 = await after(1); await press('right', 'trigger'); const off1 = await after(1);
+  // the rules step four times a second (every 15 steps of the game): 30 steps, so that they have been told whatever a picture of the
+  // check is worth (--per), and so that the lines after this one start on the same step of the rules as before
+  await after(30); const rOff = await G(() => window.__game.night().player.flashlight);
   await press('right', 'trigger'); const on2 = await after(16); const rOn = await G(() => window.__game.night().player.flashlight);
-  check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && off1.game.torch === false && on2.torch.on === true && on2.game.torch === true,
-    `the light: ${on0.torch.on} -> ${off1.torch.on} -> ${on2.torch.on}; the game's body: ${on0.game.torch} -> ${off1.game.torch} -> ${on2.game.torch}; the rules, as last told: ${rOff} then ${rOn}`);
+  check('the right trigger turns the flashlight off and on', on0.torch.on === true && off1.torch.on === false && off1.game.torch === false && on2.torch.on === true && on2.game.torch === true && rOff === false && rOn === true,
+    `the light: ${on0.torch.on} -> ${off1.torch.on} -> ${on2.torch.on}; the game's body: ${on0.game.torch} -> ${off1.game.torch} -> ${on2.game.torch}; the rules, as last told (read 30 steps after the light went off and 16 after it came on; they step every 15): ${rOff} then ${rOn}`);
 
   // ---- the hands as they are drawn: the fingers follow the trigger and the grip ----
   const padWas = await xr(() => ['left', 'right'].map((h) => { const c = window.__headset.controllers[h]; return { h, p: [c.position.x, c.position.y, c.position.z], q: [c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w] }; }));
@@ -1021,7 +1024,7 @@ try {
       + (sta.stoodAt ? `lit after ${sta.stopIn} steps (it ran on ${r(sta.ranOn, 2)} m in them), then it stood ${r(sta.last.far, 2)} m away and moved ${r(sta.stillAgain, 3)} m in ${sta.stoodFor} steps; ` : 'the rules never said lit; ')
       + `the head turned ${r(sta.headStill, 3)} degrees through all of it; the game was at: ${sta.phases.join(', ')}`
       : `no place with a clear line to the Statue could be stood at (it was at ${sta?.statue ? r(sta.statue.x, 1) + ', ' + r(sta.statue.z, 1) : '?'})`,
-    `only the right hand moved between the three: before night-06 the rules tested the way the body faces, which here is the way the head looks, and the Statue would have stood still throughout. While the hand was away and back the looks were taken in the page, one each picture, so that the hand was back on it at the next picture after it had come a metre. For the check's night the Statue walks ${STATUE_SLOW} m/s, not its own ${rulesStatue} m/s (this page only; config/rules.json is not touched): a picture of the check is ${PER} steps of the night, and at its own speed it comes too far between two of them`);
+    `only the right hand moved between the three: before night-06 the rules tested the way the body faces, which here is the way the head looks, and the Statue would have stood still throughout. While the hand was away and back the looks were taken in the page, one each picture, so that the hand was back on it at the next picture after it had come a metre. For the check's night the Statue walks ${STATUE_SLOW} m/s, not its own ${rulesStatue} m/s (this page only; config/rules.json is not touched): a picture of the check is ${PER} ${PER === 1 ? 'step' : 'steps'} of the night, and at its own speed it comes too far between two of them`);
 
   // ---- the catch ----
   // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
