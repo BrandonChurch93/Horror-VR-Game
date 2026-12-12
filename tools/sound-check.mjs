@@ -217,12 +217,19 @@ async function live() {
 // of it), with the page slowed (`--slow 4`: the test browser's processor four times slower), so that pictures come late
 // and bring their steps in bunches. A late picture must let no loop go: each loop is started as often as the lists
 // begin it and no more, and there is no hole at the way out. (`--speed 30` plays the night at many steps a picture instead.)
-// The night played when none is named is the careless scripted player's seed 16: 125 s of the night, with the first hour's
+// The night played when none is named is the careless scripted player's seed 16: 151 s of the night at cafca0d (125 s when it
+// was picked), with the first hour's
 // chime, two hides and a getting out (cloth), a hunt and the Statue's catch, so that the hour and cloth go through the
 // real game too. MEASURED Dec 11, 2026 over seeds 1 to 40 of the three scripted players in Node: it is the shortest night
 // that gives both. If the rules change that night, this part says so and another night must be picked.
-async function night() {
-  const usual = a.seed === undefined && a.skill === undefined, seed = Number(a.seed) || 16, skill = typeof a.skill === 'string' ? a.skill : 'careless', speed = Number(a.speed) || 1, slow = Number(a.slow) || 4;
+// Two more nights follow it when none is named, so that all three creatures' music, sting, sounds and scream have started
+// in the browser at the commit being checked: the shortest nights of those 120 (MEASURED in Node, Dec 11, 2026, at
+// cafca0d) that end in a catch by the Lamplighter (careless, seed 14) and by the Listener (careless, seed 19). Each gives
+// one line. If the rules change who catches the guard in one of them, its line says so and another night must be picked.
+const OTHERS = [{ who: 'lamp', seed: 14, skill: 'careless' }, { who: 'listener', seed: 19, skill: 'careless' }];
+const WHO = { statue: 'the Statue', lamp: 'the Lamplighter', listener: 'the Listener' };
+async function night(o = {}) {
+  const usual = !o.who && a.seed === undefined && a.skill === undefined, seed = o.seed ?? (Number(a.seed) || 16), skill = o.skill ?? (typeof a.skill === 'string' ? a.skill : 'careless'), speed = Number(a.speed) || 1, slow = Number(a.slow) || 4;
   const long = { timeout: 20 * 60000 };
   const ctx = await browser.newContext({ viewport: { width: 480, height: 270 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(SETUP);
@@ -276,6 +283,20 @@ async function night() {
   const kinds = Object.keys(T.whats), cues = Object.keys(f.played), screams = cues.filter((c) => c.endsWith('.scream')), musics = cues.filter((c) => c.startsWith('music.')), feet = cues.filter((c) => c.startsWith('step.'));
   const afterScream = T.screamAt == null ? 0 : Math.max(0, ...M.list.filter(([t]) => t >= T.screamAt).map(([, v]) => v));
   const quietEnd = M.list.length ? M.list.at(-1)[1] : 0;
+  if (o.who) {
+    // one of the two other nights: the creature that catches the guard has started its music, its sting, its own sounds and its scream
+    const w = o.who, mine = cues.filter((c) => c.startsWith(`creature.${w}.`)), body = mine.filter((c) => !/\.(wake|hunt|lost|scream)$/.test(c)), n1 = (c) => f.played[c] ?? 0;
+    const others = Object.keys(WHO).filter((k) => k !== w).map((k) => `${WHO[k]}: music ${n1(`music.${k}.0`)}, sting ${n1(`sting.${k}`)}, its own cues ${cues.filter((c) => c.startsWith(`creature.${k}.`)).length}`);
+    results['night ' + w] = { seed, skill, slow, before, from, end: { ...end, gaps: undefined }, after: { ...after, meter: { ...M, list: undefined } }, afterScream, errors: errs };
+    say({ ok: caught && n.caughtBy === w && before.made === 0 && end.made === 1 && n1(`music.${w}.0`) > 0 && n1(`sting.${w}`) > 0 && body.length > 0 && n1(`creature.${w}.scream`) === 1 && screams.length === 1 && afterScream > 1e-3
+        && n1('catch.hit') === (T.whats['catch hit'] ?? 0) && !f.missing.length && !f.unknown.length && M.top < N.master.knee && !after.facts.loops.length && !after.facts.groups.length && quietEnd < 1e-2 && !errs.length,
+      name: `night: a night that ${WHO[w]} ends starts its music, its sting, its own sounds and its scream`,
+      detail: `?mode=bot, the ${skill} scripted player, seed ${seed}: the night ended "${n.reason}"${caught ? ' by ' + (WHO[n.caughtBy] ?? n.caughtBy) : ''} at ${n.clock}${caught && n.caughtBy === w ? '' : ` (THIS NIGHT NO LONGER ENDS BY ${WHO[w]}: pick another, see the note above \`night\` in tools/sound-check.mjs)`}; key pressed at rules step ${from}, ${T.steps} lists played of ${kinds.length} kinds, ${cues.length} different cues started, ${f.dropped} dropped, ${f.missing.length} missing, ${f.unknown.length} kinds not known; `
+        + `${WHO[w]}: the lists began its music ${T.runs[`music.${w}.0`] ?? 0} time(s) and held ${T.whats.sting ?? 0} sting(s) in all; started, by cue and how often: \`music.${w}.0\` ${n1(`music.${w}.0`)}, \`sting.${w}\` ${n1(`sting.${w}`)}, its own sounds ${body.map((c) => `\`${c.slice(`creature.${w}.`.length)}\` ${f.played[c]}`).join(', ') || 'none'}, `
+        + `${['wake', 'hunt', 'lost'].map((k) => `\`${k}\` ${n1(`creature.${w}.${k}`)}`).join(', ')}, \`creature.${w}.scream\` ${n1(`creature.${w}.scream`)}, \`catch.hit\` ${n1('catch.hit')}; highest sample at the way out after the scream ${afterScream.toFixed(3)}, in the whole night ${M.top.toFixed(3)} (the master starts to bend at ${N.master.knee}); `
+        + `the others in this night: ${others.join('; ')}; back at the title ${after.facts.loops.length} loops and ${after.facts.groups.length} creatures sounding; page errors: ${errs.length ? errs.slice(0, 3).join(' | ') : 'none'}` });
+    return;
+  }
   // the guard's own body, the hour and the catch hit, which the list names from `night-05` on: what is asked for is played
   const started = (start) => cues.filter((c) => c.startsWith(start)).reduce((n, c) => n + f.played[c], 0);
   const own = [['heartbeat', 'heart.'], ['breath', 'breath.'], ['cloth', 'cloth.'], ['hour', 'hour.'], ['catch hit', 'catch.']].filter(([k]) => kinds.includes(k)).map(([k, start]) => ({ what: k, lists: T.whats[k], started: started(start) }));
@@ -360,6 +381,8 @@ async function keptFile() {
 if (!only || only.includes('takes')) { try { await keptFile(); } catch (e) { say({ ok: false, name: 'the kept file\'s part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('night')) { try { await night(); } catch (e) { say({ ok: false, name: 'the night part ran', detail: String(e).slice(0, 600) }); } }
+// (`--only others` runs the two other nights alone; a night named with --seed or --skill is played alone)
+if ((!only || only.includes('night') || only.includes('others')) && a.seed === undefined && a.skill === undefined) for (const o of OTHERS) { try { await night(o); } catch (e) { say({ ok: false, name: `the night of ${WHO[o.who]} ran`, detail: String(e).slice(0, 600) }); } }
 // ---- the page of cues: every cue of the bank is on it by name, and it names nothing the bank does not have
 if (!only || only.includes('cues')) {
   const { makeBank } = await import('../src/audio/bank.js');
