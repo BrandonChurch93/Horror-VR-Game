@@ -83,7 +83,7 @@ Add these to the end of the address:
 | `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). |
 | `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. |
 | `?xrhideturn=0` | You are not turned to the opening when you get into a hiding spot. |
-| `?probe=1` | Not the game: the measuring walk. The page walks a fixed walk through the museum on the screen and shows its result in words. Press Enter VR on that page and the same walk is walked in the headset, with the result on a board at the end and on the page when the headset is off. THE WALK MOVES YOUR VIEW BY ITSELF for 3,600 pictures (50 seconds if the headset draws 72 a second), round corners: sit down for it, and take the headset off if it makes you feel ill. |
+| `?probe=1` | Not the game: the measuring page. On the screen it walks a fixed walk through the museum and shows its result in words. Press Enter VR on that page and a board tells you what will happen; pull a trigger to start. Your view is then stood at 9 places of that walk, one after the other, twice round: about 3 seconds at each, about 50 seconds in all if the headset draws 72 pictures a second. The picture goes black for a moment each time the place changes. Nothing glides: while you can see, only your own head moves the view. Keep your head still. If you let the page finish its own walk on the screen before Enter VR, the two places it found heaviest to draw are among the nine. The result is on a board at the end and on the page when the headset is off. How a change of place every few seconds feels is UNKNOWN (nobody on the build has a headset): take the headset off if it makes you feel ill. |
 
 With more than one, join them with `&`: `?xrturn=snap&xrsnap=45`.
 
