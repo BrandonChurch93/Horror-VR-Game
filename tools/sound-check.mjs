@@ -324,7 +324,7 @@ if (!only || only.includes('cues')) {
   const calls = /\bfetch\s*\(|XMLHttpRequest|node:https?|['"]https?['"]|child_process|process\.env|api[_-]?key\s*[:=]/i.test(src);
   results.takes = { ...c, same, calls };
   say({ ok: !c.bad.length && same && !calls, name: 'cues: the plan of takes (src/audio/takes.js) keeps the seconds the kit states, and calls nothing',
-    detail: `${c.calls} calls planned, none made: ${c.effects.calls} sound effects of ${c.effects.seconds} s, ${c.music.calls} pieces of music of ${c.music.seconds} s, ${c.speech.calls} of speech; ${c.none.length} cues of the bank have no take in the kit's list; src/audio/TAKES.md is ${same ? '' : 'NOT '}the table's own; the table and its tool hold no fetch, no key and no network module${c.bad.length ? '; WRONG: ' + c.bad.join('; ') : ''}` });
+    detail: `${c.calls} calls planned, none made: ${c.effects.calls} sound effects of ${c.effects.seconds} s, ${c.music.calls} pieces of music of ${c.music.seconds} s, ${c.speech.calls} of speech; ${c.none.length} cues of the bank have no line in the kit's list and each has one answer (${c.ways.cut ?? 0} cut from a take, ${c.ways.own ?? 0} a take of its own, ${c.ways.out ?? 0} left out; ${c.ways.lead ?? 0} of them for the lead or Brandon); src/audio/TAKES.md is ${same ? '' : 'NOT '}the table's own; the table and its tool hold no fetch, no key and no network module${c.bad.length ? '; WRONG: ' + c.bad.join('; ') : ''}` });
 }
 say({ ok: !errors.length, name: 'no page error', detail: errors.length ? errors.slice(0, 5).join(' | ') : 'none' });
 
