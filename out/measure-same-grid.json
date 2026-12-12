@@ -1,7 +1,7 @@
 {
   "what": "what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, live mode, flashlight on: the same picture byte for byte, and the counts of each",
-  "when": "2026-12-11T22:07:04.206Z",
-  "commit": "2b3b9dc",
+  "when": "2026-12-12T01:22:37.795Z",
+  "commit": "ef9bc5d",
   "gpu": false,
   "window": "640x360",
   "rows": [
@@ -13,12 +13,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16172,
-      "trianglesWhole": 16172,
-      "calls": 167,
-      "callsWhole": 167,
-      "shadowTriangles": 7148,
-      "shadowTrianglesWhole": 7148
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -28,12 +28,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14204,
-      "trianglesWhole": 14204,
-      "calls": 17,
-      "callsWhole": 17,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 18920,
+      "trianglesWhole": 18920,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -43,12 +43,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17194,
-      "trianglesWhole": 265514,
-      "calls": 148,
-      "callsWhole": 204,
-      "shadowTriangles": 7848,
-      "shadowTrianglesWhole": 131933
+      "triangles": 20614,
+      "trianglesWhole": 268934,
+      "calls": 37,
+      "callsWhole": 93,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -58,12 +58,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14168,
-      "trianglesWhole": 14168,
+      "triangles": 18920,
+      "trianglesWhole": 18920,
       "calls": 14,
       "callsWhole": 14,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -73,12 +73,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15488,
-      "trianglesWhole": 15488,
-      "calls": 110,
-      "callsWhole": 110,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -88,12 +88,12 @@
       "largestDifference": 7,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14864,
-      "trianglesWhole": 36134,
-      "calls": 59,
-      "callsWhole": 69,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19088,
+      "trianglesWhole": 40358,
+      "calls": 15,
+      "callsWhole": 25,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -103,12 +103,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17422,
-      "trianglesWhole": 252894,
-      "calls": 167,
-      "callsWhole": 222,
-      "shadowTriangles": 7908,
-      "shadowTrianglesWhole": 119145
+      "triangles": 20614,
+      "trianglesWhole": 256086,
+      "calls": 37,
+      "callsWhole": 92,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 119397
     },
     {
       "tier": "quest",
@@ -118,12 +118,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14322,
-      "trianglesWhole": 14322,
-      "calls": 13,
-      "callsWhole": 13,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -133,12 +133,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14886,
-      "trianglesWhole": 14886,
-      "calls": 59,
-      "callsWhole": 59,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -148,12 +148,12 @@
       "largestDifference": 5,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16074,
-      "trianglesWhole": 119242,
-      "calls": 107,
-      "callsWhole": 133,
-      "shadowTriangles": 7112,
-      "shadowTrianglesWhole": 7112
+      "triangles": 19866,
+      "trianglesWhole": 123034,
+      "calls": 27,
+      "callsWhole": 53,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -163,12 +163,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17094,
-      "trianglesWhole": 151293,
-      "calls": 168,
-      "callsWhole": 208,
-      "shadowTriangles": 7484,
-      "shadowTrianglesWhole": 17448
+      "triangles": 20178,
+      "trianglesWhole": 154377,
+      "calls": 29,
+      "callsWhole": 69,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 17688
     },
     {
       "tier": "quest",
@@ -178,12 +178,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14358,
-      "trianglesWhole": 14358,
+      "triangles": 19110,
+      "trianglesWhole": 19110,
       "calls": 15,
       "callsWhole": 15,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -193,12 +193,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14610,
-      "trianglesWhole": 14610,
-      "calls": 37,
-      "callsWhole": 37,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -208,12 +208,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16554,
-      "trianglesWhole": 149175,
-      "calls": 147,
-      "callsWhole": 185,
-      "shadowTriangles": 7148,
-      "shadowTrianglesWhole": 15534
+      "triangles": 19866,
+      "trianglesWhole": 152487,
+      "calls": 27,
+      "callsWhole": 65,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 15798
     },
     {
       "tier": "quest",
@@ -223,12 +223,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16578,
-      "trianglesWhole": 103967,
-      "calls": 149,
-      "callsWhole": 176,
-      "shadowTriangles": 7124,
-      "shadowTrianglesWhole": 7124
+      "triangles": 19866,
+      "trianglesWhole": 107255,
+      "calls": 27,
+      "callsWhole": 54,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -238,12 +238,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14382,
-      "trianglesWhole": 14382,
-      "calls": 18,
-      "callsWhole": 18,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -253,12 +253,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14154,
-      "trianglesWhole": 14154,
-      "calls": 12,
-      "callsWhole": 12,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 18918,
+      "trianglesWhole": 18918,
+      "calls": 13,
+      "callsWhole": 13,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -268,12 +268,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17346,
-      "trianglesWhole": 150705,
-      "calls": 189,
-      "callsWhole": 229,
-      "shadowTriangles": 7436,
-      "shadowTrianglesWhole": 16560
+      "triangles": 20178,
+      "trianglesWhole": 153537,
+      "calls": 29,
+      "callsWhole": 69,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 16848
     },
     {
       "tier": "quest",
@@ -283,12 +283,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15998,
-      "trianglesWhole": 58215,
-      "calls": 129,
-      "callsWhole": 144,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19430,
+      "trianglesWhole": 61647,
+      "calls": 19,
+      "callsWhole": 34,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -298,12 +298,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14370,
-      "trianglesWhole": 14370,
-      "calls": 17,
-      "callsWhole": 17,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -313,12 +313,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15272,
-      "trianglesWhole": 15272,
-      "calls": 92,
-      "callsWhole": 92,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -328,12 +328,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15942,
-      "trianglesWhole": 111338,
-      "calls": 96,
-      "callsWhole": 126,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 11328
+      "triangles": 19866,
+      "trianglesWhole": 115262,
+      "calls": 27,
+      "callsWhole": 57,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 11640
     },
     {
       "tier": "quest",
@@ -343,12 +343,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16782,
-      "trianglesWhole": 171198,
-      "calls": 142,
-      "callsWhole": 185,
-      "shadowTriangles": 7460,
-      "shadowTrianglesWhole": 37641
+      "triangles": 20178,
+      "trianglesWhole": 174594,
+      "calls": 29,
+      "callsWhole": 72,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 37905
     },
     {
       "tier": "quest",
@@ -358,12 +358,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14538,
-      "trianglesWhole": 14538,
-      "calls": 30,
-      "callsWhole": 30,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -373,12 +373,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 30140,
-      "trianglesWhole": 39200,
-      "calls": 208,
-      "callsWhole": 210,
-      "shadowTriangles": 11376,
-      "shadowTrianglesWhole": 11376
+      "triangles": 32828,
+      "trianglesWhole": 41888,
+      "calls": 36,
+      "callsWhole": 38,
+      "shadowTriangles": 11640,
+      "shadowTrianglesWhole": 11640
     },
     {
       "tier": "quest",
@@ -388,12 +388,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 34866,
-      "trianglesWhole": 34866,
-      "calls": 30,
-      "callsWhole": 30,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 39546,
+      "trianglesWhole": 39546,
+      "calls": 24,
+      "callsWhole": 24,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -403,12 +403,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 108706,
-      "trianglesWhole": 255722,
-      "calls": 118,
-      "callsWhole": 141,
-      "shadowTriangles": 53859,
-      "shadowTrianglesWhole": 122813
+      "triangles": 112858,
+      "trianglesWhole": 259874,
+      "calls": 68,
+      "callsWhole": 91,
+      "shadowTriangles": 54231,
+      "shadowTrianglesWhole": 123185
     },
     {
       "tier": "quest",
@@ -418,12 +418,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 14924,
-      "trianglesWhole": 14924,
-      "calls": 63,
-      "callsWhole": 63,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -433,12 +433,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15200,
-      "trianglesWhole": 15200,
-      "calls": 86,
-      "callsWhole": 86,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -448,12 +448,12 @@
       "largestDifference": 9,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16302,
-      "trianglesWhole": 207565,
-      "calls": 102,
-      "callsWhole": 152,
-      "shadowTriangles": 7388,
-      "shadowTrianglesWhole": 74416
+      "triangles": 20178,
+      "trianglesWhole": 211441,
+      "calls": 29,
+      "callsWhole": 79,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 74752
     },
     {
       "tier": "quest",
@@ -463,12 +463,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15578,
-      "trianglesWhole": 60913,
-      "calls": 94,
-      "callsWhole": 114,
-      "shadowTriangles": 7112,
-      "shadowTrianglesWhole": 10220
+      "triangles": 19430,
+      "trianglesWhole": 64765,
+      "calls": 19,
+      "callsWhole": 39,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 10520
     },
     {
       "tier": "quest",
@@ -478,12 +478,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15044,
-      "trianglesWhole": 15044,
-      "calls": 73,
-      "callsWhole": 73,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -493,12 +493,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14430,
-      "trianglesWhole": 14430,
-      "calls": 22,
-      "callsWhole": 22,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -508,12 +508,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17502,
-      "trianglesWhole": 195940,
-      "calls": 202,
-      "callsWhole": 248,
-      "shadowTriangles": 7460,
-      "shadowTrianglesWhole": 61663
+      "triangles": 20178,
+      "trianglesWhole": 198616,
+      "calls": 29,
+      "callsWhole": 75,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 61927
     },
     {
       "tier": "quest",
@@ -523,12 +523,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14960,
-      "trianglesWhole": 14960,
-      "calls": 66,
-      "callsWhole": 66,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -538,12 +538,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14946,
-      "trianglesWhole": 14946,
-      "calls": 64,
-      "callsWhole": 64,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -553,12 +553,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 113390,
-      "trianglesWhole": 113390,
-      "calls": 218,
-      "callsWhole": 218,
-      "shadowTriangles": 49701,
-      "shadowTrianglesWhole": 49701
+      "triangles": 116210,
+      "trianglesWhole": 116210,
+      "calls": 57,
+      "callsWhole": 57,
+      "shadowTriangles": 49929,
+      "shadowTrianglesWhole": 49929
     },
     {
       "tier": "quest",
@@ -568,12 +568,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 155146,
-      "trianglesWhole": 155146,
-      "calls": 68,
-      "callsWhole": 68,
-      "shadowTriangles": 77334,
-      "shadowTrianglesWhole": 77334
+      "triangles": 159814,
+      "trianglesWhole": 159814,
+      "calls": 61,
+      "callsWhole": 61,
+      "shadowTriangles": 77730,
+      "shadowTrianglesWhole": 77730
     },
     {
       "tier": "quest",
@@ -583,12 +583,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 57370,
-      "trianglesWhole": 57370,
-      "calls": 53,
-      "callsWhole": 53,
-      "shadowTriangles": 16512,
-      "shadowTrianglesWhole": 16512
+      "triangles": 62146,
+      "trianglesWhole": 62146,
+      "calls": 55,
+      "callsWhole": 55,
+      "shadowTriangles": 16908,
+      "shadowTrianglesWhole": 16908
     },
     {
       "tier": "quest",
@@ -598,12 +598,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 88729,
-      "trianglesWhole": 88729,
-      "calls": 162,
-      "callsWhole": 162,
-      "shadowTriangles": 37642,
-      "shadowTrianglesWhole": 37642
+      "triangles": 92281,
+      "trianglesWhole": 92281,
+      "calls": 62,
+      "callsWhole": 62,
+      "shadowTriangles": 37918,
+      "shadowTrianglesWhole": 37918
     },
     {
       "tier": "quest",
@@ -613,12 +613,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 15260,
-      "trianglesWhole": 15260,
-      "calls": 91,
-      "callsWhole": 91,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -628,12 +628,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 174986,
-      "trianglesWhole": 265106,
-      "calls": 160,
-      "callsWhole": 170,
-      "shadowTriangles": 86861,
-      "shadowTrianglesWhole": 131921
+      "triangles": 178814,
+      "trianglesWhole": 268934,
+      "calls": 83,
+      "callsWhole": 93,
+      "shadowTriangles": 87185,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -643,12 +643,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 18428,
-      "trianglesWhole": 18428,
-      "calls": 53,
-      "callsWhole": 53,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 22808,
+      "trianglesWhole": 22808,
+      "calls": 22,
+      "callsWhole": 22,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -658,12 +658,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 15668,
-      "trianglesWhole": 15668,
-      "calls": 125,
-      "callsWhole": 125,
-      "shadowTriangles": 7112,
-      "shadowTrianglesWhole": 7112
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -673,12 +673,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 15200,
-      "trianglesWhole": 15200,
-      "calls": 86,
-      "callsWhole": 86,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -688,12 +688,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 156726,
-      "trianglesWhole": 265058,
-      "calls": 142,
-      "callsWhole": 166,
-      "shadowTriangles": 77807,
-      "shadowTrianglesWhole": 131921
+      "triangles": 160602,
+      "trianglesWhole": 268934,
+      "calls": 69,
+      "callsWhole": 93,
+      "shadowTriangles": 78131,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -703,12 +703,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 14444,
-      "trianglesWhole": 14444,
-      "calls": 23,
-      "callsWhole": 23,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -718,12 +718,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 20238,
-      "trianglesWhole": 20238,
-      "calls": 156,
-      "callsWhole": 156,
-      "shadowTriangles": 7148,
-      "shadowTrianglesWhole": 7148
+      "triangles": 23394,
+      "trianglesWhole": 23394,
+      "calls": 23,
+      "callsWhole": 23,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -733,12 +733,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 2,
-      "triangles": 15620,
-      "trianglesWhole": 15620,
-      "calls": 121,
-      "callsWhole": 121,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -748,12 +748,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 2,
-      "triangles": 246460,
-      "trianglesWhole": 264580,
-      "calls": 122,
-      "callsWhole": 126,
-      "shadowTriangles": 122813,
-      "shadowTrianglesWhole": 131873
+      "triangles": 250804,
+      "trianglesWhole": 268924,
+      "calls": 88,
+      "callsWhole": 92,
+      "shadowTriangles": 123185,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -763,12 +763,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 2,
-      "triangles": 18044,
-      "trianglesWhole": 18044,
-      "calls": 22,
-      "callsWhole": 22,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 22784,
+      "trianglesWhole": 22784,
+      "calls": 21,
+      "callsWhole": 21,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -778,12 +778,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 2,
-      "triangles": 29702,
-      "trianglesWhole": 31262,
-      "calls": 171,
-      "callsWhole": 172,
-      "shadowTriangles": 11394,
-      "shadowTrianglesWhole": 11394
+      "triangles": 32846,
+      "trianglesWhole": 34406,
+      "calls": 37,
+      "callsWhole": 38,
+      "shadowTriangles": 11658,
+      "shadowTrianglesWhole": 11658
     },
     {
       "tier": "quest",
@@ -793,12 +793,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14792,
-      "trianglesWhole": 14792,
-      "calls": 52,
-      "callsWhole": 52,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -808,12 +808,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 199218,
-      "trianglesWhole": 265586,
-      "calls": 199,
-      "callsWhole": 210,
-      "shadowTriangles": 98801,
-      "shadowTrianglesWhole": 131957
+      "triangles": 202566,
+      "trianglesWhole": 268934,
+      "calls": 82,
+      "callsWhole": 93,
+      "shadowTriangles": 99089,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -823,12 +823,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14360,
-      "trianglesWhole": 14360,
+      "triangles": 19112,
+      "trianglesWhole": 19112,
       "calls": 16,
       "callsWhole": 16,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -838,12 +838,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 15944,
-      "trianglesWhole": 15944,
-      "calls": 148,
-      "callsWhole": 148,
-      "shadowTriangles": 7136,
-      "shadowTrianglesWhole": 7136
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -853,12 +853,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 14430,
-      "trianglesWhole": 14430,
-      "calls": 22,
-      "callsWhole": 22,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -868,12 +868,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 102767,
-      "trianglesWhole": 204880,
-      "calls": 234,
-      "callsWhole": 245,
-      "shadowTriangles": 37738,
-      "shadowTrianglesWhole": 70795
+      "triangles": 105611,
+      "trianglesWhole": 207724,
+      "calls": 75,
+      "callsWhole": 86,
+      "shadowTriangles": 37978,
+      "shadowTrianglesWhole": 71035
     },
     {
       "tier": "quest",
@@ -883,12 +883,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 14336,
-      "trianglesWhole": 14336,
+      "triangles": 19088,
+      "trianglesWhole": 19088,
       "calls": 15,
       "callsWhole": 15,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -898,12 +898,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 15488,
-      "trianglesWhole": 15488,
-      "calls": 110,
-      "callsWhole": 110,
-      "shadowTriangles": 7124,
-      "shadowTrianglesWhole": 7124
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -913,12 +913,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17062,
-      "trianglesWhole": 265382,
-      "calls": 137,
-      "callsWhole": 193,
-      "shadowTriangles": 7824,
-      "shadowTrianglesWhole": 131909
+      "triangles": 20614,
+      "trianglesWhole": 268934,
+      "calls": 37,
+      "callsWhole": 93,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -928,12 +928,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14408,
-      "trianglesWhole": 14408,
-      "calls": 21,
-      "callsWhole": 21,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -943,12 +943,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14444,
-      "trianglesWhole": 14444,
-      "calls": 24,
-      "callsWhole": 24,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -958,12 +958,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16966,
-      "trianglesWhole": 265286,
-      "calls": 129,
-      "callsWhole": 185,
-      "shadowTriangles": 7824,
-      "shadowTrianglesWhole": 131909
+      "triangles": 20614,
+      "trianglesWhole": 268934,
+      "calls": 37,
+      "callsWhole": 93,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -973,12 +973,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17230,
-      "trianglesWhole": 216704,
-      "calls": 151,
-      "callsWhole": 203,
-      "shadowTriangles": 7884,
-      "shadowTrianglesWhole": 83123
+      "triangles": 20614,
+      "trianglesWhole": 220088,
+      "calls": 37,
+      "callsWhole": 89,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 83399
     },
     {
       "tier": "quest",
@@ -988,12 +988,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14492,
-      "trianglesWhole": 14492,
-      "calls": 27,
-      "callsWhole": 27,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1003,12 +1003,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14528,
-      "trianglesWhole": 14528,
-      "calls": 30,
-      "callsWhole": 30,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1018,12 +1018,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17146,
-      "trianglesWhole": 216620,
-      "calls": 144,
-      "callsWhole": 196,
-      "shadowTriangles": 7872,
-      "shadowTrianglesWhole": 83111
+      "triangles": 20614,
+      "trianglesWhole": 220088,
+      "calls": 37,
+      "callsWhole": 89,
+      "shadowTriangles": 8160,
+      "shadowTrianglesWhole": 83399
     },
     {
       "tier": "quest",
@@ -1033,12 +1033,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16554,
-      "trianglesWhole": 133551,
-      "calls": 147,
-      "callsWhole": 184,
-      "shadowTriangles": 7148,
-      "shadowTrianglesWhole": 12758
+      "triangles": 19866,
+      "trianglesWhole": 136863,
+      "calls": 27,
+      "callsWhole": 64,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 13022
     },
     {
       "tier": "quest",
@@ -1048,12 +1048,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14454,
-      "trianglesWhole": 14454,
-      "calls": 23,
-      "callsWhole": 23,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1063,12 +1063,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14574,
-      "trianglesWhole": 14574,
-      "calls": 33,
-      "callsWhole": 33,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1078,12 +1078,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16446,
-      "trianglesWhole": 130941,
-      "calls": 138,
-      "callsWhole": 171,
-      "shadowTriangles": 7148,
-      "shadowTrianglesWhole": 10256
+      "triangles": 19866,
+      "trianglesWhole": 134361,
+      "calls": 27,
+      "callsWhole": 60,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 10520
     },
     {
       "tier": "quest",
@@ -1093,12 +1093,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16130,
-      "trianglesWhole": 70357,
-      "calls": 140,
-      "callsWhole": 157,
-      "shadowTriangles": 7112,
-      "shadowTrianglesWhole": 7112
+      "triangles": 19502,
+      "trianglesWhole": 73729,
+      "calls": 25,
+      "callsWhole": 42,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1108,12 +1108,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14478,
-      "trianglesWhole": 14478,
-      "calls": 26,
-      "callsWhole": 26,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1123,12 +1123,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14538,
-      "trianglesWhole": 14538,
-      "calls": 30,
-      "callsWhole": 30,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1138,12 +1138,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15878,
-      "trianglesWhole": 58105,
-      "calls": 119,
-      "callsWhole": 135,
-      "shadowTriangles": 7112,
-      "shadowTrianglesWhole": 7112
+      "triangles": 19430,
+      "trianglesWhole": 61657,
+      "calls": 19,
+      "callsWhole": 35,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1153,12 +1153,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15854,
-      "trianglesWhole": 25014,
-      "calls": 117,
-      "callsWhole": 128,
-      "shadowTriangles": 7076,
-      "shadowTrianglesWhole": 7076
+      "triangles": 19430,
+      "trianglesWhole": 28590,
+      "calls": 19,
+      "callsWhole": 30,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1168,12 +1168,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14418,
-      "trianglesWhole": 14418,
-      "calls": 21,
-      "callsWhole": 21,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1183,12 +1183,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14466,
-      "trianglesWhole": 14466,
-      "calls": 25,
-      "callsWhole": 25,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1198,12 +1198,12 @@
       "largestDifference": 10,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15698,
-      "trianglesWhole": 24858,
-      "calls": 104,
-      "callsWhole": 115,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19430,
+      "trianglesWhole": 28590,
+      "calls": 19,
+      "callsWhole": 30,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1213,12 +1213,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15860,
-      "trianglesWhole": 15860,
-      "calls": 141,
-      "callsWhole": 141,
-      "shadowTriangles": 7124,
-      "shadowTrianglesWhole": 7124
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1228,12 +1228,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14480,
-      "trianglesWhole": 14480,
-      "calls": 27,
-      "callsWhole": 27,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1243,12 +1243,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14564,
-      "trianglesWhole": 14564,
-      "calls": 34,
-      "callsWhole": 34,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1258,12 +1258,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15764,
-      "trianglesWhole": 15764,
-      "calls": 133,
-      "callsWhole": 133,
-      "shadowTriangles": 7136,
-      "shadowTrianglesWhole": 7136
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1273,12 +1273,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15198,
-      "trianglesWhole": 15198,
-      "calls": 85,
-      "callsWhole": 85,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1288,12 +1288,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15470,
-      "trianglesWhole": 73476,
-      "calls": 85,
-      "callsWhole": 100,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19430,
+      "trianglesWhole": 77436,
+      "calls": 19,
+      "callsWhole": 34,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1303,12 +1303,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15554,
-      "trianglesWhole": 106722,
-      "calls": 92,
-      "callsWhole": 117,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19454,
+      "trianglesWhole": 110622,
+      "calls": 21,
+      "callsWhole": 46,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1318,12 +1318,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15102,
-      "trianglesWhole": 15102,
-      "calls": 77,
-      "callsWhole": 77,
-      "shadowTriangles": 7076,
-      "shadowTrianglesWhole": 7076
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1333,12 +1333,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14766,
-      "trianglesWhole": 14766,
-      "calls": 49,
-      "callsWhole": 49,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1348,12 +1348,12 @@
       "largestDifference": 15,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16326,
-      "trianglesWhole": 144789,
-      "calls": 128,
-      "callsWhole": 163,
-      "shadowTriangles": 7136,
-      "shadowTrianglesWhole": 11364
+      "triangles": 19866,
+      "trianglesWhole": 148329,
+      "calls": 27,
+      "callsWhole": 62,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 11640
     },
     {
       "tier": "quest",
@@ -1363,12 +1363,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 16338,
-      "trianglesWhole": 147595,
-      "calls": 129,
-      "callsWhole": 165,
-      "shadowTriangles": 7124,
-      "shadowTrianglesWhole": 14146
+      "triangles": 19866,
+      "trianglesWhole": 151123,
+      "calls": 27,
+      "callsWhole": 63,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 14434
     },
     {
       "tier": "quest",
@@ -1378,12 +1378,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14706,
-      "trianglesWhole": 14706,
-      "calls": 45,
-      "callsWhole": 45,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1393,12 +1393,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14490,
-      "trianglesWhole": 14490,
-      "calls": 27,
-      "callsWhole": 27,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1408,12 +1408,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17010,
-      "trianglesWhole": 150369,
-      "calls": 161,
-      "callsWhole": 201,
-      "shadowTriangles": 7472,
-      "shadowTrianglesWhole": 16596
+      "triangles": 20178,
+      "trianglesWhole": 153537,
+      "calls": 29,
+      "callsWhole": 69,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 16848
     },
     {
       "tier": "quest",
@@ -1423,12 +1423,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 17118,
-      "trianglesWhole": 150477,
-      "calls": 170,
-      "callsWhole": 210,
-      "shadowTriangles": 7460,
-      "shadowTrianglesWhole": 16584
+      "triangles": 20178,
+      "trianglesWhole": 153537,
+      "calls": 29,
+      "callsWhole": 69,
+      "shadowTriangles": 7724,
+      "shadowTrianglesWhole": 16848
     },
     {
       "tier": "quest",
@@ -1438,12 +1438,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14442,
-      "trianglesWhole": 14442,
-      "calls": 23,
-      "callsWhole": 23,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1453,12 +1453,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 10,
-      "triangles": 84896,
-      "trianglesWhole": 265226,
-      "calls": 150,
-      "callsWhole": 180,
-      "shadowTriangles": 41784,
-      "shadowTrianglesWhole": 131897
+      "triangles": 88604,
+      "trianglesWhole": 268934,
+      "calls": 63,
+      "callsWhole": 93,
+      "shadowTriangles": 42132,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -1468,12 +1468,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 10,
-      "triangles": 14552,
-      "trianglesWhole": 14552,
-      "calls": 33,
-      "callsWhole": 33,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1483,12 +1483,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 14696,
-      "trianglesWhole": 14696,
-      "calls": 45,
-      "callsWhole": 45,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1498,12 +1498,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 109042,
-      "trianglesWhole": 265118,
-      "calls": 146,
-      "callsWhole": 171,
-      "shadowTriangles": 53883,
-      "shadowTrianglesWhole": 131897
+      "triangles": 112858,
+      "trianglesWhole": 268934,
+      "calls": 68,
+      "callsWhole": 93,
+      "shadowTriangles": 54231,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -1513,12 +1513,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 47912,
-      "trianglesWhole": 171186,
-      "calls": 164,
-      "callsWhole": 184,
-      "shadowTriangles": 16584,
-      "shadowTrianglesWhole": 37641
+      "triangles": 51320,
+      "trianglesWhole": 174594,
+      "calls": 52,
+      "callsWhole": 72,
+      "shadowTriangles": 16848,
+      "shadowTrianglesWhole": 37905
     },
     {
       "tier": "quest",
@@ -1528,12 +1528,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 14564,
-      "trianglesWhole": 14564,
-      "calls": 33,
-      "callsWhole": 33,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1543,12 +1543,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 14660,
-      "trianglesWhole": 14660,
-      "calls": 41,
-      "callsWhole": 41,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1558,12 +1558,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 34932,
-      "trianglesWhole": 146209,
-      "calls": 152,
-      "callsWhole": 171,
-      "shadowTriangles": 16584,
-      "shadowTrianglesWhole": 25644
+      "triangles": 38472,
+      "trianglesWhole": 149749,
+      "calls": 51,
+      "callsWhole": 70,
+      "shadowTriangles": 16848,
+      "shadowTrianglesWhole": 25908
     },
     {
       "tier": "quest",
@@ -1573,12 +1573,12 @@
       "largestDifference": 8,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 15758,
-      "trianglesWhole": 24918,
-      "calls": 109,
-      "callsWhole": 120,
-      "shadowTriangles": 7076,
-      "shadowTrianglesWhole": 7076
+      "triangles": 19430,
+      "trianglesWhole": 28590,
+      "calls": 19,
+      "callsWhole": 30,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1588,12 +1588,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 24,
-      "triangles": 14514,
-      "trianglesWhole": 14514,
-      "calls": 29,
-      "callsWhole": 29,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19086,
+      "trianglesWhole": 19086,
+      "calls": 14,
+      "callsWhole": 14,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1603,12 +1603,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 14658,
-      "trianglesWhole": 14658,
-      "calls": 40,
-      "callsWhole": 40,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1618,12 +1618,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 24762,
-      "trianglesWhole": 24762,
-      "calls": 107,
-      "callsWhole": 107,
-      "shadowTriangles": 7076,
-      "shadowTrianglesWhole": 7076
+      "triangles": 28590,
+      "trianglesWhole": 28590,
+      "calls": 30,
+      "callsWhole": 30,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1633,12 +1633,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 15944,
-      "trianglesWhole": 15944,
-      "calls": 148,
-      "callsWhole": 148,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1648,12 +1648,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 93430,
-      "trianglesWhole": 93430,
-      "calls": 69,
-      "callsWhole": 69,
-      "shadowTriangles": 27450,
-      "shadowTrianglesWhole": 27450
+      "triangles": 97858,
+      "trianglesWhole": 97858,
+      "calls": 42,
+      "callsWhole": 42,
+      "shadowTriangles": 27834,
+      "shadowTrianglesWhole": 27834
     },
     {
       "tier": "quest",
@@ -1663,12 +1663,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 95406,
-      "trianglesWhole": 116468,
-      "calls": 84,
-      "callsWhole": 92,
-      "shadowTriangles": 29294,
-      "shadowTrianglesWhole": 29294
+      "triangles": 99702,
+      "trianglesWhole": 120764,
+      "calls": 46,
+      "callsWhole": 54,
+      "shadowTriangles": 29678,
+      "shadowTrianglesWhole": 29678
     },
     {
       "tier": "quest",
@@ -1678,12 +1678,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 15752,
-      "trianglesWhole": 15752,
-      "calls": 132,
-      "callsWhole": 132,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1693,12 +1693,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 14778,
-      "trianglesWhole": 14778,
-      "calls": 50,
-      "callsWhole": 50,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1708,12 +1708,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 61340,
-      "trianglesWhole": 265670,
-      "calls": 185,
-      "callsWhole": 217,
-      "shadowTriangles": 29856,
-      "shadowTrianglesWhole": 131969
+      "triangles": 64604,
+      "trianglesWhole": 268934,
+      "calls": 61,
+      "callsWhole": 93,
+      "shadowTriangles": 30132,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -1723,12 +1723,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 48672,
-      "trianglesWhole": 241002,
-      "calls": 199,
-      "callsWhole": 230,
-      "shadowTriangles": 17008,
-      "shadowTrianglesWhole": 107121
+      "triangles": 51756,
+      "trianglesWhole": 244086,
+      "calls": 60,
+      "callsWhole": 91,
+      "shadowTriangles": 17284,
+      "shadowTrianglesWhole": 107397
     },
     {
       "tier": "quest",
@@ -1738,12 +1738,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 11,
-      "triangles": 14622,
-      "trianglesWhole": 14622,
-      "calls": 37,
-      "callsWhole": 37,
-      "shadowTriangles": 7016,
-      "shadowTrianglesWhole": 7016
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1753,12 +1753,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 188222,
-      "trianglesWhole": 188222,
-      "calls": 85,
-      "callsWhole": 85,
-      "shadowTriangles": 64887,
-      "shadowTrianglesWhole": 64887
+      "triangles": 192878,
+      "trianglesWhole": 192878,
+      "calls": 77,
+      "callsWhole": 77,
+      "shadowTriangles": 65283,
+      "shadowTrianglesWhole": 65283
     },
     {
       "tier": "quest",
@@ -1768,12 +1768,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 34114,
-      "trianglesWhole": 34114,
-      "calls": 112,
-      "callsWhole": 112,
-      "shadowTriangles": 16548,
-      "shadowTrianglesWhole": 16548
+      "triangles": 38026,
+      "trianglesWhole": 38026,
+      "calls": 42,
+      "callsWhole": 42,
+      "shadowTriangles": 16848,
+      "shadowTrianglesWhole": 16848
     },
     {
       "tier": "quest",
@@ -1783,12 +1783,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 34318,
-      "trianglesWhole": 34318,
-      "calls": 129,
-      "callsWhole": 129,
-      "shadowTriangles": 16548,
-      "shadowTrianglesWhole": 16548
+      "triangles": 38026,
+      "trianglesWhole": 38026,
+      "calls": 42,
+      "callsWhole": 42,
+      "shadowTriangles": 16848,
+      "shadowTrianglesWhole": 16848
     },
     {
       "tier": "quest",
@@ -1798,12 +1798,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 106156,
-      "trianglesWhole": 106156,
-      "calls": 66,
-      "callsWhole": 66,
-      "shadowTriangles": 28888,
-      "shadowTrianglesWhole": 28888
+      "triangles": 110872,
+      "trianglesWhole": 110872,
+      "calls": 63,
+      "callsWhole": 63,
+      "shadowTriangles": 29284,
+      "shadowTrianglesWhole": 29284
     },
     {
       "tier": "quest",
@@ -1813,12 +1813,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 1,
-      "triangles": 24318,
-      "trianglesWhole": 24318,
-      "calls": 70,
-      "callsWhole": 70,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 28590,
+      "trianglesWhole": 28590,
+      "calls": 30,
+      "callsWhole": 30,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1828,12 +1828,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 1,
-      "triangles": 15380,
-      "trianglesWhole": 15380,
-      "calls": 101,
-      "callsWhole": 101,
-      "shadowTriangles": 7088,
-      "shadowTrianglesWhole": 7088
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1843,12 +1843,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 1,
-      "triangles": 15632,
-      "trianglesWhole": 15632,
-      "calls": 122,
-      "callsWhole": 122,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1858,12 +1858,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 1,
-      "triangles": 23220,
-      "trianglesWhole": 23220,
-      "calls": 61,
-      "callsWhole": 61,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 27552,
+      "trianglesWhole": 27552,
+      "calls": 26,
+      "callsWhole": 26,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1873,12 +1873,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 9,
-      "triangles": 14468,
-      "trianglesWhole": 14468,
-      "calls": 25,
-      "callsWhole": 25,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1888,12 +1888,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 9,
-      "triangles": 15176,
-      "trianglesWhole": 15176,
-      "calls": 84,
-      "callsWhole": 84,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1903,12 +1903,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 15296,
-      "trianglesWhole": 15296,
-      "calls": 94,
-      "callsWhole": 94,
-      "shadowTriangles": 7076,
-      "shadowTrianglesWhole": 7076
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1918,12 +1918,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14420,
-      "trianglesWhole": 14420,
-      "calls": 22,
-      "callsWhole": 22,
-      "shadowTriangles": 7028,
-      "shadowTrianglesWhole": 7028
+      "triangles": 19088,
+      "trianglesWhole": 19088,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -1933,12 +1933,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 27176,
-      "trianglesWhole": 27176,
-      "calls": 163,
-      "callsWhole": 163,
-      "shadowTriangles": 12770,
-      "shadowTrianglesWhole": 12770
+      "triangles": 30368,
+      "trianglesWhole": 30368,
+      "calls": 33,
+      "callsWhole": 33,
+      "shadowTriangles": 13022,
+      "shadowTrianglesWhole": 13022
     },
     {
       "tier": "quest",
@@ -1948,12 +1948,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 234352,
-      "trianglesWhole": 234352,
-      "calls": 112,
-      "callsWhole": 112,
-      "shadowTriangles": 110813,
-      "shadowTrianglesWhole": 110813
+      "triangles": 238804,
+      "trianglesWhole": 238804,
+      "calls": 87,
+      "callsWhole": 87,
+      "shadowTriangles": 111185,
+      "shadowTrianglesWhole": 111185
     },
     {
       "tier": "quest",
@@ -1963,12 +1963,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 255496,
-      "trianglesWhole": 255496,
-      "calls": 122,
-      "callsWhole": 122,
-      "shadowTriangles": 122813,
-      "shadowTrianglesWhole": 122813
+      "triangles": 259864,
+      "trianglesWhole": 259864,
+      "calls": 90,
+      "callsWhole": 90,
+      "shadowTriangles": 123185,
+      "shadowTrianglesWhole": 123185
     },
     {
       "tier": "quest",
@@ -1978,12 +1978,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 20380,
-      "trianglesWhole": 20380,
-      "calls": 142,
-      "callsWhole": 142,
-      "shadowTriangles": 9426,
-      "shadowTrianglesWhole": 9426
+      "triangles": 23704,
+      "trianglesWhole": 23704,
+      "calls": 23,
+      "callsWhole": 23,
+      "shadowTriangles": 9690,
+      "shadowTrianglesWhole": 9690
     },
     {
       "tier": "quest",
@@ -1993,12 +1993,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14780,
-      "trianglesWhole": 14780,
-      "calls": 51,
-      "callsWhole": 51,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2008,12 +2008,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 175526,
-      "trianglesWhole": 265646,
-      "calls": 205,
-      "callsWhole": 215,
-      "shadowTriangles": 86921,
-      "shadowTrianglesWhole": 131981
+      "triangles": 178814,
+      "trianglesWhole": 268934,
+      "calls": 83,
+      "callsWhole": 93,
+      "shadowTriangles": 87185,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2023,12 +2023,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 175682,
-      "trianglesWhole": 265802,
-      "calls": 218,
-      "callsWhole": 228,
-      "shadowTriangles": 86957,
-      "shadowTrianglesWhole": 132017
+      "triangles": 178814,
+      "trianglesWhole": 268934,
+      "calls": 83,
+      "callsWhole": 93,
+      "shadowTriangles": 87185,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2038,12 +2038,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14694,
-      "trianglesWhole": 14694,
-      "calls": 43,
-      "callsWhole": 43,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2053,12 +2053,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 27116,
-      "trianglesWhole": 27116,
-      "calls": 158,
-      "callsWhole": 158,
-      "shadowTriangles": 12746,
-      "shadowTrianglesWhole": 12746
+      "triangles": 30368,
+      "trianglesWhole": 30368,
+      "calls": 33,
+      "callsWhole": 33,
+      "shadowTriangles": 13022,
+      "shadowTrianglesWhole": 13022
     },
     {
       "tier": "quest",
@@ -2068,12 +2068,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 225186,
-      "trianglesWhole": 225186,
-      "calls": 98,
-      "callsWhole": 98,
-      "shadowTriangles": 101731,
-      "shadowTrianglesWhole": 101731
+      "triangles": 229722,
+      "trianglesWhole": 229722,
+      "calls": 80,
+      "callsWhole": 80,
+      "shadowTriangles": 102127,
+      "shadowTrianglesWhole": 102127
     },
     {
       "tier": "quest",
@@ -2083,12 +2083,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 246452,
-      "trianglesWhole": 246452,
-      "calls": 110,
-      "callsWhole": 110,
-      "shadowTriangles": 113853,
-      "shadowTrianglesWhole": 113853
+      "triangles": 250904,
+      "trianglesWhole": 250904,
+      "calls": 85,
+      "callsWhole": 85,
+      "shadowTriangles": 114249,
+      "shadowTrianglesWhole": 114249
     },
     {
       "tier": "quest",
@@ -2098,12 +2098,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 0,
-      "triangles": 20326,
-      "trianglesWhole": 20326,
-      "calls": 138,
-      "callsWhole": 138,
-      "shadowTriangles": 9402,
-      "shadowTrianglesWhole": 9402
+      "triangles": 23686,
+      "trianglesWhole": 23686,
+      "calls": 22,
+      "callsWhole": 22,
+      "shadowTriangles": 9690,
+      "shadowTrianglesWhole": 9690
     },
     {
       "tier": "quest",
@@ -2113,12 +2113,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 15500,
-      "trianglesWhole": 15500,
-      "calls": 111,
-      "callsWhole": 111,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2128,12 +2128,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 204334,
-      "trianglesWhole": 264674,
-      "calls": 114,
-      "callsWhole": 134,
-      "shadowTriangles": 101767,
-      "shadowTrianglesWhole": 131885
+      "triangles": 208594,
+      "trianglesWhole": 268934,
+      "calls": 73,
+      "callsWhole": 93,
+      "shadowTriangles": 102127,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2143,12 +2143,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 156546,
-      "trianglesWhole": 264878,
-      "calls": 127,
-      "callsWhole": 151,
-      "shadowTriangles": 77783,
-      "shadowTrianglesWhole": 131897
+      "triangles": 160602,
+      "trianglesWhole": 268934,
+      "calls": 69,
+      "callsWhole": 93,
+      "shadowTriangles": 78131,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2158,12 +2158,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 7,
-      "triangles": 15392,
-      "trianglesWhole": 15392,
-      "calls": 102,
-      "callsWhole": 102,
-      "shadowTriangles": 7100,
-      "shadowTrianglesWhole": 7100
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2173,12 +2173,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14984,
-      "trianglesWhole": 14984,
-      "calls": 68,
-      "callsWhole": 68,
-      "shadowTriangles": 7064,
-      "shadowTrianglesWhole": 7064
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2188,12 +2188,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 198918,
-      "trianglesWhole": 265286,
-      "calls": 174,
-      "callsWhole": 185,
-      "shadowTriangles": 98777,
-      "shadowTrianglesWhole": 131933
+      "triangles": 202566,
+      "trianglesWhole": 268934,
+      "calls": 82,
+      "callsWhole": 93,
+      "shadowTriangles": 99089,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2203,12 +2203,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 6,
-      "triangles": 175088,
-      "trianglesWhole": 265454,
-      "calls": 186,
-      "callsWhole": 199,
-      "shadowTriangles": 86790,
-      "shadowTrianglesWhole": 131945
+      "triangles": 178568,
+      "trianglesWhole": 268934,
+      "calls": 80,
+      "callsWhole": 93,
+      "shadowTriangles": 87090,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2218,12 +2218,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 6,
-      "triangles": 14888,
-      "trianglesWhole": 14888,
-      "calls": 60,
-      "callsWhole": 60,
-      "shadowTriangles": 7052,
-      "shadowTrianglesWhole": 7052
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2233,12 +2233,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 14696,
-      "trianglesWhole": 14696,
-      "calls": 44,
-      "callsWhole": 44,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19112,
+      "trianglesWhole": 19112,
+      "calls": 16,
+      "callsWhole": 16,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     },
     {
       "tier": "quest",
@@ -2248,12 +2248,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 5,
-      "triangles": 199266,
-      "trianglesWhole": 265634,
-      "calls": 203,
-      "callsWhole": 214,
-      "shadowTriangles": 98801,
-      "shadowTrianglesWhole": 131957
+      "triangles": 202566,
+      "trianglesWhole": 268934,
+      "calls": 82,
+      "callsWhole": 93,
+      "shadowTriangles": 99089,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2263,12 +2263,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 133352,
-      "trianglesWhole": 265682,
-      "calls": 192,
-      "callsWhole": 218,
-      "shadowTriangles": 65856,
-      "shadowTrianglesWhole": 131969
+      "triangles": 136604,
+      "trianglesWhole": 268934,
+      "calls": 67,
+      "callsWhole": 93,
+      "shadowTriangles": 66132,
+      "shadowTrianglesWhole": 132245
     },
     {
       "tier": "quest",
@@ -2278,12 +2278,12 @@
       "largestDifference": 0,
       "controlBytesDifferent": 0,
       "unitsHidden": 8,
-      "triangles": 14622,
-      "trianglesWhole": 14622,
-      "calls": 37,
-      "callsWhole": 37,
-      "shadowTriangles": 7040,
-      "shadowTrianglesWhole": 7040
+      "triangles": 19110,
+      "trianglesWhole": 19110,
+      "calls": 15,
+      "callsWhole": 15,
+      "shadowTriangles": 7412,
+      "shadowTrianglesWhole": 7412
     }
   ],
   "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"

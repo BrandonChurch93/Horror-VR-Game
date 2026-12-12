@@ -160,6 +160,26 @@ async function live() {
     say({ ok: out.otherRate.rate === 44100 && top > 1e-3 && !out.otherRate.facts.missing.length, name: 'live: a browser that gives another rate than the one asked for still sounds',
       detail: `a context forced to ${out.otherRate.rate} Hz: ${out.otherRate.facts.loops.length} loops held after 8 steps, highest sample at the way out ${top.toFixed(3)}` });
   }
+  // a page whose time all goes into drawing: no picture's callback and no timer comes between the steps (what the VR
+  // builder MEASURED in the emulated headset, R49). The ear must still turn with each step of a bunch.
+  {
+    const q = await open('', SETUP);
+    await q.evaluate(() => { window.requestAnimationFrame = () => 0; window.setInterval = () => 0; });
+    await q.evaluate(ATTACH);
+    await q.keyboard.press('KeyW');
+    await q.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 60000 }).catch(() => {});
+    const r = await q.evaluate(() => {
+      const s = window.__live.sound, b = window.__live.session.body.state, yaws = [], f0 = s.facts();
+      for (let i = 0; i < 4; i++) { b.yaw = -Math.PI / 2 + Math.PI * (i + 1) / 4; b.x = 30 + 0.5 * (i + 1); window.__step(); yaws.push(+s.facts().ear.yaw.toFixed(3)); }
+      const f = s.facts();
+      return { ready: s.ready(), yaws, body: { x: b.x, yaw: +b.yaw.toFixed(3) }, ear: f.ear, steps: f.steps - f0.steps, earSteps: f.earSteps - (f0.earSteps ?? 0), earMoves: f.earMoves, ahead: f.ahead };
+    });
+    await q.close();
+    out.slow = r;
+    say({ ok: r.ready && r.steps === 4 && r.earSteps === 4 && r.earMoves === 0 && Math.abs(r.ear.yaw - r.body.yaw) < 1e-3 && r.ear.x === r.body.x && r.yaws.every((v, i) => i === 0 || v > r.yaws[i - 1]),
+      name: 'live: on a page with no picture and no timer between its steps, each step of the game still moves the ear',
+      detail: `the page's picture callback and its timer taken away; 4 steps in a bunch, the body turned 45 degrees and moved 0.5 m before each: the ear was moved by a step ${r.earSteps} times (\`earSteps\`) and by a picture or the timer ${r.earMoves} times (\`earMoves\`); its yaw after each step ${r.yaws.join(', ')} radians; at the end it is at x ${r.ear.x}, yaw ${(+r.ear.yaw).toFixed(3)}, the body at x ${r.body.x}, yaw ${r.body.yaw}; the last step is played ${r.ahead.toFixed(2)} s after now` });
+  }
   // the title's music: off as shipped; with N.title.on it plays while the game shows its title and goes with the night's first step.
   // `how`: 'phase' (a game that only has `phase`) or 'screen' (a game with `onScreen`, which calls back at each change and once at the start)
   {
@@ -295,6 +315,16 @@ if (!only || only.includes('cues')) {
   results.cues = { cues: names.length, listed: listed.size, missing, extra, rows, standIn };
   say({ ok: !!page && !missing.length && !extra.length && standIn === rows, name: 'cues: src/audio/CUES.md names every cue of the bank, names nothing else, and says "stand-in" beside each',
     detail: `${names.length} cues in the bank, ${listed.size} names on the page in ${rows} rows, ${standIn} of them marked stand-in; missing from the page: ${missing.join(', ') || 'none'}; on the page and not in the bank: ${extra.join(', ') || 'none'}` });
+}
+// ---- the plan of takes for the day Brandon gives a number: a table, counted. Nothing is called
+if (!only || only.includes('cues')) {
+  const { makeBank } = await import('../src/audio/bank.js'), { count, page } = await import('../src/audio/takes.js');
+  const names = makeBank().names, c = count(names), file = path.join(ROOT, 'src/audio/TAKES.md'), same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === page(names);
+  const src = fs.readFileSync(path.join(ROOT, 'src/audio/takes.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'tools/sound-takes.mjs'), 'utf8');
+  const calls = /\bfetch\s*\(|XMLHttpRequest|node:https?|['"]https?['"]|child_process|process\.env|api[_-]?key\s*[:=]/i.test(src);
+  results.takes = { ...c, same, calls };
+  say({ ok: !c.bad.length && same && !calls, name: 'cues: the plan of takes (src/audio/takes.js) keeps the seconds the kit states, and calls nothing',
+    detail: `${c.calls} calls planned, none made: ${c.effects.calls} sound effects of ${c.effects.seconds} s, ${c.music.calls} pieces of music of ${c.music.seconds} s, ${c.speech.calls} of speech; ${c.none.length} cues of the bank have no take in the kit's list; src/audio/TAKES.md is ${same ? '' : 'NOT '}the table's own; the table and its tool hold no fetch, no key and no network module${c.bad.length ? '; WRONG: ' + c.bad.join('; ') : ''}` });
 }
 say({ ok: !errors.length, name: 'no page error', detail: errors.length ? errors.slice(0, 5).join(' | ') : 'none' });
 

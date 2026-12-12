@@ -31,7 +31,7 @@ try {
     if (!fs.existsSync(file)) { console.log(`-- ${k}: not written yet`); continue; }
     console.log(`-- ${k}${typeof a.tier === 'string' ? ' (' + a.tier + ')' : ''}`);
     const mod = await import(file);
-    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined });
+    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined });
     for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
     saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length }, typeof a.who === 'string');
   }

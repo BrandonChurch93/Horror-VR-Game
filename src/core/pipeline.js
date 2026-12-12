@@ -179,6 +179,9 @@ const FINAL = /* glsl */`
     gl_FragColor = vec4(c, 1.0);
   }`;
 
+// the pipeline the page made, for the Play settings' own files in src/core/ (pace.js)
+export const made = { pipeline: null };
+
 export function makePipeline(renderer) {
   const cam = new THREE.Camera();
   const quad = new THREE.Mesh(tri, null);
@@ -271,8 +274,9 @@ export function makePipeline(renderer) {
     }
   }
 
-  return {
+  return (made.pipeline = {
     get path() { return draw?.path ?? 'direct'; },
+    get draws() { return draw; },                 // the setting's `draw` entry now in force
     get samples() { return draw?.samples ?? 1; },
     configure(d, l) {
       draw = d; look = l;
@@ -362,5 +366,5 @@ export function makePipeline(renderer) {
       pass(fin, null);
     },
     dispose() { free(); air?.dispose(); },
-  };
+  });
 }

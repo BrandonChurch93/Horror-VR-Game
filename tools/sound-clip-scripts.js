@@ -112,11 +112,29 @@ const titleClip = () => ({
   script: () => ({ listener: HALL, beds: false, tail: 4, steps: steps(12, () => ({ sounds: [{ what: 'title' }] })) }),
 });
 
+// 11: one question for the ear: the same fault alarm from the next room but one, with the doors on the way open, with one
+// fire door shut, and with two, one after the other. While the fire panel faults (J10) the corridor's eight fire doors
+// are shut (`doors.shut` in the state), so every fault off the corridor is heard through them.
+// The ear and the alarm stand where the check's door line has them (tools/sound-cases.js, part `placing`), so that the
+// levels of this clip are the ones that line gives.
+const doorsClip = () => {
+  const here = { x: 30, z: 15, yaw: 0 }, there = { x: 36, z: 8 }, each = 5, gap = 1;       // the ear in the Great Hall, 2 m inside its door to the corridor, facing it; the climate alarm in the workshop
+  const parts = [['both doors on the way open', []], ['the workshop\'s fire door (D3) shut', ['D3']], ['the workshop\'s and the hall\'s fire doors (D3, D11) shut', ['D3', 'D11']]];
+  return {
+    name: 'sound - one fault alarm heard with the doors open, through one shut fire door and through two - 17 s',
+    about: `the ear stands in the Great Hall, 2 m inside its door to the corridor and facing it, with the hall's room tone; the climate alarm (the sound of fault J3) sounds in the workshop, ${Math.hypot(there.x - here.x, there.z - here.z).toFixed(1)} m off in a straight line, round through two doorways and the corridor; `
+      + parts.map(([words], i) => `from ${i * (each + gap)} s to ${i * (each + gap) + each} s with ${words}`).join('; ') + `; ${gap} s without the alarm between them. Nothing else sounds`,
+    script: () => ({ listener: here, tail: 0, steps: steps(3 * each + 2 * gap, (t) => { const k = Math.floor(t / (each + gap)), on = t - k * (each + gap) < each; return { sounds: on ? [{ what: 'fault', job: 'J3', ...there }] : [], state: { doors: { shut: parts[k][1] } } }; }) }),
+    parts: parts.map(([words], i) => ({ words, from: i * (each + gap) + 1, to: i * (each + gap) + 4 })),       // measured from 1 s to 4 s of each part, as the check's line measures it
+  };
+};
+
 export const CLIPS = [
   musicClip('statue'), musicClip('lamp'), musicClip('listener'),
   passClip('statue', [7, 9]), passClip('lamp'), passClip('listener'),
   huntClip(), shatterClip(),
   kitClip(), titleClip(),
+  doorsClip(),
 ];
 
 // renders clip `i`: a 16-bit WAV of the mix in base64, and what was measured of it
@@ -124,6 +142,10 @@ export async function clip(i) {
   const c = CLIPS[i], r = await A.render(c.script()), dB = (v) => +A.toDb(v).toFixed(1);
   const level = (stem) => ({ level: dB(A.rms(r, stem)), peak: dB(A.peak(r, stem)) });
   const seconds = []; for (let t = 0; t + 1 <= r.seconds; t++) seconds.push(dB(A.rms(r, 'mix', t, t + 1)));
-  return { name: c.name, about: c.about, seconds: r.seconds, mix: level('mix'), music: level('music'), effects: level('effects'), creatures: level('creatures'), left: dB(A.rms(r, 'mix', 0, r.seconds, 0)), right: dB(A.rms(r, 'mix', 0, r.seconds, 1)),
+  // a clip in parts: each part's level as it is in the clip, and of what its sounds add to it (the clip, less the same
+  // steps with no sound in their lists: the way the check measures a sound, tools/sound-cases.js)
+  const script = c.parts ? c.script() : null, without = script ? await A.render({ ...script, steps: script.steps.map((q) => ({ ...q, sounds: [] })) }) : null, only = script ? A.minus(r, without) : null;
+  const parts = (c.parts ?? []).map((q) => ({ ...q, mix: dB(A.rms(r, 'mix', q.from, q.to)), tone: dB(A.rms(without, 'mix', q.from, q.to)), alone: dB(A.rms(only, 'mix', q.from, q.to)) }));
+  return { name: c.name, about: c.about, parts, seconds: r.seconds, mix: level('mix'), music: level('music'), effects: level('effects'), creatures: level('creatures'), left: dB(A.rms(r, 'mix', 0, r.seconds, 0)), right: dB(A.rms(r, 'mix', 0, r.seconds, 1)),
     eachSecond: seconds, hash: (await A.hash(r)).slice(0, 16), facts: { dropped: r.facts.dropped, missing: r.facts.missing, unknown: r.facts.unknown }, wav: A.wav(r, 'mix') };
 }
