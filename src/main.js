@@ -294,21 +294,12 @@ async function boot() {
   addEventListener('resize', fit); renderer.xr.addEventListener('sessionend', fit);
   fit();
 
-  if (mode === 'autopilot' || mode === 'probe') {
+  if (mode === 'autopilot') {                                // ?mode=probe goes on to the game and its hooks: the probe is the Play settings' (R58)
     if (!take) app.loadTake('court-sweep');
-    const times = [];
-    let n = 0, last = 0;
-    const loop = (ms) => {
-      if (last) times.push(ms - last);
-      last = ms;
+    let n = 0;
+    const loop = () => {
       app.drawFrame(n % take.frames);
       n++;
-      if (mode === 'probe' && n === 600) {
-        const s = times.slice(60).sort((a, b) => a - b), q = (p) => s[Math.floor(p * (s.length - 1))];
-        const g = glFacts(renderer);
-        note.textContent = `PROBE ${tierName} ${format.width}x${format.height}\nframes ${s.length}  median ${q(0.5).toFixed(1)} ms  p95 ${q(0.95).toFixed(1)} ms  worst ${q(1).toFixed(1)} ms\n${g.card}\ncommit ${app.info().commit}`;
-        return;
-      }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
