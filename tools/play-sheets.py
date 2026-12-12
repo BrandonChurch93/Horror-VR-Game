@@ -248,6 +248,14 @@ def bars(path):
     im = Image.open(path).convert("RGB"); n = im.size[0] * im.size[1]
     return round(100 * sum(1 for r, g, b in im.getdata() if 0.2126 * r + 0.7152 * g + 0.0722 * b > 16 and g > 1.25 * r and g > 1.25 * b and g - r >= 8 and g - b >= 8) / n, 1)
 
+def both(l, a, b):
+    """The words for the two counts of a hide's dark view: with and without the spot's own green bars and the words (the
+    lead's ruling of Dec 12, 8:17 AM MT). Lines measured before the ruling have the one count."""
+    bc = l["measured"].get("notBlackBothCounts"); sa = a["wholeView"].get("split"); sb = b["wholeView"].get("split")
+    if not bc or not sa or not sb: return "; my measure wants 5 in 100 in one of the two."
+    held = "without them" if bc["holdsTheLine"] == "withoutTheBarsAndTheWords" else "with them"
+    return f". Without the spot's own two green bars and the words: {round(sa['withoutTheBarsAndTheWords'] * 100, 1)} in 100 ({round(sb['withoutTheBarsAndTheWords'] * 100, 1)} turned half round). My measure wants 5 in 100 in one of the two; this line is held to the count {held}."
+
 def rough(setting="desktop"):
     """The view from inside the hiding spots of the two rough rooms (H1, H2 in the loading dock; H11, H12 in the Armour hall),
     room dark: as the player gets it, the same brightened four times, and with the room's light on. The lines are read from
@@ -264,7 +272,7 @@ def rough(setting="desktop"):
         if not l or not isinstance(l["measured"].get("view"), dict) or not os.path.exists(pic(f"hide-{c}-dark{tag}")): continue
         v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
         a = d["asLeft"]; b = d["turnedRound"]
-        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once hidden)'}, the view as the game leaves it on getting in. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round); my measure wants 5 in 100 in one of the two. Of the first, {bars(pic(f"hide-{c}-dark{tag}"))} in 100 is the spot's own two green bars (my rule for green)."})
+        rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once hidden)'}, the view as the game leaves it on getting in. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round){both(l, a, b)} Of the first, {bars(pic(f"hide-{c}-dark{tag}"))} in 100 is the spot's own two green bars (my rule for green)."})
         rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
         rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
     if "--six" in sys.argv:   # six spots of three rough rooms: three across, as the player gets it and brightened four times; no row with the light on
