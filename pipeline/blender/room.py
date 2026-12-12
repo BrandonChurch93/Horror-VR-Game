@@ -65,6 +65,11 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      (request R108): {'iron': 'wood', 'glass': 'case'}. The joined part takes the surface of the
 #                      part it joins, in the game and in the bake alike. Rough rooms only; a part joins a part that
 #                      does not itself join another.
+#   OWN_FURNITURE = (...)  ids of the map's furniture of this room that the room's file shapes itself (requests R160,
+#                      R163): the builder leaves the plain solid of each out and still lists it in `built`, so the
+#                      grey-box's block and the bake's stand-in block stay away, and the room's pieces(R) makes the
+#                      piece, inside the map's outline and height of it (R['furn'](id) gives the map's entry).
+#                      Rough rooms only. The record says the list (`own_furniture`).
 #   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
 # The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
 OWN = {}
@@ -1556,10 +1561,25 @@ def rough_furniture(f):
                 S.box('glow', x0 + 0.1, h * 0.55, z0 - 0.01, x1 - 0.1, h * 0.95, z1 + 0.01, skip)
 
 
+def furn(fid):
+    """The map's entry of a piece of furniture of this room (its outline x0, y0, x1, y1 or cx, cy, r, and its height h),
+    for a room's file that shapes the piece itself (OWN_FURNITURE)."""
+    return next(f for f in M['furn'] if f['room'] == RID and f['id'] == fid)
+
+
 if ROUGH:
+    # the pieces the room's file shapes itself (OWN_FURNITURE, requests R160, R163): no plain solid, still in `built`
+    OWN_FURNITURE = tuple(OWN.get('OWN_FURNITURE', ()))
+    _ids = [f['id'] for f in M['furn'] if f['room'] == RID]
+    for _id in OWN_FURNITURE:
+        if _id not in _ids:
+            raise SystemExit('OWN_FURNITURE: %r is not a piece of furniture of %s in data/map.json (it has: %s)' % (_id, RID, ', '.join(_ids)))
+    if OWN_FURNITURE and 'pieces' not in OWN:
+        raise SystemExit('OWN_FURNITURE names %s, and the room\'s file has no pieces(R) to make them' % ', '.join(OWN_FURNITURE))
     for f in M['furn']:
         if f['room'] == RID:
-            rough_furniture(f)
+            if f['id'] not in OWN_FURNITURE:
+                rough_furniture(f)
             BUILT.append(f['id'])
     if 'pieces' in OWN:
         OWN['pieces'](globals())
@@ -2344,6 +2364,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
         entry['surfaces'] = {part: WEARS[part] for part in sorted(S.parts) if part in WEARS}
         if JOINED:      # the room's own joins of parts (PARTS in its file, request R108)
             entry['joined'] = JOINED
+        if OWN_FURNITURE:   # the pieces of the map's furniture the room's file shapes itself (requests R160, R163)
+            entry['own_furniture'] = sorted(OWN_FURNITURE)
         if LAYOUT['size'] != 512:
             entry['sheet'] = LAYOUT['size']
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
