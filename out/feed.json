@@ -15,7 +15,7 @@
    "camera": 1,
    "name": "Lobby",
    "mean": 87.1,
-   "over16": 98.9
+   "over16": 98.8
   },
   {
    "camera": 2,
@@ -33,27 +33,27 @@
    "camera": 4,
    "name": "Sculpture court",
    "mean": 50.4,
-   "over16": 95.8,
-   "statueSquares": 12,
+   "over16": 95.7,
+   "statueSquares": 14,
    "squares": 3520
   },
   {
    "camera": 5,
    "name": "Antiquities",
    "mean": 80.1,
-   "over16": 99.8
+   "over16": 99.7
   },
   {
    "camera": 6,
    "name": "Paintings",
-   "mean": 85.7,
+   "mean": 85.8,
    "over16": 99.7
   },
   {
    "camera": 7,
    "name": "Service corridor",
    "mean": 111.1,
-   "over16": 100
+   "over16": 99.9
   },
   {
    "camera": 8,
@@ -64,8 +64,8 @@
   {
    "camera": 9,
    "name": "Loading dock",
-   "mean": 52.5,
-   "over16": 98.1
+   "mean": 73.4,
+   "over16": 99.7
   }
  ],
  "level": 0.04,
@@ -73,7 +73,7 @@
   {
    "i": 0,
    "room": "dock",
-   "differs": 0.1,
+   "differs": 0,
    "prompt": ""
   },
   {
@@ -172,15 +172,15 @@
    "check": "every camera has half its picture or more brighter than 16 of 255, the room dark",
    "ok": true,
    "over16": [
-    98.9,
+    98.8,
     99.9,
     98.2,
-    95.8,
-    99.8,
+    95.7,
     99.7,
-    100,
+    99.7,
     99.9,
-    98.1
+    99.9,
+    99.7
    ],
    "means": [
     87.1,
@@ -188,10 +188,10 @@
     71.5,
     50.4,
     80.1,
-    85.7,
+    85.8,
     111.1,
     60.9,
-    52.5
+    73.4
    ]
   },
   {
@@ -200,7 +200,7 @@
    "cameras": [
     {
      "camera": 4,
-     "squares": 12,
+     "squares": 14,
      "of": 3520
     }
    ]
@@ -226,7 +226,7 @@
    "worst": {
     "i": 0,
     "room": "dock",
-    "differs": 0.1,
+    "differs": 0,
     "prompt": ""
    },
    "over1": []
