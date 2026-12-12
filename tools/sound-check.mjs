@@ -302,6 +302,53 @@ async function night() {
   say({ ok: !after.facts.loops.length && !after.facts.groups.length && quietEnd < 1e-2 && after.facts.letGo.state >= 1, name: 'night: back at the title nothing is left sounding', detail: `the loops were let go by the game's state ${after.facts.letGo.state} time, by pictures without a step ${after.facts.letGo.pictures} times; ${after.facts.loops.length} loops, ${after.facts.groups.length} creatures sounding, the last tenth of a second at the way out ${quietEnd.toExponential(1)}; the title's line: "${after.line}"` });
   say({ ok: !errs.length, name: 'night: no page error in the night', detail: errs.length ? errs.slice(0, 5).join(' | ') : 'none' });
 }
+// ---- a kept take as a file: laid in src/audio/kept/ under its cue's name, found by the site, read by the way in, played, and
+// taken away again. The file is the first half of the chime's stand-in, made offline by the part `takes`. If a take of that
+// name is already kept there, it is left alone and measured as it is.
+async function keptFile() {
+  const f = results.takes?.file; if (!f) return;
+  const { readWav } = await import('../src/audio/wav.js');
+  const dir = path.join(ROOT, 'src/audio/kept'), file = path.join(dir, f.cue + '.wav'), was = fs.existsSync(file);
+  const listed = async () => { const q = await open(); try { return await q.evaluate(async () => Object.keys((await import('/src/audio/kept.js')).KEPT)); } finally { await q.close(); } };
+  const until = async (want) => { let names = [], looks = 0; do { names = await listed(); looks++; } while (names.includes(f.cue) !== want && looks < 60); return { names, looks }; };
+  const away = () => { if (!was && fs.existsSync(file)) fs.rmSync(file); };
+  let found = null, r = null, gone = null;
+  process.on('exit', away);
+  try {
+    if (!was) fs.writeFileSync(file, Buffer.from(f.base64, 'base64'));
+    const w = readWav(fs.readFileSync(file)), seconds = w.ch[0].length / w.rate;
+    found = await until(true);
+    const p = await open('', SETUP); await p.evaluate(ATTACH);
+    await p.waitForFunction(() => { const x = window.__live.sound.facts(); return x.takesRead && x.made; }, null, { timeout: 60000 });
+    const before = await p.evaluate(() => ({ made: window.__made, facts: window.__live.sound.facts() }));
+    await p.keyboard.press('KeyW');
+    await p.waitForFunction(() => window.__live.sound.ready(), null, { timeout: 10000 });
+    await p.evaluate(() => window.__meterOn());
+    // the game's steps, four a second: a second of quiet night, the hour, and quiet steps until the stand-in would have ended
+    const quiet = () => p.evaluate(() => window.__live.game.fn([{ what: 'music', near: [] }], [], window.__live.session));
+    for (let i = 0; i < 4; i++) { await quiet(); await new Promise((d) => setTimeout(d, 250)); }
+    const t0 = await p.evaluate(() => { window.__live.game.fn([{ what: 'music', near: [] }, { what: 'hour', hour: 1 }], [], window.__live.session); return window.__ctx.currentTime; });
+    for (let i = 0; i < Math.ceil(f.standIn * 4) + 2; i++) { await new Promise((d) => setTimeout(d, 250)); await quiet(); }
+    const end = await p.evaluate(() => ({ facts: window.__live.sound.facts(), list: window.__meter.list }));
+    await p.evaluate(() => window.__live.sound.stop()); await p.close();
+    const top = (a, b) => Math.max(0, ...end.list.filter(([t]) => t >= t0 + a && t < t0 + b).map(([, v]) => v));
+    r = { was, seconds, file: { bytes: fs.statSync(file).size, bits: w.bits, channels: w.ch.length, rate: w.rate }, before: before.facts.takes, contexts: before.made, takes: end.facts.takes, refused: end.facts.refused,
+      played: end.facts.played[f.cue] ?? 0, missing: end.facts.missing, tops: { before: top(-0.9, -0.1), inTake: top(0.1, Math.min(seconds, f.standIn) - 0.2), afterTake: top(seconds + 0.3, f.standIn) } };
+  } finally {
+    away(); process.off('exit', away);
+    gone = was ? null : await until(false);
+  }
+  results.takesLive = { found, gone, ...r };
+  const t = r.takes.find((k) => k.name === f.cue);
+  say({ ok: found.names.includes(f.cue) && !!t && Math.abs(t.seconds - r.seconds) < 1e-9 && !r.refused.length && r.played === 1 && !r.missing.length && r.contexts === 0 && r.tops.inTake > 4 * r.tops.before && (was || !gone.names.includes(f.cue)),
+    name: 'live: a .wav laid in src/audio/kept/ is found by the site, read by the game\'s way in and played in place of the stand-in',
+    detail: `${was ? `a take \`${f.cue}.wav\` was already kept there and was left alone` : `\`${f.cue}.wav\` written there: the first half of the stand-in, made offline (${r.file.bytes} bytes, ${r.file.bits} bits, ${r.file.channels} channel, ${r.file.rate} Hz)`}; `
+      + `the site lists it (${found.looks} look${found.looks > 1 ? 's' : ''}); before any key the way in has read it (${r.contexts} sound contexts made): takes ${r.before.map((k) => k.name).join(', ') || 'none'}; `
+      + `the cue is ${t ? t.seconds.toFixed(2) : '?'} s long as the file is (${r.seconds.toFixed(2)} s; the stand-in ${f.standIn.toFixed(2)} s), refused ${r.refused.length}; one \`hour\` in a quiet night: \`${f.cue}\` started ${r.played} time, ${r.missing.length} cues missing; `
+      + `highest sample at the way out: ${r.tops.before.toFixed(4)} in the second before it, ${r.tops.inTake.toFixed(4)} while the take lasts (${(r.tops.inTake / r.tops.before).toFixed(1)} times; the limit is 4 times), ${r.tops.afterTake.toFixed(4)} from 0.3 s after its end to where the stand-in would have ended`
+      + (was ? '' : `; the file taken away again: the site lists ${gone.names.length ? gone.names.join(', ') : 'no take'} (${gone.looks} look${gone.looks > 1 ? 's' : ''})`) });
+}
+if (!only || only.includes('takes')) { try { await keptFile(); } catch (e) { say({ ok: false, name: 'the kept file\'s part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('live')) { try { await live(); } catch (e) { say({ ok: false, name: 'the live part ran', detail: String(e).slice(0, 600) }); } }
 if (!only || only.includes('night')) { try { await night(); } catch (e) { say({ ok: false, name: 'the night part ran', detail: String(e).slice(0, 600) }); } }
 // ---- the page of cues: every cue of the bank is on it by name, and it names nothing the bank does not have
