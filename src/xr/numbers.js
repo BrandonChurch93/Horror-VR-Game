@@ -49,6 +49,16 @@ export const XR = {
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
     gain: 1,           // the thing leaves at the hand's speed times this (1: as fast as the hand)
   },
+  hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out
+    far: 0.5,          // m from the spot's place to the opening
+    room: 0.6,         // m from the spot's place to the shell's sides and back
+    shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it (a slot at the height of the eyes)
+    open: { wide: 1.2, tall: 0.16 },   // m: the opening of the others (under, among, behind something soft)
+    soft: 0.05,        // m: round the opening the black comes in over this
+    dim: 0.25,         // how black the pane in the opening is (0 clear, 1 black; the page's band is the same 0.25)
+    leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
+    leanTo: 0.35,      // m: black, before the head could reach the shell
+  },
   tablet: {            // the game's tablet in the left hand (hands.js)
     up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
     inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for

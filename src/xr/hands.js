@@ -17,8 +17,8 @@ import { XR } from './numbers.js';
 //                the middle of the view, only as far as it takes for the whole of it to be seen by both eyes
 //                (`tablet` in numbers.js). With the hand held up in front, as with a phone, it is over the hand.
 //   a thing held is the game's own block ('held thing' in game.things.group). The game is told where the left hand is at
-//                every step and stands it on the hand; here it is put on the hand again at every picture, so that it does not lag
-//                behind a hand that moves between two steps
+//                every step and stands it on the hand; here it hangs from the hand (its top at the hand, as a crate is
+//                carried), and is put there again at every picture, so that it does not lag behind a hand that moves between two steps
 //
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
@@ -88,8 +88,8 @@ export function makeHands({ rig, game }) {
     near: null,                 // what the left hand is near: { kind, i, far } (the game's thing in front), or null
     canTake: false,             // the left hand is near a thing that can be thrown
     holding: -1,
-    heldAt: null,               // where the foot of the thing held is drawn [x, y, z]: on the left hand
-    heldFoot: 0,                // m from its foot to its middle
+    heldAt: null,               // where the top of the thing held is drawn [x, y, z]: at the left hand, which carries it from above
+    heldFoot: 0,                // m from its middle to its top
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
   };
   const _v = new THREE.Vector3();
@@ -152,10 +152,12 @@ export function makeHands({ rig, game }) {
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
     if (presenting && L && b.holding >= 0) {
       const mesh = heldThing ?? (heldThing = game.things.group.getObjectByName('held thing'));
-      // the game stands the thing on the hand it was told of at the last step (its foot at the hand); the same, on the hand as it is now
+      // The game stands the thing on the hand it was told of at the last step (its foot at the hand). Here it hangs from the
+      // hand as it is now, its top at the hand, as a crate is carried: stood on the hand it is a block 0.3 m high between the
+      // eyes and the floor ahead whenever the hand is in front of the body.
       const foot = mesh?.visible ? mesh.position.y - body.makers[b.holding].y : 0;
-      if (mesh?.visible) mesh.position.set(s.hand[0], s.hand[1] + foot, s.hand[2]);
-      s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y - foot, s.hand[2]] : null; s.heldFoot = foot;
+      if (mesh?.visible) mesh.position.set(s.hand[0], s.hand[1] - foot, s.hand[2]);
+      s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
     } else s.heldAt = null;
   }
   function reset() { s.hand = s.near = s.heldAt = null; s.canTake = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }

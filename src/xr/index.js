@@ -7,6 +7,7 @@ import { makeHands } from './hands.js';
 import { makeWords } from './words.js';
 import { makeTune } from './tune.js';
 import { makeVeil } from './veil.js';
+import { makeHide } from './hide.js';
 import { XR, readOptions } from './numbers.js';
 import sightUrl from '../../data/sight.u8?url';
 import SHOW from '../../config/showcase.json';
@@ -41,12 +42,13 @@ export function installXR(o) {
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
+  const hide = makeHide({ scene });                          // the dark of a hiding spot, standing in the world
   const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
 
   // counts, for the check and for the cuts
   const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0 };
-  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null;
+  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free';
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
@@ -92,7 +94,7 @@ export function installXR(o) {
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
-    veil.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
+    veil.hide(); hide.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
@@ -192,6 +194,7 @@ export function installXR(o) {
       // (The tablet draws a camera's picture in there: the game itself keeps the headset's eyes out of that one drawing, R29.)
       const v = G.frame(clock.alpha);
       flatView = v;
+      if (stoodAt) { const c = G.creatures.rigs[stoodAt.who].root; c.position.x = stoodAt.x; c.position.z = stoodAt.z; c.rotation.y = stoodAt.yaw; c.visible = true; }   // the check's door `stand`
       const ph = G.phase;
       if (ph !== phaseWas) {
         // the title and dawn are views of the game's own choosing: the head is stood there, facing the way the game looks
@@ -201,6 +204,11 @@ export function installXR(o) {
       }
       const hiding = ph === 'night' && (gb.state.phase === 'entering' || gb.state.phase === 'exiting');
       if (hiding) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
+      // Getting into a hiding spot: under the black of that cut the head is turned to the way out, as a person turns round
+      // getting into a cupboard. The player used the spot facing it, and would else stand in there looking at its back.
+      const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
+      if (spot && hidWas === 'free') { body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
+      hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
       session.rig.rotation.set(0, r.yaw, 0);
@@ -213,8 +221,8 @@ export function installXR(o) {
       wish.panel.on = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look });
       const eye = renderer.xr.getCamera().cameras[0];
-      veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, hidden: ph === 'night' && gb.state.phase === 'hidden' ? 1 : 0,
-        tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
+      veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
+      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.eye });
     }
     renderer.info.reset();
     renderer.clear();
@@ -242,7 +250,7 @@ export function installXR(o) {
   }
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
-  let probeWanted = null, pictureWanted = null;
+  let probeWanted = null, pictureWanted = null, stoodAt = null;
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
     const gl = renderer.getContext(), s = session.session;
@@ -321,6 +329,7 @@ export function installXR(o) {
       hands: { near: hands.state.near, canTake: hands.state.canTake, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
         tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt },
       veil: { ...veil.state, cut },
+      hide: { ...hide.state, look: deg(hide.state.look) },
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
       tablet: { shown: G.tablet.shown, eyes: tabletInEyes() },
       headset: { ...headset, foveation: session.presenting ? renderer.xr.getFoveation() ?? null : null, rate: session.session?.frameRate ?? null },
@@ -345,6 +354,9 @@ export function installXR(o) {
     }),
     // for the check only: stands the body at a place (the game's own test door, game.put) with the head over it, looking `lookDeg`
     place: (x, z, lookDeg = 180) => { const ok = G.put(x, z); if (ok) body.place(x, z, THREE.MathUtils.degToRad(lookDeg)); return ok && state(); },
+    // for the check only: a creature's stand-in is drawn at a place of the check's choosing, facing `yawDeg`, in every picture until
+    // stand() is called with nothing. The night knows nothing of it: the creature itself is where the rules have it.
+    stand: (who = -1, x = 0, z = 0, yawDeg = 0) => { stoodAt = who >= 0 ? { who, x, z, yaw: THREE.MathUtils.degToRad(yawDeg) } : null; return !!stoodAt; },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
@@ -353,5 +365,5 @@ export function installXR(o) {
     wake: (only = -1) => { const s = G.session; if (!s || s.over) return false; for (const c of s.night.C) if (!c.awake && (only < 0 || c.i === only)) c.wakeAt = 0; return true; },     // all of them, or the one named (0 the Statue)
   };
 
-  return { frame, session, input, body, hands, words, veil, source };
+  return { frame, session, input, body, hands, words, veil, hide, source };
 }
