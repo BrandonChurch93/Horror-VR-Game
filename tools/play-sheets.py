@@ -335,10 +335,10 @@ def hidesee(setting="desktop"):
     codes = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--codes=")), [c for c in by if c != "errors"])
     called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
-    cells = []; commits = set(); CUT = [0, 0.33, 1, 0.67]
+    cells = []; commits = set(); CUT = [0, 0.33, 1, 0.67]; anystood = False
     for c in codes:
         l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
-        near = at.get("3m") or at.get("6m")
+        keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k[:-1])); near = at[keys[0]] if keys else None; stood = bool(m.get("stoodBy")); anystood = anystood or stood
         if not l or not near or not near.get("differs"): continue
         h = names[c.split("-")[0]]; commits.add(l.get("commit") or data.get("commit", "?")); name = who[m.get("creature", "statue")]
         f = os.path.join(ROOT, near["pictures"][0])
@@ -346,15 +346,59 @@ def hidesee(setting="desktop"):
         def said(A):
             d = A["differs"]
             return f"{A['metresFromThePlayer']} m off, {round(A['degreesOffTheMiddleOfTheView'])} degrees from the middle of the view: {d['changed']} squares differ by more than 12 of 255 with it and without it" + (f", by {d['meanDifference']} on average (it {A['itsBrightness']}, behind it {A['behindIt']} of 255)" if d["changed"] else "") + f" ({A['fainter']['moreThan2']['squares']} by more than 2)"
-        both = [said(at[k]) for k in ("6m", "3m") if at.get(k) and at[k].get("differs")]
+        both = [said(at[k]) for k in reversed(keys)]
         box = (near["fainter"]["moreThan2"].get("box") or None)
         where = f" {name} is between {round(box[0] * 100)} and {round(box[2] * 100)} in 100 of the width from the left." if box else ""
-        cells.append({"file": f, "crop": CUT, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']}, {h['room']}), seed {m['seed']}. {name} {near['metresFromThePlayer']} m from the hidden player, coming to the spot; flashlight off, room dark. As the player gets it. " + " ".join(f"At {b}." for b in both) + " Made out means 12 squares or more, by 16 or more."})
+        cells.append({"file": f, "crop": CUT, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']}, {h['room']}), seed {m['seed']}. {name} {near['metresFromThePlayer']} m from the hidden player, {'stood there facing the spot' if stood else 'coming to the spot'}; flashlight off, room dark. As the player gets it. " + " ".join(f"At {b}." for b in both) + " Made out means 12 squares or more, by 16 or more."})
         cells.append({"file": f, "crop": CUT, "gain": 4, "words": "The same picture brightened four times." + where + " The two green bars are the game's."})
     if not cells: print("no pictures for", codes); return
     make({"cols": 2, "title": f"Horror VR Game: a creature seen from inside a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each picture is the middle third of the player's whole view (the rest is the black of the hiding spot). The creature is not stood by the check: it is led to the spot by sight and comes on by its own rules; the clock is stopped for the picture. The measure and its bar are the check's own, not the kit's. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each picture is the middle third of the player's whole view (the rest is the black of the hiding spot). {'The creature is stood in the view by the check, with the test-only stand of the game, facing the spot' if anystood else 'The creature is not stood by the check: it is led to the spot by sight and comes on by its own rules'}; the clock is stopped for the picture. The measure and its bar are the check's own, not the kit's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-hidesee-" + called + tag)
+
+def hidestood(setting="desktop"):
+    """The stood run of `hidesee` (since night-11, R111), one cell a line: the view with the creature at the nearest place as
+    the player gets it (the middle third of the picture's height, where the hide's opening is) and, straight under it in the
+    same picture file, the same brightened four times; nothing is drawn over either. --codes=H1,H2-listener picks the lines,
+    --called=name names the sheet, --of="..." says whose rooms they are, --at=6m takes that place instead of the nearest."""
+    from PIL import Image
+    tag = "" if setting == "desktop" else "-" + setting
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
+    by = {l["id"]: l for l in data["lines"] if l["kind"] == "hidesee" and l.get("setting", "desktop") == setting}
+    names = {h["code"]: h for h in PLAY["things"]["hides"]["things"]}
+    codes = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--codes=")), [c for c in by if c != "errors"])
+    called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
+    want = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--at=")), None)
+    who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
+    cells = []; commits = set()
+    for c in codes:
+        c, _, pick = c.partition("@"); pick = pick or want
+        l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
+        keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k[:-1]))
+        if not l or not keys: continue
+        k = pick if pick in keys else keys[0]; A = at[k]
+        f = os.path.join(ROOT, A["pictures"][0])
+        if not os.path.exists(f): continue
+        h = names[c.split("-")[0]]; commits.add(l.get("commit") or data.get("commit", "?")); name = who[m.get("creature", "statue")]
+        im = Image.open(f).convert("RGB"); w, hh = im.size; cut = im.crop((0, round(0.33 * hh), w, round(0.67 * hh)))
+        st = Image.new("RGB", (w, cut.height * 2 + 6), (255, 255, 255)); st.paste(cut, (0, 0)); st.paste(cut.point(lambda v: min(255, v * 4)), (0, cut.height + 6))
+        sf = os.path.join(ROOT, "out/play", f"stack-{c}-{k}{tag}.png"); st.save(sf)
+        def said(q, B):
+            d = B["differs"]; deg = B.get("degreesFromTheMiddle") or 0
+            side = "" if not deg else f", {abs(deg)} degrees to the {'right' if deg > 0 else 'left'} of the middle"
+            if B.get("nothingOfItInThePicture"): what = "no square differs, not even by over 2 of 255 (it is out of the picture, or as dark as what is behind it)"
+            elif d["changed"]: what = f"{d['changed']} square{'' if d['changed'] == 1 else 's'} by {d['meanDifference']} (it {B['itsBrightness']}, behind it {B['behindIt']} of 255)"
+            else: what = f"0 squares (over 2 of 255: {B['fainter']['moreThan2']['squares']} by {B['fainter']['moreThan2']['meanDifference']})"
+            return f"at {B['metresFromThePlayer']} m{side}: {what}" + ("" if B.get("fair") else ", not counted" + (" (behind a post of the green frame)" if B.get("behindAPost") else ""))
+        rest = [said(q, at[q]) for q in reversed(keys) if q != k]
+        box = A["fainter"]["moreThan2"].get("box")
+        where = f" It is {round(box[0] * 100)} to {round(box[2] * 100)} in 100 of the width from the left." if box else ""
+        cells.append({"file": sf, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['room']}). {name}, shown {said(k, A)}.{where}" + (f" Also {'; '.join(rest)}." if rest else "")})
+    if not cells: print("no pictures for", codes); return
+    make({"cols": 2, "title": f"Horror VR Game: a creature stood in the view of a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is the middle third of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, at every place tried. The green bars are the game's own frame.",
+          "cells": cells}, "sheet-hidestood-" + called + tag)
 
 def title(setting="desktop"):
     """The title: before anything is pressed, the first view of the night after the click, and the title as it comes back
@@ -387,4 +431,4 @@ def title(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"title": title, "title-quest": lambda: title("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"title": title, "title-quest": lambda: title("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()

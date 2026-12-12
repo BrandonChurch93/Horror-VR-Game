@@ -71,11 +71,26 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      piece, inside the map's outline and height of it (R['furn'](id) gives the map's entry).
 #                      Rough rooms only. The record says the list (`own_furniture`).
 #   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
+#   OWN = {...}        what the room's own pieces are, by a name for each and a word for what it is (request R170):
+#                      {'wolves': 'stand-in', 'skeleton': 'stand-in'}. It goes into the room's record as it stands
+#                      (`own`), so that whoever reads the record knows a piece made in pieces(R) from a finished
+#                      one. Nothing in this builder or in the game reads it; it changes no built file.
 # The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
 OWN = {}
 OWN_PATH = os.path.join(ROOT, 'pipeline', 'blender', 'rooms', RID + '.py')
 if os.path.exists(OWN_PATH):
     exec(compile(open(OWN_PATH).read(), OWN_PATH, 'exec'), OWN)
+# what the room's own pieces are (OWN in its file, request R170): into the record as it stands
+OWN_SAYS = OWN.get('OWN')
+if OWN_SAYS is not None:
+    if not isinstance(OWN_SAYS, dict) or not OWN_SAYS or not all(isinstance(k, str) and k for k in OWN_SAYS):
+        raise SystemExit('OWN: the file of %s gives %r; it is names with what each piece is, as {\'wolves\': \'stand-in\'}' % (RID, OWN_SAYS))
+    try:
+        json.dumps(OWN_SAYS, sort_keys=True, allow_nan=False)
+    except (TypeError, ValueError) as err:
+        raise SystemExit('OWN: what the file of %s gives cannot be written into its record (%s)' % (RID, err))
+    if 'pieces' not in OWN:
+        raise SystemExit('OWN names %s, and the room\'s file has no pieces(R) that makes them' % ', '.join(sorted(OWN_SAYS)))
 ROUGH = bool(OWN.get('ROUGH')) or opt.get('rough') == '1'      # --rough 1: a try of a room that has no file yet (with --out elsewhere)
 MOULD = tuple(OWN.get('MOULDINGS', ('skirting', 'cornice', 'surround') if ROUGH else ('skirting', 'dado', 'cornice', 'surround', 'panels')))
 # the name of the rough surface each of the four parts wears
@@ -2368,6 +2383,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry['own_furniture'] = sorted(OWN_FURNITURE)
         if LAYOUT['size'] != 512:
             entry['sheet'] = LAYOUT['size']
+    if OWN_SAYS:    # what the room's own pieces are, as its file says it (request R170)
+        entry['own'] = OWN_SAYS
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
         if was.get(kept, {}).get('room_sha256') == report['sha256']:
             entry[kept] = was[kept]
