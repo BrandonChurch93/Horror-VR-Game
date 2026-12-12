@@ -314,6 +314,69 @@ def faults(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}, drawn {' and '.join(sorted(looks))}. The player's whole view, stood at the fault by the tests' own put and facing it, before E is held; the fault is broken. PASS or FAIL is the fault's line in the check (starts, effect, the hold, the job sheet), not a mark for the picture. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-faults" + tag)
 
+def hidesee(setting="desktop"):
+    """Ruling of Dec 12, 8:17 AM MT: from inside a hide, flashlight off, a creature in the view can be made out. One row a
+    spot: the view with the creature 3 m off as the player gets it (cut to the middle third of the picture's height, where
+    the hide's opening is), and the same brightened four times. The lines are read from the file given with --from, or from
+    the record; --codes=H11,H22 picks the spots, --called=name names the sheet, --of="..." says whose rooms they are."""
+    tag = "" if setting == "desktop" else "-" + setting
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
+    by = {l["id"]: l for l in data["lines"] if l["kind"] == "hidesee" and l.get("setting", "desktop") == setting}
+    names = {h["code"]: h for h in PLAY["things"]["hides"]["things"]}
+    codes = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--codes=")), [c for c in by if c != "errors"])
+    called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
+    who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
+    cells = []; commits = set(); CUT = [0, 0.33, 1, 0.67]
+    for c in codes:
+        l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
+        near = at.get("3m") or at.get("6m")
+        if not l or not near or not near.get("differs"): continue
+        h = names[c.split("-")[0]]; commits.add(l.get("commit") or data.get("commit", "?")); name = who[m.get("creature", "statue")]
+        f = os.path.join(ROOT, near["pictures"][0])
+        if not os.path.exists(f): continue
+        def said(A):
+            d = A["differs"]
+            return f"{A['metresFromThePlayer']} m off, {round(A['degreesOffTheMiddleOfTheView'])} degrees from the middle of the view: {d['changed']} squares differ by more than 12 of 255 with it and without it" + (f", by {d['meanDifference']} on average (it {A['itsBrightness']}, behind it {A['behindIt']} of 255)" if d["changed"] else "") + f" ({A['fainter']['moreThan2']['squares']} by more than 2)"
+        both = [said(at[k]) for k in ("6m", "3m") if at.get(k) and at[k].get("differs")]
+        box = (near["fainter"]["moreThan2"].get("box") or None)
+        where = f" {name} is between {round(box[0] * 100)} and {round(box[2] * 100)} in 100 of the width from the left." if box else ""
+        cells.append({"file": f, "crop": CUT, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['kindName']}, {h['room']}), seed {m['seed']}. {name} {near['metresFromThePlayer']} m from the hidden player, coming to the spot; flashlight off, room dark. As the player gets it. " + " ".join(f"At {b}." for b in both) + " Made out means 12 squares or more, by 16 or more."})
+        cells.append({"file": f, "crop": CUT, "gain": 4, "words": "The same picture brightened four times." + where + " The two green bars are the game's."})
+    if not cells: print("no pictures for", codes); return
+    make({"cols": 2, "title": f"Horror VR Game: a creature seen from inside a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. Each picture is the middle third of the player's whole view (the rest is the black of the hiding spot). The creature is not stood by the check: it is led to the spot by sight and comes on by its own rules; the clock is stopped for the picture. The measure and its bar are the check's own, not the kit's. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-hidesee-" + called + tag)
+
+def title(setting="desktop"):
+    """The title: before anything is pressed, the first view of the night after the click, and the title as it comes back
+    after a catch and after dawn (those two pictures are the ones of the catch and dawn sheets). The flow's lines are read
+    from the file given with --from (a run with --shots kept out of the record with --to), or from the record."""
+    tag = "" if setting == "desktop" else "-" + setting
+    src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
+    data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
+    fl = {l["id"]: l for l in data["lines"] if l["kind"] == "flow" and l.get("setting", "desktop") == setting}
+    t, st = fl.get("title"), fl.get("start"); cells = []; commits = set()
+    def com(l): return l.get("commit") or data.get("commit", "?")
+    if t and os.path.exists(pic("flow-title" + tag)):
+        m = t["measured"]; commits.add(com(t))
+        cells.append({"file": pic("flow-title" + tag), "words": f"{t['result']}. The title, before anything is pressed. The name Horror VR Game is on it: {'yes' if m.get('name') else 'no'}. The line that says how to start: {'yes' if m.get('startLine') else 'no'}. Keys listed: {m.get('keysListed')}."})
+    if st and os.path.exists(pic("flow-start" + tag)):
+        m = st["measured"]; commits.add(com(st))
+        cells.append({"file": pic("flow-start" + tag), "words": f"{st['result']}. After one click: the night. The player is at {m.get('at')}, the desk is at {m.get('desk')} ({m.get('room')}); the game's clock says {m.get('clock')}; flashlight {'on' if m.get('flashlightNow') else 'off'}; the mouse is held by the game: {'yes' if m.get('pointerLock') else 'no'}."})
+    c = BY.get(("catch", "statue-seen", setting)) or BY.get(("catch", "statue", setting))
+    if c and os.path.exists(pic("catch-statue-seen-title" + tag)):
+        tt = (c.get("measured") or {}).get("title") or {}; commits.add(com(c))
+        cells.append({"file": pic("catch-statue-seen-title" + tag), "words": f"The title as it comes back after a catch by the Statue. Its line on the night, the game's words: '{tt.get('lineOnTheNight')}'. Read from the picture: {'yes' if tt.get('readFromThePicture') is True else tt.get('readFromThePicture')}."})
+    d = BY.get(("dawn", "win", setting))
+    if d and os.path.exists(pic("dawn-title" + tag)):
+        tt = (d.get("measured") or {}).get("title") or {}; commits.add(com(d))
+        cells.append({"file": pic("dawn-title" + tag), "words": f"The title as it comes back after dawn. Its line on the night, the game's words: '{tt.get('lineOnTheNight')}'. Read from the picture: {'yes' if tt.get('readFromThePicture') is True else tt.get('readFromThePicture')}."})
+    if not cells: print("no pictures for the title sheet"); return
+    make({"cols": 2, "title": f"Horror VR Game: the title ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))} (the pictures of the title after a catch and after dawn are those of the catch and dawn sheets, taken on the commits of their lines). The whole view of the player. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-title" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"title": title, "title-quest": lambda: title("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
