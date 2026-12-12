@@ -45,7 +45,7 @@ export function installXR(o) {
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
   const hide = makeHide({ scene, dim: () => (Number.isFinite(live.stage?.hide?.dim) ? live.stage.hide.dim : XR.hide.dim) });                          // the dark of a hiding spot, standing in the world
-  const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
+  const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
   // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
   const probe = makeHeadsetProbe({ renderer, scene, camera, session, words, applyView: o.applyView, tier: o.tier, drawn: () => doors() });
