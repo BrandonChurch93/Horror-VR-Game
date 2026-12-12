@@ -49,6 +49,19 @@ export const XR = {
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
     gain: 1,           // the thing leaves at the hand's speed times this (1: as fast as the hand)
   },
+  hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out
+    far: 0.5,          // m from the spot's place to the opening
+    room: 0.6,         // m from the spot's place to the shell's sides and back
+    shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it (a slot at the height of the eyes)
+    open: { wide: 1.2, tall: 0.16 },   // m: the opening of the others (under, among, behind something soft)
+    soft: 0.05,        // m: round the opening the black comes in over this
+    dim: 0.25,         // only where config/rules.json has no `stage.hide.dim` (it comes with night-07): how black the pane in the opening is (0 clear, 1 black)
+    leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
+    leanTo: 0.35,      // m: black, before the head could reach the shell
+    turn: true,        // on getting in, under the black, the head is turned to look out of the opening (the page turns its view the same way).
+                       // The one switch for it: ?xrhideturn=0 for a visit turns it off; then the player gets in facing the back of the shell
+                       // and turns round himself. Whether the turn under black is comfortable is UNKNOWN: nobody on the build has a headset
+  },
   tablet: {            // the game's tablet in the left hand (hands.js)
     up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
     inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for
@@ -67,6 +80,7 @@ export const XR = {
   words: {             // the game's screens and prompts, drawn on a board in the world (words.js)
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
+    long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
@@ -80,5 +94,6 @@ export function readOptions(search = (typeof location !== 'undefined' ? location
   if (+p.get('xrturnspeed') > 0) XR.turn.smooth = +p.get('xrturnspeed');
   if (+p.get('xrsnap') > 0) XR.turn.snap = +p.get('xrsnap');
   if (p.get('xredge') === '1') XR.edge.on = true;
+  if (p.get('xrhideturn') === '0') XR.hide.turn = false;
   return XR;
 }

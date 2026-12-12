@@ -7,6 +7,9 @@ import { makeHands } from './hands.js';
 import { makeWords } from './words.js';
 import { makeTune } from './tune.js';
 import { makeVeil } from './veil.js';
+import { makeHide } from './hide.js';
+import { makeHeadsetProbe } from './probe.js';
+import { tick, share } from '../core/pace.js';
 import { XR, readOptions } from './numbers.js';
 import sightUrl from '../../data/sight.u8?url';
 import SHOW from '../../config/showcase.json';
@@ -41,12 +44,15 @@ export function installXR(o) {
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
+  const hide = makeHide({ scene, dim: () => (Number.isFinite(live.stage?.hide?.dim) ? live.stage.hide.dim : XR.hide.dim) });                          // the dark of a hiding spot, standing in the world
   const tune = makeTune({ scene });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
+  // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
+  const probe = makeHeadsetProbe({ renderer, scene, camera, session, words, applyView: o.applyView, tier: o.tier, drawn: () => doors() });
 
   // counts, for the check and for the cuts
   const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0 };
-  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null;
+  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free';
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
@@ -87,12 +93,15 @@ export function installXR(o) {
     input.reset(); hands.reset(); placed = false; phaseWas = null; wish.flashlight = !!gb.state.torch;
     s.addEventListener('visibilitychange', () => visibility(s));
     if (Number.isFinite(HX?.rate) && s.updateTargetFrameRate && [...(s.supportedFrameRates ?? [])].includes(HX.rate)) s.updateTargetFrameRate(HX.rate).catch(() => {});
+    pace.asked = null;
+    if (probe.state.page) probe.start(s);
   });
   session.on('leave', () => {
     if (tierBefore && tierBefore !== 'quest') o.setTier(tierBefore);
     tierBefore = null;
     button.textContent = 'Enter VR';
-    veil.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
+    probe.stop();
+    veil.hide(); hide.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
@@ -108,6 +117,7 @@ export function installXR(o) {
     if (session.presenting) session.leave();
     else session.enter().then(() => { button.textContent = 'Leave VR'; }).catch((err) => { if (o.note) o.note.textContent = 'Could not enter VR: ' + err.message; });
   });
+  if (probe.state.page) button.style.zIndex = '901';         // the page's own probe panel (900) covers the page when its walk is done
   document.body.appendChild(button);
   session.supported().then((yes) => { if (yes) button.style.display = 'block'; });
 
@@ -152,6 +162,23 @@ export function installXR(o) {
     catchAim = { yaw, pitch };
   }
 
+  // Holding the pace (R61, src/core/pace.js). In a headset the page's own picture times stop, so the pace is told of each
+  // headset frame here, and each eye is asked to be drawn at the share it answers: one view.requestViewportScale(share())
+  // for each eye, each frame. The headset takes it up at the next frame (STATED, the WebXR rules). Whether Meta's browser
+  // does through three.js is UNKNOWN; the emulator takes the number and draws the eye at the same size (MEASURED, xrtest).
+  // The time: main.js hands frame() the seconds between two frames; summed they are the times the headset gave, less
+  // where the sum began, and the pace only ever looks at the time between two. Not told while the night holds (the
+  // headset off, its menu up): those are not pictures of play, and the gap is passed over as a pause.
+  const pace = { ms: 0, ticks: 0, asked: null, asks: 0, can: null };
+  function paceFrame(pose, dt) {
+    pace.ms += dt * 1000;
+    if (seen.now !== 'visible') return;
+    tick(pace.ms); pace.ticks++;
+    const k = share();
+    for (const view of pose.views) { pace.can = typeof view.requestViewportScale === 'function'; if (pace.can) view.requestViewportScale(k); }
+    if (k !== pace.asked) { pace.asked = k; pace.asks++; }
+  }
+
   // one frame in the headset
   const _hq = new THREE.Quaternion(), _he = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
   const lowered = () => wish.crouch || (gb.state.phase !== 'free' && G.phase === 'night' && gb.hides[gb.state.hidden]?.posture === 'crouch');
@@ -161,6 +188,7 @@ export function installXR(o) {
     const pose = f && space ? f.getViewerPose(space) : null;
     n.pictures++;
     if (pose) {
+      paceFrame(pose, dt);
       const t = pose.transform;
       _he.setFromQuaternion(_hq.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w));
       body.setHead(t.position.x, t.position.y, t.position.z, _he.y, _he.x);
@@ -192,6 +220,7 @@ export function installXR(o) {
       // (The tablet draws a camera's picture in there: the game itself keeps the headset's eyes out of that one drawing, R29.)
       const v = G.frame(clock.alpha);
       flatView = v;
+      if (stoodAt) { const c = G.creatures.rigs[stoodAt.who].root; c.position.x = stoodAt.x; c.position.z = stoodAt.z; c.rotation.y = stoodAt.yaw; c.visible = true; }   // the check's door `stand`
       const ph = G.phase;
       if (ph !== phaseWas) {
         // the title and dawn are views of the game's own choosing: the head is stood there, facing the way the game looks
@@ -201,6 +230,12 @@ export function installXR(o) {
       }
       const hiding = ph === 'night' && (gb.state.phase === 'entering' || gb.state.phase === 'exiting');
       if (hiding) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
+      // Getting into a hiding spot: under the black of that cut the head is turned to the way out, as a person turns round
+      // getting into a cupboard. The player used the spot facing it, and would else stand in there looking at its back.
+      const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
+      // One switch (XR.hide.turn, on unless ?xrhideturn=0). Getting out turns nothing back.
+      if (spot && hidWas === 'free') { if (XR.hide.turn) body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
+      hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
       session.rig.rotation.set(0, r.yaw, 0);
@@ -213,15 +248,19 @@ export function installXR(o) {
       wish.panel.on = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look });
       const eye = renderer.xr.getCamera().cameras[0];
-      veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, hidden: ph === 'night' && gb.state.phase === 'hidden' ? 1 : 0,
-        tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
+      veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
+      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.eye });
     }
     renderer.info.reset();
     renderer.clear();
     renderer.render(scene, camera);
-    if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }   // with the state of the frame that was read
-    if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
+    doors();
     return true;
+  }
+  // the check's doors, asked after a picture is drawn: the eyes' numbers or the picture itself, with the state of the frame that was read
+  function doors() {
+    if (probeWanted) { const done = probeWanted; probeWanted = null; done({ ...readEyes(), state: state() }); }
+    if (pictureWanted) { const p = pictureWanted; pictureWanted = null; p.done({ url: renderer.domElement.toDataURL(p.type, p.quality), state: state() }); }
   }
 
   // The game's own flashlight, held where the right hand is and pointed where it points.
@@ -242,7 +281,7 @@ export function installXR(o) {
   }
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
-  let probeWanted = null, pictureWanted = null;
+  let probeWanted = null, pictureWanted = null, stoodAt = null;
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
     const gl = renderer.getContext(), s = session.session;
@@ -321,10 +360,14 @@ export function installXR(o) {
       hands: { near: hands.state.near, canTake: hands.state.canTake, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
         tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt },
       veil: { ...veil.state, cut },
+      hide: { ...hide.state, look: deg(hide.state.look) },
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
       tablet: { shown: G.tablet.shown, eyes: tabletInEyes() },
       headset: { ...headset, foveation: session.presenting ? renderer.xr.getFoveation() ?? null : null, rate: session.session?.frameRate ?? null },
       seen: { ...seen },
+      // holding the pace: the share asked of each eye, how often it changed, and the size each eye was drawn at
+      pace: { share: share(), asked: pace.asked, asks: pace.asks, ticks: pace.ticks, can: pace.can, eyes: session.presenting ? renderer.xr.getCamera().cameras.map((e) => [e.viewport.z, e.viewport.w]) : [] },
+      probe: { ...probe.state },
       words: { ...words.state, at: words.where() },
       tune: tune.report(),
       catch: cr ? { who, shown: cr.root.visible, head: ch.toArray(), aim: catchAim, steps: n.caughtSteps } : null,
@@ -345,6 +388,9 @@ export function installXR(o) {
     }),
     // for the check only: stands the body at a place (the game's own test door, game.put) with the head over it, looking `lookDeg`
     place: (x, z, lookDeg = 180) => { const ok = G.put(x, z); if (ok) body.place(x, z, THREE.MathUtils.degToRad(lookDeg)); return ok && state(); },
+    // for the check only: a creature's stand-in is drawn at a place of the check's choosing, facing `yawDeg`, in every picture until
+    // stand() is called with nothing. The night knows nothing of it: the creature itself is where the rules have it.
+    stand: (who = -1, x = 0, z = 0, yawDeg = 0) => { stoodAt = who >= 0 ? { who, x, z, yaw: THREE.MathUtils.degToRad(yawDeg) } : null; return !!stoodAt; },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
@@ -353,5 +399,5 @@ export function installXR(o) {
     wake: (only = -1) => { const s = G.session; if (!s || s.over) return false; for (const c of s.night.C) if (!c.awake && (only < 0 || c.i === only)) c.wakeAt = 0; return true; },     // all of them, or the one named (0 the Statue)
   };
 
-  return { frame, session, input, body, hands, words, veil, source };
+  return { frame, session, input, body, hands, words, veil, hide, source };
 }
