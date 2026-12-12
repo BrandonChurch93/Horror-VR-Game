@@ -88,3 +88,5 @@ With more than one, join them with `&`: `?xrturn=snap&xrsnap=45`.
 ## Tell the builder
 
 After the first try, these are the things nobody could measure without a headset: does turning or walking make you feel ill; do doors, cases and creatures look the right size; are the three speeds right; is the flashlight where your hand is; do the drawn hands sit where your own are, and do they point the way yours do; does a thing you throw go where you meant, and as far; can you read the boards; can you read the whole tablet, and both lines under its picture, with your hand held up where it is easy to hold.
+
+One more, for the Statue: stand so that it is behind you or to your side, look at something else, and hold the flashlight on it with your right hand while your left hand holds its trigger. How far round can your arm keep the light on it (to the side, behind your shoulder, across your body), and for how many seconds? And does the light stay where you point it when your hand is out of the headset's sight? The check has only an emulated hand, which reaches any angle.

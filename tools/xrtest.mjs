@@ -30,7 +30,7 @@ const check = (name, ok, measured, note = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${typeof measured === 'string' ? measured : JSON.stringify(measured)}${note ? '  (' + note + ')' : ''}  [${went.pictures} pictures, ${went.steps} steps]`);
 };
 const r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
-const turnApart = (p, q) => Math.abs(((p - q + 540) % 360) - 180);
+const turnApart = (p, q) => Math.abs(((((p - q + 540) % 360) + 360) % 360) - 180);      // right for turns wound any number of times round, either way
 const rad = (d) => (d * Math.PI) / 180, degOf = (v) => (v * 180) / Math.PI;
 
 const site = await serve({ dist: !!a.dist });
@@ -165,8 +165,11 @@ try {
     `every line is the game's own, as the page has it now: ${titleSame}; with the headset on, the game's words name the headset's buttons (src/game/input.js, WORDS.headset): the way to start reads "${pageNow.start}"`);
   // the check's night: nothing wakes until the check asks, and the first fault comes 2 s in. These are the numbers in force
   // (the ones the tuning panel changes), set for this page only; config/rules.json is not touched.
-  await xr(() => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; });
-  out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', note: 'the numbers in force for this page only; config/rules.json is not touched' };
+  // The Statue walks 0.8 m/s in the check's night, not its own 3.2: the check takes the hand's beam off it and puts it back, and it
+  // can only do that from one picture to the next, which here is up to two seconds of the night.
+  const STATUE_SLOW = 0.8;
+  await xr((slow) => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; R.statue.chase = slow; }, STATUE_SLOW);
+  out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', statueChase: STATUE_SLOW, note: 'the numbers in force for this page only; config/rules.json is not touched' };
   st = await until((s) => s.counts.titleSteps >= 60 * N.words.startAfter + 2, 600);
   await button('right', 'trigger', 1); st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
   // the state and the rules' own count, read at the same instant (the page does not stand still between two questions)
@@ -719,9 +722,11 @@ try {
   await shot('tuning');
   // the stick held to the right goes on by itself: one step at the push, then more without letting go
   const STEP = up2.tune.row.value - up1.tune.row.value;
-  await stick('left', 1, 0); const heldUp = await until((s) => s.tune.row?.value >= up2.tune.row.value + 3 * STEP - 1e-9, 3000, 1); await stick('left', 0, 0); await after(1);
-  const heldBy = Math.round((heldUp.tune.row.value - up2.tune.row.value) / STEP);
-  let heldBack = heldUp; for (let i = 0; i < heldBy; i++) heldBack = await flick(-1, 0);
+  await stick('left', 1, 0); const heldUp = await until((s) => s.tune.row?.value >= up2.tune.row.value + 3 * STEP - 1e-9, 3000, 1); await stick('left', 0, 0);
+  // the stick is let go a picture later than the check saw the third step, and one more step may have come by then: the count is
+  // read after it has been let go
+  const letGo = await after(3), heldBy = Math.round((letGo.tune.row.value - up2.tune.row.value) / STEP);
+  let heldBack = letGo; for (let i = 0; i < heldBy; i++) heldBack = await flick(-1, 0);
   // while the panel is up the stick does not walk the body, and the trigger uses nothing
   const stoodStill = Math.hypot(up2.game.x - tn0.game.x, up2.game.z - tn0.game.z);
   // away with it, and walk: the new speed is the game's
@@ -740,7 +745,7 @@ try {
       && heldOpen.tune.open && heldOpen.tune.presses === 0 && heldBy >= 3 && heldBack.tune.row.value === up2.tune.row.value
       && stoodStill < 0.001 && !tn3.tune.open && Math.abs(newSpeed - (RULES.player.walk + 0.5)) < 0.01 && overBody < 0.001 && dn2.tune.row.value === RULES.player.walk && backTo === RULES.player.walk && !tn4.tune.open && !tn4.tune.shown,
     pagePanel ? `A alone, held ${oneOnly.step - tn0.step} steps: nothing; A and B held: the board came up, \"${tn2.tune.title}\", ${r(tnV.far, 2)} m away, ${r(tnV.off, 0)} degrees off the middle of the view; it has every row of the page's panel: ${allThere} (${pagePanel.labels.length} numbers, ${pagePanel.buttons.length} buttons); the page's own panel is still hidden: ${!pagePanel.shown}; it came up on the row \"${String(heldOpen.tune.row?.label).slice(0, 24)}\" with the left trigger already held: ${heldOpen.tune.presses} presses; `
-      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the stick then held to the right: ${heldBy} steps more without letting go (to ${heldUp.tune.row?.value}, in ${heldUp.step - up2.step} steps of the game), and ${heldBy} flicks back: ${heldBack.tune.row?.value}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
+      + `left stick down to \"${String(sw0.tune.row?.label).slice(0, 12)}...\": left trigger: ${sw0.tune.row?.value} -> ${sw1.tune.row?.value} -> ${sw2.tune.row?.value}; down to \"${walkRow.tune.row?.label}\": ${walkRow.tune.row?.value}, stick right twice: ${up1.tune.row?.value}, ${up2.tune.row?.value}; the numbers in force: ${inForce.rules}; the stick then held to the right: ${heldBy} steps more without letting go (to ${letGo.tune.row?.value}, in ${heldUp.step - up2.step} steps of the game), and ${heldBy} flicks back: ${heldBack.tune.row?.value}; the page's field: ${inForce.field}; the night's log: ${JSON.stringify(inForce.log)}; `
       + `the body moved ${r(stoodStill * 1000, 2)} mm while the stick worked the panel; A and B held again: the board went; walking then: ${r(newSpeed, 3)} m/s, the head ${r(overBody * 1000, 2)} mm from over the body; set back: ${backTo} m/s`
       : 'the page has no tuning panel',
     'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check.');
@@ -782,7 +787,7 @@ try {
     await xr(([P, y, p]) => { const c = window.__headset.controllers.right; c.position.set(...P); c.quaternion.set(Math.cos(y) * Math.sin(p), Math.sin(y) * Math.cos(p), -Math.sin(y) * Math.sin(p), Math.cos(y) * Math.cos(p)); }, [RP, y, p]);
   };
   let sta = null;
-  const rulesStatue = await xr(() => window.__gameXR.rules.statue.chase);
+  const rulesStatue = RULES.statue.chase;
   {
     const S0 = await statueOf(), tried = [];
     let stood = null;
@@ -816,8 +821,8 @@ try {
       }
       await headTo(0, 1.7, 0); await after(3);
       // away from it, then on it again. The whole of this is done in the page, a step at a time, so that the hand is back on the Statue
-      // at the next picture after it has come a metre: it runs 3.2 m/s, and at this emulator's picture rate (one or two a second with
-      // the Statue in view) it comes some metres between two pictures. So the body stands 12 m from it if the hall lets it.
+      // at the next picture after it has come a metre. The emulator's pictures can be two seconds of the night apart here, which is why
+      // the Statue walks 0.8 m/s in the check's night and the body stands 12 m from it if the hall lets it.
       const run = await xr(async ([RP, tall]) => {
         const X = window.__gameXR, hand = window.__headset.controllers.right, rad = Math.PI / 180;
         const statue = () => window.__game.night().creatures[0];
@@ -850,7 +855,7 @@ try {
       + (sta.stoodAt ? `lit after ${sta.stopIn} steps (it ran on ${r(sta.ranOn, 2)} m in them), then it stood ${r(sta.last.far, 2)} m away and moved ${r(sta.stillAgain, 3)} m in ${sta.stoodFor} steps; ` : 'the rules never said lit; ')
       + `the head turned ${r(sta.headStill, 3)} degrees through all of it; the game was at: ${sta.phases.join(', ')}`
       : `no place with a clear line to the Statue could be stood at (it was at ${sta?.statue ? r(sta.statue.x, 1) + ', ' + r(sta.statue.z, 1) : '?'})`,
-    `only the right hand moved between the three: before night-06 the rules tested the way the body faces, which here is the way the head looks, and the Statue would have stood still throughout. While the hand was away and back the looks were taken in the page, one each picture, so that the hand was back on it at the next picture after it had come a metre; it runs ${rulesStatue} m/s, so how far it comes between two pictures is the emulator's picture rate and not the game's`);
+    `only the right hand moved between the three: before night-06 the rules tested the way the body faces, which here is the way the head looks, and the Statue would have stood still throughout. While the hand was away and back the looks were taken in the page, one each picture, so that the hand was back on it at the next picture after it had come a metre. For the check's night the Statue walks ${STATUE_SLOW} m/s, not its own ${rulesStatue} m/s (this page only; config/rules.json is not touched): the emulator's pictures are up to two seconds of the night apart and at its own speed it reached the player between two of them`);
 
   // ---- the catch ----
   // The check wakes the creatures and stands the body by one with the flashlight off and the head turned well away.
