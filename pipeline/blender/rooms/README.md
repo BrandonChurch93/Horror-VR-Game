@@ -90,12 +90,19 @@ A room's file may ask for small lamps:
 
 ```
 LAMPS = [{'kind': 'yard', 'at': (x, y, z)}]      # x, z as on the map; y is the height of the light itself
+LAMPS = [{'kind': 'night', 'door': 'D15'}]       # over that door of the room, placed by the builder
 ```
 
 Each is baked into the room's light sheet and air as a third pass, with its shadows. Nothing of it is live and it
 costs no draw call. A kind's colour and strength are in `config/showcase.json`, `look.lamps`; a room never sets its
-own. `--lamp kind:x,y,z`, `--lamp-color`, `--lamp-candela` and `--lamp-back-samples` are for a try into another
-folder (`--out`) and are refused for `public/rooms`.
+own. `--lamp kind:x,y,z`, `--lamp-color`, `--lamp-candela`, `--lamp-back-samples` and `--lamp-clamp` are for a try into
+another folder (`--out`) and are refused for `public/rooms`.
+
+What comes back off the room from a lamp is grainy at the bake's own 64 paths a texel: single bright hits stood on
+the sheet as pale blotches. A kind carries its own cure in `look.lamps`: `back` (that many paths for the lamp's
+bounce; the yard lantern has 512, which adds 77 s to the Paintings gallery's bake on four threads, 153 s in place of
+76) or `clamp` (a cap on any one path; the night light has it, because its shade's inside is hundreds of times
+brighter than its pool and more paths do not cure that). A room with both kinds takes both.
 
 `yard` (ruled by the lead Dec 12, request R92: cold `#a9c0ff`, 0.8 cd): an old hooded lantern on a bracket, hung
 OUTSIDE the building over the head of a window. Put it 0.75 m out from the wall line, over the middle of the window,
@@ -112,6 +119,16 @@ keeps the light a pool under the window, not a fill. Three things go with it, al
 
 A room with a window in an outside wall is built once more for this, with or without a lantern. A room without
 such a window gets nothing from `yard`.
+
+`night` (a working lamp of the rough pass, Dec 12; cold `#a9c0ff`): an old night light in a scoop shade on the wall
+over a door, for a room without a window. Name the door by its code on the map (`data/map.json`); the builder puts
+the light over the door's middle, `above` metres over its head and `off` metres out from the room's own wall face,
+and makes the shade and its wall plate in the room's `metal` part. Its strength is set by what it gives the floor
+straight under it (`look.lamps.night.floor`), so a lamp over a 3.5 m arch throws the same pool as one over a 2.1 m
+door. The shade is open downward and to the room, so the light is a pool in front of the door and a patch on the
+door's head, and the far walls and the ceiling get next to nothing. One a room; choose the door by where a creature
+comes in and by what the hides look at. The pool ends at the middle of the wall under the door: the neighbour's half
+of the threshold is the neighbour's sheet and has none of it.
 
 ## Building one
 
