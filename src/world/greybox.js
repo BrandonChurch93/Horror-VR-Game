@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
-import { floorLit, STAND_IN_DECAY } from '../core/play.js';
+import { floorLit, STAND_IN_DECAY, STAND_IN_WINDOW } from '../core/play.js';
 import ROOMS from '../../data/rooms.json';
 
 // The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
@@ -300,6 +300,7 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     if (reaches(x, z, 22)) continue;
     const p = new THREE.PointLight(0x9db8ff, Math.min(14, 1.2 + big * 0.12), 22, 1.6);
     p.position.set(x, Math.min(RID[m.room].ceil - 0.6, 5.2), z);
+    p.userData.window = true;
     lights.add(p);
   }
   for (const g of M.glows) {
@@ -308,8 +309,13 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
     p.position.set(g.x, 1.3, g.y);
     lights.add(p);
   }
-  // a rough room's surfaces know these lights by their fall-off and take them only from inside their own walls
-  for (const p of lights.children) if (!(p.decay < STAND_IN_DECAY)) throw new Error('a stand-in light must fall off by less than ' + STAND_IN_DECAY + ' (core/play.js)');
+  // a rough room's surfaces know these lights by their fall-off and take them only from inside their own walls;
+  // one under a window falls off by less than a glowing thing's, so that a rough room whose baked light holds the
+  // sky through its own windows can leave the windows' stand-in lights out (core/play.js, ownStandIns)
+  for (const p of lights.children) {
+    if (!(p.decay < STAND_IN_DECAY)) throw new Error('a stand-in light must fall off by less than ' + STAND_IN_DECAY + ' (core/play.js)');
+    if (!!p.userData.window !== p.decay < STAND_IN_WINDOW) throw new Error('a window\'s stand-in light, and no other, must fall off by less than ' + STAND_IN_WINDOW + ' (core/play.js)');
+  }
   group.add(lights);
   return { group, rooms: RID };
 }
