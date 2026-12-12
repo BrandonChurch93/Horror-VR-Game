@@ -359,6 +359,10 @@ try {
     }
     if (stf.intent && 'flashlightAim' in stf.intent) given = -99;      // the old shape is gone
   }
+  // the right hand back in front, pointing ahead. (Until xr-06 it was left pointing straight behind for the rest of the
+  // check, so the flashlight lit what was behind the head in every picture and number after this.)
+  const rightAhead = () => xr((p) => { const c = window.__headset.controllers.right; c.position.set(...p); c.quaternion.set(0, 0, 0, 1); }, hands[0].p);
+  await rightAhead(); await after(2);
   out.flashlight = hands;
   check('the flashlight is in the right hand', worstHand < 0.08, `worst distance from the right controller to the game's flashlight ${r(worstHand * 1000, 2)} mm over ${hands.length} hand places`, 'passes under 80 mm: the light sits on the controller\'s pointing ray, which may start a little off the grip');
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
@@ -482,24 +486,38 @@ try {
     await shot('hidden');
     // inside (R63): the opening stands in the world. The head looks out of it on getting in; turned away there is black;
     // a head a little off the body is not black (most spots are inside something that cannot be seen over); leaned far it is
-    const W = wayOut(h.code), inn = { way: W.u, clear: W.clear, mapKind: W.m.kind, room: W.m.room, shell: in2.hide, to: in2.hide.at ? inView(in2, in2.hide.at) : null, wayOff: turnApart(in2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))), solid: solid(W.m.x, W.m.y), torch: in2.game.torch, lit: (await G(() => window.__game.night())).lit };
+    const W = wayOut(h.code), inn = { way: W.u, clear: W.clear, mapKind: W.m.kind, room: W.m.room, dimIn: await xr(() => Number.isFinite(window.__gameXR.rules.stage?.hide?.dim)), shell: in2.hide, to: in2.hide.at ? inView(in2, in2.hide.at) : null, wayOff: turnApart(in2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))), solid: solid(W.m.x, W.m.y), torch: in2.game.torch, lit: (await G(() => window.__game.night())).lit };
     await keep('toward'); inn.toward = await level('toward');
     await headTo(0, 1.7, 0, 90, 0); const tn = await after(3); await keep('turned'); inn.turned = { ...(await level('turned')), off: tn.hide.at ? inView(tn, tn.hide.at).off : null, same: JSON.stringify(tn.hide.at) === JSON.stringify(in2.hide.at) };
     await shot('hidden-turned');
     await headTo(0.05, 1.7, 0); const l1 = await after(40); await headTo(0.4, 1.7, 0); const l2 = await after(40); await headTo(0, 1.7, 0); const l3 = await after(40);
     inn.leans = [l1, l2, l3].map((q) => ({ lean: q.body.lean, dark: q.veil.dark, phase: q.game.phase }));
     // a creature's stand-in (the Statue's) stood 3 m and 6 m out along the way out: the picture with it against the picture without
+    // with the flashlight as the game leaves it in a hide (on, where the right hand points: here out of the opening), and off
     inn.figs = [];
-    if (W.clear) for (const far of [3, 6]) {
-      await xr(([x, z, yw]) => window.__gameXR.stand(0, x, z, yw), [W.m.x + W.u[0] * far, W.m.y + W.u[1] * far, degOf(Math.atan2(-W.u[0], -W.u[1]))]);
-      await after(2); await keep('fig'); await shot(`hidden-statue-${far}m`);
-      await xr(() => window.__gameXR.stand()); await after(2); await keep('none'); await after(2); await keep('none2');
-      inn.figs.push({ far, fig: await apart('fig', 'none'), noise: await apart('none2', 'none') });
+    if (W.clear) for (const light of [true, false]) {
+      if (!light) await press('right', 'trigger');
+      const lt = await after(2);
+      for (const far of [3, 6]) {
+        await xr(([x, z, yw]) => window.__gameXR.stand(0, x, z, yw), [W.m.x + W.u[0] * far, W.m.y + W.u[1] * far, degOf(Math.atan2(-W.u[0], -W.u[1]))]);
+        await after(2); await keep('fig'); await shot(`hidden-statue-${far}m${light ? '' : '-flashlight-off'}`);
+        await xr(() => window.__gameXR.stand()); await after(2); await keep('none'); await after(2); await keep('none2');
+        inn.figs.push({ far, light: lt.game.torch, aimOff: inView(lt, lt.torch.aim).off, fig: await apart('fig', 'none'), noise: await apart('none2', 'none') });
+      }
+      if (!light) { await press('right', 'trigger'); await after(2); }
     }
     await press('left', 'trigger');
     const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
     hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, inn, shellOut: out2.hide.on, slit: in2.hide.on ? 1 : 0, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
       prompt: pr.words.promptLines.at(-1), promptIn: prIn.words.promptLines.at(-1), mean: Math.max(...pic.eyes.map((e) => e.mean)), outPhase: outSt.game.phase, rOut, headOut: Math.hypot(out2.head.x - out2.game.x, out2.head.z - out2.game.z), darkOut: out2.veil.dark };
+    // getting out turns nothing back. And once more with the switch off: the head is not turned on getting in
+    inn.backTurn = turnApart(out2.head.yaw, in2.head.yaw);
+    await xr(() => { window.__gameXR.numbers.hide.turn = false; });
+    const b4 = await state(); await handOn(b4, h.x, h.z); await after(1); await press('left', 'trigger');
+    const inB = await until((q) => q.game.phase === 'hidden', 900, 1), inB2 = await after(10);
+    await press('left', 'trigger'); const outB = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+    await xr(() => { window.__gameXR.numbers.hide.turn = true; });
+    inn.off = { phase: inB.game.phase, out: outB.game.phase, turned: turnApart(inB2.head.yaw, b4.head.yaw), wayOff: turnApart(inB2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))) };
     break;
   }
   out.hide = hid;
@@ -510,15 +528,15 @@ try {
     const q = hid?.inn, pc = (v) => `${r(v * 100, 2)} %`, sh = q?.shell;
     const wideDeg = sh ? 2 * degOf(Math.atan(sh.wide / 2 / N.hide.far)) : 0, tallDeg = sh ? 2 * degOf(Math.atan(sh.tall / 2 / N.hide.far)) : 0, leanDeg = sh ? degOf(Math.atan((sh.wide / 2 + N.hide.leanFrom) / N.hide.far)) : 0;
     check('inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)',
-      !!q && sh.on && q.to && q.to.off < 1 && Math.abs(q.to.far - N.hide.far) < 0.01 && q.wayOff < 1 && q.toward.lit > 0.03 && q.turned.same && q.turned.lit < q.toward.lit / 4 && q.leans[0].dark === 0 && q.leans[1].dark === 1 && q.leans[2].dark === 0 && hid.shellOut === false,
+      !!q && sh.on && q.to && q.to.off < 1 && Math.abs(q.to.far - N.hide.far) < 0.01 && q.wayOff < 1 && q.toward.lit > 0.03 && q.turned.same && q.turned.lit < q.toward.lit / 4 && q.leans[0].dark === 0 && q.leans[1].dark === 1 && q.leans[2].dark === 0 && hid.shellOut === false && q.backTurn < 1 && q.off?.phase === 'hidden' && q.off.out === 'free' && q.off.turned < 1,
       q ? `${hid.name} (${hid.code}, the map calls it "${q.mapKind}"): on getting in the head looks ${r(q.wayOff, 2)} degrees from the spot's way out (from its place to its way in, data/map.json \`hides\`: x, y to ex, ey); the opening is ${r(q.to?.far ?? -1, 2)} m in front of it, ${r(q.to?.off ?? -1, 2)} degrees off the middle of the view, ${sh.wide} m wide and ${sh.tall} m high: ${r(wideDeg, 0)} degrees across and ${r(tallDeg, 0)} up and down from the resting head, and to ${r(leanDeg, 0)} degrees either side with the head leaned ${N.hide.leanFrom} m; `
-        + `lit pixels of the left eye looking out: ${pc(q.toward.lit)} (mean level ${r(q.toward.mean, 1)} of 255); with the head turned 90 degrees: ${pc(q.turned.lit)}, the opening ${r(q.turned.off ?? -1, 1)} degrees off the view and at the same place on the map: ${q.turned.same}; the spot's place cannot be seen over on the map: ${q.solid}; the head ${r(q.leans[0].lean, 2)} m off the body: darkness ${q.leans[0].dark}; ${r(q.leans[1].lean, 2)} m off: darkness ${q.leans[1].dark}; back: ${q.leans[2].dark}; after getting out the shell is up: ${hid.shellOut}` : 'no hiding spot was entered',
+        + `lit pixels of the left eye looking out: ${pc(q.toward.lit)} (mean level ${r(q.toward.mean, 1)} of 255); with the head turned 90 degrees: ${pc(q.turned.lit)}, the opening ${r(q.turned.off ?? -1, 1)} degrees off the view and at the same place on the map: ${q.turned.same}; the spot's place cannot be seen over on the map: ${q.solid}; the head ${r(q.leans[0].lean, 2)} m off the body: darkness ${q.leans[0].dark}; ${r(q.leans[1].lean, 2)} m off: darkness ${q.leans[1].dark}; back: ${q.leans[2].dark}; after getting out the shell is up: ${hid.shellOut}, and the head looks ${r(q.backTurn, 2)} degrees from where it looked inside (no turn back); with the switch off (\`hide.turn\` in src/xr/numbers.js, ?xrhideturn=0) and in again: ${q.off?.phase}, the head ${r(q.off?.turned ?? -1, 2)} degrees from where it looked before getting in, ${r(q.off?.wayOff ?? -1, 0)} degrees from the way out; out again: ${q.off?.out}` : 'no hiding spot was entered',
       'what is left lit with the head turned away is the board with the prompt. Before this the dark was a band fixed to the head; and a head not exactly over the body would have been black in every spot that is inside something (20 of the 23): the emulator\'s head is exactly over it, a real one never is');
-    const figs = q?.figs ?? [], seenAll = figs.length === 2 && figs.every((f) => f.fig.n >= 50 && f.noise.n < f.fig.n / 10);
+    const figs = q?.figs ?? [], seenAll = figs.length === 4 && figs[0].light && !figs[2].light && figs.every((f) => f.fig.n >= 50 && f.noise.n < f.fig.n / 10);
     check('a creature outside a hiding spot is seen through the opening (R63)', seenAll,
-      figs.length ? `${hid.name} (${hid.code}) in the ${q.room}, room light on there: ${q.lit.includes(q.room)}; room lights on in the building: ${q.lit.length ? q.lit.join(', ') : 'none'}; flashlight on: ${q.torch}; the pane ${N.hide.dim} black; the Statue's stand-in stood on the way out, the picture with it against the picture without (left eye, ${figs[0].fig.of} pixels): `
-        + figs.map((f) => `${f.far} m out: ${f.fig.n} pixels differ by more than 3 of 255, mean level ${r(f.fig.a, 1)} with the figure against ${r(f.fig.b, 1)} behind it (two pictures without it differ in ${f.noise.n} pixels)`).join('; ') : `no hiding spot with 6.5 m of free floor on its way out could be entered${q ? ` (${hid.name})` : ''}: NOT MEASURED`,
-      'passes when the figure changes at least 50 pixels at both distances and the picture without it stands still. The figure is told by being darker than the wall behind it. Whether an eye in a headset makes it out is UNKNOWN; the number that dims the view is not changed here');
+      figs.length ? `${hid.name} (${hid.code}) in the ${q.room}, room light on there: ${q.lit.includes(q.room)}; room lights on in the building: ${q.lit.length ? q.lit.join(', ') : 'none'}; the pane ${q.shell.dim} black (${q.dimIn ? '`stage.hide.dim` in config/rules.json, the page\'s own number' : 'config/rules.json has no `stage.hide.dim` yet: the 0.25 in src/xr/numbers.js stands in for it'}); the Statue's stand-in stood on the way out, the picture with it against the picture without (left eye, ${figs[0].fig.of} pixels): `
+        + [true, false].map((on) => `flashlight ${on ? `on, the right hand pointing out of the opening (${r(figs[0].aimOff, 0)} degrees off the middle of the view)` : 'off'}: ` + figs.filter((f) => f.light === on).map((f) => `${f.far} m out: ${f.fig.n} pixels differ by more than 3 of 255, mean level ${r(f.fig.a, 1)} with the figure against ${r(f.fig.b, 1)} without it (two pictures without it differ in ${f.noise.n} pixels)`).join('; ')).join('. ') : `no hiding spot with 6.5 m of free floor on its way out could be entered${q ? ` (${hid.name})` : ''}: NOT MEASURED`,
+      'passes when the figure changes at least 50 pixels at both distances, with the flashlight on and off, and the picture without it stands still. Whether an eye in a headset makes it out is UNKNOWN; the number that dims the view is not changed here');
   }
 
   // a thing taken and thrown: the throw is the left hand's own swing
@@ -995,6 +1013,84 @@ try {
   const kinds = [...new Set(warned.map((w) => w.text))];
   check('no page error', errors.length === 0, `${errors.length ? errors.join(' | ') : '0 errors'}; ${warned.length} warnings${kinds.length ? `: ${kinds.map((k) => `"${k}" ${warned.filter((w) => w.text === k).length} times (at step ${warned.filter((w) => w.text === k).map((w) => `${w.step}${w.presenting ? ' in VR' : ' flat'}`).join(', ')})`).join('; ')}` : ''}`, 'a warning does not fail the check; where each came from is in out/xrtest.json');
   await page.close();
+  mustBe = null;
+
+  // ---- other pages, one for each thing that needs a page started another way ----
+  const SHOWCFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
+  const fresh = (st) => { seen = { pictures: st?.counts?.pictures ?? 0, step: st?.step ?? 0 }; };   // a new page counts from nothing
+  const lost = (n) => (n === 1 ? '1 program' : `${n} programs`);
+
+  // holding the pace in the headset (R61). A page driven by a test tool holds no pace unless asked: ?pace=1
+  {
+    mark = { pictures: 0, step: 0 }; seen = mark;
+    const o = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed, pace: 1 }, size), pg = o.page;
+    const P = async () => { const q = await pg.evaluate(() => ({ play: window.__play.pace(), st: window.__gameXR.state() })); fresh(q.st); return { play: q.play, xr: q.st.pace, pictures: q.st.counts.pictures, presenting: q.st.presenting }; };
+    const pics = async (n) => { await pg.waitForFunction((n) => window.__gameXR.state().counts.pictures >= n, n, { timeout: 600000, polling: 50 }); return P(); };
+    const p0 = await P();
+    await pg.evaluate(() => window.__gameXR.enter());
+    const p1 = await pics(5), win = SHOWCFG.tiers.quest.draw.pace.window;
+    const p2 = await pics(win + 6);                                    // one window of the headset's own frames has gone by
+    const fed = await pg.evaluate(([ms, n]) => window.__play.paceFeed(ms, n), [p2.play.paceMs * 3, win]);   // one window of slow pictures, as if the headset had handed them out
+    const p3 = await pics(p2.pictures + 3);
+    const reads = [p1, p2, p3], last = SHOWCFG.tiers.quest.draw.pace.steps.at(-1);
+    const follows = reads.every((q) => q.xr.can === true && q.xr.asked === q.play.share && q.xr.ticks === q.pictures);
+    const moved = p3.xr.asked < 1 && p3.xr.asks > p1.xr.asks;
+    const same = JSON.stringify(p3.xr.eyes) === JSON.stringify(p1.xr.eyes);
+    out.pace = { p0, p1, p2, fed, p3 };
+    check('in the headset the pace is told of every frame and each eye is asked for its share (R61)', p0.play.on && follows && moved && o.errors.length === 0,
+      `a page with ?pace=1; holding the pace on: ${p0.play.on}, the pace ${r(p0.play.paceMs, 1)} ms a picture, steps ${JSON.stringify(p0.play.steps)}; in the headset after ${p1.pictures} pictures: the pace told ${p1.xr.ticks} times, share ${p1.play.share}, asked of each eye: ${p1.xr.asked}; after ${p2.pictures} pictures (one window is ${win}): told ${p2.xr.ticks} times, share ${p2.play.share}, asked: ${p2.xr.asked} (${p2.play.changes > p1.play.changes ? 'the headset\'s own frame times stepped it down: this machine draws slower than the pace' : 'this machine held the pace'}); `
+      + `then ${win} slow pictures fed in by the check: share ${fed.share}; ${p3.pictures - p2.pictures} pictures later asked of each eye: ${p3.xr.asked}, ${p3.xr.asks} different shares asked so far; view.requestViewportScale is there: ${p3.xr.can}; each eye was drawn at ${p1.xr.eyes.map((e) => e.join('x')).join(' and ')} before and ${p3.xr.eyes.map((e) => e.join('x')).join(' and ')} after: ${same ? 'the emulator takes the number and draws the same size' : 'the emulator changed the size'}; page errors: ${o.errors.length}`,
+      `passes when the pace was told once for every picture, the share asked of each eye was the share the pace answered at every reading, and it moved when the pace did. The last step is ${last}. What the emulator does with the number is counted, not judged; whether Meta's browser sizes the eye by it through three.js is UNKNOWN`);
+    await pg.close();
+  }
+
+  // the probe in the headset (R62): two probe pages with a short walk, loaded as a person's page is (?warm=1),
+  // one started on the headset's setting and one started on desktop
+  {
+    // the shared helper gives a page 90 s to be ready; a loading step drawn in software can take longer, so these pages are waited for as long as they take
+    const openLong = async (q) => {
+      const pg = await withHeadset.newPage({ viewport: size, deviceScaleFactor: 1 }), errors = [];
+      pg.on('pageerror', (e) => errors.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      await pg.goto(site.url + '?' + new URLSearchParams(q).toString(), { waitUntil: 'load' });
+      await pg.waitForFunction(() => window.__game, null, { timeout: 120000 });
+      await pg.evaluate(() => window.__game.ready);
+      return { page: pg, errors };
+    };
+    const walk = async (tier) => {
+      mark = { pictures: 0, step: 0 }; seen = mark;
+      const o = await openLong({ mode: 'live', seed: a.seed, probe: 1, frames: 6, warm: 1, tier }), pg = o.page;
+      await pg.waitForFunction(() => window.__play?.probe?.()?.done, null, { timeout: 900000, polling: 100 });
+      const flat = await pg.evaluate(() => window.__play.probe());
+      await pg.evaluate(() => window.__gameXR.enter());
+      await pg.waitForFunction(() => window.__gameXR.state().probe.done && window.__gameXR.state().words.screen === 'probe', null, { timeout: 900000, polling: 100 });
+      const p = await pg.evaluate(() => window.__gameXR.picture('image/jpeg', 0.88)), st = p.state;
+      if (a.shot && tier === 'quest') { const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, '-probe$1')); fs.writeFileSync(file, Buffer.from(p.url.split(',')[1], 'base64')); shots.push(path.relative(ROOT, file)); }
+      const vr = await pg.evaluate(() => window.__play.probe());
+      const board = st.words.at.screen ? inView(st, [st.words.at.screen.x, st.words.at.screen.y, st.words.at.screen.z]) : { off: 999, far: 0 };
+      await pg.evaluate(() => window.__gameXR.leave());
+      await pg.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: 60000 });
+      const onPage = await pg.evaluate(() => document.getElementById('probe')?.textContent ?? null);
+      seen = { pictures: st.probe.n, step: st.step };
+      await pg.close();
+      return { tier, flat, vr, st, board, onPage, errors: o.errors };
+    };
+    const A = await walk('quest');
+    const words = A.vr.text.split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    out.probe = { quest: { flat: A.flat, vr: A.vr, probe: A.st.probe, board: A.board, errors: A.errors } };
+    check('the probe\'s walk is walked in the headset, and its words are on a board (R62)',
+      A.vr.done && A.st.probe.n === A.st.probe.total && A.st.tier === 'quest' && JSON.stringify(A.st.words.screenLines) === JSON.stringify(words) && A.st.words.at.screen?.fits && A.board.off < 15 && A.vr.budget?.eyes === 2 && A.vr.text.includes('a frame for two eyes') && A.onPage === A.vr.text && A.errors.length === 0,
+      `a probe page (?probe=1&frames=6&warm=1&tier=quest): the screen's walk done, then Enter VR: ${A.st.probe.n} of ${A.st.probe.total} pictures walked in the headset, setting ${A.st.tier}; the probe's ${words.length} lines are on the board word for word: ${JSON.stringify(A.st.words.screenLines) === JSON.stringify(words)}, every line inside it: ${A.st.words.at.screen?.fits}, written at ${r(A.st.words.at.screen?.small ?? 0, 2)} of its size, ${r(A.board.far, 2)} m away, ${r(A.board.off, 1)} degrees off the middle of the view; `
+      + `its first line: "${words[0]}"; the heaviest picture of the second lap: the headset's whole frame ${A.vr.second.mostTriangles} triangles and ${A.vr.second.mostCalls} draw calls, "${A.vr.budget?.text.replace(/\s+/g, ' ')}"; the screen's walk on the same setting counted one view at ${A.flat.second.mostTriangles} and ${A.flat.second.mostCalls} and reckoned a frame for two eyes at ${A.flat.budget?.triangles} and ${A.flat.budget?.calls}; after leaving VR the same words are on the page: ${A.onPage === A.vr.text}; page errors: ${A.errors.length}`,
+      'the sums and the words are the probe\'s own (src/core/probe.js makeProbe). The times in them are this machine\'s, drawing in software: they say nothing of a headset. THE WALK MOVES THE VIEW BY ITSELF: its comfort is UNKNOWN');
+    const B = await walk('desktop');
+    out.probe.desktop = { flat: B.flat, vr: B.vr, probe: B.st.probe, errors: B.errors };
+    const built = (w) => w.vr.programs[2] - w.vr.programs[0];
+    check('what a session builds that the screen did not, counted (R62)',
+      A.vr.done && B.vr.done && A.vr.programs?.length === 3 && B.vr.programs?.length === 3 && A.st.probe.loadedFor === 'quest' && B.st.probe.loadedFor === 'desktop' && A.vr.text.includes('LOADING') && !B.vr.text.includes('LOADING') && B.errors.length === 0,
+      `programs on the graphics card (renderer.info.programs). A page started and loaded on quest (${A.flat.loaded?.programs} after its loading step): the screen's walk ${A.flat.programs.join(', ')} (at the start, after lap 1, at the end); the same walk in the headset ${A.vr.programs.join(', ')}: the session built ${lost(built(A))} the screen had not. `
+      + `A page started and loaded on desktop (${B.flat.loaded?.programs} after its loading step): the screen's walk on desktop ${B.flat.programs.join(', ')}; in the headset, which is drawn on quest, ${B.vr.programs.join(', ')}: ${lost(built(B))} built during the walk. Its board has no LOADING line (${!B.vr.text.includes('LOADING')}): the page was loaded for ${B.st.probe.loadedFor}, not for the setting the headset is drawn with`,
+      'counted, not judged: it passes when both walks ended and the numbers were read. A walk of 6 places a lap here (a person\'s is 1,800); on a Quest 3 both numbers are UNKNOWN. The loading step is the Play settings builder\'s (src/core/start.js): it loads the setting the page starts on');
+  }
 } catch (e) {
   check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));
 } finally { await browser.close(); await site.close(); }
