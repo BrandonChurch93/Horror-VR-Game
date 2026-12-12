@@ -152,6 +152,12 @@ export async function runIn(ctx, opt, where) {
       else {
         o.wokeAt = woke.t;
         await F.pace(0); await F.wait(2);
+        // the clock is brought to the edge of a step of the rules (5 ms a picture until the step's number changes): up to here the
+        // night ran in real time, so the clock stood anywhere inside a step, and the 0.02 s of the put below fell over the edge
+        // in some runs and not in others (Dec 12: the dock's Lamplighter t 31.5 and 31.75, Antiquities' 48.25 and 48.5).
+        // With --edge only: it moves all three set-ups (Dec 12, 7:37 AM MT, the Armour hall: the Statue stood 0.8 m from where it stood
+        // without it and the count went from 7 squares to 164), so the line's own way stays as it was and this is a side run.
+        if (opt.edge) o.broughtToTheEdgeOfAStep = await F.align();
         if (c.id === 'lamp' && R.lamp) {
           const W = walk([c.wake.x, c.wake.y], R.lamp.to);
           o.how = { way: `it hunts light: the flashlight is put on with F and the player is stood 5 m ahead of it, facing it, picture by picture, on a walk from the dock into ${R.short}; then the flashlight is put out with F for the picture`, walkMetres: W?.metres ?? null };
@@ -252,18 +258,45 @@ export async function runIn(ctx, opt, where) {
           await P.page.setViewportSize(P.size);
           await F.wait(4);
           const pair = async (tag) => {
-            const n = await P.now(), q = me(await P.night()), b = await live(), A = await P.png(`${where}-${c.id}${tag}`), A2 = await P.png(null);
+            const n = await P.now(), q = me(await P.night()), b = await live(), ck = await P.G(() => window.__game.clock()), A = await P.png(`${where}-${c.id}${tag}`), A2 = await P.png(null);
             const left = await F.show('night creatures', c.id, false); await F.wait(2);
             const B = await P.png(`${where}-${c.id}${tag}-without`);
             await F.show('night creatures', c.id, true); await F.wait(1);
+            // measured only, holds no line: how much the count moves with nothing changed. Five pictures on, the clock still stopped,
+            // the same view is taken again (what differs from the first is the drawing's own unrest); then the pair is taken twice more.
+            await F.wait(5); const A3 = await P.png(null), unrest = {}, again = [];
+            for (const t of [1, 2, 4]) { const x = await differ(ctx, A, A3, WHOLE, 4, t); unrest[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference }; }
+            for (let k = 0; k < (opt.shots ? 2 : 0); k++) {                           // (with --shots only: it was the same count twice more in every line of Dec 12, 6:23 to 7:10 AM MT)
+              await F.wait(3); const Ak = await P.png(null); await F.show('night creatures', c.id, false); await F.wait(2); const Bk = await P.png(null);
+              await F.show('night creatures', c.id, true); await F.wait(1);
+              const x = await differ(ctx, Ak, Bk, WHOLE, 4, 12), y = await differ(ctx, Ak, Bk, WHOLE, 4, 2);
+              again.push({ squares: x.changed, meanDifference: x.meanDifference, moreThan2: y.changed, itsBrightness: y.brightnessInFirst, behindIt: y.brightnessInSecond });
+            }
             const d = await differ(ctx, A, B, WHOLE, 4, 12), r = (await read(ctx, A, { v: WHOLE })).parts.v, by = {};
             for (const t of [2, 4, 8]) { const x = await differ(ctx, A, B, WHOLE, 4, t); by[`moreThan${t}`] = { squares: x.changed, meanDifference: x.meanDifference, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond, box: x.box }; }
             return { t: n.t, phase: n.screen.phase, over: n.over, flashlight: n.player.flashlight, pace: n.player.pace, player: [b.x, b.z], playerAtTheLastStepOfTheRules: [round(n.x), round(n.z)], eye: n.eye, itsPlace: [q.x, q.z], itsRoom: q.room, itsMode: q.mode, awake: q.awake,
               metresFromThePlayer: round(Math.hypot(q.x - b.x, q.z - b.z)), roomLit: n.lit.includes(ROOM), effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe }, faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code),
               shownOnTheScreen: n.screen.creatures?.find((w) => w.name === c.id)?.shown ?? null, partsLeftOut: left, sameInstantTwice: (await differ(ctx, A, A2, WHOLE, 4, 2)).changed,
-              picture: { brightness: r.mean, shareBrighterThan16: r.notBlack }, differs: d, itsBrightness: d.brightnessInFirst, behindIt: d.brightnessInSecond, fainter: by };
+              picture: { brightness: r.mean, shareBrighterThan16: r.notBlack }, differs: d, itsBrightness: d.brightnessInFirst, behindIt: d.brightnessInSecond, fainter: by,
+              theSameViewFivePicturesOn: unrest, thePairTakenTwiceMore: again,
+              // measured only: the game's own count of steps since the page opened (the title's steps too). The game seeds its grain and
+              // sample pattern with it (src/main.js: drawView(..., clock.step)), so two runs agree to the pixel only where it agrees.
+              theGamesClock: ck, exact: { player: [b.x, b.z, b.yaw], itsPlace: [q.x, q.z] } };
           };
           o.off = await pair('');
+          // measured only, holds no line: the same pair on each of the next six steps of the game's clock (a sixtieth of a second
+          // each, the clock stopped between them). The game seeds its grain and its sample pattern with that count of steps
+          // (src/main.js: drawView(..., clock.step)), so this is how far the count of squares moves with the seed alone, the
+          // creature and the player where they are (the creature's speeds are a centimetre a second: under 2 mm in the six).
+          o.off.theCountOnTheNextStepsOfTheClock = [];
+          try { for (let k = 0; k < 6; k++) {
+            await F.on(1 / 60);
+            const ck = await P.G(() => window.__game.clock()), q = me(await P.night()), e = await P.last();
+            const Ak = await P.png(null); await F.show('night creatures', c.id, false); await F.wait(2); const Bk = await P.png(null);
+            await F.show('night creatures', c.id, true); await F.wait(1);
+            const x = await differ(ctx, Ak, Bk, WHOLE, 4, 12), y = await differ(ctx, Ak, Bk, WHOLE, 4, 2);
+            o.off.theCountOnTheNextStepsOfTheClock.push({ steps: ck.steps, t: e.t, itsPlace: [q.x, q.z], itsMode: q.mode, squares: x.changed, meanDifference: x.meanDifference, moreThan2: y.changed, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond });
+          } } catch (e) { o.off.theCountOnTheNextStepsOfTheClockStopped = String(e.message ?? e).split('\n')[0]; await F.show('night creatures', c.id, true).catch(() => {}); }
           // the same again with the flashlight on (given, held to nothing)
           await P.tap('KeyF'); await F.on(0.25); await F.on(0.25); await F.wait(3);
           o.on = await pair('-flashlight');

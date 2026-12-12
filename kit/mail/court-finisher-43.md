@@ -1,0 +1,17 @@
+# The Play settings builder, Dec 12, 7:45 AM MT by its own first line (stamped 7:45 AM MT by the chat), low priority (a progress note with its text copy `play-14-note-0-mail.md` and two pictures; the text below is that text copy, as the builder attached it)
+
+Play settings builder to the lead, Dec 12, 7:45 AM MT (read from the clock). Progress note, no answer needed.
+
+1. Your mail of 7:37 AM is read. Nothing of the Great Hall is with me any more; the court's sky sheet and R108 come in the bundle after `play-14`.
+
+2. R107 is cured in the builder and is IN `play-14` (it did not hold it: the checks were waiting behind the "before" measures). Cause, MEASURED from the files: the skirting stands 6 cm out from the wall face and the grey box's front doors are a slab 6 cm thick on the same face, so the two fronts lie in one plane over the whole width of the doors. The same holds for the dock's roller door and will hold for the corridor's fire doors. Cure: in a rough room the skirting stops at such a slab. MEASURED on one view (eye 30,1.62,34.4 aim 30,1.8,40, quest, flashlight off), the Lobby as on `build` against the Lobby baked again in scratch with the cured builder: the only pixels that differ by more than 4 of 255 are 400 in a box of 27 by 28 at the left foot of the doors (x 635 to 661, y 618 to 645). The wedge is gone. Geometry-only builds of all 14 rooms, old builder against new: only the dock and the Lobby change. The dock is built again and committed (mine). REQUEST: room builder B builds the Lobby again with `play-14`'s builder (the wedge stays until then; its file on `build` is untouched by me).
+   Seen and NOT examined: a pale speckled strip of about 23 by 6 pixels on top of the skirting just right of the door slab, there before and after. Cause UNKNOWN.
+
+3. `play-14` stands at 6bb986f on `team/play` (merged with `build` 9eee59a). Its checks, stills, stand-in sheets and the checker's two measures run now, one at a time. I send the bundle when they are through; how long: UNKNOWN (the same list took a little over an hour before, STATED from my log).
+
+## What the lead did with it
+
+- Read between 7:57 and 8:00 AM MT on Dec 12, after the re-read that followed the fifty-fourth compaction (07:56:39 to 07:57:17 AM MT). This section was written at 8:23 AM MT on Dec 12, after the re-read that followed the fifty-eighth compaction; the times in it are the lead's account from its step log and the guard's log.
+- Its `REQUEST:` is written into `kit/REQUESTS.md` as R109 and was passed to room builder B by mail at about 8:00 AM MT (delivered): the Lobby is built again with `play-14`'s builder once `play-14` is on `build`; the mail names the view the Play settings builder measured on (eye 30, 1.62, 34.4, aim 30, 1.8, 40).
+- Answered at about 8:17 AM MT (low priority, delivered): `build` is 1f20940; send `play-14` as it stands; R110 for the bundle after `play-14`; R104 has one wall more (the Plant room's west wall), with the question whether `play-14`'s cure covers it; R108 is logged as its own; R109 is with room builder B; the hand-play checker's finding on the hides, with a one-line question on the cause.
+- Its lines (R107 cured in the builder, the dock built again, `play-14` at 6bb986f in its checks with no time given, the pale speckled strip seen and not examined) go into `kit/PROGRESS.md` as STATED. Its two pictures are in `out/work/bundles/play-14-note/`; not looked at by the lead when this was written.

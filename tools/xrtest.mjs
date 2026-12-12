@@ -81,7 +81,7 @@ const LINES = {
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
-    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
+    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
     'the Statue stands still while the hand\'s beam is on it, and comes when the hand points away (R27)', 'the catch: the creature is in the face wherever the player looks',
     'after the catch: black, then the title with the line on how the night ended', 'a night to 6 AM: the closing words, then the title with its line',
     'the catch, measured: how much of each eye the Statue\'s stand-in fills (R79)', 'the catch, measured: how much of each eye the Lamplighter\'s stand-in fills (R79)',
@@ -989,6 +989,55 @@ try {
       : 'the page has no tuning panel',
     'the presets are on the board but the check does not press them: a preset would put the wake times back and wake the creatures in the middle of the check.');
   out.tuning = { rows: tn2.tune.rows, labels: tn2.tune.labels };
+
+  // ---- snap turn chosen in the headset (R102): the one row of the board that is the headset's own ----
+  // A player in a headset cannot write ?xrturn=snap into the page's address. The row sets the same number the address sets.
+  {
+    const wasAt = await state();
+    const snapLabel = tn2.tune.labels.find((l) => l.startsWith('Snap turn')) ?? '';
+    const modeNow = () => xr(() => window.__gameXR.numbers.turn.mode);
+    const logLines = () => xr(() => (window.__gameXR.log()?.changes ?? []).length);
+    const rowUpTo = async (label) => { let t = await state(); for (let i = 0; i < 40 && t.tune.row?.label !== label; i++) t = await flick(0, -1); return t; };
+    const onPage = await G(() => !!document.getElementById('tuning')?.textContent.includes('Snap turn'));
+    const md0 = await modeNow(), log0 = await logLines();
+    await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0); await after(2);
+    const sr0 = await rowUpTo(snapLabel);
+    // the right stick is already pushed when the switch is pressed: that push makes no snap of its own
+    await stick('right', -1, 0); await after(1);
+    const sr1 = await press('left', 'trigger'), md1 = await modeNow();
+    const pu0 = await after(1), pu1 = await after(20);
+    await stick('right', 0, 0); await after(1);
+    await both2(1); await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+    const c0 = await after(1);
+    await stick('right', -1, 0); const c1 = await after(20);       // held to the left: one step only
+    await stick('right', 0, 0); await after(1);
+    await stick('right', 1, 0); const c2 = await after(2);         // and one back to the right
+    await stick('right', 0, 0); await after(1);
+    // the board again: it comes up on the same row; pressed again, the turn is smooth again
+    await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0);
+    const sr2 = await after(2);
+    await shot('snap-row');                                        // the board, put down anew in front of the head, with the row on
+    const sr3 = await press('left', 'trigger'), md2 = await modeNow();
+    await both2(1); const sr4 = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2);
+    await stick('right', 1, 0); const m0 = await after(2), m1 = await after(30);
+    await stick('right', 0, 0); await after(1);
+    const log1 = await logLines();
+    const held = pu1.body.turned - pu0.body.turned, left1 = c1.body.turned - c0.body.turned, right1 = c2.body.turned - c1.body.turned;
+    const rate2 = (m0.body.turned - m1.body.turned) / ((m1.step - m0.step) / 60);
+    check('snap turn is chosen in the headset, on a row of the tuning board (R102)',
+      !!snapLabel && md0 === 'smooth' && sr0.tune.row?.kind === 'check' && sr0.tune.row.label === snapLabel && sr0.tune.row.value === false && sr1.tune.row?.value === true && md1 === 'snap'
+        && Math.abs(held) < 0.01 && Math.abs(left1 - N.turn.snap) < 0.01 && Math.abs(right1 + N.turn.snap) < 0.01
+        && sr2.tune.row?.label === snapLabel && sr2.tune.row.value === true && sr3.tune.row?.value === false && md2 === 'smooth' && !sr4.tune.open && Math.abs(rate2 - N.turn.smooth) < 0.5
+        && !onPage && log1 === log0,
+      `the visit started with: ${md0}; the board has the row \"${snapLabel}\", ${sr0.tune.row?.value ? 'on' : 'off'}; left trigger: ${sr1.tune.row?.value ? 'on' : 'off'}, the way of turning in force: ${md1}; `
+        + `the right stick was held to the left through that press: ${r(held, 3)} degrees more in ${pu1.step - pu0.step} steps (a push that was there before the switch makes no step); `
+        + `board away, stick let go and held left for ${c1.step - c0.step} steps: ${r(left1, 3)} degrees (one step); let go and pushed right: ${r(right1, 3)} degrees; `
+        + `the board again, on the same row: ${sr2.tune.row?.label === snapLabel}; left trigger: ${sr3.tune.row?.value ? 'on' : 'off'}, in force: ${md2}; stick full right: ${r(rate2, 2)} degrees a second over ${m1.step - m0.step} steps; `
+        + `the row is on the page's own panel: ${onPage}; lines in the night's log for it: ${log1 - log0}`,
+      'the row is the headset\'s own and no rule of the game. It holds until the page is loaded again: a visit starts with smooth turn unless the address says ?xrturn=snap. How a snap of 30 degrees feels is UNKNOWN: nobody on the build has a headset.');
+    out.turn.chosen = { label: snapLabel, snap: left1, smoothAgain: rate2 };
+    await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
+  }
 
   // no teleport: nothing but the sticks, the head and the catch moves the view. Left alone, it does not move.
   await headTo(0, 1.7, 0); await after(2);
