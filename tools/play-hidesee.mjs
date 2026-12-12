@@ -222,14 +222,23 @@ export async function run(ctx, opt = {}) {
       // 4. the two distances
       for (const at of ATS) {
         if (why) break;
+        // the picture is taken at the first step it is within `at` m and in clear sight of the way out; if it has no clear
+        // line by `at` - 0.28 m the picture is taken there and the pair is not fair
+        const CLEAR = [];
+        for (let x = m.x - at - 0.2; x <= m.x + at + 0.2; x += 0.2) for (let z = m.y - at - 0.2; z <= m.y + at + 0.2; z += 0.2) {
+          const vx = x - m.x, vz = z - m.y, d = Math.hypot(vx, vz); if (d < at - 0.45 || d > at + 0.15) continue;
+          if (Math.abs(Math.atan2(u0[0] * vz - u0[1] * vx, u0[0] * vx + u0[1] * vz)) * 180 / Math.PI > 44) continue;
+          if (clearWalk(m.ex, m.ey, x, z, 0.05)) CLEAR.push([round(x), round(z)]);
+        }
         const r = await drive(P, (n, a, hand) => {
           const e = hand.steps[hand.steps.length - 1], s = n.creatures.find((q) => q.id === a.id), b = hand.body;
           if (n.phase !== 'night' || e.over) throw new Error('the night ended: ' + n.phase + ' ' + JSON.stringify(e.result ?? null));
           if (e.player.hidden !== a.code) throw new Error('the player is no longer in the spot');
           const d = Math.hypot(s.x - b.x, s.z - b.z);
           (window.__near ??= []).push([e.t, +s.x.toFixed(2), +s.z.toFixed(2), s.mode, +d.toFixed(2)]);
-          return d <= a.at ? { t: e.t, metres: +d.toFixed(2), mode: s.mode } : null;
-        }, { id: ID, code: h.code, at }, 0.25, 260);
+          const inSight = a.clear.some((c) => Math.hypot(c[0] - s.x, c[1] - s.z) <= 0.15);
+          return d <= a.at && (inSight || d <= a.at - 0.28) ? { t: e.t, metres: +d.toFixed(2), mode: s.mode, inSightOfTheWayOut: inSight } : null;
+        }, { id: ID, code: h.code, at, clear: CLEAR }, 0.25, 260);
         const A = (o.at[at + 'm'] = { reached: r.ok, pictures: r.pictures, ...(r.error ? { stopped: r.error } : {}) });
         if (!r.ok) { A.itsWayWhileThePlayerHid = await P.G(() => (window.__near ?? []).filter((_, i, w) => i % 8 === 0 || i === w.length - 1)); why = r.error ?? `${C.name} did not come to ${at} m of the hidden player in ${round(r.pictures * 0.25)} s`; break; }
         await F.wait(4);
