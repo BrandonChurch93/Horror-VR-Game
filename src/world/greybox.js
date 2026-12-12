@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Mesher } from './mesher.js';
 import { floorLit } from '../core/play.js';
+import ROOMS from '../../data/rooms.json';
 
 // The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
 // Map x runs across the building, map y runs back to front and becomes world z. Up is world y.
@@ -213,9 +214,14 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
 
   // one cool, shadowless light under each window and at each glowing thing. These stand-ins shine through walls,
   // so one that would reach into a finished room is left out: a finished room holds its small lights in its bake.
+  // A room of the rough pass does not count here: each of these lights reaches a long way (the west corridor window's
+  // reaches the court, 18.5 m off), and leaving one out changes the Film setting's pictures of the court (MEASURED
+  // Dec 11: all five of them, with that one light gone). So a rough room keeps the stand-in lights it had as a
+  // grey-box, on top of its bake, until the room that holds the window is finished.
   const lights = new THREE.Group();
   lights.name = 'moon lights';
-  const reaches = (x, z, R) => M.rooms.some((r) => done.has(r.id) && r.rects.some(([x0, z0, x1, z1]) =>
+  const fine = new Set(finished.filter((id) => !ROOMS[id]?.rough));
+  const reaches = (x, z, R) => M.rooms.some((r) => fine.has(r.id) && r.rects.some(([x0, z0, x1, z1]) =>
     Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) < R * 0.6));
   for (const m of M.moon) {
     if (openToSky(m)) continue;
