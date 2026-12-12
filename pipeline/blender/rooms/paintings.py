@@ -6,3 +6,5 @@
 # north-east corner (a block of wood; a hiding spot), two benches and the drinks table from tonight's reception (blocks
 # of wood), and the four rope posts in front of the middle partition (thin turned posts of painted metal).
 ROUGH = True
+# One cold yard lantern hung outside over the head of the window that bangs (ruled by the lead, request R112; README, Lamps).
+LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}]
