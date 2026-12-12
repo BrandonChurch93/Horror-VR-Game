@@ -245,12 +245,13 @@ export function installXR(o) {
       }
       const hiding = ph === 'night' && (gb.state.phase === 'entering' || gb.state.phase === 'exiting');
       if (hiding) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
-      // Getting into a hiding spot: under the black of that cut the head is turned to the way out, as a person turns round
-      // getting into a cupboard. The player used the spot facing it, and would else stand in there looking at its back.
+      // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
+      // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
+      // The player used the spot facing it, and would else stand in there looking at its back.
       const spot = ph === 'night' && gb.state.phase !== 'free' ? gb.hides[gb.state.hidden] : null;
       // The switch is the game's own field `stage.hide.turn` (config/rules.json; the row "Turn to the way out on hiding" of the tuning
       // panel; R66, R73), which the page reads too; ?xrhideturn=0 (XR.hide.turn) turns it off for a visit. Getting out turns nothing back.
-      if (spot && hidWas === 'free') { if (XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.wayOut(spot)); if (!hiding) cutNow(); }
+      if (spot && hidWas === 'free') { if (XR.hide.turn && live.stage?.hide?.turn !== false) body.face(hide.lookOut(spot)); if (!hiding) cutNow(); }
       hidWas = spot ? gb.state.phase : 'free';
       const r = body.rig(clock.alpha);
       session.rig.position.set(r.x, r.y, r.z);
@@ -436,6 +437,9 @@ export function installXR(o) {
     // for the check only (it does nothing without the emulated headset): the game's flashlight is left out of the pictures from
     // here on, or put back, to see what it lights. Only the drawn light: what the rules are given is not touched
     lightOut: (out = true) => { test.noLight = !!out && !!window.__headset; return test.noLight; },
+    // for the check only (R141): the turn the shell's opening and the head rig are given at hiding spot `i` (hide.lookOut, the very
+    // function they use), the way out's turn, and whether the first is the spot's own look point. Degrees; 0 looks along -z.
+    hideAim: (i) => { const h = gb.hides[i]; return h ? { look: deg(hide.lookOut(h)), wayOut: deg(hide.wayOut(h)), aimed: hide.aim(h)[2] } : null; },
     // for the check only: which squares of each eye's picture show the head of a creature's stand-in. Each eye's picture is cut
     // into `across` by `down` squares, counted from the top left along the rows; a square counts when the line from that eye
     // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it)
