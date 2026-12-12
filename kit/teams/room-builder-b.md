@@ -57,3 +57,5 @@ The commit hashes and what each does; the last line of each check and the commit
 - Commit after each meaningful step: `git -c user.name="BrandonChurch93" -c user.email="200545962+BrandonChurch93@users.noreply.github.com" commit`, the message ending with the trailer `Co-authored-by: Perplexity <noreply@perplexity.ai>` exactly once.
 - At each finished room: `git fetch origin build && git merge --no-edit origin/build` (merge, never rebase), the checks again, then `git bundle create rooms-b-NN.bundle origin/build..team/rooms-b`, sent to `/root` attached to a message. One room a bundle. If a bundle is too large to attach, split it and say so.
 - A finished room or a blocker goes at high priority. Anything else at low priority, and no more than one short progress note every 30 minutes. If you stop or have to wait, say so in one line.
+
+- Added by the lead on Dec 12, 7:27 AM MT: a fifth room, the Great Hall, taken over from the Play settings builder, who keeps the shared builder (`kit/PROGRESS.md`, "Decisions made by the Builder", the line of that time). What the Great Hall needs of the shared builder goes to the lead as `REQUEST:` lines.
