@@ -137,7 +137,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
       if (!wentZ && Math.abs(dz) < 1e-9) cz = 0;
     }
     s.rx += cx; s.rz += cz; s.x = b.x; s.z = b.z; s.asked = null;
-    settle(true, lowered);
+    settle(true, lowered, b.phase !== 'free');
   }
   // a step outside a night (the title, a catch, dawn): the right stick still turns, nothing walks
   function idle(wish, lowered) { still(); turn(wish); settle(false, lowered); }
@@ -150,7 +150,17 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     return far;
   }
 
-  function settle(inNight, lowered) {
+  // The game has put the body into a hiding spot: the head is turned to `look` (the way out), about its own place, at one go.
+  // It is done under the black of the cut that getting in is (index.js); it is not counted as a turn of the stick.
+  function face(look) {
+    const hx = s.hx, hz = s.hz;
+    s.yaw += wrap(look - s.look);
+    const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    s.rx = hx - (c * s.head.x + n * s.head.z); s.rz = hz - (-n * s.head.x + c * s.head.z);
+    headOnMap(); still();
+  }
+
+  function settle(inNight, lowered, inHide = false) {
     headOnMap();
     // a stick crouch (or a low hiding spot) lowers the rig; a real crouch needs nothing done here
     const stand = Math.max(s.standing, XR.crouch.standingFloor);
@@ -161,9 +171,12 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     s.crouched = s.eye < XR.crouch.share * stand;
     // how dark: the head near or past a wall, or further from the body than a lean
     s.lean = Math.hypot(s.hx - s.x, s.hz - s.z);
-    const want = Math.max(wallDark(), inNight ? ramp(s.lean, XR.dark.leanFrom, XR.dark.leanTo) : 0);
+    // In a hiding spot the walls are not asked: most spots are inside something that cannot be seen over (a cupboard, a crate),
+    // and a real head is never exactly over the body, so the picture would be black for as long as the player hides.
+    // There the picture darkens only by how far the head leans from the body (`hide` in numbers.js).
+    const want = inHide ? ramp(s.lean, XR.hide.leanFrom, XR.hide.leanTo) : Math.max(wallDark(), inNight ? ramp(s.lean, XR.dark.leanFrom, XR.dark.leanTo) : 0);
     const rate = BODY_DT / XR.dark.time;
-    s.dark = want >= 1 && behindWall() ? Math.min(1, s.dark + rate) : want > s.dark ? Math.min(want, s.dark + rate * 2) : Math.max(want, s.dark - rate);
+    s.dark = !inHide && want >= 1 && behindWall() ? Math.min(1, s.dark + rate) : want > s.dark ? Math.min(want, s.dark + rate * 2) : Math.max(want, s.dark - rate);
   }
   const ramp = (v, from, to) => Math.min(1, Math.max(0, (v - from) / (to - from)));
   // how near the head is to something that cannot be seen over
@@ -195,5 +208,5 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   function rig(alpha) {
     return { x: s.prx + (s.rx - s.prx) * alpha, y: s.pry + (s.ry - s.pry) * alpha, z: s.prz + (s.rz - s.prz) * alpha, yaw: s.pyaw + (s.yaw - s.pyaw) * alpha };
   }
-  return { state: s, setHead, place, ask, after, idle, carry, rig, realCrouch, solid, setSight: (g) => { seeGrid = g; } };
+  return { state: s, setHead, place, face, ask, after, idle, carry, rig, realCrouch, solid, setSight: (g) => { seeGrid = g; } };
 }

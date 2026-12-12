@@ -22,7 +22,15 @@ const emulatorVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules
 const checks = [], shots = [];
 let pass = true;
 let seen = { pictures: 0, step: 0 }, mark = { pictures: 0, step: 0 };      // the counts last read from the page, and at the line before
-const track = (st) => { if (st && st.counts) seen = { pictures: st.counts.pictures, step: st.step }; return st; };
+// `mustBe`: while the check works in its own night, the game must stay in it. A machine that draws slowly lets the night run on
+// under the check (60 steps a second by the clock, whatever the pictures take); if the game ever leaves the night by itself the
+// check stops and says so, and measures nothing more.
+let mustBe = null;
+const track = (st) => {
+  if (st && st.counts) seen = { pictures: st.counts.pictures, step: st.step };
+  if (mustBe && st && st.phase && st.phase !== mustBe) { const want = mustBe; mustBe = null; throw new Error(`the game left the ${want} under the check: it is at: ${st.phase} at step ${st.step}, ${st.counts?.nightSteps ?? '?'} steps of the night gone. Nothing after this was measured`); }
+  return st;
+};
 const check = (name, ok, measured, note = '') => {
   if (!ok) pass = false;
   const went = { pictures: seen.pictures - mark.pictures, steps: seen.step - mark.step }; mark = seen;
@@ -167,17 +175,22 @@ try {
   // (the ones the tuning panel changes), set for this page only; config/rules.json is not touched.
   // The Statue walks 0.8 m/s in the check's night, not its own 3.2: the check takes the hand's beam off it and puts it back, and it
   // can only do that from one picture to the next, which here is up to two seconds of the night.
-  const STATUE_SLOW = 0.8;
-  await xr((slow) => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; R.statue.chase = slow; }, STATUE_SLOW);
-  out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', statueChase: STATUE_SLOW, note: 'the numbers in force for this page only; config/rules.json is not touched' };
+  // The check's night is 10 hours long, not the game's 12 minutes: the night goes on 60 steps a second by the clock while the
+  // check waits for pictures, and at 1600x800 this machine draws 1.3 a second, so that the game's own night was over (6 AM, back
+  // to the title) before the check was through its lines. The second night further down is short and ends by itself.
+  const STATUE_SLOW = 0.8, NIGHT_LONG = 36000;
+  const nightWas = await xr(([slow, long]) => { const R = window.__gameXR.rules, was = R.night; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; R.statue.chase = slow; R.night = long; return was; }, [STATUE_SLOW, NIGHT_LONG]);
+  out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', statueChase: STATUE_SLOW, seconds: NIGHT_LONG, secondsInTheGame: nightWas, note: 'the numbers in force for this page only; config/rules.json is not touched' };
   st = await until((s) => s.counts.titleSteps >= 60 * N.words.startAfter + 2, 600);
   await button('right', 'trigger', 1); st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
   // the state and the rules' own count, read at the same instant (the page does not stand still between two questions)
   const both = async (steps) => { const b = await xr(async (n) => { const s = await window.__gameXR.after(n); return { s, night: window.__game.night() }; }, steps); track(b.s); return b; };
   const { s: n0, night: rules0 } = await both(1);
+  if (n0.phase === 'night') mustBe = 'night';
   const headOn = Math.hypot(n0.head.x - n0.game.shownX, n0.head.z - n0.game.shownZ);
   check('a trigger at the title starts the night', n0.phase === 'night' && n0.source === 'VR sticks and hands' && headOn < 0.001 && turnApart(n0.head.yaw, n0.game.yaw) < 0.01 && n0.game.torch === true && n0.words.screen === null,
-    `the game is at: ${n0.phase}; the body is driven by: ${n0.source}; the head stands ${r(headOn * 1000, 3)} mm from over the game's body and looks ${r(turnApart(n0.head.yaw, n0.game.yaw), 3)} degrees from the way the body faces; flashlight on: ${n0.game.torch}; the title board is ${n0.words.screen === null ? 'gone' : 'still up'}`);
+    `the game is at: ${n0.phase}; the body is driven by: ${n0.source}; the head stands ${r(headOn * 1000, 3)} mm from over the game's body and looks ${r(turnApart(n0.head.yaw, n0.game.yaw), 3)} degrees from the way the body faces; flashlight on: ${n0.game.torch}; the title board is ${n0.words.screen === null ? 'gone' : 'still up'}`,
+    `the check's night is ${NIGHT_LONG} s long for this page only (the game's is ${nightWas} s): the night goes on by the clock while the check waits for pictures, and must not reach 6 AM under it`);
   const { s: n1, night: rules1 } = await both(60);
   const dSteps = n1.step - n0.step, dNight = n1.counts.nightSteps - n0.counts.nightSteps, dAsked = n1.asked - n0.asked, dRules = rules1.step - rules0.step;
   check('the night steps in the headset', dNight === dSteps && dAsked === dSteps && dRules >= Math.floor(dSteps / 15) - 1 && dRules <= Math.ceil(dSteps / 15) + 1 && rules1.t > rules0.t,
@@ -346,6 +359,10 @@ try {
     }
     if (stf.intent && 'flashlightAim' in stf.intent) given = -99;      // the old shape is gone
   }
+  // the right hand back in front, pointing ahead. (Until xr-06 it was left pointing straight behind for the rest of the
+  // check, so the flashlight lit what was behind the head in every picture and number after this.)
+  const rightAhead = () => xr((p) => { const c = window.__headset.controllers.right; c.position.set(...p); c.quaternion.set(0, 0, 0, 1); }, hands[0].p);
+  await rightAhead(); await after(2);
   out.flashlight = hands;
   check('the flashlight is in the right hand', worstHand < 0.08, `worst distance from the right controller to the game's flashlight ${r(worstHand * 1000, 2)} mm over ${hands.length} hand places`, 'passes under 80 mm: the light sits on the controller\'s pointing ray, which may start a little off the grip');
   check('the flashlight points where the hand points', worstAim < 0.5, `worst error ${r(worstAim, 3)} degrees over ${hands.length} aims`, 'passes under 0.5 degrees');
@@ -447,9 +464,18 @@ try {
     done ? `${done.room}: the hand ${r(N.hand.reach + 0.3, 2)} m from the switch, trigger: lit ${done.litFar}; the hand ${r(done.near?.far ?? -1, 2)} m from it, trigger: the rules light the room: ${done.lit}; the board said "${done.prompt}"` : 'no switch could be stood at',
     `the game picks the thing in front of the body; the hand must be within ${N.hand.reach} m of it on the map`);
 
-  // a hiding spot: in by hand, the slit, out by the trigger
+  // a hiding spot: in by hand, the dark shell with its opening, out by the trigger
+  // the left eye of the next picture, kept in the page under a name; how two of them differ; how much of one is lit
+  const keep = async (name) => track(await xr(async (name) => { const p = await window.__gameXR.picture('image/png'); const im = new Image(); im.src = p.url; await im.decode(); const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); (window.__kept ??= {})[name] = g.getImageData(0, 0, c.width, c.height); return p.state; }, name));
+  // the pixels that differ by more than 3 of 255 (mean of the three colours): how many, and their mean level in each picture
+  const apart = (p, q) => xr(([p, q]) => { const A = window.__kept[p].data, B = window.__kept[q].data; let n = 0, la = 0, lb = 0; for (let i = 0; i < A.length; i += 4) { const x = A[i] + A[i + 1] + A[i + 2], y = B[i] + B[i + 1] + B[i + 2]; if (Math.abs(x - y) > 9) { n++; la += x; lb += y; } } return { n, of: A.length / 4, a: n ? la / n / 3 : null, b: n ? lb / n / 3 : null }; }, [p, q]);
+  const level = (p) => xr((p) => { const A = window.__kept[p].data; let n = 0, s = 0; for (let i = 0; i < A.length; i += 4) { const v = (A[i] + A[i + 1] + A[i + 2]) / 3; if (v > 3) { n++; s += v; } } return { lit: n / (A.length / 4), mean: n ? s / n : 0 }; }, p);
+  const MAPH = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).hides;
+  // the way out of a spot, and whether the floor is free for 6.5 m along it (a creature's stand-in is stood out there)
+  const wayOut = (code) => { const m = MAPH.find((q) => q.code === code), d = Math.hypot(m.ex - m.x, m.ey - m.y) || 1, u = [(m.ex - m.x) / d, (m.ey - m.y) / d]; return { m, u, clear: [2, 3, 4, 5, 6, 6.5].every((k) => ok(m.x + u[0] * k, m.y + u[1] * k)) }; };
   const open = (await G(() => window.__game.night())).hides.open; let hid = null;
-  for (const h of things.hides.filter((q) => open.includes(q.code)).slice(0, 6)) {
+  const openHides = things.hides.filter((q) => open.includes(q.code));
+  for (const h of [...openHides.filter((q) => wayOut(q.code).clear), ...openHides.filter((q) => !wayOut(q.code).clear)].slice(0, 6)) {
     const s = await standFor('hide', h.i, h.node, h.x, h.z); if (!s) continue;
     await handOut(s, h.x, h.z); await after(1); await press('left', 'trigger'); const notIn = await after(30);
     await handOn(s, h.x, h.z); await after(1); const pr = await sayPrompt('at a hiding spot');
@@ -458,16 +484,60 @@ try {
     const inside = await until((q) => { if (q.game.phase === 'entering') sawBlack = Math.max(sawBlack, q.veil.dark); return q.game.phase === 'hidden'; }, 900, 1);
     const in2 = await after(30), rIn = (await G(() => window.__game.night())).player.hidden, prIn = await sayPrompt('in a hiding spot'), pic = await probe();
     await shot('hidden');
+    // inside (R63): the opening stands in the world. The head looks out of it on getting in; turned away there is black;
+    // a head a little off the body is not black (most spots are inside something that cannot be seen over); leaned far it is
+    const W = wayOut(h.code), inn = { way: W.u, clear: W.clear, mapKind: W.m.kind, room: W.m.room, dimIn: await xr(() => Number.isFinite(window.__gameXR.rules.stage?.hide?.dim)), shell: in2.hide, to: in2.hide.at ? inView(in2, in2.hide.at) : null, wayOff: turnApart(in2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))), solid: solid(W.m.x, W.m.y), torch: in2.game.torch, lit: (await G(() => window.__game.night())).lit };
+    await keep('toward'); inn.toward = await level('toward');
+    await headTo(0, 1.7, 0, 90, 0); const tn = await after(3); await keep('turned'); inn.turned = { ...(await level('turned')), off: tn.hide.at ? inView(tn, tn.hide.at).off : null, same: JSON.stringify(tn.hide.at) === JSON.stringify(in2.hide.at) };
+    await shot('hidden-turned');
+    await headTo(0.05, 1.7, 0); const l1 = await after(40); await headTo(0.4, 1.7, 0); const l2 = await after(40); await headTo(0, 1.7, 0); const l3 = await after(40);
+    inn.leans = [l1, l2, l3].map((q) => ({ lean: q.body.lean, dark: q.veil.dark, phase: q.game.phase }));
+    // a creature's stand-in (the Statue's) stood 3 m and 6 m out along the way out: the picture with it against the picture without
+    // with the flashlight as the game leaves it in a hide (on, where the right hand points: here out of the opening), and off
+    inn.figs = [];
+    if (W.clear) for (const light of [true, false]) {
+      if (!light) await press('right', 'trigger');
+      const lt = await after(2);
+      for (const far of [3, 6]) {
+        await xr(([x, z, yw]) => window.__gameXR.stand(0, x, z, yw), [W.m.x + W.u[0] * far, W.m.y + W.u[1] * far, degOf(Math.atan2(-W.u[0], -W.u[1]))]);
+        await after(2); await keep('fig'); await shot(`hidden-statue-${far}m${light ? '' : '-flashlight-off'}`);
+        await xr(() => window.__gameXR.stand()); await after(2); await keep('none'); await after(2); await keep('none2');
+        inn.figs.push({ far, light: lt.game.torch, aimOff: inView(lt, lt.torch.aim).off, fig: await apart('fig', 'none'), noise: await apart('none2', 'none') });
+      }
+      if (!light) { await press('right', 'trigger'); await after(2); }
+    }
     await press('left', 'trigger');
     const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
-    hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, slit: in2.veil.slit, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
+    hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, inn, shellOut: out2.hide.on, slit: in2.hide.on ? 1 : 0, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
       prompt: pr.words.promptLines.at(-1), promptIn: prIn.words.promptLines.at(-1), mean: Math.max(...pic.eyes.map((e) => e.mean)), outPhase: outSt.game.phase, rOut, headOut: Math.hypot(out2.head.x - out2.game.x, out2.head.z - out2.game.z), darkOut: out2.veil.dark };
+    // getting out turns nothing back. And once more with the switch off: the head is not turned on getting in
+    inn.backTurn = turnApart(out2.head.yaw, in2.head.yaw);
+    await xr(() => { window.__gameXR.numbers.hide.turn = false; });
+    const b4 = await state(); await handOn(b4, h.x, h.z); await after(1); await press('left', 'trigger');
+    const inB = await until((q) => q.game.phase === 'hidden', 900, 1), inB2 = await after(10);
+    await press('left', 'trigger'); const outB = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+    await xr(() => { window.__gameXR.numbers.hide.turn = true; });
+    inn.off = { phase: inB.game.phase, out: outB.game.phase, turned: turnApart(inB2.head.yaw, b4.head.yaw), wayOff: turnApart(inB2.head.yaw, degOf(Math.atan2(-W.u[0], -W.u[1]))) };
     break;
   }
   out.hide = hid;
   check('a hiding spot: in by the left hand, out by the trigger', !!hid && hid.notIn === 'free' && hid.inside === 'hidden' && hid.rIn === hid.code && hid.slit === 1 && hid.headOn < 0.002 && hid.outPhase === 'free' && hid.rOut === null && hid.headOut < 0.002 && hid.darkOut === 0,
-    hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; with the hand at it: ${hid.inside}, the rules say hidden in ${hid.rIn}; the view is the slit (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; trigger again: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
+    hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; with the hand at it: ${hid.inside}, the rules say hidden in ${hid.rIn}; the dark shell with its opening is up (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; trigger again: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
     'the game moves the body in and out; the picture is black while it does (a cut, not a glide)');
+  {
+    const q = hid?.inn, pc = (v) => `${r(v * 100, 2)} %`, sh = q?.shell;
+    const wideDeg = sh ? 2 * degOf(Math.atan(sh.wide / 2 / N.hide.far)) : 0, tallDeg = sh ? 2 * degOf(Math.atan(sh.tall / 2 / N.hide.far)) : 0, leanDeg = sh ? degOf(Math.atan((sh.wide / 2 + N.hide.leanFrom) / N.hide.far)) : 0;
+    check('inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)',
+      !!q && sh.on && q.to && q.to.off < 1 && Math.abs(q.to.far - N.hide.far) < 0.01 && q.wayOff < 1 && q.toward.lit > 0.03 && q.turned.same && q.turned.lit < q.toward.lit / 4 && q.leans[0].dark === 0 && q.leans[1].dark === 1 && q.leans[2].dark === 0 && hid.shellOut === false && q.backTurn < 1 && q.off?.phase === 'hidden' && q.off.out === 'free' && q.off.turned < 1,
+      q ? `${hid.name} (${hid.code}, the map calls it "${q.mapKind}"): on getting in the head looks ${r(q.wayOff, 2)} degrees from the spot's way out (from its place to its way in, data/map.json \`hides\`: x, y to ex, ey); the opening is ${r(q.to?.far ?? -1, 2)} m in front of it, ${r(q.to?.off ?? -1, 2)} degrees off the middle of the view, ${sh.wide} m wide and ${sh.tall} m high: ${r(wideDeg, 0)} degrees across and ${r(tallDeg, 0)} up and down from the resting head, and to ${r(leanDeg, 0)} degrees either side with the head leaned ${N.hide.leanFrom} m; `
+        + `lit pixels of the left eye looking out: ${pc(q.toward.lit)} (mean level ${r(q.toward.mean, 1)} of 255); with the head turned 90 degrees: ${pc(q.turned.lit)}, the opening ${r(q.turned.off ?? -1, 1)} degrees off the view and at the same place on the map: ${q.turned.same}; the spot's place cannot be seen over on the map: ${q.solid}; the head ${r(q.leans[0].lean, 2)} m off the body: darkness ${q.leans[0].dark}; ${r(q.leans[1].lean, 2)} m off: darkness ${q.leans[1].dark}; back: ${q.leans[2].dark}; after getting out the shell is up: ${hid.shellOut}, and the head looks ${r(q.backTurn, 2)} degrees from where it looked inside (no turn back); with the switch off (\`hide.turn\` in src/xr/numbers.js, ?xrhideturn=0) and in again: ${q.off?.phase}, the head ${r(q.off?.turned ?? -1, 2)} degrees from where it looked before getting in, ${r(q.off?.wayOff ?? -1, 0)} degrees from the way out; out again: ${q.off?.out}` : 'no hiding spot was entered',
+      'what is left lit with the head turned away is the board with the prompt. Before this the dark was a band fixed to the head; and a head not exactly over the body would have been black in every spot that is inside something (20 of the 23): the emulator\'s head is exactly over it, a real one never is');
+    const figs = q?.figs ?? [], seenAll = figs.length === 4 && figs[0].light && !figs[2].light && figs.every((f) => f.fig.n >= 50 && f.noise.n < f.fig.n / 10);
+    check('a creature outside a hiding spot is seen through the opening (R63)', seenAll,
+      figs.length ? `${hid.name} (${hid.code}) in the ${q.room}, room light on there: ${q.lit.includes(q.room)}; room lights on in the building: ${q.lit.length ? q.lit.join(', ') : 'none'}; the pane ${q.shell.dim} black (${q.dimIn ? '`stage.hide.dim` in config/rules.json, the page\'s own number' : 'config/rules.json has no `stage.hide.dim` yet: the 0.25 in src/xr/numbers.js stands in for it'}); the Statue's stand-in stood on the way out, the picture with it against the picture without (left eye, ${figs[0].fig.of} pixels): `
+        + [true, false].map((on) => `flashlight ${on ? `on, the right hand pointing out of the opening (${r(figs[0].aimOff, 0)} degrees off the middle of the view)` : 'off'}: ` + figs.filter((f) => f.light === on).map((f) => `${f.far} m out: ${f.fig.n} pixels differ by more than 3 of 255, mean level ${r(f.fig.a, 1)} with the figure against ${r(f.fig.b, 1)} without it (two pictures without it differ in ${f.noise.n} pixels)`).join('; ')).join('. ') : `no hiding spot with 6.5 m of free floor on its way out could be entered${q ? ` (${hid.name})` : ''}: NOT MEASURED`,
+      'passes when the figure changes at least 50 pixels at both distances, with the flashlight on and off, and the picture without it stands still. Whether an eye in a headset makes it out is UNKNOWN; the number that dims the view is not changed here');
+  }
 
   // a thing taken and thrown: the throw is the left hand's own swing
   let thr = null, drop = null;
@@ -490,11 +560,13 @@ try {
     await press('left', 'squeeze'); const notHeld = await after(2);
     await handOn(s, m.x, m.z); const near = await after(1); const pr = thr ? null : await sayPrompt('at a thing that can be thrown');
     await button('left', 'squeeze', 1); const held = await after(4); const prHeld = thr ? null : await sayPrompt('holding a thing');
-    if (!thr) await shot('holding');
     const handFar = held.hands.heldAt && held.hands.left ? Math.hypot(...held.hands.heldAt.map((v, i) => v - held.hands.left[i])) : 99;
     if (held.game.holding !== m.i) continue;
     if (!thr) {
-      // turn to the open floor behind, hold the hand out in front, and let go at the end of a swing forward and up
+      // the picture of a thing held: turned to the open floor behind, the hand held out, the head tipped down to it
+      await headTo(0, 1.7, 0, 180, -42); await xr((p) => window.__headset.controllers.left.position.set(...p), [-0.12, 1.2, 0.45]); await after(4);
+      await shot('holding');
+      // hold the hand out in front, and let go at the end of a swing forward and up
       await headTo(0, 1.7, 0, 180, 0); await after(2);
       const A = [-0.15, 1.25, 0.3], SW = [0, 0.18, 0.52];                // the head looks along +z of the headset's floor now
       await xr((p) => window.__headset.controllers.left.position.set(...p), A); const aim = await after(8);
@@ -631,7 +703,7 @@ try {
 
   // ---- the sound in a headset (R32, R34): the body faces the way the head faces after every body step, and the sound hears from the body ----
   // the sound's own facts are read in the same moment as the headset's state
-  const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, at: performance.now(), f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
+  const sndNow = async () => { const q = await xr(() => { const f = window.__sound?.facts?.() ?? null, st = window.__gameXR.state(); return { st, at: performance.now(), f: f ? { on: f.on, why: f.why ?? null, context: f.context ?? null, steps: f.steps ?? null, earMoves: f.earMoves ?? null, earSteps: f.earSteps ?? null, ear: f.ear ?? null, letGo: f.letGo ?? null } : null }; }); track(q.st); return q; };
   await headTo(0, 1.7, 0); await place(run.x0 + 2, run.z, 270); await after(4);
   const earLooks = [];
   for (const yw of [0, 50, -70, 20]) { await headTo(0, 1.7, 0, yw, 0); await after(30); const q = await sndNow(); earLooks.push({ ...q, how: `head turned to ${yw}` }); }
@@ -644,13 +716,16 @@ try {
   const earWent = { steps: earLooks.at(-1).st.step - earLooks[0].st.step, pictures: earLooks.at(-1).st.counts.pictures - earLooks[0].st.counts.pictures };
   const earSecs = (earLooks.at(-1).at - earLooks[0].at) / 1000;
   const earMovesUp = sf0 && sf1 && Number.isFinite(sf0.earMoves) && Number.isFinite(sf1.earMoves) ? sf1.earMoves - sf0.earMoves : null;
+  // the ear's moves made by a step of the game itself (the sound builder: 4 a second in a night), beside those made between steps
+  const earStepsUp = sf0 && sf1 && Number.isFinite(sf0.earSteps) && Number.isFinite(sf1.earSteps) ? sf1.earSteps - sf0.earSteps : null;
   const earLetGo = sf1?.letGo ?? null, earLetGoZero = earLetGo == null ? null : JSON.stringify(earLetGo).replace(/[^0-9.]/g, ' ').trim().split(/\s+/).every((v) => Number(v) === 0);
-  out.sound = { seconds: earSecs, earMovesUp, ears: earLooks.map((e) => ({ how: e.how, step: e.st.step, head: e.st.head.yaw, body: e.st.game.yaw, look: e.st.body.look, facts: e.f })) };
+  out.sound = { seconds: earSecs, earMovesUp, earStepsUp, ears: earLooks.map((e) => ({ how: e.how, step: e.st.step, head: e.st.head.yaw, body: e.st.game.yaw, look: e.st.body.look, facts: e.f })) };
   check('the body faces the way the head faces after every step, and the sound hears from there (R32, R34)', earBodyOff < 0.01 && (earYawOff === null || earYawOff < 0.1) && earLetGoZero !== false,
     `${earLooks.length} looks over ${earWent.steps} steps and ${earWent.pictures} pictures (head turned to 0, 50, -70 and 20 degrees, then the right stick turning): the game's body yaw was ${r(earBodyOff, 4)} degrees at worst from the head's facing on the map, and ${r(earDrawnOff, 4)} degrees at worst from the head as drawn with the head still; `
       + (sf1 ? `the sound: on ${sf1.on}${sf1.why ? ' (' + sf1.why + ')' : ''}, context ${sf1.context}, ${sf1.steps} steps heard; `
         + (earYawOff === null ? 'ear: not given by this sound (it is not running here, or its facts have no `ear`): NOT MEASURED; ' : `ear.yaw ${r(earYawOff, 3)} degrees at worst from the body's yaw at the ${earStill.length} looks with the head still${earTurn ? `, and ${r(earOffOf(earTurn), 2)} degrees behind it while the right stick turned the view at ${N.turn.smooth} degrees a second (one step turns ${r(N.turn.smooth / 60, 2)} degrees; not judged)` : ''}; `)
         + (earMovesUp === null ? 'earMoves: not in this build\'s sound facts: NOT MEASURED here; ' : `earMoves rose by ${earMovesUp} in ${earWent.steps} steps of the game, ${earWent.pictures} pictures and ${r(earSecs, 1)} s by the clock on the wall (${r(earMovesUp / earSecs, 1)} a second, ${r(earMovesUp / Math.max(1, earWent.pictures), 2)} a picture; this machine draws ${r(earWent.pictures / earSecs, 1)} pictures a second and the page does nothing else while it draws one); `)
+        + (earStepsUp === null ? 'earSteps: not in this build\'s sound facts: NOT MEASURED here; ' : `earSteps rose by ${earStepsUp} in the same ${earWent.steps} steps (${r(earStepsUp / (earWent.steps / 60), 2)} for each second of the night; the sound builder states 4; not judged); `)
         + (earLetGo === null ? 'letGo: not in this build\'s sound facts: NOT MEASURED here' : `letGo ${JSON.stringify(earLetGo)}`)
         : 'the page has no window.__sound: the sound\'s part is NOT MEASURED'),
     'the body is turned through the intent at every body step, 60 a second, never written from outside; a picture that comes between two steps (a headset drawing more than 60 a second) finds the yaw of the last step');
@@ -863,6 +938,7 @@ try {
   // 1.2 s (the rules' own way of coming, slower), and once it has come the check pushes the end of the catch out ahead of
   // itself at every look, until it has read a picture of it with the head turned three ways. Then it lets the catch end.
   const FACE = 40, WANT = 3;
+  mustBe = null;                                                 // from here the night ends because the check asks it to
   await xr((f) => { window.__gameXR.rules.stage.catch.face = f; return window.__gameXR.wake(); }, FACE);
   await press('right', 'trigger');                               // flashlight off
   await headTo(0, 1.6, 0, 100, -15);
@@ -937,6 +1013,84 @@ try {
   const kinds = [...new Set(warned.map((w) => w.text))];
   check('no page error', errors.length === 0, `${errors.length ? errors.join(' | ') : '0 errors'}; ${warned.length} warnings${kinds.length ? `: ${kinds.map((k) => `"${k}" ${warned.filter((w) => w.text === k).length} times (at step ${warned.filter((w) => w.text === k).map((w) => `${w.step}${w.presenting ? ' in VR' : ' flat'}`).join(', ')})`).join('; ')}` : ''}`, 'a warning does not fail the check; where each came from is in out/xrtest.json');
   await page.close();
+  mustBe = null;
+
+  // ---- other pages, one for each thing that needs a page started another way ----
+  const SHOWCFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
+  const fresh = (st) => { seen = { pictures: st?.counts?.pictures ?? 0, step: st?.step ?? 0 }; };   // a new page counts from nothing
+  const lost = (n) => (n === 1 ? '1 program' : `${n} programs`);
+
+  // holding the pace in the headset (R61). A page driven by a test tool holds no pace unless asked: ?pace=1
+  {
+    mark = { pictures: 0, step: 0 }; seen = mark;
+    const o = await openGame(withHeadset, site.url, { mode: 'live', seed: a.seed, pace: 1 }, size), pg = o.page;
+    const P = async () => { const q = await pg.evaluate(() => ({ play: window.__play.pace(), st: window.__gameXR.state() })); fresh(q.st); return { play: q.play, xr: q.st.pace, pictures: q.st.counts.pictures, presenting: q.st.presenting }; };
+    const pics = async (n) => { await pg.waitForFunction((n) => window.__gameXR.state().counts.pictures >= n, n, { timeout: 600000, polling: 50 }); return P(); };
+    const p0 = await P();
+    await pg.evaluate(() => window.__gameXR.enter());
+    const p1 = await pics(5), win = SHOWCFG.tiers.quest.draw.pace.window;
+    const p2 = await pics(win + 6);                                    // one window of the headset's own frames has gone by
+    const fed = await pg.evaluate(([ms, n]) => window.__play.paceFeed(ms, n), [p2.play.paceMs * 3, win]);   // one window of slow pictures, as if the headset had handed them out
+    const p3 = await pics(p2.pictures + 3);
+    const reads = [p1, p2, p3], last = SHOWCFG.tiers.quest.draw.pace.steps.at(-1);
+    const follows = reads.every((q) => q.xr.can === true && q.xr.asked === q.play.share && q.xr.ticks === q.pictures);
+    const moved = p3.xr.asked < 1 && p3.xr.asks > p1.xr.asks;
+    const same = JSON.stringify(p3.xr.eyes) === JSON.stringify(p1.xr.eyes);
+    out.pace = { p0, p1, p2, fed, p3 };
+    check('in the headset the pace is told of every frame and each eye is asked for its share (R61)', p0.play.on && follows && moved && o.errors.length === 0,
+      `a page with ?pace=1; holding the pace on: ${p0.play.on}, the pace ${r(p0.play.paceMs, 1)} ms a picture, steps ${JSON.stringify(p0.play.steps)}; in the headset after ${p1.pictures} pictures: the pace told ${p1.xr.ticks} times, share ${p1.play.share}, asked of each eye: ${p1.xr.asked}; after ${p2.pictures} pictures (one window is ${win}): told ${p2.xr.ticks} times, share ${p2.play.share}, asked: ${p2.xr.asked} (${p2.play.changes > p1.play.changes ? 'the headset\'s own frame times stepped it down: this machine draws slower than the pace' : 'this machine held the pace'}); `
+      + `then ${win} slow pictures fed in by the check: share ${fed.share}; ${p3.pictures - p2.pictures} pictures later asked of each eye: ${p3.xr.asked}, ${p3.xr.asks} different shares asked so far; view.requestViewportScale is there: ${p3.xr.can}; each eye was drawn at ${p1.xr.eyes.map((e) => e.join('x')).join(' and ')} before and ${p3.xr.eyes.map((e) => e.join('x')).join(' and ')} after: ${same ? 'the emulator takes the number and draws the same size' : 'the emulator changed the size'}; page errors: ${o.errors.length}`,
+      `passes when the pace was told once for every picture, the share asked of each eye was the share the pace answered at every reading, and it moved when the pace did. The last step is ${last}. What the emulator does with the number is counted, not judged; whether Meta's browser sizes the eye by it through three.js is UNKNOWN`);
+    await pg.close();
+  }
+
+  // the probe in the headset (R62): two probe pages with a short walk, loaded as a person's page is (?warm=1),
+  // one started on the headset's setting and one started on desktop
+  {
+    // the shared helper gives a page 90 s to be ready; a loading step drawn in software can take longer, so these pages are waited for as long as they take
+    const openLong = async (q) => {
+      const pg = await withHeadset.newPage({ viewport: size, deviceScaleFactor: 1 }), errors = [];
+      pg.on('pageerror', (e) => errors.push(String(e))); pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      await pg.goto(site.url + '?' + new URLSearchParams(q).toString(), { waitUntil: 'load' });
+      await pg.waitForFunction(() => window.__game, null, { timeout: 120000 });
+      await pg.evaluate(() => window.__game.ready);
+      return { page: pg, errors };
+    };
+    const walk = async (tier) => {
+      mark = { pictures: 0, step: 0 }; seen = mark;
+      const o = await openLong({ mode: 'live', seed: a.seed, probe: 1, frames: 6, warm: 1, tier }), pg = o.page;
+      await pg.waitForFunction(() => window.__play?.probe?.()?.done, null, { timeout: 900000, polling: 100 });
+      const flat = await pg.evaluate(() => window.__play.probe());
+      await pg.evaluate(() => window.__gameXR.enter());
+      await pg.waitForFunction(() => window.__gameXR.state().probe.done && window.__gameXR.state().words.screen === 'probe', null, { timeout: 900000, polling: 100 });
+      const p = await pg.evaluate(() => window.__gameXR.picture('image/jpeg', 0.88)), st = p.state;
+      if (a.shot && tier === 'quest') { const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, '-probe$1')); fs.writeFileSync(file, Buffer.from(p.url.split(',')[1], 'base64')); shots.push(path.relative(ROOT, file)); }
+      const vr = await pg.evaluate(() => window.__play.probe());
+      const board = st.words.at.screen ? inView(st, [st.words.at.screen.x, st.words.at.screen.y, st.words.at.screen.z]) : { off: 999, far: 0 };
+      await pg.evaluate(() => window.__gameXR.leave());
+      await pg.waitForFunction(() => !window.__gameXR.state().presenting, null, { timeout: 60000 });
+      const onPage = await pg.evaluate(() => document.getElementById('probe')?.textContent ?? null);
+      seen = { pictures: st.probe.n, step: st.step };
+      await pg.close();
+      return { tier, flat, vr, st, board, onPage, errors: o.errors };
+    };
+    const A = await walk('quest');
+    const words = A.vr.text.split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    out.probe = { quest: { flat: A.flat, vr: A.vr, probe: A.st.probe, board: A.board, errors: A.errors } };
+    check('the probe\'s walk is walked in the headset, and its words are on a board (R62)',
+      A.vr.done && A.st.probe.n === A.st.probe.total && A.st.tier === 'quest' && JSON.stringify(A.st.words.screenLines) === JSON.stringify(words) && A.st.words.at.screen?.fits && A.board.off < 15 && A.vr.budget?.eyes === 2 && A.vr.text.includes('a frame for two eyes') && A.onPage === A.vr.text && A.errors.length === 0,
+      `a probe page (?probe=1&frames=6&warm=1&tier=quest): the screen's walk done, then Enter VR: ${A.st.probe.n} of ${A.st.probe.total} pictures walked in the headset, setting ${A.st.tier}; the probe's ${words.length} lines are on the board word for word: ${JSON.stringify(A.st.words.screenLines) === JSON.stringify(words)}, every line inside it: ${A.st.words.at.screen?.fits}, written at ${r(A.st.words.at.screen?.small ?? 0, 2)} of its size, ${r(A.board.far, 2)} m away, ${r(A.board.off, 1)} degrees off the middle of the view; `
+      + `its first line: "${words[0]}"; the heaviest picture of the second lap: the headset's whole frame ${A.vr.second.mostTriangles} triangles and ${A.vr.second.mostCalls} draw calls, "${A.vr.budget?.text.replace(/\s+/g, ' ')}"; the screen's walk on the same setting counted one view at ${A.flat.second.mostTriangles} and ${A.flat.second.mostCalls} and reckoned a frame for two eyes at ${A.flat.budget?.triangles} and ${A.flat.budget?.calls}; after leaving VR the same words are on the page: ${A.onPage === A.vr.text}; page errors: ${A.errors.length}`,
+      'the sums and the words are the probe\'s own (src/core/probe.js makeProbe). The times in them are this machine\'s, drawing in software: they say nothing of a headset. THE WALK MOVES THE VIEW BY ITSELF: its comfort is UNKNOWN');
+    const B = await walk('desktop');
+    out.probe.desktop = { flat: B.flat, vr: B.vr, probe: B.st.probe, errors: B.errors };
+    const built = (w) => w.vr.programs[2] - w.vr.programs[0];
+    check('what a session builds that the screen did not, counted (R62)',
+      A.vr.done && B.vr.done && A.vr.programs?.length === 3 && B.vr.programs?.length === 3 && A.st.probe.loadedFor === 'quest' && B.st.probe.loadedFor === 'desktop' && A.vr.text.includes('LOADING') && !B.vr.text.includes('LOADING') && B.errors.length === 0,
+      `programs on the graphics card (renderer.info.programs). A page started and loaded on quest (${A.flat.loaded?.programs} after its loading step): the screen's walk ${A.flat.programs.join(', ')} (at the start, after lap 1, at the end); the same walk in the headset ${A.vr.programs.join(', ')}: the session built ${lost(built(A))} the screen had not. `
+      + `A page started and loaded on desktop (${B.flat.loaded?.programs} after its loading step): the screen's walk on desktop ${B.flat.programs.join(', ')}; in the headset, which is drawn on quest, ${B.vr.programs.join(', ')}: ${lost(built(B))} built during the walk. Its board has no LOADING line (${!B.vr.text.includes('LOADING')}): the page was loaded for ${B.st.probe.loadedFor}, not for the setting the headset is drawn with`,
+      'counted, not judged: it passes when both walks ended and the numbers were read. A walk of 6 places a lap here (a person\'s is 1,800); on a Quest 3 both numbers are UNKNOWN. The loading step is the Play settings builder\'s (src/core/start.js): it loads the setting the page starts on');
+  }
 } catch (e) {
   check('the check ran to its end', false, String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' '));
 } finally { await browser.close(); await site.close(); }
