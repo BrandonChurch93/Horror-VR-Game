@@ -24,6 +24,7 @@ import { installInterface } from './capture/interface.js';
 import { makePipeline } from './core/pipeline.js';
 import { installGrade, installLampFalloff, lampDecay, makeTorchCookie } from './core/look.js';
 import { attachSound } from './audio/index.js'; // HOOK
+import { startPlay } from './core/start.js'; // HOOK
 
 const params = new URLSearchParams(location.search);
 const MODES = ['live', 'capture', 'autopilot', 'probe', 'bot'];
@@ -365,8 +366,11 @@ async function boot() {
   //     the instant from game.frame(clock.alpha), and the sticks reach the body through game.setSource(source), never by moving it.
   if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
     player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
-  //   Play settings:       the probe and the loading step
   attachSound(game);                                         // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
+  //   Play settings:       the loading step behind its screen, then holding the pace; on a probe page (?mode=live&probe=1) the
+  //     fixed walk and its words instead of the game's loop (src/core/start.js). Last of the hooks, so that what the others put
+  //     in the scene is drawn once too.
+  if (await startPlay({ renderer, scene, camera, app, params, drawView })) { ready(); return; }   // true: the probe has the page
   // ==== END OF HOOKS ====
 
   renderer.setAnimationLoop(loop);                           // one loop with and without a headset

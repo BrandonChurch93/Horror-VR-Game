@@ -343,6 +343,16 @@ async function placing() {
   const by = []; for (let t = 0.25; t < 4; t += 0.5) by.push(+(dB(A.rms(turn, 'mix', t, t + 0.5, 0)) - dB(A.rms(turn, 'mix', t, t + 0.5, 1))).toFixed(1));
   data.turn = by;
   lines.push(line(by[0] > 3 && by[by.length - 1] < -3 && by.every((v, i) => i === 0 || v < by[i - 1] + 0.5), 'the ear is followed between steps (60 times a second)', `the head turns from east through north to west in 4 s with the burst pipe 6 m north: the left ear leads by ${by.join(', ')} dB in each half second`));
+  // the ear is moved by the steps themselves: nothing between them (no picture, no timer), as on a page whose time all
+  // goes into drawing. The same turn, given by the sixteen steps alone
+  const pipe = { what: 'fault', job: 'J4', x: HALL.x, z: HALL.z - 6 };
+  const stepped = await A.render({ beds: false, tail: 0, steps: Array.from({ length: 16 }, (_, i) => ({ sounds: [pipe], listener: { ...HALL, yaw: -Math.PI / 2 + Math.PI * i / 15 } })) });
+  const still = await A.render({ beds: false, tail: 0, steps: Array.from({ length: 16 }, () => ({ sounds: [pipe], listener: { ...HALL, yaw: -Math.PI / 2 } })) });
+  const lead = (r) => { const v = []; for (let t = 0.25; t < 4; t += 0.5) v.push(+(dB(A.rms(r, 'mix', t, t + 0.5, 0)) - dB(A.rms(r, 'mix', t, t + 0.5, 1))).toFixed(1)); return v; };
+  const bySteps = lead(stepped), byNone = lead(still);
+  data.turnBySteps = { bySteps, byNone };
+  lines.push(line(bySteps[0] > 3 && bySteps[bySteps.length - 1] < -3 && bySteps.every((v, i) => i === 0 || v < bySteps[i - 1] + 0.5) && byNone.every((v) => v > 3), 'the ear is moved by each step of the game, with nothing between the steps',
+    `the same turn given by the steps alone, 4 a second: the left ear leads by ${bySteps.join(', ')} dB in each half second; with the head held east: ${byNone.join(', ')}`));
   return { ...data, lines };
 }
 

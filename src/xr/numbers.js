@@ -45,6 +45,10 @@ export const XR = {
   hand: {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
   },
+  swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
+    over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
+    gain: 1,           // the thing leaves at the hand's speed times this (1: as fast as the hand)
+  },
   tablet: {            // the game's tablet in the left hand (hands.js)
     up: 0.16,          // m: the middle of the tablet above the left grip, so that the hand does not cover it
     inside: 38,        // degrees: every corner of the tablet is kept within this of straight ahead, across and up and down, for
