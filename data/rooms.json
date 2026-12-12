@@ -209,6 +209,88 @@
    "wood": "wood"
   }
  },
+ "corridor": {
+  "air": {
+   "bytes": 21059,
+   "cells": [
+    60,
+    4,
+    3
+   ],
+   "min": [
+    0,
+    -0.16667,
+    10
+   ],
+   "one": "rooms/corridor_air.exr",
+   "room_sha256": "29c0a1161a1a262383a2ad4b3fa37a4270b1fa8f8fff157ff8a35328b55dd9f6",
+   "sha256": "57a5015f6ab8ee05068aa931bc70fe1f659944f960ffc1c13e8099893265bd7c",
+   "size": [
+    60,
+    3.33333,
+    3
+   ]
+  },
+  "built": [
+   "cart",
+   "chairs",
+   "corr_crates",
+   "cupboard_e",
+   "cupboard_w",
+   "trolley"
+  ],
+  "bytes": 186492,
+  "cover": 0.3,
+  "file": "rooms/corridor.glb",
+  "light": {
+   "bytes": 382690,
+   "one": "rooms/corridor_light.exr",
+   "room_sha256": "29c0a1161a1a262383a2ad4b3fa37a4270b1fa8f8fff157ff8a35328b55dd9f6",
+   "samples": 64,
+   "sha256": "9acb6fc1910267b15a571a34af9bead479d50e7637d3c33c8cf79c9d0d47bdc7",
+   "size": 512
+  },
+  "outside_windows": 2,
+  "parts": [
+   "case",
+   "floor",
+   "metal",
+   "plaster",
+   "wood"
+  ],
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room corridor --bake 512 --bake-samples 64",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/corridor.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "rough": true,
+  "sha256": "29c0a1161a1a262383a2ad4b3fa37a4270b1fa8f8fff157ff8a35328b55dd9f6",
+  "shape": {
+   "box": [
+    0.15,
+    10.15,
+    59.85,
+    12.85
+   ],
+   "ceil": 3,
+   "cornice": 2.42,
+   "dado": 0.98,
+   "skirt": 0.34
+  },
+  "surfaces": {
+   "floor": "floor_lino",
+   "metal": "metal",
+   "plaster": "plaster",
+   "wood": "wood"
+  },
+  "windows_through": true
+ },
  "dock": {
   "air": {
    "bytes": 19077,
