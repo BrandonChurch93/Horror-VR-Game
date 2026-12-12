@@ -1,0 +1,118 @@
+{
+  "when": "2026-12-12T01:39:00.557Z",
+  "commit": "ef9bc5d",
+  "gpu": false,
+  "rows": [
+    {
+      "tier": "quest",
+      "samePictures": true,
+      "cases": 2,
+      "passes": 10,
+      "programsBefore": 9,
+      "programsAtReady": 199,
+      "programsAtDawn": 199,
+      "geometriesAtReady": 96,
+      "geometriesAtDawn": 96,
+      "texturesAtReady": 38,
+      "texturesAtDawn": 39,
+      "nightEnded": true,
+      "loadingStepMs": 27649,
+      "readyMsWith": 35037,
+      "readyMsWithout": 3751,
+      "errors": 0,
+      "ok": true,
+      "pictures": [
+        "7f01d888e548b166",
+        "f7c09210e00cbfe8"
+      ],
+      "night": {
+        "night": 1,
+        "seed": 7,
+        "win": true,
+        "reason": "dawn",
+        "caughtBy": null,
+        "endT": 719.75,
+        "clock": "5:59 AM",
+        "jobs": [
+          "J1",
+          "J9",
+          "J7"
+        ],
+        "jobsFixed": 3,
+        "order": [
+          "lamp",
+          "statue",
+          "listener"
+        ],
+        "shut": [
+          "H1",
+          "H3",
+          "H12",
+          "H14",
+          "H18",
+          "H20",
+          "H21"
+        ],
+        "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+      },
+      "jobs": null,
+      "errorLines": []
+    },
+    {
+      "tier": "desktop",
+      "samePictures": true,
+      "cases": 2,
+      "passes": 6,
+      "programsBefore": 9,
+      "programsAtReady": 116,
+      "programsAtDawn": 116,
+      "geometriesAtReady": 105,
+      "geometriesAtDawn": 105,
+      "texturesAtReady": 55,
+      "texturesAtDawn": 56,
+      "nightEnded": true,
+      "loadingStepMs": 21199,
+      "readyMsWith": 30339,
+      "readyMsWithout": 4091,
+      "errors": 0,
+      "ok": true,
+      "pictures": [
+        "8dc4ba4456208b2f",
+        "0f6d14cb41e4e532"
+      ],
+      "night": {
+        "night": 1,
+        "seed": 7,
+        "win": true,
+        "reason": "dawn",
+        "caughtBy": null,
+        "endT": 719.75,
+        "clock": "5:59 AM",
+        "jobs": [
+          "J1",
+          "J9",
+          "J7"
+        ],
+        "jobsFixed": 3,
+        "order": [
+          "lamp",
+          "statue",
+          "listener"
+        ],
+        "shut": [
+          "H1",
+          "H3",
+          "H12",
+          "H14",
+          "H18",
+          "H20",
+          "H21"
+        ],
+        "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+      },
+      "jobs": null,
+      "errorLines": []
+    }
+  ],
+  "what": "the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn)"
+}
