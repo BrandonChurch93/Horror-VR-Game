@@ -88,6 +88,7 @@ try {
     const P = await playing(page), { G, within } = P, long = { timeout: WALL };
     const shown = () => G(() => getComputedStyle(document.getElementById('tuning')).display !== 'none');
     const up = await shown();
+    const titleWords = await G(() => document.getElementById('tuning').firstChild.textContent);
     await P.click(200, 270);
     const began = await within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 10);
     await P.tap('Backquote'); const hid = !(await shown());
@@ -100,6 +101,7 @@ try {
     const log = await G(() => window.__game.tuning());
     const hard = log.changes.filter((c) => c.why === 'preset hard').length, first = log.changes.filter((c) => c.why === 'first night'), hand = log.changes.filter((c) => c.why === 'by hand');
     say('?tune=1 shows the tuning panel and the night still starts', up && began.ok, P.took(began));
+    say('the panel\'s title names the key that hides and shows it', titleWords.startsWith('Tuning') && titleWords.includes('`'), { title: titleWords });
     say('the Hard preset changes numbers in the night in play', hard > 0, { numbersChanged: hard });
     say('the first-night switch moves the second and third wake', first.length === 2 && first.every((c) => c.path === 'wakes.1' || c.path === 'wakes.2'), { changes: first.map((c) => `${c.path} = ${c.value}`) });
     say('a number typed by hand is taken', hand.length === 1 && hand[0].path === 'player.sneak' && hand[0].value === 1.25, { change: hand.map((c) => `${c.path} = ${c.value} at step ${c.step}`) });

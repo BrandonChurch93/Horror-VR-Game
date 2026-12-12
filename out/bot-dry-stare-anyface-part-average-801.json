@@ -1,0 +1,4028 @@
+{
+ "nights": 200,
+ "firstSeed": 801,
+ "whatIf": [
+  "stare",
+  "anyface"
+ ],
+ "players": {
+  "average": {
+   "wins": 101,
+   "share": 50.5,
+   "simulatorOnTheSameSeeds": 54.5,
+   "caught": 90,
+   "caughtBy": {
+    "statue": 39,
+    "lamp": 13,
+    "listener": 38
+   },
+   "dawnWithAFaultLeft": 9,
+   "faultsFixedANight": 2.38,
+   "knocksANight": 0.13,
+   "secondsHeldUpANight": 1.2,
+   "ends": [
+    {
+     "seed": 801,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 623.5,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 1.2,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 802,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 5,
+     "stood": 0.2,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 803,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 804,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 643.25,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 805,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 806,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 365.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 365.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 807,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 808,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 310.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 85,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 809,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 383.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 810,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.9,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 375.75,
+      "fixed": 1,
+      "bumps": 1,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 811,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 549.25,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 812,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 813,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 814,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 657,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 815,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 816,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 817,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 405.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 818,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 683.75,
+      "fixed": 3,
+      "bumps": 2,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 819,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 71.5,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 820,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 637.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 821,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 74,
+     "fixed": 0,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 324.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 822,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 567.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 823,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 824,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 372.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 498.25,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 2
+     }
+    },
+    {
+     "seed": 825,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 826,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 305.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 305.75,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 827,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 566.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 595,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 828,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 829,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 1.1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 562.25,
+      "fixed": 2,
+      "bumps": 2,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 830,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 590,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 2
+     }
+    },
+    {
+     "seed": 831,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 832,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 327.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 1,
+     "stood": 13.2,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 392.25,
+      "fixed": 1,
+      "bumps": 1,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 833,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 834,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 322,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 835,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 1.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 303.25,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 836,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 300,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 837,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 434.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 85,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 838,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 57,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 839,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 840,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 7,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 841,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 528.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 842,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 10,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 606.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 843,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 81.25,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 844,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 845,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 576,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 846,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 1.2,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 847,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 303.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 1,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 848,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 305.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 849,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 566.5,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 850,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 851,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 461.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 852,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 605,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 23,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 853,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 327.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 12.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 854,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 855,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 856,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 69.5,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 857,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 1.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 604.75,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 858,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 379,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 1,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 85.25,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 859,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 860,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 861,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 1.1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 608.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 862,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 863,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 553.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 864,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 599.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 865,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 7,
+     "stood": 1.1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 626,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 866,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.9,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 538.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 867,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 532,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 616.25,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 868,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 665.25,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 869,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 332.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 85,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 870,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 517,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 517,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 871,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 872,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 64.75,
+     "fixed": 0,
+     "bumps": 0,
+     "hides": 1,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 65.5,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 873,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 874,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 875,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 627.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 627.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 876,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 357.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 877,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 675.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 705.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 878,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 660.5,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 879,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 598,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 880,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 70.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 881,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 544.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.7,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 559,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 882,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 883,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 577,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 1.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 571.5,
+      "fixed": 2,
+      "bumps": 2,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 884,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 303.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 885,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 345.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 346.25,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 886,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 631.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 5,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 313,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 887,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 582.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 21.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 423.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 888,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 1.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 701.5,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 889,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 2,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 890,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 653.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 891,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 892,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 431,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 893,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 1.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 894,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 109.25,
+     "fixed": 0,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 381.5,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 895,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.7,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 575,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 896,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 897,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 659.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 898,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 899,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 900,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 1.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 324.25,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 901,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 902,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 903,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 599.5,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 3,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 560.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 904,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 905,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 613,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 610.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 906,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 585.25,
+     "fixed": 2,
+     "bumps": 2,
+     "hides": 6,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 907,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 390.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 1,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 320.75,
+      "fixed": 1,
+      "bumps": 1,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 908,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 909,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 629.25,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 9,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 2,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 910,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 424,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 911,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 334.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 912,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 549.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 913,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 560.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 914,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 13
+     }
+    },
+    {
+     "seed": 915,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 916,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 324,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 917,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 385.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 918,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 7,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 617.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 919,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 920,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.7,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 921,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 628.5,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 8,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 664,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 922,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 662,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 923,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 1.1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 677.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 924,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 703,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 5,
+     "stood": 0.6,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 925,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 511,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 4,
+     "stood": 1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 926,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 10,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 927,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 340.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 2,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 928,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 572.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 929,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 478.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 691.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 930,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 540.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 931,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 417,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 932,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.9,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 422.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 933,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 11,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 934,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 571.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 517.75,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 935,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.9,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 518.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 936,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 141.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 1,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 937,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 938,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 374.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 4,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 939,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 940,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 298,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 941,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 942,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 943,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 1.1,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 944,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 9,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 546.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 945,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 566.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 946,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 599.5,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 947,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 641.5,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 948,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 560.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 601.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 949,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 950,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 644.5,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 6,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 601.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 951,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 1.1,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 411.75,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 952,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 9,
+     "stood": 1.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 953,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 599.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 11.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 643.25,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 954,
+     "win": false,
+     "reason": "jobs left broken",
+     "by": null,
+     "t": 719.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 955,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 589.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 638,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 956,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 957,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 958,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 959,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 960,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 1.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 712,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 961,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 5,
+     "stood": 2,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 962,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 596.25,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 963,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 321.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 11.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 964,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 545,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 1.2,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 2,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 965,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 9,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 966,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 320.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 320.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 967,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 630.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 1.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 968,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 1.2,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 969,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 570.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 661.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 970,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.9,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 10
+     }
+    },
+    {
+     "seed": 971,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 556.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 4,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 9
+     }
+    },
+    {
+     "seed": 972,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 350.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 973,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 164.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 974,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.5,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 975,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 12.7,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 61.75,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 1
+     }
+    },
+    {
+     "seed": 976,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 573.5,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 977,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 351.5,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 978,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 316.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0.5,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 317.5,
+      "fixed": 1,
+      "bumps": 2,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 979,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 1,
+     "hides": 6,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 980,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 548.25,
+     "fixed": 2,
+     "bumps": 1,
+     "hides": 2,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 452.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 981,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 553.25,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.6,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 982,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 414.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 427.5,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 983,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 984,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 985,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 621.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 986,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 300.25,
+     "fixed": 1,
+     "bumps": 1,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 361.5,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 4
+     }
+    },
+    {
+     "seed": 987,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 10,
+     "stood": 0.8,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 541,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 5
+     }
+    },
+    {
+     "seed": 988,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 349.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 69.5,
+      "fixed": 0,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 989,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 322.5,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 990,
+     "win": false,
+     "reason": "caught",
+     "by": "listener",
+     "t": 540.75,
+     "fixed": 2,
+     "bumps": 0,
+     "hides": 6,
+     "stood": 0.6,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 551.25,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 991,
+     "win": false,
+     "reason": "caught",
+     "by": "statue",
+     "t": 146,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 992,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 5,
+     "stood": 1.2,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "listener",
+      "t": 705.75,
+      "fixed": 2,
+      "bumps": 1,
+      "hides": 3
+     }
+    },
+    {
+     "seed": 993,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 994,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 9,
+     "stood": 9,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 7
+     }
+    },
+    {
+     "seed": 995,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.8,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 996,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 7,
+     "stood": 0.3,
+     "simulator": {
+      "win": false,
+      "reason": "jobs left broken",
+      "by": null,
+      "t": 719.75,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 997,
+     "win": true,
+     "reason": "dawn",
+     "by": null,
+     "t": 719.75,
+     "fixed": 3,
+     "bumps": 0,
+     "hides": 8,
+     "stood": 0.4,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "statue",
+      "t": 609.25,
+      "fixed": 2,
+      "bumps": 0,
+      "hides": 8
+     }
+    },
+    {
+     "seed": 998,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 85.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 0,
+     "stood": 0,
+     "simulator": {
+      "win": false,
+      "reason": "caught",
+      "by": "lamp",
+      "t": 94,
+      "fixed": 1,
+      "bumps": 0,
+      "hides": 0
+     }
+    },
+    {
+     "seed": 999,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 298.75,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 2,
+     "stood": 0.3,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 1,
+      "hides": 6
+     }
+    },
+    {
+     "seed": 1000,
+     "win": false,
+     "reason": "caught",
+     "by": "lamp",
+     "t": 353.25,
+     "fixed": 1,
+     "bumps": 0,
+     "hides": 3,
+     "stood": 0,
+     "simulator": {
+      "win": true,
+      "reason": "dawn",
+      "by": null,
+      "t": 719.75,
+      "fixed": 3,
+      "bumps": 0,
+      "hides": 7
+     }
+    }
+   ]
+  }
+ },
+ "seconds": 246.4
+}

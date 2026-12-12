@@ -32,6 +32,7 @@
     "gap": "node tools/gap.mjs",
     "ladder": "node tools/ladder.mjs",
     "tablet": "node tools/tablet.mjs",
+    "feed": "node tools/feed.mjs",
     "standcheck": "node tools/standcheck.mjs",
     "textures": "node pipeline/assets/textures.mjs"
   },

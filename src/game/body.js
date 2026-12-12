@@ -6,7 +6,9 @@ import { WORDS } from './input.js';
 // It decides nothing about the night: whether a switch takes, a hiding spot opens or a fault is fixed is the rules' answer.
 //
 // nav: data/nav.json, map: data/map.json, free: data/free.u8, sight: data/sight.u8, rules: config/rules.json
-export function makeBody({ nav, map, free, sight, rules }) {
+// anyFace and keepHold are what-ifs of tools/bot.mjs (--anyface, --hold); they do not ship. keepHold: once the use key holds a fault,
+// the hold goes on while the key is down and the body stands still in reach, wherever the view points.
+export function makeBody({ nav, map, free, sight, rules, anyFace = false, keepHold = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
   const isFree = (x, z) => { const i = Math.floor(x / res), j = Math.floor(z / res); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
@@ -32,7 +34,9 @@ export function makeBody({ nav, map, free, sight, rules }) {
   const makers = nav.noise.map((m, i) => {
     const off = standOff(m.x, m.y);
     return { i, code: m.code, name: m.name, kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
-      knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush) };
+      knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
+      // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
+      take: Math.max(hand.use, off + hand.lean) };
   });
 
   // a night starts facing the nearest door of the room it starts in
@@ -60,13 +64,15 @@ export function makeBody({ nav, map, free, sight, rules }) {
   function say(text) { s.said = text; s.saidUntil = s.steps + 150; }
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
-  function findFocus(night) {
+  let held = -1;                               // keepHold: the fault the use key holds (its index in jobs), or -1
+  function findFocus(night, keep = -1) {
     const [fx, fz] = fwd(); let best = null, bs = 1e9;
     const consider = (kind, o, x, z, extra) => {
       const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz); if (d > hand.use) return;
-      const facing = d < 0.35 ? 1 : (dx * fx + dz * fz) / d; if (facing < 0.2) return;
+      const kept = kind === 'job' && o.i === keep;
+      const facing = kept || d < 0.35 ? 1 : (dx * fx + dz * fz) / d; if (facing < 0.2 && !(anyFace && kind === 'job')) return;
       if (Math.hypot(nav.x[o.node] - s.x, nav.y[o.node] - s.z) > hand.reach || !clearLine(s.x, s.z, nav.x[o.node], nav.y[o.node])) return;
-      const score = d + (1 - facing) * 1.5; if (score < bs) { bs = score; best = { kind, i: o.i, o, ...extra }; }
+      const score = kept ? -1 : d + (1 - facing) * 1.5; if (score < bs) { bs = score; best = { kind, i: o.i, o, ...extra }; }
     };
     for (const j of night.jobs) if (j.fixedAt < 0) { const o = jobs.find((q) => q.code === j.code); consider('job', o, o.wx, o.wz, { job: j.idx, left: Math.max(0, j.secs - j.prog) }); }
     for (const o of switches) consider('switch', o, o.x, o.z);
@@ -75,8 +81,8 @@ export function makeBody({ nav, map, free, sight, rules }) {
     return best;
   }
   function nearestThrowable() {
-    let best = null, bd = hand.use;
-    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
+    let best = null, bd = 1e9;
+    for (const m of makers) { if (!m.canThrow || m.broken || flying.some((f) => f.i === m.i)) continue; const d = Math.hypot(m.x - s.x, m.z - s.z); if (d <= m.take && d <= bd && (d < 0.4 || clearLine(s.x, s.z, m.x, m.z))) { bd = d; best = m; } }
     return best;
   }
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
@@ -134,8 +140,9 @@ export function makeBody({ nav, map, free, sight, rules }) {
     s.eye += ((s.crouch ? hand.crouch : hand.eye) - s.eye) * 0.25;
 
     // the hand
-    s.focus = findFocus(night);
+    s.focus = findFocus(night, keepHold && i.use && s.pace === 'still' ? held : -1);
     const f = s.focus;
+    held = i.use && f?.kind === 'job' && s.pace === 'still' ? f.i : -1;
     if (press && f) {
       if (f.kind === 'switch') acc.sw = f.i;
       else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(`${f.o.name}: ${f.o.shut}.`); }
