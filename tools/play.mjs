@@ -31,7 +31,7 @@ try {
     if (!fs.existsSync(file)) { console.log(`-- ${k}: not written yet`); continue; }
     console.log(`-- ${k}${typeof a.tier === 'string' ? ' (' + a.tier + ')' : ''}`);
     const mod = await import(file);
-    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined, shared: !!a.shared, wait: a.wait !== undefined ? Number(a.wait) : undefined, deep: !!a.deep });
+    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined, shared: !!a.shared, wait: a.wait !== undefined ? Number(a.wait) : undefined, deep: !!a.deep, edge: !!a.edge });
     for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
     // `--to file`: a look that is not a line of the record (it is written to that file and out/play.json is left as it is)
     if (typeof a.to === 'string') { fs.writeFileSync(path.resolve(ROOT, a.to), JSON.stringify({ kind: k, commit, lines: out.lines, run: out.run }, null, 1) + '\n'); continue; }
