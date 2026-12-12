@@ -152,6 +152,12 @@ export async function runIn(ctx, opt, where) {
       else {
         o.wokeAt = woke.t;
         await F.pace(0); await F.wait(2);
+        // the clock is brought to the edge of a step of the rules (5 ms a picture until the step's number changes): up to here the
+        // night ran in real time, so the clock stood anywhere inside a step, and the 0.02 s of the put below fell over the edge
+        // in some runs and not in others (Dec 12: the dock's Lamplighter t 31.5 and 31.75, Antiquities' 48.25 and 48.5).
+        // With --edge only: it moves all three set-ups (Dec 12, 7:37 AM MT, the Armour hall: the Statue stood 0.8 m from where it stood
+        // without it and the count went from 7 squares to 164), so the line's own way stays as it was and this is a side run.
+        if (opt.edge) o.broughtToTheEdgeOfAStep = await F.align();
         if (c.id === 'lamp' && R.lamp) {
           const W = walk([c.wake.x, c.wake.y], R.lamp.to);
           o.how = { way: `it hunts light: the flashlight is put on with F and the player is stood 5 m ahead of it, facing it, picture by picture, on a walk from the dock into ${R.short}; then the flashlight is put out with F for the picture`, walkMetres: W?.metres ?? null };
@@ -278,6 +284,19 @@ export async function runIn(ctx, opt, where) {
               theGamesClock: ck, exact: { player: [b.x, b.z, b.yaw], itsPlace: [q.x, q.z] } };
           };
           o.off = await pair('');
+          // measured only, holds no line: the same pair on each of the next six steps of the game's clock (a sixtieth of a second
+          // each, the clock stopped between them). The game seeds its grain and its sample pattern with that count of steps
+          // (src/main.js: drawView(..., clock.step)), so this is how far the count of squares moves with the seed alone, the
+          // creature and the player where they are (the creature's speeds are a centimetre a second: under 2 mm in the six).
+          o.off.theCountOnTheNextStepsOfTheClock = [];
+          try { for (let k = 0; k < 6; k++) {
+            await F.on(1 / 60);
+            const ck = await P.G(() => window.__game.clock()), q = me(await P.night()), e = await P.last();
+            const Ak = await P.png(null); await F.show('night creatures', c.id, false); await F.wait(2); const Bk = await P.png(null);
+            await F.show('night creatures', c.id, true); await F.wait(1);
+            const x = await differ(ctx, Ak, Bk, WHOLE, 4, 12), y = await differ(ctx, Ak, Bk, WHOLE, 4, 2);
+            o.off.theCountOnTheNextStepsOfTheClock.push({ steps: ck.steps, t: e.t, itsPlace: [q.x, q.z], itsMode: q.mode, squares: x.changed, meanDifference: x.meanDifference, moreThan2: y.changed, itsBrightness: x.brightnessInFirst, behindIt: x.brightnessInSecond });
+          } } catch (e) { o.off.theCountOnTheNextStepsOfTheClockStopped = String(e.message ?? e).split('\n')[0]; await F.show('night creatures', c.id, true).catch(() => {}); }
           // the same again with the flashlight on (given, held to nothing)
           await P.tap('KeyF'); await F.on(0.25); await F.on(0.25); await F.wait(3);
           o.on = await pair('-flashlight');
