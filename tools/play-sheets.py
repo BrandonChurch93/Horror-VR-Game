@@ -29,22 +29,28 @@ def cameras():
           "cells": cells}, "sheet-cameras")
     # camera 4: as the player gets it, the same brightened four times, with the room's light on; then the Statue there and gone
     l = LINES[("cameras", "C4")]; m = l["measured"]
+    dim = m['picture']['mean'] < 30
     cells = [
-        {"file": pic("camera-4-dark"), "crop": TABLET, "words": f"As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: 98% to 100%."},
-        {"file": pic("camera-4-dark"), "crop": TABLET, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."},
+        {"file": pic("camera-4-dark"), "crop": TABLET, "words": f"{l['result']}. As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: 98% to 100%."},
+    ] + ([{"file": pic("camera-4-dark"), "crop": TABLET, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."}] if dim else []) + [
         {"file": pic("camera-4-lit"), "crop": TABLET, "words": f"The court's light switched on with E at its switch: mean {m['roomLit']['mean']} of 255."},
     ]
     s = LINES.get(("cameras", "C4-statue"))
     if s and os.path.exists(pic("camera-4-statue-there")):
         sm = s["measured"]; d = sm["whatDiffers"]; PIC = [0.336, 0.365, 0.664, 0.690]
-        gone = sm.get("statueGone") or {}
+        gone = sm.get("statueGone") or {}; g = {"gain": 4} if dim else {}; how = ", brightened four times" if dim else ", as the player gets it"
+        # the part of the camera's picture round what differs, to look at closely: the measured box with room round it
+        bx = d.get("box") or [0.4, 0.1, 0.9, 0.6]; cx = (bx[0] + bx[2]) / 2; cy = (bx[1] + bx[3]) / 2
+        px0 = max(0, min(0.7, cx - 0.15)); py0 = max(0, min(0.5, cy - 0.25))
+        NEAR = [PIC[0] + px0 * (PIC[2] - PIC[0]), PIC[1] + py0 * (PIC[3] - PIC[1]), PIC[0] + (px0 + 0.3) * (PIC[2] - PIC[0]), PIC[1] + (py0 + 0.5) * (PIC[3] - PIC[1])]
         cells += [
-            {"file": pic("camera-4-statue-there"), "crop": PIC, "gain": 4, "words": f"The picture alone, brightened four times, {sm['statueThere']['t']} s into the night (seed {sm['seed']}): the Statue is on its plinth in the court, asleep (the night's state says so)."},
-            {"file": pic("camera-4-statue-gone"), "crop": PIC, "gain": 4, "words": f"The same, {gone.get('t')} s into the night: the Statue has walked out (the state has it in: {gone.get('room')}). Brightened four times."},
-            {"file": pic("camera-4-statue-there"), "crop": PIC, "words": f"The first of the two as the player gets it. {s['result']}: what differs between the two is {d['changed']} squares of 4 pixels out of {d['squares']}, by {d['meanDifference']} of 255 on average. My measure wants twelve squares. By eye, in the two brightened pictures: a yellow dot near the top, right of the middle, is in the first and not in the second."},
+            {"file": pic("camera-4-statue-there"), "crop": PIC, **g, "words": f"{s['result']}. The camera's picture alone{how}, {sm['statueThere']['t']} s into the night (seed {sm['seed']}): the Statue is on its plinth in the court, asleep (the night's state says so)."},
+            {"file": pic("camera-4-statue-gone"), "crop": PIC, **g, "words": f"The same, {gone.get('t')} s into the night: the Statue has walked out (the state has it in: {gone.get('room')}). What differs between the two is {d['changed']} squares of 4 pixels out of {d['squares']}, by {d['meanDifference']} of 255 on average. My measure wants twelve squares."},
+            {"file": pic("camera-4-statue-there"), "crop": NEAR, **g, "words": "The part of the first picture where the two differ, made larger: the Statue there."},
+            {"file": pic("camera-4-statue-gone"), "crop": NEAR, **g, "words": "The same part of the second picture: the Statue gone."},
         ]
     make({"cols": 3, "title": "Horror VR Game: camera 4, Sculpture court",
-          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. Top row: the tablet cut out of the player's view, the same camera three ways. Bottom row: the camera's picture alone, with the Statue there and gone. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. First, the tablet cut out of the player's view; then the camera's picture alone, with the Statue there and gone; then the part where the two differ, made larger. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-camera-4")
 
 def tablet():
