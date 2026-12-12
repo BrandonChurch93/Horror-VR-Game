@@ -32,11 +32,15 @@ const GROUPS = ['rooms', 'props', 'greybox'];
 // each child is left out when none of the rooms its box stands on or beside is seen
 const LOOSE = ['night things'];
 
-const state = { on: false, test: true, last: null };
+const state = { on: false, test: true, last: null, keep: -1, list: null };
 // the setting says whether (pipeline.configure)
 export function setUnseen(draw) { state.on = !!draw?.hideUnseen; }
 // tests only: draw everything again without changing the setting, to show the picture is the same (tools/measure.mjs --same)
-export const unseenFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last, units: TABLE.units.length, cell: CELL };
+// keep(i): the i-th thing that would be left out is drawn after all (-1: none), to find which of them a picture needs;
+// names(): what was left out in the last drawing of a scene, in the order keep() counts in
+export const unseenFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last, units: TABLE.units.length, cell: CELL,
+  keep(i) { state.keep = i | 0; return state.keep; },
+  names: () => (state.list ?? []).map((o) => `${o.parent?.parent?.isScene ? '' : (o.parent?.parent?.name ?? '') + ' / '}${o.parent?.name ?? ''} / ${o.name}`) };
 
 const box = new THREE.Box3();
 // The parts of one group that may be left out, each with its unit's bit. Made once for each group and again if the
@@ -98,14 +102,18 @@ export function watchUnseen(scene) {
     if (!(cx >= 0 && cz >= 0 && cx < NX && cz < NZ)) return;
     for (const o of s.children) if (o.isDirectionalLight && o.castShadow && o.visible && (o.shadow.autoUpdate || o.shadow.needsUpdate)) return;
     const seen = table[cz * NX + cx];
+    let n = 0;
+    const out = state.keep < 0 ? null : [];   // tests only: every thing that would be left out, the kept one too
+    const hide = (o) => { if (out) out.push(o); if (n++ === state.keep) return; o.visible = false; hidden.push(o); };
     for (const g of s.children) {
       if (LOOSE.includes(g.name)) {
-        for (const o of g.children) { if (!o.visible) continue; const b = roomsOf(o); if (b && !(seen & b)) { o.visible = false; hidden.push(o); } }
+        for (const o of g.children) { if (!o.visible) continue; const b = roomsOf(o); if (b && !(seen & b)) hide(o); }
         continue;
       }
       if (!GROUPS.includes(g.name)) continue;
-      for (const [o, b] of parts(g)) if (!(seen & b) && o.visible) { o.visible = false; hidden.push(o); }
+      for (const [o, b] of parts(g)) if (!(seen & b) && o.visible) hide(o);
     }
+    state.list = out ?? hidden;
     state.last = { cell: [cx, cz], hidden: hidden.length };
   };
   scene.onAfterRender = function (renderer, s, camera) {
