@@ -275,13 +275,13 @@ try {
     const knocked = (code) => G((c) => window.__heard.some((e) => e.what === 'knocked' && e.thing === c), code);
     for (const m of things.makers.filter((q) => q.canThrow)) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
-      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up \\(' + esc(m.name), m.take);
+      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$', m.take);   // R68: what the hand takes, then the thing it comes from
       if (words) {
         const mk = await N.mark();
         const held = await N.click((c) => window.__game.night().player.holding === c, m.code);
         const throwWords = await N.prompt();
         const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
-        row.ok = let_go && throwWords.startsWith('Click: throw') && await N.heard('landed', 'thing', m.code, mk, 10);
+        row.words = words; row.ok = let_go && !!m.takes && throwWords === `Click: throw ${m.takes} (${m.name})` && await N.heard('landed', 'thing', m.code, mk, 10);
       } else row.note = 'no words to pick it up';
       rows.push(row); console.log(JSON.stringify(row));
     }
