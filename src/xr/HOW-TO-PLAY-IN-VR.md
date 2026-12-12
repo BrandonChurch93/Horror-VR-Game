@@ -69,7 +69,7 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - If you lean your head through a wall, the picture goes black until you step back. Nothing pushes you.
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
 - In a hiding spot it is dark all round you, with one opening on the side you came in by, at the height of your eyes. You are turned to face it as you get in, while the picture is black (to get in without being turned, switch off the row "Turn to the way out on hiding" of the tuning panel, which is the same switch as on the flat page, or add `?xrhideturn=0` to the page's address; nothing turns you back when you get out). The opening stays where it is: turn your head or lean a little to look across the room through it; turned away from it you see black.
-- When a creature catches you, it is put on your head, so it fills your view wherever you look.
+- When a creature catches you, it is put on your head, so it fills your view wherever you look. For as long as it lunges your light is turned onto its head, whatever your right hand does.
 - If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. The same holds while the Meta menu is up over the game: your hands are the menu's then, so the night waits until you close it. (STATED from how a headset behaves; in the stand-in headset both are checked.)
 
 ## Options for one visit
