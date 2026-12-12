@@ -2,6 +2,7 @@
  "nights": 400,
  "firstSeed": 1,
  "whatIf": [
+  "nohold",
   "near"
  ],
  "players": {
@@ -8023,5 +8024,6 @@
    ]
   }
  },
- "seconds": 448
+ "seconds": 448,
+ "note": "run before night-08 under another name: the hold was then a what-if (--hold) and the body without it was the default. The nights are the same nights."
 }
