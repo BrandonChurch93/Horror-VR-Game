@@ -52,7 +52,8 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     for (const c of night.C) if (c.awake) { const [x, z] = night.posOf(c); out.push({ what: 'creature', who: c.id, mode: c.mode, still: c.i === 0 && c.lit, x: +x.toFixed(2), z: +z.toFixed(2), far: +c.eP.toFixed(2) }); }
     for (const e of night.sounds) {
       if (e.self && (e.what === 'sneak' || e.what === 'walk' || e.what === 'run')) out.push({ what: 'steps', pace: e.what, x: +b.x.toFixed(2), z: +b.z.toFixed(2), wet: !!(night.F.water && night.F.water.includes(nav.room[P.node])) });
-      else if (e.what === 'loud job') out.push({ what: 'fixing', job: night.jobs[P.fixing]?.code ?? null, loud: true, x: +b.x.toFixed(2), z: +b.z.toFixed(2) });
+      // in the step a loud job is fixed the rules have already let it go: the job is then the one this step's `fixed` names (R71)
+      else if (e.what === 'loud job') out.push({ what: 'fixing', job: night.jobs[P.fixing]?.code ?? told.find((q) => q.type === 'fixed')?.job ?? null, loud: true, x: +b.x.toFixed(2), z: +b.z.toFixed(2) });
       else if (e.what === 'lure') out.push({ what: 'lure', x: nav.x[e.node], z: nav.y[e.node] });
     }
     if (P.fixing >= 0 && !night.jobs[P.fixing].loud) out.push({ what: 'fixing', job: night.jobs[P.fixing].code, loud: false, x: +b.x.toFixed(2), z: +b.z.toFixed(2) });

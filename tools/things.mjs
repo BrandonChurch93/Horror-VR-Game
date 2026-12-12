@@ -211,12 +211,15 @@ try {
 
   // ---------------------------------------------------------------- the 23 hiding spots, in two nights that shut different ones
   if (parts.includes('hides')) {
-    const seeds = await hideSeeds(), spots = {};
+    const seeds = await hideSeeds(), spots = {}; let inside = null;
     for (const sd of seeds) {
       const N = await night(sd, NO_WAKES), { until, tap, state, things } = N;
       const s0 = await state();
       console.log(JSON.stringify({ night: sd, shut: s0.hides.shut.join(' ') }));
       let kept = 0;
+      // the flashlight as the rules have it, and F until it is on (the game switches it off in every spot the player gets into)
+      const flash = async () => (await state()).player.flashlight, isFlash = (on, secs = 2) => until((w) => window.__game.night().player.flashlight === w, on, secs);
+      const flashOn = async () => { if (!(await flash())) { await tap('KeyF'); await isFlash(true); } return flash(); };
       // how far the view is from looking out of a spot along its way out, and how far from level, in degrees
       const view = (code) => N.G((c) => { const h = window.__game.things().hides.find((q) => q.code === c), v = window.__game.look(), w = Math.atan2(-(h.x - h.spot[0]), -(h.z - h.spot[1])) - v.yaw;
         const deg = (a) => +(Math.abs(a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI) * 180 / Math.PI).toFixed(1); return { off: deg(w), pitch: deg(v.pitch) }; }, code);
@@ -226,9 +229,17 @@ try {
           if (r.in && r.out) continue;                          // tried open in the first night already
           const m = await N.mark(), words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name));
           if (!words) { r.note = 'no words at the way in'; continue; }
-          const before = await view(h.code);
+          const before = await view(h.code), litBefore = await flashOn();
           await tap('KeyE');
+          // still on while getting in (null: the check did not catch the 1.2 s)
+          const onGettingIn = await until(() => { const p = window.__game.night().player; if (p.gettingIn !== true) return false; window.__litIn = p.flashlight; return true; }, null, 3) ? await N.G(() => window.__litIn) : null;
           r.in = await until((c) => window.__game.night().player.hidden === c, h.code, 15);
+          // once in, the game has switched the flashlight off (stage.hide.lightOff); it was on before and while getting in
+          r.light = { before: litBefore, gettingIn: onGettingIn, in: !(r.in && await isFlash(false)) };
+          if (r.in && !inside) {                                // once: F switches it on again inside, and getting out leaves it as it is
+            await tap('KeyF'); const on = await isFlash(true);
+            inside = { spot: h.code, onInside: on, afterGettingOut: null };
+          }
           // R63 (a): in, the view looks along the spot's own way out (from x, z to ex, ez) and is level
           const after = await view(h.code); r.turn = { walkedInAt: before.off, off: after.off, pitch: after.pitch };
           const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4), getOut = (await N.prompt()) === 'E: get out';
@@ -236,6 +247,8 @@ try {
           await tap('KeyE');
           r.out = r.in && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
           r.sounds = inSound && getOut && await N.G((i) => window.__heard.slice(i).some((e) => e.what === 'out of hiding'), m);
+          if (inside && inside.spot === h.code && inside.afterGettingOut === null) inside.afterGettingOut = r.out && await flash();
+          else if (r.out) r.light.out = await flash();          // off in, and still off out: getting out changes nothing
         } else {
           const words = await N.stand([h.x, h.z], h.node, '^' + esc(h.name) + ': ');
           if (!words) { r.refused = false; r.note = 'no words at a shut spot'; continue; }
@@ -250,11 +263,15 @@ try {
       if (sd === seeds.at(-1)) {                                 // the switch (R66): off, the view is left as the player walked in
         const h = things.hides.find((q) => s0.hides.open.includes(q.code));
         const had = await N.G(() => window.__game.hideTurn(false));
+        const hadL = await N.G(() => window.__game.hideLightOff(false)), litWas = await flashOn();
         const words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name)), was = await view(h.code);
         await tap('KeyE');
         const went = !!words && await until((c) => window.__game.night().player.hidden === c, h.code, 15), now = await view(h.code);
+        const wentOff = went && await isFlash(false, 1.5);       // a second and a half in: with the row off it must still be on
         await tap('KeyE'); await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
         const back = await N.G(() => window.__game.hideTurn(true));
+        const backL = await N.G(() => window.__game.hideLightOff(true));
+        say('with the row "Flashlight off once hidden" off the flashlight stays on in a hiding spot', hadL === false && litWas === true && went && !wentOff && backL === true, { spot: h.code, onBefore: litWas, wentOffInside: wentOff });
         say('with the switch "Turn to the way out on hiding" off the view is left as the player walked in', had === false && went && Math.abs(now.off - was.off) < 1 && back === true, { spot: h.code, offBefore: was.off, offInside: now.off });
       }
       say(`hiding spots, night ${sd}: no page errors`, N.errors.length === 0, { errors: N.errors, at: (await state()).clock });
@@ -265,6 +282,9 @@ try {
     const turned = list.filter((r) => r.turn && r.turn.off <= 1 && r.turn.pitch <= 1);
     say('on getting in the view is turned to the spot\'s own way out and levelled: within 1 degree in every spot (R63)', turned.length === 23, { turned: turned.length, of: 23,
       walkedInFacing: list.filter((r) => r.turn).map((r) => `${r.code} ${r.turn.walkedInAt}`).join(', '), failed: list.filter((r) => !turned.includes(r)).map((r) => ({ code: r.code, ...r.turn })) });
+    const dark = list.filter((r) => r.light && r.light.before === true && r.light.gettingIn !== false && r.light.in === false && r.light.out !== true);
+    say('once in a hiding spot the game has switched the flashlight off; it is on until then, and getting out leaves it off: every spot', dark.length === 23, { off: dark.length, of: 23, seenOnWhileGettingIn: list.filter((r) => r.light?.gettingIn === true).length, failed: list.filter((r) => !dark.includes(r)).map((r) => ({ code: r.code, ...r.light })) });
+    say('F switches the flashlight on again inside a hiding spot, and getting out leaves it on', !!inside && inside.onInside === true && inside.afterGettingOut === true, inside ?? {});
     say('a spot shut for the night says so in its own words and does not let the player in', shut.length > 0 && shut.every((r) => r.refused), { tried: shut.length, refused: shut.filter((r) => r.refused).length, nights: seeds });
     record.parts.hides = { nights: seeds, spots: list };
   }
@@ -275,13 +295,13 @@ try {
     const knocked = (code) => G((c) => window.__heard.some((e) => e.what === 'knocked' && e.thing === c), code);
     for (const m of things.makers.filter((q) => q.canThrow)) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
-      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up \\(' + esc(m.name), m.take);
+      const words = await N.stand([m.x, m.z], m.from, '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$', m.take);   // R68: what the hand takes, then the thing it comes from
       if (words) {
         const mk = await N.mark();
         const held = await N.click((c) => window.__game.night().player.holding === c, m.code);
         const throwWords = await N.prompt();
         const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
-        row.ok = let_go && throwWords.startsWith('Click: throw') && await N.heard('landed', 'thing', m.code, mk, 10);
+        row.words = words; row.ok = let_go && !!m.takes && throwWords === `Click: throw ${m.takes} (${m.name})` && await N.heard('landed', 'thing', m.code, mk, 10);
       } else row.note = 'no words to pick it up';
       rows.push(row); console.log(JSON.stringify(row));
     }

@@ -2,10 +2,15 @@
 //                                live game: how bright each picture is, and whether the Statue on its plinth can be told from the
 //                                room in the picture of the camera that looks at it. The record is out/feed.json.
 //   --seed 1  --tier desktop  --size 960x540  --levels 0,0.03,0.12 (try other gains, 0 is none; tests only; the checks are on the last)  --only wall (the last two checks alone)
+//   --cloth 0,0.25,0.5 (try other greys for the Statue's suit in a camera's picture, stage.feed.cloth; tests only; the check is on the last)  --only statue (that check alone)
 // It also checks that the tablet's words can be read from the page (R52), and that at the light switches where the body stands
 // against a wall no wall cuts through the lifted tablet and no prompt shows under it (R51).
 // The measures are the hand-play checker's: half a picture's dots brighter than 16 of 255, and twelve squares of 4 by 4 dots or
 // more that change (by over 12 of 255 on average) when the creature is left out of the picture.
+// The Statue (R72) is judged by the checker's own line (tools/play-cameras.mjs, C4-statue): of the whole view at 960 by 540, the
+// part where the camera's picture sits (tools/play-lib.mjs TABLET.picture), in squares of 4 pixels, twelve or more that differ by
+// more than 12 of 255 and by 16 or more on average. The figure is about 6 pixels wide there, so how many squares it changes
+// depends on where the grid of squares starts: it is counted for all 16 starts and the least of them is judged.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
@@ -31,7 +36,7 @@ try {
   const fov = rules.hand.fov * Math.PI / 180, half = Math.tan(fov / 2) * 0.26, feed = rules.stage.feed, pw = 0.24, ph = pw * feed.height / feed.width;
   const clip = { x: Math.ceil(W / 2 - (pw / 2) / half * (H / 2)) + 2, y: Math.ceil(H / 2 + (0.011 - ph / 2) / half * (H / 2)) + 2 };
   clip.width = Math.floor(pw / half * (H / 2)) - 4; clip.height = Math.floor(ph / half * (H / 2)) - 4;
-  const grab = async (name) => { const buf = await page.screenshot({ type: 'png', clip }); if (name) fs.writeFileSync(path.join(dir, name + '.png'), buf); return buf.toString('base64'); };
+  const grab = async (name) => { const buf = await page.screenshot({ type: 'png', clip, timeout: 180000 }); if (name) fs.writeFileSync(path.join(dir, name + '.png'), buf); return buf.toString('base64'); };
   // the picture's brightness: mean, share of dots over 16, and its 4 by 4 squares' means
   const read = (b64) => G(async (b64) => {
     const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
@@ -44,12 +49,40 @@ try {
     }
     return { mean: +(sum / n).toFixed(1), over16: +(100 * over / n).toFixed(1), squares: sq };
   }, b64);
+  // the Statue, by the checker's line: two pictures of the whole view, the part where the camera's picture sits, squares of 4 pixels
+  const PART = [0.336, 0.365, 0.664, 0.690];
+  const whole = async (name) => { const buf = await page.screenshot({ type: 'png', timeout: 180000 }); if (name) fs.writeFileSync(path.join(dir, name + '.png'), buf); return buf.toString('base64'); };
+  const told = (a, b) => G(async ({ a, b, part }) => {
+    const lum = async (b64) => {
+      const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const x0 = Math.round(part[0] * img.width), y0 = Math.round(part[1] * img.height), w = Math.round((part[2] - part[0]) * img.width), h = Math.round((part[3] - part[1]) * img.height);
+      const d = g.getImageData(x0, y0, w, h).data, l = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) l[i] = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2];
+      return { w, h, l };
+    };
+    const A = await lum(a), B = await lum(b), starts = [];
+    for (let oy = 0; oy < 4; oy++) for (let ox = 0; ox < 4; ox++) {
+      const W = Math.floor((A.w - ox) / 4), H = Math.floor((A.h - oy) / 4); let n = 0, sum = 0, bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+      for (let qy = 0; qy < H; qy++) for (let qx = 0; qx < W; qx++) {
+        let va = 0, vb = 0;
+        for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const i = (oy + qy * 4 + y) * A.w + ox + qx * 4 + x; va += A.l[i]; vb += B.l[i]; }
+        const dif = Math.abs(va - vb) / 16;
+        if (dif > 12) { n++; sum += dif; bx0 = Math.min(bx0, qx); bx1 = Math.max(bx1, qx); by0 = Math.min(by0, qy); by1 = Math.max(by1, qy); }
+      }
+      starts.push({ changed: n, of: W * H, meanDifference: n ? +(sum / n).toFixed(1) : 0, wide: n ? bx1 - bx0 + 1 : 0, tall: n ? by1 - by0 + 1 : 0 });
+    }
+    const least = starts.reduce((x, y) => (y.changed < x.changed ? y : x)), most = starts.reduce((x, y) => (y.changed > x.changed ? y : x));
+    return { checkersGrid: starts[0], least, most, counts: starts.map((q) => q.changed) };
+  }, { a, b, part: PART });
   await P.tap('Tab'); await P.within(() => window.__game.night().player.tablet === true, null, 5);
   const statue = map.creatures[0], cams = map.cams;
   // The gain is put on when the tablet's picture is shown, so one camera picture can be read at several gains: the last is the one checked.
   const words = [], levels = a.levels !== undefined ? String(a.levels).split(',').map(Number) : [rules.stage.feed.level], tried = levels.map((level) => ({ level, cameras: [] }));
   const shots = async (name) => { const r = []; for (const level of levels) { await G((v) => window.__game.set('stage.feed.level', v), level); await pictures(2); r.push(await read(await grab(level === levels.at(-1) ? name : null))); } return r; };
+  const cloths = a.cloth !== undefined ? String(a.cloth).split(',').map(Number) : [rules.stage.feed.cloth ?? 0];
   for (let k = 1; k <= (a.only === 'wall' ? 0 : cams.length); k++) {
+    if (a.only === 'statue' && cams[k - 1].room !== statue.wake.room) continue;
     await P.tap('Digit' + k); await P.within((c) => window.__game.night().player.cam === c, k - 1, 3);
     await drawn(2);
     const withIt = await shots(`camera ${k}`);
@@ -59,13 +92,28 @@ try {
       await G(() => window.__game.leaveOut(0, true)); await drawn(2);
       const without = await shots(`camera ${k} without the Statue`);
       await G(() => window.__game.leaveOut(0, false));
+      // R72: the checker's line, at each grey tried for the suit (the last is the one in config/rules.json unless --cloth says otherwise)
+      out.statue = [];
+      for (const c of cloths) {
+        await G((v) => window.__game.set('stage.feed.cloth', v), c); await G((v) => window.__game.set('stage.feed.level', v), levels.at(-1));
+        await drawn(2); await pictures(2); const withS = await whole(`view, camera ${k}, cloth ${c}`);
+        await G(() => window.__game.leaveOut(0, true)); await drawn(2); await pictures(2); const withoutS = await whole(c === cloths.at(-1) ? `view, camera ${k}, without the Statue` : null);
+        await G(() => window.__game.leaveOut(0, false));
+        const r = { camera: k, cloth: c, ...(await told(withS, withoutS)) }; out.statue.push(r); console.log(JSON.stringify(r));
+      }
       rows.forEach((row, n) => { row.statueSquares = withIt[n].squares.filter((v, i) => Math.abs(v - without[n].squares[i]) > 12).length; row.squares = withIt[n].squares.length; });
     }
     rows.forEach((row, n) => tried[n].cameras.push(row)); console.log(JSON.stringify({ camera: k, name: cams[k - 1].name, levels, means: rows.map((r) => r.mean), over16: rows.map((r) => r.over16), ...(rows[0].statueSquares !== undefined ? { statueSquares: rows.map((r) => r.statueSquares), of: rows[0].squares } : {}) }));
   }
   out.cameras = tried.at(-1).cameras; out.level = levels.at(-1);
   if (levels.length > 1) out.levels = tried.map((t) => ({ level: t.level, means: t.cameras.map((c) => c.mean), over16: t.cameras.map((c) => c.over16), statueSquares: t.cameras.find((c) => c.statueSquares !== undefined)?.statueSquares }));
-  if (a.only !== 'wall') {
+  if (out.statue) {
+    const j = out.statue.at(-1), fig = j.least;
+    say("R72, by the hand-play checker's line: in the view with the tablet up, the Statue on its plinth changes twelve squares or more of the camera's picture, by 16 of 255 or more on average, wherever the grid of squares starts",
+      fig.changed >= 12 && fig.meanDifference >= 16 && j.checkersGrid.changed >= 12 && j.checkersGrid.meanDifference >= 16, { cloth: j.cloth, checkersGrid: j.checkersGrid, least: j.least, most: j.most, counts: j.counts });
+    say('R72: what changes is a standing figure: eight squares or more tall and over twice as tall as it is wide, at every start of the grid', fig.tall >= 8 && fig.tall > 2 * fig.wide && j.most.tall > 2 * j.most.wide, { least: { wide: fig.wide, tall: fig.tall }, most: { wide: j.most.wide, tall: j.most.tall } });
+  }
+  if (a.only !== 'wall' && a.only !== 'statue') {
   say('every camera has half its picture or more brighter than 16 of 255, the room dark', out.cameras.every((c) => c.over16 >= 50), { over16: out.cameras.map((c) => c.over16), means: out.cameras.map((c) => c.mean) });
   const st = out.cameras.filter((c) => c.statueSquares !== undefined);
   say('the Statue on its plinth changes twelve squares or more of the picture of the camera that looks at it', st.length > 0 && st.every((c) => c.statueSquares >= 12), { cameras: st.map((c) => ({ camera: c.camera, squares: c.statueSquares, of: c.squares })) });
@@ -74,7 +122,7 @@ try {
     { first: words[0] ? { clock: words[0].clock, camera: words[0].camera, name: words[0].name, sheet: words[0].sheet, lines: words[0].lines } : null });
   }
   // R51: at the switches that stand the body against a wall, the lifted tablet is whole and the hand's words are not under it
-  {
+  if (a.only !== 'statue') {
     const sw = (await G(() => window.__game.things().switches)), rooms = new Set(sw.map((o) => o.room)), far = cams.findIndex((c) => !rooms.has(c.room));
     const cam = far >= 0 ? far : cams.length - 1;       // a camera that sees no switch, so that its picture is the same wherever the body stands
     await P.tap('Digit' + (cam + 1)); await P.within((c) => window.__game.night().player.cam === c, cam, 3); await pictures(feed.pictures * 3 + 2);
@@ -96,5 +144,6 @@ try {
 } catch (e) { say('the check ran to its end', false, { error: String(e.stack ?? e).slice(0, 600) }); }
 await browser.close(); await site.close?.();
 out.checks = checks; out.pass = checks.every((c) => c.ok);
-fs.writeFileSync(path.join(ROOT, 'out/feed.json'), JSON.stringify(out, null, 1));
+// the whole check on desktop is the record out/feed.json; a part of it, or another Play setting, is kept beside it
+fs.writeFileSync(path.join(ROOT, a.only || a.tier !== 'desktop' ? `out/feed-${a.tier}${a.only ? '-' + a.only : ''}.json` : 'out/feed.json'), JSON.stringify(out, null, 1));
 console.log(out.pass ? 'FEED PASS' : 'FEED FAIL'); process.exit(out.pass ? 0 : 1);

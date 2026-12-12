@@ -67,6 +67,9 @@ export function blankIntent() {
 // evenly over that time, to the spot's own way out into the room and levelled, so that the first thing seen from inside is the room a
 // creature comes through (R63, R66). The mouse still turns the view meanwhile, and is alone again once the body is in. A headset turns
 // its own head-rig the same way from the same two places (src/xr/).
+// hide.lightOff() (config/rules.json, stage.hide.lightOff): once the body is in, the flashlight is switched off, as a person hiding
+// would. Not at the start of getting in: the rules' own test of who saw the getting-in is made with the flashlight as the player had
+// it. F switches it on again inside, at the player's own risk, and getting out leaves it as it is.
 export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
@@ -75,6 +78,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
   const held = new Set(), WALKING = /^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Control(Left|Right))$/;
   let yaw = 0, pitch = 0, flashlight = true, tablet = false, crouch = false, cam = -1, click = false, on = false;
   let getIn = 0;                                 // body steps left of the turn to the way out, while the body gets into a hiding spot
+  let phaseWas = 'free';                         // the body's phase at the last read: the flashlight goes off in the step the body is in
   const wrap = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
   const down = (e) => {
     held.add(e.code);
@@ -100,7 +104,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
   return {
     name: 'keyboard and mouse', words: 'keys',
     // a night starts with the flashlight on, the tablet down, standing
-    start() { on = true; try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* no mouse to take: the next click asks again */ } keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; },
+    start() { on = true; try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* no mouse to take: the next click asks again */ } keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; phaseWas = 'free'; },
     stop() { on = false; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();
@@ -108,6 +112,8 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
       i.move[0] = (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0);
       i.move[1] = (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0);
       i.turn[0] = yaw; i.turn[1] = pitch; yaw = pitch = 0;
+      if (body.phase === 'hidden' && phaseWas === 'entering' && hide?.lightOff?.()) flashlight = false;
+      phaseWas = body.phase;
       if (body.phase !== 'entering') getIn = 0;
       else if (hide?.turn() && hide.spots[body.hidden]) {
         const h = hide.spots[body.hidden];
