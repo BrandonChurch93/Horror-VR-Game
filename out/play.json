@@ -3607,338 +3607,6 @@
    "commit": "ba5415b"
   },
   {
-   "kind": "flow",
-   "id": "title",
-   "setting": "desktop",
-   "what": "the title is up, with the name",
-   "result": "PASS",
-   "measured": {
-    "phase": "title",
-    "name": true,
-    "startLine": true,
-    "keysListed": "8 of 8"
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "start",
-   "setting": "desktop",
-   "what": "a click starts the night, at the desk in the Security office, flashlight on, tablet down",
-   "result": "PASS",
-   "measured": {
-    "phase": "night",
-    "at": [
-     23,
-     37.4
-    ],
-    "desk": [
-     23,
-     37.4
-    ],
-    "room": "office",
-    "flashlightAtStep1": true,
-    "flashlightNow": true,
-    "tablet": false,
-    "clock": "12:01 AM",
-    "pointerLock": true
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "key-W",
-   "setting": "desktop",
-   "what": "W moves forward",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.13,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     31.18,
-     26.85
-    ],
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "key-S",
-   "setting": "desktop",
-   "what": "S moves back",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.17,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     28.88,
-     26.85
-    ],
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "key-A",
-   "setting": "desktop",
-   "what": "A moves left",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.43,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     30.05,
-     25.42
-    ],
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "key-D",
-   "setting": "desktop",
-   "what": "D moves right",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.7,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     30.05,
-     28.55
-    ],
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "mouse",
-   "setting": "desktop",
-   "what": "the mouse turns: right turns right, up looks up",
-   "result": "PASS",
-   "measured": {
-    "right200px": {
-     "yaw": -0.44,
-     "degrees": -25.2
-    },
-    "up100px": {
-     "pitch": 0.22,
-     "degrees": 12.6
-    },
-    "pointerLock": true,
-    "before": -1.571
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-walk",
-   "setting": "desktop",
-   "what": "W walks at 2 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 2,
-    "metresASecond": {
-     "mean": 2,
-     "lowest": 2,
-     "highest": 2
-    },
-    "wholeSteps": 11,
-    "paceInState": [
-     "walk"
-    ],
-    "stepsNamingThePaceInSounds": 13,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-run",
-   "setting": "desktop",
-   "what": "Shift runs at 4 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 4,
-    "metresASecond": {
-     "mean": 4,
-     "lowest": 4,
-     "highest": 4
-    },
-    "wholeSteps": 11,
-    "paceInState": [
-     "run"
-    ],
-    "stepsNamingThePaceInSounds": 13,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-sneak",
-   "setting": "desktop",
-   "what": "Ctrl sneaks at 1 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 1,
-    "metresASecond": {
-     "mean": 1,
-     "lowest": 1,
-     "highest": 1
-    },
-    "wholeSteps": 11,
-    "paceInState": [
-     "sneak"
-    ],
-    "stepsNamingThePaceInSounds": 13,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "crouch",
-   "setting": "desktop",
-   "what": "C crouches and stands",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "eyeStanding": 1.62,
-    "eyeCrouched": 1.002,
-    "eyeStandingAgain": 1.614,
-    "wanted": {
-     "standing": 1.62,
-     "crouched": 1
-    },
-    "crouchedWalkMetresASecond": 1,
-    "stepsToCrouch": 2,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "flashlight",
-   "setting": "desktop",
-   "what": "F turns the flashlight off and on",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "before": true,
-    "stepsToOff": 1,
-    "stepsToOn": 1,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "tablet",
-   "setting": "desktop",
-   "what": "Tab lifts the tablet and lowers it",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "stepsToLift": 2,
-    "onScreenWhenUp": true,
-    "stepsToLower": 1,
-    "onScreenWhenDown": false,
-    "tries": 1
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "sound-cloth",
-   "setting": "desktop",
-   "what": "crouching and standing each put `cloth` in the step's list of sounds",
-   "result": "PASS",
-   "measured": {
-    "clothInTheNight": [
-     "crouch",
-     "stand"
-    ]
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "sound-hiding",
-   "setting": "desktop",
-   "what": "in a hiding spot every step's list has `heartbeat` (hiding) and `breath` (held), `cloth` on the way in and out; out again with nothing awake, neither is in the list",
-   "result": "PASS",
-   "measured": {
-    "spot": "H2",
-    "hidden": true,
-    "stepsInside": 10,
-    "withHeartbeatHiding": 10,
-    "withBreathHeld": 10,
-    "heartbeat": {
-     "what": "heartbeat",
-     "near": 0,
-     "hunted": false,
-     "hunter": null,
-     "hiding": true
-    },
-    "breath": {
-     "what": "breath",
-     "how": "held"
-    },
-    "clothOnTheWayIn": true,
-    "clothOnTheWayOut": true,
-    "out": true,
-    "stepsAfter": 4,
-    "afterWithHeartbeat": 0,
-    "afterWithBreath": 0,
-    "creaturesAwake": 0
-   },
-   "commit": "ba5415b"
-  },
-  {
-   "kind": "flow",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the two nights of the flow",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "ba5415b"
-  },
-  {
    "kind": "hidden",
    "id": "H12-light-on",
    "setting": "desktop",
@@ -4543,981 +4211,6 @@
     "errors": []
    },
    "commit": "0b32b89"
-  },
-  {
-   "kind": "switches",
-   "id": "S2",
-   "setting": "desktop",
-   "what": "switch 2, Storage: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     21.9,
-     9.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 6.5,
-    "soundOn": {
-     "step": 27,
-     "t": 6.5,
-     "what": "light on",
-     "room": "storage"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 127,
-     "t": 31.5,
-     "what": "breaker pops",
-     "room": "storage"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 21.75,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 224,
-      "t": 55.75,
-      "what": "dead switch",
-      "room": "storage",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 80
-    },
-    "picture": {
-     "nightAt": 2.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 15.9,
-      "shareBrighterThan16": 0.442
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 118,
-      "shareBrighterThan16": 0.971
-     },
-     "shareChanged": 0.974,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S3",
-   "setting": "desktop",
-   "what": "switch 3, Workshop: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     36.9,
-     9.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 7.25,
-    "soundOn": {
-     "step": 30,
-     "t": 7.25,
-     "what": "light on",
-     "room": "workshop"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 130,
-     "t": 32.25,
-     "what": "breaker pops",
-     "room": "workshop"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 20.75,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 232,
-      "t": 57.75,
-      "what": "dead switch",
-      "room": "workshop",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 80.5
-    },
-    "picture": {
-     "nightAt": 2.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 19,
-      "shareBrighterThan16": 0.543
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 125.3,
-      "shareBrighterThan16": 0.984
-     },
-     "shareChanged": 0.984,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S4",
-   "setting": "desktop",
-   "what": "switch 4, Staff room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     46.9,
-     9.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 8.25,
-    "soundOn": {
-     "step": 34,
-     "t": 8.25,
-     "what": "light on",
-     "room": "staff"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 134,
-     "t": 33.25,
-     "what": "breaker pops",
-     "room": "staff"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 19.75,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 240,
-      "t": 59.75,
-      "what": "dead switch",
-      "room": "staff",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 81.5
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 18.8,
-      "shareBrighterThan16": 0.535
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 131.8,
-      "shareBrighterThan16": 0.993
-     },
-     "shareChanged": 0.984,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S5",
-   "setting": "desktop",
-   "what": "switch 5, Plant room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     55.9,
-     9.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 8.75,
-    "soundOn": {
-     "step": 36,
-     "t": 8.75,
-     "what": "light on",
-     "room": "plant"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 136,
-     "t": 33.75,
-     "what": "breaker pops",
-     "room": "plant"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 18.5,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 247,
-      "t": 61.5,
-      "what": "dead switch",
-      "room": "plant",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 82.5
-    },
-    "picture": {
-     "nightAt": 2.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 22.2,
-      "shareBrighterThan16": 0.633
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 115,
-      "shareBrighterThan16": 0.972
-     },
-     "shareChanged": 0.898,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S6",
-   "setting": "desktop",
-   "what": "switch 6, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     7.2,
-     12.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 9.5,
-    "soundOn": {
-     "step": 39,
-     "t": 9.5,
-     "what": "light on",
-     "room": "corridor"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 139,
-     "t": 34.5,
-     "what": "breaker pops",
-     "room": "corridor"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 17.5,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 252,
-      "t": 62.75,
-      "what": "dead switch",
-      "room": "corridor",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 83
-    },
-    "picture": {
-     "nightAt": 4.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 33.4,
-      "shareBrighterThan16": 0.909
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 245,
-      "shareBrighterThan16": 1
-     },
-     "shareChanged": 0.998,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S9",
-   "setting": "desktop",
-   "what": "switch 9, Armour hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     16.8,
-     19.7
-    ],
-    "prompt": "E: light on",
-    "litAt": 10,
-    "soundOn": {
-     "step": 41,
-     "t": 10,
-     "what": "light on",
-     "room": "armour"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 141,
-     "t": 35,
-     "what": "breaker pops",
-     "room": "armour"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 16.25,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 261,
-      "t": 65,
-      "what": "dead switch",
-      "room": "armour",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 83.75
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 26.2,
-      "shareBrighterThan16": 0.876
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 203.6,
-      "shareBrighterThan16": 1
-     },
-     "shareChanged": 1,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S10",
-   "setting": "desktop",
-   "what": "switch 10, Great Hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     28.2,
-     29.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 10.75,
-    "soundOn": {
-     "step": 44,
-     "t": 10.75,
-     "what": "light on",
-     "room": "hall"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 144,
-     "t": 35.75,
-     "what": "breaker pops",
-     "room": "hall"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 15,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 268,
-      "t": 66.75,
-      "what": "dead switch",
-      "room": "hall",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 84.25
-    },
-    "picture": {
-     "nightAt": 4.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 32.1,
-      "shareBrighterThan16": 0.867
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 164.6,
-      "shareBrighterThan16": 1
-     },
-     "shareChanged": 0.991,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S11",
-   "setting": "desktop",
-   "what": "switch 11, Antiquities: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     43.2,
-     19.7
-    ],
-    "prompt": "E: light on",
-    "litAt": 11.5,
-    "soundOn": {
-     "step": 47,
-     "t": 11.5,
-     "what": "light on",
-     "room": "antiq"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 147,
-     "t": 36.5,
-     "what": "breaker pops",
-     "room": "antiq"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 14,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 274,
-      "t": 68.25,
-      "what": "dead switch",
-      "room": "antiq",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 85
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 33.3,
-      "shareBrighterThan16": 0.899
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 204.7,
-      "shareBrighterThan16": 1
-     },
-     "shareChanged": 0.995,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S12",
-   "setting": "desktop",
-   "what": "switch 12, Sculpture court: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     19.8,
-     34.3
-    ],
-    "prompt": "E: light on",
-    "litAt": 12,
-    "soundOn": {
-     "step": 49,
-     "t": 12,
-     "what": "light on",
-     "room": "sculpture"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 149,
-     "t": 37,
-     "what": "breaker pops",
-     "room": "sculpture"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 13,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 283,
-      "t": 70.5,
-      "what": "dead switch",
-      "room": "sculpture",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 85.5
-    },
-    "picture": {
-     "nightAt": 3.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 18.4,
-      "shareBrighterThan16": 0.385
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 149.1,
-      "shareBrighterThan16": 0.999
-     },
-     "shareChanged": 0.998,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S13",
-   "setting": "desktop",
-   "what": "switch 13, Lobby: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     26.2,
-     36.5
-    ],
-    "prompt": "E: light on",
-    "litAt": 13.5,
-    "soundOn": {
-     "step": 55,
-     "t": 13.5,
-     "what": "light on",
-     "room": "lobby"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 155,
-     "t": 38.5,
-     "what": "breaker pops",
-     "room": "lobby"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 11.75,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 294,
-      "t": 73.25,
-      "what": "dead switch",
-      "room": "lobby",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 86.25
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 20.3,
-      "shareBrighterThan16": 0.605
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 172.7,
-      "shareBrighterThan16": 0.988
-     },
-     "shareChanged": 0.99,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S14",
-   "setting": "desktop",
-   "what": "switch 14, Security office: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     25.8,
-     38.5
-    ],
-    "prompt": "E: light on",
-    "litAt": 14.25,
-    "soundOn": {
-     "step": 58,
-     "t": 14.25,
-     "what": "light on",
-     "room": "office"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 158,
-     "t": 39.25,
-     "what": "breaker pops",
-     "room": "office"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 10.25,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 300,
-      "t": 74.75,
-      "what": "dead switch",
-      "room": "office",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 87
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 31.1,
-      "shareBrighterThan16": 0.563
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 173.8,
-      "shareBrighterThan16": 0.997
-     },
-     "shareChanged": 0.993,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S15",
-   "setting": "desktop",
-   "what": "switch 15, Restrooms: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     34.2,
-     38.5
-    ],
-    "prompt": "E: light on",
-    "litAt": 14.75,
-    "soundOn": {
-     "step": 60,
-     "t": 14.75,
-     "what": "light on",
-     "room": "rest"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 160,
-     "t": 39.75,
-     "what": "breaker pops",
-     "room": "rest"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 9.25,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 305,
-      "t": 76,
-      "what": "dead switch",
-      "room": "rest",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 88
-    },
-    "picture": {
-     "nightAt": 3.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 16.2,
-      "shareBrighterThan16": 0.432
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 127.8,
-      "shareBrighterThan16": 0.849
-     },
-     "shareChanged": 0.807,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
-  },
-  {
-   "kind": "switches",
-   "id": "S16",
-   "setting": "desktop",
-   "what": "switch 16, Paintings: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     40.2,
-     34.3
-    ],
-    "prompt": "E: light on",
-    "litAt": 15.5,
-    "soundOn": {
-     "step": 63,
-     "t": 15.5,
-     "what": "light on",
-     "room": "paintings"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 163,
-     "t": 40.5,
-     "what": "breaker pops",
-     "room": "paintings"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 8.5,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 314,
-      "t": 78.25,
-      "what": "dead switch",
-      "room": "paintings",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 88.75
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 25.8,
-      "shareBrighterThan16": 0.867
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 195.1,
-      "shareBrighterThan16": 1
-     },
-     "shareChanged": 1,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "8652506"
   },
   {
    "kind": "switches",
@@ -6730,2164 +5423,6 @@
     "nights": 3
    },
    "commit": "cbb398f"
-  },
-  {
-   "kind": "switches",
-   "id": "S1",
-   "setting": "desktop",
-   "what": "switch 1, Loading dock: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     6.9,
-     9.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 6,
-    "soundOn": {
-     "step": 25,
-     "t": 6,
-     "what": "light on",
-     "room": "dock"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 125,
-     "t": 31,
-     "what": "breaker pops",
-     "room": "dock"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 23.25,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 217,
-      "t": 54,
-      "what": "dead switch",
-      "room": "dock",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 76.25
-    },
-    "picture": {
-     "nightAt": 4.5,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 19.1,
-      "shareBrighterThan16": 0.601
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 124,
-      "shareBrighterThan16": 0.984
-     },
-     "shareChanged": 0.976,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "cbb398f"
-  },
-  {
-   "kind": "switches",
-   "id": "S7",
-   "setting": "desktop",
-   "what": "switch 7, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     31,
-     12.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 5.75,
-    "soundOn": {
-     "step": 24,
-     "t": 5.75,
-     "what": "light on",
-     "room": "corridor"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 124,
-     "t": 30.75,
-     "what": "breaker pops",
-     "room": "corridor"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 23,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 216,
-      "t": 53.75,
-      "what": "dead switch",
-      "room": "corridor",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 76
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 16.8,
-      "shareBrighterThan16": 0.442
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 165.5,
-      "shareBrighterThan16": 0.999
-     },
-     "shareChanged": 0.96,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "cbb398f"
-  },
-  {
-   "kind": "switches",
-   "id": "S8",
-   "setting": "desktop",
-   "what": "switch 8, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "lights": true,
-     "goesDark": true,
-     "staysDark": true,
-     "lightsAgain": true,
-     "seenInThePicture": true
-    },
-    "switchAt": [
-     52.6,
-     12.8
-    ],
-    "prompt": "E: light on",
-    "litAt": 6,
-    "soundOn": {
-     "step": 25,
-     "t": 6,
-     "what": "light on",
-     "room": "corridor"
-    },
-    "heldSeconds": 25,
-    "wantedHold": 25,
-    "soundDark": {
-     "step": 125,
-     "t": 31,
-     "what": "breaker pops",
-     "room": "corridor"
-    },
-    "pressedWhileResting": {
-     "secondsOfRestLeft": 23,
-     "prompt": "E: light switch (the breaker is resting)",
-     "sound": {
-      "step": 219,
-      "t": 54.5,
-      "what": "dead switch",
-      "room": "corridor",
-      "why": "resting"
-     },
-     "lit": false
-    },
-    "cooledSeconds": 45,
-    "wantedCool": 45,
-    "stepsLitWhileResting": 0,
-    "litAgain": {
-     "prompt": "E: light on",
-     "lit": true,
-     "t": 76.25
-    },
-    "picture": {
-     "nightAt": 3.75,
-     "goes": 1,
-     "before": {
-      "prompt": "E: light on",
-      "mean": 27.1,
-      "shareBrighterThan16": 0.732
-     },
-     "after": {
-      "prompt": "E: light off",
-      "mean": 204.9,
-      "shareBrighterThan16": 0.982
-     },
-     "shareChanged": 0.979,
-     "seen": true
-    },
-    "seed": 5,
-    "tries": 1
-   },
-   "commit": "cbb398f"
-  },
-  {
-   "kind": "switches",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the switches",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 3
-   },
-   "commit": "cbb398f"
-  },
-  {
-   "kind": "makers",
-   "id": "N1",
-   "setting": "desktop",
-   "what": "N1, Pallet jack (clang, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.2,
-       6.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       9.54,
-       6.76
-      ],
-      "metresOffAtTheEnd": 0.34,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N1",
-     "kind": "clang",
-     "name": "Pallet jack",
-     "x": 9.3,
-     "z": 7
-    },
-    "bodyWasMetresOff": 0.34,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     9.3,
-     7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N2",
-   "setting": "desktop",
-   "what": "N2, Oil drum (clang, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       2.02,
-       8.61
-      ],
-      "metresOff": 1.31,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       0.95,
-       9.15
-      ],
-      "metresOffAtTheEnd": 0.11,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N2",
-     "kind": "clang",
-     "name": "Oil drum",
-     "x": 0.85,
-     "z": 9.2
-    },
-    "bodyWasMetresOff": 0.11,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     0.85,
-     9.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N3",
-   "setting": "desktop",
-   "what": "N3, Crate of empty bottles (shatter, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.4,
-       7.6
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       11.06,
-       8.26
-      ],
-      "metresOffAtTheEnd": 0.34,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N3",
-     "kind": "shatter",
-     "name": "Crate of empty bottles",
-     "x": 11.3,
-     "z": 8.5
-    },
-    "bodyWasMetresOff": 0.34,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     11.3,
-     8.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N4",
-   "setting": "desktop",
-   "what": "N4, Tea chest of crockery (shatter, storage): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       21.45,
-       3.85
-      ],
-      "metresOff": 0.65,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       21.92,
-       3.85
-      ],
-      "metresOffAtTheEnd": 0.18,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N4",
-     "kind": "shatter",
-     "name": "Tea chest of crockery",
-     "x": 22.1,
-     "z": 3.85
-    },
-    "bodyWasMetresOff": 0.18,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     22.1,
-     3.85
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N5",
-   "setting": "desktop",
-   "what": "N5, Picture frames leaning on a shelf (clatter, storage): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       19.7,
-       7.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       18.43,
-       5.83
-      ],
-      "metresOffAtTheEnd": 0.53,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N5",
-     "kind": "clatter",
-     "name": "Picture frames leaning on a shelf",
-     "x": 18.8,
-     "z": 6.2
-    },
-    "bodyWasMetresOff": 0.03,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     18.8,
-     6.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N6",
-   "setting": "desktop",
-   "what": "N6, Tool trolley (clang, workshop): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       33.96,
-       6.34
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       32.83,
-       7.47
-      ],
-      "metresOffAtTheEnd": 0.53,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N6",
-     "kind": "clang",
-     "name": "Tool trolley",
-     "x": 33.2,
-     "z": 7.1
-    },
-    "bodyWasMetresOff": 0.03,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     33.2,
-     7.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N7",
-   "setting": "desktop",
-   "what": "N7, Stack of paint tins (clatter, workshop): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       37.8,
-       6.8
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       38.67,
-       7.67
-      ],
-      "metresOffAtTheEnd": 0.04,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N7",
-     "kind": "clatter",
-     "name": "Stack of paint tins",
-     "x": 38.7,
-     "z": 7.7
-    },
-    "bodyWasMetresOff": 0.04,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     38.7,
-     7.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N8",
-   "setting": "desktop",
-   "what": "N8, Radio on the bench (lure, workshop): E sets it going and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     32.05,
-     1.25
-    ],
-    "from": 0.7,
-    "how": "E",
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "E: set it going (Radio on the bench)",
-    "promptNamesIt": true,
-    "starts": {
-     "what": "lure starts",
-     "thing": "N8",
-     "name": "Radio on the bench",
-     "seconds": 15,
-     "x": 32,
-     "z": 0.55
-    },
-    "soundedSteps": 60,
-    "soundedSeconds": 15,
-    "wantedSeconds": 15,
-    "at": [
-     32,
-     0.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N9",
-   "setting": "desktop",
-   "what": "N9, Chair (clatter, staff): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.3,
-       4.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       44.17,
-       4.97
-      ],
-      "metresOffAtTheEnd": 0.04,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N9",
-     "kind": "clatter",
-     "name": "Chair",
-     "x": 44.2,
-     "z": 5
-    },
-    "bodyWasMetresOff": 0.04,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     44.2,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N10",
-   "setting": "desktop",
-   "what": "N10, Mugs on the table (shatter, staff): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       46.1,
-       2.55
-      ],
-      "metresOff": 2.45,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       46.02,
-       3.75
-      ],
-      "metresOffAtTheEnd": 1.25,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N10",
-     "kind": "shatter",
-     "name": "Mugs on the table",
-     "x": 46,
-     "z": 5
-    },
-    "bodyWasMetresOff": 1.25,
-    "stands": "on furniture",
-    "closestABodyCanStand": 1.25,
-    "configLimit": 1.4,
-    "others": [],
-    "at": [
-     46,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N11",
-   "setting": "desktop",
-   "what": "N11, Loose floor grating (auto, plant): walking up to it sets it off and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       51.42,
-       6.32
-      ],
-      "metresOff": 1.67,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       53.42,
-       8.32
-      ],
-      "metresOffAtTheEnd": 1.16,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N11",
-     "kind": "auto",
-     "name": "Loose floor grating",
-     "x": 52.6,
-     "z": 7.5
-    },
-    "bodyWasMetresOff": 0.84,
-    "stands": "goes off by itself",
-    "configLimit": 0.9,
-    "others": [],
-    "at": [
-     52.6,
-     7.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N12",
-   "setting": "desktop",
-   "what": "N12, Cleaning cart (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       15.46,
-       12.45
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       15.59,
-       11.25
-      ],
-      "metresOffAtTheEnd": 0.7,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N12",
-     "kind": "clatter",
-     "name": "Cleaning cart",
-     "x": 15.6,
-     "z": 10.55
-    },
-    "bodyWasMetresOff": 0.7,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     15.6,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N13",
-   "setting": "desktop",
-   "what": "N13, Stacked chairs (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       25.66,
-       12.45
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.75,
-       11.29
-      ],
-      "metresOffAtTheEnd": 0.74,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N13",
-     "kind": "clatter",
-     "name": "Stacked chairs",
-     "x": 25.8,
-     "z": 10.55
-    },
-    "bodyWasMetresOff": 0.74,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     25.8,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N14",
-   "setting": "desktop",
-   "what": "N14, Bucket under a drip (clang, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       56.3,
-       11.5
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       57.36,
-       10.46
-      ],
-      "metresOffAtTheEnd": 0.21,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N14",
-     "kind": "clang",
-     "name": "Bucket under a drip",
-     "x": 57.2,
-     "z": 10.6
-    },
-    "bodyWasMetresOff": 0.27,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     57.2,
-     10.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N15",
-   "setting": "desktop",
-   "what": "N15, Rack of halberds (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       9.8,
-       25.2
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.39,
-       24.61
-      ],
-      "metresOffAtTheEnd": 0.44,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N15",
-     "kind": "clang",
-     "name": "Rack of halberds",
-     "x": 10.7,
-     "z": 24.3
-    },
-    "bodyWasMetresOff": 0.44,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.7,
-     24.3
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N16",
-   "setting": "desktop",
-   "what": "N16, Table of helmets (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.14,
-       29.46
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.82,
-       28.78
-      ],
-      "metresOffAtTheEnd": 0.11,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N16",
-     "kind": "clang",
-     "name": "Table of helmets",
-     "x": 10.9,
-     "z": 28.7
-    },
-    "bodyWasMetresOff": 0.11,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.9,
-     28.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N17",
-   "setting": "desktop",
-   "what": "N17, Shield leaning on the wall (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       6.08,
-       13.48
-      ],
-      "metresOff": 0.87,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       6.41,
-       13.81
-      ],
-      "metresOffAtTheEnd": 0.41,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N17",
-     "kind": "clang",
-     "name": "Shield leaning on the wall",
-     "x": 6.7,
-     "z": 14.1
-    },
-    "bodyWasMetresOff": 0.41,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     6.7,
-     14.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N18",
-   "setting": "desktop",
-   "what": "N18, Mop bucket and wet-floor sign (clatter, sculpture): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.28,
-       30.48
-      ],
-      "metresOff": 0.87,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.89,
-       31.09
-      ],
-      "metresOffAtTheEnd": 0.01,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N18",
-     "kind": "clatter",
-     "name": "Mop bucket and wet-floor sign",
-     "x": 10.9,
-     "z": 31.1
-    },
-    "bodyWasMetresOff": 0.01,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.9,
-     31.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N19",
-   "setting": "desktop",
-   "what": "N19, Plaster bust on a thin pedestal (shatter, sculpture): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       17.5,
-       33.9
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       18.37,
-       34.77
-      ],
-      "metresOffAtTheEnd": 0.04,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N19",
-     "kind": "shatter",
-     "name": "Plaster bust on a thin pedestal",
-     "x": 18.4,
-     "z": 34.8
-    },
-    "bodyWasMetresOff": 0.04,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     18.4,
-     34.8
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N20",
-   "setting": "desktop",
-   "what": "N20, Table of specimen jars (shatter, hall): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       33.68,
-       26.85
-      ],
-      "metresOff": 2.05,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       33.76,
-       28.15
-      ],
-      "metresOffAtTheEnd": 0.75,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N20",
-     "kind": "shatter",
-     "name": "Table of specimen jars",
-     "x": 33.8,
-     "z": 28.9
-    },
-    "bodyWasMetresOff": 0.75,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.85,
-    "configLimit": 1,
-    "others": [],
-    "at": [
-     33.8,
-     28.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N21",
-   "setting": "desktop",
-   "what": "N21, Drinks trolley from the reception (shatter, hall): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       26,
-       27.7
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       26.66,
-       28.36
-      ],
-      "metresOffAtTheEnd": 0.34,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N21",
-     "kind": "shatter",
-     "name": "Drinks trolley from the reception",
-     "x": 26.9,
-     "z": 28.6
-    },
-    "bodyWasMetresOff": 0.34,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     26.9,
-     28.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N22",
-   "setting": "desktop",
-   "what": "N22, Amphora on a stand (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.44,
-       20.06
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       44.08,
-       19.42
-      ],
-      "metresOffAtTheEnd": 0.17,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N22",
-     "kind": "shatter",
-     "name": "Amphora on a stand",
-     "x": 44.2,
-     "z": 19.3
-    },
-    "bodyWasMetresOff": 0.17,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     44.2,
-     19.3
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N23",
-   "setting": "desktop",
-   "what": "N23, Table of clay pots (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       49.9,
-       28
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       49.12,
-       28.78
-      ],
-      "metresOffAtTheEnd": 0.17,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N23",
-     "kind": "shatter",
-     "name": "Table of clay pots",
-     "x": 49,
-     "z": 28.9
-    },
-    "bodyWasMetresOff": 0.17,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     49,
-     28.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N24",
-   "setting": "desktop",
-   "what": "N24, Painting on an easel (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       42.51,
-       30.47
-      ],
-      "metresOff": 1.36,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       43.84,
-       30.91
-      ],
-      "metresOffAtTheEnd": 0.04,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N24",
-     "kind": "clatter",
-     "name": "Painting on an easel",
-     "x": 43.8,
-     "z": 30.9
-    },
-    "bodyWasMetresOff": 0.04,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     43.8,
-     30.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N25",
-   "setting": "desktop",
-   "what": "N25, Rope posts (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       51.02,
-       31.96
-      ],
-      "metresOff": 1.65,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       51.17,
-       33.15
-      ],
-      "metresOffAtTheEnd": 0.45,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N25",
-     "kind": "clatter",
-     "name": "Rope posts",
-     "x": 51.2,
-     "z": 33.6
-    },
-    "bodyWasMetresOff": 0.45,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.45,
-    "configLimit": 0.6,
-    "others": [],
-    "at": [
-     51.2,
-     33.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N26",
-   "setting": "desktop",
-   "what": "N26, Drinks table from the reception (shatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.26,
-       37.35
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       43.36,
-       38.55
-      ],
-      "metresOffAtTheEnd": 0.7,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N26",
-     "kind": "shatter",
-     "name": "Drinks table from the reception",
-     "x": 43.4,
-     "z": 39.25
-    },
-    "bodyWasMetresOff": 0.7,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     43.4,
-     39.25
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N27",
-   "setting": "desktop",
-   "what": "N27, Bell on the ticket desk (lure, lobby): E sets it going and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     24.55,
-     32.15
-    ],
-    "from": 0.75,
-    "how": "E",
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "E: set it going (Bell on the ticket desk)",
-    "promptNamesIt": true,
-    "starts": {
-     "what": "lure starts",
-     "thing": "N27",
-     "name": "Bell on the ticket desk",
-     "seconds": 0.25,
-     "x": 24.5,
-     "z": 31.4
-    },
-    "soundedSteps": 1,
-    "soundedSeconds": 0.25,
-    "wantedSeconds": 0.25,
-    "at": [
-     24.5,
-     31.4
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N28",
-   "setting": "desktop",
-   "what": "N28, Brochure stand (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       34.55,
-       33.15
-      ],
-      "metresOff": 1.35,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       34.55,
-       34.12
-      ],
-      "metresOffAtTheEnd": 0.38,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N28",
-     "kind": "clatter",
-     "name": "Brochure stand",
-     "x": 34.55,
-     "z": 34.5
-    },
-    "bodyWasMetresOff": 0.38,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     34.55,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N29",
-   "setting": "desktop",
-   "what": "N29, Donation box full of coins (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       25.93,
-       33.21
-      ],
-      "metresOff": 1.36,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.55,
-       34.35
-      ],
-      "metresOffAtTheEnd": 0.16,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N29",
-     "kind": "clatter",
-     "name": "Donation box full of coins",
-     "x": 25.5,
-     "z": 34.5
-    },
-    "bodyWasMetresOff": 0.16,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     25.5,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N30",
-   "setting": "desktop",
-   "what": "N30, Office chair on wheels (clatter, office): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       24.25,
-       36.55
-      ],
-      "metresOff": 1.25,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       23.08,
-       36.55
-      ],
-      "metresOffAtTheEnd": 0.08,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N30",
-     "kind": "clatter",
-     "name": "Office chair on wheels",
-     "x": 23,
-     "z": 36.55
-    },
-    "bodyWasMetresOff": 0.08,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     23,
-     36.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N31",
-   "setting": "desktop",
-   "what": "N31, Mugs on the shelf (shatter, office): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       24.96,
-       37.65
-      ],
-      "metresOff": 1.85,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.08,
-       38.85
-      ],
-      "metresOffAtTheEnd": 0.65,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N31",
-     "kind": "shatter",
-     "name": "Mugs on the shelf",
-     "x": 25.1,
-     "z": 39.5
-    },
-    "bodyWasMetresOff": 0.65,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.65,
-    "configLimit": 0.8,
-    "others": [],
-    "at": [
-     25.1,
-     39.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N32",
-   "setting": "desktop",
-   "what": "N32, Hand dryer (auto, rest): walking up to it sets it off and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       37.98,
-       36.56
-      ],
-      "metresOff": 1.85,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       39.55,
-       36.18
-      ],
-      "metresOffAtTheEnd": 0.25,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N32",
-     "kind": "auto",
-     "name": "Hand dryer",
-     "x": 39.8,
-     "z": 36.2
-    },
-    "bodyWasMetresOff": 0.42,
-    "stands": "goes off by itself",
-    "configLimit": 0.9,
-    "others": [],
-    "at": [
-     39.8,
-     36.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N33",
-   "setting": "desktop",
-   "what": "N33, Bin (clang, rest): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       35.4,
-       37.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       34.74,
-       36.44
-      ],
-      "metresOffAtTheEnd": 0.34,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N33",
-     "kind": "clang",
-     "name": "Bin",
-     "x": 34.5,
-     "z": 36.2
-    },
-    "bodyWasMetresOff": 0.34,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     34.5,
-     36.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N3-throw",
-   "setting": "desktop",
-   "what": "N3, Crate of empty bottles: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     10.83,
-     8.03
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Crate of empty bottles)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Crate of empty bottles)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N3",
-     "kind": "shatter",
-     "name": "Crate of empty bottles",
-     "x": 11.89,
-     "z": 9.09
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.5,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     11.3,
-     8.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N7-throw",
-   "setting": "desktop",
-   "what": "N7, Stack of paint tins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     38.23,
-     7.23
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Stack of paint tins)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Stack of paint tins)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N7",
-     "kind": "clatter",
-     "name": "Stack of paint tins",
-     "x": 40.88,
-     "z": 9.88
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 3.75,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     38.7,
-     7.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N10-throw",
-   "setting": "desktop",
-   "what": "N10, Mugs on the table: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     46.05,
-     3.75
-    ],
-    "from": 1.25,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Mugs on the table)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Mugs on the table)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N10",
-     "kind": "shatter",
-     "name": "Mugs on the table",
-     "x": 45.78,
-     "z": 10.49
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 6.75,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     46,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N12-throw",
-   "setting": "desktop",
-   "what": "N12, Cleaning cart: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     15.55,
-     11.25
-    ],
-    "from": 0.7,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Cleaning cart)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Cleaning cart)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N12",
-     "kind": "clatter",
-     "name": "Cleaning cart",
-     "x": 15.62,
-     "z": 10.2
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     15.6,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N16-throw",
-   "setting": "desktop",
-   "what": "N16, Table of helmets: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     10.43,
-     29.17
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Table of helmets)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Table of helmets)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N16",
-     "kind": "clang",
-     "name": "Table of helmets",
-     "x": 12.98,
-     "z": 26.62
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 3.61,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     10.9,
-     28.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N21-throw",
-   "setting": "desktop",
-   "what": "N21, Drinks trolley from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     26.43,
-     28.13
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Drinks trolley from the reception)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Drinks trolley from the reception)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N21",
-     "kind": "shatter",
-     "name": "Drinks trolley from the reception",
-     "x": 28.13,
-     "z": 29.83
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 2.4,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     26.9,
-     28.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N26-throw",
-   "setting": "desktop",
-   "what": "N26, Drinks table from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     43.35,
-     38.55
-    ],
-    "from": 0.7,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Drinks table from the reception)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Drinks table from the reception)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N26",
-     "kind": "shatter",
-     "name": "Drinks table from the reception",
-     "x": 43.45,
-     "z": 39.9
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.35,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     43.4,
-     39.25
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N29-throw",
-   "setting": "desktop",
-   "what": "N29, Donation box full of coins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     25.74,
-     33.78
-    ],
-    "from": 0.76,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Donation box full of coins)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Donation box full of coins)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N29",
-     "kind": "clatter",
-     "name": "Donation box full of coins",
-     "x": 25.41,
-     "z": 34.78
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     25.5,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N31-throw",
-   "setting": "desktop",
-   "what": "N31, Mugs on the shelf: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     25.05,
-     38.85
-    ],
-    "from": 0.65,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Mugs on the shelf)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Mugs on the shelf)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N31",
-     "kind": "shatter",
-     "name": "Mugs on the shelf",
-     "x": 25.13,
-     "z": 39.9
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     25.1,
-     39.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the noise makers",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 2
-   },
-   "commit": "1f6d7f3"
   },
   {
    "kind": "makers",
@@ -29897,683 +26432,6 @@
     "nights": 3
    },
    "commit": "96350f0"
-  },
-  {
-   "kind": "cameras",
-   "id": "C1",
-   "setting": "desktop",
-   "what": "digit 1 shows camera 1, Lobby: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 0,
-    "tabletSays": {
-     "camera": 1,
-     "cameras": 9,
-     "name": "Lobby",
-     "clock": "12:03 AM",
-     "lines": [
-      "12:03 AM    Camera 1 of 9: Lobby",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:62 AM = Camera 1 of 9: Lobby Nothing broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 39.5,
-     "shareBrighterThan16": 0.948,
-     "p95": 117
-    },
-    "nearestOther": {
-     "cam": 2,
-     "apart": 18
-    },
-    "roomLit": {
-     "switchAt": [
-      26.2,
-      36.5
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "lobby"
-     },
-     "shareOfPictureChanged": 0.972,
-     "mean": 154.6,
-     "shareBrighterThan16": 0.998,
-     "t": 11.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 7.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C2",
-   "setting": "desktop",
-   "what": "digit 2 shows camera 2, Great Hall: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 1,
-    "tabletSays": {
-     "camera": 2,
-     "cameras": 9,
-     "name": "Great Hall",
-     "clock": "12:06 AM",
-     "lines": [
-      "12:06 AM    Camera 2 of 9: Great Hall",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:65 AN = Camera 2 of 9: Great Mall Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 32.3,
-     "shareBrighterThan16": 0.843,
-     "p95": 90
-    },
-    "nearestOther": {
-     "cam": 1,
-     "apart": 18
-    },
-    "roomLit": {
-     "switchAt": [
-      28.2,
-      29.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 21,
-      "t": 5,
-      "what": "light on",
-      "room": "hall"
-     },
-     "shareOfPictureChanged": 0.852,
-     "mean": 96,
-     "shareBrighterThan16": 0.917,
-     "t": 12.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 12.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C3",
-   "setting": "desktop",
-   "what": "digit 3 shows camera 3, Armour hall: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 2,
-    "tabletSays": {
-     "camera": 3,
-     "cameras": 9,
-     "name": "Armour hall",
-     "clock": "12:08 AM",
-     "lines": [
-      "12:08 AM    Camera 3 of 9: Armour hall",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:67 AN = Camera 3 of 9: Arsour hell Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 76.3,
-     "shareBrighterThan16": 0.997,
-     "p95": 188
-    },
-    "nearestOther": {
-     "cam": 8,
-     "apart": 30.2
-    },
-    "roomLit": {
-     "switchAt": [
-      16.8,
-      19.7
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "armour"
-     },
-     "shareOfPictureChanged": 0.944,
-     "mean": 123.3,
-     "shareBrighterThan16": 0.996,
-     "t": 12.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 17.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C4",
-   "setting": "desktop",
-   "what": "digit 4 shows camera 4, Sculpture court: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 3,
-    "tabletSays": {
-     "camera": 4,
-     "cameras": 9,
-     "name": "Sculpture court",
-     "clock": "12:04 AM",
-     "lines": [
-      "12:04 AM    Camera 4 of 9: Sculpture court",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:63 AN Camera 4 of 9: Sculpture court Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 49.3,
-     "shareBrighterThan16": 0.96,
-     "p95": 130
-    },
-    "nearestOther": {
-     "cam": 1,
-     "apart": 23.9
-    },
-    "roomLit": {
-     "switchAt": [
-      19.8,
-      34.3
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "sculpture"
-     },
-     "shareOfPictureChanged": 0.92,
-     "mean": 106.4,
-     "shareBrighterThan16": 0.986,
-     "t": 11.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 9.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C5",
-   "setting": "desktop",
-   "what": "digit 5 shows camera 5, Antiquities: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 4,
-    "tabletSays": {
-     "camera": 5,
-     "cameras": 9,
-     "name": "Antiquities",
-     "clock": "12:07 AM",
-     "lines": [
-      "12:07 AM    Camera 5 of 9: Antiquities",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:06 AN Camera 5 of 9: Antiquities Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 45.8,
-     "shareBrighterThan16": 0.945,
-     "p95": 143
-    },
-    "nearestOther": {
-     "cam": 9,
-     "apart": 23.3
-    },
-    "roomLit": {
-     "switchAt": [
-      43.2,
-      19.7
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "antiq"
-     },
-     "shareOfPictureChanged": 0.944,
-     "mean": 132.7,
-     "shareBrighterThan16": 0.997,
-     "t": 12.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 15.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C6",
-   "setting": "desktop",
-   "what": "digit 6 shows camera 6, Paintings: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 5,
-    "tabletSays": {
-     "camera": 6,
-     "cameras": 9,
-     "name": "Paintings",
-     "clock": "12:10 AM",
-     "lines": [
-      "12:10 AM    Camera 6 of 9: Paintings",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:69 AN = Camera 6 of 9: Paintings Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 56.8,
-     "shareBrighterThan16": 0.957,
-     "p95": 120
-    },
-    "nearestOther": {
-     "cam": 8,
-     "apart": 23.4
-    },
-    "roomLit": {
-     "switchAt": [
-      40.2,
-      34.3
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "paintings"
-     },
-     "shareOfPictureChanged": 0.88,
-     "mean": 109.6,
-     "shareBrighterThan16": 0.959,
-     "t": 12.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 20.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C7",
-   "setting": "desktop",
-   "what": "digit 7 shows camera 7, Service corridor: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 6,
-    "tabletSays": {
-     "camera": 7,
-     "cameras": 9,
-     "name": "Service corridor",
-     "clock": "12:04 AM",
-     "lines": [
-      "12:04 AM    Camera 7 of 9: Service corridor",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:63 AN = Camera 7 of 9: Service corridor Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 111.3,
-     "shareBrighterThan16": 0.994,
-     "p95": 148
-    },
-    "nearestOther": {
-     "cam": 3,
-     "apart": 52.1
-    },
-    "roomLit": {
-     "switchAt": [
-      7.2,
-      12.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 17,
-      "t": 4,
-      "what": "light on",
-      "room": "corridor"
-     },
-     "shareOfPictureChanged": 1,
-     "mean": 186.2,
-     "shareBrighterThan16": 1,
-     "t": 11.75,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 9.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C8",
-   "setting": "desktop",
-   "what": "digit 8 shows camera 8, Storage: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 7,
-    "tabletSays": {
-     "camera": 8,
-     "cameras": 9,
-     "name": "Storage",
-     "clock": "12:07 AM",
-     "lines": [
-      "12:07 AM    Camera 8 of 9: Storage",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:66 AN = Camera 8 of 9: Storage Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 61.1,
-     "shareBrighterThan16": 0.998,
-     "p95": 98
-    },
-    "nearestOther": {
-     "cam": 6,
-     "apart": 23.4
-    },
-    "roomLit": {
-     "switchAt": [
-      21.9,
-      9.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 21,
-      "t": 5,
-      "what": "light on",
-      "room": "storage"
-     },
-     "shareOfPictureChanged": 0.901,
-     "mean": 111.2,
-     "shareBrighterThan16": 0.913,
-     "t": 12.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 14.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C9",
-   "setting": "desktop",
-   "what": "digit 9 shows camera 9, Loading dock: not black, not another camera's picture, shows its room",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "digit": true,
-     "notBlack": true,
-     "itsOwn": true,
-     "itsRoom": true
-    },
-    "camInState": 8,
-    "tabletSays": {
-     "camera": 9,
-     "cameras": 9,
-     "name": "Loading dock",
-     "clock": "12:09 AM",
-     "lines": [
-      "12:09 AM    Camera 9 of 9: Loading dock",
-      "Nothing broken yet."
-     ]
-    },
-    "wordsRead": "12:68 AM = Camera ® of 9: Loading dock Mething broken yet.",
-    "nameRead": true,
-    "numberRead": true,
-    "picture": {
-     "mean": 48,
-     "shareBrighterThan16": 0.973,
-     "p95": 128
-    },
-    "nearestOther": {
-     "cam": 5,
-     "apart": 23.3
-    },
-    "roomLit": {
-     "switchAt": [
-      6.9,
-      9.8
-     ],
-     "prompt": "E: light on",
-     "lightOn": true,
-     "soundInTheStep": {
-      "step": 21,
-      "t": 5,
-      "what": "light on",
-      "room": "dock"
-     },
-     "shareOfPictureChanged": 0.906,
-     "mean": 103.9,
-     "shareBrighterThan16": 0.962,
-     "t": 12.25,
-     "beforeAnyWakeOrFault": true
-    },
-    "t": 19.75,
-    "beforeAnyWakeOrFault": true,
-    "nightsNeeded": 1
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "J11",
-   "setting": "desktop",
-   "what": "with the fault that takes the cameras out (J11), the tablet says so",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "stoodAt": [
-     59.05,
-     2.75
-    ],
-    "stand": "the Plant room breaker (J1)",
-    "put": true,
-    "saysBreaksAt": 52.75,
-    "brokeAt": 52.75,
-    "effect": true,
-    "tabletSays": {
-     "noPicture": [
-      "No picture.",
-      "The camera server is down."
-     ],
-     "sheet": "Broken: The cameras drop out (Security office)",
-     "name": "Lobby"
-    },
-    "wordsOnThePicture": "No picture. The camera server is down.",
-    "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
-    "saysNoPicture": true,
-    "jobSheetNamesIt": true,
-    "picture": {
-     "mean": 10.6,
-     "shareBrighterThan16": 0.108,
-     "p95": 19
-    },
-    "t": 62.25
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "C4-statue",
-   "setting": "desktop",
-   "what": "extra, asked by the lead: in camera 4's picture, room dark, the Statue on its plinth can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "look": "full",
-    "statueThere": {
-     "t": 8.75,
-     "room": "sculpture",
-     "at": [
-      8.55,
-      34.55
-     ],
-     "awake": false
-    },
-    "statueGone": {
-     "t": 65,
-     "room": "armour",
-     "at": [
-      9.25,
-      24.45
-     ],
-     "awake": true
-    },
-    "nothingElseChanged": true,
-    "faultsBroken": [
-     "J7"
-    ],
-    "over": false,
-    "playerStoodAt": [
-     23,
-     37.4
-    ],
-    "whatDiffers": {
-     "squares": 3354,
-     "squarePixels": 4,
-     "changed": 22,
-     "share": 0.0066,
-     "meanDifferenceOfAll": 1.3,
-     "box": [
-      0.628,
-      0.186,
-      0.679,
-      0.395
-     ],
-     "meanDifference": 65.6,
-     "greatestDifference": 107.9,
-     "brightnessInFirst": 100.9,
-     "brightnessInSecond": 35.3
-    },
-    "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "tablet-whole",
-   "setting": "desktop",
-   "what": "extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault",
-   "result": "PASS",
-   "measured": {
-    "places": 28,
-    "whole": 28,
-    "cut": [],
-    "theRest": {
-     "greatestShareThatDiffers": 0.0143
-    },
-    "notBeforeAWakeOrFault": [],
-    "nights": 6,
-    "picture": null,
-    "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
-    "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
-   },
-   "commit": "c83a30a"
-  },
-  {
-   "kind": "cameras",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the cameras",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 13
-   },
-   "commit": "c83a30a"
   },
   {
    "kind": "hides",
@@ -88651,6 +84509,4148 @@
     "errors": []
    },
    "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "title",
+   "setting": "desktop",
+   "what": "the title is up, with the name",
+   "result": "PASS",
+   "measured": {
+    "phase": "title",
+    "name": true,
+    "startLine": true,
+    "keysListed": "8 of 8"
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "start",
+   "setting": "desktop",
+   "what": "a click starts the night, at the desk in the Security office, flashlight on, tablet down",
+   "result": "PASS",
+   "measured": {
+    "phase": "night",
+    "at": [
+     23,
+     37.4
+    ],
+    "desk": [
+     23,
+     37.4
+    ],
+    "room": "office",
+    "flashlightAtStep1": true,
+    "flashlightNow": true,
+    "tablet": false,
+    "clock": "12:02 AM",
+    "pointerLock": true
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "key-W",
+   "setting": "desktop",
+   "what": "W moves forward",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.8,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     31.85,
+     26.85
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "key-S",
+   "setting": "desktop",
+   "what": "S moves back",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.53,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     28.52,
+     26.85
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "key-A",
+   "setting": "desktop",
+   "what": "A moves left",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.1,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     25.75
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "key-D",
+   "setting": "desktop",
+   "what": "D moves right",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.4,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     28.25
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "mouse",
+   "setting": "desktop",
+   "what": "the mouse turns: right turns right, up looks up",
+   "result": "PASS",
+   "measured": {
+    "right200px": {
+     "yaw": -0.44,
+     "degrees": -25.2
+    },
+    "up100px": {
+     "pitch": 0.22,
+     "degrees": 12.6
+    },
+    "pointerLock": true,
+    "before": -1.571
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-walk",
+   "setting": "desktop",
+   "what": "W walks at 2 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 2,
+    "metresASecond": {
+     "mean": 2,
+     "lowest": 2,
+     "highest": 2
+    },
+    "wholeSteps": 11,
+    "paceInState": [
+     "walk"
+    ],
+    "stepsNamingThePaceInSounds": 13,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-run",
+   "setting": "desktop",
+   "what": "Shift runs at 4 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 4,
+    "metresASecond": {
+     "mean": 4,
+     "lowest": 4,
+     "highest": 4
+    },
+    "wholeSteps": 12,
+    "paceInState": [
+     "run"
+    ],
+    "stepsNamingThePaceInSounds": 14,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-sneak",
+   "setting": "desktop",
+   "what": "Ctrl sneaks at 1 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 1,
+    "metresASecond": {
+     "mean": 1,
+     "lowest": 1,
+     "highest": 1
+    },
+    "wholeSteps": 11,
+    "paceInState": [
+     "sneak"
+    ],
+    "stepsNamingThePaceInSounds": 13,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "crouch",
+   "setting": "desktop",
+   "what": "C crouches and stands",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "eyeStanding": 1.62,
+    "eyeCrouched": 1.003,
+    "eyeStandingAgain": 1.614,
+    "wanted": {
+     "standing": 1.62,
+     "crouched": 1
+    },
+    "crouchedWalkMetresASecond": 1,
+    "stepsToCrouch": 3,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "flashlight",
+   "setting": "desktop",
+   "what": "F turns the flashlight off and on",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "before": true,
+    "stepsToOff": 1,
+    "stepsToOn": 3,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "tablet",
+   "setting": "desktop",
+   "what": "Tab lifts the tablet and lowers it",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "stepsToLift": 1,
+    "onScreenWhenUp": true,
+    "stepsToLower": 1,
+    "onScreenWhenDown": false,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "sound-cloth",
+   "setting": "desktop",
+   "what": "crouching and standing each put `cloth` in the step's list of sounds",
+   "result": "PASS",
+   "measured": {
+    "clothInTheNight": [
+     "crouch",
+     "stand"
+    ]
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "sound-hiding",
+   "setting": "desktop",
+   "what": "in a hiding spot every step's list has `heartbeat` (hiding) and `breath` (held), `cloth` on the way in and out; out again with nothing awake, neither is in the list",
+   "result": "PASS",
+   "measured": {
+    "spot": "H2",
+    "hidden": true,
+    "stepsInside": 8,
+    "withHeartbeatHiding": 8,
+    "withBreathHeld": 8,
+    "heartbeat": {
+     "what": "heartbeat",
+     "near": 0,
+     "hunted": false,
+     "hunter": null,
+     "hiding": true
+    },
+    "breath": {
+     "what": "breath",
+     "how": "held"
+    },
+    "clothOnTheWayIn": true,
+    "clothOnTheWayOut": true,
+    "out": true,
+    "stepsAfter": 3,
+    "afterWithHeartbeat": 0,
+    "afterWithBreath": 0,
+    "creaturesAwake": 0
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "flow",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the two nights of the flow",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C1",
+   "setting": "desktop",
+   "what": "digit 1 shows camera 1, Lobby: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 0,
+    "tabletSays": {
+     "camera": 1,
+     "cameras": 9,
+     "name": "Lobby",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 1 of 9: Lobby",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AM = Camera 1 of 9: Lobby Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 39.5,
+     "shareBrighterThan16": 0.942,
+     "p95": 118
+    },
+    "nearestOther": {
+     "cam": 2,
+     "apart": 18
+    },
+    "roomLit": {
+     "switchAt": [
+      26.2,
+      36.5
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 17,
+      "t": 4,
+      "what": "light on",
+      "room": "lobby"
+     },
+     "shareOfPictureChanged": 0.969,
+     "mean": 154.7,
+     "shareBrighterThan16": 0.997,
+     "t": 12.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 10.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C2",
+   "setting": "desktop",
+   "what": "digit 2 shows camera 2, Great Hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 1,
+    "tabletSays": {
+     "camera": 2,
+     "cameras": 9,
+     "name": "Great Hall",
+     "clock": "12:08 AM",
+     "lines": [
+      "12:08 AM    Camera 2 of 9: Great Hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:66 AM Camera 2 of 9: Great Mall Methiag broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 32,
+     "shareBrighterThan16": 0.839,
+     "p95": 89
+    },
+    "nearestOther": {
+     "cam": 1,
+     "apart": 18
+    },
+    "roomLit": {
+     "switchAt": [
+      28.2,
+      29.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "hall"
+     },
+     "shareOfPictureChanged": 0.858,
+     "mean": 95.9,
+     "shareBrighterThan16": 0.917,
+     "t": 14.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 16,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C3",
+   "setting": "desktop",
+   "what": "digit 3 shows camera 3, Armour hall: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 2,
+    "tabletSays": {
+     "camera": 3,
+     "cameras": 9,
+     "name": "Armour hall",
+     "clock": "12:10 AM",
+     "lines": [
+      "12:10 AM    Camera 3 of 9: Armour hall",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:69 AN ss Camera 3 of 9: Armour hell Methiag broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 75.4,
+     "shareBrighterThan16": 0.997,
+     "p95": 184
+    },
+    "nearestOther": {
+     "cam": 7,
+     "apart": 26.3
+    },
+    "roomLit": {
+     "switchAt": [
+      16.8,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "armour"
+     },
+     "shareOfPictureChanged": 0.941,
+     "mean": 123.2,
+     "shareBrighterThan16": 0.995,
+     "t": 14.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 21,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C4",
+   "setting": "desktop",
+   "what": "digit 4 shows camera 4, Sculpture court: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 3,
+    "tabletSays": {
+     "camera": 4,
+     "cameras": 9,
+     "name": "Sculpture court",
+     "clock": "12:05 AM",
+     "lines": [
+      "12:05 AM    Camera 4 of 9: Sculpture court",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:04 AM = Camera 4 of 9: Sculpture court Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 50.7,
+     "shareBrighterThan16": 0.962,
+     "p95": 132
+    },
+    "nearestOther": {
+     "cam": 6,
+     "apart": 22
+    },
+    "roomLit": {
+     "switchAt": [
+      19.8,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "sculpture"
+     },
+     "shareOfPictureChanged": 0.918,
+     "mean": 106.6,
+     "shareBrighterThan16": 0.986,
+     "t": 12.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 10.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C5",
+   "setting": "desktop",
+   "what": "digit 5 shows camera 5, Antiquities: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 4,
+    "tabletSays": {
+     "camera": 5,
+     "cameras": 9,
+     "name": "Antiquities",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 5 of 9: Antiquities",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:06 AN = Camera 5 of 9: Antiquities Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 47.4,
+     "shareBrighterThan16": 0.914,
+     "p95": 137
+    },
+    "nearestOther": {
+     "cam": 9,
+     "apart": 29.2
+    },
+    "roomLit": {
+     "switchAt": [
+      43.2,
+      19.7
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "antiq"
+     },
+     "shareOfPictureChanged": 0.918,
+     "mean": 133.6,
+     "shareBrighterThan16": 0.997,
+     "t": 12.25,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 15.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C6",
+   "setting": "desktop",
+   "what": "digit 6 shows camera 6, Paintings: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 5,
+    "tabletSays": {
+     "camera": 6,
+     "cameras": 9,
+     "name": "Paintings",
+     "clock": "12:10 AM",
+     "lines": [
+      "12:10 AM    Camera 6 of 9: Paintings",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:69 AN = Camera 6 of 9: Paintings Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 46.7,
+     "shareBrighterThan16": 0.94,
+     "p95": 63
+    },
+    "nearestOther": {
+     "cam": 4,
+     "apart": 22
+    },
+    "roomLit": {
+     "switchAt": [
+      40.2,
+      34.3
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 22,
+      "t": 5.25,
+      "what": "light on",
+      "room": "paintings"
+     },
+     "shareOfPictureChanged": 0.91,
+     "mean": 104.8,
+     "shareBrighterThan16": 0.943,
+     "t": 12.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 21.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C7",
+   "setting": "desktop",
+   "what": "digit 7 shows camera 7, Service corridor: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 6,
+    "tabletSays": {
+     "camera": 7,
+     "cameras": 9,
+     "name": "Service corridor",
+     "clock": "12:04 AM",
+     "lines": [
+      "12:04 AM    Camera 7 of 9: Service corridor",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:63 AN = s Camera 7 of 9: Service corridor Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 65.4,
+     "shareBrighterThan16": 0.999,
+     "p95": 78
+    },
+    "nearestOther": {
+     "cam": 8,
+     "apart": 21.8
+    },
+    "roomLit": {
+     "switchAt": [
+      7.2,
+      12.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "corridor"
+     },
+     "shareOfPictureChanged": 0.981,
+     "mean": 151.6,
+     "shareBrighterThan16": 1,
+     "t": 13.75,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 9.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C8",
+   "setting": "desktop",
+   "what": "digit 8 shows camera 8, Storage: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 7,
+    "tabletSays": {
+     "camera": 8,
+     "cameras": 9,
+     "name": "Storage",
+     "clock": "12:07 AM",
+     "lines": [
+      "12:07 AM    Camera 8 of 9: Storage",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:66 AM = Camera 8 of 9: Storage Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 69.4,
+     "shareBrighterThan16": 0.998,
+     "p95": 136
+    },
+    "nearestOther": {
+     "cam": 7,
+     "apart": 21.8
+    },
+    "roomLit": {
+     "switchAt": [
+      21.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "storage"
+     },
+     "shareOfPictureChanged": 0.884,
+     "mean": 111.1,
+     "shareBrighterThan16": 0.915,
+     "t": 13.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 15.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C9",
+   "setting": "desktop",
+   "what": "digit 9 shows camera 9, Loading dock: not black, not another camera's picture, shows its room",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "digit": true,
+     "notBlack": true,
+     "itsOwn": true,
+     "itsRoom": true
+    },
+    "camInState": 8,
+    "tabletSays": {
+     "camera": 9,
+     "cameras": 9,
+     "name": "Loading dock",
+     "clock": "12:10 AM",
+     "lines": [
+      "12:10 AM    Camera 9 of 9: Loading dock",
+      "Nothing broken yet."
+     ]
+    },
+    "wordsRead": "12:69 AN Camera ® of 9: Loading dock Mething broken yet.",
+    "nameRead": true,
+    "numberRead": true,
+    "picture": {
+     "mean": 48.2,
+     "shareBrighterThan16": 0.975,
+     "p95": 128
+    },
+    "nearestOther": {
+     "cam": 6,
+     "apart": 23.3
+    },
+    "roomLit": {
+     "switchAt": [
+      6.9,
+      9.8
+     ],
+     "prompt": "E: light on",
+     "lightOn": true,
+     "soundInTheStep": {
+      "step": 21,
+      "t": 5,
+      "what": "light on",
+      "room": "dock"
+     },
+     "shareOfPictureChanged": 0.908,
+     "mean": 103.9,
+     "shareBrighterThan16": 0.962,
+     "t": 12.5,
+     "beforeAnyWakeOrFault": true
+    },
+    "t": 21.75,
+    "beforeAnyWakeOrFault": true,
+    "nightsNeeded": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "J11",
+   "setting": "desktop",
+   "what": "with the fault that takes the cameras out (J11), the tablet says so",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodAt": [
+     59.05,
+     2.75
+    ],
+    "stand": "the Plant room breaker (J1)",
+    "put": true,
+    "saysBreaksAt": 52.75,
+    "brokeAt": 52.75,
+    "effect": true,
+    "tabletSays": {
+     "noPicture": [
+      "No picture.",
+      "The camera server is down."
+     ],
+     "sheet": "Broken: The cameras drop out (Security office)",
+     "name": "Lobby"
+    },
+    "wordsOnThePicture": "No picture. The camera server is down.",
+    "wordsUnder": "12:27 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
+    "saysNoPicture": true,
+    "jobSheetNamesIt": true,
+    "picture": {
+     "mean": 10.7,
+     "shareBrighterThan16": 0.11,
+     "p95": 19
+    },
+    "t": 69.5
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "C4-statue",
+   "setting": "desktop",
+   "what": "extra, asked by the lead: in camera 4's picture, room dark, the Statue on its plinth can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "look": "full",
+    "statueThere": {
+     "t": 10.75,
+     "room": "sculpture",
+     "at": [
+      8.55,
+      34.55
+     ],
+     "awake": false
+    },
+    "statueGone": {
+     "t": 64.75,
+     "room": "armour",
+     "at": [
+      9.25,
+      24.45
+     ],
+     "awake": true
+    },
+    "nothingElseChanged": true,
+    "faultsBroken": [
+     "J7"
+    ],
+    "over": false,
+    "playerStoodAt": [
+     23,
+     37.4
+    ],
+    "whatDiffers": {
+     "squares": 3354,
+     "squarePixels": 4,
+     "changed": 23,
+     "share": 0.0069,
+     "meanDifferenceOfAll": 1.3,
+     "box": [
+      0.628,
+      0.186,
+      0.679,
+      0.419
+     ],
+     "meanDifference": 66.9,
+     "greatestDifference": 109.4,
+     "brightnessInFirst": 105.7,
+     "brightnessInSecond": 38.8
+    },
+    "measure": "mine, not the kit's: the two pictures are compared in squares of 4 pixels; a square that differs by more than 12 of 255 is the Statue; told from the room means twelve squares or more (about 190 pixels of a 960 by 540 frame: less is a dot, not a figure) that differ by 16 of 255 or more on average"
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "tablet-whole",
+   "setting": "desktop",
+   "what": "extra, from a finding: the tablet is whole (no wall in front of a part of it) when held up at each light switch and each fault",
+   "result": "PASS",
+   "measured": {
+    "places": 28,
+    "whole": 28,
+    "cut": [],
+    "theRest": {
+     "greatestShareThatDiffers": 0.013
+    },
+    "notBeforeAWakeOrFault": [],
+    "nights": 6,
+    "picture": null,
+    "measure": "mine, not the kit's: the tablet in the picture against the tablet at the start desk in the same night, in squares of 4 pixels; a square counts when it differs by more than 12 of 255; cut means more than a twentieth of the tablet differs",
+    "drawing": "the lighter drawing, 640 by 360 (walls as the map has them); the picture kept is the full drawing"
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "cameras",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the cameras",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 13
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S1",
+   "setting": "desktop",
+   "what": "switch 1, Loading dock: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     6.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6.5,
+    "soundOn": {
+     "step": 27,
+     "t": 6.5,
+     "what": "light on",
+     "room": "dock"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 127,
+     "t": 31.5,
+     "what": "breaker pops",
+     "room": "dock"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 216,
+      "t": 53.75,
+      "what": "dead switch",
+      "room": "dock",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 79.5
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 17.9,
+      "shareBrighterThan16": 0.326
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 130.9,
+      "shareBrighterThan16": 0.986
+     },
+     "shareChanged": 0.984,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S2",
+   "setting": "desktop",
+   "what": "switch 2, Storage: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     21.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 7,
+    "soundOn": {
+     "step": 29,
+     "t": 7,
+     "what": "light on",
+     "room": "storage"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 129,
+     "t": 32,
+     "what": "breaker pops",
+     "room": "storage"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 22.25,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 227,
+      "t": 56.5,
+      "what": "dead switch",
+      "room": "storage",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 80.5
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 17.9,
+      "shareBrighterThan16": 0.35
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 137.5,
+      "shareBrighterThan16": 0.971
+     },
+     "shareChanged": 0.981,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S3",
+   "setting": "desktop",
+   "what": "switch 3, Workshop: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     36.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 8,
+    "soundOn": {
+     "step": 33,
+     "t": 8,
+     "what": "light on",
+     "room": "workshop"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 133,
+     "t": 33,
+     "what": "breaker pops",
+     "room": "workshop"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 20.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 236,
+      "t": 58.75,
+      "what": "dead switch",
+      "room": "workshop",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 81.5
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 16.8,
+      "shareBrighterThan16": 0.302
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 131.2,
+      "shareBrighterThan16": 0.987
+     },
+     "shareChanged": 0.986,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S4",
+   "setting": "desktop",
+   "what": "switch 4, Staff room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     46.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 9,
+    "soundOn": {
+     "step": 37,
+     "t": 9,
+     "what": "light on",
+     "room": "staff"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 137,
+     "t": 34,
+     "what": "breaker pops",
+     "room": "staff"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 19.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 244,
+      "t": 60.75,
+      "what": "dead switch",
+      "room": "staff",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 82.25
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 21.3,
+      "shareBrighterThan16": 0.516
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 146.5,
+      "shareBrighterThan16": 0.997
+     },
+     "shareChanged": 0.991,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S5",
+   "setting": "desktop",
+   "what": "switch 5, Plant room: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     55.9,
+     9.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 9.75,
+    "soundOn": {
+     "step": 40,
+     "t": 9.75,
+     "what": "light on",
+     "room": "plant"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 140,
+     "t": 34.75,
+     "what": "breaker pops",
+     "room": "plant"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 18.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 251,
+      "t": 62.5,
+      "what": "dead switch",
+      "room": "plant",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 83
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 16.7,
+      "shareBrighterThan16": 0.297
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 121.5,
+      "shareBrighterThan16": 0.891
+     },
+     "shareChanged": 0.882,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S6",
+   "setting": "desktop",
+   "what": "switch 6, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     7.2,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 10.25,
+    "soundOn": {
+     "step": 42,
+     "t": 10.25,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 142,
+     "t": 35.25,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 17,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 258,
+      "t": 64.25,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 83.75
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.8,
+      "shareBrighterThan16": 0.294
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 239,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S7",
+   "setting": "desktop",
+   "what": "switch 7, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     31,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6.25,
+    "soundOn": {
+     "step": 26,
+     "t": 6.25,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 126,
+     "t": 31.25,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.5,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 216,
+      "t": 53.75,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 76.5
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 20.4,
+      "shareBrighterThan16": 0.42
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 186.6,
+      "shareBrighterThan16": 0.999
+     },
+     "shareChanged": 0.981,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S8",
+   "setting": "desktop",
+   "what": "switch 8, Service corridor: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     52.6,
+     12.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 6.5,
+    "soundOn": {
+     "step": 27,
+     "t": 6.5,
+     "what": "light on",
+     "room": "corridor"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 127,
+     "t": 31.5,
+     "what": "breaker pops",
+     "room": "corridor"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 23.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 216,
+      "t": 53.75,
+      "what": "dead switch",
+      "room": "corridor",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 77
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.3,
+      "shareBrighterThan16": 0.305
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 218.7,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S9",
+   "setting": "desktop",
+   "what": "switch 9, Armour hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     16.8,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 10.75,
+    "soundOn": {
+     "step": 44,
+     "t": 10.75,
+     "what": "light on",
+     "room": "armour"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 144,
+     "t": 35.75,
+     "what": "breaker pops",
+     "room": "armour"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 16,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 266,
+      "t": 66.25,
+      "what": "dead switch",
+      "room": "armour",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 84.25
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 12.7,
+      "shareBrighterThan16": 0.272
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 173.2,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S10",
+   "setting": "desktop",
+   "what": "switch 10, Great Hall: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     28.2,
+     29.8
+    ],
+    "prompt": "E: light on",
+    "litAt": 11.5,
+    "soundOn": {
+     "step": 47,
+     "t": 11.5,
+     "what": "light on",
+     "room": "hall"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 147,
+     "t": 36.5,
+     "what": "breaker pops",
+     "room": "hall"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 14.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 272,
+      "t": 67.75,
+      "what": "dead switch",
+      "room": "hall",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 85.25
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 27,
+      "shareBrighterThan16": 0.75
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 131.7,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.991,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S11",
+   "setting": "desktop",
+   "what": "switch 11, Antiquities: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     43.2,
+     19.7
+    ],
+    "prompt": "E: light on",
+    "litAt": 12.25,
+    "soundOn": {
+     "step": 50,
+     "t": 12.25,
+     "what": "light on",
+     "room": "antiq"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 150,
+     "t": 37.25,
+     "what": "breaker pops",
+     "room": "antiq"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 13.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 278,
+      "t": 69.25,
+      "what": "dead switch",
+      "room": "antiq",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 85.75
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 19.5,
+      "shareBrighterThan16": 0.33
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 174.8,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S12",
+   "setting": "desktop",
+   "what": "switch 12, Sculpture court: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     19.8,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 13,
+    "soundOn": {
+     "step": 53,
+     "t": 13,
+     "what": "light on",
+     "room": "sculpture"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 153,
+     "t": 38,
+     "what": "breaker pops",
+     "room": "sculpture"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 13,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 286,
+      "t": 71.25,
+      "what": "dead switch",
+      "room": "sculpture",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 86.25
+    },
+    "picture": {
+     "nightAt": 3.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 18.3,
+      "shareBrighterThan16": 0.381
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 148.7,
+      "shareBrighterThan16": 0.999
+     },
+     "shareChanged": 0.998,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S13",
+   "setting": "desktop",
+   "what": "switch 13, Lobby: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     26.2,
+     36.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 13.75,
+    "soundOn": {
+     "step": 56,
+     "t": 13.75,
+     "what": "light on",
+     "room": "lobby"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 156,
+     "t": 38.75,
+     "what": "breaker pops",
+     "room": "lobby"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 11.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 295,
+      "t": 73.5,
+      "what": "dead switch",
+      "room": "lobby",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 87
+    },
+    "picture": {
+     "nightAt": 3.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 14,
+      "shareBrighterThan16": 0.283
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 166.2,
+      "shareBrighterThan16": 0.997
+     },
+     "shareChanged": 0.991,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S14",
+   "setting": "desktop",
+   "what": "switch 14, Security office: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     25.8,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 14.25,
+    "soundOn": {
+     "step": 58,
+     "t": 14.25,
+     "what": "light on",
+     "room": "office"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 158,
+     "t": 39.25,
+     "what": "breaker pops",
+     "room": "office"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 10,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 302,
+      "t": 75.25,
+      "what": "dead switch",
+      "room": "office",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 87.75
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 25.9,
+      "shareBrighterThan16": 0.402
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 188.2,
+      "shareBrighterThan16": 0.994
+     },
+     "shareChanged": 0.993,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S15",
+   "setting": "desktop",
+   "what": "switch 15, Restrooms: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     34.2,
+     38.5
+    ],
+    "prompt": "E: light on",
+    "litAt": 14.75,
+    "soundOn": {
+     "step": 60,
+     "t": 14.75,
+     "what": "light on",
+     "room": "rest"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 160,
+     "t": 39.75,
+     "what": "breaker pops",
+     "room": "rest"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 8.75,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 308,
+      "t": 76.75,
+      "what": "dead switch",
+      "room": "rest",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 88.25
+    },
+    "picture": {
+     "nightAt": 2.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 17,
+      "shareBrighterThan16": 0.297
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 144.6,
+      "shareBrighterThan16": 0.816
+     },
+     "shareChanged": 0.785,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "S16",
+   "setting": "desktop",
+   "what": "switch 16, Paintings: E lights the room, in the state, in the step's list of sounds and in the picture; it goes dark after 25 s; it cannot be lit again until it has cooled 45 s",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "lights": true,
+     "goesDark": true,
+     "staysDark": true,
+     "lightsAgain": true,
+     "seenInThePicture": true
+    },
+    "switchAt": [
+     40.2,
+     34.3
+    ],
+    "prompt": "E: light on",
+    "litAt": 15.25,
+    "soundOn": {
+     "step": 62,
+     "t": 15.25,
+     "what": "light on",
+     "room": "paintings"
+    },
+    "heldSeconds": 25,
+    "wantedHold": 25,
+    "soundDark": {
+     "step": 162,
+     "t": 40.25,
+     "what": "breaker pops",
+     "room": "paintings"
+    },
+    "pressedWhileResting": {
+     "secondsOfRestLeft": 8,
+     "prompt": "E: light switch (the breaker is resting)",
+     "sound": {
+      "step": 313,
+      "t": 78,
+      "what": "dead switch",
+      "room": "paintings",
+      "why": "resting"
+     },
+     "lit": false
+    },
+    "cooledSeconds": 45,
+    "wantedCool": 45,
+    "stepsLitWhileResting": 0,
+    "litAgain": {
+     "prompt": "E: light on",
+     "lit": true,
+     "t": 89
+    },
+    "picture": {
+     "nightAt": 4.75,
+     "goes": 1,
+     "before": {
+      "prompt": "E: light on",
+      "mean": 12.8,
+      "shareBrighterThan16": 0.278
+     },
+     "after": {
+      "prompt": "E: light off",
+      "mean": 164.2,
+      "shareBrighterThan16": 1
+     },
+     "shareChanged": 1,
+     "seen": true
+    },
+    "seed": 5,
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "switches",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the switches",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 3
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N1",
+   "setting": "desktop",
+   "what": "N1, Pallet jack (clang, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.2,
+       6.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       8.95,
+       7.35
+      ],
+      "metresOffAtTheEnd": 0.49,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N1",
+     "kind": "clang",
+     "name": "Pallet jack",
+     "x": 9.3,
+     "z": 7
+    },
+    "bodyWasMetresOff": 0.01,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     9.3,
+     7
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N2",
+   "setting": "desktop",
+   "what": "N2, Oil drum (clang, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       2.02,
+       8.61
+      ],
+      "metresOff": 1.31,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       0.8,
+       9.23
+      ],
+      "metresOffAtTheEnd": 0.06,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N2",
+     "kind": "clang",
+     "name": "Oil drum",
+     "x": 0.85,
+     "z": 9.2
+    },
+    "bodyWasMetresOff": 0.44,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     0.85,
+     9.2
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N3",
+   "setting": "desktop",
+   "what": "N3, Crate of empty bottles (shatter, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.4,
+       7.6
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       11.41,
+       8.61
+      ],
+      "metresOffAtTheEnd": 0.16,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N3",
+     "kind": "shatter",
+     "name": "Crate of empty bottles",
+     "x": 11.3,
+     "z": 8.5
+    },
+    "bodyWasMetresOff": 0.34,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     11.3,
+     8.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N4",
+   "setting": "desktop",
+   "what": "N4, Tea chest of crockery (shatter, storage): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       21.45,
+       3.85
+      ],
+      "metresOff": 0.65,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       22.18,
+       3.85
+      ],
+      "metresOffAtTheEnd": 0.08,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N4",
+     "kind": "shatter",
+     "name": "Tea chest of crockery",
+     "x": 22.1,
+     "z": 3.85
+    },
+    "bodyWasMetresOff": 0.42,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     22.1,
+     3.85
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N5",
+   "setting": "desktop",
+   "what": "N5, Picture frames leaning on a shelf (clatter, storage): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       19.7,
+       7.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       18.85,
+       6.25
+      ],
+      "metresOffAtTheEnd": 0.07,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N5",
+     "kind": "clatter",
+     "name": "Picture frames leaning on a shelf",
+     "x": 18.8,
+     "z": 6.2
+    },
+    "bodyWasMetresOff": 0.07,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     18.8,
+     6.2
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N6",
+   "setting": "desktop",
+   "what": "N6, Tool trolley (clang, workshop): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       33.96,
+       6.34
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       32.66,
+       7.64
+      ],
+      "metresOffAtTheEnd": 0.76,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N6",
+     "kind": "clang",
+     "name": "Tool trolley",
+     "x": 33.2,
+     "z": 7.1
+    },
+    "bodyWasMetresOff": 0.24,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     33.2,
+     7.1
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N7",
+   "setting": "desktop",
+   "what": "N7, Stack of paint tins (clatter, workshop): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       37.8,
+       6.8
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       38.41,
+       7.41
+      ],
+      "metresOffAtTheEnd": 0.41,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N7",
+     "kind": "clatter",
+     "name": "Stack of paint tins",
+     "x": 38.7,
+     "z": 7.7
+    },
+    "bodyWasMetresOff": 0.41,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     38.7,
+     7.7
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N8",
+   "setting": "desktop",
+   "what": "N8, Radio on the bench (lure, workshop): E sets it going and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     32.05,
+     1.25
+    ],
+    "from": 0.7,
+    "how": "E",
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "E: set it going (Radio on the bench)",
+    "promptNamesIt": true,
+    "starts": {
+     "what": "lure starts",
+     "thing": "N8",
+     "name": "Radio on the bench",
+     "seconds": 15,
+     "x": 32,
+     "z": 0.55
+    },
+    "soundedSteps": 60,
+    "soundedSeconds": 15,
+    "wantedSeconds": 15,
+    "at": [
+     32,
+     0.55
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N9",
+   "setting": "desktop",
+   "what": "N9, Chair (clatter, staff): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.3,
+       4.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       44.24,
+       5.35
+      ],
+      "metresOffAtTheEnd": 0.35,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N9",
+     "kind": "clatter",
+     "name": "Chair",
+     "x": 44.2,
+     "z": 5
+    },
+    "bodyWasMetresOff": 0.01,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     44.2,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N10",
+   "setting": "desktop",
+   "what": "N10, Mugs on the table (shatter, staff): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       46.1,
+       2.55
+      ],
+      "metresOff": 2.45,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       46,
+       3.75
+      ],
+      "metresOffAtTheEnd": 1.25,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N10",
+     "kind": "shatter",
+     "name": "Mugs on the table",
+     "x": 46,
+     "z": 5
+    },
+    "bodyWasMetresOff": 1.25,
+    "stands": "on furniture",
+    "closestABodyCanStand": 1.25,
+    "configLimit": 1.4,
+    "others": [],
+    "at": [
+     46,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N11",
+   "setting": "desktop",
+   "what": "N11, Loose floor grating (auto, plant): walking up to it sets it off and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       51.42,
+       6.32
+      ],
+      "metresOff": 1.67,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       52.55,
+       7.45
+      ],
+      "metresOffAtTheEnd": 0.07,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N11",
+     "kind": "auto",
+     "name": "Loose floor grating",
+     "x": 52.6,
+     "z": 7.5
+    },
+    "bodyWasMetresOff": 0.57,
+    "stands": "goes off by itself",
+    "configLimit": 0.9,
+    "others": [],
+    "at": [
+     52.6,
+     7.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N12",
+   "setting": "desktop",
+   "what": "N12, Cleaning cart (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       15.46,
+       12.45
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       15.56,
+       11.25
+      ],
+      "metresOffAtTheEnd": 0.7,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N12",
+     "kind": "clatter",
+     "name": "Cleaning cart",
+     "x": 15.6,
+     "z": 10.55
+    },
+    "bodyWasMetresOff": 0.7,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     15.6,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N13",
+   "setting": "desktop",
+   "what": "N13, Stacked chairs (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       25.66,
+       12.45
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.75,
+       11.29
+      ],
+      "metresOffAtTheEnd": 0.74,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N13",
+     "kind": "clatter",
+     "name": "Stacked chairs",
+     "x": 25.8,
+     "z": 10.55
+    },
+    "bodyWasMetresOff": 0.74,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     25.8,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N14",
+   "setting": "desktop",
+   "what": "N14, Bucket under a drip (clang, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       56.3,
+       11.5
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       57.34,
+       10.46
+      ],
+      "metresOffAtTheEnd": 0.19,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N14",
+     "kind": "clang",
+     "name": "Bucket under a drip",
+     "x": 57.2,
+     "z": 10.6
+    },
+    "bodyWasMetresOff": 0.31,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     57.2,
+     10.6
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N15",
+   "setting": "desktop",
+   "what": "N15, Rack of halberds (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       9.8,
+       25.2
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.65,
+       24.35
+      ],
+      "metresOffAtTheEnd": 0.07,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N15",
+     "kind": "clang",
+     "name": "Rack of halberds",
+     "x": 10.7,
+     "z": 24.3
+    },
+    "bodyWasMetresOff": 0.07,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.7,
+     24.3
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N16",
+   "setting": "desktop",
+   "what": "N16, Table of helmets (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.14,
+       29.46
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.63,
+       28.97
+      ],
+      "metresOffAtTheEnd": 0.37,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N16",
+     "kind": "clang",
+     "name": "Table of helmets",
+     "x": 10.9,
+     "z": 28.7
+    },
+    "bodyWasMetresOff": 0.37,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.9,
+     28.7
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N17",
+   "setting": "desktop",
+   "what": "N17, Shield leaning on the wall (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       6.08,
+       13.48
+      ],
+      "metresOff": 0.87,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       6.88,
+       14.28
+      ],
+      "metresOffAtTheEnd": 0.26,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N17",
+     "kind": "clang",
+     "name": "Shield leaning on the wall",
+     "x": 6.7,
+     "z": 14.1
+    },
+    "bodyWasMetresOff": 0.24,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     6.7,
+     14.1
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N18",
+   "setting": "desktop",
+   "what": "N18, Mop bucket and wet-floor sign (clatter, sculpture): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.28,
+       30.48
+      ],
+      "metresOff": 0.87,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.94,
+       31.14
+      ],
+      "metresOffAtTheEnd": 0.06,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N18",
+     "kind": "clatter",
+     "name": "Mop bucket and wet-floor sign",
+     "x": 10.9,
+     "z": 31.1
+    },
+    "bodyWasMetresOff": 0.44,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.9,
+     31.1
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N19",
+   "setting": "desktop",
+   "what": "N19, Plaster bust on a thin pedestal (shatter, sculpture): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       17.5,
+       33.9
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       18.16,
+       34.56
+      ],
+      "metresOffAtTheEnd": 0.34,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N19",
+     "kind": "shatter",
+     "name": "Plaster bust on a thin pedestal",
+     "x": 18.4,
+     "z": 34.8
+    },
+    "bodyWasMetresOff": 0.34,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     18.4,
+     34.8
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N20",
+   "setting": "desktop",
+   "what": "N20, Table of specimen jars (shatter, hall): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       33.68,
+       26.85
+      ],
+      "metresOff": 2.05,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       33.77,
+       28.15
+      ],
+      "metresOffAtTheEnd": 0.75,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N20",
+     "kind": "shatter",
+     "name": "Table of specimen jars",
+     "x": 33.8,
+     "z": 28.9
+    },
+    "bodyWasMetresOff": 0.75,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.85,
+    "configLimit": 1,
+    "others": [],
+    "at": [
+     33.8,
+     28.9
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N21",
+   "setting": "desktop",
+   "what": "N21, Drinks trolley from the reception (shatter, hall): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       26,
+       27.7
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       26.68,
+       28.38
+      ],
+      "metresOffAtTheEnd": 0.31,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N21",
+     "kind": "shatter",
+     "name": "Drinks trolley from the reception",
+     "x": 26.9,
+     "z": 28.6
+    },
+    "bodyWasMetresOff": 0.31,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     26.9,
+     28.6
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N22",
+   "setting": "desktop",
+   "what": "N22, Amphora on a stand (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.44,
+       20.06
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       44.12,
+       19.38
+      ],
+      "metresOffAtTheEnd": 0.11,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N22",
+     "kind": "shatter",
+     "name": "Amphora on a stand",
+     "x": 44.2,
+     "z": 19.3
+    },
+    "bodyWasMetresOff": 0.11,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     44.2,
+     19.3
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N23",
+   "setting": "desktop",
+   "what": "N23, Table of clay pots (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       49.9,
+       28
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       49.15,
+       28.75
+      ],
+      "metresOffAtTheEnd": 0.21,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N23",
+     "kind": "shatter",
+     "name": "Table of clay pots",
+     "x": 49,
+     "z": 28.9
+    },
+    "bodyWasMetresOff": 0.21,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     49,
+     28.9
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N24",
+   "setting": "desktop",
+   "what": "N24, Painting on an easel (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       42.51,
+       30.47
+      ],
+      "metresOff": 1.36,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       43.59,
+       30.83
+      ],
+      "metresOffAtTheEnd": 0.23,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N24",
+     "kind": "clatter",
+     "name": "Painting on an easel",
+     "x": 43.8,
+     "z": 30.9
+    },
+    "bodyWasMetresOff": 0.23,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     43.8,
+     30.9
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N25",
+   "setting": "desktop",
+   "what": "N25, Rope posts (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       51.02,
+       31.96
+      ],
+      "metresOff": 1.65,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       51.15,
+       33.12
+      ],
+      "metresOffAtTheEnd": 0.48,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N25",
+     "kind": "clatter",
+     "name": "Rope posts",
+     "x": 51.2,
+     "z": 33.6
+    },
+    "bodyWasMetresOff": 0.48,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.45,
+    "configLimit": 0.6,
+    "others": [],
+    "at": [
+     51.2,
+     33.6
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N26",
+   "setting": "desktop",
+   "what": "N26, Drinks table from the reception (shatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.26,
+       37.35
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       43.37,
+       38.55
+      ],
+      "metresOffAtTheEnd": 0.7,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N26",
+     "kind": "shatter",
+     "name": "Drinks table from the reception",
+     "x": 43.4,
+     "z": 39.25
+    },
+    "bodyWasMetresOff": 0.7,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     43.4,
+     39.25
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N27",
+   "setting": "desktop",
+   "what": "N27, Bell on the ticket desk (lure, lobby): E sets it going and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     24.55,
+     32.15
+    ],
+    "from": 0.75,
+    "how": "E",
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "E: set it going (Bell on the ticket desk)",
+    "promptNamesIt": true,
+    "starts": {
+     "what": "lure starts",
+     "thing": "N27",
+     "name": "Bell on the ticket desk",
+     "seconds": 0.25,
+     "x": 24.5,
+     "z": 31.4
+    },
+    "soundedSteps": 1,
+    "soundedSeconds": 0.25,
+    "wantedSeconds": 0.25,
+    "at": [
+     24.5,
+     31.4
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N28",
+   "setting": "desktop",
+   "what": "N28, Brochure stand (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       34.55,
+       33.15
+      ],
+      "metresOff": 1.35,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       34.55,
+       34.55
+      ],
+      "metresOffAtTheEnd": 0.05,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N28",
+     "kind": "clatter",
+     "name": "Brochure stand",
+     "x": 34.55,
+     "z": 34.5
+    },
+    "bodyWasMetresOff": 0.32,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     34.55,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N29",
+   "setting": "desktop",
+   "what": "N29, Donation box full of coins (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       25.93,
+       33.21
+      ],
+      "metresOff": 1.36,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.38,
+       34.54
+      ],
+      "metresOffAtTheEnd": 0.12,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N29",
+     "kind": "clatter",
+     "name": "Donation box full of coins",
+     "x": 25.5,
+     "z": 34.5
+    },
+    "bodyWasMetresOff": 0.13,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     25.5,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N30",
+   "setting": "desktop",
+   "what": "N30, Office chair on wheels (clatter, office): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       24.25,
+       36.55
+      ],
+      "metresOff": 1.25,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       23.12,
+       36.55
+      ],
+      "metresOffAtTheEnd": 0.12,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N30",
+     "kind": "clatter",
+     "name": "Office chair on wheels",
+     "x": 23,
+     "z": 36.55
+    },
+    "bodyWasMetresOff": 0.12,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     23,
+     36.55
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N31",
+   "setting": "desktop",
+   "what": "N31, Mugs on the shelf (shatter, office): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       24.96,
+       37.65
+      ],
+      "metresOff": 1.85,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.06,
+       38.85
+      ],
+      "metresOffAtTheEnd": 0.65,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N31",
+     "kind": "shatter",
+     "name": "Mugs on the shelf",
+     "x": 25.1,
+     "z": 39.5
+    },
+    "bodyWasMetresOff": 0.65,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.65,
+    "configLimit": 0.8,
+    "others": [],
+    "at": [
+     25.1,
+     39.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N32",
+   "setting": "desktop",
+   "what": "N32, Hand dryer (auto, rest): walking up to it sets it off and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       37.98,
+       36.56
+      ],
+      "metresOff": 1.85,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       38.93,
+       36.37
+      ],
+      "metresOffAtTheEnd": 0.89,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N32",
+     "kind": "auto",
+     "name": "Hand dryer",
+     "x": 39.8,
+     "z": 36.2
+    },
+    "bodyWasMetresOff": 0.89,
+    "stands": "goes off by itself",
+    "configLimit": 0.9,
+    "others": [],
+    "at": [
+     39.8,
+     36.2
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N33",
+   "setting": "desktop",
+   "what": "N33, Bin (clang, rest): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       35.4,
+       37.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       34.46,
+       35.97
+      ],
+      "metresOffAtTheEnd": 0.24,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N33",
+     "kind": "clang",
+     "name": "Bin",
+     "x": 34.5,
+     "z": 36.2
+    },
+    "bodyWasMetresOff": 0.17,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     34.5,
+     36.2
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N3-throw",
+   "setting": "desktop",
+   "what": "N3, Crate of empty bottles: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     10.83,
+     8.03
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up bottles (Crate of empty bottles)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw bottles (Crate of empty bottles)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N3",
+     "kind": "shatter",
+     "name": "Crate of empty bottles",
+     "x": 11.89,
+     "z": 9.09
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.5,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     11.3,
+     8.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N7-throw",
+   "setting": "desktop",
+   "what": "N7, Stack of paint tins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     38.23,
+     7.23
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up tins (Stack of paint tins)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw tins (Stack of paint tins)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N7",
+     "kind": "clatter",
+     "name": "Stack of paint tins",
+     "x": 40.88,
+     "z": 9.88
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 3.75,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     38.7,
+     7.7
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N10-throw",
+   "setting": "desktop",
+   "what": "N10, Mugs on the table: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     46.05,
+     3.75
+    ],
+    "from": 1.25,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up mugs (Mugs on the table)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw mugs (Mugs on the table)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N10",
+     "kind": "shatter",
+     "name": "Mugs on the table",
+     "x": 45.78,
+     "z": 10.49
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 6.75,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     46,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N12-throw",
+   "setting": "desktop",
+   "what": "N12, Cleaning cart: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     15.55,
+     11.25
+    ],
+    "from": 0.7,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up spray bottles (Cleaning cart)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw spray bottles (Cleaning cart)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N12",
+     "kind": "clatter",
+     "name": "Cleaning cart",
+     "x": 15.62,
+     "z": 10.2
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     15.6,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N16-throw",
+   "setting": "desktop",
+   "what": "N16, Table of helmets: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     10.43,
+     29.17
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up a gauntlet (Table of helmets)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw a gauntlet (Table of helmets)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N16",
+     "kind": "clang",
+     "name": "Table of helmets",
+     "x": 12.98,
+     "z": 26.62
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 3.61,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     10.9,
+     28.7
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N21-throw",
+   "setting": "desktop",
+   "what": "N21, Drinks trolley from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     26.43,
+     28.13
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up bottles and glasses (Drinks trolley from the reception)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw bottles and glasses (Drinks trolley from the reception)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N21",
+     "kind": "shatter",
+     "name": "Drinks trolley from the reception",
+     "x": 28.13,
+     "z": 29.83
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 2.4,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     26.9,
+     28.6
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N26-throw",
+   "setting": "desktop",
+   "what": "N26, Drinks table from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     43.35,
+     38.55
+    ],
+    "from": 0.7,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up glasses (Drinks table from the reception)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw glasses (Drinks table from the reception)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N26",
+     "kind": "shatter",
+     "name": "Drinks table from the reception",
+     "x": 43.45,
+     "z": 39.9
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 1.35,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     43.4,
+     39.25
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N29-throw",
+   "setting": "desktop",
+   "what": "N29, Donation box full of coins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     25.74,
+     33.78
+    ],
+    "from": 0.76,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up coins (Donation box full of coins)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw coins (Donation box full of coins)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N29",
+     "kind": "clatter",
+     "name": "Donation box full of coins",
+     "x": 25.41,
+     "z": 34.78
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     25.5,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "N31-throw",
+   "setting": "desktop",
+   "what": "N31, Mugs on the shelf: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     25.05,
+     38.85
+    ],
+    "from": 0.65,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up mugs (Mugs on the shelf)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw mugs (Mugs on the shelf)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N31",
+     "kind": "shatter",
+     "name": "Mugs on the shelf",
+     "x": 25.13,
+     "z": 39.9
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     25.1,
+     39.5
+    ],
+    "tries": 1
+   },
+   "commit": "cbae0b4"
+  },
+  {
+   "kind": "makers",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the noise makers",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "cbae0b4"
   }
  ],
  "run": {
@@ -88673,7 +88673,7 @@
      "room": "corridor"
     }
    },
-   "commit": "ba5415b",
+   "commit": "cbae0b4",
    "pass": 16,
    "fail": 0,
    "notTested": 0
@@ -88688,7 +88688,7 @@
     "itsOwn": "nearest other camera 4 of 255 or more apart",
     "itsRoom": "a twentieth of the picture or more changes by more than 12 of 255 when the room light is on"
    },
-   "commit": "c83a30a",
+   "commit": "cbae0b4",
    "pass": 13,
    "fail": 0,
    "notTested": 0
@@ -89043,23 +89043,36 @@
      "seed": 5,
      "look": "quick",
      "switches": [
-      1
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
      ],
-     "lightingDoneAt": 6.25,
+     "lightingDoneAt": 15.25,
      "atDeskBeforeTheFault": true,
      "fault": {
       "code": "J7",
       "t": 52.75
      },
-     "endedAt": 76.25,
+     "endedAt": 89,
      "over": false,
      "result": null,
      "creaturesAwake": [
       {
        "id": "statue",
-       "mode": "patrol",
+       "mode": "goto",
        "room": "hall",
-       "far": 17.59
+       "far": 24.93
       }
      ],
      "cut": []
@@ -89070,32 +89083,7 @@
      "switches": [
       7
      ],
-     "lightingDoneAt": 5.75,
-     "atDeskBeforeTheFault": true,
-     "fault": {
-      "code": "J7",
-      "t": 52.75
-     },
-     "endedAt": 76,
-     "over": false,
-     "result": null,
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "mode": "patrol",
-       "room": "armour",
-       "far": 15.64
-      }
-     ],
-     "cut": []
-    },
-    {
-     "seed": 5,
-     "look": "quick",
-     "switches": [
-      8
-     ],
-     "lightingDoneAt": 6,
+     "lightingDoneAt": 6.25,
      "atDeskBeforeTheFault": true,
      "fault": {
       "code": "J7",
@@ -89109,17 +89097,41 @@
        "id": "statue",
        "mode": "patrol",
        "room": "hall",
-       "far": 37.61
+       "far": 15.04
+      }
+     ],
+     "cut": []
+    },
+    {
+     "seed": 5,
+     "look": "quick",
+     "switches": [
+      8
+     ],
+     "lightingDoneAt": 6.75,
+     "atDeskBeforeTheFault": true,
+     "fault": {
+      "code": "J7",
+      "t": 52.75
+     },
+     "endedAt": 77,
+     "over": false,
+     "result": null,
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "mode": "patrol",
+       "room": "hall",
+       "far": 37.01
       }
      ],
      "cut": []
     }
    ],
-   "commit": "cbb398f",
+   "commit": "cbae0b4",
    "pass": 17,
    "fail": 0,
-   "notTested": 0,
-   "inPart": true
+   "notTested": 0
   },
   "switches@quest": {
    "setting": "quest",
@@ -89238,7 +89250,7 @@
      "wait": 1,
      "what": "knocks and lures",
      "restarts": 2,
-     "endedAt": 21.25,
+     "endedAt": 22.75,
      "over": false
     },
     {
@@ -89247,11 +89259,11 @@
      "wait": 1,
      "what": "throws",
      "restarts": 0,
-     "endedAt": 20,
+     "endedAt": 21.25,
      "over": false
     }
    ],
-   "commit": "1f6d7f3",
+   "commit": "cbae0b4",
    "pass": 43,
    "fail": 0,
    "notTested": 0
