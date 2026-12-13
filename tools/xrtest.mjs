@@ -44,8 +44,8 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 const a = args({ width: 1280, height: 640, seed: 1, per: 10, night: 36000, part: 0, of: 0 });
 // (R197) the part asked for: 0 is the whole check. The parts are these three and no others, so anything else is refused
 // before a page is opened, with exit code 2 (nothing judged).
-const PARTS = 3, PART = a.part === 0 && a.of === 0 ? 0 : +a.part;
-if (PART !== 0 && !(+a.of === PARTS && [1, 2, 3].includes(PART))) {
+const PARTS = 3, ASKED = a.part !== 0 || a.of !== 0, PART = ASKED ? +a.part : 0;
+if (ASKED && !(+a.of === PARTS && [1, 2, 3].includes(PART))) {
   console.log(`NOT JUDGED  --part ${a.part} --of ${a.of}: the check has ${PARTS} parts and can be cut nowhere else: --part 1 --of 3 (the first night and the short night to 6 AM), --part 2 --of 3 (the catches measured), --part 3 --of 3 (the pace and the probe). Nothing was run`);
   console.log('XRTEST NOT JUDGED');
   process.exit(2);
