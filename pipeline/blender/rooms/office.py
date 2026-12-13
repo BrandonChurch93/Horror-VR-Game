@@ -6,3 +6,7 @@
 # painted metal; one locker is a hiding spot), and the shelf with the kettle and the mugs (a block of wood).
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
+# One night light (the lead's ruling R133, Dec 12: one a room without a window, by a door) beside door D20, the door
+# to the Sculpture court: the court is where the Statue wakes, and D20 is the one door of the two that lies in what
+# hiding spot H22 looks at (the lockers look north; the door to the lobby lies far to the right of that view).
+LAMPS = [{'kind': 'night', 'door': 'D20'}]
