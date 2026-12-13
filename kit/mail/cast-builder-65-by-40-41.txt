@@ -1,0 +1,114 @@
+=== 12 -> 12 a trigger at the title starts the night
+  A: this machine draws a picture in 451 ms here)
+  B: this machine draws a picture in 549 ms here)
+=== 13 -> 13 the night steps in the headset
+  A: the rules stepped 16 times (4 a second), 
+  B: the rules stepped 17 times (4 a second), 
+  A: the night's clock went from 4 s to 8 s  (up to here the night went by the clock on the wall, 
+  B: the night's clock went from 6.5 s to 10.75 s  (up to here the night went by the clock on the wall, 
+  A: in 3050 steps)
+  B: in 2880 steps)
+=== 27 -> 27 past a wall the picture is black
+  A: 23.09, 
+  B: 23.11, 
+  A: 9.17, 
+  B: 9.18, 
+  A: mean level 23.87
+  B: mean level 23.92
+=== 39 -> 39 in a hiding spot the flashlight goes off, and the right trigger puts it on again
+  A: in the first step the body is hidden (step 7547) it is on; 
+  B: in the first step the body is hidden (step 7503) it is on; 
+  A: it is off at step 7548, 
+  B: it is off at step 7504, 
+=== 48 -> 48 the body faces the way the head faces after every step, and the sound hears from
+  A: 5 looks over 110 steps and 23 pictures (head turned to 0, 
+  B: 5 looks over 110 steps and 22 pictures (head turned to 0, 
+  A: earMoves rose by 25 in 110 steps of the game, 
+  B: earMoves rose by 23 in 110 steps of the game, 
+  A: 23 pictures and 8.5 s by the clock on the wall (2.9 a second, 
+  B: 22 pictures and 8.4 s by the clock on the wall (2.7 a second, 
+  A: 1.09 a picture; 
+  B: 1.05 a picture; 
+  A: this machine draws 2.7 pictures a second and the page does nothing else while it draws one); 
+  B: this machine draws 2.6 pictures a second and the page does nothing else while it draws one); 
+=== 49 -> 49 the headset taken off
+  A: and the night went on (step 9226 -> 9236, 
+  B: and the night went on (step 9182 -> 9192, 
+=== 50 -> 50 the headset's own menu up
+  A: 5 pictures were drawn behind the menu (mean level 29.28 of 255) and the night went on 0 steps; 
+  B: 5 pictures were drawn behind the menu (mean level 29.27 of 255) and the night went on 0 steps; 
+  A: the night went on (step 9236 -> 9246, 
+  B: the night went on (step 9192 -> 9202, 
+=== 51 -> 51 the tuning panel comes up on A and B held together, and its numbers are the game
+  A: in 210 steps of the game), 
+  B: in 200 steps of the game), 
+=== 54 -> 54 leaving VR gives the flat game back
+  A: the night goes on flat (step 11627 -> 11660, 
+  B: the night goes on flat (step 11572 -> 11627, 
+=== 55 -> 55 back into VR in the middle of the night
+  A: body 270, 
+  B: body 630, 
+  A: rig 270; 
+  B: rig 630; 
+  A: body 270); 
+  B: body 630); 
+  A: in 3425 steps)
+  B: in 3439 steps)
+=== 57 -> 57 the catch
+  A: step 1552 of the catch, 
+  B: step 1612 of the catch, 
+  A: its head 0.44 m from the eyes, 
+  B: its head 0.45 m from the eyes, 
+  A: 2 degrees off the middle of the view; 
+  B: 0.9 degrees off the middle of the view; 
+  A: step 1778 of the catch, 
+  B: step 1811 of the catch, 
+  A: its head 0.44 m from the eyes, 
+  B: its head 0.46 m from the eyes, 
+  A: step 1978 of the catch, 
+  B: step 2147 of the catch, 
+=== 62 -> 62 the catch, measured
+  A: 22 instants of it each drawn three times at one step of the game, 
+  B: 21 instants of it each drawn three times at one step of the game, 
+  A: at its most the stand-in fills 68.6 % of the left eye (step 44 of the catch, 
+  B: at its most the stand-in fills 69.2 % of the left eye (step 81 of the catch, 
+  A: those squares at a mean of 218.7 of 255) and 68.5 % of the right eye (step 60, 
+  B: those squares at a mean of 219.1 of 255) and 69.2 % of the right eye (step 81, 
+  A: mean 219.9); 
+  B: mean 219.6); 
+  A: when its lunge has ended (step 28): 
+  B: when its lunge has ended (step 29): 
+  A: 68.1 % and 68.1 %, 
+  B: 64.7 % and 64.4 %, 
+=== 63 -> 63 the catch, measured
+  A: 85 lit steps of the catch read (steps 0 to 84, 
+  B: 84 lit steps of the catch read (steps 1 to 84, 
+  A: 0.11 m at step 0, 
+  B: 0.111 m at step 1, 
+=== 68 -> 68 in the headset the pace is told of every frame and each eye is asked for its sha
+  A: after 97 pictures (one window is 90): 
+  B: after 98 pictures (one window is 90): 
+  A: told 97 times, 
+  B: told 98 times, 
+  A: 4 pictures later asked of each eye: 
+  B: 5 pictures later asked of each eye: 
+=== 69 -> 69 the probe is run in the headset from fixed places, and its words are on a board 
+  A: the headset's whole frame at most 369605 triangles (picture 8 of the lap) and at most 143 draw calls (picture 4), 
+  B: the headset's whole frame at most 369939 triangles (picture 8 of the lap) and at most 143 draw calls (picture 4), 
+  A: triangles 369,605 of 1,300,000 under draw calls 143 of 200 under"; 
+  B: triangles 369,939 of 1,300,000 under draw calls 143 of 200 under"; 
+  A: the screen's walk on the same setting counted one view at 241164 and 101 at most and reckoned a frame for two eyes at 369605 and 1
+  B: the screen's walk on the same setting counted one view at 241508 and 101 at most and reckoned a frame for two eyes at 369939 and 1
+=== 71 -> 71 what a session builds that the screen did not, counted (R62)
+  A: programs on the graphics card (renderer.info.programs). A page started and loaded on quest (332 after its loading step): 
+  B: programs on the graphics card (renderer.info.programs). A page started and loaded on quest (319 after its loading step): 
+  A: the screen's walk 332, 
+  B: the screen's walk 319, 
+  A: 332, 
+  B: 319, 
+  A: 332 (at the start, 
+  B: 319 (at the start, 
+  A: in the headset 332 when the headset went on, 
+  B: in the headset 319 when the headset went on, 
+  A: 332 at the trigger, 
+  B: 319 at the trigger, 
