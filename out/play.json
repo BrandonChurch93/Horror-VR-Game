@@ -41710,609 +41710,6 @@
   },
   {
    "kind": "hidesee",
-   "id": "H17-3m",
-   "setting": "desktop",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 61
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 865,
-       "share": 0.0267,
-       "meanDifferenceOfAll": 1.2,
-       "box": [
-        0.125,
-        0.148,
-        0.25,
-        0.785
-       ],
-       "meanDifference": 35,
-       "greatestDifference": 140.6,
-       "brightnessInFirst": 6.8,
-       "brightnessInSecond": 41.8
-      },
-      "itsBrightness": 6.8,
-      "behindIt": 41.8,
-      "fainter": {
-       "moreThan2": {
-        "squares": 1910,
-        "meanDifference": 19.7,
-        "itsBrightness": 6.7,
-        "behindIt": 26.4,
-        "box": [
-         0.125,
-         0.141,
-         0.25,
-         0.815
-        ]
-       },
-       "moreThan8": {
-        "squares": 1285,
-        "meanDifference": 26.7,
-        "itsBrightness": 6.3,
-        "behindIt": 33,
-        "box": [
-         0.125,
-         0.141,
-         0.25,
-         0.793
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0835,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0833,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-3m.png",
-       "out/play/hidesee-H17-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H17-lamplighter-3m",
-   "setting": "desktop",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 784,
-       "pictures": 87
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 165,
-       "share": 0.0051,
-       "meanDifferenceOfAll": 0.3,
-       "box": [
-        0.138,
-        0.489,
-        0.271,
-        0.763
-       ],
-       "meanDifference": 49.3,
-       "greatestDifference": 153.6,
-       "brightnessInFirst": 57.1,
-       "brightnessInSecond": 24.5
-      },
-      "itsBrightness": 57.1,
-      "behindIt": 24.5,
-      "fainter": {
-       "moreThan2": {
-        "squares": 540,
-        "meanDifference": 18.9,
-        "itsBrightness": 28.6,
-        "behindIt": 18,
-        "box": [
-         0.133,
-         0.489,
-         0.283,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 261,
-        "meanDifference": 34.6,
-        "itsBrightness": 42.9,
-        "behindIt": 21.9,
-        "box": [
-         0.133,
-         0.489,
-         0.271,
-         0.778
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1215,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.1213,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-lamplighter-3m.png",
-       "out/play/hidesee-H17-lamplighter-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H17-listener-3m",
-   "setting": "desktop",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 786,
-       "pictures": 114
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 58,
-       "share": 0.0018,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.113,
-        0.726,
-        0.242,
-        0.807
-       ],
-       "meanDifference": 18.4,
-       "greatestDifference": 31.8,
-       "brightnessInFirst": 19.9,
-       "brightnessInSecond": 19.7
-      },
-      "itsBrightness": 19.9,
-      "behindIt": 19.7,
-      "fainter": {
-       "moreThan2": {
-        "squares": 274,
-        "meanDifference": 8.4,
-        "itsBrightness": 15.7,
-        "behindIt": 15.4,
-        "box": [
-         0.108,
-         0.681,
-         0.25,
-         0.815
-        ]
-       },
-       "moreThan8": {
-        "squares": 110,
-        "meanDifference": 14.2,
-        "itsBrightness": 18.4,
-        "behindIt": 18.2,
-        "box": [
-         0.108,
-         0.711,
-         0.246,
-         0.807
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.118,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.1177,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-listener-3m.png",
-       "out/play/hidesee-H17-listener-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
    "id": "H3-3m",
    "setting": "quest",
    "what": "H3, Wardrobe (Shut in, storage): from inside, flashlight off, the room dark, the Statue stood in the view at 2.7 m, the one place the view of this spot holds, facing the spot: it can be made out",
@@ -44232,609 +43629,6 @@
   },
   {
    "kind": "hidesee",
-   "id": "H17-3m",
-   "setting": "quest",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 15,
-     "insideAt": 8,
-     "clock": {
-      "steps": 780,
-      "pictures": 78
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 8,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 94
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 1419,
-       "share": 0.0438,
-       "meanDifferenceOfAll": 1.6,
-       "box": [
-        0.125,
-        0.148,
-        0.25,
-        0.793
-       ],
-       "meanDifference": 33.8,
-       "greatestDifference": 153.5,
-       "brightnessInFirst": 5.2,
-       "brightnessInSecond": 39
-      },
-      "itsBrightness": 5.2,
-      "behindIt": 39,
-      "fainter": {
-       "moreThan2": {
-        "squares": 2033,
-        "meanDifference": 25.5,
-        "itsBrightness": 6.6,
-        "behindIt": 32,
-        "box": [
-         0.125,
-         0.141,
-         0.25,
-         0.815
-        ]
-       },
-       "moreThan8": {
-        "squares": 1602,
-        "meanDifference": 31.2,
-        "itsBrightness": 5.3,
-        "behindIt": 36.5,
-        "box": [
-         0.125,
-         0.141,
-         0.25,
-         0.807
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0716,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0713,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-3m-quest.png",
-       "out/play/hidesee-H17-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H17-lamplighter-3m",
-   "setting": "quest",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 15,
-     "insideAt": 8,
-     "clock": {
-      "steps": 780,
-      "pictures": 78
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 8,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 784,
-       "pictures": 121
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 200,
-       "share": 0.0062,
-       "meanDifferenceOfAll": 0.4,
-       "box": [
-        0.133,
-        0.489,
-        0.271,
-        0.778
-       ],
-       "meanDifference": 46.3,
-       "greatestDifference": 154.1,
-       "brightnessInFirst": 53.9,
-       "brightnessInSecond": 31.8
-      },
-      "itsBrightness": 53.9,
-      "behindIt": 31.8,
-      "fainter": {
-       "moreThan2": {
-        "squares": 540,
-        "meanDifference": 20.9,
-        "itsBrightness": 31.8,
-        "behindIt": 23.2,
-        "box": [
-         0.133,
-         0.489,
-         0.271,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 303,
-        "meanDifference": 34,
-        "itsBrightness": 43.6,
-        "behindIt": 27.8,
-        "box": [
-         0.133,
-         0.489,
-         0.271,
-         0.785
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1187,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.1184,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-lamplighter-3m-quest.png",
-       "out/play/hidesee-H17-lamplighter-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H17-listener-3m",
-   "setting": "quest",
-   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H17",
-    "room": "antiq",
-    "hiddenPlayer": [
-     46.8,
-     29.3
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     46.8,
-     28.3
-    ],
-    "theViewLeavesTheSpotAt": [
-     46.8,
-     28.3
-    ],
-    "places": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 15,
-     "insideAt": 8,
-     "clock": {
-      "steps": 780,
-      "pictures": 78
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     46.75,
-     28.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 8,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": -40,
-      "place": [
-       44.87,
-       27
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H17",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       46.8,
-       29.3
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       44.87,
-       27
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 40,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 786,
-       "pictures": 147
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 92,
-       "share": 0.0028,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.108,
-        0.711,
-        0.246,
-        0.807
-       ],
-       "meanDifference": 20.5,
-       "greatestDifference": 48.5,
-       "brightnessInFirst": 23.6,
-       "brightnessInSecond": 26.6
-      },
-      "itsBrightness": 23.6,
-      "behindIt": 26.6,
-      "fainter": {
-       "moreThan2": {
-        "squares": 324,
-        "meanDifference": 10,
-        "itsBrightness": 19.5,
-        "behindIt": 19.8,
-        "box": [
-         0.108,
-         0.681,
-         0.25,
-         0.822
-        ]
-       },
-       "moreThan8": {
-        "squares": 154,
-        "meanDifference": 16.3,
-        "itsBrightness": 23,
-        "behindIt": 22.4,
-        "box": [
-         0.108,
-         0.711,
-         0.246,
-         0.815
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1176,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.1174,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H17-listener-3m-quest.png",
-       "out/play/hidesee-H17-listener-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
    "id": "H13-3m",
    "setting": "desktop",
    "what": "H13, Sheeted scaffold (Soft cover, sculpture): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
@@ -45707,1326 +44501,6 @@
     "letGo": true,
     "placesTriedInThisNight": [
      "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-3m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 783,
-       "pictures": 87
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 263,
-       "share": 0.0081,
-       "meanDifferenceOfAll": 0.4,
-       "box": [
-        0.483,
-        0.378,
-        0.537,
-        0.77
-       ],
-       "meanDifference": 27.8,
-       "greatestDifference": 87.9,
-       "brightnessInFirst": 11.4,
-       "brightnessInSecond": 39.3
-      },
-      "itsBrightness": 11.4,
-      "behindIt": 39.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 960,
-        "meanDifference": 11.4,
-        "itsBrightness": 10.1,
-        "behindIt": 20.7,
-        "box": [
-         0.463,
-         0.296,
-         0.537,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 331,
-        "meanDifference": 24.1,
-        "itsBrightness": 12.2,
-        "behindIt": 35.1,
-        "box": [
-         0.467,
-         0.378,
-         0.537,
-         0.785
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0628,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0626,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-3m.png",
-       "out/play/hidesee-H18-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-6m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "FAIL",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 62
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 8,
-       "share": 0.0002,
-       "meanDifferenceOfAll": 0,
-       "box": [
-        0.662,
-        0.333,
-        0.679,
-        0.356
-       ],
-       "meanDifference": 21.8,
-       "greatestDifference": 33.9,
-       "brightnessInFirst": 30.8,
-       "brightnessInSecond": 9
-      },
-      "itsBrightness": 30.8,
-      "behindIt": 9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 249,
-        "meanDifference": 4.7,
-        "itsBrightness": 8,
-        "behindIt": 9.2,
-        "box": [
-         0.65,
-         0.333,
-         0.696,
-         0.593
-        ]
-       },
-       "moreThan8": {
-        "squares": 10,
-        "meanDifference": 19.8,
-        "itsBrightness": 28.9,
-        "behindIt": 9.2,
-        "box": [
-         0.662,
-         0.333,
-         0.679,
-         0.363
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0718,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0716,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": false,
-      "pictures": [
-       "out/play/hidesee-H18-6m.png",
-       "out/play/hidesee-H18-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-lamplighter-3m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 786,
-       "pictures": 138
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 155,
-       "share": 0.0048,
-       "meanDifferenceOfAll": 0.2,
-       "box": [
-        0.467,
-        0.489,
-        0.554,
-        0.674
-       ],
-       "meanDifference": 34.1,
-       "greatestDifference": 137.9,
-       "brightnessInFirst": 49.5,
-       "brightnessInSecond": 30.8
-      },
-      "itsBrightness": 49.5,
-      "behindIt": 30.8,
-      "fainter": {
-       "moreThan2": {
-        "squares": 479,
-        "meanDifference": 15.1,
-        "itsBrightness": 33.6,
-        "behindIt": 25.4,
-        "box": [
-         0.467,
-         0.481,
-         0.563,
-         0.785
-        ]
-       },
-       "moreThan8": {
-        "squares": 245,
-        "meanDifference": 25.2,
-        "itsBrightness": 40.9,
-        "behindIt": 27.2,
-        "box": [
-         0.467,
-         0.489,
-         0.554,
-         0.763
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.088,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0878,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-lamplighter-3m.png",
-       "out/play/hidesee-H18-lamplighter-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-lamplighter-6m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 785,
-       "pictures": 116
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 96,
-       "share": 0.003,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.654,
-        0.496,
-        0.7,
-        0.696
-       ],
-       "meanDifference": 23.7,
-       "greatestDifference": 160.7,
-       "brightnessInFirst": 31.4,
-       "brightnessInSecond": 7.7
-      },
-      "itsBrightness": 31.4,
-      "behindIt": 7.7,
-      "fainter": {
-       "moreThan2": {
-        "squares": 208,
-        "meanDifference": 15.1,
-        "itsBrightness": 23.1,
-        "behindIt": 8,
-        "box": [
-         0.65,
-         0.489,
-         0.7,
-         0.704
-        ]
-       },
-       "moreThan8": {
-        "squares": 158,
-        "meanDifference": 18.5,
-        "itsBrightness": 26.3,
-        "behindIt": 7.8,
-        "box": [
-         0.654,
-         0.496,
-         0.7,
-         0.696
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0954,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0952,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-lamplighter-6m.png",
-       "out/play/hidesee-H18-lamplighter-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-listener-3m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 789,
-       "pictures": 186
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 82,
-       "share": 0.0025,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.458,
-        0.659,
-        0.521,
-        0.778
-       ],
-       "meanDifference": 41.2,
-       "greatestDifference": 70.7,
-       "brightnessInFirst": 59.2,
-       "brightnessInSecond": 18
-      },
-      "itsBrightness": 59.2,
-      "behindIt": 18,
-      "fainter": {
-       "moreThan2": {
-        "squares": 286,
-        "meanDifference": 16,
-        "itsBrightness": 32.5,
-        "behindIt": 17.2,
-        "box": [
-         0.454,
-         0.644,
-         0.542,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 127,
-        "meanDifference": 30,
-        "itsBrightness": 46.8,
-        "behindIt": 17.1,
-        "box": [
-         0.454,
-         0.652,
-         0.537,
-         0.785
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.074,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0738,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-listener-3m.png",
-       "out/play/hidesee-H18-listener-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-listener-6m",
-   "setting": "desktop",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 788,
-       "pictures": 164
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 57,
-       "share": 0.0018,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.646,
-        0.6,
-        0.7,
-        0.711
-       ],
-       "meanDifference": 24.3,
-       "greatestDifference": 77.1,
-       "brightnessInFirst": 30.6,
-       "brightnessInSecond": 6.3
-      },
-      "itsBrightness": 30.6,
-      "behindIt": 6.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 117,
-        "meanDifference": 15.6,
-        "itsBrightness": 22.1,
-        "behindIt": 6.4,
-        "box": [
-         0.642,
-         0.57,
-         0.704,
-         0.711
-        ]
-       },
-       "moreThan8": {
-        "squares": 82,
-        "meanDifference": 20,
-        "itsBrightness": 26.2,
-        "behindIt": 6.3,
-        "box": [
-         0.642,
-         0.578,
-         0.7,
-         0.711
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0736,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0734,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-listener-6m.png",
-       "out/play/hidesee-H18-listener-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
     ]
    },
    "commit": "b872727"
@@ -64531,1326 +62005,6 @@
     "letGo": true,
     "placesTriedInThisNight": [
      "3m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-3m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 783,
-       "pictures": 89
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 276,
-       "share": 0.0085,
-       "meanDifferenceOfAll": 0.4,
-       "box": [
-        0.483,
-        0.378,
-        0.537,
-        0.778
-       ],
-       "meanDifference": 30,
-       "greatestDifference": 93.6,
-       "brightnessInFirst": 9.4,
-       "brightnessInSecond": 39.4
-      },
-      "itsBrightness": 9.4,
-      "behindIt": 39.4,
-      "fainter": {
-       "moreThan2": {
-        "squares": 949,
-        "meanDifference": 12.8,
-        "itsBrightness": 8.7,
-        "behindIt": 20.4,
-        "box": [
-         0.463,
-         0.296,
-         0.537,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 354,
-        "meanDifference": 25.5,
-        "itsBrightness": 10.7,
-        "behindIt": 34.4,
-        "box": [
-         0.467,
-         0.378,
-         0.537,
-         0.785
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0443,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0441,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-3m-quest.png",
-       "out/play/hidesee-H18-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-6m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "FAIL",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "statue",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 67
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 10,
-       "share": 0.0003,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.662,
-        0.333,
-        0.679,
-        0.363
-       ],
-       "meanDifference": 23.9,
-       "greatestDifference": 39.9,
-       "brightnessInFirst": 33.4,
-       "brightnessInSecond": 9.5
-      },
-      "itsBrightness": 33.4,
-      "behindIt": 9.5,
-      "fainter": {
-       "moreThan2": {
-        "squares": 286,
-        "meanDifference": 5.7,
-        "itsBrightness": 7.4,
-        "behindIt": 9,
-        "box": [
-         0.65,
-         0.333,
-         0.696,
-         0.689
-        ]
-       },
-       "moreThan8": {
-        "squares": 29,
-        "meanDifference": 14.5,
-        "itsBrightness": 22,
-        "behindIt": 7.5,
-        "box": [
-         0.65,
-         0.333,
-         0.692,
-         0.593
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0513,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.051,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": false,
-      "pictures": [
-       "out/play/hidesee-H18-6m-quest.png",
-       "out/play/hidesee-H18-6m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-lamplighter-3m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 786,
-       "pictures": 139
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 170,
-       "share": 0.0052,
-       "meanDifferenceOfAll": 0.2,
-       "box": [
-        0.467,
-        0.489,
-        0.554,
-        0.674
-       ],
-       "meanDifference": 32.4,
-       "greatestDifference": 137.3,
-       "brightnessInFirst": 46.4,
-       "brightnessInSecond": 31.6
-      },
-      "itsBrightness": 46.4,
-      "behindIt": 31.6,
-      "fainter": {
-       "moreThan2": {
-        "squares": 465,
-        "meanDifference": 16,
-        "itsBrightness": 33.2,
-        "behindIt": 25.8,
-        "box": [
-         0.467,
-         0.481,
-         0.554,
-         0.793
-        ]
-       },
-       "moreThan8": {
-        "squares": 272,
-        "meanDifference": 24,
-        "itsBrightness": 39.1,
-        "behindIt": 28.2,
-        "box": [
-         0.467,
-         0.489,
-         0.554,
-         0.77
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0675,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0673,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-lamplighter-3m-quest.png",
-       "out/play/hidesee-H18-lamplighter-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-lamplighter-6m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 785,
-       "pictures": 116
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 138,
-       "share": 0.0043,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.654,
-        0.496,
-        0.7,
-        0.696
-       ],
-       "meanDifference": 22.3,
-       "greatestDifference": 163.7,
-       "brightnessInFirst": 29.2,
-       "brightnessInSecond": 6.9
-      },
-      "itsBrightness": 29.2,
-      "behindIt": 6.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 208,
-        "meanDifference": 17.1,
-        "itsBrightness": 24.4,
-        "behindIt": 7.3,
-        "box": [
-         0.65,
-         0.489,
-         0.7,
-         0.704
-        ]
-       },
-       "moreThan8": {
-        "squares": 164,
-        "meanDifference": 20.4,
-        "itsBrightness": 27.5,
-        "behindIt": 7.1,
-        "box": [
-         0.654,
-         0.496,
-         0.7,
-         0.696
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0729,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0727,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-lamplighter-6m-quest.png",
-       "out/play/hidesee-H18-lamplighter-6m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-listener-3m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       57.6,
-       20
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 789,
-       "pictures": 188
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 87,
-       "share": 0.0027,
-       "meanDifferenceOfAll": 0.2,
-       "box": [
-        0.458,
-        0.659,
-        0.521,
-        0.778
-       ],
-       "meanDifference": 42.4,
-       "greatestDifference": 75.9,
-       "brightnessInFirst": 61.4,
-       "brightnessInSecond": 19
-      },
-      "itsBrightness": 61.4,
-      "behindIt": 19,
-      "fainter": {
-       "moreThan2": {
-        "squares": 282,
-        "meanDifference": 17.4,
-        "itsBrightness": 34.6,
-        "behindIt": 18.1,
-        "box": [
-         0.454,
-         0.644,
-         0.542,
-         0.807
-        ]
-       },
-       "moreThan8": {
-        "squares": 144,
-        "meanDifference": 29.3,
-        "itsBrightness": 47.1,
-        "behindIt": 18.3,
-        "box": [
-         0.454,
-         0.652,
-         0.537,
-         0.785
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0519,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0517,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-listener-3m-quest.png",
-       "out/play/hidesee-H18-listener-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ]
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H18-listener-6m",
-   "setting": "quest",
-   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H18",
-    "room": "antiq",
-    "hiddenPlayer": [
-     57.6,
-     17
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     57.6,
-     18.1
-    ],
-    "theViewLeavesTheSpotAt": [
-     57.6,
-     18.1
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 16,
-     "insideAt": 7.75,
-     "clock": {
-      "steps": 780,
-      "pictures": 51
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "room": "antiq"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       57.6,
-       20
-      ],
-      "room": "antiq"
-     }
-    ],
-    "creature": "listener",
-    "seed": 2,
-    "wayIn": [
-     57.55,
-     18.35
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7.75,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       55.06,
-       22.44
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H18",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       57.6,
-       17
-      ],
-      "viewYaw": -3.142,
-      "drawnAt": [
-       55.06,
-       22.44
-      ],
-      "drawn": true,
-      "itsRoom": "antiq",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 788,
-       "pictures": 165
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 75,
-       "share": 0.0023,
-       "meanDifferenceOfAll": 0.1,
-       "box": [
-        0.642,
-        0.578,
-        0.7,
-        0.711
-       ],
-       "meanDifference": 25.5,
-       "greatestDifference": 86.1,
-       "brightnessInFirst": 31.5,
-       "brightnessInSecond": 5.9
-      },
-      "itsBrightness": 31.5,
-      "behindIt": 5.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 124,
-        "meanDifference": 18.2,
-        "itsBrightness": 24.2,
-        "behindIt": 5.9,
-        "box": [
-         0.642,
-         0.57,
-         0.704,
-         0.711
-        ]
-       },
-       "moreThan8": {
-        "squares": 97,
-        "meanDifference": 22,
-        "itsBrightness": 27.9,
-        "behindIt": 5.9,
-        "box": [
-         0.642,
-         0.57,
-         0.704,
-         0.711
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0525,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0002,
-       "withoutTheBarsAndTheWords": 0.0523,
-       "bandInHundredths": [
-        14,
-        82
-       ]
-      },
-      "madeOut": true,
-      "pictures": [
-       "out/play/hidesee-H18-listener-6m-quest.png",
-       "out/play/hidesee-H18-listener-6m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
     ]
    },
    "commit": "b872727"
@@ -84680,18 +80834,6 @@
   },
   {
    "kind": "hidesee",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 1
-   },
-   "commit": "b872727"
-  },
-  {
-   "kind": "hidesee",
    "id": "H11-3m",
    "setting": "desktop",
    "what": "H11, Sentry box (Shut in, armour): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
@@ -87768,6 +83910,1929 @@
   },
   {
    "kind": "hidesee",
+   "id": "H17-3m",
+   "setting": "desktop",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 92
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 109
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 888,
+       "share": 0.0274,
+       "meanDifferenceOfAll": 1.2,
+       "box": [
+        0.125,
+        0.148,
+        0.25,
+        0.785
+       ],
+       "meanDifference": 34.8,
+       "greatestDifference": 140.3,
+       "brightnessInFirst": 6.8,
+       "brightnessInSecond": 41.6
+      },
+      "itsBrightness": 6.8,
+      "behindIt": 41.6,
+      "fainter": {
+       "moreThan2": {
+        "squares": 1921,
+        "meanDifference": 19.8,
+        "itsBrightness": 6.8,
+        "behindIt": 26.6,
+        "box": [
+         0.125,
+         0.141,
+         0.25,
+         0.815
+        ]
+       },
+       "moreThan8": {
+        "squares": 1305,
+        "meanDifference": 26.8,
+        "itsBrightness": 6.3,
+        "behindIt": 33.1,
+        "box": [
+         0.125,
+         0.141,
+         0.25,
+         0.793
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0847,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0844,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-3m.png",
+       "out/play/hidesee-H17-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17-lamplighter-3m",
+   "setting": "desktop",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 92
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 784,
+       "pictures": 135
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 175,
+       "share": 0.0054,
+       "meanDifferenceOfAll": 0.4,
+       "box": [
+        0.138,
+        0.489,
+        0.271,
+        0.763
+       ],
+       "meanDifference": 48.3,
+       "greatestDifference": 153.6,
+       "brightnessInFirst": 54.7,
+       "brightnessInSecond": 26.6
+      },
+      "itsBrightness": 54.7,
+      "behindIt": 26.6,
+      "fainter": {
+       "moreThan2": {
+        "squares": 555,
+        "meanDifference": 19,
+        "itsBrightness": 28.3,
+        "behindIt": 19.1,
+        "box": [
+         0.133,
+         0.489,
+         0.279,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 264,
+        "meanDifference": 35.2,
+        "itsBrightness": 42.3,
+        "behindIt": 24,
+        "box": [
+         0.133,
+         0.489,
+         0.271,
+         0.785
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1226,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.1224,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-lamplighter-3m.png",
+       "out/play/hidesee-H17-lamplighter-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17-listener-3m",
+   "setting": "desktop",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 92
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 786,
+       "pictures": 161
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 59,
+       "share": 0.0018,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.113,
+        0.726,
+        0.242,
+        0.807
+       ],
+       "meanDifference": 19.5,
+       "greatestDifference": 33.5,
+       "brightnessInFirst": 19.7,
+       "brightnessInSecond": 21.2
+      },
+      "itsBrightness": 19.7,
+      "behindIt": 21.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 269,
+        "meanDifference": 8.9,
+        "itsBrightness": 15.8,
+        "behindIt": 16.2,
+        "box": [
+         0.108,
+         0.681,
+         0.25,
+         0.815
+        ]
+       },
+       "moreThan8": {
+        "squares": 117,
+        "meanDifference": 14.6,
+        "itsBrightness": 18.2,
+        "behindIt": 19.2,
+        "box": [
+         0.108,
+         0.704,
+         0.246,
+         0.807
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1195,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.1193,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-listener-3m.png",
+       "out/play/hidesee-H17-listener-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-3m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 783,
+       "pictures": 83
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 281,
+       "share": 0.0087,
+       "meanDifferenceOfAll": 0.4,
+       "box": [
+        0.483,
+        0.333,
+        0.537,
+        0.77
+       ],
+       "meanDifference": 28.9,
+       "greatestDifference": 87.7,
+       "brightnessInFirst": 11.4,
+       "brightnessInSecond": 40.3
+      },
+      "itsBrightness": 11.4,
+      "behindIt": 40.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 974,
+        "meanDifference": 12.1,
+        "itsBrightness": 10.1,
+        "behindIt": 21.4,
+        "box": [
+         0.463,
+         0.296,
+         0.537,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 360,
+        "meanDifference": 24.6,
+        "itsBrightness": 12.1,
+        "behindIt": 35.7,
+        "box": [
+         0.467,
+         0.333,
+         0.537,
+         0.785
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0604,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0602,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-3m.png",
+       "out/play/hidesee-H18-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-6m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "FAIL",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 61
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 8,
+       "share": 0.0002,
+       "meanDifferenceOfAll": 0,
+       "box": [
+        0.662,
+        0.333,
+        0.679,
+        0.356
+       ],
+       "meanDifference": 21.8,
+       "greatestDifference": 33.9,
+       "brightnessInFirst": 30.8,
+       "brightnessInSecond": 9
+      },
+      "itsBrightness": 30.8,
+      "behindIt": 9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 249,
+        "meanDifference": 4.8,
+        "itsBrightness": 8,
+        "behindIt": 9.2,
+        "box": [
+         0.65,
+         0.333,
+         0.696,
+         0.593
+        ]
+       },
+       "moreThan8": {
+        "squares": 10,
+        "meanDifference": 19.8,
+        "itsBrightness": 28.9,
+        "behindIt": 9.2,
+        "box": [
+         0.662,
+         0.333,
+         0.679,
+         0.363
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0701,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0699,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": false,
+      "pictures": [
+       "out/play/hidesee-H18-6m.png",
+       "out/play/hidesee-H18-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-lamplighter-3m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 786,
+       "pictures": 131
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 155,
+       "share": 0.0048,
+       "meanDifferenceOfAll": 0.2,
+       "box": [
+        0.467,
+        0.489,
+        0.554,
+        0.674
+       ],
+       "meanDifference": 34,
+       "greatestDifference": 137.4,
+       "brightnessInFirst": 49.7,
+       "brightnessInSecond": 31
+      },
+      "itsBrightness": 49.7,
+      "behindIt": 31,
+      "fainter": {
+       "moreThan2": {
+        "squares": 474,
+        "meanDifference": 15.2,
+        "itsBrightness": 33.6,
+        "behindIt": 25.4,
+        "box": [
+         0.467,
+         0.481,
+         0.563,
+         0.785
+        ]
+       },
+       "moreThan8": {
+        "squares": 240,
+        "meanDifference": 25.4,
+        "itsBrightness": 41.1,
+        "behindIt": 27.5,
+        "box": [
+         0.467,
+         0.489,
+         0.554,
+         0.763
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0843,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0841,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-lamplighter-3m.png",
+       "out/play/hidesee-H18-lamplighter-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-lamplighter-6m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 785,
+       "pictures": 109
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 96,
+       "share": 0.003,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.654,
+        0.496,
+        0.7,
+        0.696
+       ],
+       "meanDifference": 23.7,
+       "greatestDifference": 160.7,
+       "brightnessInFirst": 31.4,
+       "brightnessInSecond": 7.7
+      },
+      "itsBrightness": 31.4,
+      "behindIt": 7.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 208,
+        "meanDifference": 15.1,
+        "itsBrightness": 23.1,
+        "behindIt": 8,
+        "box": [
+         0.65,
+         0.489,
+         0.7,
+         0.704
+        ]
+       },
+       "moreThan8": {
+        "squares": 158,
+        "meanDifference": 18.5,
+        "itsBrightness": 26.3,
+        "behindIt": 7.8,
+        "box": [
+         0.654,
+         0.496,
+         0.7,
+         0.696
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0932,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.093,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-lamplighter-6m.png",
+       "out/play/hidesee-H18-lamplighter-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-listener-3m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 789,
+       "pictures": 181
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 80,
+       "share": 0.0025,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.458,
+        0.659,
+        0.521,
+        0.778
+       ],
+       "meanDifference": 41.6,
+       "greatestDifference": 70.4,
+       "brightnessInFirst": 60.1,
+       "brightnessInSecond": 18.5
+      },
+      "itsBrightness": 60.1,
+      "behindIt": 18.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 280,
+        "meanDifference": 16.1,
+        "itsBrightness": 32.6,
+        "behindIt": 17.3,
+        "box": [
+         0.454,
+         0.644,
+         0.542,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 123,
+        "meanDifference": 30.4,
+        "itsBrightness": 47.5,
+        "behindIt": 17.4,
+        "box": [
+         0.454,
+         0.652,
+         0.537,
+         0.785
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0722,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.072,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-listener-3m.png",
+       "out/play/hidesee-H18-listener-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-listener-6m",
+   "setting": "desktop",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 788,
+       "pictures": 157
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 57,
+       "share": 0.0018,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.646,
+        0.6,
+        0.7,
+        0.711
+       ],
+       "meanDifference": 24.3,
+       "greatestDifference": 77.1,
+       "brightnessInFirst": 30.6,
+       "brightnessInSecond": 6.3
+      },
+      "itsBrightness": 30.6,
+      "behindIt": 6.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 117,
+        "meanDifference": 15.6,
+        "itsBrightness": 22.1,
+        "behindIt": 6.4,
+        "box": [
+         0.642,
+         0.57,
+         0.704,
+         0.711
+        ]
+       },
+       "moreThan8": {
+        "squares": 82,
+        "meanDifference": 20,
+        "itsBrightness": 26.2,
+        "behindIt": 6.3,
+        "box": [
+         0.642,
+         0.578,
+         0.7,
+         0.711
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0718,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0716,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-listener-6m.png",
+       "out/play/hidesee-H18-listener-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
    "id": "errors",
    "setting": "desktop",
    "what": "no page errors in the nights of this kind",
@@ -87776,7 +85841,1942 @@
     "errors": [],
     "nights": 1
    },
-   "commit": "943e025"
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17-3m",
+   "setting": "quest",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 79
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 1447,
+       "share": 0.0447,
+       "meanDifferenceOfAll": 1.6,
+       "box": [
+        0.125,
+        0.148,
+        0.25,
+        0.793
+       ],
+       "meanDifference": 33.8,
+       "greatestDifference": 153.8,
+       "brightnessInFirst": 5.3,
+       "brightnessInSecond": 39.1
+      },
+      "itsBrightness": 5.3,
+      "behindIt": 39.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 2026,
+        "meanDifference": 25.9,
+        "itsBrightness": 6.7,
+        "behindIt": 32.4,
+        "box": [
+         0.125,
+         0.141,
+         0.25,
+         0.815
+        ]
+       },
+       "moreThan8": {
+        "squares": 1608,
+        "meanDifference": 31.4,
+        "itsBrightness": 5.4,
+        "behindIt": 36.8,
+        "box": [
+         0.125,
+         0.141,
+         0.25,
+         0.807
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0725,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0723,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-3m-quest.png",
+       "out/play/hidesee-H17-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17-lamplighter-3m",
+   "setting": "quest",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 784,
+       "pictures": 105
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 215,
+       "share": 0.0066,
+       "meanDifferenceOfAll": 0.4,
+       "box": [
+        0.133,
+        0.489,
+        0.271,
+        0.778
+       ],
+       "meanDifference": 45.5,
+       "greatestDifference": 154,
+       "brightnessInFirst": 51.5,
+       "brightnessInSecond": 34.2
+      },
+      "itsBrightness": 51.5,
+      "behindIt": 34.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 556,
+        "meanDifference": 21.2,
+        "itsBrightness": 31.4,
+        "behindIt": 24.5,
+        "box": [
+         0.133,
+         0.489,
+         0.271,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 311,
+        "meanDifference": 34.6,
+        "itsBrightness": 42.9,
+        "behindIt": 29.8,
+        "box": [
+         0.133,
+         0.489,
+         0.271,
+         0.793
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1198,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.1196,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-lamplighter-3m-quest.png",
+       "out/play/hidesee-H17-lamplighter-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H17-listener-3m",
+   "setting": "quest",
+   "what": "H17, Upright sarcophagus (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, the one place the view of this spot holds, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H17",
+    "room": "antiq",
+    "hiddenPlayer": [
+     46.8,
+     29.3
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     46.8,
+     28.3
+    ],
+    "theViewLeavesTheSpotAt": [
+     46.8,
+     28.3
+    ],
+    "places": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     46.75,
+     28.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Upright sarcophagus)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": -40,
+      "place": [
+       44.87,
+       27
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H17",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       46.8,
+       29.3
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       44.87,
+       27
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 40,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 786,
+       "pictures": 131
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 106,
+       "share": 0.0033,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.108,
+        0.711,
+        0.246,
+        0.807
+       ],
+       "meanDifference": 20.6,
+       "greatestDifference": 50,
+       "brightnessInFirst": 23.8,
+       "brightnessInSecond": 27.1
+      },
+      "itsBrightness": 23.8,
+      "behindIt": 27.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 322,
+        "meanDifference": 10.6,
+        "itsBrightness": 19.6,
+        "behindIt": 20.9,
+        "box": [
+         0.108,
+         0.681,
+         0.25,
+         0.822
+        ]
+       },
+       "moreThan8": {
+        "squares": 159,
+        "meanDifference": 17.1,
+        "itsBrightness": 22.6,
+        "behindIt": 23.7,
+        "box": [
+         0.108,
+         0.704,
+         0.246,
+         0.815
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1194,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.1191,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H17-listener-3m-quest.png",
+       "out/play/hidesee-H17-listener-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-3m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 783,
+       "pictures": 115
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 295,
+       "share": 0.0091,
+       "meanDifferenceOfAll": 0.4,
+       "box": [
+        0.483,
+        0.341,
+        0.537,
+        0.778
+       ],
+       "meanDifference": 29.1,
+       "greatestDifference": 93.3,
+       "brightnessInFirst": 9.2,
+       "brightnessInSecond": 38.2
+      },
+      "itsBrightness": 9.2,
+      "behindIt": 38.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 967,
+        "meanDifference": 12.8,
+        "itsBrightness": 8.6,
+        "behindIt": 20.5,
+        "box": [
+         0.463,
+         0.296,
+         0.537,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 371,
+        "meanDifference": 25.1,
+        "itsBrightness": 10.5,
+        "behindIt": 33.8,
+        "box": [
+         0.467,
+         0.333,
+         0.537,
+         0.785
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0456,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0453,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-3m-quest.png",
+       "out/play/hidesee-H18-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-6m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "FAIL",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "statue",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 93
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 10,
+       "share": 0.0003,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.662,
+        0.333,
+        0.679,
+        0.363
+       ],
+       "meanDifference": 23.9,
+       "greatestDifference": 39.9,
+       "brightnessInFirst": 33.4,
+       "brightnessInSecond": 9.5
+      },
+      "itsBrightness": 33.4,
+      "behindIt": 9.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 286,
+        "meanDifference": 5.7,
+        "itsBrightness": 7.4,
+        "behindIt": 9,
+        "box": [
+         0.65,
+         0.333,
+         0.696,
+         0.689
+        ]
+       },
+       "moreThan8": {
+        "squares": 29,
+        "meanDifference": 14.5,
+        "itsBrightness": 22,
+        "behindIt": 7.5,
+        "box": [
+         0.65,
+         0.333,
+         0.692,
+         0.593
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0526,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0524,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": false,
+      "pictures": [
+       "out/play/hidesee-H18-6m-quest.png",
+       "out/play/hidesee-H18-6m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-lamplighter-3m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 786,
+       "pictures": 163
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 172,
+       "share": 0.0053,
+       "meanDifferenceOfAll": 0.2,
+       "box": [
+        0.467,
+        0.489,
+        0.554,
+        0.674
+       ],
+       "meanDifference": 32.1,
+       "greatestDifference": 136.9,
+       "brightnessInFirst": 46.4,
+       "brightnessInSecond": 31.8
+      },
+      "itsBrightness": 46.4,
+      "behindIt": 31.8,
+      "fainter": {
+       "moreThan2": {
+        "squares": 461,
+        "meanDifference": 16,
+        "itsBrightness": 33.4,
+        "behindIt": 26.1,
+        "box": [
+         0.467,
+         0.481,
+         0.554,
+         0.785
+        ]
+       },
+       "moreThan8": {
+        "squares": 261,
+        "meanDifference": 24.5,
+        "itsBrightness": 39.8,
+        "behindIt": 28.9,
+        "box": [
+         0.467,
+         0.489,
+         0.554,
+         0.763
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0658,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0656,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-lamplighter-3m-quest.png",
+       "out/play/hidesee-H18-lamplighter-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-lamplighter-6m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 785,
+       "pictures": 141
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 138,
+       "share": 0.0043,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.654,
+        0.496,
+        0.7,
+        0.696
+       ],
+       "meanDifference": 22.3,
+       "greatestDifference": 163.7,
+       "brightnessInFirst": 29.2,
+       "brightnessInSecond": 6.9
+      },
+      "itsBrightness": 29.2,
+      "behindIt": 6.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 208,
+        "meanDifference": 17.1,
+        "itsBrightness": 24.4,
+        "behindIt": 7.3,
+        "box": [
+         0.65,
+         0.489,
+         0.7,
+         0.704
+        ]
+       },
+       "moreThan8": {
+        "squares": 164,
+        "meanDifference": 20.4,
+        "itsBrightness": 27.5,
+        "behindIt": 7.1,
+        "box": [
+         0.654,
+         0.496,
+         0.7,
+         0.696
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0743,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0741,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-lamplighter-6m-quest.png",
+       "out/play/hidesee-H18-lamplighter-6m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-listener-3m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       57.6,
+       20
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 789,
+       "pictures": 214
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 87,
+       "share": 0.0027,
+       "meanDifferenceOfAll": 0.2,
+       "box": [
+        0.458,
+        0.659,
+        0.521,
+        0.778
+       ],
+       "meanDifference": 42,
+       "greatestDifference": 75.4,
+       "brightnessInFirst": 61.4,
+       "brightnessInSecond": 19.3
+      },
+      "itsBrightness": 61.4,
+      "behindIt": 19.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 278,
+        "meanDifference": 17.3,
+        "itsBrightness": 34.8,
+        "behindIt": 18.4,
+        "box": [
+         0.454,
+         0.644,
+         0.542,
+         0.807
+        ]
+       },
+       "moreThan8": {
+        "squares": 139,
+        "meanDifference": 29.8,
+        "itsBrightness": 47.9,
+        "behindIt": 18.6,
+        "box": [
+         0.454,
+         0.652,
+         0.537,
+         0.785
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0531,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0529,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-listener-3m-quest.png",
+       "out/play/hidesee-H18-listener-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H18-listener-6m",
+   "setting": "quest",
+   "what": "H18, Gilded shrine in the tomb (Shut in, antiq): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H18",
+    "room": "antiq",
+    "hiddenPlayer": [
+     57.6,
+     17
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     57.6,
+     18.1
+    ],
+    "theViewLeavesTheSpotAt": [
+     57.6,
+     18.1
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 76
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "room": "antiq"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       57.6,
+       20
+      ],
+      "room": "antiq"
+     }
+    ],
+    "creature": "listener",
+    "seed": 2,
+    "wayIn": [
+     57.55,
+     18.35
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Gilded shrine in the tomb)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       55.06,
+       22.44
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H18",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       57.6,
+       17
+      ],
+      "viewYaw": -3.142,
+      "drawnAt": [
+       55.06,
+       22.44
+      ],
+      "drawn": true,
+      "itsRoom": "antiq",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 788,
+       "pictures": 190
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 75,
+       "share": 0.0023,
+       "meanDifferenceOfAll": 0.1,
+       "box": [
+        0.642,
+        0.578,
+        0.7,
+        0.711
+       ],
+       "meanDifference": 25.5,
+       "greatestDifference": 86.1,
+       "brightnessInFirst": 31.5,
+       "brightnessInSecond": 5.9
+      },
+      "itsBrightness": 31.5,
+      "behindIt": 5.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 124,
+        "meanDifference": 18.2,
+        "itsBrightness": 24.2,
+        "behindIt": 5.9,
+        "box": [
+         0.642,
+         0.57,
+         0.704,
+         0.711
+        ]
+       },
+       "moreThan8": {
+        "squares": 97,
+        "meanDifference": 22,
+        "itsBrightness": 27.9,
+        "behindIt": 5.9,
+        "box": [
+         0.642,
+         0.57,
+         0.704,
+         0.711
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.0539,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0002,
+       "withoutTheBarsAndTheWords": 0.0537,
+       "bandInHundredths": [
+        14,
+        82
+       ]
+      },
+      "madeOut": true,
+      "pictures": [
+       "out/play/hidesee-H18-listener-6m-quest.png",
+       "out/play/hidesee-H18-listener-6m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ]
+   },
+   "commit": "1e219f6"
+  },
+  {
+   "kind": "hidesee",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 1
+   },
+   "commit": "1e219f6"
   }
  ],
  "run": {
@@ -88685,12 +88685,12 @@
    "look": "full, 960 by 540",
    "nights": [
     {
-     "seed": 0,
-     "spot": "H5"
+     "seed": 2,
+     "spot": "H18"
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (12 s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead's rule for the rough pass (Dec 12) the first is cured now and the second is recorded.",
-   "commit": "943e025",
+   "commit": "1e219f6",
    "pass": 98,
    "fail": 15,
    "notTested": 0,
@@ -88701,12 +88701,12 @@
    "look": "full, 960 by 540",
    "nights": [
     {
-     "seed": 0,
-     "spot": "H23"
+     "seed": 2,
+     "spot": "H18"
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (12 s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead's rule for the rough pass (Dec 12) the first is cured now and the second is recorded.",
-   "commit": "b872727",
+   "commit": "1e219f6",
    "pass": 97,
    "fail": 12,
    "notTested": 0,
