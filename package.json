@@ -25,6 +25,7 @@
     "xrtest": "node tools/xrtest.mjs",
     "xrreach": "node tools/xrreach.mjs",
     "xrhands": "node tools/xrhands.mjs",
+    "xrhides": "node tools/xrhides.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
     "bot": "node tools/bot.mjs",
