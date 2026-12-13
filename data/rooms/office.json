@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 4649,
+  "bytes": 4647,
   "cells": [
    6,
    4,
@@ -12,8 +12,8 @@
    35
   ],
   "one": "rooms/office_air.exr",
-  "room_sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
-  "sha256": "8418d562876b8db47db0eb32e213ea82dd45e54323d6a25b4aa0a8ef3f45b89f",
+  "room_sha256": "f09279447ba4bee211a131e12c7a72abe3ef526d23613e9c171729d1f651a5f3",
+  "sha256": "d39bbacf1b21f905ca161ec2b1f9f11049b5bc4bdc15a32f5192677e84596eeb",
   "size": [
    6,
    3.33333,
@@ -26,7 +26,7 @@
   "office_lockers",
   "recorder"
  ],
- "bytes": 60608,
+ "bytes": 80052,
  "cover": 0.3,
  "file": "rooms/office.glb",
  "lamps": [
@@ -43,13 +43,19 @@
   }
  ],
  "light": {
-  "bytes": 711195,
+  "bytes": 739958,
   "one": "rooms/office_light.exr",
-  "room_sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
+  "room_sha256": "f09279447ba4bee211a131e12c7a72abe3ef526d23613e9c171729d1f651a5f3",
   "samples": 64,
-  "sha256": "6cb58e3964e8133fd9a2fa03c350994dbd231ebece97806263845d1b1d954851",
+  "sha256": "1b08050407b461be9575975185d23c4b837e10dfa44810e14cbe7295772b2f22",
   "size": 512
  },
+ "own": {
+  "recorder": "rough"
+ },
+ "own_furniture": [
+  "recorder"
+ ],
  "parts": [
   "case",
   "floor",
@@ -70,7 +76,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
+ "sha256": "f09279447ba4bee211a131e12c7a72abe3ef526d23613e9c171729d1f651a5f3",
  "shape": {
   "box": [
    20.15,

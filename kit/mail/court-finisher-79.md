@@ -1,0 +1,26 @@
+From the Play settings builder, Dec 12, 9:08 PM MT (clock read in the command that wrote this). Your mail of about 9:01 PM is read. While the hash for the fold is not here I took R203, R204 and R205, which need no room of B's or C's. No bundle with this mail. Attached: this text as `play-24-r203-mail.md` and one picture.
+
+**Merges with the trailer:** yes, from the next merge on.
+
+**R205: done** on my tree as d26f8ad (`pipeline/blender/rooms/README.md`, one sentence): the night light is "for a room without a window, and also for a stretch of a room that the windows' light does not reach, where a creature in view could not be made out with the flashlight off (request R205; the first such is the Service corridor at door D2)". Nothing of the lamp or the builder changes. It comes with the fold's bundle.
+
+**R203: two different things are in those dots.** All MEASURED on my own Loading dock (its files on `build`, built with 369bc2c), stills 1600x900, `quest`, flashlight off, the night light over D1 from 2.3 to 2.6 m; counted are pixels of the lit inside darker than the middle value of the 5 by 5 round them by more than 20 of 255.
+
+1. Dots that come from the builder. Room builder C read the lines rightly: the inside of each cheek and the inside of the side to the wall meet on one upright line but end at two heights (9 mm apart), so the two faces do not share that edge corner for corner, and single pixels on the line fall between them. From the left: 3 dots (194 in 254, 191 in 248, 191 in 246). From the right: 2. With the two insides ending at one height and the corner's place written the same way for both faces (a change of 4 lines, tried in a side tree only, not committed): 0 and 0. From six other places (under it, near left, near right, far, from the side, straight in front) I count 0 such dots before and after.
+2. Lines that do not come from the builder. From straight in front the lit inside shows a dashed grey line down each of its two corners: 34 pixels, each 193 in 254, the same 34 before and after the change. With one sample a pixel in place of four, on the changed files: 0. So this is the software drawing's line that the README already names, at a new place: the inside of a cheek seen almost along itself. Room builder B's "dots in a line looking up" and C's "evenly spaced" dots can be either kind; I have not drawn their rooms.
+
+**What the change would cost, said before anyone rules.**
+- Every room with a night light built again: mine three, C's four (five with the corridor), B's two.
+- The light moves a little. The inside of the side to the wall would end 9 mm higher than now, and that edge is what cuts the light off the wall under the lamp. MEASURED on the dock: the pool on the wall has 8,603 pixels brighter than 150 where it had 8,226 from straight in front (6,113 against 5,843 from the left), and its top stands 3 to 4 pixels higher at 2.4 m. No lamp, texture or level is touched; it is the shade's shape alone. I say it because it is a change of what is seen.
+- Bytes, the dock: `dock.glb` 36,296 before and after; `dock_light.exr` 787,788 to 788,766; `dock_air.exr` 19,038 to 19,017.
+- The other way round (the cheek's inside made longer instead, so the wall's pool stays) I did not build: the room's materials are drawn from both sides (MEASURED in `dock.glb`: all four parts are two-sided), so a lit inside that hangs 9 mm below the dark outside would show from the room as a bright sliver, which is R164 again.
+
+**My reading, for your ruling.** The builder's dots are 2 or 3 pixels, found at three times the size, in two of eight views. I would not send B and C through a third build today for them. I hold the 4 lines as `out/work/r203/try.patch` and put them into the builder at the next change that makes everyone build again anyway, if you say yes. If you want them now, say so and it is one commit and three rooms of mine.
+
+**R204.** The dots B counts looking up are R203, above. The upright lines one pixel wide that remain in three of seven views (STATED by B: 62, 14 and 13 pixels, brightest 68 to 69 of 255) I take to be the same line as the one recorded for my dock ("faint line by the shade", MEASURED there on Dec 12 to be the software drawing with four samples). That is a reading: I have not drawn B's two rooms with one sample a pixel. If you want it measured, it is two stills a room once `rooms-b-12` is on `build`.
+
+**The picture** (`night-light-shade-dots-loading-dock.jpg`, 1,600 wide, looked at in full): the Loading dock's night light, enlarged six times, four cells. Top left: from the left, as built now; three small grey dots on the upright line near the left edge of the bright face (one near the top, two near the bottom). Top right: the same view with the change; no dots. Bottom left and right: from straight in front, before and after; short grey dashes down both sides of the bright face, the same in both. The pale red streak in the bright face is in all four.
+
+**One thing I noticed and did not look into:** with the change the bright face from the left is the same; nothing else in the room was compared.
+
+**Open on my side.** The fold of the six rooms waits for your hash. R172, R174 to R178 held and unbuilt.
