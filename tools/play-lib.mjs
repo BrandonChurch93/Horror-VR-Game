@@ -457,3 +457,9 @@ export function holds(text, want, wrong = 2) {
 export const TABLET = { picture: [0.336, 0.365, 0.664, 0.690], words: [0.322, 0.700, 0.680, 0.775], whole: [0.318, 0.320, 0.682, 0.780],
   // the tablet's own dark edge, above and beside the picture: nothing of it is brighter than 16 of 255 unless something stands in front of the tablet
   edgeTop: [0.322, 0.326, 0.678, 0.350], edgeLeft: [0.319, 0.330, 0.327, 0.770], edgeRight: [0.673, 0.330, 0.681, 0.770] };
+
+// What a hiding spot's lines lean on that is not the room's own light: a word in the record, by the lead's ruling, so that a
+// reader knows what holds the line up. STATED to the checker; nothing here is measured.
+export const LEANS = {
+  H22: "the desk's lit panel: a flat white bar on the desk's front that stands for the monitors and stays until they are built (R253; STATED by room builder B through the lead, R252). A figure before the desk is read against it, and it lights the room round it with the room's lights off",
+};
