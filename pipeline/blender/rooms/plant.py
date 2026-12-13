@@ -21,7 +21,15 @@ MOULDINGS = ('skirting', 'surround')
 # the unlit wall: the Statue's stand-in was made out by 36 squares at 3 m and 10 at 6 m (desktop; 50 and 16 on the
 # Quest setting); with the light straight ahead by 285 and 155 (323 and 172). MEASURED Dec 13 with the checker's
 # line `hidesee`. (The west boiler hides D9 from the gap, and D9 has the Staff room's night light on its other side.)
-LAMPS = [{'kind': 'night', 'at': (53.6, 3.0, 9.69)}]
+# One more of the same kind (R260: from inside the gap the dark room read as black on the checker's line `hides`,
+# under 5 in 100 of the view brighter than 16 of 255, as the game leaves the view and turned half round). It hangs
+# on the north wall in the gap between the boilers, 2.2 m up: under the two pipes that cross the gap at 2.8 and
+# 3.1 m (at the kind's usual 3.0 m they ran through its shade: a first try) and under the boilers' tops at 2.4 m.
+# It lights the two boilers' faces at the north end of the gap and the gap's floor, behind a player who looks out
+# of the gap. The view out of the gap toward the room is a slot a fifth of the view wide between the boilers'
+# faces: with the light straight ahead it reads 2.23 in 100 (desktop) and 1.70 (Quest setting), and the line
+# `hides` is met by the view turned half round alone (MEASURED Dec 13).
+LAMPS = [{'kind': 'night', 'at': (53.6, 3.0, 9.69)}, {'kind': 'night', 'at': (53.6, 2.2, 0.31)}]
 # The loose floor grating (the noise maker N11) is shaped here, not as the builder's plain slab: a frame with bars
 # across it, inside the map's outline and height of it (2 cm), in the room's painted metal.
 # The two boilers, the chiller, the water tank and the bench are the large furniture of the rough pass (the lead's
