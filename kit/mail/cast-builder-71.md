@@ -1,0 +1,50 @@
+From the VR builder, 10:50 PM MT (HIGH): xr-18.bundle: part 2 begins as the whole check has it, the head's door cured; part 2 once at 640: 8 of 8, XRTEST PASS; and your open item on the Listener's share is answered
+
+Attached: xr-18.bundle (verified; origin/build..team/xr on 8226028), xpart-2-xr18b.txt (part 2 at 640, whole output), checks-38.txt, snapdiff-0-2.txt (every thing a whole run and part 2 held where the catches begin, where they differed), by-42-part2-xr18.txt (part 2 now, line by line beside the whole run 42), xr-18-listener-part-2-before-and-after.jpg (a working picture for you, looked at).
+
+THE COMMITS
+- 3337b43 the head's door (src/xr/index.js, for the check only). When a figure's head is a joint, its size is taken from rig.shapes (a ball of one radius or of three half widths, or a box, and where its middle is from the joint). A joint with no listed shape answers null, so nothing is said to show a head that has no size. A head that is a mesh of its own is read as before. The R190 reading (partsOf) now also takes a listed ball written as three half widths, which is how the night builder's list writes the Statue's head; before, it fell back on the corners' own size at rest, which gave the same numbers.
+- 2c7ef3b part 2 as the whole check has it (tools/xrtest.mjs). Two things are carried, and one line is added that is not a check.
+- 1fa3af8 merge of 8226028 (records only).
+Files changed against build: src/xr/index.js and tools/xrtest.mjs, nothing else.
+
+WHAT I FOUND, looking at what the first night leaves (MEASURED: a throwaway copy of the check read everything the emulator and the page hold where the catches begin, once in a whole run and once in part 2; 119 values differed; snapdiff-0-2.txt)
+1. The emulator. The head: the same (0, 1.7, 0, level). The left hand: the same (-0.25, 1.5, -0.4; the first night puts it back). Every button and stick: the same, none held. The right hand: NOT the same, as you ruled on: the whole run has it at 0.2, 1.3, -0.25 m, turned 1.5 degrees from straight ahead (its last aim at the Statue; that turn is not the same in every run); part 2 had it at 0.25, 1.5, -0.4.
+2. The body: standing in both, eyes 1.7 m up, not crouched. The flashlight on in both. The tablet down in both (the place it was last drawn at differs; it is not drawn). The tuning panel shut in both (in the whole run it has been opened and its 10 changes set back: the rules in force are the same in both but for the night's length, which the catches set themselves; the VR numbers are the same). No hiding shell on in either.
+3. The nights before, which I had not thought of and which shows in pictures and readings. The game numbers its nights and a night's seed goes by its number. The catches are nights 3, 4 and 5 of the whole run and were nights 1, 2 and 3 of part 2. The Statue does not walk before it catches and caught in the same place. The Lamplighter and the Listener walk first, and caught elsewhere: the Lamplighter 0.48 m away in the same room (12.97, 4.76 against 12.97, 5.24, Storage); the Listener in the Workshop (34.66, 7.99) where every whole run has it in the Service corridor (23.5 to 23.9, 12.1).
+   Proof that it is the night's number: part 2 run once on a page whose seed was two more (a test only; that also changes the flashlight's lens and the dust) caught where the whole run does, and its Lamplighter and Listener pictures differ from the whole runs' in no pixel by more than 8.
+4. What part 2 still cannot have, and no picture or reading of it shows: what happened in the whole run's first night (a catch by the Statue after some minutes), the counts of steps and pictures, the sum of snap turns (the rig faces the same way), and what the page keeps of things not drawn (the tablet's last place, the hiding shell's last size, the tuning panel's rows). Not read at all: what the graphics card holds (programs made), which can cost time, and the sound.
+5. Part 3, by reading the code, not by a run: its pages are new pages, each with a headset and a storage of its own, in the whole check as in the part; the measure of how slowly the machine draws is taken on the first page in both. Nothing of the first night reaches them. Part 3 against the whole run was compared in my xr-17 mail: only the kind of number that moves between runs.
+
+YOUR OPEN ITEM, ANSWERED: the Listener's share at 1,600 against 640
+- It was the place, not the width. In the Workshop the Listener fills 72.8 and 72.2 % at 640 and filled 71.8 and 71.3 % at 1,600. In the Service corridor it fills 80 to 83 % (640, five runs). The 1,600 run was part 2; the 640 numbers I set it against were whole runs. MEASURED.
+- Why the place moves the share: the measure counts squares that differ by more than 8 with the figure and without it; the Listener's dark body against a dark room does not count, against a lit floor it does. That is a property of the measure of R79, said and not judged; I have not touched it.
+- So the sheet Brandon has (picture 143) shows true pictures of the game, but its Lamplighter and Listener rows are nights 2 and 3 of a page, not the nights the whole check measures, and the right hand is in them. No 1,600 run was made after this, as ordered.
+
+WHAT xr-18 DOES IN PART 2 (decisions and why)
+- It lets two nights of 12 s go by to 6 AM before the catches (the whole run's second night is such a night), so its catches are nights 3 to 5 with the whole run's seeds. Nothing is read in them. Cost on my machine: 118 pictures, 52 s more (532 s where 480 s).
+- It then puts the right hand at 0.2, 1.3, -0.25 m, straight ahead. The turn I set straight because the whole run's is not one number; the hand's flashlight does not light a catch (the catch aims the light itself), and at that place the hand is in neither eye's picture.
+- One line more is printed by the whole check and by part 2, before the first catch line: "AS THE CATCHES BEGIN  ...", which says what the head, the hands, the buttons, the body, the tablet, the flashlight, the panel and the count of nights are at that point. It has no PASS or FAIL, is counted nowhere, and the count lines are as they were (71; 60 + 8 + 4). In the whole check it says "NOT as part 2 has it: ..." if the first night ever comes to leave things otherwise. If your board trips on a line with that start, say so and I move it into the result file only. No check line changed its words or its bar.
+- The whole check itself is changed by nothing but that line and the cured head reading.
+
+PART 2 ONCE AT 640, on 2c7ef3b (MEASURED, my machine). Last lines, word for word:
+    8 of 8 checks passed, 0 failed, 0 not judged  (part 2 of 3, the catches measured: 8 of the check's lines are this part's; 11 lines of another part were run on the way, passed, and are counted there. The 3 parts say 72 lines where the whole check says 71: "no page error" is said by part 1 and by part 2)
+    XRTEST PASS  part 2 of 3
+    EXIT 0
+    WALL 532 s
+- The new line: "AS THE CATCHES BEGIN  set by part 2 as the first night leaves it (2 nights of 12 s let go by to 6 AM, so that the catches are nights 3 to 5 as in the whole check; the right hand moved from the emulator's own 0.25, 1.5, -0.4 m; the rest is the emulator's own): the head at 0, 1.7, 0 m, turned 0 degrees; the left hand at -0.25, 1.5, -0.4 m; the right hand at 0.2, 1.3, -0.25 m, turned 0 degrees from straight ahead; no button held; standing (the eyes 1.7 m up); the tablet down; the flashlight on; the tuning panel shut; 2 nights have gone before these  (not a check of the game, and counted nowhere)  [118 pictures, 2411 steps]"
+- The Statue's head, cured: 5287 squares in the left eye and 5377 in the right, mean 212 and 210.9 of 255 with the flashlight, 18 and 16.5 without, 98.4 and 98 % brighter by more than 8. These are run 41's numbers on the figure of boxes. Fills 83.3 and 84.6 % at step 53. R162: 0.089 m at step 50, its head.
+- The pictures of part 2 against the whole check's, pixel by pixel (640 by 320): the Statue against run 42: the most any pixel differs is 0 of 255. The Lamplighter against run 42 (both read at step 28): 0 of 255. The Listener against run 41 (both at step 28): 0 of 255. (Run 42 read the Listener at step 29, 0.33 m along the corridor, and differs from this picture in 36 % of pixels: the step, as below.)
+- The Lamplighter: 68.1 and 68.1 % at step 28, at 12.97, 5.24, head squares 4475 and 4481: run 42's numbers to the digit. The Listener: 82 and 83.3 % at step 28, at 23.86, 12.1, Service corridor: runs 39 to 41's numbers to the digit.
+- The door by itself, in Node on small figures (out/work/headin-test.mjs, not committed): a joint with a listed ball reads the very squares the same head reads as a mesh; a box reads the squares the outline of its eight corners gives; a joint with no shape answers null. 7 of 7.
+
+THE USUAL CHECKS on 1fa3af8 (checks-38.txt): SMOKE PASS; DETERMINISM PASS, the five pictures unchanged (f1abbdf3d6bff646, 67f660999bb3ccb3, 107e8690f45db185, 2db63149f6c0f92c, c7bc3c312ca8469a); gate "FAIL  branch  on team/xr" and nothing else, 23 of 23 approved pictures; "built in 692ms"; iwer files in the build: 0.
+
+OPEN
+- The whole check has NOT been run on xr-18. Its path through the new line was not run by part 2. A whole run on 1fa3af8 started here at 10:50 PM on my own choice (about 32 minutes); I send its count when it ends. Not a reason to hold the bundle, but your whole or part 1 need not wait on it either: part 1 does not reach the new code.
+- Step 28 or 29, and with it a third of a metre in where the Listener catches (23.86 or 23.53 in whole runs; 34.33 or 34.66 in the old part 2): it moves between runs of one tree. Cause UNKNOWN. The night is held there, so it should not move; I have not looked for it.
+- The pace line's second step down in run 42 (0.85 then 0.7): UNKNOWN; run 43 will say if it comes again.
+- Programs (R207): with the night builder.
+- Nothing built for R168, R169. Everything on a real Quest 3: UNKNOWN. All numbers here are from my machine and STATED to you until your own run.
+
+No REQUEST lines.
