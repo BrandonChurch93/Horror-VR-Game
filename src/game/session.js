@@ -168,7 +168,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     return {
       seed, t: night.t, step: night.step, clock: clockNow(), over: night.done, brain,
       result: night.done ? { win: M.win, reason: M.reason, caughtBy: M.caughtBy, endT: M.endT, jobs: M.jobs, faultsAtEnd: M.faultsAtEnd, jobsFixed: M.jobsFixed, hides: M.hides, lightsOn: M.lightsOn, bumps: M.bumps, chases: M.chases, closeCalls: M.closeCalls } : null,
-      player: { x: +b.x.toFixed(3), z: +b.z.toFixed(3), room: roomIds[nav.room[P.node]], pace: P.mode, hidden: P.hidden >= 0 ? nav.hides[P.hidden].code : null, gettingIn: P.entering > 0, gettingOut: P.exiting > 0,
+      player: { x: +b.x.toFixed(3), z: +b.z.toFixed(3), eye: +b.eye.toFixed(3), room: roomIds[nav.room[P.node]], pace: P.mode, hidden: P.hidden >= 0 ? nav.hides[P.hidden].code : null, gettingIn: P.entering > 0, gettingOut: P.exiting > 0,
         fixing: P.fixing >= 0 ? night.jobs[P.fixing].code : null, flashlight: P.flash, tablet: P.tablet, cam: b.cam, crouch: b.crouch, holding: b.holding >= 0 ? nav.noise[b.holding].code : null, lit: night.playerLit() },
       creatures: night.C.map((c) => { const [x, z] = night.posOf(c); return { id: c.id, awake: c.awake, wakeAt: c.wakeAt, mode: c.mode, x: +x.toFixed(2), z: +z.toFixed(2), room: roomIds[nav.room[c.node]], lit: c.lit, sees: c.sees, far: c.dP === undefined ? null : +c.dP.toFixed(2) }; }),
       order: night.order.map((i) => night.C[i].id),
