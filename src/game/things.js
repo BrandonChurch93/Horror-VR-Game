@@ -131,7 +131,7 @@ export function buildThings({ map, nav, rules, body }) {
   const hides = body.hides.map((h, i) => {
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
-    const tall = h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];
+    const tall = h.posture === 'lie' ? 0.45 : h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];   // the mark's own height: a stand-in's size, not a number of the kit
     for (const sx of [-0.4, 0.4]) open.push({ k: B.add([0.06, tall, 0.06], '#2f5a3a', 0.25), at: [sx, tall / 2, 0], rz: 0 });
     open.push({ k: B.add([0.86, 0.06, 0.06], '#2f5a3a', 0.25), at: [0, tall, 0], rz: 0 });
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
