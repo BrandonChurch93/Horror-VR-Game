@@ -57,7 +57,9 @@ export async function makeGame(o) {
     const what = (code) => { const w = body.jobs.find((j) => j.code === code).what; return w[0].toLowerCase() + w.slice(1); };
     if (M.reason === 'caught') return `Night ${nightNo}: ${names[['statue', 'lamp', 'listener'].indexOf(M.caughtBy)]} caught you at ${when}, with ${fixed}.`;
     if (M.win) return `Night ${nightNo}: you made it to 6 AM with all ${session.cfg.jobs.count} faults fixed. The chain dropped from the front doors.`;
-    return `Night ${nightNo}: 6 AM came with ${fixed}. Still broken: ${M.faultsAtEnd.map(what).join(', ')}. The doors stayed chained.`;
+    // the list is empty only in a test night that puts a fault's time past six: by the rules' own times every fault has broken by then
+    const left = M.faultsAtEnd.map(what);
+    return `Night ${nightNo}: 6 AM came with ${fixed}.${left.length ? ` Still broken: ${left.join(', ')}.` : ''} The doors stayed chained.`;
   }
   function endNight() {
     const M = session.night.result;
