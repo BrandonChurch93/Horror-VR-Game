@@ -79,11 +79,11 @@ export async function run(ctx, opt = {}) {
     .map((n) => ({ ...n, reachMetres: rules.noise[n.reach], walkFromItsWakingPlace: fromWake(n.x, n.y), straightFromItsWakingPlace: round(Math.hypot(n.x - wake.x, n.y - wake.y), 1) }))
     .filter((n) => n.walkFromItsWakingPlace > LI.hearWalk + 3 && n.walkFromItsWakingPlace < n.reachMetres - 5).sort((a, b) => a.walkFromItsWakingPlace - b.walkFromItsWakingPlace)[0] ?? null;
   // where to stand to use a thing by hand: as near as a body can stand without knocking it (as in the kind `makers`)
-  const standAt = (mx, mz, least, most) => {
+  const standAt = (mx, mz, least, most, onFurniture = false) => {   // onFurniture: the thing stands on a bench or a desk (a lure): the body cannot walk to it, the hand reaches over; free floor within reach is enough
     let best = null;
     for (let dz = -most; dz <= most; dz += res) for (let dx = -most; dx <= most; dx += res) {
       const x = (Math.floor((mx + dx) / res) + 0.5) * res, z = (Math.floor((mz + dz) / res) + 0.5) * res, r = Math.hypot(x - mx, z - mz);
-      if (r >= least && r <= most && isFree(x, z) && clearWalk(x, z, mx + (x - mx) / r * 0.5, mz + (z - mz) / r * 0.5, 0.05) && (!best || Math.abs(r - (least + most) / 2) < Math.abs(best.r - (least + most) / 2))) best = { x: round(x), z: round(z), r: round(r) };
+      if (r >= least && r <= most && isFree(x, z) && (onFurniture || clearWalk(x, z, mx + (x - mx) / r * 0.5, mz + (z - mz) / r * 0.5, 0.05)) && (!best || Math.abs(r - (least + most) / 2) < Math.abs(best.r - (least + most) / 2))) best = { x: round(x), z: round(z), r: round(r) };
     }
     return best;
   };
@@ -110,7 +110,7 @@ export async function run(ctx, opt = {}) {
         }
         place = [n.x, n.y];
       } else if (how === 'lure') {
-        const A = standAt(n.x, n.y, H.bump + 0.1, H.use - 0.2); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
+        const A = standAt(n.x, n.y, H.bump + 0.1, H.use - 0.2, true); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
         const s0 = await P.stepNow(); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step;
         if (!quiet) {
           await P.screenIs((name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m);

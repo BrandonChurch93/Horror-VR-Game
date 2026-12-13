@@ -1,3 +1,6 @@
+# What the box can count that is not the figure (R242, MEASURED Dec 13): the part of the moon shadow of the capture page's own stand-in that falls
+#   inside the box; in the worst case found up to 8.5% of the counted pixels and about 1 of 255 in the mean. A whole-picture count with stand= is not valid.
+#   The recipe that counts only inside the stand-in's own projected outline is not built in: the Play settings builder's scratch out/work/r242/outline.py (not committed), told in the R242 mail of Dec 13, 11:00 AM MT.
 # The measuring half of tools/standcheck.mjs (which draws the pictures and calls this). Each call prints one line of JSON.
 #   means <empty.png> <boxes>                      mean luminance (0 to 255) of the empty picture over each box
 #   shown <empty-bright.png> <with-bright.png> <box>   share of the box the figure fills (pixels that differ by 3 of 255 or more at 15 times the exposure)
