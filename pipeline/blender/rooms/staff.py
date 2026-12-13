@@ -1,9 +1,11 @@
 # The Staff room, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
 # A service room 8 by 10 m under a 3 m ceiling: plain plastered walls with a skirting and door frames, no cornice,
-# a lino floor, three doors (to the corridor, the Workshop and the Plant room), no window. The table with its
-# chairs and the kitchenette are plain solids in oak; the sofa is a plain solid in the wall's plaster. The row of
-# lockers (the hiding spot H6 is one of them) and the vending machine are shaped here (OWN_FURNITURE, pieces(R)
-# below), in the painted metal: the lockers a closed carcass with plain doors, the hide's own locker left plain.
+# a lino floor, three doors (to the corridor, the Workshop and the Plant room), no window. All five pieces of its
+# furniture are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and height of it and in
+# a surface the room has: the vending machine and the row of lockers (the hiding spot H6 is one of them) in the
+# painted metal, the lockers a closed carcass with plain doors, the hide's own locker left plain; the table on four
+# legs with five chairs and the kitchenette in the oak, the kitchenette's basin in the metal; the sofa in the
+# wall's plaster. Plain shapes all: no handle, no tap, no cushion's seam.
 # The vending machine's lit panel is a part of its own (`glow`), one draw call more than the four: on its 1.4 m
 # front, the face that looks into the room (request R91), not on its two narrow ends.
 ROUGH = True
@@ -16,7 +18,9 @@ LAMPS = [{'kind': 'night', 'door': 'D9'}]
 # The vending machine is the room's file's to shape (requests R160, R163): the lit thing of this room, the light a
 # figure in front of it is seen against. So is the row of lockers (the film's moment T4, ruled by the lead Dec 12,
 # 2026, 10:54 PM MT: plain locker doors; the one locker that is the hiding spot H6 stays as it is, request R169).
-OWN_FURNITURE = ('vending', 'staff_lockers')
+# The table with its chairs, the kitchenette and the sofa are the large furniture of the rough pass (the lead's
+# order of kinds, Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more).
+OWN_FURNITURE = ('vending', 'staff_lockers', 'staff_table', 'kitchenette', 'sofa')
 
 
 def pieces(R):
@@ -92,3 +96,98 @@ def pieces(R):
     for i in range(n):                                                            # the plain doors
         plate(x0 + i * w + 0.01, 0.10, x0 + (i + 1) * w - 0.01, h - 0.04, 'X')
     plate(own, 0.0, x1, h, 'y')                                                   # the hide's own locker: a plain front
+
+    # ---- the large furniture, as plain shapes. Every face takes its surface's texture by its place in the room
+    # and not from its own corner: five chairs or six doors with the same marks would read as a pattern (seen on the
+    # lockers' first try).
+    def wb(mat, a0, lo, c0, a1, hi, c1, skip=''):
+        """A block as S.box makes it, its faces textured by their place in the room."""
+        faces = {
+            'x': ([(a0, lo, c0), (a0, lo, c1), (a0, hi, c1), (a0, hi, c0)], 2, (-1, 0, 0)),
+            'X': ([(a1, lo, c0), (a1, lo, c1), (a1, hi, c1), (a1, hi, c0)], 2, (1, 0, 0)),
+            'y': ([(a0, lo, c0), (a1, lo, c0), (a1, lo, c1), (a0, lo, c1)], 1, (0, -1, 0)),
+            'Y': ([(a0, hi, c0), (a1, hi, c0), (a1, hi, c1), (a0, hi, c1)], 1, (0, 1, 0)),
+            'z': ([(a0, lo, c0), (a1, lo, c0), (a1, hi, c0), (a0, hi, c0)], 0, (0, 0, -1)),
+            'Z': ([(a0, lo, c1), (a1, lo, c1), (a1, hi, c1), (a0, hi, c1)], 0, (0, 0, 1)),
+        }
+        for k, (pts, how, want) in faces.items():
+            if k not in skip:
+                uvs = [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts]
+                S.quad(mat, pts, uvs, want)
+
+    # ---- the table and its chairs (the map's `staff_table`: 2.8 by 1.8 m, 0.75 m high). The top is 2.1 by 1.1 m and
+    # 4 cm thick on four legs 6 cm square, its top face at the map's height: the mugs (N10) stand on it at the
+    # middle. Five chairs stand pushed in round it, inside the outline: two on the north side, two on the south, one
+    # at the east end. The place at the west end is empty: its chair is N9, the game's, pulled out west of the
+    # outline. A chair is a seat 0.40 m square at 0.45 m on four legs, and a plain back to 0.75 m: no higher than
+    # the map's height of the piece, which is lower than a real chair's back.
+    f = R['furn']('staff_table')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    ta, tb, tc, td = x0 + 0.35, x1 - 0.35, za + 0.35, zb - 0.35
+    wb('wood', ta, h - 0.04, tc, tb, h, td)                                       # the top
+    for lx in (ta + 0.06, tb - 0.12):
+        for lz in (tc + 0.06, td - 0.12):
+            wb('wood', lx, 0.0, lz, lx + 0.06, h - 0.04, lz + 0.06, 'yY')         # its legs
+
+    def chair(cx, cz, side):
+        """A chair whose seat's middle is at (cx, cz); side: where its back is, 'z' north, 'Z' south, 'X' east."""
+        wb('wood', cx - 0.20, 0.42, cz - 0.20, cx + 0.20, 0.45, cz + 0.20)        # the seat
+        for lx in (cx - 0.20, cx + 0.165):
+            for lz in (cz - 0.20, cz + 0.165):
+                wb('wood', lx, 0.0, lz, lx + 0.035, 0.42, lz + 0.035, 'yY')       # its legs
+        if side == 'z':                                                           # the back, 3 cm thick
+            wb('wood', cx - 0.20, 0.45, cz - 0.20, cx + 0.20, h, cz - 0.17, 'y')
+        elif side == 'Z':
+            wb('wood', cx - 0.20, 0.45, cz + 0.17, cx + 0.20, h, cz + 0.20, 'y')
+        else:
+            wb('wood', cx + 0.17, 0.45, cz - 0.20, cx + 0.20, h, cz + 0.20, 'y')
+    q = (tb - ta) / 4
+    for cx in (ta + q, tb - q):
+        chair(cx, za + 0.20, 'z')
+        chair(cx, zb - 0.20, 'Z')
+    chair(x1 - 0.20, (za + zb) / 2, 'X')
+
+    # ---- the kitchenette (the map's `kitchenette`: 3.6 m long, 0.65 m deep, 0.9 m high, its back to the north
+    # wall): a plinth set back, a closed carcass, six plain cupboard fronts 0.6 m apart (flat plates 2 cm thick,
+    # 1 cm of the carcass showing round each), and a worktop 4 cm thick with its top at the map's height. In the
+    # worktop a basin 0.6 by 0.38 m and 0.16 m deep, in the room's metal. Nothing stands above the map's height: no
+    # tap, no wall cupboard, no kettle.
+    f = R['furn']('kitchenette')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    front = zb - 0.02
+    wb('wood', x0, 0.0, za, x1, 0.10, zb - 0.07, 'yY')                            # the plinth
+    wb('wood', x0, 0.10, za, x1, h - 0.04, front, 'Y')                            # the carcass
+    n = int(round((x1 - x0) / 0.6))
+    w = (x1 - x0) / n
+    for i in range(n):                                                            # the cupboard fronts
+        wb('wood', x0 + i * w + 0.01, 0.12, front, x0 + (i + 1) * w - 0.01, h - 0.06, zb, 'z')
+    ba, bb, bc, bd, deep = (x0 + x1) / 2 - 0.30, (x0 + x1) / 2 + 0.30, za + 0.15, zb - 0.12, 0.16
+    wb('wood', x0, h - 0.04, za, x1, h, zb, 'Y')                                  # the worktop's edges and underside
+    wb('wood', x0, h - 0.04, za, ba, h, zb, 'xXyzZ')                              # and its top, round the basin
+    wb('wood', bb, h - 0.04, za, x1, h, zb, 'xXyzZ')
+    wb('wood', ba, h - 0.04, za, bb, h, bc, 'xXyzZ')
+    wb('wood', ba, h - 0.04, bd, bb, h, zb, 'xXyzZ')
+    lo = h - deep                                                                 # the basin: four walls and a floor
+    for ax, want in ((ba, (1, 0, 0)), (bb, (-1, 0, 0))):
+        S.quad('metal', [(ax, lo, bc), (ax, lo, bd), (ax, h, bd), (ax, h, bc)],
+               [(bc, lo), (bd, lo), (bd, h), (bc, h)], want)
+    for az, want in ((bc, (0, 0, 1)), (bd, (0, 0, -1))):
+        S.quad('metal', [(ba, lo, az), (bb, lo, az), (bb, h, az), (ba, h, az)],
+               [(ba, lo), (bb, lo), (bb, h), (ba, h)], want)
+    S.quad('metal', [(ba, lo, bc), (bb, lo, bc), (bb, lo, bd), (ba, lo, bd)],
+           [(ba, bc), (bb, bc), (bb, bd), (ba, bd)], (0, 1, 0))
+
+    # ---- the sofa (the map's `sofa`: 2.6 m long, 0.8 m deep, 0.8 m high, its back to the south wall), in the
+    # wall's plaster, as the plain solid was: a base, two arms to 0.6 m, a back to the map's height, three seat
+    # cushions and three back cushions, each a plain block 1 cm clear of the next.
+    f = R['furn']('sofa')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    wb('plaster', x0, 0.0, za + 0.04, x1, 0.26, zb, 'y')                          # the base
+    wb('plaster', x0, 0.26, za + 0.02, x0 + 0.22, 0.60, zb, 'y')                  # the arms
+    wb('plaster', x1 - 0.22, 0.26, za + 0.02, x1, 0.60, zb, 'y')
+    wb('plaster', x0 + 0.22, 0.26, zb - 0.22, x1 - 0.22, h, zb, 'y')              # the back
+    w = (x1 - x0 - 0.44) / 3
+    for i in range(3):
+        a, b = x0 + 0.22 + i * w + 0.005, x0 + 0.22 + (i + 1) * w - 0.005
+        wb('plaster', a, 0.26, za, b, 0.44, zb - 0.22, 'yZ')                      # a seat cushion
+        wb('plaster', a, 0.44, zb - 0.34, b, h - 0.04, zb - 0.22, 'yZ')           # and the back cushion over it

@@ -44,7 +44,10 @@ export async function run(ctx, opt = {}) {
   const jobs = [];
   for (const c of map.creatures) for (const way of ['seen', 'unseen']) if (!opt.who || opt.who.split(',').some((w) => w === c.id || w === `${c.id}-${way}`)) jobs.push({ c, way });
 
-  const results = await pool(jobs, opt.jobs ?? 3, async ({ c, way }) => {
+  // one page at a time unless --jobs says more: with three at once on four cores a picture or a page ran into the browser's
+  // own 30 s limit and the line did not run (my machine, Dec 12; the night builder's, Dec 13)
+  // (one page at a time: 32 minutes for the six nights on desktop on four cores, measured Dec 12 with --jobs 1 and Dec 13 by default)
+  const results = await pool(jobs, opt.jobs ?? 1, async ({ c, way }) => {
     const seed = opt.seed ?? firstOf(c.id), o = { seed, way, wakesFirst: c.id };
     // a page that does not open is a line that did not run, said as such, not the end of the whole run
     let P; try { P = await openPage(FC, seed, 'full'); } catch (e) { const error = 'the page did not open: ' + String(e.message ?? e).split('\n')[0]; say(SETTING, c.id, way, error); return { o: { ...o, error }, ok: { ran: false } }; }
