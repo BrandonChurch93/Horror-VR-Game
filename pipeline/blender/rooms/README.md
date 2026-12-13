@@ -150,6 +150,7 @@ A room's file may ask for small lamps:
 ```
 LAMPS = [{'kind': 'yard', 'at': (x, y, z)}]      # x, z as on the map; y is the height of the light itself
 LAMPS = [{'kind': 'night', 'door': 'D15'}]       # over that door of the room, placed by the builder
+LAMPS = [{'kind': 'night', 'at': (x, y, z)}]     # on the wall nearest that place (see `night` below)
 ```
 
 Each is baked into the room's light sheet and air as a third pass, with its shadows. Nothing of it is live and it
@@ -208,6 +209,17 @@ or y). The shade is open downward and to the room, so the light is a pool in fro
 door's head, and the far walls and the ceiling get next to nothing. One a room; choose the door by where a creature
 comes in and by what the hides look at. The pool ends at the middle of the wall under the door: the neighbour's half
 of the threshold is the neighbour's sheet and has none of it.
+
+A night light may also be given a place instead of a door: `{'kind': 'night', 'at': (x, y, z)}`, the light itself at
+(x, y, z), 0.14 to 0.5 m in front of a wall of the room; the builder hangs the shade on the nearest wall. Where no
+wall of the room is that near, it hangs on the standing face of a plain rectangular piece of furniture that reaches
+up past the top of the shade's plate (`furniture_faces` in `room.py`; not a roof slab, a glass case, a plinth or a
+piece the room's file shapes itself). Where neither is near, the light is a bare point with no fitting. The lead's
+rule of Dec 12, 10:54 PM MT lets a room's owner add a small lamp where a creature's stand-in 3 m from a hiding spot
+could not be made out from inside it with the flashlight off. Antiquities has two such (requests R177 and R178): one
+on the west wall at the height of the one over D14, whose pool lies behind a creature seen from the upright
+sarcophagus (H17), and one on the inner face of the tomb chamber's south wall, under its roof slab, behind a creature
+seen from the gilded shrine (H18).
 
 ## Building one
 
