@@ -242,6 +242,8 @@ export async function makeGame(o) {
     look: () => ({ yaw: body.state.yaw, pitch: body.state.pitch }),
     // for tests only: leaves creature i (0 the Statue, 1 the Lamplighter, 2 the Listener) out of every picture, or puts it back
     leaveOut: (i, out = true) => creatures.leaveOut(i, out),
+    // for tests only: the tablet's camera picture is drawn again with the next picture, in a held night too (see tablet.js again)
+    feedAgain: () => tablet.again(),
     // for tests only (R111): stands a creature's stand-in at a place, facing a point; it neither hunts nor catches (see `stood` above)
     stand,
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)

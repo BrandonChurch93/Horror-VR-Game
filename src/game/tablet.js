@@ -133,6 +133,10 @@ export function buildTablet({ map, rules, renderer, camera }) {
     return true;
   }
   function reset() { up = 0; since = 1e9; due = false; shown = -1; last = -1; said = null; group.visible = false; }
+  // For tests only: the camera's picture is drawn again with the next picture of the view, though no step has gone by. A held
+  // night (holdAt, R199) takes no step, so nothing else would draw it again after a test leaves a creature out or sets a gain
+  // (tools/feed.mjs). false with the tablet down. A player has no key for it.
+  function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
   // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet), lines (the two lines as drawn), noPicture (null, or the two lines of the card) }
-  return { group, sight, step, draw, reset, lens, aim, sees, cost, words: () => (said ? { ...said } : null), get shown() { return shown; } };
+  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }
