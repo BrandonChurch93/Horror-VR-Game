@@ -76,9 +76,10 @@ export function buildThings({ map, nav, rules, body }) {
   for (const id of Object.keys(lampSpots)) for (const [x, y, z] of lampSpots[id]) { const k = B.add([0.9, 0.06, 0.25], '#3a3835', 0); B.place(k, x, Math.min(roomOf[id].ceil - 0.05, y + 0.45), z); fittings.push({ k, room: id, on: false }); }
 
   // ---- faults: a box where the hand works; red and blinking while broken. Two faults are lights of their own.
+  // The tell-tale is a band round all four sides of the box, so it shows whichever way the fault's wall runs (R186).
   const faults = nav.jobs.map((j) => {
     const q = map.jobs.find((m) => m.code === j.code), x = q.wx ?? j.x, z = q.wy ?? j.y;
-    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add([0.1, 0.1, 0.36], '#200000', 1);
+    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add([0.36, 0.1, 0.36], '#200000', 1);
     B.place(b, x, 1.25, z); B.place(tell, x, 1.37, z);
     return { code: j.code, tell, was: '#200000' };
   });

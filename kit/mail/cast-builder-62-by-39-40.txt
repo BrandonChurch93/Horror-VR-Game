@@ -1,0 +1,58 @@
+=== 12 -> 12 a trigger at the title starts the night
+  A: this machine draws a picture in 489 ms here)
+  B: this machine draws a picture in 451 ms here)
+=== 13 -> 13 the night steps in the headset
+  A: 300 steps of the clock: 
+  B: 244 steps of the clock: 
+  A: the night stepped 300 times, 
+  B: the night stepped 244 times, 
+  A: the VR source was asked for the player's wish 300 times, 
+  B: the VR source was asked for the player's wish 244 times, 
+  A: the rules stepped 20 times (4 a second), 
+  B: the rules stepped 16 times (4 a second), 
+  A: the night's clock went from 5 s to 10 s  (up to here the night went by the clock on the wall, 
+  B: the night's clock went from 4 s to 8 s  (up to here the night went by the clock on the wall, 
+  A: in 2926 steps)
+  B: in 3050 steps)
+=== 39 -> 39 in a hiding spot the flashlight goes off, and the right trigger puts it on again
+  A: in the first step the body is hidden (step 7574) it is on; 
+  B: in the first step the body is hidden (step 7547) it is on; 
+  A: it is off at step 7575, 
+  B: it is off at step 7548, 
+=== 48 -> 48 the body faces the way the head faces after every step, and the sound hears from
+  A: 23 pictures and 8.8 s by the clock on the wall (2.8 a second, 
+  B: 23 pictures and 8.5 s by the clock on the wall (2.9 a second, 
+  A: this machine draws 2.6 pictures a second and the page does nothing else while it draws one); 
+  B: this machine draws 2.7 pictures a second and the page does nothing else while it draws one); 
+=== 49 -> 49 the headset taken off
+  A: and the night went on (step 9253 -> 9263, 
+  B: and the night went on (step 9226 -> 9236, 
+=== 50 -> 50 the headset's own menu up
+  A: the night went on (step 9263 -> 9273, 
+  B: the night went on (step 9236 -> 9246, 
+=== 51 -> 51 the tuning panel comes up on A and B held together, and its numbers are the game
+  A: in 200 steps of the game), 
+  B: in 210 steps of the game), 
+=== 54 -> 54 leaving VR gives the flat game back
+  A: the night goes on flat (step 11644 -> 11695, 
+  B: the night goes on flat (step 11627 -> 11660, 
+=== 55 -> 55 back into VR in the middle of the night
+  A: in 3442 steps)
+  B: in 3425 steps)
+=== 57 -> 57 the catch
+  A: step 1612 of the catch, 
+  B: step 1552 of the catch, 
+  A: its head 0.45 m from the eyes, 
+  B: its head 0.44 m from the eyes, 
+  A: 1 degrees off the middle of the view; 
+  B: 2 degrees off the middle of the view; 
+  A: step 1792 of the catch, 
+  B: step 1778 of the catch, 
+  A: 1.9 degrees off the middle of the view; 
+  B: 1.6 degrees off the middle of the view; 
+  A: step 2048 of the catch, 
+  B: step 1978 of the catch, 
+=== NEW 66 the check reads a figure that is one mesh on joints where its joints have moved 
+=== 69 -> 70 in the probe nothing moves the view while it can be seen, and a trigger starts i
+  A: where the view stood in the world at each of the 41 pictures drawn, 
+  B: where the view stood in the world at each of the 40 pictures drawn, 

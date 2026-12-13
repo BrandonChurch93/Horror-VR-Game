@@ -84,8 +84,10 @@ const LINES = {
     'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
     'the Statue stands still while the hand\'s beam is on it, and comes when the hand points away (R27)', 'the catch: the creature is in the face wherever the player looks',
     'after the catch: black, then the title with the line on how the night ended', 'a night to 6 AM: the closing words, then the title with its line',
-    'the catch, measured: how much of each eye the Statue\'s stand-in fills (R79)', 'the catch, measured: how much of each eye the Lamplighter\'s stand-in fills (R79)',
-    'the catch, measured: how much of each eye the Listener\'s stand-in fills (R79)', 'no page error'],
+    'the catch, measured: how much of each eye the Statue\'s stand-in fills (R79)', 'the catch, measured: no part of the Statue\'s stand-in comes into the eyes at any step of the catch (R162)',
+    'the catch, measured: how much of each eye the Lamplighter\'s stand-in fills (R79)', 'the catch, measured: no part of the Lamplighter\'s stand-in comes into the eyes at any step of the catch (R162)',
+    'the catch, measured: how much of each eye the Listener\'s stand-in fills (R79)', 'the catch, measured: no part of the Listener\'s stand-in comes into the eyes at any step of the catch (R162)',
+    'the check reads a figure that is one mesh on joints where its joints have moved it (R190)', 'no page error'],
   pace: ['in the headset the pace is told of every frame and each eye is asked for its share (R61)'],
   probe: ['the probe is run in the headset from fixed places, and its words are on a board (R62)', 'in the probe nothing moves the view while it can be seen, and a trigger starts it (R62)',
     'what a session builds that the screen did not, counted (R62)'],
@@ -1438,8 +1440,9 @@ try {
     // lit step of the catch by the door partsNear of src/xr/index.js, with no picture of its own: the steps are the ones drawn above.
     {
       const PART = { head: 'head', jaw: 'jaw', neck: 'neck', n2: 'neck', n3: 'neck', stalk: "lamp's rod", glow: 'lamp', body: 'body', arms: 'arm', legs: 'leg', ears: 'ear' };
-      const pw = (s) => { if (!s) return 'no part'; const k = s.indexOf(' '), key = s.slice(0, k), size = s.slice(k + 1).split(' x ').join(' by '); return `its ${PART[key] ?? key} (a part ${size} m at its true size)`; };
+      const pw = (s) => { if (!s) return 'no part'; const m = /^(.*) (\S+ x \S+ x \S+)$/.exec(s), key = m ? m[1] : s, size = m ? m[2].split(' x ').join(' by ') : '?'; return `its ${PART[key] ?? key} (a part ${size} m at its true size)`; };
       const runs = (list) => { const o = []; for (const n of list) { const l = o.at(-1); if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); } return o.map(([a, b]) => (a === b ? `${a}` : `${a} to ${b}`)).join(', '); };
+      const jt = nears[0]?.eyes[0]?.joints ?? null;               // only a figure that is one mesh on joints has this (R190)
       const near0 = nears[0]?.eyes[0]?.near ?? null, fromTo = nears.length ? [nears[0].step, nears.at(-1).step] : [-1, -1];
       const gaps = nears.length ? fromTo[1] - fromTo[0] + 1 - new Set(nears.map((q) => q.step)).size : 0;
       const ins = nears.filter((q) => q.eyes.some((e) => e.inside.length)), close = nears.filter((q) => q.eyes.some((e) => e.nearest !== null && e.nearest < e.near)), cuts = nears.filter((q) => q.eyes.some((e) => e.cut > 0));
@@ -1449,17 +1452,51 @@ try {
       f.near = { read: nears.length, from: fromTo[0], to: fromTo[1], gaps, inside: ins.map((q) => q.step), close: close.map((q) => q.step), cut: cuts.map((q) => q.step), least, mostCut,
         steps: nears.map((q) => [q.step, ...q.eyes.map((e) => (e.nearest === null ? null : r(e.nearest, 3))), ...q.eyes.map((e) => e.cut), q.eyes.map((e) => e.inside.join('+')).join('|')]) };   // step, metres left and right, lines cut left and right, inside of
       check(`the catch, measured: no part of the ${CALLED[i]}'s stand-in comes into the eyes at any step of the catch (R162)`,
-        f.by === WHO[i] && nears.length >= 40 && gaps === 0 && ins.length === 0 && close.length === 0 && cuts.length === 0,
+        f.by === WHO[i] && nears.length >= 40 && gaps === 0 && ins.length === 0 && close.length === 0 && cuts.length === 0 && jt?.inside !== 'none',
         nears.length ? `caught by: ${f.by}; ${nears.length} lit steps of the catch read (steps ${fromTo[0]} to ${fromTo[1]}, ${gaps} left out), ${nears[0].eyes[0].parts} parts, both eyes, at the steps drawn for the line above; the eye draws from ${near0} m; `
           + `an eye is inside a part at ${ins.length} steps${ins.length ? ` (steps ${runs(ins.map((q) => q.step))}: ${names(ins, 'inside')})` : ''}; `
           + `a part's skin is nearer to an eye than the eye draws from at ${close.length} steps${close.length ? ` (steps ${runs(close.map((q) => q.step))}: ${names(close, 'close')})` : ''}; `
           + `on ${nears[0].eyes[0].lines} lines through each eye's picture a part is met nearer than the eye draws, so that its face is cut open in the picture, at ${cuts.length} steps${cuts.length ? ` (steps ${runs(cuts.map((q) => q.step))}; at the most ${mostCut.n} of ${mostCut.of} lines of one eye, step ${mostCut.step}, ${pw(mostCut.part)})` : ''}; `
           + (least ? `the nearest any part comes to an eye in the whole catch: ${r(least.d, 3)} m at step ${least.step}, ${pw(least.part)}` : 'no part was near')
+          + (jt ? `; the figure is one mesh on joints (${jt.triangles} triangles, ${jt.corners} corners): its corners are read where its joints have moved them (R190), and whether an eye is inside it is read from ${jt.inside === 'skin' ? 'its skin, which is closed' : jt.inside === 'shapes' ? 'its listed shapes, since its mesh is not closed' : 'nothing, since its mesh is not closed and it lists no box or ball that could be read: this line cannot pass so'}` : '')
           : `no step of a catch by it was read (caught by: ${f.by})`,
         'passes when the right creature caught, 40 or more lit steps were read with none left out between the first and the last, and at none of them an eye is inside a part, a part is nearer to an eye than the eye draws from (all round the eye, seen or not), or a line through the picture meets a part nearer than that. Read from where the parts are, not from the picture: what a player sees at such a step is not judged here. The emulated eyes stand 63 mm apart and the head is level; a real head, and a player who leans, are UNKNOWN');
     }
   }
   out.catchFills = fills;
+
+  // ---- (R190) a figure that is one mesh on joints is read where its joints have moved it: proved on a small figure of the check's own ----
+  {
+    const jt = await xr(() => window.__gameXR.jointsTest?.() ?? null);
+    out.joints = jt;
+    const cm = (v) => (v === null || v === undefined ? 'nothing' : `${r(v, 3)} m`), nameIn = (s) => (s ?? '').replace(/ \S+ x \S+ x \S+$/, '');
+    const forms = [['closed', 'skin', 'with the mesh closed'], ['open', 'shapes', 'with the hinge end of the flap left open']];
+    const bad = [];
+    if (jt) for (const p of jt.poses) for (const [k, from] of forms) {
+      const got = p[k];
+      if (!got || got.length !== p.want.length) { bad.push(`${p.how}, ${k}: nothing read`); continue; }
+      got.forEach((e, n) => {
+        const w = p.want[n], eye = n === 0 ? 'left' : 'right';
+        if (!(Math.abs(e.nearest - w.nearest) < 0.0005)) bad.push(`${p.how}, ${k}, ${eye} eye: nearest ${cm(e.nearest)}, by hand ${cm(w.nearest)}`);
+        if (nameIn(e.part) !== w.part) bad.push(`${p.how}, ${k}, ${eye} eye: the nearest part is called ${nameIn(e.part)}, by hand ${w.part}`);
+        if (e.inside.map(nameIn).sort().join('+') !== [...w.inside].sort().join('+')) bad.push(`${p.how}, ${k}, ${eye} eye: inside ${e.inside.map(nameIn).join('+') || 'no part'}, by hand ${w.inside.join('+') || 'no part'}`);
+        if (e.joints?.inside !== from) bad.push(`${p.how}, ${k}: inside read from ${e.joints?.inside}, meant ${from}`);
+      });
+    }
+    const rest = jt?.poses[0], thru = jt?.poses[1], short = jt?.poses[2];
+    const moved = !!jt && [thru, short].every((p) => p.closed?.every((e, n) => Math.abs(e.nearest - rest.closed[n].nearest) > 0.1));
+    const restClear = !!rest && forms.every(([k]) => rest[k]?.every((e) => e.cut === 0 && e.inside.length === 0 && e.nearest > e.near));
+    const thruIn = !!thru && forms.every(([k]) => thru[k]?.every((e) => e.inside.map(nameIn).includes('flap')));
+    const shortNear = !!short && forms.every(([k]) => short[k]?.every((e) => e.inside.length === 0 && e.nearest < e.near));
+    const say = (p) => forms.map(([k, , words]) => `${words}: nearest ${p[k].map((e) => cm(e.nearest)).join(' and ')} (${[...new Set(p[k].map((e) => `its ${nameIn(e.part)}`))].join(', ')}), an eye inside ${[...new Set(p[k].flatMap((e) => e.inside.map(nameIn)))].join(' and ') || 'no part'}, ${p[k].map((e) => e.cut).join(' and ')} of ${p[k][0].lines} lines through the picture cut`).join('; ');
+    check('the check reads a figure that is one mesh on joints where its joints have moved it (R190)', !!jt && bad.length === 0 && moved && restClear && thruIn && shortNear,
+      jt ? `a figure of the check's own, never put into the scene and never drawn: one mesh of ${rest.closed[0].joints.triangles} triangles and ${rest.closed[0].joints.corners} corners on two joints, a trunk and a flap, set before the eyes; read by the same door as the catches, for the left and the right eye. `
+        + jt.poses.map((p) => `${p.how} (the flap's joint turned ${r(p.deg, 1)} degrees): by hand, from the joint's turn and place alone, nearest ${p.want.map((w) => cm(w.nearest)).join(' and ')} (its ${p.want[0].part}), an eye inside ${[...new Set(p.want.flatMap((w) => w.inside))].join(' and ') || 'no part'}; ${say(p)}`).join('. ')
+        + `. The reading and the hand's number differ by at most ${r(Math.max(...jt.poses.flatMap((p) => forms.flatMap(([k]) => (p[k] ?? []).map((e, n) => Math.abs(e.nearest - p.want[n].nearest))))) * 1000, 3)} mm; the corners as they lie at rest would read ${rest.closed.map((e) => cm(e.nearest)).join(' and ')} at every turn`
+        + (bad.length ? `. NOT AS BY HAND: ${bad.join('; ')}` : '')
+        : 'the door jointsTest gave nothing: the session was not presenting, or this build has no such door',
+      'passes when, at each of the three turns, for both eyes, with the mesh closed and with it open: the nearest skin is within 0.5 mm of the hand\'s number and named as by hand, the parts an eye is inside of are the hand\'s, the closed mesh is read from its skin and the open one from its listed shapes; and at rest nothing is near, turned through the eyes both eyes are inside the flap, 4 degrees short no eye is inside and the skin is nearer than the eye draws from. The lines through the picture are said, and judged at rest only. The figure is two boxes each carried whole by one joint: corners shared between joints, as a soft skin has, are read by the library\'s own blend and are not proved here');
+  }
   track(await xr(() => window.__gameXR.hold(false)));
 
   // nothing went wrong on the page
