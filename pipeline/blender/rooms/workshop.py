@@ -1,9 +1,13 @@
 # The Workshop, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
 # The conservation workshop, 12 by 10 m under a 3.6 m ceiling: plain plastered walls with a skirting and door
-# frames, no cornice, a concrete floor, three doors (to the corridor, Storage and the Staff room), no window. The
-# work table and the tool bench are plain solids in oak; the chemical cabinets, the spray booth (the hiding spot H5)
-# and the sink and kiln are plain solids in the painted metal; the altarpiece under its sheet on the table is a
-# plain block and the figure under a dust sheet a cone with a rounded head, both in the wall's plaster.
+# frames, no cornice, a concrete floor, three doors (to the corridor, Storage and the Staff room), no window. Six
+# pieces of its furniture are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and height
+# of it and in a surface the room has: the work table and the tool bench in the oak; the three chemical cabinets
+# and the sink and kiln in the painted metal; the altarpiece under its sheet on the table and the figure under a
+# dust sheet in the wall's plaster. Those two and the cabinets stop sight in the game's rules over their whole
+# outline (data/sight.u8), so each is closed to that outline up to 1.75 m at the least (ruled by the lead Dec 13,
+# 2026) and shaped only above it. The spray booth (the hiding spot H5) stays the builder's plain solid in the
+# painted metal.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -14,6 +18,10 @@ LAMPS = [{'kind': 'night', 'door': 'D7'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'climate_panel': 'rough'}
+# The large furniture of the rough pass (the lead's order of kinds, Dec 12, 2026: kind 4, plain shapes joined into
+# the surfaces the room has, no draw call more). The spray booth (H5) is not in this list: a hide's furniture is
+# not shaped until that is ruled (request R169).
+OWN_FURNITURE = ('work_table', 'work_sheeted', 'work_bench', 'chem_cab', 'kiln', 'work_figure')
 
 
 def pieces(R):
@@ -56,3 +64,185 @@ def pieces(R):
             block(xs[i], ys[k], wall, xs[i + 1], ys[k + 1], face, skip)
     block(xc - 0.18, ys[2] + 0.08, face, xc + 0.18, ys[2] + 0.22, face + 0.015, 'z')                # the display's plate
     tube('metal', (xc, ys[3], wall + 0.035), (xc, R['CEIL'], wall + 0.035), 0.02, 8, '')            # the conduit
+
+    import math
+    unit = R['unit']
+
+    def wb(mat, a0, lo, c0, a1, hi, c1, skip=''):
+        """A block as S.box makes it, its faces textured by their place in the room."""
+        faces = {
+            'x': ([(a0, lo, c0), (a0, lo, c1), (a0, hi, c1), (a0, hi, c0)], 2, (-1, 0, 0)),
+            'X': ([(a1, lo, c0), (a1, lo, c1), (a1, hi, c1), (a1, hi, c0)], 2, (1, 0, 0)),
+            'y': ([(a0, lo, c0), (a1, lo, c0), (a1, lo, c1), (a0, lo, c1)], 1, (0, -1, 0)),
+            'Y': ([(a0, hi, c0), (a1, hi, c0), (a1, hi, c1), (a0, hi, c1)], 1, (0, 1, 0)),
+            'z': ([(a0, lo, c0), (a1, lo, c0), (a1, hi, c0), (a0, hi, c0)], 0, (0, 0, -1)),
+            'Z': ([(a0, lo, c1), (a1, lo, c1), (a1, hi, c1), (a0, hi, c1)], 0, (0, 0, 1)),
+        }
+        for k, (pts, how, want) in faces.items():
+            if k not in skip:
+                uvs = [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts]
+                S.quad(mat, pts, uvs, want)
+
+    def drape(mat, cx, cz, rings, sides, folds, power=0.5):
+        """A cloth that hangs over something: rings from the hem up, each (height, half its size west to east,
+        half its size north to south, how deep its folds are), round the middle (cx, cz). A ring is a rectangle
+        with round corners (power 0.5) or an ellipse (power 1); a fold pulls it in, never out, so the hem given is
+        the furthest the cloth reaches. The
+        last ring may have no size one way: the cloth then closes on a line (a ridge) or a point. One patch of the
+        baked light, the cloth unrolled; the shading runs smooth over it."""
+        grid = []
+        for y, ax, az, amp in rings:
+            row = []
+            for i in range(sides):
+                t = 2 * math.pi * i / sides
+                c, s = math.cos(t), math.sin(t)
+                k = 1.0 - amp * 0.5 * (1.0 - math.cos(folds * t))
+                row.append((cx + k * ax * math.copysign(abs(c) ** power, c), y, cz + k * az * math.copysign(abs(s) ** power, s)))
+            grid.append(row)
+        n = len(grid)
+
+        def normal(j, i):
+            a, b = grid[j][(i + 1) % sides], grid[j][(i - 1) % sides]
+            u, d = grid[min(j + 1, n - 1)][i], grid[max(j - 1, 0)][i]
+            p, q = tuple(a[k] - b[k] for k in range(3)), tuple(u[k] - d[k] for k in range(3))
+            v = (p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0])
+            out = (grid[j][i][0] - cx, 0.35, grid[j][i][2] - cz)          # out from the middle and a little up
+            if v[0] * v[0] + v[1] * v[1] + v[2] * v[2] < 1e-12:
+                return unit(out)
+            if v[0] * out[0] + v[1] * out[1] + v[2] * out[2] < 0:
+                v = (-v[0], -v[1], -v[2])
+            return unit(v)
+        girth = [0.0]                                                    # the hem unrolled: how far round each point is
+        for i in range(sides):
+            a, b = grid[0][i], grid[0][(i + 1) % sides]
+            girth.append(girth[-1] + math.dist(a, b))
+        rise = [0.0]                                                     # how far up the cloth each ring is
+        for j in range(1, n):
+            rise.append(rise[-1] + max(math.dist(grid[j][i], grid[j - 1][i]) for i in range(sides)))
+        S.patch()
+        for j in range(n - 1):
+            for i in range(sides):
+                k = (i + 1) % sides
+                pts = [grid[j][i], grid[j][k], grid[j + 1][k], grid[j + 1][i]]
+                ns = [normal(j, i), normal(j, k), normal(j + 1, k), normal(j + 1, i)]
+                lay = [(girth[i], rise[j]), (girth[i + 1], rise[j]), (girth[i + 1], rise[j + 1]), (girth[i], rise[j + 1])]
+                mid = [sum(p[q] for p in pts) / 4 for q in range(3)]
+                S.quad(mat, pts, [(a + cx, b + cz) for a, b in lay], (mid[0] - cx, 0.35, mid[2] - cz), ns=ns, lay=lay)
+        S.done()
+
+    # ---- the work table (the map's `work_table`: 4 by 2 m, 0.9 m high), in the room's oak: a top 8 cm thick, the
+    # size of the map's outline, its top face at the map's height; under it a rail on each side, set in 10 cm; six
+    # legs 10 cm square, one at each corner and one under the middle of each long side. It is open underneath.
+    f = R['furn']('work_table')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    wb('wood', x0, h - 0.08, za, x1, h, zb)                                       # the top
+    i, r0, r1 = 0.10, h - 0.20, h - 0.08                                          # how far the rails are set in; their height
+    wb('wood', x0 + i, r0, za + i, x1 - i, r1, za + i + 0.04, 'Y')                # the rails: north, south, west, east
+    wb('wood', x0 + i, r0, zb - i - 0.04, x1 - i, r1, zb - i, 'Y')
+    wb('wood', x0 + i, r0, za + i + 0.04, x0 + i + 0.04, r1, zb - i - 0.04, 'YzZ')
+    wb('wood', x1 - i - 0.04, r0, za + i + 0.04, x1 - i, r1, zb - i - 0.04, 'YzZ')
+    for lx in (x0 + i + 0.04, (x0 + x1) / 2 - 0.05, x1 - i - 0.14):
+        for lz in (za + i + 0.04, zb - i - 0.14):
+            wb('wood', lx, 0.0, lz, lx + 0.10, r1, lz + 0.10, 'yY')               # a leg, up to the top
+    top = h
+
+    # ---- the altarpiece under a sheet, on the table (the map's `work_sheeted`: 2 by 1.2 m, to 2.2 m), in the
+    # wall's plaster. The piece stops sight in the game's rules over its whole outline (data/sight.u8), so it is
+    # closed to that outline from the table up to 1.78 m, above the eyes of a player who stands (1.62 m): four
+    # plain sides and a top (ruled by the lead Dec 13, 2026: the outline whole by the plainest means until the
+    # hanging cloth is ruled). Above that the cloth is drawn in over the altarpiece's gable and closes on a ridge
+    # 0.3 m long at the map's height.
+    f = R['furn']('work_sheeted')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    ax, az = (x1 - x0) / 2, (zb - za) / 2
+    wb('plaster', x0, top, za, x1, 1.78, zb, 'y')
+    drape('plaster', (x0 + x1) / 2, (za + zb) / 2,
+          [(1.78, ax - 0.02, az - 0.02, 0.0), (1.92, ax - 0.40, az - 0.22, 0.0), (2.06, ax - 0.70, az - 0.38, 0.0),
+           (h, 0.0, az - 0.45, 0.0)], 24, 6, 0.35)
+
+    # ---- the tool bench (the map's `work_bench`: 8.4 m long, 0.7 m deep, 0.9 m high, its back to the north wall),
+    # in the room's oak: a top 6 cm thick, its top face at the map's height (the radio N8 stands on it); eight
+    # upright panels under it, 1.2 m apart, and a low shelf from panel to panel; in every second bay a block of
+    # three drawers. Its back is open to the wall. No vice and no tools on a board: both stand above the map's
+    # height of the piece.
+    f = R['furn']('work_bench')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    wb('wood', x0, h - 0.06, za, x1, h, zb, 'z')                                  # the top
+    n, p = 7, 0.05                                                                # bays; an upright panel's thickness
+    cut = [x0 + 0.02 + (x1 - x0 - 0.04 - p) * k / n for k in range(n + 1)]
+    for x in cut:
+        wb('wood', x, 0.0, za + 0.04, x + p, h - 0.06, zb - 0.04, 'yYz')          # an upright panel
+    for k, (a, b) in enumerate(zip(cut, cut[1:])):
+        if k % 2:                                                                 # a block of three drawers
+            wb('wood', a + p, 0.10, za + 0.04, b, h - 0.06, zb - 0.06, 'xXyYz')   # its carcass: the front alone
+            for d in range(3):
+                lo = 0.12 + d * 0.24
+                wb('wood', a + p + 0.02, lo, zb - 0.06, b - 0.02, lo + 0.22, zb - 0.04, 'z')    # a drawer's front
+        else:
+            wb('wood', a + p, 0.14, za + 0.04, b, 0.18, zb - 0.06, 'xXyz')        # the low shelf
+
+    # ---- the chemical cabinets (the map's `chem_cab`: 2.9 m long, 0.65 m deep, 2.0 m high, their backs to the
+    # east wall), in the room's painted metal: three cabinets side by side, each on a plinth set back 3 cm, with two
+    # plain doors and a bar handle on each door; the joint between two cabinets is closed 1 cm behind their fronts.
+    # The piece stops sight in the rules: nothing of it is open. No label: a printed surface would be a part more.
+    f = R['furn']('chem_cab')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    w = (zb - za) / 3
+    for k in range(3):
+        a, b = za + k * w + 0.008, za + (k + 1) * w - 0.008
+        wb('metal', x0 + 0.07, 0.0, a, x1, 0.10, b, 'yYX')                        # the plinth, set back 3 cm
+        wb('metal', x0 + 0.04, 0.10, a, x1, h, b, 'yX')                           # the carcass
+        m = (a + b) / 2
+        for c, d, hz in ((a + 0.015, m - 0.004, m - 0.07), (m + 0.004, b - 0.015, m + 0.045)):
+            wb('metal', x0 + 0.025, 0.13, c, x0 + 0.04, h - 0.03, d, 'X')         # a door
+            wb('metal', x0, 0.95, hz, x0 + 0.025, 1.15, hz + 0.025, 'X')          # its handle
+    for k in (1, 2):                                                              # the joint between two cabinets, closed
+        wb('metal', x0 + 0.05, 0.0, za + k * w - 0.008, x0 + 0.06, h, za + k * w + 0.008, 'XyYzZ')
+
+    # ---- the sink and the kiln (the map's `kiln`: 2.3 m long, 1.1 m deep, 1.3 m high, its back to the south
+    # wall), in the room's painted metal. The kiln stands at the east end: a box on four feet with a door proud of
+    # its front, a bar handle and a box for its switch on the door's side. The sink at the west end: a deep basin
+    # on four legs with a splash plate behind it to the map's height, and a tap from the plate over the basin.
+    f = R['furn']('kiln')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    ka, kb, kz = x1 - 1.15, x1 - 0.05, za + 0.10                                  # the kiln's west and east side, its front
+    wb('metal', ka, 0.12, kz, kb, h, zb - 0.05, 'yZ')                             # its body
+    for lx in (ka + 0.04, kb - 0.12):
+        for lz in (kz + 0.04, zb - 0.17):
+            wb('metal', lx, 0.0, lz, lx + 0.08, 0.12, lz + 0.08, 'yY')            # a foot
+    wb('metal', ka + 0.12, 0.30, kz - 0.05, kb - 0.22, h - 0.12, kz, 'Z')         # the door
+    wb('metal', ka + 0.16, 0.62, kz - 0.09, ka + 0.19, 0.98, kz - 0.05, 'Z')      # its handle
+    wb('metal', kb - 0.17, 0.80, kz - 0.04, kb - 0.03, 1.05, kz, 'Z')             # the switch box
+    sa, sb, sz, rim, deep, t = x0, x0 + 1.00, za + 0.42, 0.86, 0.30, 0.03         # the sink: west, east, front, rim, depth, wall
+    lo, ia, ib, ic, id_ = rim - deep - t, sa + t, sb - t, sz + t, zb - 0.08       # its foot; the inside: west, east, north, south
+    wb('metal', sa, lo, sz, sb, rim, zb - 0.05, 'YZ')                             # the basin from outside
+
+    def face(pts, want):
+        """A flat face, textured by its place in the room."""
+        how = 2 if want[0] else 1 if want[1] else 0
+        S.quad('metal', pts, [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts], want)
+    face([(sa, rim, sz), (sb, rim, sz), (sb, rim, ic), (sa, rim, ic)], (0, 1, 0))                 # the rim: north
+    face([(sa, rim, ic), (ia, rim, ic), (ia, rim, id_), (sa, rim, id_)], (0, 1, 0))               # west
+    face([(ib, rim, ic), (sb, rim, ic), (sb, rim, id_), (ib, rim, id_)], (0, 1, 0))               # east
+    face([(ia, lo + t, ic), (ia, lo + t, id_), (ia, rim, id_), (ia, rim, ic)], (1, 0, 0))         # the inside: west
+    face([(ib, lo + t, ic), (ib, lo + t, id_), (ib, rim, id_), (ib, rim, ic)], (-1, 0, 0))        # east
+    face([(ia, lo + t, ic), (ib, lo + t, ic), (ib, rim, ic), (ia, rim, ic)], (0, 0, 1))           # north
+    face([(ia, lo + t, id_), (ib, lo + t, id_), (ib, rim, id_), (ia, rim, id_)], (0, 0, -1))      # south
+    face([(ia, lo + t, ic), (ib, lo + t, ic), (ib, lo + t, id_), (ia, lo + t, id_)], (0, 1, 0))   # its floor
+    for lx in (sa + 0.02, sb - 0.07):
+        for lz in (sz + 0.02, zb - 0.12):
+            wb('metal', lx, 0.0, lz, lx + 0.05, lo, lz + 0.05, 'yY')              # a leg
+    wb('metal', sa, rim, id_, sb, h, zb - 0.05, 'yZ')                             # the splash plate
+    xm = (sa + sb) / 2
+    tube('metal', (xm, 1.08, zb - 0.08), (xm, 1.08, zb - 0.24), 0.014, 8, 'b')    # the tap: out from the plate
+    tube('metal', (xm, 1.08, zb - 0.24), (xm, 0.98, zb - 0.24), 0.014, 8, 'ab')   # and down
+
+    # ---- the figure under a dust sheet (the map's `work_figure`: a circle 0.4 m in radius, 2.0 m high), in the
+    # wall's plaster. The piece stops sight in the game's rules over its whole circle, so it is closed to that
+    # circle from the floor up to 1.76 m (ruled by the lead Dec 13, 2026: the outline whole by the plainest means
+    # until the hanging cloth is ruled): a drum of 16 sides. Above that the cloth closes over a head.
+    f = R['furn']('work_figure')
+    r, h = f['r'], f['h']
+    drape('plaster', f['cx'], f['cy'],
+          [(0.0, r, r, 0.0), (0.88, r, r, 0.0), (1.76, r, r, 0.0), (1.84, r * 0.62, r * 0.62, 0.0),
+           (1.92, r * 0.36, r * 0.36, 0.0), (1.985, r * 0.17, r * 0.17, 0.0), (h, 0.0, 0.0, 0.0)], 16, 4, 1.0)
