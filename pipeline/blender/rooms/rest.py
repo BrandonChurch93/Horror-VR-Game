@@ -12,10 +12,15 @@
 # One night light (the lead's ruling R133, Dec 12: one a room without a window, by a door) beside door D22, the door
 # to the lobby: the lobby is the room both the Statue's and the Listener's rounds pass, and the spot in front of
 # that door is the nearer of the two to what hiding spot H23 looks at (the floor before the middle stall).
+# The hand dryer (the map's noise maker N32, which goes off by itself; row 7 of the table of what the kit names and
+# the rough rooms do not hold; the lead's order of Dec 12, 10:54 PM MT): a plain box of the room's dark metal on the
+# east wall where the map has it, 1.10 to 1.36 m up, 26 cm wide and 16 cm deep, with a short spout under it. The game
+# lays its own flat plate on the floor under it in a night; nothing of this piece sounds or moves.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D22'}]
 OWN_FURNITURE = ('sinks',)
+OWN = {'sinks': 'rough', 'mirror': 'stand-in', 'hand_dryer': 'rough'}
 
 
 def pieces(R):
@@ -60,3 +65,9 @@ def pieces(R):
     S.box('wood', b - w, lo + w, z0, b - 0.002, hi - w, z0 + 0.028, 'zyY')
     pa, pb, pl, ph, pz = a + w - 0.01, b - w + 0.01, lo + w - 0.01, hi - w + 0.01, z0 + 0.012
     S.quad(M, [(pa, pl, pz), (pb, pl, pz), (pb, ph, pz), (pa, ph, pz)], [(pa, pl), (pb, pl), (pb, ph), (pa, ph)], (0, 0, 1))
+    # the hand dryer N32 on the east wall (row 7)
+    n = next(q for q in R['M']['noise'] if q['code'] == 'N32')
+    face = max(r[2] for r in R['ROOM']['rects']) - R['T']    # the east wall's face
+    assert face - 0.2 < n['x'] < face, 'the hand dryer is on the east wall'
+    S.box('iron', face - 0.16, 1.10, n['y'] - 0.13, face, 1.36, n['y'] + 0.13, 'X')
+    S.box('iron', face - 0.12, 1.05, n['y'] - 0.05, face - 0.04, 1.10, n['y'] + 0.05, 'Y')
