@@ -310,7 +310,7 @@ try {
       const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), want = (c) => { const m = map.hides.find((q) => q.code === c); return m.eye ?? (m.posture === 'stand' ? rules.hand.eye : rules.hand.crouch); };
       const at = list.filter((r) => r.eye && r.eye.spot === want(r.code) && r.eye.reached && Math.abs(r.eye.in - want(r.code)) <= 0.01 && Math.abs(r.eye.out - rules.hand.eye) <= 0.01);
       say('in a hiding spot the eye stands at the spot\'s own height, the map\'s where it gives one, and at the hand\'s again once out: every spot (R245, R251)', at.length === 23,
-        { at: at.length, of: 23, heights: [...new Set(list.filter((r) => r.eye).map((r) => r.eye.spot))].sort((p, q) => p - q), notStanding: list.filter((r) => r.eye && r.eye.spot !== rules.hand.eye).map((r) => `${r.code} ${r.eye.spot}`).join(', '),
+        { at: at.length, of: 23, heights: [...new Set(list.filter((r) => r.eye).map((r) => r.eye.spot))].sort((p, q) => p - q), notTheHandsEye: list.filter((r) => r.eye && r.eye.spot !== rules.hand.eye).map((r) => `${r.code} ${r.eye.spot}`).join(', '),
           failed: list.filter((r) => !at.includes(r)).map((r) => ({ code: r.code, ...r.eye })) });
     }
     say('F switches the flashlight on again inside a hiding spot, and getting out leaves it on', !!inside && inside.onInside === true && inside.afterGettingOut === true, inside ?? {});

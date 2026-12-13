@@ -2574,6 +2574,7 @@
    "name": "The crate the bronze came in",
    "kind": "shut",
    "posture": "stand",
+   "eye": 1.48,
    "entry": "noisy",
    "view": "gaps between the boards",
    "group": "p4",
