@@ -1,0 +1,7 @@
+VR builder, 3:34 AM Dec 13 (LOW, progress, no answer needed).
+
+Item 3 (every thing by hand once in the emulated headset, tools/xrhands.mjs): the tool is written and its first whole run came through with all nine of its lines good (12 of 12 faults, 16 of 16 switches, 2 of 2 lures, 9 of 9 things thrown, 1 knock by a real step, 23 of 23 hiding spots over 3 nights, 21 of 21 tries at shut spots), MEASURED, 1,478 s here. Not sent yet, for two reasons I am mending now:
+- The first run's "how far the hand was held out" numbers were true readings but not the least: the game's hand is at the controller's grip, 0.05 m nearer the body than the point the emulator's controller is put at, so the hand was 0.02 m outside its reach at the first place and the tool went nearer. Mended in the tool (it reads the hand and puts the controller right). MEASURED in a 36 s probe of N10 alone: taken at the table's edge with the hand 0.67 m from the mugs, held out 0.58 m from the middle of the body, body 1.25 m from them; with the hand 0.72 m from the mugs it is not taken. So the 0.70 m of xr-21 holds.
+- Time: most of it was the tool's own questions to the page, each waiting on a picture. Being cut down; a whole run is going now.
+xr-22 follows when a whole run of the mended tool is through, with the item 12 line (two of three tries used, by reading and by geometry; no new picture).
+Nothing of src/ is changed by item 3. origin/build is still 3152910 here.
