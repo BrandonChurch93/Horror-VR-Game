@@ -58,9 +58,41 @@ export function buildThings({ map, nav, rules, body }) {
   const pool = [];
   for (let i = 0; i < st.lamp.pool; i++) { const p = new THREE.PointLight(st.lamp.color, 0, st.lamp.reach, 2); p.position.set(0, -50, 0); group.add(p); pool.push(p); }
 
+  // ---- R161: what hangs at a hiding spot only on the nights it is open. The map says what is gone on a night it is shut
+  // (data/map.json, hides, `blocked`: "rail empty", "curtain taken down"), so the coats on the cloakroom rail (H21) and the
+  // curtain of the drawings alcove (H19) are the night's and not the room's. The room draws what never changes: the rail with
+  // its posts and the alcove's sides and top (R191; where they stand: kit/mail/room-builder-b-51.md). Each spot is found by the
+  // piece of the map's furniture it is in (`obj`) and its dress is placed from that piece, in the spot's own frame: x along the
+  // piece, y up, z into it from the way in. The eyes inside look out along -z, and the dress leaves a gap about that line (the
+  // map's `view`: "between the coats", "the gap in the curtain"): `gap` metres wide.
+  const WOOL = ['#30363a', '#4a3a2c'];
+  const dressOf = (h) => {
+    const m = map.hides.find((q) => q.code === h.code), f = map.furn.find((q) => q.id === m?.obj && q.shape === 'rect');
+    if (!f || (f.id !== 'coats' && f.id !== 'alcove')) return null;
+    const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1, ry = Math.atan2(dx, dz), ax = [Math.cos(ry), -Math.sin(ry)], az = [dx / d, dz / d];
+    const corners = [[f.x0, f.y0], [f.x1, f.y0], [f.x0, f.y1], [f.x1, f.y1]].map(([x, z]) => [(x - h.x) * ax[0] + (z - h.z) * ax[1], (x - h.x) * az[0] + (z - h.z) * az[1]]);
+    const x0 = Math.min(...corners.map((c) => c[0])), x1 = Math.max(...corners.map((c) => c[0])), z0 = Math.min(...corners.map((c) => c[1]));
+    const list = [];
+    if (f.id === 'coats') {
+      // the room's rail runs 0.2 m in from the piece's face, 0.03 m under its top, between posts 0.05 m in from its ends: coats
+      // hang from it to one side of the gap, each 0.15 m along the rail and 1.15 m long. None hangs on the other side (x under
+      // 0 here), which is the side of the Lobby's front window: seen from inside, a coat there stands in front of the window,
+      // and the window is the light in that view when the room is dark (the lead's ruling of Dec 12, after night-16).
+      const gap = 0.5, long = 1.15, top = f.h - 0.08;
+      for (const [k, x] of [gap / 2 + 0.08, gap / 2 + 0.24].entries()) if (x - 0.075 >= x0 + 0.08 && x + 0.075 <= x1 - 0.08) list.push({ size: [0.15, long, 0.12], color: WOOL[k], at: [x, top - long / 2, z0 + 0.2] });
+    } else {
+      // the alcove's sides and top are 0.1 m thick: the curtain hangs just inside the opening, from under the top to the floor,
+      // in two halves drawn back from the middle
+      const gap = 0.72, in0 = x0 + 0.1, in1 = x1 - 0.1, tall = f.h - 0.14, wide = (in1 - in0 - gap) / 2;
+      if (wide > 0) for (const x of [in0 + wide / 2, in1 - wide / 2]) list.push({ size: [wide, tall, 0.06], color: '#4a1c20', at: [x, tall / 2 + 0.02, z0 + 0.04] });
+    }
+    return { frame: frameAt(h.x, 0, h.z, ry), list };
+  };
+  const dress = body.hides.map(dressOf);
+
   // ---- the boxes: how many there are is known before any is made
   const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 3 + LINKS + 1, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -96,7 +128,7 @@ export function buildThings({ map, nav, rules, body }) {
   }
 
   // ---- hiding spots: a frame at the way in. Open: a dull green mark. Shut tonight: boards nailed across.
-  const hides = body.hides.map((h) => {
+  const hides = body.hides.map((h, i) => {
     const dx = h.x - h.ex, dz = h.z - h.ez, d = Math.hypot(dx, dz) || 1;
     const frame = frameAt(h.ex + (dx / d) * Math.min(0.5, d * 0.5), 0, h.ez + (dz / d) * Math.min(0.5, d * 0.5), Math.atan2(dx, dz));
     const tall = h.posture === 'crouch' ? 0.9 : 1.9, open = [], shut = [];
@@ -105,7 +137,11 @@ export function buildThings({ map, nav, rules, body }) {
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
     // R168: the green mark of the spot the player is hidden in is left out while they are in it (it stood between the eyes and the room)
-    const set = (isOpen, inside = false) => { for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen && !inside }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen }); };
+    const worn = dress[i] ? dress[i].list.map((q) => ({ k: B.add(q.size, q.color, 0), at: q.at })) : [];     // R161: there on the nights the spot is open
+    const set = (isOpen, inside = false) => {
+      for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen && !inside }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen });
+      for (const p of worn) B.place(p.k, ...p.at, { frame: dress[i].frame, shown: isOpen });
+    };
     set(true);
     return { set, open: true, inside: false };
   });
@@ -126,10 +162,12 @@ export function buildThings({ map, nav, rules, body }) {
   let heldWas = -1;
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
+  // The light is two bars crossed through the box, so that a small red square shows on each of its four sides, whichever way
+  // the camera looks (R202; it was one bar from north to south, and nothing of it showed from the east or the west).
   const cams = map.cams.map((c) => {
-    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), led = B.add([0.05, 0.05, 0.22], '#ff2020', 1);
-    B.place(b, c.x, c.h, c.y); B.place(led, c.x, c.h - 0.03, c.y);
-    return { led, at: [c.x, c.h - 0.03, c.y], on: true };
+    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), leds = [B.add([0.05, 0.05, 0.22], '#ff2020', 1), B.add([0.22, 0.05, 0.05], '#ff2020', 1)];
+    B.place(b, c.x, c.h, c.y); for (const k of leds) B.place(k, c.x, c.h - 0.03, c.y);
+    return { leds, at: [c.x, c.h - 0.03, c.y], on: true };
   });
 
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
@@ -179,7 +217,7 @@ export function buildThings({ map, nav, rules, body }) {
       B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
-    for (const c of cams) if (c.on !== led) { c.on = led; B.place(c.led, ...c.at, { shown: led }); }
+    for (const c of cams) if (c.on !== led) { c.on = led; for (const k of c.leds) B.place(k, ...c.at, { shown: led }); }
     held.visible = b.holding >= 0;
     hang(drop);
   }
