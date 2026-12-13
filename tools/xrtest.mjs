@@ -37,6 +37,12 @@
 //                     names the part (XRTEST PASS  part 1 of 3) and its own exit code, and writes
 //                     out/work/xrtest-part-1-of-3.json (a folder git leaves alone); out/xrtest.json is the whole
 //                     check's alone. Without --part the check is the whole check, line for line as before.
+//                     A part stands on what the whole run has at that point (xr-18): part 2 lets two nights of 12 s go
+//                     by first, so that its catches are nights 3 to 5 as the whole check's are (a night's seed goes by
+//                     its number), and puts the right hand where the first night leaves it; both the whole check and
+//                     part 2 say what they begin the catches with in one line, AS THE CATCHES BEGIN, which is no check
+//                     of the game and is counted nowhere.
+//                     Part 3's pages are new pages with a headset of their own in the whole check too.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
@@ -230,6 +236,10 @@ try {
   // the emulator eases a trigger or a grip toward its value over some frames unless it is set at once
   const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [hand, id, v]);
   const press = async (hand, id) => { await button(hand, id, 1); await after(1); await button(hand, id, 0); return after(1); };
+  // (xr-18) Where the first night leaves the right hand, in the headset's own floor space: the place its last line that moves
+  // that hand holds it at (the Statue's line, R27, which only turns it there). The whole run comes to the catches with the hand
+  // there; part 2, which has no first night, puts it there itself where the catches begin.
+  const RIGHT_REST = [0.2, 1.3, -0.25];
   const place = async (x, z, lookDeg) => track(await xr(([x, z, l]) => window.__gameXR.place(x, z, l), [x, z, lookDeg]));
   // a point of the map, in the headset's own floor space (where a controller must be put to be there)
   const local = (st, x, z) => { const ry = rad(st.rig.yaw), c = Math.cos(ry), s = Math.sin(ry), dx = x - st.rig.x, dz = z - st.rig.z; return [c * dx - s * dz, s * dx + c * dz]; };
@@ -1166,7 +1176,7 @@ try {
   // moves nothing but the right hand: on it, away from it, on it again. The rules answer.
   const statueOf = async () => (await G(() => window.__game.night())).creatures[0];
   const clear = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.05); for (let k = 0; k <= n; k++) if (solid(x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n)) return false; return true; };
-  const RP = [0.2, 1.3, -0.25];
+  const RP = RIGHT_REST;
   // point the right hand at a place of the map (at chest height), or `by` degrees to the side of it
   const rightAt = async (tx, tz, by = 0) => {
     const st = await state(), [lx, lz] = local(st, tx, tz), d = [lx - RP[0], 1.2 - st.rig.y - RP[1], lz - RP[2]], l = Math.hypot(...d);
@@ -1394,6 +1404,69 @@ try {
     const furn = MAPC.furn.map((q) => ({ q, far: farOf(q) })).sort((a, b) => a.far - b.far)[0];
     return { x, z, room: room?.name ?? null, door: door ? `${door.d.code} (${door.d.kind}, ${door.d.a} to ${door.d.b}, ${door.d.w} m wide)` : null, doorFar: door?.far ?? -1, furn: furn?.q.name ?? null, furnFar: furn?.far ?? -1 };
   };
+  // (xr-18) A part stands on what the whole run has at that point (the lead, Dec 12, 9:10 PM MT). What the whole run has here
+  // was read once in a whole run and in part 2, everything the emulator and the page hold, and set side by side (Dec 12): the
+  // emulator differed in the right hand alone, which the first night leaves at RIGHT_REST, pointed at where the Statue stood
+  // (a degree or two from straight ahead, and not the same in every run), and which part 2 had at the emulator's own place,
+  // 0.25, 1.5, -0.4 m, where both eyes' pictures of a catch show it. So part 2 puts it at RIGHT_REST, straight ahead. The head,
+  // the left hand and every button were the emulator's own again in the whole run, the body stood, the tablet was down, the
+  // flashlight on and the tuning panel shut, as in part 2.
+  // The nights before. The game numbers its nights and a night's seed goes by its number (src/game/game.js), so the catches,
+  // nights 3 to 5 of the whole run, were nights 1 to 3 of part 2, and the Lamplighter and the Listener, which walk before
+  // they catch, caught in other places: the Listener in the Workshop where the whole run has it in the Service corridor, and
+  // filled 72 % of each eye there where the whole run reads 80 to 83 % (MEASURED Dec 12; part 2 run on a page whose seed was
+  // two more caught where the whole run does, to the picture). So part 2 lets two nights go by first, each the 12 s night to
+  // 6 AM that is the whole run's second night, and its catches are nights 3 to 5 with the whole run's seeds. Nothing is read
+  // in those two nights; if one does not come to its title the line below says so and the catches are measured as they are.
+  // What part 2 still cannot have: what happened in the whole run's first night (a catch by the Statue after some minutes;
+  // part 2's is a night of 12 s), the counts of steps and pictures, and what the page keeps of things not shown (the
+  // tablet's last place, the hiding shell's last size, the tuning panel's rows).
+  // Both the whole run and part 2 read here what they begin with and say it in one line that is no check of the game and is
+  // counted nowhere; the whole run says there if it has come to differ from what part 2 sets.
+  const NIGHTS_BEFORE = 2, went0 = seen;
+  if (PART === 2) {
+    for (let k = 0; k < NIGHTS_BEFORE; k++) {
+      await xr(() => { window.__gameXR.rules.night = 12; });
+      await headTo(0, 1.7, 0);
+      await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 2400, 10);
+      await button('left', 'trigger', 1); const begun = await until((s) => s.phase === 'night', 600, 1); await button('left', 'trigger', 0);
+      if (begun.phase !== 'night') break;
+      await until((s) => s.phase === 'dawn' && s.words.screen === 'words', 12 * 60 + 1200, 4);
+      const back = await until((s) => s.phase === 'title' && s.words.screen === 'title', 1200, 4);
+      if (back.phase !== 'title') break;
+    }
+    await xr((P) => { const c = window.__headset.controllers.right; c.position.set(...P); c.quaternion.set(0, 0, 0, 1); }, RIGHT_REST); await after(2);
+  }
+  {
+    const b = await xr(() => {
+      const d = window.__headset, X = window.__gameXR, st = X.state(), v = (p) => [p.x, p.y, p.z], off = (q) => (2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180) / Math.PI;
+      const held = []; for (const h of ['left', 'right']) { const c = d.controllers[h];
+        for (const id of ['trigger', 'squeeze', 'thumbstick', 'a-button', 'b-button', 'x-button', 'y-button', 'thumbrest']) { try { if (c.getButtonValue(id) > 0) held.push(`${h} ${id}`); } catch (e) { /* this hand has no such button */ } }
+        try { const ax = c.getAxes('thumbstick'); if (ax && (ax.x || ax.y)) held.push(`${h} stick pushed`); } catch (e) { /* no stick */ } }
+      return { head: v(d.position), headTurned: off(d.quaternion), left: v(d.controllers.left.position), leftTurned: off(d.controllers.left.quaternion), right: v(d.controllers.right.position), rightTurned: off(d.controllers.right.quaternion), held,
+        crouched: !!st.body?.crouched || !!st.game?.crouch, eye: st.body?.eye ?? null, tablet: !!st.game?.tablet || !!st.hands?.tabletShown, flashlight: !!st.game?.torch, panel: !!st.tune?.open, hidden: !!st.hide?.on, phase: st.phase, night: window.__game.screen().night };
+    });
+    const WANT = { head: [0, 1.7, 0], left: [-0.25, 1.5, -0.4], right: RIGHT_REST }, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), at = (p) => p.map((x) => r(x, 3)).join(', ');
+    const differs = [];
+    for (const k of ['head', 'left', 'right']) if (far(b[k], WANT[k]) > 0.001) differs.push(`the ${k === 'head' ? 'head' : k + ' hand'} is at ${at(b[k])} m and part 2 has it at ${at(WANT[k])} m`);
+    if (b.headTurned > 0.01) differs.push(`the head is turned ${r(b.headTurned, 2)} degrees and part 2 has it straight`);
+    if (b.leftTurned > 0.01) differs.push(`the left hand is turned ${r(b.leftTurned, 2)} degrees and part 2 has it straight`);
+    if (b.held.length) differs.push(`held: ${b.held.join(', ')}, and part 2 holds nothing`);
+    if (b.crouched) differs.push('the body is crouched and part 2 has it standing');
+    if (b.tablet) differs.push('the tablet is up and part 2 has it down');
+    if (!b.flashlight) differs.push('the flashlight is off and part 2 has it on');
+    if (b.panel) differs.push('the tuning panel is open and part 2 has it shut');
+    if (b.hidden) differs.push('the body is in a hiding spot and part 2 has it out');
+    if (b.night !== NIGHTS_BEFORE) differs.push(`${b.night} ${b.night === 1 ? 'night has' : 'nights have'} gone before these and part 2 lets ${NIGHTS_BEFORE} go by`);
+    if (b.phase !== 'title') differs.push(`the game is at: ${b.phase}, and part 2 begins at the title`);
+    const wentBy = { pictures: seen.pictures - went0.pictures, steps: seen.step - went0.step }; if (PART === 2) mark = seen;      // part 2's two nights are counted here, not in its first line
+    out.catchesBegin = { by: PART === 2 ? 'part 2' : 'the first night', ...b, differs, ...(PART === 2 ? { nightsLetGoBy: wentBy } : {}), note: 'not a check of the game: what the emulator and the page hold where the catches begin. Part 2 lets two nights of 12 s go by, so that its catches are nights 3 to 5 as the whole run\'s are, and puts the right hand where the first night leaves it; the turn of that hand is the first night\'s last aim at the Statue in the whole run and straight ahead in part 2' };
+    console.log(`AS THE CATCHES BEGIN  ${PART === 2 ? `set by part 2 as the first night leaves it (${NIGHTS_BEFORE} nights of 12 s let go by to 6 AM, so that the catches are nights 3 to 5 as in the whole check; the right hand moved from the emulator\'s own 0.25, 1.5, -0.4 m; the rest is the emulator\'s own)` : 'left so by the first night'}: `
+      + `the head at ${at(b.head)} m, turned ${r(b.headTurned, 2)} degrees; the left hand at ${at(b.left)} m; the right hand at ${at(b.right)} m, turned ${r(b.rightTurned, 2)} degrees from straight ahead; ${b.held.length ? 'held: ' + b.held.join(', ') : 'no button held'}; `
+      + `${b.crouched ? 'crouched' : 'standing'} (the eyes ${r(b.eye, 2)} m up); the tablet ${b.tablet ? 'up' : 'down'}; the flashlight ${b.flashlight ? 'on' : 'off'}; the tuning panel ${b.panel ? 'open' : 'shut'}; ${b.night} ${b.night === 1 ? 'night has' : 'nights have'} gone before these`
+      + (differs.length ? `. NOT as part 2 is meant to have it: ${differs.join('; ')}` : PART === 2 ? '' : '. As part 2 has it, but for the right hand\'s turn (straight ahead there)')
+      + `  (not a check of the game, and counted nowhere)${PART === 2 ? `  [${wentBy.pictures} pictures, ${wentBy.steps} steps]` : ''}`);
+  }
   await xr(([long, c, chase]) => { const R = window.__gameXR.rules; R.night = long; Object.assign(R.stage.catch, c); R.statue.chase = chase; }, [NIGHT_LONG, C, RULES.statue.chase]);
   for (const i of [0, 1, 2]) {
     const f = { who: WHO[i], tries: 0, series: [], walk: [], noise: null, by: null }; fills.push(f);
