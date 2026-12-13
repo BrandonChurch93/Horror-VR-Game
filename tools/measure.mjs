@@ -49,6 +49,12 @@
 //   --probe                               the probe page (?mode=probe) on each setting, a short walk (--frames 60 a lap): its
 //                                         words as the page shows them. The times are this machine's. out/measure-probe.json
 //                                         --probe --live opens ?mode=live&probe=1 instead, the page with the headset's things.
+//   --start, --probe, --pace wait --ready 900 seconds for a page to say it is ready (not the 90 s of the other tools: a page
+//                                         with the loading step takes 50 to 90 s here alone, more with other work beside it)
+//                                         and say a line each minute they wait; --limit 1800 is the seconds the scripted
+//                                         night and the probe's walk may each take. A setting that stops is said in a line
+//                                         `<setting>: STOPPED: ...` naming the page; the other setting still runs, the tables
+//                                         still come, the last line is FAIL.
 // How a point is counted: the page is opened as ?mode=live&tier=<setting>&take=spot&eye=..&aim=.., so it is live mode's
 // renderer, drawing size and settings; one frame is drawn from the point through the same drawView() the live loop
 // uses, and the counts of that frame are read straight after. A fresh page for each point, so programs and textures
@@ -163,15 +169,23 @@ async function timeLists() {
   });
 }
 
-// A page opened as openGame() opens it (tools/lib/harness.mjs), with a count started before any of the page's code runs:
-// how often a face of a cube picture is made the drawing target (a room's reflection picture is drawn into the six faces
-// of one, src/world/mirror.js; nothing else in the game draws into a cube), and whether the loading screen was up then.
-async function openCounted(browser, base, q, size) {
+// A page opened as openGame() opens it (tools/lib/harness.mjs), with this tool's own limit (R259). openGame() gives a
+// page 90 s to say it is ready; a page with the loading step takes 50 to 90 s on this machine alone and longer with
+// other work beside it, so --start, --probe and --pace wait --ready seconds instead (900 when not given), over the
+// whole of the opening: the page's files, the game made, ready. A line is said each minute it waits. An error names
+// the setting and the page it waited for, how long, and what the loading screen said.
+// counted: a count is started before any of the page's code runs: how often a face of a cube picture is made the drawing
+// target (a room's reflection picture is drawn into the six faces of one, src/world/mirror.js; nothing else in the game
+// draws into a cube), and whether the loading screen was up then.
+const READY_S = Number(a.ready) || 900;
+const LIMIT_S = Number(a.limit) || 1800;   // the scripted night of --start and the walk of --probe: seconds each may take
+async function openPage(browser, base, q, size, { counted = false } = {}) {
+  const name = `setting ${q.tier ?? '(none)'}, page ?${new URLSearchParams(q).toString()}`;
   const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.addInitScript(() => {
+  if (counted) await page.addInitScript(() => {
     const P = WebGL2RenderingContext.prototype, inner = P.framebufferTexture2D, c = window.__cube = { faces: 0, underLoading: 0, loadingUp: 0, loadingDown: 0 };
     P.framebufferTexture2D = function (target, attachment, textarget, ...rest) {
       if (textarget >= 0x8515 && textarget <= 0x851A) { c.faces++; if (document.getElementById('loading')) c.underLoading++; }   // TEXTURE_CUBE_MAP_POSITIVE_X .. NEGATIVE_Z
@@ -180,19 +194,35 @@ async function openCounted(browser, base, q, size) {
     let up = false;
     new MutationObserver(() => { const on = !!document.getElementById('loading'); if (on && !up) c.loadingUp++; if (!on && up) c.loadingDown++; up = on; }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto(base + '?' + new URLSearchParams(q).toString(), { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
-  const info = await Promise.race([
-    page.evaluate(() => window.__game.ready),
-    new Promise((_, rej) => setTimeout(() => rej(new Error('the game did not become ready in 180 s: ' + errors.join(' | '))), 180000)),
-  ]);
-  const cube = await page.evaluate(() => ({ ...window.__cube, loadingUpNow: !!document.getElementById('loading') }));
-  return { page, info, errors, cube };
+  const t0 = Date.now(), waited = () => Math.round((Date.now() - t0) / 1000), left = () => Math.max(1000, READY_S * 1000 - (Date.now() - t0));
+  // how far the page is, for a line while it waits and for the error: the programs built so far (the loading step builds
+  // them one after another), asked with 3 s to answer since the page may be busy
+  const sofar = async () => { const n = await Promise.race([page.evaluate(() => window.__play?.built?.().programs ?? null), new Promise((r) => setTimeout(() => r(undefined), 3000))]).catch(() => undefined);
+    return n === undefined ? 'the page did not answer in 3 s' : n === null ? 'the game is not made yet' : `${n} programs built so far`; };
+  const said = setInterval(async () => console.log(`${name}: not ready yet after ${waited()} s (it may take ${READY_S} s); ${await sofar()}`), 60000);
+  let timer = null, info = null;
+  try {
+    await page.goto(base + '?' + new URLSearchParams(q).toString(), { waitUntil: 'load', timeout: left() });
+    await page.waitForFunction(() => window.__game, null, { timeout: left() });
+    info = await Promise.race([
+      page.evaluate(() => window.__game.ready),
+      new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('the page did not say ready')), left()); }),
+    ]);
+  } catch (e) {
+    const screen = await Promise.race([page.evaluate(() => document.getElementById('loading')?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 160) ?? null), new Promise((r) => setTimeout(() => r(undefined), 5000))]).catch(() => undefined);
+    throw new Error(`the game did not become ready in ${READY_S} s (waited ${waited()} s): ${name}; `
+      + (screen === undefined ? 'the page did not answer' : screen === null ? 'no loading screen was up' : `the loading screen said "${screen}"`)
+      + `; ${await sofar()}; page errors: ${errors.join(' | ') || 'none'}; ${String(e.message).split('\n')[0]}`);
+  } finally { clearInterval(said); clearTimeout(timer); }
+  const cube = counted ? await page.evaluate(() => ({ ...window.__cube, loadingUpNow: !!document.getElementById('loading') })) : null;
+  return { page, info, errors, cube, readyMs: Date.now() - t0 };
 }
+const openCounted = (browser, base, q, size) => openPage(browser, base, q, size, { counted: true });
 
 if (a.pace || a.start || a.probe) {
   const out = { ...head(), rows: [] };
   let ok = true;
+  const stopped = (tier, e) => { const why = String(e?.message ?? e).split('\n')[0]; console.log(`${tier}: STOPPED: ${why}`); out.rows.push({ tier, ok: false, stopped: why }); ok = false; };
   if (a.pace) {
     out.what = 'holding the pace: fixed lists of picture times through src/core/pacesteps.js (no browser), then a live page with ?pace=1 on this machine';
     out.rows = await paceLists();
@@ -207,7 +237,7 @@ if (a.pace || a.start || a.probe) {
     if (a.pace && !a.node) {
       out.pages = [];
       for (const tier of tiers) {
-        const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, { width: W, height: H });
+        const { page, errors } = await openPage(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, { width: W, height: H });
         await page.evaluate(() => window.__game.start());
         // The machine here is too slow to be told from a pause, so the page is handed picture times as if a display had
         // given them: slow ones until the smallest size, then fast ones until it steps up once. At each step: the size
@@ -240,7 +270,7 @@ if (a.pace || a.start || a.probe) {
         ['uneven: 300 ms then 50 ms, 24 pictures', Array.from({ length: 24 }, (_, i) => (i % 2 ? 50 : 300))], ['20 a second, 60 pictures', Array(60).fill(50)]];
       const small = { width: 320, height: 180 };
       for (const tier of tiers) {
-        const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, small);
+        const { page, errors } = await openPage(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, small);
         await page.evaluate(() => window.__game.start());
         await page.waitForFunction(() => window.__game.night()?.phase === 'night' && window.__game.night().t > 0, null, { timeout: 180000 });
         await page.evaluate(() => {
@@ -303,7 +333,7 @@ if (a.pace || a.start || a.probe) {
     }
     if (a.start) {
       out.what = 'the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn); the reflection pictures\' cube faces counted against the loading screen';
-      for (const tier of tiers) {
+      for (const tier of tiers) { try {
         const pics = {}, readyMs = {}, cube = {};
         for (const warm of [1, 0]) {
           const t0 = Date.now();
@@ -323,10 +353,11 @@ if (a.pace || a.start || a.probe) {
         }
         const { page, errors, cube: nightCube } = await openCounted(browser, site.url, { mode: 'bot', bot: 'average', seed: a.seed ?? 7, nights: 1, speed: a.speed ?? 60, tune: 0, tier, warm: 1 }, { width: W, height: H });
         const at = await page.evaluate(() => ({ loaded: window.__play.loaded(), built: window.__play.built() }));
-        console.log(`${tier}: the scripted night's page is ready (programs ${at.built.programs}, geometries ${at.built.geometries}, textures ${at.built.textures}); the night runs now, to dawn or 10 minutes`);
+        console.log(`${tier}: the scripted night's page is ready (programs ${at.built.programs}, geometries ${at.built.geometries}, textures ${at.built.textures}); the night runs now, to dawn or ${LIMIT_S} s`);
         const t0 = Date.now();
-        let end = null;
-        for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null, night: window.__game.nights()?.[0] ?? null, state: window.__game.night() })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
+        let end = null, said = 1;
+        for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null, night: window.__game.nights()?.[0] ?? null, state: window.__game.night() })); if (end.nights >= 1 || Date.now() - t0 > LIMIT_S * 1000) break;
+          if (Date.now() - t0 >= said * 60000) { console.log(`${tier}: the night is at ${end.t} s of the game after ${Math.round((Date.now() - t0) / 1000)} s here`); said++; } await wait(1000); }
         const row = { tier, samePictures: pics[1].join() === pics[0].join(), cases: at.loaded.cases, passes: at.loaded.passes, programsBefore: at.loaded.programsBefore, programsAtReady: at.built.programs, programsAtDawn: end.built.programs,
           geometriesAtReady: at.built.geometries, geometriesAtDawn: end.built.geometries, texturesAtReady: at.built.textures, texturesAtDawn: end.built.textures, nightEnded: end.nights >= 1, loadingStepMs: at.loaded.ms, readyMsWith: readyMs[1], readyMsWithout: readyMs[0], errors: errors.length };
         // The order of the reflection pictures (cube faces made the drawing target): with the loading step, all of them
@@ -340,29 +371,30 @@ if (a.pace || a.start || a.probe) {
         row.ok = row.samePictures && row.nightEnded && row.programsAtReady === row.programsAtDawn && row.geometriesAtReady === row.geometriesAtDawn && row.mirrorOk && errors.length === 0;
         out.rows.push({ ...row, pictures: pics[1], night: end.night, jobs: end.state?.jobs ?? null, errorLines: errors }); ok &&= row.ok;
         await page.close();
-      }
+      } catch (e) { stopped(tier, e); } }   // a setting that stops is said and gets its row; the next setting still runs and the tables still come
       const MIRROR = ['cubeFacesByReady', 'underTheLoadingScreen', 'afterReady', 'loadingScreenDownAtReady', 'nightCubeFacesByReady', 'nightUnderTheLoadingScreen', 'cubeFacesInTheNight', 'cubeFacesWithoutTheStep', 'mirrorOk'];
-      console.table(out.rows.map(({ pictures, errorLines, night, jobs, ...r }) => Object.fromEntries(Object.entries(r).filter(([k]) => !MIRROR.includes(k)))));
+      console.table(out.rows.map(({ pictures, errorLines, night, jobs, stopped: why, ...r }) => Object.fromEntries(Object.entries(r).filter(([k]) => !MIRROR.includes(k)))));
       console.table(out.rows.map((r) => Object.fromEntries([['tier', r.tier], ...MIRROR.map((k) => [k, r[k]])])));
     }
     if (a.probe) {
       out.what = 'the probe page on each setting, a short walk; the times are this machine\'s and say nothing about a Quest 3 or a gaming PC';
-      for (const tier of tiers) {
+      for (const tier of tiers) { try {
         // the page step 16 names, ?mode=probe; --live: ?mode=live&probe=1, the same walk on the page that also makes the headset's things
         const q = a.live ? { mode: 'live', probe: 1 } : { mode: 'probe' };
-        const { page, errors } = await openGame(browser, site.url, { ...q, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
+        const { page, errors } = await openPage(browser, site.url, { ...q, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
         const t0 = Date.now();
-        let f = null;
-        for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > 600000) break; await wait(1000); }
+        let f = null, said = 1;
+        for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > LIMIT_S * 1000) break;
+          if (Date.now() - t0 >= said * 60000) { console.log(`${tier}: the probe's walk is not done yet after ${Math.round((Date.now() - t0) / 1000)} s here (it may take ${LIMIT_S} s)`); said++; } await wait(1000); }
         const shown = await page.evaluate(() => document.getElementById('probe')?.textContent ?? '');
         await page.screenshot({ path: path.join(ROOT, `out/work/measure-probe-${tier}.png`) });
         const row = { tier, page: '?' + new URLSearchParams(q).toString(), done: !!f?.done, wordsShown: shown === f?.text && shown.length > 0, programs: f?.programs?.join(' ') ?? '', errors: errors.length };
         row.ok = row.done && row.wordsShown && f.programs[0] === f.programs[2] && errors.length === 0;
         out.rows.push({ ...row, facts: f, errorLines: errors }); ok &&= row.ok;
-        console.log('\n' + (f?.text ?? 'the probe did not finish') + '\n');
+        console.log('\n' + (f?.text ?? `the probe did not finish in ${LIMIT_S} s`) + '\n');
         await page.close();
-      }
-      console.table(out.rows.map(({ facts, errorLines, ...r }) => r));
+      } catch (e) { stopped(tier, e); } }
+      console.table(out.rows.map(({ facts, errorLines, stopped: why, ...r }) => r));
     }
   } finally { await browser.close(); await site.close(); }
   keep(a.pace ? 'measure-pace.json' : a.start ? 'measure-start.json' : 'measure-probe.json', out);
