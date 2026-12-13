@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 13140,
+  "bytes": 13117,
   "cells": [
    10,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/plant_air.exr",
-  "room_sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
-  "sha256": "11c8e2b9cdd9f400edf02a0902402aaa529df93d6eb97d15b0756fe4d53a5235",
+  "room_sha256": "b41769129e7badd8b8de813e5aa634d93b6fee8bf0f9324ad00daa39ddbcf4bf",
+  "sha256": "8678265d91c71e4f664dcdfc43e2b3c843663b1cb07e10ad8ee5fac3963c05f8",
   "size": [
    10,
    4.13333,
@@ -28,7 +28,7 @@
   "plant_bench",
   "tank"
  ],
- "bytes": 84132,
+ "bytes": 218680,
  "cover": 0.3,
  "file": "rooms/plant.glb",
  "lamps": [
@@ -45,19 +45,26 @@
   }
  ],
  "light": {
-  "bytes": 811157,
+  "bytes": 859022,
   "one": "rooms/plant_light.exr",
-  "room_sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
+  "room_sha256": "b41769129e7badd8b8de813e5aa634d93b6fee8bf0f9324ad00daa39ddbcf4bf",
   "samples": 64,
-  "sha256": "8d30b09ddc6989fab70138e97be42e09970e6fbe634971e12bb8184bd664ce78",
+  "sha256": "74943b62760e9dc15943c5773087d577baaa69af84a8cd22db70b2eb51d648b9",
   "size": 512
  },
  "own": {
   "breaker_cabinet": "rough",
-  "grating": "rough"
+  "flues": "rough",
+  "grating": "rough",
+  "pipes": "rough"
  },
  "own_furniture": [
-  "grating"
+  "boiler_a",
+  "boiler_b",
+  "chiller",
+  "grating",
+  "plant_bench",
+  "tank"
  ],
  "parts": [
   "floor",
@@ -77,7 +84,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
+ "sha256": "b41769129e7badd8b8de813e5aa634d93b6fee8bf0f9324ad00daa39ddbcf4bf",
  "shape": {
   "box": [
    50.15,

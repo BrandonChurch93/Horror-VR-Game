@@ -11,7 +11,9 @@ import { XR, handReach } from './numbers.js';
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count
 //                (for a thing to throw in the middle of a table: from the table's edge, `handReach` in numbers.js).
-//                The hand lights a little when it is.
+//                The hand lights a little when it is, and the left controller buzzes once, shortly, at the picture it comes
+//                within reach (`buzz` in numbers.js; the row "Buzz in the left hand when it reaches a thing" of the tuning board switches
+//                the buzz off). A controller that cannot buzz is asked nothing and nothing fails.
 //   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
 //                It stands over the hand and faces the head, upright, however the hand is turned. It cannot be half
 //                out of view: where the hand is too low, too far to the side or behind, the tablet is drawn in toward
@@ -92,9 +94,26 @@ export function makeHands({ rig, game }) {
     heldAt: null,               // where the top of the thing held is drawn [x, y, z]: at the left hand, which carries it from above
     heldFoot: 0,                // m from its middle to its top
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
+    // the buzz: how often the hand came within reach with the buzz on (asked), how often the controller took it (given), how often
+    // it had nothing to buzz with (none) or said no (refused); how many things that can buzz the left controller has at this picture
+    buzz: { asked: 0, given: 0, none: 0, refused: 0, can: 0 },
   };
   const _v = new THREE.Vector3();
-  let heldThing = null;
+  let heldThing = null, inReach = false;
+  // what the left controller buzzes with: the WebXR gamepad's `hapticActuators` (the Quest Browser), or the gamepad's `vibrationActuator`
+  const buzzer = (pad) => pad?.hapticActuators?.[0] ?? pad?.vibrationActuator ?? null;
+  // one short buzz. It decides nothing and waits for nothing: a controller without one, or one that says no, is only counted
+  function buzz(pad) {
+    const B = XR.buzz, a = buzzer(pad), k = s.buzz;
+    k.asked++;
+    if (!a) { k.none++; return; }
+    try {
+      const p = typeof a.pulse === 'function' ? a.pulse(B.strength, B.time)
+        : typeof a.playEffect === 'function' ? a.playEffect('dual-rumble', { duration: B.time, strongMagnitude: B.strength, weakMagnitude: B.strength }) : null;
+      if (!p) { k.none++; return; }
+      Promise.resolve(p).then((ok) => { if (ok === false) k.refused++; else k.given++; }, () => { k.refused++; });
+    } catch { k.refused++; }
+  }
   const far = (x, z) => (s.hand ? Math.hypot(x - s.hand[0], z - s.hand[2]) : 1e9);
   // from the hand to the nearest point of the line between two places on the map
   const farFromLine = (x0, z0, x1, z1) => {
@@ -133,6 +152,11 @@ export function makeHands({ rig, game }) {
     s.canTake = b.holding < 0 && nearThrowable();
     s.holding = b.holding;
     leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the hand lights a little when it can take or use something
+    // and buzzes once at the picture it comes within reach; not again while it stays, and not while the buzz is switched off
+    const reach = !!(s.near || s.canTake), pad = wish.pads?.left ?? null;
+    s.buzz.can = pad?.hapticActuators?.length ?? (pad?.vibrationActuator ? 1 : 0);
+    if (reach && !inReach && presenting && XR.buzz.on) buzz(pad);
+    inReach = reach;
     // the tablet rides on the left hand while a headset is on and there is a left hand
     const want = presenting && L ? holder : tabletHome;
     if (tablet.parent !== want) want.add(tablet);
@@ -163,7 +187,7 @@ export function makeHands({ rig, game }) {
       s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
     } else s.heldAt = null;
   }
-  function reset() { s.hand = s.near = s.heldAt = null; s.canTake = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  function reset() { s.hand = s.near = s.heldAt = null; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
   return { state: s, frame, reset, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     curls: () => ({ left: [leftHand.group.children[3].rotation.y, leftHand.group.children[4].rotation.y], right: [rightHand.group.children[3].rotation.y, rightHand.group.children[4].rotation.y] }) };     // first finger, second finger (radians at the knuckle), for the check

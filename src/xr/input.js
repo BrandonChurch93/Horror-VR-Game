@@ -32,6 +32,7 @@ export function makeInput() {
     tune: false,               // the held pair of buttons
     panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
     trigger: false,            // either trigger, held (the title's way to start)
+    pads: { left: null, right: null },    // the two controllers' own gamepads at this picture (hands.js asks the left one for its buzz)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
@@ -65,6 +66,7 @@ export function makeInput() {
         }
       }
     }
+    wish.pads.left = L; wish.pads.right = R;
     for (const [name, pad] of [['left', L], ['right', R]]) { wish.curl[name].index = pad?.buttons[0]?.value ?? 0; wish.curl[name].rest = pad?.buttons[1]?.value ?? 0; }
     // The left hand's swing: from where it was `swing.over` seconds ago to where it is now. Read at every picture; kept at the
     // picture the hand opens, for the throw.
@@ -120,7 +122,7 @@ export function makeInput() {
     wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
     Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null });
-    trail.length = 0;
+    trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];
   }
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does

@@ -119,6 +119,7 @@ const LINES = {
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
     'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)',
     'the size of a snap step is set in the headset, on a row of the tuning board', 'the speed of the smooth turn is set in the headset, on a row of the tuning board', 'the darkened edge is switched on and off in the headset, on a row of the tuning board',
+    'the left controller buzzes once as the left hand comes within reach of a thing, and a row of the tuning board switches it off',
     'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
     'the Statue stands still while the hand\'s beam is on it, and comes when the hand points away (R27)', 'the catch: the creature is in the face wherever the player looks',
     'after the catch: black, then the title with the line on how the night ended', 'a night to 6 AM: the closing words, then the title with its line',
@@ -1339,6 +1340,46 @@ try {
         + `the board again, left trigger: ${ed2.tune.row?.value ? 'on' : 'off'}; a snap turn after that: ${r(c1.veil.edge, 2)}; at the end in force: ${n4.edge}; of the three rows on the page's own panel: ${onPage}; lines in the night's log for the three: ${log1 - log0}`,
       `the headset's own row, as the two above. The edge leaves the middle ${Math.round(N.edge.open * 100)} of 100 of the view (up and down) clear and takes ${N.edge.time} s to darken and to clear. A visit starts with it off. Whether it helps is UNKNOWN: nobody on the build has a headset.`);
     out.comfort = { snap: stepRight, smooth: rateUp, edge: t1.veil.edge };
+
+    // ---- one short buzz in the left controller as the left hand comes within reach of a thing; a row of the board switches it off ----
+    // The hand lights a little when it can take or use something; a hand that is being looked away from does not show that.
+    // The buzz says it to the hand itself. It is asked of the controller's own gamepad and decides nothing.
+    {
+      const BZ = 'Buzz in the left hand when it reaches a thing';
+      const bz = async () => { const t = await after(2); return { ...t.hands.buzz, near: t.hands.near?.kind ?? null, step: t.step }; };
+      let z = null;
+      for (const sw of things.switches.slice(0, 6)) {
+        const s = await standFor('switch', sw.i, sw.node, sw.x, sw.z); if (!s) continue;
+        await handOut(s, sw.x, sw.z); const a0 = await bz();              // out of reach
+        await handOn(s, sw.x, sw.z); const a1 = await bz();               // it comes within reach: one buzz
+        await after(60); const a2 = await bz();                           // it stays there: no more
+        await handOut(s, sw.x, sw.z); const a3 = await bz();
+        await handOn(s, sw.x, sw.z); const a4 = await bz();               // it comes back: one more
+        await handOut(s, sw.x, sw.z); await after(2);
+        const up = await boardUp(), has = up.tune.labels.includes(BZ), r0 = await toRow(BZ), r1 = await press('left', 'trigger');
+        await boardAway();
+        const off = await xr(() => window.__gameXR.numbers.buzz.on);
+        await handOn(s, sw.x, sw.z); const a5 = await bz();               // switched off: none, and the hand is still in reach
+        await handOut(s, sw.x, sw.z); await after(2);
+        await boardUp(); await toRow(BZ); const r2 = await press('left', 'trigger'); await boardAway();
+        const on = await xr(() => window.__gameXR.numbers.buzz.on);
+        z = { room: sw.room, a0, a1, a2, a3, a4, a5, has, r0: r0.tune.row, r1: r1.tune.row, r2: r2.tune.row, off, on };
+        break;
+      }
+      out.buzz = z;
+      const d = (p, q) => q.asked - p.asked, can = z ? z.a4.can : 0;
+      check('the left controller buzzes once as the left hand comes within reach of a thing, and a row of the tuning board switches it off',
+        !!z && z.has && z.a0.near === null && z.a1.near === 'switch' && d(z.a0, z.a1) === 1 && d(z.a1, z.a2) === 0 && z.a3.near === null && d(z.a2, z.a3) === 0 && z.a4.near === 'switch' && d(z.a3, z.a4) === 1
+          && z.r0?.kind === 'check' && z.r0.label === BZ && z.r0.value === true && z.r1?.value === false && z.off === false && z.a5.near === 'switch' && d(z.a4, z.a5) === 0 && z.r2?.value === true && z.on === true
+          && z.a5.refused === z.a0.refused && (can > 0 ? z.a5.given - z.a0.given === 2 && z.a5.none === z.a0.none : z.a5.none - z.a0.none === 2 && z.a5.given === z.a0.given),
+        z ? `at the light switch of ${z.room}, the left hand ${r(N.hand.reach + 0.3, 2)} m from it: not in reach; brought to it: in reach, ${d(z.a0, z.a1)} buzz asked of the left controller; held there ${z.a2.step - z.a1.step} steps more: ${d(z.a1, z.a2)} more; taken away and brought back: ${d(z.a3, z.a4)} more; `
+          + `the board has the row \"${BZ}\": ${z.has}, ${z.r0?.value ? 'on' : 'off'}; left trigger: ${z.r1?.value ? 'on' : 'off'}, in force: ${z.off}; the hand brought to the switch again: in reach, ${d(z.a4, z.a5)} asked; the row pressed again: ${z.r2?.value ? 'on' : 'off'}, in force: ${z.on}; `
+          + `the left controller has ${can} ${can === 1 ? 'thing' : 'things'} to buzz with; of the 2 asked it took ${z.a5.given - z.a0.given}, had nothing to buzz with for ${z.a5.none - z.a0.none} and said no to ${z.a5.refused - z.a0.refused}`
+          : 'no light switch could be stood at',
+        `one buzz of ${N.buzz.time} ms at ${N.buzz.strength} of the controller's most, at the picture the hand comes within reach (the same picture at which the drawn hand lights); none while it stays. `
+          + `A controller with nothing to buzz with is asked nothing and this line holds all the same. The row is the headset's own, as the three above: a visit starts with the buzz on (?xrbuzz=0 starts it off). `
+          + `The emulated controller only says that it was asked: whether the buzz is felt in a Quest 3's controller, and whether it is too weak or too much, is UNKNOWN: nobody on the build has a headset.`);
+    }
     await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
   }
 
