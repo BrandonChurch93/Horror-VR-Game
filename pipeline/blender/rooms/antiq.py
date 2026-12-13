@@ -6,4 +6,4 @@
 # than the four.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
-LAMPS = [{'kind': 'night', 'door': 'D14'}]
+LAMPS = [{'kind': 'night', 'door': 'D14'}, {'kind': 'night', 'at': (43.31, 4.4, 24.8)}]
