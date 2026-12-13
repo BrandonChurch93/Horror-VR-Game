@@ -64,9 +64,10 @@ export function buildThings({ map, nav, rules, body }) {
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
-  // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark
+  // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark.
+  // The tell-tale is a band round all four sides of the plate, so it shows whichever way the switch's wall runs (R198).
   const switches = nav.switches.map((s) => {
-    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add([0.045, 0.045, 0.16], '#3dff7a', 1);
+    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add([0.16, 0.045, 0.16], '#3dff7a', 1);
     B.place(plate, s.x, st.switchAt, s.y); B.place(dot, s.x, st.switchAt + 0.05, s.y);
     return { dot, room: s.room, was: '#3dff7a' };
   });
