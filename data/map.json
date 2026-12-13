@@ -2537,7 +2537,7 @@
    "x": 1.5,
    "y": 31.5,
    "ex": 3.25,
-   "ey": 31.5,
+   "ey": 31.5, "look": [4.2, 32.8],
    "obj": "scaffold",
    "name": "Sheeted scaffold",
    "kind": "soft",

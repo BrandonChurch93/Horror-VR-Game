@@ -1,10 +1,12 @@
 // node tools/flow.mjs [--seed 1]
 // A person's path through the game, driven with the real keys and mouse in the test browser: the title, a click to start,
 // a walk, the flashlight, crouch, the tablet and a camera, a light switch, a hiding spot, a thing picked up and thrown,
-// and then the tuning panel.
+// then the four speeds on a lane, and then the tuning panel.
 // Each line is one check. `put` (tests only) stands the player in front of a thing; everything after that is keys and clicks.
 // Waits are on the game's own steps, not on seconds (tools/lib/play.mjs), and each line says how many pictures and steps went by.
-import { serve, launch, openGame, args } from './lib/harness.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing, WALL } from './lib/play.mjs';
 const a = args({ seed: 1 });
 const site = await serve({ dist: !!a.dist }), browser = await launch();
@@ -80,6 +82,49 @@ try {
   say('the mouse is taken for looking (pointer lock)', true, { taken: locked, note: locked ? '' : 'this test browser did not give the mouse; a person\'s browser asks at the first click' });
   say('no page errors', errors.length === 0, { errors });
   await page.close();
+
+  // the speeds (config/rules.json player: walk, run, sneak), on a page of its own with the three wakes put off (tests only), so
+  // that nothing hunts the player while it is measured. A straight lane the body can walk is found in Node with the game's own
+  // body; the player is stood at its start facing along it (tests only), and then it is the real keys: W, Shift and W, Control
+  // and W, C and then W. The speed is the way gone between two body steps of the game over the game time between them.
+  {
+    const { loadWorld } = await import('./lib/world-node.mjs'), { makeBody } = await import('../src/game/body.js');
+    const data = path.join(ROOT, 'data'), rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+    const Wd = loadWorld(data, { losTable: false, keep: 1500 }), nav = Wd.nav;
+    const body = makeBody({ nav, map: JSON.parse(fs.readFileSync(path.join(data, 'map.json'), 'utf8')), free: new Uint8Array(fs.readFileSync(path.join(data, 'free.u8'))), sight: Wd.sight, rules });
+    // the first lane of 13 to 16 m between two points of the walking graph that is clear along its middle and 0.3 m to either side
+    let lane = null;
+    for (let i = 0; i < nav.N && !lane; i += 3) for (let j = i + 3; j < nav.N && !lane; j += 3) {
+      const x0 = nav.x[i], z0 = nav.y[i], x1 = nav.x[j], z1 = nav.y[j], d = Math.hypot(x1 - x0, z1 - z0); if (d < 13 || d > 16) continue;
+      const ox = -(z1 - z0) / d * 0.3, oz = (x1 - x0) / d * 0.3;
+      if (body.walkable(x0, z0, x1, z1) && body.walkable(x0 + ox, z0 + oz, x1 + ox, z1 + oz) && body.walkable(x0 - ox, z0 - oz, x1 - ox, z1 - oz)) lane = { from: [x0, z0], to: [x1, z1], metres: +d.toFixed(2) };
+    }
+    if (!lane) say('the speeds: a straight clear lane of 13 m was found to measure them on', false);
+    else {
+      const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed, tune: 0 }, { width: 960, height: 540 });
+      const P = await playing(page), { G, within } = P;
+      for (const k of [0, 1, 2]) await G((k) => window.__game.set('wakes.' + k, 1e6), k);
+      await P.click();
+      const began = await within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 10);
+      const at = () => G(() => { const p = window.__game.night().player; return { x: p.x, z: p.z, pace: p.pace, steps: window.__game.clock().steps }; });
+      const rows = [];
+      for (const [name, keys, want, crouch] of [['walk', [], rules.player.walk, false], ['run', ['ShiftLeft'], rules.player.run, false], ['sneak', ['ControlLeft'], rules.player.sneak, false], ['crouched', [], rules.player.sneak, true]]) {
+        const stood = await G(([f, t]) => window.__game.put(f[0], f[1], t[0], t[1]), [lane.from, lane.to]);
+        if (crouch) { await P.tap('KeyC'); await within(() => window.__game.night().player.crouch === true, null, 2); }
+        for (const k of keys) await P.down(k);
+        await P.down('KeyW');
+        const going = await within(([x, z]) => { const p = window.__game.night().player; return Math.hypot(p.x - x, p.z - z) > 0.3; }, lane.from, 4);
+        const p0 = await at(); const gone = await P.pass(2); const p1 = await at();
+        await P.up('KeyW'); for (const k of keys) await P.up(k);
+        if (crouch) { await P.tap('KeyC'); await within(() => window.__game.night().player.crouch === false, null, 2); }
+        const seconds = (p1.steps - p0.steps) / 60, metres = Math.hypot(p1.x - p0.x, p1.z - p0.z), speed = seconds > 0 ? metres / seconds : 0;
+        rows.push({ name, ok: !!stood && going.ok && seconds >= 1 && Math.abs(speed - want) <= want * 0.01, metresASecond: +speed.toFixed(3), rules: want, metres: +metres.toFixed(3), gameSeconds: +seconds.toFixed(3), pictures: gone.pictures, paceInTheRules: p1.pace });
+      }
+      say('walking, running (Shift), sneaking (Control) and crouched (C) go at the speeds in config/rules.json, within 1 in 100', began.ok && rows.every((r) => r.ok), { lane, speeds: rows });
+      say('the speeds page: no page errors', errors.length === 0, { errors });
+      await page.close();
+    }
+  }
 
   // the tuning panel (kit/13): ?tune=1 shows it, ` hides and shows it, a preset and the first-night switch change the night in play,
   // and the log holds the seed, the settings and every change
