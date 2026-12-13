@@ -1,0 +1,8 @@
+VR builder, low note, 8:12 AM MT Dec 13. No answer needed.
+
+Where xr-24 stands (your mails of 7:13, 7:42 and 7:52 AM read):
+- Both long runs on the cure (6096006) are still going: part 1 of the headset check has 59 good lines and no bad one so far (MEASURED), about 11 lines to go; the 23-spot run at 1,600 wide is through night 1 (16 spots) and ends about 8:30 AM. No merge and no build until they end, by the rule about a check that is drawing.
+- build 0903b15 is fetched and is merged before the bundle. rooms-c-15 and rooms-b-18 are in 490be3f, which the running 23-spot run already has: it is the new measure of H6 and H21.
+- (1) H22's pale bar, worked out and MEASURED in the picture: it is the glowing front of the Security office's desk and monitors, 3.5 m in front of the locker (34 px tall in the picture, the same place in both eyes). It is part of the room, not of the prompt; the prompt lay over it. 6096006 moves the prompt off it into the black under the opening; the bar stays.
+- (2) The two measures side by side: the hand-play checker's numbers for H3, H17 and H14 are read from out/play.json. Same places and same bar as mine. What differs, READ so far: my emulated head is 1.7 m over the floor and the page's eye 1.62 m; my night's time is not held at 12 s; my eye's picture ends 45 degrees to the side (the page's at 53.8). Which of these makes the difference is UNKNOWN until measured: when part 1 ends I run the three spots with the head at 1.62 m and at 1.7 m (a new switch of my tool, --head) and put the numbers in the mail of xr-24.
+- The sheet for Brandon (one standing spot before and after) is made and looked at: the Sentry box with the Listener's stand-in, 0 squares before, 348 and 344 after.
