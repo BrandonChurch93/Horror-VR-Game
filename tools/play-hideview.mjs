@@ -59,11 +59,15 @@ export async function run(ctx, opt = {}) {
       if (shut.includes(s.code)) { o.note = 'shut tonight'; got.push(o); continue; }
       let s0 = await P.stepNow();
       await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE');
-      o.roomLit = !!(await P.until((e, room) => e.lit.includes(room), room, 16, s0));
+      const lit = await P.until((e, room) => e.lit.includes(room), room, 16, s0); o.roomLit = !!lit;
       s0 = await P.stepNow();
       await P.put(g.node[0], g.node[1], g.x, g.z);
-      await P.steps(2); await P.settle((n) => !n.over, null, 3, 40);
-      const z = await P.png(`hideview-${s.code}-before`), nz = await P.last();
+      // Dec 13: every picture costs seconds of the night on a slow machine and the room's light holds `lights.hold` seconds only
+      // (on 2aef701 the light was out before the last pictures and both lines came out NOT TESTED). So the picture before E is
+      // taken only where it can be a witness (the config does not turn the eye on getting in), and each witness is used only
+      // if the room was lit at both of its pictures.
+      await P.steps(2); const nz = await P.last();
+      let z = null; if (!H.turn) { await P.settle((n) => !n.over, null, 3, 40); z = await P.png(`hideview-${s.code}-before`); }
       await P.tap('KeyE');
       o.hidden = !!(await P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, s.code, stepsFor(ENTER) + 16, s0));
       const still = (n, c) => n.player.hidden === c && !n.player.gettingIn;
@@ -75,19 +79,21 @@ export async function run(ctx, opt = {}) {
       // for one picture and put back. What should come of it is the config's number, not the layer's own.
       o.darkLeftOut = await P.G(() => { const e = [...document.querySelectorAll('#screens > div')].find((d) => /gradient/.test(d.style.background + ' ' + d.style.backgroundImage)); if (!e) return 'no such layer found'; window.__theDark = e; e.style.visibility = 'hidden'; return true; });
       await P.settle(still, s.code, 2, 40);
-      const d = await P.png(`hideview-${s.code}-dark-left-out`);
+      const d = await P.png(`hideview-${s.code}-dark-left-out`), nd = await P.last();
       await P.G(() => { if (window.__theDark) window.__theDark.style.visibility = ''; });
       await P.settle(still, s.code, 2, 40);
       const c = await P.png(`hideview-${s.code}-back`), nc = await P.last();
       o.setTo0 = await P.G(() => { try { return window.__game.set('stage.hide.dim', 0); } catch (e) { return 'error: ' + e.message; } });
       await P.settle(still, s.code, 2, 40);
-      const b = await P.png(`hideview-${s.code}-dim-off`);
+      const b = await P.png(`hideview-${s.code}-dim-off`), nb = await P.last();
       o.setBack = await P.G((v) => { try { return window.__game.set('stage.hide.dim', v); } catch (e) { return 'error: ' + e.message; } }, H.dim);
-      o.t = { before: nz.t, asItIs: na.t, back: nc.t }; o.stillLitAndInside = !nc.over && nc.player.hidden === s.code && nc.lit.includes(room) && nz.lit.includes(room);
+      const litAt = (n) => !n.over && n.player.hidden === s.code && n.lit.includes(room);
+      o.t = { lit: lit?.t ?? null, lightHolds: rules.lights?.hold ?? null, before: nz.t, asItIs: na.t, darkLeftOut: nd.t, back: nc.t, dimOff: nb.t }; o.litAndInsideAt = { asItIs: litAt(na), darkLeftOut: litAt(nd), back: litAt(nc), dimOff: litAt(nb) };
+      o.stillLitAndInside = o.litAndInsideAt.asItIs && o.litAndInsideAt.back && nz.lit.includes(room);
       o.creaturesAwake = nc.creatures.filter((q) => q.awake).map((q) => q.id);
       o.theEye = { before: { x: round(nz.x, 3), z: round(nz.z, 3), height: nz.eye, yaw: round(nz.yaw, 4), pitch: round(nz.pitch, 4) }, inside: { x: round(na.x, 3), z: round(na.z, 3), height: na.eye, yaw: round(na.yaw, 4), pitch: round(na.pitch, 4) } };
       o.theEye.moved = ['x', 'z', 'height', 'yaw', 'pitch'].some((k) => Math.abs(o.theEye.before[k] - o.theEye.inside[k]) > 0.002);
-      const [rz, ra, rb, rc, rd] = [await rows(ctx, z), await rows(ctx, a), await rows(ctx, b), await rows(ctx, c), await rows(ctx, d)], N = ra.length, at = (h) => Math.round(h / 100 * N);
+      const [rz, ra, rb, rc, rd] = [z ? await rows(ctx, z) : null, await rows(ctx, a), await rows(ctx, b), await rows(ctx, c), await rows(ctx, d)], N = ra.length, at = (h) => Math.round(h / 100 * N);
       const [b0, b1, b2, b3] = H.band.map(at), sa = await rows(ctx, a, true);   // Dec 13: where the words for E stand is no longer taken as a share of the height (it was 0.76; the band has moved since and moves again): the black below the band is read at the sides of the picture, where the words are not
       o.rows = { of: N, blackDownTo: b0, clearFrom: b1, clearTo: b2, blackFrom: b3 };
       const most = (p, q) => round(Math.max(...p.map((v, i) => Math.abs(v - q[i]))), 2);              // the greatest difference of a row's mean, of 255
@@ -98,9 +104,9 @@ export async function run(ctx, opt = {}) {
         return { clear: { rows: clear.length, meanAsItIs: round(mean(ra.slice(b1 + 1, b2 - 1)), 1), meanOfTheOther: round(mean(other.slice(b1 + 1, b2 - 1)), 1), share: clear.length ? round(mean(clear), 3) : null, least: clear.length ? round(Math.min(...clear), 3) : null, most: clear.length ? round(Math.max(...clear), 3) : null },
           softEdges: { rowsWithLight: soft.length, least: soft.length ? round(Math.min(...soft), 3) : null, most: soft.length ? round(Math.max(...soft), 3) : null } };
       };
-      o.byTheSet = o.setTo0 === true && o.setBack === true && o.theSetChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rb) : `not to be had: set gave ${o.setTo0}, the picture changed by ${o.theSetChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
-      o.byLeavingTheDarkOut = o.darkLeftOut === true && o.leavingTheDarkOutChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rd) : `not to be had: the layer ${o.darkLeftOut === true ? 'was found' : o.darkLeftOut}, the picture changed by ${o.leavingTheDarkOutChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
-      o.byBeforeE = !o.theEye.moved ? witness(rz) : 'not to be had: getting in moved the eye';
+      o.byTheSet = !o.litAndInsideAt.dimOff ? 'not to be had: the room\'s light was out when the picture with the number set to 0 was taken' : o.setTo0 === true && o.setBack === true && o.theSetChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rb) : `not to be had: set gave ${o.setTo0}, the picture changed by ${o.theSetChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
+      o.byLeavingTheDarkOut = !o.litAndInsideAt.darkLeftOut ? 'not to be had: the room\'s light was out when the picture without the dark was taken' : o.darkLeftOut === true && o.leavingTheDarkOutChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rd) : `not to be had: the layer ${o.darkLeftOut === true ? 'was found' : o.darkLeftOut}, the picture changed by ${o.leavingTheDarkOutChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
+      o.byBeforeE = !rz ? 'not taken: the config turns the eye on getting in (`stage.hide.turn`), so the picture before E is not the same view' : !o.theEye.moved ? witness(rz) : 'not to be had: getting in moved the eye';
       o.black = { above: round(mean(ra.slice(0, b0 - 1)), 2), below: round(mean(sa.slice(b3 + 1)), 2), belowHow: 'the rows under the band to the bottom of the picture, each read over its left and right three tenths', belowWithTheWordsForE: round(mean(ra.slice(b3 + 1)), 2) };
       // where the light begins and ends as it is: from the middle row outwards, the rows brighter than 2 of 255
       { let y0 = Math.floor(N / 2), y1 = y0; while (y0 > 0 && ra[y0 - 1] > 2) y0--; while (y1 < N - 1 && ra[y1 + 1] > 2) y1++;
