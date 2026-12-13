@@ -44,14 +44,25 @@
 # file's choice.
 # The dioramas' ground (row 36): a few low mounds, stones and one fallen branch on the top of each base, in the
 # wall's plaster. In the wolves' diorama they lie at the back and at its west end, none within 1.5 m of where the
-# hidden player stands (H16) and none on the way in from the east. The painted backs are not made: no picture sheet.
+# hidden player stands (H16) and none on the way in from the east.
+# The two dioramas (the lead's ruling of Dec 13, 11:53 AM MT; now this file's own pieces): each a box of the room's
+# wood on the map's outline (8 m by 1.65 m, 2.8 m high, 0.15 m off the north wall): the base 0.9 m high as before,
+# on it a closed back and two closed ends 4 cm thick (the end with the door in it 10 cm) and a lid 3 cm thick, a
+# head rail 0.18 m deep across the front under the lid, and glass (`case`) at the front only, from the base to the
+# rail, 2 cm inside the outline as before.
+# So every straight line through the outline meets a face (the lead's rule of Dec 13, 7:25 AM MT: a box with one
+# side glazed and the others closed). On the east end of the wolves' diorama a keeper's door, as a face sunk 6 cm
+# (at 1.2 cm, the first try, it could not be made out in the flashlight; that end is 10 cm thick for it)
+# from the floor to 2.0 m, 0.7 m wide, about the line the map gives the player into H16 (z 14.0), with a pull:
+# nothing of it opens. The eye of H16 stands inside the box and sees its back, ends and lid from inside, as it
+# should; the sunk door lies behind the end's inner face from there. The painted backs are not made.
 # The blocks and bars of each stag, of each case and of each diorama's ground lie in ONE patch of the baked light
 # sheet for each (`solid` and `rod` below), not one patch a face: the hall's sheet is the thinnest of the rooms.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
-OWN_FURNITURE = ('globe',)
+OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e')
 OWN = {'skeleton': 'stand-in', 'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
-       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough'}
+       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough'}
 
 
 def pieces(R):
@@ -123,6 +134,7 @@ def pieces(R):
     LAID.clear()
     dais_ropes(R, dais)
     globe(R)
+    dioramas(R)
     specimens(R)
     stags(R)
     ground(R)
@@ -282,6 +294,97 @@ def globe(R):
     pin = lambda q: (cx + w[0] * q, mid + w[1] * q, cz + w[2] * q)
     rod(R, W, 'globe', pin(-0.54), pin(-0.49), 0.015, 6, 'a', keep)
     rod(R, W, 'globe', pin(0.49), pin(0.54), 0.015, 6, 'b', keep)
+
+
+THIN, WIDE = 0.12, 0.16    # a step of a grid narrower than THIN is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
+
+
+def laid(cuts):
+    """Where a grid's cuts lie in the light sheet (metres from the first). A step narrower than THIN is laid out WIDE
+    wide, so that a face on it (the edge of a sunk board) has texels of its own."""
+    out = [0.0]
+    for i in range(len(cuts) - 1):
+        w = cuts[i + 1] - cuts[i]
+        out.append(out[-1] + (WIDE if w < THIN else w))
+    return out
+
+
+def cells(R, mat, xs, ys, zs, full, keep):
+    """A solid made of the cells of a grid (cuts xs, ys, zs; full(i, j, k) says whether a cell is filled): one face
+    wherever a filled cell meets an empty one or the outside, none on the floor. Every face ends on the grid's lines,
+    so no edge has another face's corner inside it. The faces of one plane lie together in one patch of the light
+    sheet, as they lie in the plane, but for thin steps, which are laid out wider (laid). As in office.py."""
+    cuts = (xs, ys, zs)
+    wide = tuple(laid(c) for c in cuts)
+    n = [len(c) - 1 for c in cuts]
+    held([(xs[0], 0.0, zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
+    is_full = lambda c: all(0 <= c[q] < n[q] for q in range(3)) and full(*c)
+    flat = ((2, 1), (0, 2), (0, 1))       # the two axes a face is laid out along
+    for a in range(3):
+        b, d = flat[a]
+        for sign in (-1, 1):
+            for layer in range(n[a] + 1):
+                if a == 1 and sign < 0 and layer == 0:
+                    continue
+                faces = []
+                for p in range(n[b]):
+                    for q in range(n[d]):
+                        inn, out = [0, 0, 0], [0, 0, 0]
+                        inn[b] = out[b] = p
+                        inn[d] = out[d] = q
+                        inn[a], out[a] = (layer - 1, layer) if sign > 0 else (layer, layer - 1)
+                        if is_full(inn) and not is_full(out):
+                            faces.append((p, q))
+                if not faces:
+                    continue
+                R['S'].patch()
+                for p, q in faces:
+                    pts, lay, sheet = [], [], []
+                    for pp, qq in ((p, q), (p + 1, q), (p + 1, q + 1), (p, q + 1)):
+                        c = [0.0, 0.0, 0.0]
+                        c[a], c[b], c[d] = cuts[a][layer], cuts[b][pp], cuts[d][qq]
+                        pts.append(tuple(c))
+                        lay.append((cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
+                        sheet.append((wide[b][pp], wide[d][qq]))
+                    want = [0.0, 0.0, 0.0]
+                    want[a] = float(sign)
+                    R['S'].quad(mat, pts, lay, tuple(want), lay=sheet)
+                R['S'].done()
+
+
+def dioramas(R):
+    """The two dioramas: a wooden box with a closed back, closed ends and a lid on its base, glass at the front only;
+    a keeper's door sunk into the east end of the wolves' (the head of this file)."""
+    wall, lid, rail, sunk, head, half = 0.04, 0.03, 0.18, 0.06, 2.0, 0.35
+    for fid in ('diorama_w', 'diorama_e'):
+        f = R['furn'](fid)
+        x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+        keep = (x0, x1, h, z0, z1)
+        base = min(0.9, h * 0.4)                             # the ground of the diorama, as the shared builder had it
+        way = [q for q in R['M']['hides'] if q.get('obj') == fid]
+        door = bool(way) and way[0]['ex'] > x1               # the player comes in round the east end
+        zm = way[0]['ey'] if door else (z0 + z1) / 2
+        za, zb = zm - half, zm + half
+        assert z0 + wall < za and zb < z1 - wall and base < head < h - rail
+        east = wall + sunk if door else wall                # the end with the door in it is thicker by the door's depth
+        xs = [x0, x0 + wall, x1 - east, x1 - sunk, x1] if door else [x0, x0 + wall, x1 - wall, x1]
+        ys = [0.0, base, head, h - rail, h - lid, h]
+        zs = [z0, z0 + wall, za, zb, z1 - wall, z1]
+
+        def full(i, j, k):
+            x, y, z = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, (zs[k] + zs[k + 1]) / 2
+            if door and x > x1 - sunk and za < z < zb and y < head:
+                return False                                # the keeper's door, sunk
+            if y < base or y > h - lid:
+                return True                                 # the base; the lid
+            if x < x0 + wall or x > x1 - east or z < z0 + wall:
+                return True                                 # the two ends; the back
+            return z > z1 - wall and y > h - rail           # the head rail across the front
+
+        cells(R, 'wood', xs, ys, zs, full, keep)
+        R['S'].box('case', x0 + wall, base, z1 - 0.03, x1 - east, h - rail, z1 - 0.02, 'xXyYz')       # the glass: the front only
+        if door:                                            # a pull on the door, 8 mm proud of it, inside the outline
+            solid(R, 'wood', 'keeper door', (x1 - sunk + 0.004, 1.02, zb - 0.09), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), 0.004, 0.07, 0.012, 'x', keep)
 
 
 # what lies in each case, west to east: (what, how large against the usual)
