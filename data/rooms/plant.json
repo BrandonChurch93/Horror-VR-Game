@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/plant_air.exr",
-  "room_sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
-  "sha256": "8dc164fdb0a6541448c301d7bfc10594b2ae203d08cdf0925b18f11731176298",
+  "room_sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
+  "sha256": "11c8e2b9cdd9f400edf02a0902402aaa529df93d6eb97d15b0756fe4d53a5235",
   "size": [
    10,
    4.13333,
@@ -28,7 +28,7 @@
   "plant_bench",
   "tank"
  ],
- "bytes": 80688,
+ "bytes": 84132,
  "cover": 0.3,
  "file": "rooms/plant.glb",
  "lamps": [
@@ -45,13 +45,20 @@
   }
  ],
  "light": {
-  "bytes": 801427,
+  "bytes": 811157,
   "one": "rooms/plant_light.exr",
-  "room_sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
+  "room_sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
   "samples": 64,
-  "sha256": "d43e47b7a741fe3c6875406284836584cb30bb8fec99168ff6cf2a52597c7a79",
+  "sha256": "8d30b09ddc6989fab70138e97be42e09970e6fbe634971e12bb8184bd664ce78",
   "size": 512
  },
+ "own": {
+  "breaker_cabinet": "rough",
+  "grating": "rough"
+ },
+ "own_furniture": [
+  "grating"
+ ],
  "parts": [
   "floor",
   "metal",
@@ -70,7 +77,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
+ "sha256": "78bf1b10cccd22bac68a1bf9bd00b484920466b43a92159dea0f753066060408",
  "shape": {
   "box": [
    50.15,
