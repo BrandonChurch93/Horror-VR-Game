@@ -25,22 +25,22 @@ function ball(rx, ry, rz, color, glow = 0) {
 }
 
 // several shapes as one: each is given in the frame of the whole figure, with the joint it hangs from and what its part is
-// (three numbers for each corner)
+// (four numbers for each corner)
 function joined(shapes) {
   const count = shapes.reduce((n, s) => n + s.geo.attributes.position.count, 0);
-  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), uv = new Float32Array(count * 2), part = new Float32Array(count * 3);
+  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), uv = new Float32Array(count * 2), part = new Float32Array(count * 4);
   const bone = new Uint16Array(count * 4), weight = new Float32Array(count * 4), index = [];
   let at = 0;
   for (const s of shapes) {
     const g = s.geo, n = g.attributes.position.count;
     pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); uv.set(g.attributes.uv.array, at * 2);
-    for (let k = 0; k < n; k++) { bone[(at + k) * 4] = s.joint; weight[(at + k) * 4] = 1; part.set(s.part, (at + k) * 3); }
+    for (let k = 0; k < n; k++) { bone[(at + k) * 4] = s.joint; weight[(at + k) * 4] = 1; part.set(s.part, (at + k) * 4); }
     for (const i of g.index.array) index.push(at + i);
     at += n; g.dispose();
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4)); geo.setAttribute('part', new THREE.BufferAttribute(part, 3));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4)); geo.setAttribute('part', new THREE.BufferAttribute(part, 4));
   geo.setIndex(index);
   return geo;
 }
@@ -48,8 +48,8 @@ function joined(shapes) {
 // 3.0 m and far too thin: dark suit, bronze egg head, long bronze hands that end at the knees.
 // It is one mesh with one material (R137): its eight shapes are joined, each hanging from its joint (a bone), so it is one
 // picture call an eye and one shadow call where it was eight of each. The suit and the bronze are two colours of the one
-// material, told apart by three numbers each corner carries (`part`: what it gives off, how rough it is, 0 for cloth and 1
-// for metal).
+// material, told apart by four numbers each corner carries (`part`: what it gives off, how rough it is, 0 for cloth and 1
+// for metal, 1 where a shadow falls on it and 0 where none does: the head took no shadow as a mesh of its own and takes none now).
 // S: config/rules.json stage.statue: the suit's and the bronze's colour and the size of a hand (R135). The finger tips stay
 // where they were: a longer hand takes its length from the sleeve. floor: the bronze takes the floor of light, the suit not.
 function statue(H, S) {
@@ -59,7 +59,7 @@ function statue(H, S) {
   // its name, its joint's name (`joint`) and the joint itself (`on`), a box's width, height and depth or a ball's three half
   // widths, and where its middle is from the joint. One shape to a joint (nine joints: the neck carries none). Each shape is a
   // closed skin of its own; the eight are not welded into one.
-  const shapes = [], CLOTH = [0.05, 0.75, 0], METAL = [0.18, 0.75, 1], HEAD = [0.18, 0.6, 1];
+  const shapes = [], CLOTH = [0.05, 0.75, 0, 1], METAL = [0.18, 0.75, 1, 1], HEAD = [0.18, 0.6, 1, 0];
   const box = (name, j, w, h, d, y, part) => shapes.push({ name, on: j, box: [w, h, d], at: [0, y, 0], geo: new THREE.BoxGeometry(w, h, d).translate(0, y, 0), part });
   const body = joint('body', 0, hip, 0, root);                                              // leans and sways from the hips
   box('body', body, 0.36, sh - hip + 0.04, 0.2, (sh - hip) / 2, CLOTH);
@@ -74,11 +74,15 @@ function statue(H, S) {
   const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75, emissive: '#ffffff', emissiveIntensity: 1 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uStatueCloth = cloth; sh.uniforms.uStatueMetal = metal;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 part;\nvarying vec3 vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStatueCloth;\nuniform vec3 uStatueMetal;\nvarying vec3 vPart;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 part;\nvarying vec4 vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStatueCloth;\nuniform vec3 uStatueMetal;\nvarying vec4 vPart;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 statueOwn = mix( uStatueCloth, uStatueMetal, vPart.z );\ndiffuseColor.rgb *= statueOwn;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vPart.y;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= statueOwn * vPart.x;');
+    // a light's shadow falls on a corner only where its fourth number says so (three's own lines, with that one word widened)
+    const lights = '#include <lights_fragment_begin>', word = '&& receiveShadow )', chunk = THREE.ShaderChunk.lights_fragment_begin;
+    if (!sh.fragmentShader.includes(lights) || !chunk.includes(word)) throw new Error('the Statue\'s shadows do not fit this version of three: missing "' + lights + '" or "' + word + '"');
+    sh.fragmentShader = sh.fragmentShader.replace(lights, chunk.replaceAll(word, '&& receiveShadow && vPart.w > 0.5 )'));
   };
   mat.customProgramCacheKey = () => 'the Statue stand-in';
   // R135: the floor of light the walls take on the Play settings (src/core/play.js floorLit) reaches the bronze and not the suit:
