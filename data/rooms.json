@@ -1,7 +1,7 @@
 {
  "antiq": {
   "air": {
-   "bytes": 64669,
+   "bytes": 64672,
    "cells": [
     17,
     7,
@@ -13,8 +13,8 @@
     13
    ],
    "one": "rooms/antiq_air.exr",
-   "room_sha256": "9be44cceb070279e51fc0d9c8b3ad9510fe78557c3cbdf3003b96aa9c397fc62",
-   "sha256": "fda907ce54d26b960419e3cd3db3a0faafc110129ab4a909a3485419aa7544ca",
+   "room_sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
+   "sha256": "bf3eb92b8c0d1d3b36f3a956eb07846debd9f2069db1a8e777b5a8f58ae2e288",
    "size": [
     17,
     6.41667,
@@ -41,7 +41,7 @@
    "tomb_roof",
    "wall_cases"
   ],
-  "bytes": 112052,
+  "bytes": 287308,
   "cover": 0.3,
   "file": "rooms/antiq.glb",
   "lamps": [
@@ -78,17 +78,37 @@
    }
   ],
   "light": {
-   "bytes": 994535,
+   "bytes": 966321,
    "one": "rooms/antiq_light.exr",
-   "room_sha256": "9be44cceb070279e51fc0d9c8b3ad9510fe78557c3cbdf3003b96aa9c397fc62",
+   "room_sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
    "samples": 64,
-   "sha256": "8d823bbc3393b6849abab00da8c029182bc22599cc283c38d75d5cc46ecae48c",
+   "sha256": "a3e937c024a0c4325a40d6237ed9f243e5fec1686a667d12c5037a990028ae0f",
    "size": 512
   },
+  "own": {
+   "colossal_head": "stand-in",
+   "jackals": "stand-in",
+   "mummy": "stand-in",
+   "relief_wall": "rough",
+   "sarcophagus": "rough",
+   "shrine": "rough",
+   "stand_under_N22": "rough",
+   "table_under_N23": "rough",
+   "wall_cases": "rough",
+   "winged_bull": "stand-in"
+  },
   "own_furniture": [
+   "colossus",
+   "jackal_e",
+   "jackal_w",
+   "lamassu",
+   "relief",
+   "sarcophagus",
+   "shrine",
    "tomb1",
    "tomb4",
-   "tomb5"
+   "tomb5",
+   "wall_cases"
   ],
   "parts": [
    "case",
@@ -109,7 +129,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "9be44cceb070279e51fc0d9c8b3ad9510fe78557c3cbdf3003b96aa9c397fc62",
+  "sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
   "shape": {
    "box": [
     43.15,
@@ -131,7 +151,7 @@
  },
  "armour": {
   "air": {
-   "bytes": 63755,
+   "bytes": 63753,
    "cells": [
     17,
     7,
@@ -143,8 +163,8 @@
     13
    ],
    "one": "rooms/armour_air.exr",
-   "room_sha256": "19391eea86fae2a6b2db2bf3ffcf9a6d87c31e4b1e9b554f47e1681b5882dad2",
-   "sha256": "e62874cff6c008b89e81250bf547f9d26d5711fa1707f0982d023a6b12b79468",
+   "room_sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
+   "sha256": "119bd405002ab59c591afc51d503fa9575bc60a331c18b0c1fecd9ba61ba7b7e",
    "size": [
     17,
     6.41667,
@@ -188,11 +208,11 @@
    }
   ],
   "light": {
-   "bytes": 1027339,
+   "bytes": 1027524,
    "one": "rooms/armour_light.exr",
-   "room_sha256": "19391eea86fae2a6b2db2bf3ffcf9a6d87c31e4b1e9b554f47e1681b5882dad2",
+   "room_sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
    "samples": 64,
-   "sha256": "29ad9ec39679a0ac6d54684344a3438a563bb6e87f7eda8485cb020fd73cc790",
+   "sha256": "3eb0a7e886befdf787e9d071f4a226c9b69a69dc9da9e64d0fb5f9c280ee7380",
    "size": 512
   },
   "own": {
@@ -238,7 +258,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "19391eea86fae2a6b2db2bf3ffcf9a6d87c31e4b1e9b554f47e1681b5882dad2",
+  "sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
   "shape": {
    "box": [
     0.15,
@@ -562,7 +582,7 @@
  },
  "lobby": {
   "air": {
-   "bytes": 43789,
+   "bytes": 43785,
    "cells": [
     20,
     7,
@@ -574,8 +594,8 @@
     30
    ],
    "one": "rooms/lobby_air.exr",
-   "room_sha256": "a092d7901ff1087927f014870166c8798300228212b71dc216036138768348af",
-   "sha256": "810fc18513d7a6804a7c7408b33bee2c50bc8a65a22126fe5fede5ef46caf18c",
+   "room_sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
+   "sha256": "ab189125f00f715ecd78ca9eef4dc0b70e63f287ffe1038f18427bd9b8e69fe7",
    "size": [
     20,
     6.41667,
@@ -593,11 +613,11 @@
   "cover": 0.3,
   "file": "rooms/lobby.glb",
   "light": {
-   "bytes": 906458,
+   "bytes": 906659,
    "one": "rooms/lobby_light.exr",
-   "room_sha256": "a092d7901ff1087927f014870166c8798300228212b71dc216036138768348af",
+   "room_sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
    "samples": 64,
-   "sha256": "16769ac0b7161920040982ba821b5feaef2ae3638b0a508ee699678cae526ae0",
+   "sha256": "9a2cf335c4667542b89e5328db190ca41b6ff0d433259f4b1e1d705bb2d4ef20",
    "size": 512
   },
   "own": {
@@ -634,7 +654,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "a092d7901ff1087927f014870166c8798300228212b71dc216036138768348af",
+  "sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
   "shape": {
    "box": [
     20.15,

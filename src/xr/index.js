@@ -388,7 +388,7 @@ export function installXR(o) {
       body: { eye: b.eye, standing: b.standing, crouched: b.crouched, low: b.low, pace: b.pace, following: b.following, followed: { ...b.followed }, lean: b.lean, dark: b.dark, look: deg(b.look), turned: deg(b.turned), hx: b.hx, hz: b.hz },
       wish: { pace: wish.pace, turn: wish.turn, crouch: wish.crouch, flashlight: wish.flashlight, grab: wish.grab, use: wish.use, tablet: wish.tablet, hands: (wish.hands.left ? 1 : 0) + (wish.hands.right ? 1 : 0) },
       asked: source.asked, intent: source.last, thrown: source.thrown, swing: { ...wish.swing },
-      hands: { near: hands.state.near, canTake: hands.state.canTake, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
+      hands: { near: hands.state.near, canTake: hands.state.canTake, buzz: { ...hands.state.buzz }, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
         tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt },
       veil: { ...veil.state, cut },
       hide: { ...hide.state, look: deg(hide.state.look) },
