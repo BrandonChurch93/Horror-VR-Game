@@ -5,8 +5,8 @@
 # height of it: the shelving in the painted metal (the builder's part for the map's kind `rack`), each run closed at
 # its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak, closed too. The
 # wardrobe (the hiding spot H3) and the small crate stay the builder's plain solids in oak; the five figures under
-# dust sheets (the hiding spot H4 is among them) are a cone with a rounded head each, in the wall's plaster. Four
-# surfaces.
+# dust sheets (the hiding spot H4 is among them) are shaped here too, in the wall's plaster: each closed to the map's
+# circle from the floor up to 1.76 m, the cloth closing over a head above that. Four surfaces.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -27,8 +27,12 @@ OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
 # Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more). The wardrobe (H3) is
 # not in this list: a hide's furniture is not shaped until that is ruled (request R169). Nor is the small crate,
 # which is one of the five things the game's state moves (request R157).
+# The five figures under dust sheets are in the list since Dec 13, 2026 (ruled by the lead that day: a piece whose
+# whole outline stops sight in data/sight.u8 stays closed to its outline up to 1.75 m at the least; the builder's
+# own cone narrows to half its width under the head and lets lines by that the rules stop). They are not made
+# hollow, and nothing is cut into them.
 OWN_FURNITURE = ('rack_n0', 'rack_n1', 'rack_n2', 'rack_n3', 'rack_s0', 'rack_s1', 'rack_s2', 'rack_s3', 'rack_s4',
-                 'crate_pile')
+                 'crate_pile', 'sheeted0', 'sheeted1', 'sheeted2', 'sheeted3', 'sheeted4')
 
 
 def pieces(R):
@@ -86,6 +90,56 @@ def pieces(R):
                 uvs = [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts]
                 S.quad(mat, pts, uvs, want)
 
+    import math
+    unit = R['unit']
+
+    def drape(mat, cx, cz, rings, sides, folds, power=0.5):
+        """A cloth that hangs over something: rings from the hem up, each (height, half its size west to east,
+        half its size north to south, how deep its folds are), round the middle (cx, cz). A ring is a rectangle
+        with round corners (power 0.5) or an ellipse (power 1); a fold pulls it in, never out, so the hem given is
+        the furthest the cloth reaches. The
+        last ring may have no size one way: the cloth then closes on a line (a ridge) or a point. One patch of the
+        baked light, the cloth unrolled; the shading runs smooth over it."""
+        grid = []
+        for y, ax, az, amp in rings:
+            row = []
+            for i in range(sides):
+                t = 2 * math.pi * i / sides
+                c, s = math.cos(t), math.sin(t)
+                k = 1.0 - amp * 0.5 * (1.0 - math.cos(folds * t))
+                row.append((cx + k * ax * math.copysign(abs(c) ** power, c), y, cz + k * az * math.copysign(abs(s) ** power, s)))
+            grid.append(row)
+        n = len(grid)
+
+        def normal(j, i):
+            a, b = grid[j][(i + 1) % sides], grid[j][(i - 1) % sides]
+            u, d = grid[min(j + 1, n - 1)][i], grid[max(j - 1, 0)][i]
+            p, q = tuple(a[k] - b[k] for k in range(3)), tuple(u[k] - d[k] for k in range(3))
+            v = (p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0])
+            out = (grid[j][i][0] - cx, 0.35, grid[j][i][2] - cz)          # out from the middle and a little up
+            if v[0] * v[0] + v[1] * v[1] + v[2] * v[2] < 1e-12:
+                return unit(out)
+            if v[0] * out[0] + v[1] * out[1] + v[2] * out[2] < 0:
+                v = (-v[0], -v[1], -v[2])
+            return unit(v)
+        girth = [0.0]                                                    # the hem unrolled: how far round each point is
+        for i in range(sides):
+            a, b = grid[0][i], grid[0][(i + 1) % sides]
+            girth.append(girth[-1] + math.dist(a, b))
+        rise = [0.0]                                                     # how far up the cloth each ring is
+        for j in range(1, n):
+            rise.append(rise[-1] + max(math.dist(grid[j][i], grid[j - 1][i]) for i in range(sides)))
+        S.patch()
+        for j in range(n - 1):
+            for i in range(sides):
+                k = (i + 1) % sides
+                pts = [grid[j][i], grid[j][k], grid[j + 1][k], grid[j + 1][i]]
+                ns = [normal(j, i), normal(j, k), normal(j + 1, k), normal(j + 1, i)]
+                lay = [(girth[i], rise[j]), (girth[i + 1], rise[j]), (girth[i + 1], rise[j + 1]), (girth[i], rise[j + 1])]
+                mid = [sum(p[q] for p in pts) / 4 for q in range(3)]
+                S.quad(mat, pts, [(a + cx, b + cz) for a, b in lay], (mid[0] - cx, 0.35, mid[2] - cz), ns=ns, lay=lay)
+        S.done()
+
     # ---- the shelving (the map's nine `rack_*`: each 0.8 m deep, 2.2 m long and 2.4 m high, its length north to
     # south), in the room's painted metal. A run is shelving from both of its long sides: an end panel at each end,
     # the full depth and height; a panel down its middle from end to end, its back from either side; a plinth, three
@@ -140,3 +194,16 @@ def pieces(R):
     crate(x0, 0.0, za, xa, 0.66, zb, False); crate(xa, 0.0, za, x1, 0.66, zb, False); shut(0.0, 0.66, x=xa)       # the lowest layer
     crate(x0, 0.66, za, x1, 1.30, zm, False); crate(x0, 0.66, zm, x1, 1.30, zb, False); shut(0.66, 1.30, z=zm)    # the second
     crate(x0, 1.30, za, xb, h, zb, True); crate(xb, 1.30, za, x1, 1.76, zb, True); shut(1.30, 1.76, x=xb)         # the top layer
+
+    # ---- the five figures under dust sheets (the map's `sheeted0` to `sheeted4`: each a circle 0.36 m in radius,
+    # 1.9 m high), in the wall's plaster. Each stops sight in the game's rules over its whole circle, so it is
+    # closed to that circle from the floor up to 1.76 m (ruled by the lead Dec 13, 2026: the outline whole by the
+    # plainest means): a drum of 16 sides. Above that the cloth closes over a head, 14 cm of it. The hiding spot H4
+    # stands among them; none of them is hollow, and all five are alike.
+    for f in [f for f in R['M']['furn'] if f['room'] == 'storage' and f['kind'] == 'sheet']:
+        r, h = f['r'], f['h']
+        top = h - 1.76
+        drape('plaster', f['cx'], f['cy'],
+              [(0.0, r, r, 0.0), (0.88, r, r, 0.0), (1.76, r, r, 0.0), (1.76 + top * 0.34, r * 0.62, r * 0.62, 0.0),
+               (1.76 + top * 0.67, r * 0.36, r * 0.36, 0.0), (1.76 + top * 0.94, r * 0.17, r * 0.17, 0.0),
+               (h, 0.0, 0.0, 0.0)], 16, 4, 1.0)
