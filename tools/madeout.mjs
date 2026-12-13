@@ -1,5 +1,6 @@
 // node tools/madeout.mjs [--tier desktop|quest] [--who statue,lamp,listener] [--only staff,storage] [--far 5] [--dist] [--tag name]
 // node tools/madeout.mjs --hides H19,H22|all [--tier ...] [--who ...] [--at 6,3] [--tag name]      from inside hiding spots instead
+// node tools/madeout.mjs ... --set stage.hide.dim=0,stage.hide.band.2=76      with numbers of config/rules.json set for the measure (test only)
 // R135: can a creature's stand-in of the night be made out with the flashlight off, room by room? In a night, each creature
 // is stood (window.__game.stand, for tests only) on the floor of a room, the player is stood `far` metres from it, facing it,
 // with the flashlight off, and the picture with it is held against the picture with it left out.
@@ -23,7 +24,8 @@ import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3' });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '' });
+const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
 const isFree = (x, z) => { const i = Math.floor(x / nav.res), j = Math.floor(z / nav.res); return i >= 0 && j >= 0 && i < nav.NX && j < nav.NY && free[j * nav.NX + i] === 1; };
@@ -83,6 +85,7 @@ try {
     const P = await playing(page), { G } = P;
     await P.click();
     if (!(await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20)).ok) throw new Error('the night did not start');
+    for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
     for (const id of ids) { await G((id) => window.__game.stand(id, 0, 0), id); await G((id) => window.__game.stand(id), id); }      // puts every wake off for the night
     const shot = async (file) => { await P.pass(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
     const flashlight = async (want) => { if ((await G(() => window.__game.night().player.flashlight)) !== want) { await P.tap('KeyF'); await P.within((w) => window.__game.night().player.flashlight === w, want, 5); } };
@@ -100,7 +103,7 @@ try {
     }
     if (errors.length) console.log(JSON.stringify({ pageErrors: errors.slice(0, 5) }));
     console.log(`MADE OUT with the flashlight off, ${a.tier}, ${far} m: ` + who.map((id) => `${id} ${made(rows, id)}`).join(', ') + (noPlace.length ? `; no place found in: ${noPlace.join(', ')}` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, far, checkersLine: 'squares >= 12 and by >= 16', noPlace, rows }, null, 1) + '\n');
+    fs.writeFileSync(path.join(ROOT, `out/madeout-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, far, checkersLine: 'squares >= 12 and by >= 16', noPlace, rows }, null, 1) + '\n');
   } else {
     const codes = map.hides.map((h) => h.code), want = a.hides === 'all' || a.hides === true ? codes : String(a.hides).split(','), dists = String(a.at).split(',').map(Number);
     // nights that between them have every wanted spot open (which spots are shut is the first thing a seed decides)
@@ -116,6 +119,7 @@ try {
       const P = await playing(page), { G } = P, until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
       await P.click();
       if (!(await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2))) throw new Error('the night did not start');
+      for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
       for (const id of ids) { await G((id) => window.__game.stand(id, 0, 0), id); await G((id) => window.__game.stand(id), id); }
       const things = await G(() => window.__game.things());
       const shot = async (file) => { await P.pass(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
@@ -155,7 +159,7 @@ try {
       await page.close();
     }
     console.log(`MADE OUT from inside the hiding spots, flashlight off, ${a.tier}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, checkersLine: 'squares >= 12 and by >= 16', plan, rows }, null, 1) + '\n');
+    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, checkersLine: 'squares >= 12 and by >= 16', plan, rows }, null, 1) + '\n');
   }
 } finally { await browser.close(); await site.close(); }
 process.exit(0);
