@@ -26,9 +26,32 @@
 # the BACK of the box the game draws for the camera (0.2 by 0.14 by 0.2 m at 40.5, 8.0, 29.5; `src/game/things.js`),
 # 3 cm over the box's middle so that it stays clear of the camera's red light. Nothing of it is in front of the box
 # or of the feed's lens (20 cm in front of the box, `src/game/tablet.js`). It joins `wood`, as the roof's bars do.
+# The posts and ropes of the roped dais (row 32 of the table of what the kit names and the rough rooms do not hold;
+# the lead's order of Dec 12, 10:54 PM MT, and its word of 10:59 PM): eight turned posts in `wood` standing ON the
+# dais, 9 cm inside its edge, 0.9 m tall, one at each corner and two more along each long side, and a rope from post
+# head to post head all the way round, in the wall's plaster (for cloth), in straight pieces that sag. All of it
+# stands inside the map's outline of the dais and under its height (`tall`, 3.6 m). Nothing of it falls or swings.
+# The globe (row 41; the map's `globe`, now this file's own piece): a turned foot and column, four arms up to a flat
+# horizon ring, and in the ring a ball on a pin that leans 23.5 degrees, all in `wood`, inside the map's circle
+# (0.7 m across the half) and height (1.6 m). No map of the world is on the ball: a rough room has no picture sheet.
+# What lies in the four specimen cases (row 38): STAND-INS, seven small things a case on the top of its wooden base
+# and under its glass (skulls, long bones, coiled shells, eggs, horns, lumps of stone, in the wall's plaster, on
+# small rests of `wood`), and a small card leaning in front of each. The kit names none of them; the choice is this
+# file's.
+# The stags of the west diorama (row 35): STAND-INS as the wolves are, plain solids in the wall's plaster: two stags
+# with antlers that face each other and one hind without, her head down. They stand on the diorama's ground (the top
+# of its wooden base, 0.9 m up) and stay under its glass (2.8 m). How many the kit means is UNKNOWN; three is this
+# file's choice.
+# The dioramas' ground (row 36): a few low mounds, stones and one fallen branch on the top of each base, in the
+# wall's plaster. In the wolves' diorama they lie at the back and at its west end, none within 1.5 m of where the
+# hidden player stands (H16) and none on the way in from the east. The painted backs are not made: no picture sheet.
+# The blocks and bars of each stag, of each case and of each diorama's ground lie in ONE patch of the baked light
+# sheet for each (`solid` and `rod` below), not one patch a face: the hall's sheet is the thinnest of the rooms.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
-OWN = {'skeleton': 'stand-in', 'wolves': 'stand-in', 'camera_bracket': 'rough'}
+OWN_FURNITURE = ('globe',)
+OWN = {'skeleton': 'stand-in', 'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
+       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough'}
 
 
 def pieces(R):
@@ -97,6 +120,12 @@ def pieces(R):
         run([(head[0] - 0.26, head[1] - 0.55, zc + s * 0.14), (x0 + 0.52, 1.75, zc + s * 0.34),
              (x0 + 0.26, 1.18, zc + s * 0.46), (x0 + 0.20, 1.42, zc + s * 0.30)], [0.07, 0.055, 0.04])
     wolves(R)
+    LAID.clear()
+    dais_ropes(R, dais)
+    globe(R)
+    specimens(R)
+    stags(R)
+    ground(R)
     # camera C2's bracket on the south wall
     c = next(q for q in R['M']['cams'] if q['code'] == 'C2')
     wall = max(r[3] for r in R['ROOM']['rects']) - R['T']  # the south wall's face
@@ -129,3 +158,246 @@ def wolves(R):
         for s in (-0.055, 0.055):                           # the ears
             blk(hf - 0.05, hy + 0.115, s, 0.02, 0.045, 0.028, 'y')
         tube(M, at(-0.38, 0.66), at(-0.66, 0.36), 0.05, 8, 'b')         # the tail, hanging
+
+
+# ---- rooms-b-16: the dais' ropes, the globe, the cases' contents, the stags, the dioramas' ground ----
+import math
+UP = (0.0, 1.0, 0.0)
+ROW, GAP = 2.4, 0.15       # a named patch is laid out in rows this long, with this much between two faces (metres)
+LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def held(pts, keep, what):
+    """Every corner lies inside keep = (x0, x1, top, z0, z1): the map's outline and height of the piece it belongs to."""
+    if keep:
+        for p in pts:
+            assert keep[0] <= p[0] <= keep[1] and p[1] <= keep[2] and keep[3] <= p[2] <= keep[4], '%s leaves its outline at %r' % (what, (p,))
+
+
+def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
+    """A block at any angle, as the builder's obox (middle c, three axes at right angles, half its size along each;
+    skip names the faces left out), but all its faces join the patch `name` of the light sheet."""
+    axes, half = (ax, ay, az), (hx, hy, hz)
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for sign, nm in ((-1, 'xyz'[a]), (1, 'XYZ'[a])):
+            if nm in skip:
+                continue
+            s = [0, 0, 0]
+            s[a] = sign
+            pts = []
+            for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                s[b], s[d] = sb, sd
+                pts.append(tuple(c[q] + sum(axes[m][q] * s[m] * half[m] for m in range(3)) for q in range(3)))
+            held(pts, keep, name)
+            w, h = 2 * half[b], 2 * half[d]
+            u, v, off = place(name, mat, w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+            R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay, patch=name)
+
+
+def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
+    """A bar from a to b, round (six sides or more, shaded round) or square (four), unrolled into the patch `name`.
+    caps: 'a', 'b': that end is closed; a closed end takes the light at its rim."""
+    d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    L = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+    w = (d[0] / L, d[1] / L, d[2] / L)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = (w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0])
+    n = math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2])
+    u = (u[0] / n, u[1] / n, u[2] / n)
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    ring = []
+    for i in range(sides + 1):
+        t = 2 * math.pi * ((i % sides) + (0.5 if sides == 4 else 0.0)) / sides
+        cs, sn = math.cos(t), math.sin(t)
+        ring.append((u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn))
+    g = 2 * math.pi * r / sides
+    cu, cv, off = place(name, mat, g * sides, L)
+    tex = lambda lay: [(p + off[0], q + off[1]) for p, q in lay]
+    pt = lambda e, q: (e[0] + q[0] * r, e[1] + q[1] * r, e[2] + q[2] * r)
+    for i in range(sides):
+        d0, d1 = ring[i], ring[i + 1]
+        pts = [pt(a, d0), pt(a, d1), pt(b, d1), pt(b, d0)]
+        held(pts, keep, name)
+        lay = [(cu + g * i, cv), (cu + g * (i + 1), cv), (cu + g * (i + 1), cv + L), (cu + g * i, cv + L)]
+        R['S'].quad(mat, pts, tex(lay), (d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2]), ns=[d0, d1, d1, d0] if sides > 4 else None, lay=lay, patch=name)
+    for end, e, out, at in (('a', a, (-w[0], -w[1], -w[2]), cv), ('b', b, w, cv + L)):
+        if end in caps:
+            for i in range(sides):
+                lay = [(cu + g * i, at), (cu + g * (i + 1), at), (cu + g * (i + 0.5), at), (cu + g * (i + 0.5), at)]
+                R['S'].quad(mat, [pt(e, ring[i]), pt(e, ring[i + 1]), e, e], tex(lay), out, lay=lay, patch=name)
+
+
+def dais_ropes(R, dais):
+    """Eight posts on the dais and a rope round them (see the head of this file)."""
+    top, inn, tall = dais['h'], 0.09, 0.9
+    xa, xb, za, zb = dais['x0'] + inn, dais['x1'] - inn, dais['y0'] + inn, dais['y1'] - inn
+    keep = (dais['x0'], dais['x1'], dais['tall'], dais['y0'], dais['y1'])
+    xs = [xa + (xb - xa) * i / 3 for i in range(4)]
+    round_ = [(x, za) for x in xs] + [(x, zb) for x in reversed(xs)]          # the eight posts, in a ring
+    for x, z in round_:
+        R['lathe']('wood', (x, top, z), R['AY'], [(0.07, 0.0), (0.07, 0.03), (0.032, 0.07), (0.026, tall - 0.14), (0.046, tall - 0.10),
+                                                  (0.046, tall - 0.05), (0.0, tall)], 8, True, True)
+    hang = top + tall - 0.09
+    for (x0, z0), (x1, z1) in zip(round_, round_[1:] + round_[:1]):
+        span = math.hypot(x1 - x0, z1 - z0)
+        n, sag = (4, 0.13) if span < 3.0 else (6, 0.22)
+        at = lambda i: (x0 + (x1 - x0) * i / n, hang - sag * (1.0 - (2.0 * i / n - 1.0) ** 2), z0 + (z1 - z0) * i / n)
+        for i in range(n):
+            rod(R, 'plaster', 'dais ropes', at(i), at(i + 1), 0.016, 6, '', keep)
+
+
+def globe(R):
+    """The globe: a foot and column, four arms, a flat horizon ring, the ball on a leaning pin (the head of this file)."""
+    f = R['furn']('globe')
+    cx, cz, r, h = f['cx'], f['cy'], f['r'], f['h']
+    assert r >= 0.7 and h >= 1.6, 'the globe is made for the map\'s circle of 0.7 m and height of 1.6 m'
+    W = 'wood'
+    keep = (cx - r, cx + r, h, cz - r, cz + r)
+    R['lathe'](W, (cx, 0.0, cz), R['AY'], [(0.36, 0.0), (0.36, 0.04), (0.30, 0.07), (0.10, 0.10), (0.07, 0.16), (0.07, 0.40),
+                                           (0.10, 0.46), (0.10, 0.50), (0.0, 0.50)], 12, True, True)
+    ring_y, mid = 1.02, 1.06
+    for i in range(4):                                       # four arms: out under the ball, then up to the ring
+        t = math.pi / 4 + i * math.pi / 2
+        arm = lambda q, y: (cx + q * math.cos(t), y, cz + q * math.sin(t))
+        rod(R, W, 'globe', arm(0.09, 0.44), arm(0.62, 0.80), 0.022, 6, '', keep)
+        rod(R, W, 'globe', arm(0.62, 0.79), arm(0.62, ring_y), 0.022, 6, '', keep)
+    R['lathe'](W, (cx, 0.0, cz), R['AY'], [(0.56, ring_y), (0.68, ring_y), (0.68, ring_y + 0.04), (0.56, ring_y + 0.04), (0.56, ring_y)], 20, False)
+    lean = math.radians(23.5)
+    w = (math.sin(lean), math.cos(lean), 0.0)
+    br = 0.50
+    R['lathe'](W, (cx, mid, cz), w, [(br * math.sin(math.pi * i / 8), -br * math.cos(math.pi * i / 8)) for i in range(9)], 16)
+    pin = lambda q: (cx + w[0] * q, mid + w[1] * q, cz + w[2] * q)
+    rod(R, W, 'globe', pin(-0.54), pin(-0.49), 0.015, 6, 'a', keep)
+    rod(R, W, 'globe', pin(0.49), pin(0.54), 0.015, 6, 'b', keep)
+
+
+# what lies in each case, west to east: (what, how large against the usual)
+CASES = {
+    'case_h0': (('skull', 1.0), ('bone', 1.0), ('bone', 0.8), ('horn', 1.0), ('stone', 1.0), ('egg', 0.9), ('shell', 1.0)),
+    'case_h1': (('shell', 1.0), ('shell', 0.7), ('stone', 0.8), ('stone', 1.1), ('egg', 0.7), ('egg', 1.1), ('horn', 0.8)),
+    'case_h2': (('egg', 0.6), ('egg', 0.9), ('egg', 1.2), ('skull', 0.9), ('horn', 1.1), ('bone', 1.0), ('stone', 0.9)),
+    'case_h3': (('stone', 1.0), ('shell', 0.9), ('skull', 1.1), ('bone', 0.9), ('horn', 0.7), ('horn', 1.0), ('egg', 1.0)),
+}
+
+
+def specimens(R):
+    """Seven stand-in specimens in each of the four cases and a card in front of each (the head of this file)."""
+    P, W, AX, AZ = 'plaster', 'wood', R['AX'], R['AZ']
+    for fid in sorted(CASES):
+        f = R['furn'](fid)
+        b = min(0.9, f['h'] * 0.4)                           # the top of the case's base, as the shared builder makes it
+        zc, name = (f['y0'] + f['y1']) / 2, fid
+        keep = (f['x0'] + 0.05, f['x1'] - 0.05, f['h'] - 0.05, f['y0'] + 0.05, f['y1'] - 0.05)
+        n = len(CASES[fid])
+        for i, (what, k) in enumerate(CASES[fid]):
+            x = f['x0'] + 0.33 + (f['x1'] - f['x0'] - 0.66) * i / (n - 1)
+            blk = lambda mat, dx, y, dz, hx, hy, hz, skip='y', ax=AX, az=AZ: solid(R, mat, name, (x + dx, b + y, zc + dz), ax, UP, az, hx, hy, hz, skip, keep)
+            turn = math.radians(25.0 + 40.0 * i)
+            TX, TZ = (math.cos(turn), 0.0, math.sin(turn)), (-math.sin(turn), 0.0, math.cos(turn))
+            if what == 'skull':
+                r = 0.10 * k
+                R['ball'](P, (x, b + r * 0.96, zc - 0.03), r, 8, 4)
+                blk(P, 0.0, r * 0.55, r * 0.95 - 0.03, r * 0.6, r * 0.45, r * 0.5)                     # the face, towards the south
+            elif what == 'egg':
+                r = 0.07 * k
+                blk(W, 0.0, 0.012, 0.0, r * 0.7, 0.012, r * 0.7)                                       # its rest
+                R['ball'](P, (x, b + 0.02 + r, zc), r, 8, 4)
+            elif what == 'shell':                                                                      # a coiled shell: a disc that leans back on a rest
+                r = 0.15 * k
+                lean = (0.0, 0.45, 0.893)
+                R['lathe'](P, (x, b + r * 0.893 + 0.02 * 0.45 + 0.004, zc + 0.03), lean, [(0.0, -0.02), (r * 0.86, -0.02), (r, 0.0), (r * 0.86, 0.02), (0.0, 0.02)], 10)
+                blk(W, 0.0, r * 0.45, -0.035 - r * 0.2, 0.03, r * 0.45, 0.02)
+            elif what == 'bone':
+                ln = 0.17 * k
+                a, c = (x - TX[0] * ln, b + 0.062, zc - TX[2] * ln), (x + TX[0] * ln, b + 0.062, zc + TX[2] * ln)
+                rod(R, P, name, a, c, 0.02, 6, '', keep)
+                for e in (a, c):                                                                       # its two knobs, and a rest under each end
+                    solid(R, P, name, e, TX, UP, TZ, 0.03, 0.03, 0.036, '', keep)
+                    solid(R, W, name, (e[0] - TX[0] * 0.06 * (1 if e is c else -1), b + 0.02, e[2] - TX[2] * 0.06 * (1 if e is c else -1)), TX, UP, TZ, 0.015, 0.02, 0.05, 'y', keep)
+            elif what == 'horn':
+                blk(W, 0.0, 0.012, 0.0, 0.065 * k, 0.012, 0.065 * k)
+                R['lathe'](P, (x, b + 0.024, zc), R['AY'], [(0.05 * k, 0.0), (0.036 * k, 0.12 * k), (0.0, 0.30 * k)], 8)
+            else:                                                                                      # a lump of stone, turned on its place
+                solid(R, P, name, (x, b + 0.06 * k, zc), TX, UP, TZ, 0.11 * k, 0.085 * k, 0.085 * k, 'y', keep)
+            # the card: a small board that leans back, in front of the thing on the south side
+            solid(R, P, name, (x, b + 0.028, f['y1'] - 0.14), AX, (0.0, 0.866, -0.5), (0.0, 0.5, 0.866), 0.045, 0.03, 0.004, 'y', keep)
+
+
+def deer(R, name, cx, cz, turn, k, head, antlers, ground, keep):
+    """One stand-in deer: its body's middle on the map, the way it faces in degrees (0 east, 90 south), its size
+    against a body 1.0 m long, how the head is carried, and whether it has antlers."""
+    a = math.radians(turn)
+    F, Sd, M = (math.cos(a), 0.0, math.sin(a)), (-math.sin(a), 0.0, math.cos(a)), 'plaster'
+    at = lambda f, y, s=0.0: (cx + (F[0] * f + Sd[0] * s) * k, ground + y * k, cz + (F[2] * f + Sd[2] * s) * k)
+    blk = lambda f, y, s, hf, hy, hs, skip='': solid(R, M, name, at(f, y, s), F, UP, Sd, hf * k, hy * k, hs * k, skip, keep)
+    bar = lambda p, q, r, sides=6, caps='': rod(R, M, name, at(*p), at(*q), r * k, sides, caps, keep)
+    for f in (0.36, -0.40):                                  # four legs, from the ground into the body
+        for s in (-0.10, 0.10):
+            bar((f, 0.0, s), (f, 0.76, s), 0.042, 4)
+    blk(0.0, 0.92, 0.0, 0.50, 0.19, 0.14)                    # the body
+    blk(0.36, 0.97, 0.0, 0.19, 0.23, 0.165)                  # the chest and shoulders, 1.20 high
+    blk(-0.38, 0.95, 0.0, 0.17, 0.21, 0.16)                  # the haunches
+    n0, n1 = {'high': ((0.50, 1.08, 0.0), (0.74, 1.50, 0.0)), 'level': ((0.52, 1.05, 0.0), (0.86, 1.28, 0.0)),
+              'low': ((0.52, 0.98, 0.0), (0.84, 0.52, 0.0))}[head]
+    bar(n0, n1, 0.085)                                       # the neck
+    hf, hy = (n1[0] + 0.05, n1[1] - 0.06) if head == 'low' else (n1[0] + 0.06, n1[1] + 0.05)
+    blk(hf, hy, 0.0, 0.11, 0.085, 0.08)                      # the head
+    blk(hf + 0.19, hy - 0.03, 0.0, 0.09, 0.05, 0.05, 'x')    # the muzzle
+    for s in (-0.105, 0.105):                                # the ears, out to the sides
+        blk(hf - 0.07, hy + 0.09, s, 0.02, 0.05, 0.028, 'y')
+    bar((-0.55, 1.08, 0.0), (-0.64, 0.90, 0.0), 0.035, 4, 'b')                                         # the short tail
+    if antlers:
+        for s in (-1, 1):
+            base, fork, tip = (hf - 0.04, hy + 0.08, s * 0.06), (hf - 0.20, hy + 0.32, s * 0.26), (hf - 0.12, hy + 0.44, s * 0.33)
+            bar(base, fork, 0.022, 4)                        # the beam, in two pieces
+            bar(fork, tip, 0.018, 4, 'b')
+            bar(base, (hf + 0.14, hy + 0.20, s * 0.10), 0.016, 4, 'b')                                 # three tines
+            bar((hf - 0.12, hy + 0.20, s * 0.16), (hf + 0.02, hy + 0.36, s * 0.21), 0.016, 4, 'b')
+            bar(fork, (hf - 0.32, hy + 0.42, s * 0.30), 0.016, 4, 'b')
+
+
+def stags(R):
+    """Two stags and a hind in the west diorama (the head of this file)."""
+    f = R['furn']('diorama_w')
+    ground = min(0.9, f['h'] * 0.4)                          # the top of the diorama's base
+    keep = (f['x0'] + 0.04, f['x1'] - 0.04, f['h'] - 0.03, f['y0'] + 0.04, f['y1'] - 0.04)
+    deer(R, 'stag 0', 24.90, 13.95, 160.0, 0.92, 'high', True, ground, keep)
+    deer(R, 'stag 1', 21.90, 14.00, 15.0, 0.95, 'level', True, ground, keep)
+    deer(R, 'hind', 26.70, 14.10, 195.0, 0.84, 'low', False, ground, keep)
+
+
+def ground(R):
+    """Low mounds, stones and a fallen branch on the ground of the two dioramas (the head of this file)."""
+    P = 'plaster'
+    for fid, name, mounds, stones, branch in (
+            ('diorama_w', 'ground w', ((19.95, 13.62, 0.38, 0.22), (23.45, 13.52, 0.30, 0.16)),
+             ((20.60, 14.45, 0.22, 0.11, 0.15, 20.0), (27.00, 13.45, 0.18, 0.13, 0.14, 50.0), (25.60, 14.55, 0.14, 0.08, 0.11, 70.0)),
+             ((22.30, 14.62), (23.55, 14.56))),
+            ('diorama_e', 'ground e', ((32.95, 14.45, 0.25, 0.14),),
+             ((34.45, 13.47, 0.22, 0.12, 0.16, 15.0), (36.00, 13.50, 0.20, 0.10, 0.14, 65.0)), None)):
+        f = R['furn'](fid)
+        g = min(0.9, f['h'] * 0.4)
+        keep = (f['x0'] + 0.04, f['x1'] - 0.04, f['h'] - 0.03, f['y0'] + 0.04, f['y1'] - 0.04)
+        for x, z, r, h in mounds:
+            assert keep[0] <= x - r and x + r <= keep[1] and keep[3] <= z - r and z + r <= keep[4], 'a mound leaves %s' % fid
+            R['lathe'](P, (x, g, z), R['AY'], [(r, 0.0), (r * 0.82, h * 0.55), (r * 0.45, h * 0.92), (0.0, h)], 8)
+        for x, z, hx, hy, hz, turn in stones:
+            t = math.radians(turn)
+            solid(R, P, name, (x, g + hy * 0.6, z), (math.cos(t), 0.0, math.sin(t)), UP, (-math.sin(t), 0.0, math.cos(t)), hx, hy, hz, 'y', keep)
+        if branch:
+            (x0, z0), (x1, z1) = branch
+            rod(R, P, name, (x0, g + 0.07, z0), (x1, g + 0.07, z1), 0.075, 6, 'ab', keep)
+            rod(R, P, name, (x0 + (x1 - x0) * 0.6, g + 0.10, z0 + (z1 - z0) * 0.6), (x0 + (x1 - x0) * 0.6 + 0.22, g + 0.34, z0 + (z1 - z0) * 0.6 - 0.2), 0.03, 4, 'b', keep)
