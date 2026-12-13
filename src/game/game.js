@@ -235,7 +235,8 @@ export async function makeGame(o) {
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i) })),
+      // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     set: (path, value) => { if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },

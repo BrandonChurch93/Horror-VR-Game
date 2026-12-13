@@ -113,9 +113,9 @@ export const XR = {
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
-    inSpot: { gap: 0.01, beside: -0.12, turnAway: 55 },   // inside a hiding spot the prompt lies flat on the dark shell, outside its opening:
-                       // gap: m of black between the opening's soft edge and the board; beside: m over the eyes (negative is below) where the
-                       // board lies beside an upright gap; turnAway: degrees the head turns from a wall of the shell before the board moves to the wall it faces
+    inSpot: { gap: 0.01, turnAway: 55 },   // inside a hiding spot the prompt lies flat on the dark shell, under its opening (always under: xr-27):
+                       // gap: m of black between the opening's soft edge and the board;
+                       // turnAway: degrees the head turns from a wall of the shell before the board moves to the wall it faces
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
