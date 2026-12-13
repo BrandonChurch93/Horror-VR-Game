@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-13T01:21:11.901Z",
-  "commit": "d55f54e",
+  "when": "2026-12-13T03:08:52.035Z",
+  "commit": "bfdb6cc",
   "gpu": false,
   "rows": [
     {
@@ -16,14 +16,14 @@
       "texturesAtReady": 54,
       "texturesAtDawn": 54,
       "nightEnded": true,
-      "loadingStepMs": 41332,
-      "readyMsWith": 53047,
-      "readyMsWithout": 5567,
+      "loadingStepMs": 39232,
+      "readyMsWith": 52253,
+      "readyMsWithout": 5417,
       "errors": 0,
       "ok": true,
       "pictures": [
-        "395459652a4b67e7",
-        "2e57f3a1d8a5521a"
+        "fa948be22a9f7ff3",
+        "2717a080ab8c25ce"
       ],
       "night": {
         "night": 1,
@@ -70,14 +70,14 @@
       "texturesAtReady": 71,
       "texturesAtDawn": 71,
       "nightEnded": true,
-      "loadingStepMs": 27849,
-      "readyMsWith": 39824,
-      "readyMsWithout": 5740,
+      "loadingStepMs": 27599,
+      "readyMsWith": 39859,
+      "readyMsWithout": 5763,
       "errors": 0,
       "ok": true,
       "pictures": [
-        "87bc642c88d6e971",
-        "9ec1ecc2eb9d031b"
+        "c55bdfb344366884",
+        "413adae33a068cbf"
       ],
       "night": {
         "night": 1,
