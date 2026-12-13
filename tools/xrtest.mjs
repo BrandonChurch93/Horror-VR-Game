@@ -117,7 +117,9 @@ const LINES = {
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
-    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
+    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)',
+    'the size of a snap step is set in the headset, on a row of the tuning board', 'the speed of the smooth turn is set in the headset, on a row of the tuning board', 'the darkened edge is switched on and off in the headset, on a row of the tuning board',
+    'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
     'the Statue stands still while the hand\'s beam is on it, and comes when the hand points away (R27)', 'the catch: the creature is in the face wherever the player looks',
     'after the catch: black, then the title with the line on how the night ended', 'a night to 6 AM: the closing words, then the title with its line',
     'the catch, measured: how much of each eye the Statue\'s stand-in fills (R79)', 'the catch, measured: no part of the Statue\'s stand-in comes into the eyes at any step of the catch (R162)',
@@ -1219,6 +1221,90 @@ try {
         + `the row is on the page's own panel: ${onPage}; lines in the night's log for it: ${log1 - log0}`,
       'the row is the headset\'s own and no rule of the game. It holds until the page is loaded again: a visit starts with smooth turn unless the address says ?xrturn=snap. How a snap of 30 degrees feels is UNKNOWN: nobody on the build has a headset.');
     out.turn.chosen = { label: snapLabel, snap: left1, smoothAgain: rate2 };
+    await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
+  }
+
+  // ---- the rough comfort options chosen in the headset: three more rows of the board that are the headset's own ----
+  // The size of a snap, the speed of the smooth turn and the darkened edge could be set in the page's address alone
+  // (?xrsnap= ?xrturnspeed= ?xredge=1), which a player in a headset cannot write. The rows set the same numbers.
+  {
+    const wasAt = await state();
+    const L = { snapStep: 'Snap step, degrees', smooth: 'Smooth turn, degrees a second', edge: 'Darkened edge while a stick moves the view' };
+    const snapLabel = () => state().then((s) => s.tune.labels.find((l) => l.startsWith('Snap turn')) ?? '');
+    const num = () => xr(() => { const n = window.__gameXR.numbers; return { mode: n.turn.mode, snap: n.turn.snap, smooth: n.turn.smooth, edge: n.edge.on }; });
+    const logLines = () => xr(() => (window.__gameXR.log()?.changes ?? []).length);
+    // to a row by its words: up or down the board, whichever way it lies
+    const toRow = async (label) => {
+      let t = await state(); const want = t.tune.labels.indexOf(label), at = t.tune.labels.indexOf(t.tune.row?.label), dir = want < at ? -1 : 1;
+      for (let i = 0; i < 80 && want >= 0 && t.tune.row?.label !== label; i++) t = await flick(0, dir);
+      return t;
+    };
+    const boardUp = async () => { await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0); return after(2); };
+    const boardAway = async () => { await both2(1); const t = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2); return t; };
+    const onPage = await G((ls) => ls.filter((l) => document.getElementById('tuning')?.textContent.includes(l)).length, Object.values(L));
+    const n0 = await num(), log0 = await logLines();
+
+    // the board: the smooth turn one step faster, the edge on
+    const b0 = await boardUp(), has = Object.values(L).filter((l) => b0.tune.labels.includes(l)).length;
+    const sm0 = await toRow(L.smooth), sm1 = await flick(1, 0), n1 = await num();
+    const ed0 = await toRow(L.edge), ed1 = await press('left', 'trigger'), n2 = await num();
+    await boardAway();
+    const q0 = await after(1);                                     // at rest: the edge is clear
+    await stick('right', 1, 0); const t0 = await after(2), t1 = await after(30);
+    await shot('edge-on');                                         // the right stick held: the edge is dark, the middle clear
+    await stick('right', 0, 0); const q1 = await after(20);        // let go: clear again
+    await stick('left', 0, -1); const w1 = await after(20);        // walking darkens it as well
+    await stick('left', 0, 0); const q2 = await after(20);
+    const rateUp = (t0.body.turned - t1.body.turned) / ((t1.step - t0.step) / 60);
+
+    // the board again: the edge off, the smooth turn back; snap turn on, one snap a step larger
+    await boardUp();
+    await toRow(L.edge); const ed2 = await press('left', 'trigger');
+    await toRow(L.smooth); const sm2 = await flick(-1, 0);
+    await toRow(await snapLabel()); const sn0 = await press('left', 'trigger');
+    const ss0 = await toRow(L.snapStep), ss1 = await flick(1, 0), n3 = await num();
+    await shot('comfort-rows');                                    // the board with the headset's own rows on it
+    await boardAway();
+    const c0 = await after(1);
+    await stick('right', 1, 0); const c1 = await after(20);        // held to the right: one step, of the new size; the edge stays clear (it is off)
+    await stick('right', 0, 0); await after(1);
+    await stick('right', -1, 0); const c2 = await after(2);        // and one back to the left
+    await stick('right', 0, 0); await after(1);
+    const stepRight = c0.body.turned - c1.body.turned, stepLeft = c2.body.turned - c1.body.turned;
+
+    // the board a third time: the snap's size down to the least the board sets and back to what the visit began with; smooth turn again
+    await boardUp();
+    await toRow(L.snapStep); const lo = []; for (let i = 0; i < 4; i++) lo.push((await flick(-1, 0)).tune.row?.value);
+    const ss2 = await flick(1, 0);
+    await toRow(await snapLabel()); const sn1 = await press('left', 'trigger');
+    const end = await boardAway(), n4 = await num(), log1 = await logLines();
+    await stick('right', 1, 0); const m0 = await after(2), m1 = await after(30);
+    await stick('right', 0, 0); await after(1);
+    const rateBack = (m0.body.turned - m1.body.turned) / ((m1.step - m0.step) / 60);
+    const least = Math.min(...lo.filter(Number.isFinite));
+
+    check('the size of a snap step is set in the headset, on a row of the tuning board',
+      has === 3 && n0.snap === N.turn.snap && ss0.tune.row?.kind === 'number' && ss0.tune.row.label === L.snapStep && ss0.tune.row.value === n0.snap && ss1.tune.row?.value === n0.snap + 15 && n3.snap === n0.snap + 15 && n3.mode === 'snap'
+        && Math.abs(stepRight - (n0.snap + 15)) < 0.01 && Math.abs(stepLeft - (n0.snap + 15)) < 0.01
+        && lo.length === 4 && least === 15 && lo.at(-1) === 15 && ss2.tune.row?.value === n0.snap && n4.snap === n0.snap && n4.mode === n0.mode && !end.tune.open,
+      `the board has the row \"${L.snapStep}\": ${ss0.tune.row?.value}; left stick to the right once: ${ss1.tune.row?.value}, in force: ${n3.snap} (the same number ?xrsnap= sets); snap turn on, board away, the right stick held right for ${c1.step - c0.step} steps: ${r(stepRight, 3)} degrees (one step); let go and pushed left: ${r(stepLeft, 3)} degrees back; `
+        + `the board again, left stick to the left four times: ${lo.join(', ')} (15 is the least the board sets); to the right once: ${ss2.tune.row?.value}; at the end in force: ${n4.snap} degrees, ${n4.mode} turn`,
+      'the row is the headset\'s own and no rule of the game: it is not on the page\'s panel and not in the night\'s log, and it holds until the page is loaded again. The board sets 15 to 90 degrees in steps of 15. Which size is comfortable is UNKNOWN: nobody on the build has a headset.');
+    check('the speed of the smooth turn is set in the headset, on a row of the tuning board',
+      n0.smooth === N.turn.smooth && sm0.tune.row?.kind === 'number' && sm0.tune.row.label === L.smooth && sm0.tune.row.value === n0.smooth && sm1.tune.row?.value === n0.smooth + 15 && n1.smooth === n0.smooth + 15
+        && Math.abs(rateUp - (n0.smooth + 15)) < 0.5 && sm2.tune.row?.value === n0.smooth && n4.smooth === n0.smooth && Math.abs(rateBack - n0.smooth) < 0.5,
+      `the board has the row \"${L.smooth}\": ${sm0.tune.row?.value}; left stick to the right once: ${sm1.tune.row?.value}, in force: ${n1.smooth} (the same number ?xrturnspeed= sets); board away, the right stick full right: ${r(rateUp, 2)} degrees a second over ${t1.step - t0.step} steps; `
+        + `the board again, left stick to the left once: ${sm2.tune.row?.value}; at the end in force: ${n4.smooth}, the right stick full right: ${r(rateBack, 2)} degrees a second over ${m1.step - m0.step} steps`,
+      'the headset\'s own row, as the one above. The board sets 30 to 180 degrees a second in steps of 15. Which speed is comfortable is UNKNOWN.');
+    check('the darkened edge is switched on and off in the headset, on a row of the tuning board',
+      n0.edge === false && ed0.tune.row?.kind === 'check' && ed0.tune.row.label === L.edge && ed0.tune.row.value === false && ed1.tune.row?.value === true && n2.edge === true
+        && q0.veil.edge === 0 && t1.veil.edge === 1 && q1.veil.edge === 0 && w1.veil.edge === 1 && q2.veil.edge === 0
+        && ed2.tune.row?.value === false && c1.veil.edge === 0 && n4.edge === false && onPage === 0 && log1 === log0,
+      `the visit started with the edge ${n0.edge ? 'on' : 'off'}; the board has the row \"${L.edge}\", ${ed0.tune.row?.value ? 'on' : 'off'}; left trigger: ${ed1.tune.row?.value ? 'on' : 'off'}, in force: ${n2.edge} (the same switch ?xredge=1 sets); board away, the sticks at rest: the edge is ${r(q0.veil.edge, 2)} dark (0 clear, 1 black); `
+        + `the right stick held for ${t1.step - t0.step + 2} steps: ${r(t1.veil.edge, 2)}; let go, ${q1.step - t1.step} steps on: ${r(q1.veil.edge, 2)}; the left stick held forward for ${w1.step - q1.step} steps: ${r(w1.veil.edge, 2)}; let go: ${r(q2.veil.edge, 2)}; `
+        + `the board again, left trigger: ${ed2.tune.row?.value ? 'on' : 'off'}; a snap turn after that: ${r(c1.veil.edge, 2)}; at the end in force: ${n4.edge}; of the three rows on the page's own panel: ${onPage}; lines in the night's log for the three: ${log1 - log0}`,
+      `the headset's own row, as the two above. The edge leaves the middle ${Math.round(N.edge.open * 100)} of 100 of the view (up and down) clear and takes ${N.edge.time} s to darken and to clear. A visit starts with it off. Whether it helps is UNKNOWN: nobody on the build has a headset.`);
+    out.comfort = { snap: stepRight, smooth: rateUp, edge: t1.veil.edge };
     await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
   }
 

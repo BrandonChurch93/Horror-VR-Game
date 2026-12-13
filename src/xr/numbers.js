@@ -4,6 +4,8 @@
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
 // ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1
+// In the headset the same four are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
+// "Snap step, degrees" and "Darkened edge while a stick moves the view".
 export const XR = {
   stick: {
     dead: 0.15,        // tilt under this is no tilt (0..1): a stick at rest is never exactly 0
@@ -38,7 +40,7 @@ export const XR = {
                        // moves the body: a night starts, into and out of a hiding spot, dawn at the front doors, back to the title
   },
   edge: {              // a darkened edge of the view while the sticks move it: an option, OFF unless Brandon asks
-    on: false,
+    on: false,         // in the headset: the row "Darkened edge while a stick moves the view" of the tuning board; in the address ?xredge=1
     open: 0.55,        // share of the view (up and down) left clear when on
     time: 0.15,        // seconds the edge takes to darken and to clear
   },
