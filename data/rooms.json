@@ -559,7 +559,7 @@
  },
  "office": {
   "air": {
-   "bytes": 4678,
+   "bytes": 4649,
    "cells": [
     6,
     4,
@@ -571,8 +571,8 @@
     35
    ],
    "one": "rooms/office_air.exr",
-   "room_sha256": "3b60d4828b344eb4e79a184e2889d43602cf7908aaaabaf1e477a5ea4ad4b209",
-   "sha256": "ab9524b9cc5565f23dbfbcf58736a01ba446757650e63b2fbc7d87e5877c3ea0",
+   "room_sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
+   "sha256": "8418d562876b8db47db0eb32e213ea82dd45e54323d6a25b4aa0a8ef3f45b89f",
    "size": [
     6,
     3.33333,
@@ -585,15 +585,28 @@
    "office_lockers",
    "recorder"
   ],
-  "bytes": 56296,
+  "bytes": 60608,
   "cover": 0.3,
   "file": "rooms/office.glb",
+  "lamps": [
+   {
+    "at": [
+     20.31,
+     2.71,
+     36.2896
+    ],
+    "door": "D20",
+    "fitting": true,
+    "kind": "night",
+    "outside": false
+   }
+  ],
   "light": {
-   "bytes": 752192,
+   "bytes": 711195,
    "one": "rooms/office_light.exr",
-   "room_sha256": "3b60d4828b344eb4e79a184e2889d43602cf7908aaaabaf1e477a5ea4ad4b209",
+   "room_sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
    "samples": 64,
-   "sha256": "b5c8859e217c8b6fc9acafdeb6b3974142886ba5db2f58670d22fb1778efca5e",
+   "sha256": "6cb58e3964e8133fd9a2fa03c350994dbd231ebece97806263845d1b1d954851",
    "size": 512
   },
   "parts": [
@@ -616,7 +629,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "3b60d4828b344eb4e79a184e2889d43602cf7908aaaabaf1e477a5ea4ad4b209",
+  "sha256": "b2a8085399ebba0b3ea10baa8de5facbc085279ffbafbdc461fc587f635b8d34",
   "shape": {
    "box": [
     20.15,
@@ -735,7 +748,7 @@
  },
  "plant": {
   "air": {
-   "bytes": 13143,
+   "bytes": 13140,
    "cells": [
     10,
     4,
@@ -747,8 +760,8 @@
     0
    ],
    "one": "rooms/plant_air.exr",
-   "room_sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
-   "sha256": "3aba9ce22514eb81d9909a9c701c8fde6f952b1feb90ca448e36b93793ea9e41",
+   "room_sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
+   "sha256": "8dc164fdb0a6541448c301d7bfc10594b2ae203d08cdf0925b18f11731176298",
    "size": [
     10,
     4.13333,
@@ -763,7 +776,7 @@
    "plant_bench",
    "tank"
   ],
-  "bytes": 59356,
+  "bytes": 80688,
   "cover": 0.3,
   "file": "rooms/plant.glb",
   "lamps": [
@@ -780,11 +793,11 @@
    }
   ],
   "light": {
-   "bytes": 803421,
+   "bytes": 801427,
    "one": "rooms/plant_light.exr",
-   "room_sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
+   "room_sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
    "samples": 64,
-   "sha256": "e426a5c56a8b8d35256690d9216511752e91bb376d54d1560059eda0851cd758",
+   "sha256": "d43e47b7a741fe3c6875406284836584cb30bb8fec99168ff6cf2a52597c7a79",
    "size": 512
   },
   "parts": [
@@ -805,7 +818,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "3bbf6a755c1edd6e30ce6ed0ad14e4dd076f150917baeb0004063a49f9d08b67",
+  "sha256": "14ed1ef2e071a8126bb743aeca1015694f811c18de22dc72248a44a5d4b9753f",
   "shape": {
    "box": [
     50.15,
@@ -827,7 +840,7 @@
  },
  "rest": {
   "air": {
-   "bytes": 3983,
+   "bytes": 4596,
    "cells": [
     6,
     4,
@@ -839,8 +852,8 @@
     35
    ],
    "one": "rooms/rest_air.exr",
-   "room_sha256": "2c4f2cc94b0c63908f482d150d094ac2491ae3055bd933b5e0d0ca557563bad6",
-   "sha256": "bfaafe3e3e46b9c989aa08922bc4e0d7d763c7501eeed4278f7c58e6cf850521",
+   "room_sha256": "d7401d8afb3daf66437c4a60214c0af84e2d3e5e15f750b32356ca882a4b5d25",
+   "sha256": "25ad290c6e914cfd4acb9f45a6eea8708f0906190a98d724a126a33d9d416fa6",
    "size": [
     6,
     3.33333,
@@ -851,19 +864,36 @@
    "sinks",
    "stalls"
   ],
-  "bytes": 39324,
+  "bytes": 65192,
   "cover": 0.3,
   "file": "rooms/rest.glb",
+  "lamps": [
+   {
+    "at": [
+     34.31,
+     2.71,
+     36.2896
+    ],
+    "door": "D22",
+    "fitting": true,
+    "kind": "night",
+    "outside": false
+   }
+  ],
   "light": {
-   "bytes": 703960,
+   "bytes": 705309,
    "one": "rooms/rest_light.exr",
-   "room_sha256": "2c4f2cc94b0c63908f482d150d094ac2491ae3055bd933b5e0d0ca557563bad6",
+   "room_sha256": "d7401d8afb3daf66437c4a60214c0af84e2d3e5e15f750b32356ca882a4b5d25",
    "samples": 64,
-   "sha256": "efffd2a40d9e1a05f875696202175fe3d39568491094d8a99d785b4412b42be1",
+   "sha256": "03867c5e0c93af66f3a60447bc9f2de4672e15f1f49d1756a9046e7821db60f8",
    "size": 512
   },
+  "own_furniture": [
+   "sinks"
+  ],
   "parts": [
    "floor",
+   "metal",
    "plaster",
    "wood"
   ],
@@ -879,7 +909,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "2c4f2cc94b0c63908f482d150d094ac2491ae3055bd933b5e0d0ca557563bad6",
+  "sha256": "d7401d8afb3daf66437c4a60214c0af84e2d3e5e15f750b32356ca882a4b5d25",
   "shape": {
    "box": [
     34.15,
@@ -894,6 +924,7 @@
   },
   "surfaces": {
    "floor": "floor_tile",
+   "metal": "metal",
    "plaster": "plaster",
    "wood": "wood"
   }
@@ -1088,7 +1119,7 @@
  },
  "storage": {
   "air": {
-   "bytes": 19290,
+   "bytes": 19229,
    "cells": [
     18,
     4,
@@ -1100,8 +1131,8 @@
     0
    ],
    "one": "rooms/storage_air.exr",
-   "room_sha256": "3d855da0b9c419e3b4030e7e72ad61bf5f6d85f76709afedc3940935ad12c548",
-   "sha256": "01d6a9bbf6db69231a6b8a8a94d1c19ea6e53626a3296b0c8d11de531e416b79",
+   "room_sha256": "67855ac4bf28d128088ee6c105c4834d12a1946df0c2894f3e465911cd0e1a33",
+   "sha256": "1e36067e7c7b7826fecd21aac54f5978ac11bb5cd07a3a5824d16c4dd4de3804",
    "size": [
     18,
     4.13333,
@@ -1127,7 +1158,7 @@
    "sheeted4",
    "wardrobe"
   ],
-  "bytes": 131460,
+  "bytes": 160708,
   "cover": 0.3,
   "file": "rooms/storage.glb",
   "lamps": [
@@ -1144,11 +1175,11 @@
    }
   ],
   "light": {
-   "bytes": 719913,
+   "bytes": 711961,
    "one": "rooms/storage_light.exr",
-   "room_sha256": "3d855da0b9c419e3b4030e7e72ad61bf5f6d85f76709afedc3940935ad12c548",
+   "room_sha256": "67855ac4bf28d128088ee6c105c4834d12a1946df0c2894f3e465911cd0e1a33",
    "samples": 64,
-   "sha256": "b7d2adb93cc44baae20803d27064c94a97bf556fe7f70ae779cc52fe7e6cceae",
+   "sha256": "3fe25e23c55746ba192864c60b8fab249ab53c7bf12c3291872accae8689e402",
    "size": 512
   },
   "parts": [
@@ -1169,7 +1200,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "3d855da0b9c419e3b4030e7e72ad61bf5f6d85f76709afedc3940935ad12c548",
+  "sha256": "67855ac4bf28d128088ee6c105c4834d12a1946df0c2894f3e465911cd0e1a33",
   "shape": {
    "box": [
     12.15,
@@ -1203,8 +1234,8 @@
     0
    ],
    "one": "rooms/workshop_air.exr",
-   "room_sha256": "5fff18a22ebc20bdb24e0d036950037877de577dab96ed4032bcbe759d8592d7",
-   "sha256": "cb449ca9ec4a0715e8962b35a99cf99f0e1ddcc331d4549494603e87830e2b46",
+   "room_sha256": "ee4c95d18f175135b50e5e40afbc53ed76c94b14373c61afe30587f750bfdabd",
+   "sha256": "f826d4dbc466975a026d025f41313700de868252ed680597f54f9831e04b7a63",
    "size": [
     12,
     4.13333,
@@ -1220,7 +1251,7 @@
    "work_sheeted",
    "work_table"
   ],
-  "bytes": 76740,
+  "bytes": 83124,
   "cover": 0.3,
   "file": "rooms/workshop.glb",
   "lamps": [
@@ -1237,11 +1268,11 @@
    }
   ],
   "light": {
-   "bytes": 742425,
+   "bytes": 748658,
    "one": "rooms/workshop_light.exr",
-   "room_sha256": "5fff18a22ebc20bdb24e0d036950037877de577dab96ed4032bcbe759d8592d7",
+   "room_sha256": "ee4c95d18f175135b50e5e40afbc53ed76c94b14373c61afe30587f750bfdabd",
    "samples": 64,
-   "sha256": "ad071726da3b0b10524fe79d9abf9b5b7822e23612dc52f93f127e8af5947114",
+   "sha256": "e03419f5fbf5efa1fb634455ce8897e362251fdbbdf7229ff0eede7d6a728f43",
    "size": 512
   },
   "parts": [
@@ -1262,7 +1293,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "5fff18a22ebc20bdb24e0d036950037877de577dab96ed4032bcbe759d8592d7",
+  "sha256": "ee4c95d18f175135b50e5e40afbc53ed76c94b14373c61afe30587f750bfdabd",
   "shape": {
    "box": [
     30.15,
