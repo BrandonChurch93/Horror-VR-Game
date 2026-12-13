@@ -372,6 +372,7 @@ def hidestood(setting="desktop"):
     want = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--at=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
     cells = []; commits = set(); posts = False; held = set(); bands = set()
+    two = any(c.partition("@")[0].endswith(("-3m", "-6m")) for c in codes)   # the lines since Dec 12, 10:54 PM MT: a line a place
     pics = next((os.path.join(ROOT, a.split("=", 1)[1]) for a in sys.argv if a.startswith("--pics=")), None)   # --pics=folder: copies of the record's pictures kept there
     for c in codes:
         c, _, pick = c.partition("@"); pick = pick or want
@@ -403,7 +404,7 @@ def hidestood(setting="desktop"):
     frame = "The green bars are the game's own frame." if posts else "The check found no post of the hiding spot's own green frame in these views; other green marks of the game may show."
     when = f" at {next(iter(held))} s of the night" if len(held) == 1 and None not in held else ""
     make({"cols": 2, "title": f"Horror VR Game: a creature stood in the view of a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is {'the middle third' if bands == {(33, 67)} else 'the part from ' + ' and '.join(f'{x[0]} to {x[1]} in 100' for x in sorted(bands)) + ' of the height'} of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped{when}. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, at every place tried. {frame}",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is {'the middle third' if bands == {(33, 67)} else 'the part from ' + ' and '.join(f'{x[0]} to {x[1]} in 100' for x in sorted(bands)) + ' of the height'} of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped{when}. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, {'at the place shown (a line a place: the nearest place, 3 m or the one place the view holds, and the place at 6 m)' if two else 'at every place tried'}. {frame}",
           "cells": cells}, "sheet-hidestood-" + called + tag)
 
 def title(setting="desktop"):

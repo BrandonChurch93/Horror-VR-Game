@@ -150,12 +150,14 @@ export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // merges a kind's lines into out/play.json (the other kinds' lines stay)
 // part: true when only some of the kind's lines were run (--who): those lines replace their namesakes, the others stay
-export function saveLines(kind, lines, run, part = false) {
+// things: with part, the codes of the things that were run (--who H2,H9 in the kind hidesee): every line of such a thing
+// goes, not only the namesakes, so a line the new run no longer gives (another creature, another place) does not stay behind
+export function saveLines(kind, lines, run, part = false, things = null) {
   const file = path.join(ROOT, 'out/play.json');
   const all = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const l of lines) l.commit = run.commit;                               // the commit each line ran on
   const ids = new Set(lines.map((l) => l.id));
-  all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind || (l.setting ?? 'desktop') !== SETTING || (part && !ids.has(l.id))), ...lines];
+  all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind || (l.setting ?? 'desktop') !== SETTING || (part && !ids.has(l.id) && !(things && things.includes(String(l.id).split('-')[0])))), ...lines];
   if (part) { const rest = all.lines.filter((l) => l.kind === kind && (l.setting ?? 'desktop') === SETTING); run = { ...run, pass: rest.filter((l) => l.result === 'PASS').length, fail: rest.filter((l) => l.result === 'FAIL').length, inPart: true }; }
   all.run = { ...(all.run ?? {}), [kind + (SETTING === 'desktop' ? '' : '@' + SETTING)]: { setting: SETTING, ...run } };
   fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');

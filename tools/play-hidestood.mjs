@@ -32,7 +32,8 @@
 // creature stands in the view and the player cannot see it.
 // The same instant is drawn twice with the creature in it, and what differs between those two pictures is given beside the
 // measure (`theSameInstantDrawnTwiceDiffers`): it is what the drawing changes by itself (dust, grain), with the clock stopped.
-// PASS: every distance tried is fair and made out. FAIL: a fair distance is not made out. Otherwise NOT TESTED, and why.
+// A line a place (two lines a creature, see whatOf): PASS, the pair is fair and the creature is made out there; FAIL, fair and
+// not made out; otherwise NOT TESTED, and why.
 import fs from 'node:fs';
 import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
 import { nightOf } from './play-seeds.mjs';
@@ -113,7 +114,10 @@ export async function runStood(ctx, opt = {}) {
   const FC = framesCtx(ctx), TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
   const seen = (d) => !!d && d.changed >= 12 && d.meanDifference >= 16;
   const LIGHT = ['J1', 'J3', 'J5', 'J6', 'J10'];
-  const whatOf = (h, C) => `${h.code}, ${h.name} (${h.kindName}, ${h.room}): from inside, flashlight off, the room dark, ${C.name} stood in the view at 6 m and at 3 m, facing the spot (at 3 m alone, or at the furthest place nearer than 3 m, where the view holds no further place): it can be made out`;
+  // Two lines a creature since Dec 12, 10:54 PM MT (the lead's rule for the rough pass: a stand-in 3 m outside a spot, or at the
+  // spot's one place, must be made out and is cured now; the line at 6 m is recorded and not cured now): `-3m` is the nearest
+  // place tried (3 m, or the spot's one place), `-6m` the place at 6 m where the view holds one.
+  const whatOf = (h, C, metres = 3, far = false, one = false) => `${h.code}, ${h.name} (${h.kindName}, ${h.room}): from inside, flashlight off, the room dark, ${C.name} stood in the view at ${metres} m${one ? ', the one place the view of this spot holds' : ''}, facing the spot: it can be made out${far ? ' (recorded, not cured in the rough pass)' : ''}`;
 
   for (const h of LIST) {
     const m = map.hides.find((q) => q.code === h.code); let V = placesFor(m);
@@ -121,15 +125,15 @@ export async function runStood(ctx, opt = {}) {
     const base = { stoodBy: 'window.__game.stand', spot: h.code, room: h.room, hiddenPlayer: [round(m.x), round(m.y)], middleOfTheView: V.middle, towards: V.look, theViewLeavesTheSpotAt: V.leaves,
       places: placesOf(V) };
     if (!V.places.length) {
-      for (const C of THEM) { skip(h.code + C.tag, whatOf(h, C), `by the map the view of this spot holds no place from 1.5 to 6 m off that is free floor with a clear line over the floor from where the view leaves the spot (the middle of the view and every 5 degrees to each side as far as 45 tried)`); L.lines[L.lines.length - 1].measured = base; }
+      for (const C of THEM) { skip(h.code + C.tag + '-3m', whatOf(h, C), `by the map the view of this spot holds no place from 1.5 to 6 m off that is free floor with a clear line over the floor from where the view leaves the spot (the middle of the view and every 5 degrees to each side as far as 45 tried)`); L.lines[L.lines.length - 1].measured = base; }
       say(SETTING, h.code, 'no place in the view by the map');
       continue;
     }
     const SEEDS = [];
     if (opt.seed !== undefined) SEEDS.push(opt.seed);
     else for (let s = 0; s < 400 && SEEDS.length < 3; s++) { const q = nightOf(s, () => ({ x: 0, y: 0 }), 0); if (!q.shut.includes(h.code)) SEEDS.push(s); }
-    if (!SEEDS.length) { for (const C of THEM) skip(h.code + C.tag, whatOf(h, C), 'no seed under 400 in which this spot is open'); continue; }
-    // one night a spot: the Statue first; the other two only where the Statue cannot be made out
+    if (!SEEDS.length) { for (const C of THEM) skip(h.code + C.tag + '-3m', whatOf(h, C), 'no seed under 400 in which this spot is open'); continue; }
+    // one night a spot: the Statue first, then the other two (see PL below for their places)
     const res = {};                                                              // creature id -> { o, why }
     for (const seed of SEEDS) {
       let stop = null; const light = [];
@@ -169,11 +173,15 @@ export async function runStood(ctx, opt = {}) {
         }
         for (const C of THEM) {
           if (stop) break;
-          if (C.id !== 'statue' && res.statue?.result !== 'FAIL') break;
+          // The Lamplighter and the Listener: at the nearest place in every spot (the lead, Dec 12, 10:59 PM MT: the Listener's
+          // stand-in can fail where the Statue's passes); at the place at 6 m only where the Statue cannot be made out at one
+          // of its places (the ruling of Dec 12, 8:17 AM MT, kept for that place).
+          const near = V.places.reduce((x, y) => (y.metres < x.metres ? y : x));
+          const PL = C.id === 'statue' || res.statue?.result === 'FAIL' ? V.places : [near];
           const ID = C.id, code = h.code + C.tag;
           const o = { ...base, creature: ID, seed, wayIn: [round(g.node[0]), round(g.node[1])], flashlightOff: off, promptAtTheWayIn: prompt, gotIn: inn, at: {} };
           let why = null;
-          for (const pl of V.places) {
+          for (const pl of PL) {
             const key = pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place, behindAPost: !!pl.behindAPost });
             A.stood = await P.G(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [ID, pl.place[0], pl.place[1], m.x, m.y]);
             if (A.stood !== true) { why = `the game did not stand ${C.name} (stand gave ${JSON.stringify(A.stood)})`; break; }
@@ -206,7 +214,7 @@ export async function runStood(ctx, opt = {}) {
           o.letGo = await P.G((id) => window.__game.stand(id), ID);
           await F.on(BODY); await F.wait(1);
           const got = Object.values(o.at).filter((A) => A.differs);
-          const result = why || !got.length ? 'NOT TESTED' : got.some((A) => A.fair && !A.madeOut) ? 'FAIL' : got.every((A) => A.fair && A.madeOut) && got.length === V.places.length ? 'PASS' : 'NOT TESTED';
+          const result = why || !got.length ? 'NOT TESTED' : got.some((A) => A.fair && !A.madeOut) ? 'FAIL' : got.every((A) => A.fair && A.madeOut) && got.length === PL.length ? 'PASS' : 'NOT TESTED';
           res[ID] = { o, why, result, code, C };
         }
       } catch (e) { stop = 'the check stopped: ' + String(e.message ?? e).split('\n')[0]; }
@@ -218,13 +226,17 @@ export async function runStood(ctx, opt = {}) {
       const r = res[C.id]; if (!r) continue;
       const got = Object.values(r.o.at).filter((A) => A.differs);
       say(SETTING, r.code, r.why ?? '', got.map((A) => `${A.wanted} m (${A.degreesFromTheMiddle} deg): ${A.differs.changed} squares by ${A.differs.meanDifference} (at ${A.metresFromThePlayer} m, ${A.degreesOffTheMiddleOfTheView} deg off, fair ${A.fair}${A.behindAPost ? ', behind a post of the frame' : ''}${A.nothingOfItInThePicture ? ', nothing of it in the picture' : ''})`).join('; '));
-      if (r.result === 'NOT TESTED') {
-        const unfair = got.filter((A) => !A.fair);
-        skip(r.code, whatOf(h, C), r.why ?? `not a fair pair: ${JSON.stringify(unfair.map((A) => ({ metres: A.metresFromThePlayer, degreesOff: A.degreesOffTheMiddleOfTheView, fromWhereItWasStood: A.metresFromWhereItWasStood, hiddenIn: A.hiddenIn, flashlight: A.flashlight, roomLit: A.roomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, over: A.over, partsLeftOut: A.partsLeftOut, drawn: A.drawn, theRulesHaveItAwake: A.theRulesHaveItAwake, behindAPostOfTheSpotsOwnFrame: A.behindAPost })))}`);
-        L.lines[L.lines.length - 1].measured = r.o;
-      } else line(r.code, whatOf(h, C), r.result === 'PASS', r.o);
+      // a line a place: the nearest place first (`-3m`: 3 m, or the spot's one place), then the place at 6 m (`-6m`)
+      const keys = Object.keys(r.o.at).sort((x, y) => r.o.at[x].wanted - r.o.at[y].wanted);
+      if (!keys.length) { skip(r.code + '-3m', whatOf(h, C), r.why ?? 'no place was tried'); L.lines[L.lines.length - 1].measured = r.o; continue; }
+      keys.forEach((key, i) => {
+        const A = r.o.at[key], id = r.code + (i === 0 ? '-3m' : '-' + key), what = whatOf(h, C, A.wanted, i > 0, V.places.length === 1), o = { ...r.o, at: { [key]: A }, placesTriedInThisNight: keys };
+        if (A.differs && A.fair) return line(id, what, A.madeOut === true, o);
+        skip(id, what, !A.differs ? (r.why ?? 'no picture was taken at this place') : `not a fair pair: ${JSON.stringify({ metres: A.metresFromThePlayer, degreesOff: A.degreesOffTheMiddleOfTheView, fromWhereItWasStood: A.metresFromWhereItWasStood, hiddenIn: A.hiddenIn, flashlight: A.flashlight, roomLit: A.roomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, over: A.over, partsLeftOut: A.partsLeftOut, drawn: A.drawn, theRulesHaveItAwake: A.theRulesHaveItAwake, behindAPostOfTheSpotsOwnFrame: A.behindAPost })}`);
+        L.lines[L.lines.length - 1].measured = o;
+      });
     }
   }
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game\'s test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot\'s view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (' + HELD + ' s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood where the Statue cannot be made out.' } };
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game\'s test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot\'s view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (' + HELD + ' s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead\'s rule for the rough pass (Dec 12) the first is cured now and the second is recorded.' } };
 }
