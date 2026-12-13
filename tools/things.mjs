@@ -298,6 +298,16 @@ try {
   if (parts.includes('makers')) {
     const N = await night(seed, NO_WAKES), { G, until, tap, state, things } = N, rows = [];
     const knocked = (code) => G((c) => window.__heard.some((e) => e.what === 'knocked' && e.thing === c), code);
+    // R232: a noise maker that stands on a piece that is a picture only stands as high as the map's line says (`on`), and its
+    // pieces lie as high as the line says (`shards`, else where it stood); every other one stands on its furniture's top or the floor
+    {
+      const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+      const top = (x, z) => map.furn.reduce((h, f) => ((f.shape === 'rect' ? x >= f.x0 && x <= f.x1 && z >= f.y0 && z <= f.y1 : Math.hypot(x - f.cx, z - f.cy) <= f.r) ? Math.max(h, f.h) : h), 0);
+      const rows232 = things.makers.map((m) => { const q = map.noise.find((n) => n.code === m.code), want = q.on ?? top(q.x, q.y); return { code: m.code, name: m.name, given: q.on !== undefined, stands: m.on, want, shards: m.shardsOn, wantShards: q.shards ?? want }; });
+      const given = rows232.filter((r) => r.given), wrong = rows232.filter((r) => r.stands !== r.want || r.shards !== r.wantShards);
+      say('each noise maker stands as high as the map says: its own line where it has one (R232), else its furniture or the floor', rows232.length === 33 && wrong.length === 0,
+        { byItsOwnLine: given.map((r) => `${r.code} ${r.name}: stands at ${r.stands} m, its pieces lie at ${r.shards} m`), onTheFloor: rows232.filter((r) => r.stands === 0).length, wrong: wrong.map((r) => `${r.code} stands ${r.stands} wanted ${r.want}, pieces ${r.shards} wanted ${r.wantShards}`) });
+    }
     for (const m of things.makers.filter((q) => q.canThrow)) {
       const row = { code: m.code, name: m.name, kind: m.kind, how: 'thrown', ok: false };
       const words = await N.stand([m.x, m.z], m.from, '^Click: pick up ' + esc(m.takes) + ' \\(' + esc(m.name) + '\\)$', m.take);   // R68: what the hand takes, then the thing it comes from

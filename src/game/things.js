@@ -147,12 +147,16 @@ export function buildThings({ map, nav, rules, body }) {
   });
 
   // ---- noise makers: a small block where the thing stands (on its furniture, or on the floor)
+  // R232: where the thing stands on a piece that is a picture only (the map has no furniture there, so the rules have nothing),
+  // the map's line of the noise maker says how high it stands (`on`, metres) and, where its pieces fall off that, how high they
+  // lie once it is broken (`shards`; without it they lie where it stood).
   const tint = { shatter: '#b9d4e6', clang: '#8c949c', clatter: '#8a6a48', lure: '#d8c040', auto: '#5a6068' };
   const makers = body.makers.map((m) => {
-    const base = topAt(m.x, m.z), size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
+    const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
+    const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     K.place(k, m.x, base + size[1] / 2, m.z);
-    return { k, shards, base, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing' };
+    return { k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing' };
   });
   // the one thing in the hand is a mesh of its own, named 'held thing' (R26): it is drawn where the body holds it, and whoever
   // draws a hand (a headset) can find it by name and move it there after the game's frame. It is shown only while a thing is held.
@@ -214,7 +218,7 @@ export function buildThings({ map, nav, rules, body }) {
       v.drawn = m.broken ? 'broken' : inHand ? 'in the hand' : fallen ? 'fallen' : home ? 'standing' : 'where it landed';
       if (fallen) K.place(v.k, m.x, y + v.size[0] / 2, m.z, { rz: Math.PI / 2, ry: 0.5 + i * 0.9 });      // on its side: its width is its height now
       else K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand });
-      B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
+      B.place(v.shards, m.x, (home ? v.low : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
     for (const c of cams) if (c.on !== led) { c.on = led; for (const k of c.leds) B.place(k, ...c.at, { shown: led }); }
@@ -222,5 +226,6 @@ export function buildThings({ map, nav, rules, body }) {
     hang(drop);
   }
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
-  return { group, show, doors, drawn: (i) => makers[i].drawn, boxes: { all: B.mesh, makers: K.mesh } };
+  // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
+  return { group, show, doors, drawn: (i) => makers[i].drawn, on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh } };
 }
