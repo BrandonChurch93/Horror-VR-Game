@@ -23,6 +23,7 @@
     "sound:takes": "node tools/sound-takes.mjs",
     "sound:keep": "node tools/sound-keep.mjs",
     "xrtest": "node tools/xrtest.mjs",
+    "xrreach": "node tools/xrreach.mjs",
     "rules:browser": "node tools/rules-browser.mjs",
     "human": "node tools/human.mjs",
     "bot": "node tools/bot.mjs",
