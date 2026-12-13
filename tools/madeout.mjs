@@ -1,6 +1,8 @@
 // node tools/madeout.mjs [--tier desktop|quest] [--who statue,lamp,listener] [--only staff,storage] [--far 5] [--dist] [--tag name]
 // node tools/madeout.mjs --hides H19,H22|all [--tier ...] [--who ...] [--at 6,3] [--tag name]      from inside hiding spots instead
 // node tools/madeout.mjs ... --set stage.hide.dim=0,stage.hide.band.2=76      with numbers of config/rules.json set for the measure (test only)
+// node tools/madeout.mjs ... --hold      every picture of a place is taken with the night held at a rules step (R199), so a row is
+//   the same from run to run; the steps are 40, 48, 56, ... in the order the places are measured (rooms only, not --hides)
 // R135: can a creature's stand-in of the night be made out with the flashlight off, room by room? In a night, each creature
 // is stood (window.__game.stand, for tests only) on the floor of a room, the player is stood `far` metres from it, facing it,
 // with the flashlight off, and the picture with it is held against the picture with it left out.
@@ -24,7 +26,7 @@ import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '' });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false });
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
@@ -87,23 +89,35 @@ try {
     if (!(await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20)).ok) throw new Error('the night did not start');
     for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
     for (const id of ids) { await G((id) => window.__game.stand(id, 0, 0), id); await G((id) => window.__game.stand(id), id); }      // puts every wake off for the night
-    const shot = async (file) => { await P.pass(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
+    // --hold: the night stands still at a rules step while the pictures of one flashlight setting are taken; it is let go to
+    // switch the flashlight (a key the rules read) and held again at the next step of the list. Game time does not pass while it
+    // is held, so the waits are counted in pictures drawn there.
+    const drawn = (n) => page.evaluate((n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); }), n);
+    let holds = 0;
+    const hold = async () => { if (!a.hold) return null; let n = 40 + 8 * holds++; const at = await G(() => window.__game.night().step); while (n <= at) n = 40 + 8 * holds++;
+      await G((n) => window.__game.holdAt(n), n); await page.waitForFunction((n) => window.__game.night().step >= n, n, { timeout: 180000 }); return G(() => window.__game.night().step); };
+    const letGo = async () => { if (a.hold) await G(() => window.__game.holdAt()); };
+    const wait = (seconds) => (a.hold ? drawn(3) : P.pass(seconds));
+    const shot = async (file) => { await wait(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
     const flashlight = async (want) => { if ((await G(() => window.__game.night().player.flashlight)) !== want) { await P.tap('KeyF'); await P.within((w) => window.__game.night().player.flashlight === w, want, 5); } };
     for (const p of places) for (const id of who) {
       const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${p.name.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}-${id}`;
+      await letGo(); await flashlight(true); const heldOn = await hold();
       const put = await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       const stood = await G(([id, c, e]) => window.__game.stand(id, c[0], c[1], e[0], e[1]), [id, p.at, p.eye]);
       if (!put || !stood) { rows.push({ place: p.name, who: id, error: `put ${put}, stood ${stood}` }); console.log(JSON.stringify(rows.at(-1))); await G((id) => window.__game.stand(id), id); continue; }
       const pics = [];
-      await flashlight(true); await P.pass(0.3); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
-      await flashlight(false); await P.pass(0.3); pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
-      const m = await measure(page, pics), row = { place: p.name, who: id, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...m };
+      await wait(0.3); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
+      await letGo(); await flashlight(false); const heldOff = await hold(); if (a.hold) await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
+      await wait(0.3); pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
+      const m = await measure(page, pics), row = { place: p.name, who: id, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...m };
       rows.push(row); console.log(JSON.stringify(row));
       await G((id) => window.__game.stand(id), id);
     }
+    await letGo();
     if (errors.length) console.log(JSON.stringify({ pageErrors: errors.slice(0, 5) }));
-    console.log(`MADE OUT with the flashlight off, ${a.tier}, ${far} m: ` + who.map((id) => `${id} ${made(rows, id)}`).join(', ') + (noPlace.length ? `; no place found in: ${noPlace.join(', ')}` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, far, checkersLine: 'squares >= 12 and by >= 16', noPlace, rows }, null, 1) + '\n');
+    console.log(`MADE OUT with the flashlight off, ${a.tier}, ${far} m${a.hold ? ', the night held' : ''}: ` + who.map((id) => `${id} ${made(rows, id)}`).join(', ') + (noPlace.length ? `; no place found in: ${noPlace.join(', ')}` : ''));
+    fs.writeFileSync(path.join(ROOT, `out/madeout-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, far, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', noPlace, rows }, null, 1) + '\n');
   } else {
     const codes = map.hides.map((h) => h.code), want = a.hides === 'all' || a.hides === true ? codes : String(a.hides).split(','), dists = String(a.at).split(',').map(Number);
     // nights that between them have every wanted spot open (which spots are shut is the first thing a seed decides)

@@ -186,7 +186,9 @@ A room with a window in an outside wall is built once more for this, with or wit
 such a window gets nothing from `yard`.
 
 `night` (a working lamp of the rough pass, Dec 12; cold `#a9c0ff`): an old night light in a scoop shade on the wall
-over a door, for a room without a window. Name the door by its code on the map (`data/map.json`); the builder puts
+over a door, for a room without a window, and also for a stretch of a room that the windows' light does not reach,
+where a creature in view could not be made out with the flashlight off (request R205; the first such is the
+Service corridor at door D2). Name the door by its code on the map (`data/map.json`); the builder puts
 the light over the door's middle, `above` metres over its head and `off` metres out from the room's own wall face,
 and makes the shade and its wall plate in the room's `metal` part (or in `plaster` if the room has no metal; either
 way the fitting is counted as a fitting and not as the room's skin, so the closing of the skin's edges leaves it
