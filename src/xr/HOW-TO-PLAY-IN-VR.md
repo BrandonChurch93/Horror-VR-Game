@@ -4,6 +4,8 @@ For the Meta Quest 3 with its two Touch controllers. Written by the VR builder o
 
 Nobody on the build has worn a headset for this. The game was driven through an emulated Quest 3 (`npm run xrtest`), which proves that the path works. Whether it is comfortable, whether the rooms feel the right size and whether the speeds feel right is UNKNOWN until you play. Every number can be changed in one table: `src/xr/numbers.js`.
 
+For the very first try there is a card: fifteen things to try in order, each with its question and what to change on the spot. It is `src/xr/FIRST-WALK-IN-VR.md`.
+
 ## Open the game on the headset
 
 1. Put the headset on and open the Meta Quest Browser.
@@ -29,7 +31,7 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Walk | Left stick. Forward is the way you are looking; pull it back to walk backward, push it to a side to step sideways. Walking any way does not turn the view. |
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |
-| Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below). |
+| Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below); the speed of the smooth turn and the size of a step are rows there as well. |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
 | Use: a light switch, a hiding spot, a lure (the bell on the ticket desk, the radio on the bench) | Face it, reach to it with the left hand and pull the left trigger. |
@@ -52,7 +54,16 @@ Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of
 
 Hold A and B together and the tuning panel comes up on a board in front of you. It is the flat page's own panel, with the same rows and the same numbers: a change made in the headset is a change in the game, and it is written in the night's log like any other.
 
-One row is the headset's own and is not on the flat page: "Snap turn (the right stick turns in steps of 30 degrees)", under the game's switches. Press it with the left trigger and the right stick turns you one step at each push; let the stick come back to the middle before the next step. Press it again and the turn is smooth again. It holds until the page is loaded again: every visit starts with smooth turn. It is not a rule of the game, so it is not written in the night's log.
+Four rows are the headset's own and are not on the flat page. They stand under the game's switches:
+
+| Row | What it does |
+|---|---|
+| "Snap turn (the right stick turns in steps of 30 degrees)" | A switch. On, the right stick turns you one step at each push; let the stick come back to the middle before the next step. Off, the turn is smooth again. |
+| "Snap step, degrees" | The size of one step: 30, and from 15 to 90 in steps of 15. |
+| "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90, and from 30 to 180 in steps of 15. |
+| "Darkened edge while a stick moves the view" | A switch. On, the edge of the view goes dark while a stick walks or turns you, and clears when you stop; the middle stays clear. Some people feel less ill with it. |
+
+They hold until the page is loaded again: every visit starts with smooth turn at 90 degrees a second, steps of 30 degrees and no darkened edge. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
 
 | What | How |
 |---|---|
@@ -71,7 +82,7 @@ There is no teleport. You move with the left stick and with your own steps: a re
 - The title, the prompts and the line on how the night ended are on a board that stands in front of you. It does not ride on your head; if you turn away from it, it is put down in front of you again.
 - If you lean your head through a wall, the picture goes black until you step back. Nothing pushes you.
 - Getting into and out of a hiding spot, the start of a night, 6 AM at the front doors and the way back to the title are cuts: the picture goes black for a moment and comes up in the new place. Nothing glides you there.
-- In a hiding spot it is dark all round you, with one opening in front of your eyes. It shows as much up and down as the flat page shows from a hiding spot (the game's own band: about 25 degrees up and 22 down), so a creature that is low is seen as well as one that is tall. For most spots it is on the side you came in by. Where the map names a place to look at from inside a spot, the opening is toward that place instead; the way out is where it was. You are turned to face the opening as you get in, while the picture is black (to get in without being turned, switch off the row "Turn to the way out on hiding" of the tuning panel, which is the same switch as on the flat page, or add `?xrhideturn=0` to the page's address; nothing turns you back when you get out). The opening stays where it is: turn your head or lean a little to look across the room through it; turned away from it you see black.
+- In a hiding spot it is dark all round you, with one opening in front of your eyes. It shows as much as the flat page shows from a hiding spot: up and down the game's own band (about 25 degrees up and 22 down), so a creature that is low is seen as well as one that is tall, and to each side as far as the page shows in a view 16 wide by 9 high (about 54 degrees). For most spots it is on the side you came in by. Where the map names a place to look at from inside a spot, the opening is toward that place instead; the way out is where it was. You are turned to face the opening as you get in, while the picture is black (to get in without being turned, switch off the row "Turn to the way out on hiding" of the tuning panel, which is the same switch as on the flat page, or add `?xrhideturn=0` to the page's address; nothing turns you back when you get out). The opening stays where it is: turn your head or lean a little to look across the room through it; turned away from it you see black. The prompt ("Left trigger: get out") is not in the opening, so it never lies in front of a creature: it lies flat on the dark wall just under the opening (about 27 to 35 degrees under the level of your eyes, half a metre away), and if you turn to another wall of the dark it lies on that wall, low in the view. Whether it reads well there is not known yet.
 - When a creature catches you, it is put on your head, so it fills your view wherever you look. For as long as it lunges your light is turned onto its head, whatever your right hand does.
 - If you take the headset off in the middle of a night, the night waits and the sound rests. Put it back on and it goes on. The same holds while the Meta menu is up over the game: your hands are the menu's then, so the night waits until you close it. (STATED from how a headset behaves; in the stand-in headset both are checked.)
 
@@ -82,9 +93,9 @@ Add these to the end of the address:
 | Add | What it does |
 |---|---|
 | `?xrturn=snap` | The right stick turns in steps of 30 degrees instead of smoothly, from the start of the visit. In the headset the row "Snap turn" of the tuning panel does the same and can be switched back. |
-| `?xrsnap=45` | The size of one step, in degrees. |
-| `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). |
-| `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. |
+| `?xrsnap=45` | The size of one step, in degrees. In the headset: the row "Snap step, degrees". |
+| `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). In the headset: the row "Smooth turn, degrees a second". |
+| `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. In the headset: the row "Darkened edge while a stick moves the view". |
 | `?xrhideturn=0` | You are not turned to the opening when you get into a hiding spot, whatever the tuning panel's row "Turn to the way out on hiding" says. |
 | `?probe=1` | Not the game: the measuring page. On the screen it walks a fixed walk through the museum and shows its result in words. Press Enter VR on that page and a board tells you what will happen; pull a trigger to start. Your view is then stood at 9 places of that walk, one after the other, twice round: about 3 seconds at each, about 50 seconds in all if the headset draws 72 pictures a second. The picture goes black for a moment each time the place changes. Nothing glides: while you can see, only your own head moves the view. Keep your head still. If you let the page finish its own walk on the screen before Enter VR, the two places it found heaviest to draw are among the nine. The result is on a board at the end and on the page when the headset is off. How a change of place every few seconds feels is UNKNOWN (nobody on the build has a headset): take the headset off if it makes you feel ill. |
 

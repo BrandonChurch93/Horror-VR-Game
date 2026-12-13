@@ -21,7 +21,7 @@ function makeBoard(scene, { width, height, name, px = PX }) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
   mesh.name = name; mesh.visible = false; mesh.renderOrder = 1000; mesh.frustumCulled = false;
   scene.add(mesh);
-  return { canvas, g, tex, mesh, key: null, placed: false, yaw: 0, at: [0, 0], fits: true, small: 1 };
+  return { canvas, g, tex, mesh, key: null, placed: false, yaw: 0, at: [0, 0], fits: true, small: 1, wall: -1, spot: -1, size: [width, height] };
 }
 
 // lines: [{ text, size (a share of the board's height), bold, dim }]
@@ -84,8 +84,35 @@ export function makeWords({ scene }) {
     // in front of the head, level, facing it
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     board.mesh.position.set(head[0] + fx * n.far, Math.max(0.3, head[1] + n.up), head[2] + fz * n.far);
-    board.mesh.rotation.set(0, yaw, 0);
-    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true;
+    board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(1, 1, 1);
+    board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width, n.height];
+  }
+  // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell and stays there: no part of it lies in
+  // the opening, so it is never in front of a creature seen through it (the lead, Dec 13, 7:03 AM MT; Brandon: "I do not like
+  // the idea of your eyes, not being able to see an enemy"). On the wall with the opening it lies in the black next to the
+  // opening, past its soft edge: under it, over it or beside it, whichever is nearest the middle of the view and has room. It
+  // is in the opening's own plane, so no lean of the head brings it in front of the opening. With the head turned to another
+  // wall of the shell it lies on that wall, low in the view; a line from inside the shell through a side or the back never
+  // reaches the opening. It is drawn smaller by as much as it is nearer, so the words take the same share of the view.
+  // sh: hide.js's state (place, look, room, over, under, left, right, soft).
+  const WALLS = ['front', 'left', 'back', 'right'], turnOf = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function putInSpot(board, n, sh, yaw) {
+    const I = W.inSpot, far = XR.hide.far;
+    let k = board.wall;
+    if (k < 0 || board.spot !== sh.i || Math.abs(turnOf(yaw - (sh.look + k * Math.PI / 2))) > I.turnAway * Math.PI / 180) k = ((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4;
+    if (board.placed && board.spot === sh.i && board.wall === k) return;
+    const dist = k === 0 ? far : sh.room, s = dist / n.far, w = n.width * s, h = n.height * s;
+    let u = 0, v = n.up * s;
+    if (k === 0) {
+      const lo = -(sh.under + sh.soft.under + I.gap + h / 2), hi = sh.over + sh.soft.over + I.gap + h / 2;
+      const rt = sh.right + sh.soft.right + I.gap + w / 2, lf = -(sh.left + sh.soft.left + I.gap + w / 2);
+      const places = [[0, lo], [0, hi], ...(rt + w / 2 <= sh.room ? [[rt, I.beside]] : []), ...(-lf + w / 2 <= sh.room ? [[lf, I.beside]] : [])];
+      [u, v] = places.reduce((x, y) => (Math.hypot(...y) < Math.hypot(...x) - 1e-9 ? y : x));
+    }
+    const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
+    board.mesh.position.set(sh.place[0] + fx * dist + rx * u, sh.place[1] + v, sh.place[2] + fz * dist + rz * u);
+    board.mesh.rotation.set(0, a, 0); board.mesh.scale.set(s, s, 1);
+    board.yaw = a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = k; board.spot = sh.i; board.size = [w, h];
   }
   function keep(board, n, head, yaw) {
     if (!board.mesh.visible) return;
@@ -103,8 +130,8 @@ export function makeWords({ scene }) {
   }
 
   // once a frame. screen: { key, lines, long } or null (long: on the larger board); prompt: { lines } or null;
-  // head [x, y, z] in the world, yaw of the head
-  function frame({ screen, prompt, head, yaw }) {
+  // head [x, y, z] in the world, yaw of the head; shell: hide.js's state while the dark shell of a hiding spot is up, else null
+  function frame({ screen, prompt, head, yaw, shell = null }) {
     const on = screen?.long ? wideBoard() : big, off = screen?.long ? big : wide;
     const hadScreen = on.mesh.visible, hadPrompt = small.mesh.visible;
     if (off) { off.mesh.visible = false; off.key = null; }
@@ -119,13 +146,16 @@ export function makeWords({ scene }) {
       if (!hadPrompt) small.placed = false;
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
-    keep(on, screen?.long ? W.long : W.screen, head, yaw); keep(small, W.prompt, head, yaw);
+    keep(on, screen?.long ? W.long : W.screen, head, yaw);
+    if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, yaw);
+    else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw); }      // out of the spot: in front of the head again
   }
   function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; if (wide) { wide.mesh.visible = false; wide.key = null; } state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }
   // for the check: where a board is and how much of it is in front of the head
   function where() {
     // fits: every line is inside the board; small: how much smaller than its set size the writing had to be (1 = not at all)
-    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small } : null);
+    // wall: the wall of a hiding spot's dark shell it lies on (null outside one); wide, high: its size as it stands, m
+    const one = (b) => (b.mesh.visible ? { x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, yaw: b.yaw, fits: b.fits, small: b.small, wall: b.wall < 0 ? null : WALLS[b.wall], wide: b.size[0], high: b.size[1] } : null);
     return { screen: one(wide?.mesh.visible ? wide : big), prompt: one(small) };
   }
   return { frame, hide, state, where, boards: { big, small } };
