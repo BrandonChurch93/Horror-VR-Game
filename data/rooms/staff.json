@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/staff_air.exr",
-  "room_sha256": "a12a0041a26adc9d0e6d7df6775d0c145f272c65dad4bb2c1556b2138593eb7b",
-  "sha256": "3fdc029472585f40560ebe35c7f7b3f01a87aa10861f05f387293193b3c3b99b",
+  "room_sha256": "daaba2c4ac492d74a8c8b6fbd0f5bf3b96434c8898f961917f1e8cb644424305",
+  "sha256": "718367b2554f7be9b5e9e9bcaaf7a968228aa368ff03ad200704965e6dee5fea",
   "size": [
    8,
    3.33333,
@@ -27,7 +27,7 @@
   "staff_table",
   "vending"
  ],
- "bytes": 78992,
+ "bytes": 83120,
  "cover": 0.3,
  "file": "rooms/staff.glb",
  "lamps": [
@@ -44,14 +44,15 @@
   }
  ],
  "light": {
-  "bytes": 762551,
+  "bytes": 770074,
   "one": "rooms/staff_light.exr",
-  "room_sha256": "a12a0041a26adc9d0e6d7df6775d0c145f272c65dad4bb2c1556b2138593eb7b",
+  "room_sha256": "daaba2c4ac492d74a8c8b6fbd0f5bf3b96434c8898f961917f1e8cb644424305",
   "samples": 64,
-  "sha256": "e6fd9ac7262df6489eb877e0c7a4c03a400eba46ccf395e7302ebe7c076b2b76",
+  "sha256": "91b30b12657ee252905e96687e1289dd5b7074cf24e893c38a51194583a93cc2",
   "size": 512
  },
  "own_furniture": [
+  "staff_lockers",
   "vending"
  ],
  "parts": [
@@ -73,7 +74,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "a12a0041a26adc9d0e6d7df6775d0c145f272c65dad4bb2c1556b2138593eb7b",
+ "sha256": "daaba2c4ac492d74a8c8b6fbd0f5bf3b96434c8898f961917f1e8cb644424305",
  "shape": {
   "box": [
    42.15,

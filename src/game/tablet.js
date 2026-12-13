@@ -87,7 +87,9 @@ export function buildTablet({ map, rules, renderer, camera }) {
 
   let up = 0, since = 1e9, due = false, shown = -1, pictures = 0, last = -1, lastAt = -1e9;
   let said = null;                                         // the words on the tablet now, for tests and for a board in a headset (R52); null with the tablet down
-  const cost = { drawn: 0, calls: 0, triangles: 0 };       // what the camera's picture cost the last time it was drawn, and how many have been drawn
+  // what the camera's picture cost the last time it was drawn, how many have been drawn, and (for tests) how wide the lens it was
+  // drawn through is, in degrees across the picture, read back from the lens itself (the map's cam_fov)
+  const cost = { drawn: 0, calls: 0, triangles: 0, across: 0 };
   // One body step. on: the tablet is held up; cam: which camera; session: the night
   function step({ on, cam, session }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
@@ -125,6 +127,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     around?.(false);
     renderer.xr.enabled = eyes;
     cost.drawn++; cost.calls = info.render.calls - c0; cost.triangles = info.render.triangles - t0;
+    cost.across = +(2 * Math.atan(1 / lens.projectionMatrix.elements[0]) * 180 / Math.PI).toFixed(2);
     renderer.setRenderTarget(keep); renderer.shadowMap.autoUpdate = auto; sight.intensity = 0; scene.background = back;
     hide.forEach((o, i) => { if (o) o.visible = was[i]; }); group.visible = true;
     return true;
