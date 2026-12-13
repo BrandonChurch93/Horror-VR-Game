@@ -1,8 +1,17 @@
 # The Restrooms, rough pass (pipeline/blender/room.py reads this file; what it may set is written there).
 # A small service room off the lobby, 6 m by 5 m under a 3 m ceiling, with no window: a tiled floor, plain plaster
 # walls with a skirting and a frame round each of its two doors (to the lobby, to the Paintings gallery), and no cornice.
-# Its solids stand for: the row of three stalls along the south wall (one block of wood; the middle stall is a
-# hiding spot), and the counter of sinks under the mirror along the north wall.
+# Its solids stand for: the row of three stalls along the south wall and the counter of sinks under the mirror along
+# the north wall. Both are this file's own pieces (OWN_FURNITURE).
+# The stalls (the lead's orders of Dec 13, 7:13 AM and 11:39 AM MT; the middle stall is hiding spot H23): one body
+# of the room's wood, closed to the map's outline (the lead's rule of Dec 13, 7:25 AM MT for a piece that stops
+# sight: every straight line through its outline below 1.75 m meets a face), with what a row of stalls shows from
+# outside as a relief no deeper than 2.8 cm: an upright at each end and between two stalls and a head rail, in the
+# plane of the outline; three doors 0.72 m wide, 0.15 to 1.95 m up, 1.2 cm behind them, each with a latch plate;
+# under the doors, between the uprights' feet, the front 2.8 cm back, which stands for the gap under the doors.
+# The game puts the eye of H23 inside this body, and a face is drawn only from its front side: so no face of the
+# front has its front side turned to an eye in the middle stall (see stalls()). Nothing opens: the door the player
+# shuts, the partitions and the pans inside are later.
 # The counter is this file's own piece (OWN_FURNITURE, the lead's order of Dec 12, 3:27 PM MT): the map's block of
 # the sinks with three basins sunk into its top (in the wall's plaster, for stone) and a tap of dark metal behind
 # each, inside the map's outline and under the map's height of it. The east basin stands where the map has fault J12,
@@ -19,8 +28,175 @@
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D22'}]
-OWN_FURNITURE = ('sinks',)
-OWN = {'sinks': 'rough', 'mirror': 'stand-in', 'hand_dryer': 'rough'}
+OWN_FURNITURE = ('sinks', 'stalls')
+OWN = {'sinks': 'rough', 'stalls': 'rough', 'mirror': 'stand-in', 'hand_dryer': 'rough'}
+
+LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
+ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
+LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def held(pts, keep, what):
+    """Every corner lies inside keep = (x0, x1, top, z0, z1): the map's outline and height of the piece it belongs to."""
+    for p in pts:
+        assert keep[0] - 1e-9 <= p[0] <= keep[1] + 1e-9 and p[1] <= keep[2] + 1e-9 and keep[3] - 1e-9 <= p[2] <= keep[4] + 1e-9, '%s leaves its outline at %r' % (what, (p,))
+
+
+def box_of(f):
+    return (f['x0'], f['x1'], f['h'], f['y0'], f['y1'])
+
+
+def stalls(R, f):
+    """The row of three stalls in one body, closed to the outline; the room is north of it.
+
+    Hiding spot H23 is the middle stall: the game puts the eye inside this body, behind its front, and a face is
+    drawn only from its front side. So the front is shaped so that no face of it has its front side turned to an
+    eye inside the middle stall (x within 0.3 m of the stall's middle, 1.0 to 1.8 m up, 0.4 m or more behind the
+    front): a face that stands square to the front looks away from that eye, and a face that would look toward it
+    is a slope instead, 1 in 7 across and 1 in 4 at a door's head (learnt at the lockers of hide H22).
+
+    The front: the fixed parts (an upright at each end and between two stalls, a head rail over the doors) stand
+    in the plane of the outline. A door to each stall, 0.72 m wide, 0.15 to 1.95 m up, lies 1.2 cm behind them.
+    Under the doors and between the uprights' feet the front lies 2.8 cm back: it stands for the gap under the
+    doors and the panels, which is closed here, as the rule for a piece that stops sight asks. A latch plate on
+    each door, sloped all round. Nothing opens: the door the player shuts, the partitions and the pans are later."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    n, D, G, lo, hi, half, foot, K, ch = 3, 0.012, 0.028, 0.15, 1.95, 0.36, 0.08, 7.0, 0.048
+    w = (x1 - x0) / n
+    mid = n // 2
+    assert G < 0.03 and hi >= LINE and h >= LINE and D < G
+    doors = [(x0 + (i + 0.5) * w - half, x0 + (i + 0.5) * w + half) for i in range(n)]
+    posts = [x0 + i * w for i in range(1, n)]
+    eye = x0 + (mid + 0.5) * w                              # the middle of the stall the eye is in
+    # the two profiles along the front, as runs (from x, depth there, to x, depth there), west to east
+    cw = D * K
+    B = []                                                  # at the doors' height: uprights 0, doors D
+    at = x0
+    for i, (l, r) in enumerate(doors):
+        B.append((at, 0.0, l, 0.0))
+        a, b = l, r
+        if i <= mid:                                        # the door's west edge looks east, toward the eye: a slope
+            B.append((l, 0.0, l + cw, D)); a = l + cw
+        if i >= mid:                                        # the door's east edge looks west, toward the eye: a slope
+            b = r - cw
+        B.append((a, D, b, D))
+        if i >= mid:
+            B.append((b, D, r, 0.0))
+        at = r
+    B.append((at, 0.0, x1, 0.0))
+    A = []                                                  # under the doors: feet 0, the gap G
+    feet = [(x0, x0 + foot)] + [(p - foot / 2, p + foot / 2) for p in posts] + [(x1 - foot, x1)]
+    for q, (a, b) in enumerate(feet):
+        if q:
+            pa = feet[q - 1][1]                             # the gap between the last foot and this one
+            ga = min(pa + G * K, doors[q - 1][0]) if pa < eye else pa        # the last foot's east side looks toward the eye: a slope
+            gb = max(a - G * K, doors[q - 1][1]) if a > eye else a           # this foot's west side looks toward the eye: a slope
+            if ga > pa:
+                A.append((pa, 0.0, ga, G))
+            A.append((ga, G, gb, G))
+            if gb < a:
+                A.append((gb, G, a, 0.0))
+        A.append((a, 0.0, b, 0.0))
+    xs = sorted(set(round(v, 9) for run in A + B for v in (run[0], run[2])))
+    assert all(xs[i + 1] - xs[i] > 0.004 for i in range(len(xs) - 1)), 'a sliver in the stalls\' front'
+    rows = [(0.0, lo, 'A'), (lo, hi - ch, 'B'), (hi - ch, hi, 'H'), (hi, h, 'C')]
+    ys = [r[0] for r in rows] + [h]
+
+    def along(runs, i, x):
+        m = (xs[i] + xs[i + 1]) / 2
+        a, da, b, db = next(run for run in runs if run[0] - 1e-9 <= m <= run[2] + 1e-9)
+        return da + (db - da) * (x - a) / (b - a)
+
+    def depth(i, j, x, y):
+        """How far behind the outline's front the surface of column i, row j lies at (x, y)."""
+        kind = rows[j][2]
+        if kind == 'C':
+            return 0.0
+        if kind == 'A':
+            return along(A, i, x)
+        b = along(B, i, x)
+        return b if kind == 'B' else min(b, D * (hi - y) / ch)   # 'H': the door's head, a slope up to the head rail
+
+    off = (0.19, 0.53)
+    def add(pts, lay, want, patch='stalls front'):
+        held(pts, keep, 'the stalls')
+        tex = [(p[0] - x0 + (p[2] - z0) + off[0], p[1] + off[1]) for p in pts] if abs(want[1]) < 0.5 else [(p[0] - x0 + off[0], p[2] - z0 + off[1]) for p in pts]
+        R['S'].quad('wood', pts, tex, want, lay=lay, patch=patch)
+
+    front = lambda pts: [(p[0] - x0, p[1]) for p in pts]
+
+    def step(A_, B_, C_, D_, want):
+        """A face square to the front between two levels (A_, B_ on one, D_, C_ on the other): a quad, or a triangle
+        where the levels meet at one end (written as the builder writes one: a quad with its last corner twice).
+        It takes its light at its own line of the front's patch."""
+        same = lambda p, q: abs(p[2] - q[2]) < 1e-9
+        if same(A_, D_) and same(B_, C_):
+            return
+        assert (A_[2] - D_[2]) * (B_[2] - C_[2]) >= -1e-12, 'a step that crosses itself'
+        pts = [A_, B_, C_, C_] if same(A_, D_) else [D_, A_, B_, B_] if same(B_, C_) else [A_, B_, C_, D_]
+        add(pts, front(pts), want)
+
+    nx, ny = len(xs) - 1, len(rows)
+    P3 = lambda i, j, x, y: (x, y, z0 + depth(i, j, x, y))
+    for i in range(nx):
+        for j in range(ny):
+            pts = [P3(i, j, xs[i], ys[j]), P3(i, j, xs[i + 1], ys[j]), P3(i, j, xs[i + 1], ys[j + 1]), P3(i, j, xs[i], ys[j + 1])]
+            if abs(pts[0][2] + pts[2][2] - pts[1][2] - pts[3][2]) < 1e-9:
+                add(pts, front(pts), (0.0, 0.0, -1.0))      # a flat or a slope
+            else:                                           # where a door's sloped edge meets its sloped head: two slopes, mitred
+                crease = [k for k in range(4) if abs(along(B, i, pts[k][0]) - D * (hi - pts[k][1]) / ch) < 1e-9]
+                assert rows[j][2] == 'H' and crease in ([0, 2], [1, 3]), 'a face of the stalls\' front that is not flat'
+                k = crease[0]
+                for tri in ([pts[k], pts[(k + 1) % 4], pts[(k + 2) % 4]], [pts[k], pts[(k + 2) % 4], pts[(k + 3) % 4]]):
+                    add(tri + [tri[2]], front(tri + [tri[2]]), (0.0, 0.0, -1.0))
+            if i:                                           # between this column and the one west of it
+                A_, B_ = P3(i - 1, j, xs[i], ys[j]), P3(i - 1, j, xs[i], ys[j + 1])
+                D_, C_ = P3(i, j, xs[i], ys[j]), P3(i, j, xs[i], ys[j + 1])
+                step(A_, B_, C_, D_, (-1.0 if A_[2] + B_[2] > C_[2] + D_[2] else 1.0, 0.0, 0.0))
+            if j:                                           # between this row and the one under it
+                A_, B_ = P3(i, j - 1, xs[i], ys[j]), P3(i, j - 1, xs[i + 1], ys[j])
+                D_, C_ = P3(i, j, xs[i], ys[j]), P3(i, j, xs[i + 1], ys[j])
+                step(A_, B_, C_, D_, (0.0, -1.0 if A_[2] + B_[2] > C_[2] + D_[2] else 1.0, 0.0))
+    # the two ends, the top and the back, cut where the front is cut
+    for x, sign in ((x0, -1.0), (x1, 1.0)):
+        u, v, _ = place('stalls', 'wood', z1 - z0, h)
+        for j in range(ny):
+            pts = [(x, ys[j], z0), (x, ys[j], z1), (x, ys[j + 1], z1), (x, ys[j + 1], z0)]
+            add(pts, [(u + p[2] - z0, v + p[1]) for p in pts], (sign, 0.0, 0.0), 'stalls')
+    for a in range(0, nx, 12):                              # the top, in lengths that fit a row of the patch
+        b = min(nx, a + 12)
+        u, v, _ = place('stalls', 'wood', xs[b] - xs[a], z1 - z0)
+        for i in range(a, b):
+            pts = [(xs[i], h, z0), (xs[i + 1], h, z0), (xs[i + 1], h, z1), (xs[i], h, z1)]
+            add(pts, [(u + p[0] - xs[a], v + p[2] - z0) for p in pts], (0.0, 1.0, 0.0), 'stalls')
+    for a, b in ((x0, (x0 + x1) / 2), ((x0 + x1) / 2, x1)):  # the back, against the wall, in two
+        u, v, _ = place('stalls', 'wood', b - a, h)
+        pts = [(a, 0.0, z1), (b, 0.0, z1), (b, h, z1), (a, h, z1)]
+        add(pts, [(u + p[0] - a, v + p[1]) for p in pts], (0.0, 0.0, 1.0), 'stalls')
+    # a latch plate on each door, 5 mm proud of it, sloped all round (1 in 7)
+    for l, r in doors:
+        gx0, gx1, gy0, gy1, rise = r - 0.21, r - 0.10, 0.93, 1.10, 0.005
+        c = rise * K
+        u, v, _ = place('stalls', 'wood', gx1 - gx0, gy1 - gy0)
+        zp, zt = z0 + D, z0 + D - rise
+        o = [(gx0, gy0, zp), (gx1, gy0, zp), (gx1, gy1, zp), (gx0, gy1, zp)]
+        t = [(gx0 + c, gy0 + c, zt), (gx1 - c, gy0 + c, zt), (gx1 - c, gy1 - c, zt), (gx0 + c, gy1 - c, zt)]
+        lay = lambda pts: [(u + p[0] - gx0, v + p[1] - gy0) for p in pts]
+        add(t, lay(t), (0.0, 0.0, -1.0), 'stalls')
+        for q, want in enumerate(((0.0, -1.0, -K), (1.0, 0.0, -K), (0.0, 1.0, -K), (-1.0, 0.0, -K))):
+            pts = [o[q], o[(q + 1) % 4], t[(q + 1) % 4], t[q]]
+            add(pts, lay(pts), want, 'stalls')
 
 
 def pieces(R):
@@ -71,3 +247,4 @@ def pieces(R):
     assert face - 0.2 < n['x'] < face, 'the hand dryer is on the east wall'
     S.box('iron', face - 0.16, 1.10, n['y'] - 0.13, face, 1.36, n['y'] + 0.13, 'X')
     S.box('iron', face - 0.12, 1.05, n['y'] - 0.05, face - 0.04, 1.10, n['y'] + 0.05, 'Y')
+    stalls(R, R['furn']('stalls'))

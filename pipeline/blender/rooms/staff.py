@@ -25,10 +25,14 @@ OWN_FURNITURE = ('vending', 'staff_lockers', 'staff_table', 'kitchenette', 'sofa
 
 def pieces(R):
     """The vending machine (the map's `vending`: 0.8 m deep, 1.4 m wide, 1.9 m high, its back to the west wall),
-    inside the map's outline and height of it. A cabinet on a plinth set back under it, a rim round its front, and
+    inside the map's outline and height of it. A cabinet on a plinth, a rim round its front, and
     in the rim: the lit panel in a bezel, under it a strip for the choice and a plate with the coin slot and the
     coin cup, under those the hatch the goods drop into, with a hood over it. All of it is the room's painted
     metal: no part more than the plain solid had.
+
+    The machine stops sight in the game's rules over its whole outline (data/sight.u8), so its plinth stands out to
+    the outline on its three free sides: no line passes under the cabinet (ruled by the lead Dec 13, 2026: such a
+    piece is closed to its outline from the floor up to 1.75 m at the least).
 
     The lit panel is the builder's own, face for face: the same `glow` part, the same size and height (1.2 m wide,
     from 0.55 to 0.95 of the machine's height) and 1 cm proud of the face behind it. It stands 5 cm further back
@@ -41,7 +45,7 @@ def pieces(R):
     x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
     face = x1 - 0.06                                        # the cabinet's front: 6 cm inside the outline's
     S.box('metal', x0, 0.08, za, face, h, zb, 'y')                                # the cabinet
-    S.box('metal', x0, 0.0, za + 0.05, face - 0.05, 0.08, zb - 0.05, 'yY')        # the plinth, set back under it
+    S.box('metal', x0, 0.0, za, x1, 0.08, zb, 'yY')                               # the plinth, out to the outline
     S.box('metal', face, h - 0.04, za, x1, h, zb, 'x')                            # the rim: top,
     S.box('metal', face, 0.08, za, x1, 0.12, zb, 'x')                             # bottom
     S.box('metal', face, 0.12, za, x1, h - 0.04, za + 0.04, 'xyY')                # and the two sides
