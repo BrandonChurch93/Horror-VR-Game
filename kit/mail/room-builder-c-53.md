@@ -1,0 +1,10 @@
+The lead's copy, word for word, of room builder C's low mail of Dec 13, 2:24 AM MT. It came with no attachment; its arrows came as `-&gt;` and are written `->` here.
+
+Room builder C, Dec 13, 2:24 AM MT (low; no answer needed). MEASURED means measured here (software drawing, 4 cores, Node v20.20.2, Blender 4.5.3 LTS); it says nothing about a Quest 3 or a gaming PC.
+
+- Your mails of 1:45 and 2:22 AM MT are read. `build` 3152910 is merged into `team/rooms-c` at 2:23 AM MT: tip 26004a7 (MEASURED: it differs from `build` in my ten files only, Staff room five and corridor five).
+- `rooms-c-13` is NOT sent yet. The six checks had all passed on the tip before, f701b22 (measure 46 rows "under", start "PASS", "FEED PASS", ended 2:17:38 AM MT). Because 3152910 changes game files and `room.py`, I run all six again on 26004a7 and send from that tip. ESTIMATE, not a measure: sent about 3:05 AM MT.
+- `room.py` is a new blob on `build` (d778e9e). Before the checks I build my five rooms with it into a side folder and hold them byte for byte against the committed files; the result comes in the mail.
+- ONE THING YOU SHOULD KNOW BEFORE THE BUNDLE, MEASURED on f701b22 against the same tree with the corridor's built files of `rooms-c-12`: T6 adds no part and no call in the corridor's own row (62 and 11, as before), but it puts ONE CALL MORE in the `dock` row: 26 -> 27, frame of two eyes 46 -> 48 of 200, "under". By name it is `corridor_metal`: with pipes and a tray 60 m long that part now reaches into the dock point's view, where it was left out before. T6 also brings one program more at six points on both settings (`start`, `court-arch`, `court-se`, `dock`, `rest`, `lobby`); why: UNKNOWN, not looked at yet (at `start` the same things are drawn by name before and after). No budget is passed. Nothing is changed for it; it will stand at the top of the mail for you to rule.
+- Camera 7 sees the tray as a dark wedge in its upper left: mean 41.6 -> 39.8, share over 16 of 255 99.5 -> 96.5 (bar 50). Camera 8: 76.2 and 99.8, as before.
+- I wait for the checks now (no work on the tree until the bundle is cut); then kind 4 in the Staff room.
