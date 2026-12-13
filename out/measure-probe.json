@@ -1,159 +1,161 @@
 {
-  "when": "2026-12-12T01:06:09.692Z",
-  "commit": "ef9bc5d",
+  "when": "2026-12-13T19:38:14.530Z",
+  "commit": "b7f1eae",
   "gpu": false,
   "rows": [
     {
       "tier": "quest",
+      "page": "?mode=probe",
       "done": true,
       "wordsShown": true,
-      "programs": "231 231 231",
+      "programs": "277 277 277",
       "errors": 0,
       "ok": true,
       "facts": {
         "done": true,
-        "text": "PROBE   setting quest   640 x 360 drawn   pace 72 a second (13.9 ms)   display 16.7 ms\nLAP 1   middle 300 ms   95 in 100 under 1116.5 ms   worst 1783.3 ms\n        slower than the pace: 59 of 59   hitches: 5\nLAP 2   middle 216.7 ms   95 in 100 under 1033.2 ms   worst 1350 ms\n        slower than the pace: 59 of 59   hitches: 18\nMOST    268,996 triangles (with 98 draw calls) at picture 1   104 draw calls at picture 47\nBUDGET  a frame for two eyes: triangles 406,183 of 1,300,000 under   draw calls 177 of 200 under\nBUILT   programs: 231 at the start, 231 after lap 1, 231 at the end\nLOADING 29.4 s for 222 programs, 20 pictures, 86 models\nCARD    ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nCOMMIT  ef9bc5d",
+        "text": "PROBE   setting quest   1280 x 720 drawn   pace 72 a second (13.9 ms)   display 16.7 ms\nLAP 1   middle 1516.6 ms   95 in 100 under 2183.3 ms   worst 2449.9 ms\n        slower than the pace: 59 of 59   hitches: 0\nLAP 2   middle 1500 ms   95 in 100 under 2116.6 ms   worst 3716.6 ms\n        slower than the pace: 59 of 59   hitches: 0\nMOST    291,428 triangles (with 86 draw calls) at picture 1   102 draw calls at picture 46\nBUDGET  a frame for two eyes: triangles 445,079 of 1,300,000 under   draw calls 185 of 200 under\nBUILT   programs: 277 at the start, 277 after lap 1, 277 at the end\nLOADING 48.2 s for 264 programs, 10 pictures, 94 models\nCARD    ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nCOMMIT  b7f1eae",
         "setting": "quest",
         "displayMs": 16.699999999999818,
         "drew": [
-          640,
-          360
+          1280,
+          720
         ],
         "pace": 72,
         "paceMs": 13.9,
         "first": {
           "pictures": 59,
-          "medianMs": 300,
-          "p95Ms": 1116.5,
-          "worstMs": 1783.3,
+          "medianMs": 1516.6,
+          "p95Ms": 2183.3,
+          "worstMs": 2449.9,
           "slow": 59,
-          "hitches": 5,
-          "mostTriangles": 268996,
-          "callsThere": 98,
+          "hitches": 0,
+          "mostTriangles": 291428,
+          "callsThere": 86,
           "atPicture": 1,
-          "mostCalls": 104,
-          "trianglesThere": 257622,
-          "callsAtPicture": 47
+          "mostCalls": 102,
+          "trianglesThere": 284690,
+          "callsAtPicture": 46
         },
         "second": {
           "pictures": 59,
-          "medianMs": 216.7,
-          "p95Ms": 1033.2,
-          "worstMs": 1350,
+          "medianMs": 1500,
+          "p95Ms": 2116.6,
+          "worstMs": 3716.6,
           "slow": 59,
-          "hitches": 18,
-          "mostTriangles": 268996,
-          "callsThere": 98,
+          "hitches": 0,
+          "mostTriangles": 291428,
+          "callsThere": 86,
           "atPicture": 1,
-          "mostCalls": 104,
-          "trianglesThere": 257622,
-          "callsAtPicture": 47
+          "mostCalls": 102,
+          "trianglesThere": 284690,
+          "callsAtPicture": 46
         },
         "programs": [
-          231,
-          231,
-          231
+          277,
+          277,
+          277
         ],
         "budget": {
           "eyes": 2,
-          "triangles": 406183,
-          "calls": 177,
+          "triangles": 445079,
+          "calls": 185,
           "overTriangles": false,
           "overCalls": false,
-          "text": "BUDGET  a frame for two eyes: triangles 406,183 of 1,300,000 under   draw calls 177 of 200 under"
+          "text": "BUDGET  a frame for two eyes: triangles 445,079 of 1,300,000 under   draw calls 185 of 200 under"
         },
         "loaded": {
           "ran": true,
-          "ms": 29365,
+          "ms": 48215,
           "passes": 10,
           "lightsThatComeAndGo": 1,
           "cases": 2,
-          "programsBefore": 9,
-          "programs": 231,
-          "texturesBefore": 20,
-          "textures": 40,
-          "geometriesBefore": 17,
-          "geometries": 103
+          "programsBefore": 13,
+          "programs": 277,
+          "texturesBefore": 45,
+          "textures": 55,
+          "geometriesBefore": 63,
+          "geometries": 157
         },
         "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "commit": "ef9bc5d"
+        "commit": "b7f1eae"
       },
       "errorLines": []
     },
     {
       "tier": "desktop",
+      "page": "?mode=probe",
       "done": true,
       "wordsShown": true,
-      "programs": "132 132 132",
+      "programs": "162 162 162",
       "errors": 0,
       "ok": true,
       "facts": {
         "done": true,
-        "text": "PROBE   setting desktop   640 x 360 drawn   pace 60 a second (16.7 ms)   display 16.7 ms\nLAP 1   middle 733.2 ms   95 in 100 under 1616.6 ms   worst 1733.2 ms\n        slower than the pace: 57 of 59   hitches: 0\nLAP 2   middle 749.9 ms   95 in 100 under 1583.3 ms   worst 1733.3 ms\n        slower than the pace: 59 of 59   hitches: 0\nMOST    787,514 triangles (with 114 draw calls) at picture 1   120 draw calls at picture 47\nBUDGET  triangles 787,514 of 2,000,000 under   draw calls 120 of 1,000 under\nBUILT   programs: 132 at the start, 132 after lap 1, 132 at the end\nLOADING 22.3 s for 123 programs, 37 pictures, 95 models\nCARD    ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nCOMMIT  ef9bc5d",
+        "text": "PROBE   setting desktop   1280 x 720 drawn   pace 60 a second (16.7 ms)   display 16.7 ms\nLAP 1   middle 2566.6 ms   95 in 100 under 3766.5 ms   worst 3933.2 ms\n        slower than the pace: 57 of 59   hitches: 0\nLAP 2   middle 2599.9 ms   95 in 100 under 3816.5 ms   worst 4116.5 ms\n        slower than the pace: 59 of 59   hitches: 0\nMOST    809,946 triangles (with 102 draw calls) at picture 1   118 draw calls at picture 46\nBUDGET  triangles 809,946 of 2,000,000 under   draw calls 118 of 1,000 under\nBUILT   programs: 162 at the start, 162 after lap 1, 162 at the end\nLOADING 37.2 s for 149 programs, 27 pictures, 103 models\nCARD    ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nCOMMIT  b7f1eae",
         "setting": "desktop",
         "displayMs": 16.699999999999818,
         "drew": [
-          640,
-          360
+          1280,
+          720
         ],
         "pace": 60,
         "paceMs": 16.7,
         "first": {
           "pictures": 59,
-          "medianMs": 733.2,
-          "p95Ms": 1616.6,
-          "worstMs": 1733.2,
+          "medianMs": 2566.6,
+          "p95Ms": 3766.5,
+          "worstMs": 3933.2,
           "slow": 57,
           "hitches": 0,
-          "mostTriangles": 787514,
-          "callsThere": 114,
+          "mostTriangles": 809946,
+          "callsThere": 102,
           "atPicture": 1,
-          "mostCalls": 120,
-          "trianglesThere": 776140,
-          "callsAtPicture": 47
+          "mostCalls": 118,
+          "trianglesThere": 735208,
+          "callsAtPicture": 46
         },
         "second": {
           "pictures": 59,
-          "medianMs": 749.9,
-          "p95Ms": 1583.3,
-          "worstMs": 1733.3,
+          "medianMs": 2599.9,
+          "p95Ms": 3816.5,
+          "worstMs": 4116.5,
           "slow": 59,
           "hitches": 0,
-          "mostTriangles": 787514,
-          "callsThere": 114,
+          "mostTriangles": 809946,
+          "callsThere": 102,
           "atPicture": 1,
-          "mostCalls": 120,
-          "trianglesThere": 776140,
-          "callsAtPicture": 47
+          "mostCalls": 118,
+          "trianglesThere": 735208,
+          "callsAtPicture": 46
         },
         "programs": [
-          132,
-          132,
-          132
+          162,
+          162,
+          162
         ],
         "budget": {
           "eyes": 1,
-          "triangles": 787514,
-          "calls": 120,
+          "triangles": 809946,
+          "calls": 118,
           "overTriangles": false,
           "overCalls": false,
-          "text": "BUDGET  triangles 787,514 of 2,000,000 under   draw calls 120 of 1,000 under"
+          "text": "BUDGET  triangles 809,946 of 2,000,000 under   draw calls 118 of 1,000 under"
         },
         "loaded": {
           "ran": true,
-          "ms": 22299,
+          "ms": 37199,
           "passes": 6,
           "lightsThatComeAndGo": 1,
           "cases": 2,
-          "programsBefore": 9,
-          "programs": 132,
-          "texturesBefore": 20,
-          "textures": 57,
-          "geometriesBefore": 17,
-          "geometries": 112
+          "programsBefore": 13,
+          "programs": 162,
+          "texturesBefore": 45,
+          "textures": 72,
+          "geometriesBefore": 63,
+          "geometries": 166
         },
         "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "commit": "ef9bc5d"
+        "commit": "b7f1eae"
       },
       "errorLines": []
     }
