@@ -44,6 +44,7 @@ export const XR = {
   },
   hand: {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
+                       // (a thing in the middle of a piece of furniture: `handReach` below adds the rules' own lean)
   },
   swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
@@ -103,6 +104,14 @@ export const XR = {
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
   },
 };
+
+// How near the left hand has to be to a thing to throw, measured on the map. `take` is how near the rules want the body to
+// take it up (src/game/body.js) and `use` their plain distance for a use (config/rules.json, hand.use). They are the same for
+// a thing a body can stand at. For a thing in the middle of a wide piece of furniture the rules add a lean past the nearest
+// place to stand, so that the mugs in the middle of the staff room's table are taken from the table's edge; the hand gets
+// the same more. Without it the hand had to be 0.90 m out from the middle of the body for those mugs (MEASURED on the map,
+// tools/xrreach.mjs); with it 0.55 m. Whether that is easy by hand is UNKNOWN until Brandon plays.
+export const handReach = (take, use) => XR.hand.reach + Math.max(0, take - use);
 
 // options for one visit, from the page's address
 export function readOptions(search = (typeof location !== 'undefined' ? location.search : '')) {
