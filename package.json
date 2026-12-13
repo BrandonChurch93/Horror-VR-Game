@@ -35,6 +35,8 @@
     "tablet": "node tools/tablet.mjs",
     "feed": "node tools/feed.mjs",
     "why": "node tools/why.mjs",
+    "qa1": "node tools/qa1.mjs",
+    "alive": "node tools/alive.mjs",
     "hidekinds": "node tools/hidekinds.mjs",
     "catchlook": "node tools/catchlook.mjs",
     "follow": "node tools/follow.mjs",

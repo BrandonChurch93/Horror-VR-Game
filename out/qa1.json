@@ -1,0 +1,384 @@
+{
+ "nights": 300,
+ "firstSeed": 1,
+ "rules": {
+  "wakeClear": 20,
+  "wakeWait": 20,
+  "wakeTell": 5,
+  "music": 16,
+  "wakes": [
+   30,
+   270,
+   510
+  ]
+ },
+ "lines": [
+  {
+   "id": "1.2",
+   "what": "ten seeded nights differ: no two alike in faults, wake order and shut hiding spots together, and each of the three takes more than one value",
+   "ok": true,
+   "seeds": "1 to 10",
+   "differentNights": 10,
+   "differentFaultSets": 10,
+   "differentWakeOrders": 5,
+   "ofWakeOrdersThereAre": 6,
+   "differentShutSets": 10
+  },
+  {
+   "id": "1.4a",
+   "what": "no wake within 20 m of the player unless the creature was held back the full 20 s, and then 5 s before it acts",
+   "ok": true,
+   "wakes": 2220,
+   "withinAndNotHeldBackTheFullWait": 0,
+   "nearestNotHeldBack": {
+    "who": "statue",
+    "t": 522.25,
+    "late": 12.25,
+    "far": 20.01,
+    "straight": 20.02,
+    "acted": 0.25,
+    "seed": 133,
+    "skill": "careless"
+   },
+   "heldBackTheFullWait": 424,
+   "ofThoseWithin": 422,
+   "nearestOfThose": {
+    "who": "statue",
+    "t": 530,
+    "late": 20,
+    "far": 1.54,
+    "straight": 1.39,
+    "acted": 5,
+    "seed": 68,
+    "skill": "average"
+   },
+   "ofThoseActedBeforeTheTell": 0,
+   "soonestActed": 5,
+   "caughtBeforeTheTell": 0
+  },
+  {
+   "id": "1.4b",
+   "what": "no catch within 2 s of the wake of the one that caught",
+   "ok": true,
+   "catches": 498,
+   "within2s": 0,
+   "soonest": {
+    "who": "listener",
+    "t": 285,
+    "afterWake": 4.75,
+    "music": 4.75,
+    "offView": 169,
+    "while": "flee",
+    "seed": 206,
+    "skill": "average"
+   }
+  },
+  {
+   "id": "1.4c",
+   "what": "the warning music names the one that caught before every catch from out of view (more than 60 degrees off the way the player faces)",
+   "ok": true,
+   "catchesFromOutOfView": 348,
+   "withNoMusic": 0,
+   "leastSecondsOfMusic": {
+    "who": "listener",
+    "t": 298,
+    "afterWake": 8,
+    "music": 2,
+    "offView": 180,
+    "while": "travel",
+    "seed": 125,
+    "skill": "careless"
+   },
+   "byCreature": {
+    "statue": {
+     "catches": 138,
+     "leastMusic": 3.25
+    },
+    "lamp": {
+     "catches": 60,
+     "leastMusic": 2.5
+    },
+    "listener": {
+     "catches": 150,
+     "leastMusic": 2
+    }
+   },
+   "allCatches": {
+    "catches": 498,
+    "withNoMusic": 0,
+    "leastSecondsOfMusic": 2,
+    "facingUnknown": 21
+   }
+  }
+ ],
+ "ten": [
+  {
+   "seed": 1,
+   "faults": [
+    "J4",
+    "J8",
+    "J6"
+   ],
+   "order": [
+    "listener",
+    "statue",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H4",
+    "H12",
+    "H14",
+    "H18",
+    "H19",
+    "H21"
+   ]
+  },
+  {
+   "seed": 2,
+   "faults": [
+    "J4",
+    "J10"
+   ],
+   "order": [
+    "lamp",
+    "statue",
+    "listener"
+   ],
+   "shut": [
+    "H2",
+    "H3",
+    "H5",
+    "H11",
+    "H13",
+    "H17",
+    "H19"
+   ]
+  },
+  {
+   "seed": 3,
+   "faults": [
+    "J5",
+    "J10"
+   ],
+   "order": [
+    "listener",
+    "statue",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H4",
+    "H12",
+    "H13",
+    "H17",
+    "H20",
+    "H21"
+   ]
+  },
+  {
+   "seed": 4,
+   "faults": [
+    "J5",
+    "J11",
+    "J7"
+   ],
+   "order": [
+    "listener",
+    "lamp",
+    "statue"
+   ],
+   "shut": [
+    "H1",
+    "H4",
+    "H5",
+    "H11",
+    "H13",
+    "H17",
+    "H19"
+   ]
+  },
+  {
+   "seed": 5,
+   "faults": [
+    "J7",
+    "J4",
+    "J9"
+   ],
+   "order": [
+    "statue",
+    "listener",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H3",
+    "H5",
+    "H12",
+    "H14",
+    "H17",
+    "H19"
+   ]
+  },
+  {
+   "seed": 6,
+   "faults": [
+    "J7",
+    "J6",
+    "J1"
+   ],
+   "order": [
+    "listener",
+    "statue",
+    "lamp"
+   ],
+   "shut": [
+    "H1",
+    "H3",
+    "H12",
+    "H14",
+    "H17",
+    "H19",
+    "H21"
+   ]
+  },
+  {
+   "seed": 7,
+   "faults": [
+    "J1",
+    "J9"
+   ],
+   "order": [
+    "lamp",
+    "statue",
+    "listener"
+   ],
+   "shut": [
+    "H1",
+    "H3",
+    "H12",
+    "H14",
+    "H18",
+    "H20",
+    "H21"
+   ]
+  },
+  {
+   "seed": 8,
+   "faults": [
+    "J2",
+    "J11"
+   ],
+   "order": [
+    "statue",
+    "lamp",
+    "listener"
+   ],
+   "shut": [
+    "H2",
+    "H4",
+    "H12",
+    "H14",
+    "H18",
+    "H19",
+    "H21"
+   ]
+  },
+  {
+   "seed": 9,
+   "faults": [
+    "J5",
+    "J7"
+   ],
+   "order": [
+    "statue",
+    "lamp",
+    "listener"
+   ],
+   "shut": [
+    "H2",
+    "H3",
+    "H11",
+    "H14",
+    "H18",
+    "H20",
+    "H21"
+   ]
+  },
+  {
+   "seed": 10,
+   "faults": [
+    "J5",
+    "J8",
+    "J10"
+   ],
+   "order": [
+    "listener",
+    "lamp",
+    "statue"
+   ],
+   "shut": [
+    "H2",
+    "H3",
+    "H12",
+    "H14",
+    "H18",
+    "H19",
+    "H21"
+   ]
+  }
+ ],
+ "wakesWithin": {
+  "line": "No creature wakes within 20 m of the player (kit/02, kit/07, kit/09 line 4)",
+  "heldBackTheFullWait": 422,
+  "wakes": 2220,
+  "within": 422,
+  "share": 0.19,
+  "byCreature": {
+   "statue": {
+    "wakes": 768,
+    "within": 258
+   },
+   "lamp": {
+    "wakes": 738,
+    "within": 70
+   },
+   "listener": {
+    "wakes": 714,
+    "within": 94
+   }
+  },
+  "byPlayer": {
+   "careless": {
+    "wakes": 547,
+    "within": 115
+   },
+   "average": {
+    "wakes": 812,
+    "within": 161
+   },
+   "careful": {
+    "wakes": 861,
+    "within": 146
+   }
+  }
+ },
+ "byPlayer": {
+  "careless": {
+   "nights": 300,
+   "wins": 10,
+   "caught": 288
+  },
+  "average": {
+   "nights": 300,
+   "wins": 155,
+   "caught": 134
+  },
+  "careful": {
+   "nights": 300,
+   "wins": 216,
+   "caught": 76
+  }
+ },
+ "pass": true
+}

@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 43782,
+  "bytes": 43719,
   "cells": [
    20,
    7,
@@ -12,8 +12,8 @@
    30
   ],
   "one": "rooms/lobby_air.exr",
-  "room_sha256": "3d66496eb8aac6e5bbc9a686aee61133657e58b303391cd64892b4353da27f76",
-  "sha256": "15fcd909b6f968fffaf666755b31a88c5617547b03ec1557d412d6075856d49a",
+  "room_sha256": "ba734ded283d34bb8f047919d6eda50d2643a1d449a41252fd2a7af5be1857dd",
+  "sha256": "898382a5a83ad685cc99101066021b95acea84ef6ee18697b43328fd7f54d3ed",
   "size": [
    20,
    6.41667,
@@ -27,24 +27,32 @@
   "settee_post",
   "ticket_desk"
  ],
- "bytes": 224592,
+ "bytes": 310768,
  "cover": 0.3,
  "file": "rooms/lobby.glb",
  "light": {
-  "bytes": 890729,
+  "bytes": 904785,
   "one": "rooms/lobby_light.exr",
-  "room_sha256": "3d66496eb8aac6e5bbc9a686aee61133657e58b303391cd64892b4353da27f76",
+  "room_sha256": "ba734ded283d34bb8f047919d6eda50d2643a1d449a41252fd2a7af5be1857dd",
   "samples": 64,
-  "sha256": "bf2887b2df26e94f257e8e53bd88b876ba86352ce51cf962306973692278469f",
+  "sha256": "ec1575403d7daba37aac16381e7e0b491ca40806120b14edbedf91da9c5b0a3b",
   "size": 512
  },
  "own": {
+  "bench": "rough",
   "camera_bracket": "rough",
   "coat_rail": "rough",
-  "fire_panel": "rough"
+  "fire_panel": "rough",
+  "settee": "rough",
+  "ticket_desk": "rough",
+  "urn": "rough"
  },
  "own_furniture": [
-  "coats"
+  "bench_l",
+  "coats",
+  "settee",
+  "settee_post",
+  "ticket_desk"
  ],
  "parts": [
   "case",
@@ -64,7 +72,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "3d66496eb8aac6e5bbc9a686aee61133657e58b303391cd64892b4353da27f76",
+ "sha256": "ba734ded283d34bb8f047919d6eda50d2643a1d449a41252fd2a7af5be1857dd",
  "shape": {
   "box": [
    20.15,
