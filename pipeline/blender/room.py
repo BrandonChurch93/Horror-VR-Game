@@ -195,6 +195,8 @@ class Shell:
         self.named = {}        # (name, material) -> a patch that quads from anywhere may join
         self.kind = {}         # (part, first corner index) -> the name the quad was added under (close_edges)
         self.written = {}      # (part, first corner index) -> a lamp's number: a quad of that lamp's lens (lantern)
+        self.rounds = []       # patches that go once round a turned piece: their two ends in u are neighbours (lathe)
+        self.wrap = {}         # id of such a patch -> where it lies in the sheet (pack)
 
     def patch(self):
         self.open = {}
@@ -250,13 +252,14 @@ class Shell:
         number of texels a metre (the most that fits, up to `most`). size and pad are in texels of the smallest
         sheet that will be baked; a larger bake keeps the same layout. Returns the facts of the layout."""
         boxes = []
-        for mat, ks in self.patches:
+        for slot in self.patches:
+            mat, ks = slot
             if mat not in LIT:
                 continue
             uv = self.parts[mat]['lay']
             us = [uv[k + i][0] for k in ks for i in range(4)]; vs = [uv[k + i][1] for k in ks for i in range(4)]
             w, h = max(us) - min(us), max(vs) - min(vs)
-            boxes.append({'mat': mat, 'ks': ks, 'u0': min(us), 'v0': min(vs), 'w': w, 'h': h, 'turn': h > w})
+            boxes.append({'mat': mat, 'ks': ks, 'u0': min(us), 'v0': min(vs), 'w': w, 'h': h, 'turn': h > w, 'slot': slot})
         boxes.sort(key=lambda b: (-max(b['w'], b['h']), -min(b['w'], b['h']), b['mat'], b['ks'][0]))
 
         def lay(d):
@@ -330,6 +333,9 @@ class Shell:
             # the patch's own u runs across the sheet unless it was turned: turned when its long side is its v
             # and it lies, or its long side is its u and it stands
             turned = b['turn'] != b['stand']
+            if any(b['slot'] is q for q in self.rounds):
+                # (the sheet's axis the girth runs along: 1 = across, 0 = up; its first texel and count; the same of the other axis)
+                self.wrap[id(b['slot'])] = (0, y + pad, ih, x + pad, iw) if turned else (1, x + pad, iw, y + pad, ih)
             for k in b['ks']:
                 for i in range(4):
                     u, v = part['lay'][k + i][0] - b['u0'], part['lay'][k + i][1] - b['v0']
@@ -891,6 +897,19 @@ planks = 0
 # fractions of the scan's width, between its tongue-and-groove lines (read off the picture's dark columns)
 SCAN_BOARDS = [(0.027, 0.145), (0.169, 0.296), (0.318, 0.437), (0.461, 0.579), (0.602, 0.722), (0.745, 0.873), (0.896, 1.003)]
 SCAN_SIZE = json.load(open(os.path.join(ROOT, 'data', 'materials.json')))['textures'].get('old_planks_02', {}).get('size', 1.3)
+# A turned piece of a rough room goes round (R227): its patch of the light sheet is joined where its two ends meet,
+# and its scan goes a whole number of times round its widest girth. The court's pieces and loose props are left.
+ROUND = ROUGH
+SCANS = {}
+
+
+def scan_size(mat):
+    """How many metres one repeat of the scan on a rough room's part is; None when the part wears no scan."""
+    all_ = SCANS or SCANS.update(json.load(open(os.path.join(ROOT, 'data', 'materials.json')))) or SCANS
+    spec = all_['rough'].get(WEARS.get(PART.get(mat, mat)))
+    if not spec or spec.get('plain'):
+        return None
+    return all_['textures'].get(spec['tex'], {}).get('size')
 
 
 def plank(mat, x0, y0, z0, x1, y1, z1, c=0.003, skip='', along=None, turn=False, show=None, sheet=None):
@@ -1370,7 +1389,10 @@ def lathe(mat, o, w, profile, sides=12, smooth=True, turn=False):
     side of a knob, then in over its top. A point on the axis closes the piece with a cap.
     smooth: the shading runs round a bend of the profile gentler than about 40 degrees; a sharper bend stays an edge.
     Texture and baked light: the piece unrolled (round the girth, along the profile), one patch a piece.
-    turn: the scan's grain runs along the profile instead of round the girth (a turned wooden post)."""
+    turn: the scan's grain runs along the profile instead of round the girth (a turned wooden post).
+    In a rough room (ROUND) the patch is laid out by angle, as wide as the widest girth at every height, so that its
+    two ends are the same line of the piece all the way; pack() and the bake join them. The scan goes a whole number
+    of times round. A part of the profile that ends on the axis (a cap) wears the scan flat, as seen along the axis."""
     global lathes
     lathes += 1
     w = unit(w)
@@ -1400,6 +1422,10 @@ def lathe(mat, o, w, profile, sides=12, smooth=True, turn=False):
     at = (3.0 * mix(lathes, 21), 3.0 * mix(lathes, 22))      # every piece starts at its own place on the scan
     g = 2 * math.pi / sides
     run = 0.0
+    wide = max(r for r, _ in profile)
+    if ROUND:
+        size = scan_size(mat)
+        times = max(1, round(g * wide * sides / size)) * size / (g * wide * sides) if size else 1.0
     S.patch()
     for k, ((r0, h0), (r1, h1)) in enumerate(zip(profile, profile[1:])):
         if segs[k] is None:
@@ -1414,11 +1440,23 @@ def lathe(mat, o, w, profile, sides=12, smooth=True, turn=False):
             ns = [nv(na, d0), nv(na, d1), nv(nb, d1), nv(nb, d0)]
             lay = [(g * r0 * i, run), (g * r0 * (i + 1), run), (g * r1 * (i + 1), run + ln), (g * r1 * i, run + ln)]
             uvs = [(b + at[0], a + at[1]) if turn else (a + at[0], b + at[1]) for a, b in lay]
+            if ROUND:
+                # by angle; a corner on the axis lies at the middle of its side, so no texel is given to a face without area
+                across = lambda r, j: g * wide * (j if r > 1e-9 else i + 0.5)
+                lay = [(across(r0, i), run), (across(r0, i + 1), run), (across(r1, i + 1), run + ln), (across(r1, i), run + ln)]
+                if r0 < 1e-9 or r1 < 1e-9:      # a cap: the scan flat, measured down the slope from the axis
+                    spoke = lambda r, j: ((ln * math.cos(g * j), ln * math.sin(g * j)) if r > 1e-9 else (0.0, 0.0))
+                    flat = [spoke(r0, i), spoke(r0, i + 1), spoke(r1, i + 1), spoke(r1, i)]
+                else:
+                    flat = [(a * times, b) for a, b in lay]
+                uvs = [(b + at[0], a + at[1]) if turn else (a + at[0], b + at[1]) for a, b in flat]
             want = nv((segs[k][0], segs[k][1]), unit((d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2])))
             if r0 < 1e-9:      # a cap from the axis: the quad starts at a corner off the axis, so its facing can be told
                 pts, ns, lay, uvs = (x[3:] + x[:3] for x in (pts, ns, lay, uvs))
             S.quad(mat, pts, uvs, want, ns=ns, lay=lay)
         run += ln
+    if ROUND:
+        S.rounds += list(S.open.values())
     S.done()
 
 
@@ -2094,6 +2132,7 @@ if opt.get('props'):
     index_path = os.path.join(ROOT, 'data', 'props.json')
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
     ROOM_SHELL = S
+    ROUND = False
     for n, (pid, make, places, stand_ins) in enumerate(LOOSE.get(RID, [])):
         S = Shell()
         planks = tubes = lathes = blocks = 5000 + 1000 * n      # a prop's file does not depend on what the room holds
@@ -2865,11 +2904,23 @@ if opt.get('bake') or opt.get('wear'):
         open_part[open_part < 0.5] = 0.0
         tpm = LAYOUT['texels_per_m'] * n / LAYOUT['size']
 
-        def blur(a, taps, axis):
+        # a patch that goes round a turned piece (R227): pid -> (the girth's axis, its first texel and one past its last,
+        # the same of the other axis), in texels of this sheet
+        joined = {}
+        for pid, slot in enumerate([q for q in S.patches if q[0] in LIT]):
+            if id(slot) in S.wrap:
+                ax, a0, an, b0, bn = S.wrap[id(slot)]
+                if any((q * n) % LAYOUT['size'] for q in (a0, an, b0, bn, LAYOUT['pad'])):
+                    print('NOT JOINED: a turned piece, since this bake is not a whole multiple of the sheet')
+                    continue
+                k = n // LAYOUT['size']
+                joined[pid] = (ax, a0 * k, (a0 + an) * k, b0 * k, (b0 + bn) * k)
+
+        def blur(a, taps, axis, wrap=False):
             r = len(taps) // 2
             pad = [(0, 0)] * a.ndim
             pad[axis] = (r, r)
-            wide = np.pad(a, pad)
+            wide = np.pad(a, pad, mode='wrap') if wrap else np.pad(a, pad)
             out = np.zeros_like(a)
             for i, t in enumerate(taps):
                 sl = [slice(None)] * a.ndim
@@ -2877,14 +2928,21 @@ if opt.get('bake') or opt.get('wear'):
                 out += t * wide[tuple(sl)]
             return out
 
-        def spread(val, have, want, rounds):
-            """Texels that are wanted and have no value take the mean of their neighbours that have, a ring at a time."""
+        def spread(val, have, want, rounds, wrap=None):
+            """Texels that are wanted and have no value take the mean of their neighbours that have, a ring at a time.
+            wrap: the axis along which the first and the last texel are neighbours (a patch that goes round)."""
+            def ringed(a):
+                if wrap is None:
+                    return np.pad(a, ((1, 1), (1, 1)) + ((0, 0),) * (a.ndim - 2))
+                first = [(0, 0)] * a.ndim; then = [(0, 0)] * a.ndim
+                first[wrap] = (1, 1); then[1 - wrap] = (1, 1)
+                return np.pad(np.pad(a, first, mode='wrap'), then)
             for _ in range(rounds):
                 todo = want & ~have
                 if not todo.any():
                     break
                 acc = np.zeros_like(val); cnt = np.zeros(have.shape, dtype=np.float32)
-                hv = np.pad(have.astype(np.float32), 1); vv = np.pad(val * have[..., None], ((1, 1), (1, 1), (0, 0)))
+                hv = ringed(have.astype(np.float32)); vv = ringed(val * have[..., None])
                 h, w = have.shape
                 for dy in (0, 1, 2):
                     for dx in (0, 1, 2):
@@ -2908,15 +2966,19 @@ if opt.get('bake') or opt.get('wear'):
             for pid, (y0, y1, x0, x1) in enumerate(crops):
                 if y1 <= y0:
                     continue
+                ax = None
+                if pid in joined:      # the whole turn and nothing past it, so that its two ends are neighbours
+                    ax, a0, a1, b0, b1 = joined[pid]
+                    y0, y1, x0, x1 = (a0, a1, b0, b1) if ax == 0 else (b0, b1, a0, a1)
                 mine = label[y0:y1, x0:x1] == pid
                 w = np.where(mine, open_part[y0:y1, x0:x1], 0.0)
                 v = rgb[y0:y1, x0:x1] * (w > 0)[..., None]         # a texel's light over its open part, times that part
-                sw = blur(blur(w, taps, 0), taps, 1)
-                sv = blur(blur(v, taps, 0), taps, 1)
+                sw = blur(blur(w, taps, 0, ax == 0), taps, 1, ax == 1)
+                sv = blur(blur(v, taps, 0, ax == 0), taps, 1, ax == 1)
                 got = mine & (sw > 1e-4)
                 val = np.zeros_like(v)
                 val[got] = sv[got] / sw[got][:, None]
-                val, got = spread(val, got, mine, max(y1 - y0, x1 - x0))
+                val, got = spread(val, got, mine, max(y1 - y0, x1 - x0), ax)
                 out[y0:y1, x0:x1][got] = val[got]
                 have[y0:y1, x0:x1] |= got
             return out, have
@@ -2940,6 +3002,13 @@ if opt.get('bake') or opt.get('wear'):
             rgb = np.array(colour('#' + opt['lamp-color'].lstrip('#') if opt.get('lamp-color') else spec['color'], lamp_lens(LAMPS[li])), dtype=np.float32)
             one[y0:y1, x0:x1][mine] = rgb
             have[y0:y1, x0:x1] |= mine
+        # past each end of a patch that goes round: what lies at the other end, so that a blend across the seam reads
+        # the same two texels from both sides (R227)
+        for pid, (ax, a0, a1, b0, b1) in sorted(joined.items()):
+            p = LAYOUT['pad'] * n // LAYOUT['size']
+            for to, frm in ((slice(a0 - p, a0), slice(a1 - p, a1)), (slice(a1, a1 + p), slice(a0, a0 + p))):
+                to, frm = ((to, slice(b0, b1)), (frm, slice(b0, b1))) if ax == 0 else ((slice(b0, b1), to), (slice(b0, b1), frm))
+                one[to] = one[frm]; have[to] = have[frm]
         # past the edge of each piece, so that a blend with the next texel never reaches into black
         one, _ = spread(one, have, np.ones((n, n), dtype=bool), 4 * max(1, n // LAYOUT['size']) + 2)
 
