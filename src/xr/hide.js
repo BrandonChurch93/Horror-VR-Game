@@ -12,23 +12,44 @@ import { XR } from './numbers.js';
 // It is drawn over everything but the words, without asking what is nearer: the spot's own stand-in and whatever else
 // is inside the shell must not show through the dark. It decides nothing: whether the player is seen is the rules' own.
 // Numbers: `hide` in numbers.js. Nothing here is drawn outside a headset, or outside a hiding spot.
-// How black the pane in the opening is, is the game's one number for the page and the headset: `stage.hide.dim` in
-// config/rules.json, the share of BLACK laid over what is seen (0 none, 1 all; at 0.25 three quarters of the light come
-// through). It is read from the rules in force (dim(), handed over by index.js) each time the shell is put up.
+// What the eyes get in there is the game's, one set of numbers for the page and the headset (`stage.hide` in
+// config/rules.json, read from the rules in force each time the shell is put up; handed over by index.js as `view`):
+//   dim    how black the pane in the opening is: the share of BLACK laid over what is seen (0 none, 1 all; at 0.25 three
+//          quarters of the light come through).
+//   band   how high the opening is. The page lays a band across its view: four heights in hundredths of the view's height
+//          from the top (black down to the first, clear from the second to the third, black from the fourth), and its lens
+//          sees `hand.fov` degrees up and down. Here the opening shows the same degrees over and under the level of the
+//          eyes from the resting head, 0.5 m in front of it, and the black comes in over the same degrees. A creature that
+//          the page's band shows is so not hidden by the shell in the headset (before this the opening was a slot 0.1 or
+//          0.16 m high whatever the band, and a creature lower than the eyes could not be seen from a spot at all).
+//   byKind, views   when the game's switch `byKind` is on, each kind of spot has its own dim and band, and a band marked
+//          `upright` is a gap down the view (four places from the left; the page's view is taken as 16 wide by 9 high).
+// How wide the opening is stays the headset's own (numbers.js), since the page's band runs across its whole view.
 
-export function makeHide({ scene, dim }) {
+export function makeHide({ scene, view }) {
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.name = 'xr hide'; mesh.renderOrder = 997; mesh.frustumCulled = false; mesh.visible = false;
   scene.add(mesh);
   let built = '';
 
+  // The opening of a spot of this kind, in the shell's own space (m from the point straight in front of the eyes):
+  // x: [left, right], y: [under, over] of its clear part; soft: over how many metres the black comes in outside each edge.
+  function opening(kind) {
+    const H = XR.hide, o = kind === 'shut' ? H.shut : H.open, v = view(kind), t = Math.tan((v.fov * Math.PI) / 360);
+    const up = (p) => H.far * t * (1 - p / 50), b = v.band, good = !!b && b[0] <= b[1] && b[1] < b[2] && b[2] <= b[3];
+    const w = { x: [-o.wide / 2, o.wide / 2], y: [-o.tall / 2, o.tall / 2], soft: { x: [H.soft, H.soft], y: [H.soft, H.soft] }, black: Math.min(1, Math.max(0, v.dim)), byBand: good };
+    if (good && !v.upright) { w.y = [up(b[2]), up(b[1])]; w.soft.y = [up(b[2]) - up(b[3]), up(b[0]) - up(b[1])]; }
+    if (good && v.upright) { const across = (p) => -up(p) * (16 / 9); w.x = [across(b[1]), across(b[2])]; w.soft.x = [across(b[1]) - across(b[0]), across(b[3]) - across(b[2])]; w.y = [up(100), up(0)]; w.soft.y = [0, 0]; }
+    return w;
+  }
+
   // The shell in its own space: the spot's place at the height of the eyes is 0 0 0, the opening faces -z.
-  function build(wide, tall, black) {
-    const H = XR.hide, w = wide / 2, h = tall / 2, R = Math.max(H.room, w + H.soft), pos = [], col = [], idx = [];
+  function build(w) {
+    const H = XR.hide, black = w.black, R = Math.max(H.room, -w.x[0] + w.soft.x[0], w.x[1] + w.soft.x[1]), pos = [], col = [], idx = [];
     // the front: a grid of 6 by 6 corners. The four in the middle are the opening (the pane), all others black;
-    // between the pane and the next ring the black comes in over `soft` metres.
-    const xs = [-R, -(w + H.soft), -w, w, w + H.soft, R], ys = [-3, -(h + H.soft), -h, h, h + H.soft, 3];
+    // between the pane and the next ring the black comes in over the soft edge.
+    const xs = [-R, w.x[0] - w.soft.x[0], w.x[0], w.x[1], w.x[1] + w.soft.x[1], R], ys = [Math.min(-3, w.y[0] - w.soft.y[0]), w.y[0] - w.soft.y[0], w.y[0], w.y[1], w.y[1] + w.soft.y[1], Math.max(3, w.y[1] + w.soft.y[1])];
     for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) {
       pos.push(xs[i], ys[j], -H.far);
       col.push(0, 0, 0, (i === 2 || i === 3) && (j === 2 || j === 3) ? black : 1);
@@ -51,10 +72,12 @@ export function makeHide({ scene, dim }) {
   const s = {
     on: false,
     i: -1,                 // which hiding spot
-    at: null,              // the middle of the opening on the map [x, y, z]
+    at: null,              // the point of the opening straight in front of the eyes, on the map [x, y, z]
     look: 0,               // the way the opening faces, as a turn of the head (radians; 0 looks along -z)
     aimed: false,          // true when that is the spot's own look point (R141), false when it is the way out
-    wide: 0, tall: 0,      // the opening, m
+    wide: 0, tall: 0,      // the opening's clear part, m
+    over: 0, under: 0,     // how far it reaches over and under the level of the eyes, m
+    byBand: false,         // true when its height is the game's band (`stage.hide.band`), false when it is numbers.js's own
     dim: 0,                // how black its pane is (0 clear, 1 black)
   };
   // the way out of a spot, as a turn of the head (where the body goes when it gets out: the game's own, not changed here)
@@ -70,11 +93,11 @@ export function makeHide({ scene, dim }) {
   function frame({ spot, eye }) {
     if (!spot) { if (s.on) hide(); return; }
     if (s.on && s.i === spot.i) return;                       // it stands where it was put: nothing follows the head
-    const o = spot.kind === 'shut' ? XR.hide.shut : XR.hide.open, black = Math.min(1, Math.max(0, dim())), key = `${o.wide} ${o.tall} ${black}`;
-    if (built !== key) { build(o.wide, o.tall, black); built = key; }
+    const w = opening(spot.kind), key = JSON.stringify(w);
+    if (built !== key) { build(w); built = key; }
     const [ax, az, aimed] = aim(spot), look = lookOut(spot), d = Math.hypot(ax - spot.x, az - spot.z) || 1;
     mesh.position.set(spot.x, eye, spot.z); mesh.rotation.set(0, look, 0); mesh.visible = true;
-    s.on = true; s.i = spot.i; s.look = look; s.aimed = aimed; s.wide = o.wide; s.tall = o.tall; s.dim = black;
+    s.on = true; s.i = spot.i; s.look = look; s.aimed = aimed; s.wide = w.x[1] - w.x[0]; s.tall = w.y[1] - w.y[0]; s.over = w.y[1]; s.under = -w.y[0]; s.byBand = w.byBand; s.dim = w.black;
     s.at = [spot.x + ((ax - spot.x) / d) * XR.hide.far, eye, spot.z + ((az - spot.z) / d) * XR.hide.far];
   }
   function hide() { s.on = false; s.i = -1; s.at = null; s.aimed = false; mesh.visible = false; }
