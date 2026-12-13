@@ -20,13 +20,14 @@
 // or the nearest line to it, in steps of 5 degrees to either side up to 40, on which the floor is free there and the line from
 // the way in is clear; facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many);
 // most of those are the picture's own noise, so no brightness of the figure or of what is behind it is given from inside a spot.
+// --place x,z with --hides: the creature is stood at that one place instead (given by hand; the row says so).
 // Record: out/madeout-hides-<tier>.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '' });
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
@@ -124,6 +125,7 @@ try {
     const { createSim } = await import('../src/sim/night.js'), { loadWorld } = await import('./lib/world-node.mjs');
     const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8')), cfg = structuredClone(rules); delete cfg._from;
     const sim = createSim(loadWorld(path.join(ROOT, 'data'), { losTable: false, keep: 200 })), left = new Set(want), plan = [];
+    const given = typeof a.place === 'string' && a.place ? a.place.split(',').map(Number) : null;
     for (let s = 1; s < 5000 && left.size; s++) {
       const o = Array.from(sim.openNight(cfg, null, s, {}).hideOpen), got = [...left].filter((c) => o[codes.indexOf(c)]);
       if (got.length >= Math.min(left.size, 4) || (s > 200 && got.length)) { plan.push({ seed: s, spots: got }); for (const c of got) left.delete(c); }
@@ -154,6 +156,9 @@ try {
             const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 36, x = h.spot[0] + Math.cos(a0 + off) * d, z = h.spot[1] + Math.sin(a0 + off) * d;
             if (isFree(x, z) && isFree(x + 0.3, z) && isFree(x - 0.3, z) && isFree(x, z + 0.3) && isFree(x, z - 0.3) && clear(h.x, h.z, x, z)) place = { at: [r2(x), r2(z)], degreesOff: Math.round(off * 180 / Math.PI) };
           }
+          // --place x,z: one place given by hand instead of the rule's (to measure where another check stands its figure); the row
+          // says so, and gives how far from the spot and how many degrees off the view's middle it is (the sign as in the rule)
+          if (given) { const dx = given[0] - h.spot[0], dz = given[1] - h.spot[1]; let off = Math.atan2(dz, dx) - a0; off = Math.atan2(Math.sin(off), Math.cos(off)); place = { at: given, degreesOff: Math.round(off * 180 / Math.PI), givenByHand: true, metresFromTheSpot: r2(Math.hypot(dx, dz)), freeFloor: isFree(given[0], given[1]), clearLineFromTheWayIn: clear(h.x, h.z, given[0], given[1]) }; }
           for (const id of who) {
             const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${code}-${d}m-${id}`;
             if (!place) { rows.push({ hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, error: 'no free place with a clear line from the way in within 40 degrees of the view' }); console.log(JSON.stringify(rows.at(-1))); continue; }
