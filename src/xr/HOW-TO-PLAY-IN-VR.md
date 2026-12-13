@@ -4,6 +4,8 @@ For the Meta Quest 3 with its two Touch controllers. Written by the VR builder o
 
 Nobody on the build has worn a headset for this. The game was driven through an emulated Quest 3 (`npm run xrtest`), which proves that the path works. Whether it is comfortable, whether the rooms feel the right size and whether the speeds feel right is UNKNOWN until you play. Every number can be changed in one table: `src/xr/numbers.js`.
 
+For the very first try there is a card: fifteen things to try in order, each with its question and what to change on the spot. It is `src/xr/FIRST-WALK-IN-VR.md`.
+
 ## Open the game on the headset
 
 1. Put the headset on and open the Meta Quest Browser.
