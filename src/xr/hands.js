@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { XR } from './numbers.js';
+import { XR, handReach } from './numbers.js';
 
 // The hands in VR. Plain shapes for now (stand-ins, replaced in Phase 5): each hand is a palm, four fingers of two blocks
 // each, a thumb and a stub of wrist. The fingers point the way the controller points and the palm faces inward, as a hand
@@ -9,7 +9,8 @@ import { XR } from './numbers.js';
 //   right hand   holds the flashlight: a torch with its lens at a right angle to its grip, so that the fist is closed on the
 //                grip and the lens looks where the controller points (index.js gives the game's own light that place and aim)
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
-//                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count.
+//                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count
+//                (for a thing to throw in the middle of a table: from the table's edge, `handReach` in numbers.js).
 //                The hand lights a little when it is.
 //   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
 //                It stands over the hand and faces the head, upright, however the hand is turned. It cannot be half
@@ -109,7 +110,9 @@ export function makeHands({ rig, game }) {
     return far(f.o.x, f.o.z);
   }
   const nearFocus = (b) => focusFar(b) <= XR.hand.reach;
-  const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= XR.hand.reach);
+  // a thing in the middle of a wide piece of furniture is taken from the furniture's edge, as the rules let the body (numbers.js, handReach)
+  const use = game.live.hand.use;
+  const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= handReach(m.take, use));
 
   // once a picture, after the game has placed its things: put the shapes where the controllers are
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }

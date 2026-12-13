@@ -6,7 +6,8 @@
 //      on the walking grid, and no other thing in front that scores better; for a thing to throw: near enough to take it
 //      (its `take`), a clear line, and no other thing to throw nearer;
 //   2. the left hand is within `XR.hand.reach` (src/xr/numbers.js) of it, measured on the map. For a hiding spot the hand may be
-//      at the way in, at the spot, or anywhere on the line between them.
+//      at the way in, at the spot, or anywhere on the line between them. For a thing to throw that stands in the middle of a
+//      piece of furniture the hand's reach is longer by the lean the rules give the body (`handReach` in src/xr/numbers.js).
 // So for every place a body can stand (the 10 cm grid's own rule, looked at every 5 cm) at which 1 holds while facing the thing,
 // the hand has to be held out from the middle of the body by the distance to the thing less the hand's reach. This prints, for
 // every thing a hand uses, the least of that over all such places, and the same from the thing's own standing point.
@@ -23,7 +24,7 @@ const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')
 const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const u8 = (name) => { const b = fs.readFileSync(path.join(ROOT, 'data', name)); return new Uint8Array(b.buffer, b.byteOffset, b.length); };
 const { makeBody } = await import('../src/game/body.js');
-const { XR } = await import('../src/xr/numbers.js');
+const { XR, handReach } = await import('../src/xr/numbers.js');
 const body = makeBody({ nav, map, free: u8('free.u8'), sight: u8('sight.u8'), rules });
 const hand = rules.hand, REACH = XR.hand.reach, STEP = 0.05, r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const roomName = Object.fromEntries((map.rooms ?? []).map((q) => [q.id ?? q.code, q.name ?? q.id]));
@@ -57,6 +58,8 @@ const taken = (m, px, pz) => {
 const farLine = (px, pz, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((px - x0) * dx + (pz - z0) * dz) / l2)) : 0; return Math.hypot(px - x0 - dx * t, pz - z0 - dz * t); };
 const handFar = (kind, o, px, pz) => (kind === 'job' ? Math.hypot(o.wx - px, o.wz - pz) : kind === 'hide' ? farLine(px, pz, o.ex, o.ez, o.x, o.z) : Math.hypot(o.x - px, o.z - pz));
 
+// how near the hand has to be: `XR.hand.reach`, and for a thing to throw in the middle of a piece of furniture the rules' own lean more (numbers.js)
+const reachOf = (kind, o) => (kind === 'throw' ? handReach(o.take, hand.use) : REACH);
 function measure(kind, o, name, room) {
   const [x, z] = focusPoint(kind, o), far = kind === 'throw' ? o.take : hand.use, n = Math.ceil((far + 0.1) / STEP);
   let places = 0, best = null;
@@ -64,14 +67,14 @@ function measure(kind, o, name, room) {
     const px = r(x + i * STEP, 3), pz = r(z + j * STEP, 3); if (!body.ok(px, pz)) continue;
     if (!(kind === 'throw' ? taken(o, px, pz) : inFront(kind, o, px, pz))) continue;
     places++;
-    const out = Math.max(0, handFar(kind, o, px, pz) - REACH);
+    const out = Math.max(0, handFar(kind, o, px, pz) - reachOf(kind, o));
     if (!best || out < best.out) best = { out, at: [px, pz], bodyFar: Math.hypot(x - px, z - pz) };
   }
   // from the thing's own standing point on the walking grid (where the rules count the body as being at it)
   const nx = nav.x[o.node], nz = nav.y[o.node], atNode = body.ok(nx, nz) && (kind === 'throw' ? taken(o, nx, nz) : inFront(kind, o, nx, nz));
   return { kind, code: o.code ?? `${kind} ${o.i}`, name, room, at: [r(x), r(z)], places, squareMetres: r(places * STEP * STEP, 2),
     least: best ? r(best.out) : null, from: best ? best.at : null, bodyThen: best ? r(best.bodyFar) : null,
-    fromItsPoint: atNode ? r(Math.max(0, handFar(kind, o, nx, nz) - REACH)) : null, itsPoint: [r(nx), r(nz)] };
+    fromItsPoint: atNode ? r(Math.max(0, handFar(kind, o, nx, nz) - reachOf(kind, o))) : null, itsPoint: [r(nx), r(nz)], handReach: r(reachOf(kind, o)) };
 }
 
 const rows = [
@@ -81,10 +84,11 @@ const rows = [
   ...lures.map((o) => measure('lure', o, o.name, nav.noise[o.i].room)),
   ...body.makers.filter((m) => m.canThrow).map((o) => measure('throw', o, o.takes || o.name, nav.noise[o.i].room)),
 ];
+const longer = rows.filter((q) => q.handReach > REACH);
 const KINDS = [['job', 'faults'], ['hide', 'hiding spots'], ['switch', 'light switches'], ['lure', 'lures'], ['throw', 'things to throw']];
 const pad = (s, n) => String(s).padEnd(n), num = (v) => (v === null ? '   none' : v.toFixed(2).padStart(7));
 console.log(`The left hand in a headset: how far it is held out from the middle of the body to use each thing (${rows.length} things).`);
-console.log(`The hand counts within ${REACH} m of the thing on the map (XR.hand.reach); the body within ${hand.use} m (rules hand.use), or a thing's own distance to take it.`);
+console.log(`The hand counts within ${REACH} m of the thing on the map (XR.hand.reach)${longer.length ? `, and within ${longer.map((q) => `${q.handReach} m of ${q.code}`).join(', ')} (the rules' lean for a thing in the middle of a piece of furniture)` : ''}; the body within ${hand.use} m (rules hand.use), or a thing's own distance to take it.`);
 console.log('');
 console.log(`${pad('thing', 10)}${pad('room', 12)}${'least'.padStart(7)}${'body'.padStart(7)}${'point'.padStart(7)}${'room to'.padStart(9)}   what`);
 console.log(`${pad('', 10)}${pad('', 12)}${'m out'.padStart(7)}${'m off'.padStart(7)}${'m out'.padStart(7)}${'stand m2'.padStart(9)}`);
