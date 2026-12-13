@@ -211,8 +211,8 @@ async function openPage(browser, base, q, size, { counted = false } = {}) {
   } catch (e) {
     const screen = await Promise.race([page.evaluate(() => document.getElementById('loading')?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 160) ?? null), new Promise((r) => setTimeout(() => r(undefined), 5000))]).catch(() => undefined);
     throw new Error(`the game did not become ready in ${READY_S} s (waited ${waited()} s): ${name}; `
-      + (screen === undefined ? 'the page did not answer' : screen === null ? 'no loading screen was up' : `the loading screen said "${screen}"`)
-      + `; ${await sofar()}; page errors: ${errors.join(' | ') || 'none'}; ${String(e.message).split('\n')[0]}`);
+      + (screen === undefined ? 'the page was busy and did not answer in 5 s' : (screen === null ? 'no loading screen was up' : `the loading screen said "${screen}"`) + '; ' + await sofar())
+      + `; page errors: ${errors.join(' | ') || 'none'}; ${String(e.message).split('\n')[0]}`);
   } finally { clearInterval(said); clearTimeout(timer); }
   const cube = counted ? await page.evaluate(() => ({ ...window.__cube, loadingUpNow: !!document.getElementById('loading') })) : null;
   return { page, info, errors, cube, readyMs: Date.now() - t0 };
