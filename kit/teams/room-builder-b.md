@@ -59,3 +59,7 @@ The commit hashes and what each does; the last line of each check and the commit
 - A finished room or a blocker goes at high priority. Anything else at low priority, and no more than one short progress note every 30 minutes. If you stop or have to wait, say so in one line.
 
 - Added by the lead on Dec 12, 7:27 AM MT: a fifth room, the Great Hall, taken over from the Play settings builder, who keeps the shared builder (`kit/PROGRESS.md`, "Decisions made by the Builder", the line of that time). What the Great Hall needs of the shared builder goes to the lead as `REQUEST:` lines.
+
+## Since Dec 13, 7:03 AM MT: three more rooms (request R228)
+
+The pieces of the Armour hall, Antiquities and the Loading dock are yours as well, by the Play settings builder's yes (R228). It first built them in `play-09`, `play-10` and `play-08`. The fold of every room's record into `data/rooms.json` stays the Play settings builder's: you send the room's files and its record, and it folds.
