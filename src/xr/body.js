@@ -44,6 +44,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     head: { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0 },   // the head in the headset's floor space, from the last frame
     hx: 0, hz: 0,                        // the head on the map
     eye: 1.6, standing: 0, crouched: false, low: false,
+    hideEye: null, lift: 0, rise: 0,     // in a hiding spot (R250): the spot's eye height the rig was set for, by how much it was raised (less than 0: lowered), how far the eye is over that height now
     look: 0,                             // which way the head faces on the map
     pace: 'still',                       // what the body was last asked for
     following: false, lean: 0, dark: 0, turned: 0, carried: 0,
@@ -65,7 +66,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   }
   // stand the rig so that the head is over a place on the map, facing `look`
   function place(x, z, look) {
-    s.yaw = look - s.head.yaw; s.ry = 0;
+    s.yaw = look - s.head.yaw; s.ry = 0; s.lift = 0; s.hideEye = null; s.rise = 0;
     const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     s.rx = x - (c * s.head.x + n * s.head.z); s.rz = z - (-n * s.head.x + c * s.head.z);
     s.x = x; s.z = z; s.lean = 0; s.following = false; s.asked = null;
@@ -127,7 +128,8 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   }
   // After the game's body has stepped: carry the rig by what the stick moved it, and by anything the game did itself.
   // What the body walked after the head does not move the rig: the head was already there.
-  function after(b, lowered) {
+  // spot: null, or the hiding spot the body is getting into, is in or is getting out of: { phase, eye, roof } (index.js)
+  function after(b, lowered, spot = null) {
     const a = s.asked, dx = b.x - s.x, dz = b.z - s.z;
     let cx = dx, cz = dz;                                              // the part that carries the rig
     if (a) {
@@ -137,10 +139,10 @@ export function makeBody({ free, sight, grid, speeds, share }) {
       if (!wentZ && Math.abs(dz) < 1e-9) cz = 0;
     }
     s.rx += cx; s.rz += cz; s.x = b.x; s.z = b.z; s.asked = null;
-    settle(true, lowered, b.phase !== 'free');
+    settle(true, lowered, b.phase !== 'free', spot);
   }
   // a step outside a night (the title, a catch, dawn): the right stick still turns, nothing walks
-  function idle(wish, lowered) { still(); turn(wish); settle(false, lowered); }
+  function idle(wish, lowered, spot = null) { still(); turn(wish); settle(false, lowered, false, spot); }
   // the body moved between steps (a night began, a test stood it somewhere): the rig goes with it, at once
   function carry(b) {
     const dx = b.x - s.x, dz = b.z - s.z, far = Math.hypot(dx, dz);
@@ -160,23 +162,45 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     headOnMap(); still();
   }
 
-  function settle(inNight, lowered, inHide = false) {
+  function settle(inNight, lowered, inHide = false, spot = null) {
     headOnMap();
-    // a stick crouch (or a low hiding spot) lowers the rig; a real crouch needs nothing done here
     const stand = Math.max(s.standing, XR.crouch.standingFloor);
-    const drop = lowered ? -(1 - share) * stand : 0, most = (stand * (1 - share) * BODY_DT) / XR.crouch.time;
-    s.ry += Math.max(-most, Math.min(most, drop - s.ry));
+    const H = XR.hide, held = H.eye !== false && !!spot && Number.isFinite(spot.eye) && spot.phase !== 'exiting';
+    if (held) {
+      // In a hiding spot (R250): the rig is raised or lowered once, so that the eye is at the spot's own height. The head's height is
+      // taken at every step of getting in, so the one that stands is the last of them; it is all under the black of that cut, and
+      // index.js keeps the picture black for any picture in which this changed. Inside nothing here moves: the head moves the eye.
+      // A stick crouch does nothing in there (the page's eye in a spot is the spot's too).
+      if (spot.phase === 'entering' || s.hideEye === null) { s.lift = spot.eye - s.head.y; s.hideEye = spot.eye; }
+      if (s.ry !== s.lift) { s.ry = s.lift; s.pry = s.ry; }           // at one go, not blended
+    } else {
+      // out of it (or getting out, under that cut's black): the rig goes back at one go
+      if (s.hideEye !== null) { s.hideEye = null; s.lift = 0; s.ry = 0; s.pry = 0; }
+      // a stick crouch (or, with `hide.eye` off, a low hiding spot) lowers the rig; a real crouch needs nothing done here
+      const drop = lowered ? -(1 - share) * stand : 0, most = (stand * (1 - share) * BODY_DT) / XR.crouch.time;
+      s.ry += Math.max(-most, Math.min(most, drop - s.ry));
+    }
     s.low = !!lowered;
     s.eye = s.head.y + s.ry;
+    s.rise = s.hideEye === null ? 0 : s.eye - s.hideEye;
+    // how dark by height, in a spot: by how far the head has risen or sunk from the spot's eye height; black before the eye reaches
+    // what is over it or the floor. The view is never held back: it goes dark, as it does when the head leans out of the spot.
+    let high = 0;
+    if (s.hideEye !== null) {
+      const room = Number.isFinite(spot?.roof) ? spot.roof - s.hideEye - H.clear : Infinity;
+      const upTo = room > 0 ? Math.min(H.riseTo, room) : H.riseTo, downTo = Math.min(H.riseTo, Math.max(0.01, s.hideEye - H.clear)), k = H.riseFrom / H.riseTo;
+      high = s.rise >= 0 ? ramp(s.rise, upTo * k, upTo) : ramp(-s.rise, downTo * k, downTo);
+    }
     s.crouched = s.eye < XR.crouch.share * stand;
     // how dark: the head near or past a wall, or further from the body than a lean
     s.lean = Math.hypot(s.hx - s.x, s.hz - s.z);
     // In a hiding spot the walls are not asked: most spots are inside something that cannot be seen over (a cupboard, a crate),
     // and a real head is never exactly over the body, so the picture would be black for as long as the player hides.
     // There the picture darkens only by how far the head leans from the body (`hide` in numbers.js).
-    const want = inHide ? ramp(s.lean, XR.hide.leanFrom, XR.hide.leanTo) : Math.max(wallDark(), inNight ? ramp(s.lean, XR.dark.leanFrom, XR.dark.leanTo) : 0);
+    const want = inHide ? Math.max(ramp(s.lean, XR.hide.leanFrom, XR.hide.leanTo), high) : Math.max(wallDark(), inNight ? ramp(s.lean, XR.dark.leanFrom, XR.dark.leanTo) : 0, high);
     const rate = BODY_DT / XR.dark.time;
     s.dark = !inHide && want >= 1 && behindWall() ? Math.min(1, s.dark + rate) : want > s.dark ? Math.min(want, s.dark + rate * 2) : Math.max(want, s.dark - rate);
+    if (high > s.dark) s.dark = high;      // by height at once, however fast the head moves: black before the eye is there
   }
   const ramp = (v, from, to) => Math.min(1, Math.max(0, (v - from) / (to - from)));
   // how near the head is to something that cannot be seen over

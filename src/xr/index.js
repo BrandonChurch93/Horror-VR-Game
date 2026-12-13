@@ -56,8 +56,9 @@ export function installXR(o) {
   const probe = makeHeadsetProbe({ renderer, scene, camera, session, words, applyView: o.applyView, tier: o.tier, drawn: () => doors() });
 
   // counts, for the check and for the cuts
-  const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0 };
-  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free';
+  const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0,
+    lifts: 0, liftsSeen: 0 };   // (R250) pictures in which the rig's height for a hiding spot changed, and those of them that were not wholly black
+  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
@@ -190,7 +191,17 @@ export function installXR(o) {
 
   // one frame in the headset
   const _hq = new THREE.Quaternion(), _he = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
-  const lowered = () => wish.crouch || (gb.state.phase !== 'free' && G.phase === 'night' && gb.hides[gb.state.hidden]?.posture === 'crouch');
+  // (R250) the hiding spot the body is getting into, is in or is getting out of, and how high its eye is: the game's own hide where
+  // it carries a height (`eye`, R251), else the rules' standing or crouching eye by its posture, as the page takes it. Held through
+  // a catch (a player caught in a spot is caught at the spot's height); given back at the title and at dawn.
+  const spotNow = () => {
+    if (gb.state.phase === 'free' || (G.phase !== 'night' && G.phase !== 'caught')) return null;
+    const h = gb.hides[gb.state.hidden]; if (!h) return null;
+    // (in a catch the game's body is not stepped, and the rig is left as the catch found it: nothing is taken anew)
+    return { phase: G.phase === 'night' || gb.state.phase === 'exiting' ? gb.state.phase : 'hidden', eye: Number.isFinite(h.eye) ? h.eye : h.posture === 'crouch' ? live.hand.crouch : live.hand.eye, roof: Number.isFinite(h.roof) ? h.roof : XR.hide.roof?.[h.code] };
+  };
+  // with `hide.eye` off a low hiding spot lowers the rig as a stick crouch does (as before xr-28); with it on the spot's own height does it
+  const lowered = () => wish.crouch || (XR.hide.eye === false && gb.state.phase !== 'free' && G.phase === 'night' && gb.hides[gb.state.hidden]?.posture === 'crouch');
   function frame(dt) {
     if (!session.presenting) return false;
     const f = renderer.xr.getFrame(), space = renderer.xr.getReferenceSpace();
@@ -228,7 +239,7 @@ export function installXR(o) {
       const step1 = () => {
         const was = G.phase;
         G.step(); n.steps++;
-        if (was === 'night') { body.after(gb.state, lowered()); n.nightSteps++; } else body.idle(wish, lowered());
+        if (was === 'night') { body.after(gb.state, lowered(), spotNow()); n.nightSteps++; } else body.idle(wish, lowered(), spotNow());
         const now = G.phase;
         n.titleSteps = now === 'title' ? n.titleSteps + 1 : 0;
         n.caughtSteps = now === 'caught' ? (was === 'caught' ? n.caughtSteps + 1 : 0) : 0;
@@ -249,7 +260,9 @@ export function installXR(o) {
         phaseWas = ph;
       }
       const hiding = ph === 'night' && (gb.state.phase === 'entering' || gb.state.phase === 'exiting');
-      if (hiding) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
+      // (R250) the rig's height for a hiding spot changes under black only: a picture in which it changed is black, whatever else
+      const lifted = body.state.lift !== liftWas; liftWas = body.state.lift;
+      if (hiding || lifted) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
       // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
       // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
       // The player used the spot facing it, and would else stand in there looking at its back.
@@ -269,10 +282,12 @@ export function installXR(o) {
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
       wish.panel.on = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
       // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
-      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.eye });
+      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.hideEye ?? b.eye });   // (R250) at the spot's own eye height, not where the head happens to be
       words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null });
       const eye = renderer.xr.getCamera().cameras[0];
-      veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
+      const black = Math.max(b.dark, cut, w.black);
+      if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
+      veil.frame({ dark: black, moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
     }
     renderer.info.reset();
     renderer.clear();
@@ -385,11 +400,12 @@ export function installXR(o) {
       // the game's body, and where it is drawn for this picture
       game: { x: g.x, z: g.z, shownX: g.px + (g.x - g.px) * a, shownZ: g.pz + (g.z - g.pz) * a, yaw: deg(g.yaw), pitch: deg(g.pitch), eye: g.eye, pace: g.pace, crouch: g.crouch, torch: g.torch, tablet: g.tablet, cam: g.cam,
         speed: Math.hypot(g.x - g.px, g.z - g.pz) / BODY_DT, phase: g.phase, holding: g.holding, hidden: g.hidden, focus: g.focus ? { kind: g.focus.kind, i: g.focus.i } : null, prompt: g.prompt, steps: g.steps },
-      body: { eye: b.eye, standing: b.standing, crouched: b.crouched, low: b.low, pace: b.pace, following: b.following, followed: { ...b.followed }, lean: b.lean, dark: b.dark, look: deg(b.look), turned: deg(b.turned), hx: b.hx, hz: b.hz },
+      body: { eye: b.eye, standing: b.standing, crouched: b.crouched, low: b.low, hideEye: b.hideEye, lift: b.lift, rise: b.rise, pace: b.pace, following: b.following, followed: { ...b.followed }, lean: b.lean, dark: b.dark, look: deg(b.look), turned: deg(b.turned), hx: b.hx, hz: b.hz },
       wish: { pace: wish.pace, turn: wish.turn, crouch: wish.crouch, flashlight: wish.flashlight, grab: wish.grab, use: wish.use, tablet: wish.tablet, hands: (wish.hands.left ? 1 : 0) + (wish.hands.right ? 1 : 0) },
       asked: source.asked, intent: source.last, thrown: source.thrown, swing: { ...wish.swing },
       hands: { near: hands.state.near, canTake: hands.state.canTake, buzz: { ...hands.state.buzz }, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
-        tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt },
+        tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt,
+        rightAt: hands.shapes.right.visible ? hands.shapes.right.getWorldPosition(new THREE.Vector3()).toArray() : null },      // the right hand on the map [x, y, z]
       veil: { ...veil.state, cut },
       hide: { ...hide.state, look: deg(hide.state.look) },
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
@@ -614,6 +630,11 @@ export function installXR(o) {
     // for the check only (R141): the turn the shell's opening and the head rig are given at hiding spot `i` (hide.lookOut, the very
     // function they use), the way out's turn, and whether the first is the spot's own look point. Degrees; 0 looks along -z.
     hideAim: (i) => { const h = gb.hides[i]; return h ? { look: deg(hide.lookOut(h)), wayOut: deg(hide.wayOut(h)), aimed: hide.aim(h)[2] } : null; },
+    // for the check only (R250; it does nothing without the emulated headset): hiding spot `i` is given an eye height of its own for
+    // this page (metres over the floor; null: none, the rules' eye for its posture again), as the game's hides will carry one (R251),
+    // and a height of what is over the eye (`roof`; null: none). Answers what the spot then has. The game's data is not touched
+    hideEye: (i, eye = null, roof) => { const h = gb.hides[i]; if (!h || !window.__headset) return null; if (eye === null) delete h.eye; else h.eye = +eye; if (roof === null) delete h.roof; else if (roof !== undefined) h.roof = +roof;
+      return { code: h.code, posture: h.posture, eye: h.eye ?? null, roof: h.roof ?? XR.hide.roof?.[h.code] ?? null }; },
     // for the check only: which squares of each eye's picture show the head of a creature's stand-in. Each eye's picture is cut
     // into `across` by `down` squares, counted from the top left along the rows; a square counts when the line from that eye
     // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it).

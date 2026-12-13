@@ -112,7 +112,7 @@ const LINES = {
     'the sticks do not walk through a wall', 'real steps never take the body through a wall', 'the view is never pushed back by a wall', 'past a wall the picture is black', 'the flashlight is in the right hand',
     'the flashlight points where the hand points', 'the source gives the game the flashlight\'s aim (R27)', 'the right trigger turns the flashlight off and on',
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the tablet\'s Y goes through all nine cameras, one at a press', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
-    'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger',
+    'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger', 'in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)',
     'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'inside a hiding spot the prompt lies on the dark shell, and no part of it in the opening', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', 'a hiding spot with a look point of its own opens toward it, and its way out is as it was (R141)',
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
@@ -800,12 +800,56 @@ try {
       await after(10); await press('left', 'trigger'); const outF = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
       inn.light.fine = { entering: ent.length, enteringOn: ent.every((e) => e.torch), onAtHidden: sH?.torch ?? null, hiddenAt: sH?.step ?? -1, offAt: sT?.step ?? -1, offPhase: sT?.phase ?? null, out: outF.game.phase, back: await lightBack() };
     }
+    // R250: the eye in a hiding spot is at the spot's own height, whatever the player's. In and out once more at five heights of the
+    // head, one step of the game with each picture: the rig's height may change only in a picture that is wholly black. Inside, the
+    // head's own 10 cm must move the eye 10 cm with the picture clear, and far over and far under the spot's height it must be black.
+    {
+      const dataEye = Number.isFinite(W.m.eye) ? W.m.eye : W.m.posture === 'crouch' ? RULES.hand.crouch : RULES.hand.eye, rows = [];
+      for (const hy of [1.2, 1.44, 1.62, 1.7, 1.84]) {
+        await headTo(0, hy, 0); const f0 = await after(2); await handOn(f0, h.x, h.z); await after(1);
+        await xr(() => window.__gameXR.hold(true, 1));
+        let prev = await state(), st = prev, moved = 0, movedSeen = 0; const c0 = prev.counts;
+        const one = async () => { st = await after(1); if (Math.abs(st.rig.y - prev.rig.y) > 1e-9) { moved++; if (!(st.veil.dark >= 1)) movedSeen++; } prev = st; return st; };
+        const some = async (k) => { for (let i = 0; i < k; i++) await one(); return { eye: st.body.eye, drawn: st.head.y, dark: st.veil.dark, rig: st.rig.y }; };
+        await button('left', 'trigger', 1); await one(); await button('left', 'trigger', 0);
+        for (let k = 0; k < 900 && st.game.phase !== 'hidden'; k++) await one();
+        const row = { head: hy, ...(await some(30)), phase: st.game.phase, spotEye: st.body.hideEye, shellAt: st.hide.place?.[1] ?? null };
+        await headTo(0, hy + 0.1, 0); row.up = await some(3);
+        await headTo(0, hy - 0.1, 0); row.down = await some(3);
+        await headTo(0, hy + N.hide.riseTo + 0.02, 0); row.over = await some(1);
+        await headTo(0, hy - N.hide.riseTo - 0.02, 0); row.under = await some(1);
+        await headTo(0, hy, 0); row.back = await some(12);
+        await button('left', 'trigger', 1); await one(); await button('left', 'trigger', 0);
+        for (let k = 0; k < 900 && st.game.phase !== 'free'; k++) await one();
+        row.out = { ...(await some(30)), phase: st.game.phase };
+        row.moved = moved; row.movedSeen = movedSeen; row.lifts = st.counts.lifts - c0.lifts; row.liftsSeen = st.counts.liftsSeen - c0.liftsSeen;
+        await xr((p) => window.__gameXR.hold(true, p), PER);
+        await lightBack(); rows.push(row);
+      }
+      await headTo(0, 1.7, 0); await after(2);
+      inn.eyes = { dataEye, own: Number.isFinite(W.m.eye), posture: W.m.posture, on: N.hide.eye !== false, rows };
+    }
     break;
   }
   out.hide = hid;
   check('a hiding spot: in by the left hand, out by the trigger', !!hid && hid.notIn === 'free' && hid.inside === 'hidden' && hid.rIn === hid.code && hid.slit === 1 && hid.headOn < 0.002 && hid.outPhase === 'free' && hid.rOut === null && hid.headOut < 0.002 && hid.darkOut === 0,
     hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; with the hand at it: ${hid.inside}, the rules say hidden in ${hid.rIn}; the dark shell with its opening is up (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; trigger again: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
     'the game moves the body in and out; the picture is black while it does (a cut, not a glide)');
+  {
+    const E = hid?.inn?.eyes, mm = (v) => r(v * 1000, 1), near = (v, w) => Math.abs(v - w) < 0.001, R = E?.rows ?? [];
+    const good = (q) => q.phase === 'hidden' && near(q.eye, E.dataEye) && near(q.drawn, E.dataEye) && q.spotEye === E.dataEye && near(q.shellAt ?? -1, E.dataEye) && q.dark === 0
+      && near(q.up.eye, E.dataEye + 0.1) && near(q.up.drawn, E.dataEye + 0.1) && q.up.dark === 0 && q.up.rig === q.rig && near(q.down.eye, E.dataEye - 0.1) && q.down.dark === 0 && q.down.rig === q.rig
+      && q.over.dark === 1 && q.under.dark === 1 && q.over.rig === q.rig && q.under.rig === q.rig && q.back.dark === 0 && near(q.back.eye, E.dataEye)
+      && q.out.phase === 'free' && near(q.out.eye, q.head) && near(q.out.drawn, q.head) && q.out.rig === 0 && q.out.dark === 0
+      && q.movedSeen === 0 && q.liftsSeen === 0 && (near(q.head, E.dataEye) || (q.moved >= 2 && q.lifts >= 2)) && near(q.rig, E.dataEye - q.head);
+    check('in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)', !!E && E.on && R.length === 5 && R.every(good),
+      E ? `${hid.name} (${hid.code}), a spot to ${E.posture} in: the spot's eye height ${E.dataEye} m (${E.own ? 'its own, from data/map.json' : `the rules' ${E.posture === 'crouch' ? 'crouching' : 'standing'} eye, config/rules.json \`hand\`: the map gives this spot none of its own`}). `
+        + R.map((q) => `Head ${q.head} m over the play space's floor: in, the eye ${r(q.eye, 4)} m over the game's floor (${mm(q.eye - E.dataEye)} mm from the spot's; the eyes' cameras ${r(q.drawn, 4)} m, the shell's opening about ${r(q.shellAt ?? -1, 4)} m), the rig ${q.rig < 0 ? 'lowered' : 'raised'} by ${r(Math.abs(q.rig), 4)} m, darkness ${q.dark}; `
+          + `the head 0.1 m up: eye ${r(q.up.eye, 4)} m, darkness ${q.up.dark}; 0.1 m down: ${r(q.down.eye, 4)} m, darkness ${q.down.dark}; ${r(N.hide.riseTo + 0.02, 2)} m up: darkness ${q.over.dark}; ${r(N.hide.riseTo + 0.02, 2)} m down: darkness ${q.under.dark}; back: ${r(q.back.eye, 4)} m, darkness ${q.back.dark}; `
+          + `out: the eye ${r(q.out.eye, 4)} m (${mm(q.out.eye - q.head)} mm from the head's own), the rig at ${r(q.out.rig, 4)} m, darkness ${q.out.dark}; pictures in which the rig's height changed: ${q.moved} by the check's count, ${q.lifts} by the game's, of them not wholly black: ${q.movedSeen} and ${q.liftsSeen}`).join('. ')
+        : 'no open hiding spot could be stood at',
+      `(the lead, Dec 13, 12:31 PM MT) at getting in, under the black of that cut, the rig is raised or lowered once by the spot's eye height less the head's height at the last step of getting in; inside the head moves the eye one to one; at getting out, under that black, the rig goes back. A step of the game with each picture, so every picture was looked at. The picture darkens from ${N.hide.riseFrom} m over or under the spot's height and is black at ${N.hide.riseTo} m (src/xr/numbers.js \`hide\`). How it feels is UNKNOWN: nobody on the build has a headset`);
+  }
   {
     const q = hid?.inn, pc = (v) => `${r(v * 100, 2)} %`, sh = q?.shell;
     const wideDeg = sh ? 2 * degOf(Math.atan(sh.wide / 2 / N.hide.far)) : 0, upDeg = sh ? degOf(Math.atan((sh.over ?? sh.tall / 2) / N.hide.far)) : 0, downDeg = sh ? degOf(Math.atan((sh.under ?? sh.tall / 2) / N.hide.far)) : 0, tallDeg = upDeg + downDeg, leanDeg = sh ? degOf(Math.atan((sh.wide / 2 + N.hide.leanFrom) / N.hide.far)) : 0;

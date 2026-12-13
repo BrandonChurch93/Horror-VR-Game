@@ -37,12 +37,25 @@
 //   --shot out/work/hands/x.jpg   also writes a picture of the first thing of each kind as the headset is given it
 //   --tell                     says on the way what was done (to stderr)
 //   --dist                     draws from dist/ (after npm run build) and not from the dev server
+//   --head 1.7                 the height of the emulated head over the play space's floor, m (the player's own height)
+//   --hides                    the hiding spots alone: the lines of the other kinds are not run and not said
+//   --only H2,H14              those hiding spots alone (and, as --hides, nothing else)
+//   --eye H2=0.3,H14=1.5       a trial: those spots are given an eye height of their own for this page (the door `hideEye` of
+//                              src/xr/index.js), as the game's hides will carry one (R251). The game's data is not touched
+//   --name low                 the result goes to out/work/xrhands-low.json
+// (R250) In a hiding spot the eye is at the spot's own height, whatever the player's: every spot got into says how high the eye
+// was in there, how far the rig was raised or lowered for it, where the hands then are over the game's floor, and how high the
+// eye is again once out. One line more says it for all of them. Run it at --head 1.2 and --head 1.84 for a short and a tall player.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
-const a = args({ width: 640, height: 320, seed: 1, per: 10 });
+const a = args({ width: 640, height: 320, seed: 1, per: 10, head: 1.7 });
+const HEAD = +a.head, ONLY = typeof a.only === 'string' ? a.only.split(',').map((c) => c.trim()).filter(Boolean) : null, HIDES_ONLY = !!a.hides || !!ONLY;
+const EYES = typeof a.eye === 'string' ? Object.fromEntries(a.eye.split(',').map((q) => { const [c, v] = q.split('='); return [c.trim(), +v]; })) : {};
+if (!(HEAD > 0.2 && HEAD < 2.5) || Object.values(EYES).some((v) => !(v > 0 && v < 2.5))) throw new Error('--head and --eye want metres, as --head 1.7 --eye H2=0.3');
+const NAME = a.name ? '-' + String(a.name).replace(/[^a-z0-9-]/gi, '') : '';
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, rad = (d) => (d * Math.PI) / 180, degOf = (v) => (v * 180) / Math.PI;
 const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
@@ -64,14 +77,18 @@ const ok = (x, z) => isFree(x - HALF, z - HALF) && isFree(x + HALF, z - HALF) &&
 const { makeWorld, createSim } = await import('../src/sim/night.js');
 const { makePaths } = await import('../src/sim/paths.js');
 const sim = createSim(makeWorld({ nav, sight: u8('sight.u8'), paths: makePaths(nav, { keep: 1500 }) }));
-const ALL_HIDES = nav.hides.map((h) => h.code), MOST_NIGHTS = 6;
-const shutIn = (nightNo) => { const cfg = structuredClone(RULES); delete cfg._from; const n = sim.openNight(cfg, null, (SEED + nightNo - 1) >>> 0, { tell: true, wish: false }); return ALL_HIDES.filter((_, i) => !n.hideOpen[i]); };
+const EVERY_HIDE = nav.hides.map((h) => h.code), ALL_HIDES = ONLY ? EVERY_HIDE.filter((c) => ONLY.includes(c)) : EVERY_HIDE, MOST_NIGHTS = 6;
+if (ONLY && ALL_HIDES.length !== ONLY.length) throw new Error(`--only names a hiding spot the game has not: ${ONLY.filter((c) => !EVERY_HIDE.includes(c)).join(', ')}`);
+// (R250) the eye height of a spot, as the data has it: the trial's (--eye), else the spot's own where the data gives one (`eye`,
+// R251), else the rules' standing or crouching eye by the spot's posture, as the page takes it
+const dataEye = (code) => { const h = nav.hides.find((q) => q.code === code); return Number.isFinite(EYES[code]) ? EYES[code] : Number.isFinite(h.eye) ? h.eye : h.posture === 'crouch' ? RULES.hand.crouch : RULES.hand.eye; };
+const shutIn = (nightNo) => { const cfg = structuredClone(RULES); delete cfg._from; const n = sim.openNight(cfg, null, (SEED + nightNo - 1) >>> 0, { tell: true, wish: false }); return EVERY_HIDE.filter((_, i) => !n.hideOpen[i]).filter((c) => ALL_HIDES.includes(c)); };
 const PLAN = []; { const got = new Set(); for (let k = 1; k <= MOST_NIGHTS && got.size < ALL_HIDES.length; k++) { const shut = shutIn(k); PLAN.push({ night: k, shut }); for (const c of ALL_HIDES) if (!shut.includes(c)) got.add(c); } }
 const NIGHTS = PLAN.length, LONG = 36000;
 const JOB_TIMES = nav.jobs.map((_, i) => 2 + i);            // every fault breaks in the long night, one a second from 2 s on
 
 const T0 = Date.now();
-const lines = [], measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, per: PER, plan: PLAN, lines, measures };
+const lines = [], measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, per: PER, head: HEAD, ...(HIDES_ONLY ? { hidesOnly: true } : {}), ...(ONLY ? { only: ONLY } : {}), ...(Object.keys(EYES).length ? { eyesOfTheTrial: EYES } : {}), plan: PLAN, lines, measures };
 const say = (okay, name, measured, note = '') => { lines.push({ check: name, pass: !!okay, measured, ...(note ? { note } : {}) }); console.log(`${okay ? 'PASS' : 'FAIL'}  ${name}: ${measured}${note ? `  (${note})` : ''}`); };
 // --tell: says on the way what was done, with the seconds gone (to stderr; these are no lines of the result)
 const tell = (text) => { if (a.tell) console.error(`  . ${Math.round((Date.now() - T0) / 1000)} s  ${text}`); };
@@ -91,7 +108,7 @@ const withHeadset = {
     return page;
   },
 };
-let errors = [], stoppedAt = null;
+let errors = [], stoppedAt = null, N_XR = XR;      // N_XR: the headset's numbers as the page has them (the address may have changed one)
 const done = { job: [], switch: [], lure: [], throw: [], hide: [], shut: [], knock: null, nights: [] };
 out.things = done;
 try {
@@ -133,13 +150,14 @@ try {
   });
   // What a hand does in several steps is done on the page in one go: each question to the page waits for the picture being drawn,
   // and on a slow machine that wait, not the game, was most of this tool's time.
+  await xr((y) => { window.__headY = y; }, HEAD);
   await xr(() => {
     const X = window.__gameXR, H = window.__headset, fit = (spec) => (e) => spec.what.includes(e.what) && (spec.key ? e[spec.key] === spec.val : true);
     window.__t = {
       // a button pressed for one picture and let go
       press: async (hand, id) => { const c = H.controllers[hand]; c.setButtonValueImmediate(id, 1); await X.after(1); c.setButtonValueImmediate(id, 0); return X.after(1); },
       // the body stood at a place by the check's door, the head over it and level, looking `look`; null when the place is no floor
-      stand: async (x, z, look) => { H.position.set(0, 1.7, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
+      stand: async (x, z, look) => { H.position.set(0, window.__headY, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
       // the left hand at a point of the map. The game's hand is at the controller's grip, which is not the point the emulator's
       // controller is put at: the hand is read and the controller put right once, so that the hand itself is where it was wanted
       hand: async (x, z, y) => {
@@ -165,11 +183,12 @@ try {
   await page.click('#enter-vr');
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  N_XR = N;
   await holdAt(PER);
-  await headTo(0, 1.7, 0);
+  await headTo(0, HEAD, 0);
   const startNight = async (length, jobTimes) => {
     await xr(([length, times]) => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = times; R.jobs.jitter = 0; R.night = length; }, [length, jobTimes]);
-    await headTo(0, 1.7, 0);
+    await headTo(0, HEAD, 0);
     await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 3600, 10);
     await button('right', 'trigger', 1); const st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
     await after(2);
@@ -212,9 +231,10 @@ try {
 
   // ---- the hiding spots of one night: every open one that was not yet done, in and out; every shut one, tried ----
   const hidesOfNight = async (nightNo, T) => {
-    const open = (await night()).hides.open, planned = PLAN[nightNo - 1], asPlanned = !!planned && T.hides.every((h) => open.includes(h.code) === !planned.shut.includes(h.code));
-    const rec = { night: nightNo, open: open.length, shut: T.hides.filter((h) => !open.includes(h.code)).map((h) => h.code), asPlanned, in: [], tried: [] };
+    const open = (await night()).hides.open, planned = PLAN[nightNo - 1], asPlanned = !!planned && T.hides.every((h) => !ALL_HIDES.includes(h.code) || open.includes(h.code) === !planned.shut.includes(h.code));
+    const rec = { night: nightNo, open: open.filter((c) => ALL_HIDES.includes(c)).length, shut: T.hides.filter((h) => !open.includes(h.code) && ALL_HIDES.includes(h.code)).map((h) => h.code), asPlanned, in: [], tried: [] };
     for (const h of T.hides) {
+      if (!ALL_HIDES.includes(h.code)) continue;
       const isOpen = open.includes(h.code);
       if (isOpen && done.hide.some((q) => q.code === h.code && q.ok)) continue;
       const s = await standFor(placesFor('hide', h.code, h.x, h.z, h.node), h.x, h.z, (q) => q.game.focus?.kind === 'hide' && q.game.focus.i === h.i);
@@ -235,15 +255,19 @@ try {
       await press('left', 'trigger');
       const inside = await untilGame('hidden');
       const wIn = await waitHeard(from, { what: ['in hiding'] }, 60), tellIn = wIn.got, rulesIn = wIn.night.player.hidden;
-      const saidIn = board(await after(2)), from2 = wIn.heard;
+      // (R250) half a second in, for the black of getting in to lift: how high the eye is in there, and where the hands are
+      const in2 = await after(30), saidIn = board(in2), from2 = wIn.heard;
       await press('left', 'trigger');
       const outSt = await untilGame('free');
       const wOut = await waitHeard(from2, { what: ['out of hiding'] }, 60), tellOut = wOut.got, rulesOut = wOut.night.player.hidden;
+      const out2 = outSt.phase === 'night' ? await after(30) : outSt, c0 = hand.st.counts;
+      const eye = { spot: dataEye(h.code), in: in2.body.eye, drawn: in2.head.y, set: in2.body.hideEye ?? null, rig: in2.rig.y, dark: in2.veil.dark, left: in2.hands.left?.[1] ?? null, right: in2.hands.rightAt?.[1] ?? null,
+        out: out2.body.eye, outRig: out2.rig.y, changed: (out2.counts.lifts ?? 0) - (c0.lifts ?? 0), changedSeen: (out2.counts.liftsSeen ?? 0) - (c0.liftsSeen ?? 0), posture: nav.hides.find((q) => q.code === h.code).posture };
       const good = inside.game.phase === 'hidden' && tellIn?.spot === h.code && rulesIn === h.code && outSt.game.phase === 'free' && !!tellOut && rulesOut === null && ok(outSt.game.x, outSt.game.z)
         && said.includes('hide in here') && said.includes(h.name);
       const was = done.hide.findIndex((q) => q.code === h.code); if (was >= 0) done.hide.splice(was, 1);
-      done.hide.push({ code: h.code, name: h.name, night: nightNo, ok: good, board: said, boardInside: saidIn, in: inside.game.phase, told: tellIn?.spot ?? null, rules: rulesIn, outPhase: outSt.game.phase, toldOut: !!tellOut, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)] });
-      rec.in.push(h.code); tell(`night ${nightNo}: ${h.code} in and out: ${good ? 'yes' : 'NO'}`);
+      done.hide.push({ code: h.code, name: h.name, night: nightNo, ok: good, board: said, boardInside: saidIn, in: inside.game.phase, told: tellIn?.spot ?? null, rules: rulesIn, outPhase: outSt.game.phase, toldOut: !!tellOut, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)], eye });
+      rec.in.push(h.code); tell(`night ${nightNo}: ${h.code} in and out: ${good ? 'yes' : 'NO'}; the eye in there ${r(eye.in, 4)} m (the spot's ${eye.spot}), the rig at ${r(eye.rig, 4)} m, out again ${r(eye.out, 4)} m`);
       if (outSt.phase !== 'night') break;
     }
     return rec;
@@ -255,15 +279,17 @@ try {
     const last = nightNo === NIGHTS;
     // a short night is as long as its hiding spots need, with room to spare; it then runs out to 6 AM by itself
     const todo = ALL_HIDES.filter((c) => !PLAN[nightNo - 1].shut.includes(c) && !done.hide.some((q) => q.code === c && q.ok)).length;
-    const length = last ? LONG : 30 + 6 * todo + 2 * PLAN[nightNo - 1].shut.length;
+    const length = last ? LONG : 30 + 7 * todo + 2 * PLAN[nightNo - 1].shut.length;
     const began = await startNight(length, last ? JOB_TIMES : JOB_TIMES.map(() => 100000));
     if (!began) { done.nights.push({ night: nightNo, began: false }); stoppedAt = `night ${nightNo} did not start on the trigger`; break; }
     T ??= await things();
+    // a trial's eye heights (--eye), given to the game's hides of this page once
+    if (nightNo === 1 && Object.keys(EYES).length) out.eyesSet = await xr(([E, hides]) => hides.filter((h) => h.code in E).map((h) => window.__gameXR.hideEye(h.i, E[h.code])), [EYES, T.hides.map((h) => ({ i: h.i, code: h.code }))]);
     const info = { night: nightNo, began: true, seconds: length, last };
     tell(`night ${nightNo} began (${length} s long)`);
     done.nights.push(info);
 
-    if (last) {
+    if (last && !HIDES_ONLY) {
       // ---- the faults: all of them break in the first seconds; each is fixed by the left trigger held with the hand at it ----
       await holdAt(60); for (let k = 0; k < 40 && (await night()).faults.length < T.faults.length; k++) await after(60); await holdAt(PER);
       const broke = (await night()).faults.map((f) => f.code);
@@ -341,7 +367,7 @@ try {
         if (held.game.holding !== m.i) { await button('left', 'squeeze', 0); await after(2); done.throw.push({ code: m.code, name: m.name, ok: false, why: `the grip did not take it (the game holds ${held.game.holding})`, board: said, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar }); continue; }
         const saidHeld = board(held), from = await heardSoFar();
         // turned to the open floor behind; the hand held out in front, then let go at the end of a swing forward and up
-        await headTo(0, 1.7, 0, 180, 0); await after(2);
+        await headTo(0, HEAD, 0, 180, 0); await after(2);
         await holdAt(FINE); await handThen(A, false, 8);
         const let1 = await handThen([A[0] + SW[0], A[1] + SW[1], A[2] + SW[2]], true, 2); await holdAt(PER);
         const told = (await waitHeard(from, { what: ['landed'], key: 'thing', val: m.code }, 600)).got, now = (await things()).makers[m.i];
@@ -349,7 +375,7 @@ try {
         const flew = told && let1.thrown?.from ? Math.hypot(told.x - let1.thrown.from[0], told.z - let1.thrown.from[2]) : null;
         done.throw.push({ code: m.code, name: m.name, takes: m.takes, ok: let1.game.holding < 0 && !!told && (let1.thrown?.speed ?? 0) > 0 && said.startsWith(`${WORDS.grab}: pick up`) && saidHeld.startsWith(`${WORDS.grab}: throw`),
           board: said, boardHeld: saidHeld, speed: let1.thrown?.speed ?? null, flew, landed: told ? [told.x, told.z] : null, drawn: now.drawn, handWithin: reach, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)] });
-        await headTo(0, 1.7, 0); await after(1);
+        await headTo(0, HEAD, 0); await after(1);
       }
 
       // ---- a switch whose room's breaker was resting: now, or when it has rested ----
@@ -361,11 +387,11 @@ try {
         const now = (await things()).makers, cand = now.filter((m) => !m.canThrow && (m.kind === 'clang' || m.kind === 'clatter') && m.from && m.drawn === 'standing');
         for (const m of cand) {
           const [fx, fz] = m.from, d = Math.hypot(m.x - fx, m.z - fz), step = Math.min(d - 0.15, d - m.knock + 0.3), u = [(m.x - fx) / d, (m.z - fz) / d];
-          await headTo(0, 1.7, 0);
+          await headTo(0, HEAD, 0);
           if (!(await place(fx, fz, lookAt(fx, fz, m.x, m.z)))) continue;
           const s0 = await after(2), from = await heardSoFar(), [lx, lz] = local(s0, fx + u[0] * step, fz + u[1] * step);
           await holdAt(FINE);
-          await headTo(lx, 1.7, lz);
+          await headTo(lx, HEAD, lz);
           const told = (await waitHeard(from, { what: ['knocked'], key: 'thing', val: m.code }, 240)).got, s1 = await after(1);
           await holdAt(PER);
           const all = (await heard(from)).filter((e) => e.what === 'knocked').map((e) => e.thing), after1 = (await things()).makers[m.i];
@@ -374,7 +400,7 @@ try {
             walked: Math.hypot(s1.game.x - s0.game.x, s1.game.z - s0.game.z), endFar: Math.hypot(s1.game.x - m.x, s1.game.z - m.z), paces, knocked: all, drawn: after1.drawn, rigMoved: Math.hypot(s1.rig.x - s0.rig.x, s1.rig.z - s0.rig.z) };
           tell(`${m.code} knocked by a step: ${!!told}`);
           await shot('knocked');
-          await headTo(0, 1.7, 0); await after(2);
+          await headTo(0, HEAD, 0); await after(2);
           break;
         }
         if (!done.knock) done.knock = { ok: false, why: cand.length ? 'the body could not be put at the start of a walk at any of them' : 'the game names no thing standing on the floor with a straight walk up to it' };
@@ -410,29 +436,41 @@ const nJobs = nav.jobs.length, nSw = nav.switches.length, lureCodes = nav.noise.
 const missing = (list, codes) => codes.filter((c) => !list.some((q) => q.code === c));
 const why = stoppedAt ? `; ${stoppedAt}` : '';
 
-{ const L = done.job, miss = missing(L, nav.jobs.map((j) => j.code));
+if (!HIDES_ONLY) { const L = done.job, miss = missing(L, nav.jobs.map((j) => j.code));
   say(L.filter((q) => q.ok).length === nJobs, 'every fault is fixed by the left trigger held with the hand at it', `${count(L, nJobs)}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}; the work the rules counted: ${L.filter((q) => q.ok).reduce((t, q) => t + q.secs, 0)} s in all (${L.filter((q) => q.ok).map((q) => `${q.code} ${q.secs} s`).join(', ')})`,
     `all ${nJobs} break in the first 13 s of this page's long night; the rules say each fixed (night().faults) and the game tells it once (fault fixed); the body did not move while the trigger was held`); }
-{ const L = done.switch, on = L.filter((q) => q.ok && q.did === 'light on'), off = L.filter((q) => q.ok && q.did === 'light off'), dead = L.filter((q) => q.ok && q.did === 'dead switch'), rested = L.filter((q) => q.ok && q.waited > 0), rooms = [...new Set(nav.switches.map((q) => q.room))];
+if (!HIDES_ONLY) { const L = done.switch, on = L.filter((q) => q.ok && q.did === 'light on'), off = L.filter((q) => q.ok && q.did === 'light off'), dead = L.filter((q) => q.ok && q.did === 'dead switch'), rested = L.filter((q) => q.ok && q.waited > 0), rooms = [...new Set(nav.switches.map((q) => q.room))];
   say(L.filter((q) => q.ok).length === nSw && rooms.every((room) => on.some((q) => q.room === room)), 'every light switch answers the left trigger with the hand at it', `${count(L, nSw)}: ${on.length} lit their room (${rooms.filter((room) => on.some((q) => q.room === room)).length} of the ${rooms.length} rooms with a switch were lit by hand)${off.length ? `, ${off.length} put the light of a lit room out (${off.map((q) => `switch ${q.i + 1}, ${q.room}`).join('; ')})` : ''}${dead.length ? `, ${dead.length} clicked with no light (${dead.map((q) => `switch ${q.i + 1}, ${q.room}: ${q.why2}`).join('; ')})` : ''}`
     + `${rested.length ? `; ${rested.map((q) => `switch ${q.i + 1} (${q.room}) was used once its room's breaker had rested, ${q.waited} s of the night later`).join('; ')}` : ''}${bad(L, (q) => `switch ${q.i + 1}`).length ? `; not: ${bad(L, (q) => `switch ${q.i + 1}`).join(', ')}` : ''}${L.length < nSw ? `; not reached: ${nSw - L.length}` : ''}${why}`,
     `a switch passes when the rules did what the board in the headset promised (light on, light off) and the game told it once, and the line when every room with a switch was lit by one; a room with more than one switch is lit by its first and put out by its next; a room's breaker rests ${RULES.lights.cool} s after its light went out (config/rules.json)`); }
-{ const L = done.lure, miss = missing(L, lureCodes);
+if (!HIDES_ONLY) { const L = done.lure, miss = missing(L, lureCodes);
   say(L.filter((q) => q.ok).length === lureCodes.length, 'every lure is set going by the left trigger with the hand at it', `${count(L, lureCodes.length)}${L.filter((q) => q.ok).length ? `: ${L.filter((q) => q.ok).map((q) => `${q.name} (${q.code}) for ${q.seconds} s`).join(', ')}` : ''}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}`,
     'the game tells it once (lure starts) with the seconds the rules give that lure'); }
-{ const L = done.throw, miss = missing(L, throwCodes), good = L.filter((q) => q.ok), longer = good.filter((q) => q.handWithin > XR.hand.reach + 1e-9);
+if (!HIDES_ONLY) { const L = done.throw, miss = missing(L, throwCodes), good = L.filter((q) => q.ok), longer = good.filter((q) => q.handWithin > XR.hand.reach + 1e-9);
   say(good.length === throwCodes.length, 'every thing to throw is taken up by the grip with the hand at it, and thrown by the hand\'s swing', `${count(L, throwCodes.length)}${good.length ? `: thrown ${good.map((q) => `${q.code} ${r(q.flew ?? 0, 1)} m`).join(', ')}` : ''}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}`
     + `${longer.length ? `; ${longer.map((q) => `${q.code} (${q.name}) may be taken with the hand within ${r(q.handWithin)} m of it: the hand was ${q.far.toFixed(2)} m from it, held out ${q.out.toFixed(2)} m from the middle of the body, the body ${r(q.bodyFar)} m from it`).join('; ')}` : ''}`,
     'the game holds it after the grip, the hand is empty after the swing, and the game tells once where it came down (landed)'); }
-{ const k = done.knock;
+if (!HIDES_ONLY) { const k = done.knock;
   say(!!k?.ok, 'a thing standing on the floor is knocked over by a real step', k?.ok ? `${k.name} (${k.code}): the body stood ${r(k.bodyFar)} m from it; the head stepped ${r(k.headStep)} m toward it; the game's body walked ${r(k.walked)} m after the head (${k.paces.map((p) => `${p[0]} for ${p[1]} steps`).join(', then ') || 'no pace'}) and came within ${r(k.endFar)} m of it; the game told: knocked ${k.knocked.join(', ')}; it is drawn: ${k.drawn}; the play space moved ${r(k.rigMoved * 1000, 3)} mm`
     : `${k?.why ?? (k ? `${k.name} (${k.code}): the head stepped ${r(k.headStep)} m toward it from ${r(k.bodyFar)} m; the body walked ${r(k.walked)} m and ended ${r(k.endFar)} m from it; the game told no knock of it (it knocks within ${r(k.knockWithin)} m, at a walk or a run)` : 'not reached')}${why}`,
     'no stick is touched: only the head moves, and the body follows it (src/xr/body.js); the rules knock a thing at a walk or a run, never at a sneak'); }
 { const L = done.hide, good = L.filter((q) => q.ok), miss = missing(L, ALL_HIDES), by = done.nights.filter((n) => n.hides).map((n) => `night ${n.night}: ${n.hides.in.length} got into (${n.hides.open} open, shut: ${n.hides.shut.join(' ')})`);
   say(good.length === ALL_HIDES.length, 'every hiding spot is got into and out of by the left trigger with the hand at it', `${count(L, ALL_HIDES.length)} over ${done.nights.filter((n) => n.hides).length} nights; ${by.join('; ')}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}`,
     `a spot is used in the first night that has it open; in: the game's body is hidden, the rules have it in that spot and the game tells it once (in hiding); out: the body is free on open floor, the rules have it in no spot and the game tells it once (out of hiding); which spots a night shuts was worked out beforehand from the rules: ${done.nights.filter((n) => n.hides).every((n) => n.hides.asPlanned) ? 'the page had the same in every night' : 'THE PAGE HAD OTHERS in a night'}`); }
+// (R250) the eye in each spot, at the head's height this run was given
+{ const L = done.hide.filter((q) => q.eye), near = (v, w) => Math.abs(v - w) < 0.001, mm = (v) => r(v * 1000, 1);
+  const good = (q) => near(q.eye.in, q.eye.spot) && near(q.eye.drawn, q.eye.spot) && q.eye.set === q.eye.spot && q.eye.dark === 0 && near(q.eye.out, HEAD) && q.eye.outRig === 0 && q.eye.changedSeen === 0 && near(q.eye.rig, q.eye.spot - HEAD);
+  const by = [...new Set(L.map((q) => q.eye.spot))].sort((p, q) => q - p).map((e) => { const G = L.filter((q) => q.eye.spot === e), off = Math.max(...G.map((q) => Math.abs(q.eye.in - e))), lows = (k) => `${r(Math.min(...G.map((q) => q.eye[k] ?? NaN)), 3)} m`;
+    return `${e} m in ${G.length} (${G.map((q) => q.code).join(' ')}): the eye at most ${mm(off)} mm from it, the rig ${G[0].eye.rig < 0 ? 'lowered' : 'raised'} by ${r(Math.abs(G[0].eye.rig), 3)} m, the left hand ${lows('left')} and the right hand ${lows('right')} over the game's floor at the lowest`; });
+  const notGood = L.filter((q) => !good(q)), under = L.filter((q) => (q.eye.left ?? 1) < 0 || (q.eye.right ?? 1) < 0);
+  say(L.length === ALL_HIDES.length && !notGood.length && N_XR.hide.eye !== false, 'in every hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)',
+    `the head ${HEAD} m over the play space's floor: ${L.length - notGood.length} of ${ALL_HIDES.length}; the spot's eye height ${by.join('; ')}${notGood.length ? `; NOT: ${notGood.map((q) => `${q.code} (the spot's ${q.eye.spot} m, the eye in there ${r(q.eye.in, 4)} m, the eyes' cameras ${r(q.eye.drawn, 4)} m, darkness ${q.eye.dark}, out again ${r(q.eye.out, 4)} m with the rig at ${r(q.eye.outRig, 4)} m, pictures not wholly black in which the rig's height changed: ${q.eye.changedSeen})`).join('; ')}` : ''}; `
+      + `out again the eye is at most ${mm(Math.max(0, ...L.map((q) => Math.abs(q.eye.out - HEAD))))} mm from the head's own height; pictures in which the rig's height changed for a spot: ${L.reduce((n, q) => n + q.eye.changed, 0)}, of them not wholly black: ${L.reduce((n, q) => n + q.eye.changedSeen, 0)}${N_XR.hide.eye === false ? '; the switch `hide.eye` (src/xr/numbers.js) is OFF on this page' : ''}${why}`,
+    `the spot's eye height: ${Object.keys(EYES).length ? `this run's trial for ${Object.entries(EYES).map(([c, v]) => `${c} ${v} m`).join(', ')} (--eye), else ` : ''}the spot's own where the data gives one, else the rules' standing eye ${RULES.hand.eye} m in a spot to stand in and their crouching eye ${RULES.hand.crouch} m in one to crouch in; read half a second after the body is in, and half a second after it is out; within 1 mm`);
+  if (under.length) measure(`a hand under the game's floor in a hiding spot, with the head ${HEAD} m up and the hands where this tool holds them (the left 1.0 m over the play space's floor, at the spot; the right where the emulator leaves it): ${under.map((q) => `${q.code} (eye ${q.eye.spot} m): left ${r(q.eye.left ?? NaN, 3)} m, right ${r(q.eye.right ?? NaN, 3)} m`).join('; ')}. The hands ride on the rig, so they are as far under the eyes as the player holds them; a hand under the floor is not seen`);
+}
 { const L = done.shut, want = done.nights.filter((n) => n.hides).reduce((t, n) => t + n.hides.shut.length, 0);
-  say(L.length === want && L.every((q) => q.ok) && want > 0, 'a hiding spot shut for the night says so on the board and takes nobody in', `${L.filter((q) => q.ok).length} of ${want} tries over ${done.nights.filter((n) => n.hides).length} nights (${[...new Set(L.filter((q) => q.ok).map((q) => q.code))].length} different spots)${L.filter((q) => q.ok).length ? `; the board said, for one: "${L.find((q) => q.ok).board}"` : ''}${bad(L).length ? `; not: ${bad(L, (q) => `${q.code} in night ${q.night}${q.board ? ` (the board said "${q.board}", the body was: ${q.phase})` : ''}`).join(', ')}` : ''}${why}`,
+  say(L.length === want && L.every((q) => q.ok) && (want > 0 || !!ONLY), 'a hiding spot shut for the night says so on the board and takes nobody in', `${L.filter((q) => q.ok).length} of ${want} tries over ${done.nights.filter((n) => n.hides).length} nights (${[...new Set(L.filter((q) => q.ok).map((q) => q.code))].length} different spots)${L.filter((q) => q.ok).length ? `; the board said, for one: "${L.find((q) => q.ok).board}"` : ''}${bad(L).length ? `; not: ${bad(L, (q) => `${q.code} in night ${q.night}${q.board ? ` (the board said "${q.board}", the body was: ${q.phase})` : ''}`).join(', ')}` : ''}${why}`,
     'the left trigger with the hand at it: the body stays free and the game tells no hiding'); }
 { const short = done.nights.filter((n) => n.began && !n.last), L = done.nights;
   say(L.length === NIGHTS && L.every((n) => n.began) && short.every((n) => n.dawn && n.title), 'each night starts on the trigger at the title, and a night that runs out comes back to the title', `${L.filter((n) => n.began).length} of ${NIGHTS} nights started; ${short.filter((n) => n.dawn && n.title).length} of ${NIGHTS - 1} short nights ran out to 6 AM and came back to the title${short.length ? ` (${short.map((n) => `night ${n.night}, ${n.seconds} s: "${n.line}"`).join('; ')})` : ''}${why}`,
@@ -440,6 +478,7 @@ const why = stoppedAt ? `; ${stoppedAt}` : '';
 say(errors.length === 0 && !stoppedAt, 'no page error', `${errors.length} errors${errors.length ? `: ${errors.slice(0, 3).join(' | ').slice(0, 300)}` : ''}${why}`);
 
 // ---- measures: how far the hand was held out, read from the page (no bar) ----
+if (HIDES_ONLY) measure(`the hiding spots alone (${ONLY ? `--only ${ONLY.join(',')}` : '--hides'}): the lines of the faults, the light switches, the lures, the things to throw and the knock were not run and are not said`);
 const kinds = [['faults', done.job], ['hiding spots', done.hide], ['light switches', done.switch], ['lures', done.lure], ['things to throw', done.throw]];
 for (const [word, L] of kinds) { const g = outOf(L); if (g.length) measure(`${word}: the hand was held out ${Math.min(...g.map((q) => q.out)).toFixed(2)} to ${Math.max(...g.map((q) => q.out)).toFixed(2)} m from the middle of the body (the most: ${most(L)}), over ${g.length} used`); }
 { const all = kinds.flatMap(([, L]) => L.filter((q) => q.ok && q.nth > 0)), first = all.filter((q) => q.nth === 1), nearer = all.filter((q) => q.nth > 1);
@@ -448,7 +487,7 @@ out.seconds = Math.round((Date.now() - T0) / 1000);
 measure(`${out.seconds} s on this machine at ${size.width}x${size.height}, ${NIGHTS} nights (${PLAN.map((p) => `night ${p.night} shuts ${p.shut.join(' ')}`).join('; ')})`);
 out.passed = lines.filter((l) => l.pass).length; out.failed = lines.length - out.passed; out.verdict = out.failed ? 'FAIL' : 'PASS';
 fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'out/work/xrhands.json'), JSON.stringify(out, null, 2) + '\n');
+fs.writeFileSync(path.join(ROOT, `out/work/xrhands${NAME}.json`), JSON.stringify(out, null, 2) + '\n');
 console.log(`${out.passed} of ${lines.length} checks passed, ${out.failed} failed`);
 console.log(`XRHANDS ${out.verdict}`);
 process.exit(out.failed ? 1 : 0);
