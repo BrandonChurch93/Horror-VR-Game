@@ -231,7 +231,7 @@ export async function makeGame(o) {
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
-      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, roof: o.roof, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
