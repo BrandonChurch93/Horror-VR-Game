@@ -18,7 +18,7 @@ MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D2'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
-OWN = {'camera_bracket': 'rough', 'window_frames': 'rough'}
+OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough'}
 
 
 def pieces(R):
@@ -64,3 +64,26 @@ def pieces(R):
         ty = lo + (hi - lo) * 2 / 3
         bar(0.025, ty - g / 2, a + f, ty + g / 2, mid - g / 2, 'zZ')    # the transom, in two lengths
         bar(0.025, ty - g / 2, mid + g / 2, ty + g / 2, b - f, 'zZ')
+
+    # ---- what runs under the ceiling (the film's moment T6, 'It runs the corridor ceiling above you'; ruled by the
+    # lead Dec 12, 2026, 10:54 PM MT, and request R211): two pipes and a cable tray along the whole corridor, from
+    # the west wall's face to the east wall's, on thirty hangers 2 m apart, all in the room's painted metal: no part
+    # more. Each pipe and the tray is ONE closed solid shape, every face of it made: a pipe a straight round bar of
+    # eight sides with both ends closed, the tray a plain slab (not a trough). They are dressing in the game as
+    # built; the real Listener of Phase 4 must be able to pass them or step on them, so they are kept to shapes
+    # that are simple to stand in for. They run along the south wall (the galleries' side), over the riser cupboard
+    # and clear of every door's head (2.1 m), and leave the ceiling north of 11.92 m free: the game's ceiling lights
+    # hang on the middle line, 11.5 m, camera 7 and its conduit stand there too, and the night light is on the
+    # north wall.
+    xw, xe = x0 + R['M']['wall'], x1 - R['M']['wall']       # the faces of the west and the east wall
+    south = z1 - R['M']['wall']                             # the south wall's face (the room is to its north)
+    top = 2.72                                              # the top of each hanger's cross bar: all three lie on it
+    big, small = south - 0.20, south - 0.41                 # the two pipes' middle lines
+    tube('metal', (xw, top + 0.05, big), (xe, top + 0.05, big), 0.05, 8, 'ab')          # the larger pipe, 10 cm across
+    tube('metal', (xw, top + 0.035, small), (xe, top + 0.035, small), 0.035, 8, 'ab')   # the smaller, 7 cm across
+    S.box('metal', xw, top, south - 0.87, xe, top + 0.05, south - 0.57)                 # the cable tray: 30 by 5 cm
+    for i in range(30):
+        x = 1.0 + 2.0 * i
+        S.box('metal', x - 0.02, top - 0.03, south - 0.93, x + 0.02, top, south - 0.13) # the cross bar
+        for z in (south - 0.90, south - 0.315):                                         # its two drop rods
+            S.box('metal', x - 0.008, top, z - 0.008, x + 0.008, R['CEIL'], z + 0.008, 'yY')
