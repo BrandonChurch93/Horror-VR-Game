@@ -457,6 +457,51 @@ export function installXR(o) {
         return list;
       });
     },
+    // for the check only (R162): how near the parts of a creature's stand-in are to each eye, as the creature stands now. For each
+    // eye: the parts the eye is inside of; the nearest any part's skin is to the eye, all round it (every triangle of every part);
+    // and, on `rays` by `rays` lines through that eye's picture, how many meet a part nearer than the eye draws from (the camera's
+    // near: such a face is cut open in the picture). "Inside" is read by counting: a line from the eye crosses the skin of a closed
+    // part an odd number of times when the eye is in it (three lines, two must agree), so it holds for any closed shape. A part is
+    // named by the rig's own name for it or for what carries it (src/creatures/standins.js) and by its true size in metres.
+    // Nothing is drawn, and nothing is left changed.
+    partsNear: (who, rays = 12) => {
+      const rig = G.creatures.rigs[who], cams = session.presenting ? renderer.xr.getCamera().cameras : null; if (!rig || !cams?.length) return null;
+      rig.root.updateWorldMatrix(true, true);
+      const keyOf = new Map(); for (const [k, v] of Object.entries(rig)) for (const o of Array.isArray(v) ? v : [v]) if (o?.isObject3D && o !== rig.root) keyOf.set(o, k);
+      const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+      const meshes = []; rig.root.traverse((o) => { if (o.isMesh && shown(o)) meshes.push(o); });
+      const nameOf = (o) => {
+        let k = 'body'; for (let q = o; q && q !== rig.root; q = q.parent) if (keyOf.has(q)) { k = keyOf.get(q); break; }
+        const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()).multiply(o.scale);
+        return `${k} ${[z.x, z.y, z.z].map((v) => +Math.abs(v).toFixed(3)).join(' x ')}`;
+      };
+      const rc = new THREE.Raycaster(); rc.near = 0; rc.layers.enableAll();
+      const lines = [[0.36, 0.48, 0.8], [-0.6, 0.64, -0.48], [0.8, -0.36, 0.48]].map((d) => new THREE.Vector3(...d).normalize());
+      const tri = new THREE.Triangle(), p = new THREE.Vector3(), ndc = new THREE.Vector2(), fwd = new THREE.Vector3();
+      return cams.map((c) => {
+        const at = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), inside = []; let nearest = null, part = null;
+        for (const m of meshes) {
+          const mats = Array.isArray(m.material) ? m.material : [m.material], was = mats.map((x) => x.side); mats.forEach((x) => { x.side = THREE.DoubleSide; });
+          let odd = 0; for (const d of lines) { rc.set(at, d); if (rc.intersectObject(m, false).length % 2 === 1) odd++; }
+          mats.forEach((x, k) => { x.side = was[k]; });
+          if (odd >= 2) inside.push(nameOf(m));
+          const pos = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : pos.count; let best = Infinity;
+          for (let k = 0; k + 2 < n; k += 3) {
+            tri.a.fromBufferAttribute(pos, ix ? ix.getX(k) : k).applyMatrix4(m.matrixWorld); tri.b.fromBufferAttribute(pos, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(m.matrixWorld); tri.c.fromBufferAttribute(pos, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(m.matrixWorld);
+            const d = tri.closestPointToPoint(at, p).distanceTo(at); if (d < best) best = d;
+          }
+          if (nearest === null || best < nearest) { nearest = best; part = nameOf(m); }
+        }
+        fwd.set(0, 0, -1).transformDirection(c.matrixWorld); let cut = 0, cutPart = null, cutNear = null;
+        for (let j = 0; j < rays; j++) for (let i = 0; i < rays; i++) {
+          rc.setFromCamera(ndc.set(((i + 0.5) / rays) * 2 - 1, 1 - ((j + 0.5) / rays) * 2), c);
+          const h = rc.intersectObjects(meshes, false)[0]; if (!h) continue;
+          const deep = h.distance * rc.ray.direction.dot(fwd);
+          if (deep < c.near) { cut++; if (cutNear === null || deep < cutNear) { cutNear = deep; cutPart = nameOf(h.object); } }
+        }
+        return { inside, nearest, part, cut, cutPart, lines: rays * rays, near: c.near, parts: meshes.length };
+      });
+    },
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
