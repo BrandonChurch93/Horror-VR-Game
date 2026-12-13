@@ -222,8 +222,8 @@ try {
       // the flashlight as the rules have it, and F until it is on (the game switches it off in every spot the player gets into)
       const flash = async () => (await state()).player.flashlight, isFlash = (on, secs = 2) => until((w) => window.__game.night().player.flashlight === w, on, secs);
       const flashOn = async () => { if (!(await flash())) { await tap('KeyF'); await isFlash(true); } return flash(); };
-      // how far the view is from looking out of a spot along its way out, and how far from level, in degrees
-      const view = (code) => N.G((c) => { const h = window.__game.things().hides.find((q) => q.code === c), v = window.__game.look(), w = Math.atan2(-(h.x - h.spot[0]), -(h.z - h.spot[1])) - v.yaw;
+      // how far the view is from looking out of a spot at its look point (its way out, or the map's own point for the spot: R116), and how far from level, in degrees
+      const view = (code) => N.G((c) => { const h = window.__game.things().hides.find((q) => q.code === c), v = window.__game.look(), l = h.look ?? [h.x, h.z], w = Math.atan2(-(l[0] - h.spot[0]), -(l[1] - h.spot[1])) - v.yaw;
         const deg = (a) => +(Math.abs(a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI) * 180 / Math.PI).toFixed(1); return { off: deg(w), pitch: deg(v.pitch) }; }, code);
       for (const h of things.hides) {
         const r = (spots[h.code] ??= { code: h.code, name: h.name, in: false, out: false, sounds: false, refused: null });
@@ -242,7 +242,7 @@ try {
             await tap('KeyF'); const on = await isFlash(true);
             inside = { spot: h.code, onInside: on, afterGettingOut: null };
           }
-          // R63 (a): in, the view looks along the spot's own way out (from x, z to ex, ez) and is level
+          // R63 (a), R116: in, the view looks from the spot to its look point (the way out, ex, ez, or the map's own `look`) and is level
           const after = await view(h.code); r.turn = { walkedInAt: before.off, off: after.off, pitch: after.pitch };
           const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4), getOut = (await N.prompt()) === 'E: get out';
           if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
@@ -282,7 +282,7 @@ try {
     const list = Object.values(spots), ok = list.filter((r) => r.in && r.out && r.sounds), shut = list.filter((r) => r.refused !== null);
     say('each of the 23 hiding spots: E gets in, the words say how to get out, E gets out, both sounds are sent', ok.length === 23, { worked: ok.length, of: 23, failed: list.filter((r) => !ok.includes(r)).map((r) => r.code) });
     const turned = list.filter((r) => r.turn && r.turn.off <= 1 && r.turn.pitch <= 1);
-    say('on getting in the view is turned to the spot\'s own way out and levelled: within 1 degree in every spot (R63)', turned.length === 23, { turned: turned.length, of: 23,
+    say('on getting in the view is turned to the spot\'s look point (its own way out, or the map\'s own point for the spot) and levelled: within 1 degree in every spot (R63, R116)', turned.length === 23, { turned: turned.length, of: 23,
       walkedInFacing: list.filter((r) => r.turn).map((r) => `${r.code} ${r.turn.walkedInAt}`).join(', '), failed: list.filter((r) => !turned.includes(r)).map((r) => ({ code: r.code, ...r.turn })) });
     const dark = list.filter((r) => r.light && r.light.before === true && r.light.gettingIn !== false && r.light.in === false && r.light.out !== true);
     say('once in a hiding spot the game has switched the flashlight off; it is on until then, and getting out leaves it off: every spot', dark.length === 23, { off: dark.length, of: 23, seenOnWhileGettingIn: list.filter((r) => r.light?.gettingIn === true).length, failed: list.filter((r) => !dark.includes(r)).map((r) => ({ code: r.code, ...r.light })) });
