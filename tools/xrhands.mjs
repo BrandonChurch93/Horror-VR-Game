@@ -81,7 +81,8 @@ const EVERY_HIDE = nav.hides.map((h) => h.code), ALL_HIDES = ONLY ? EVERY_HIDE.f
 if (ONLY && ALL_HIDES.length !== ONLY.length) throw new Error(`--only names a hiding spot the game has not: ${ONLY.filter((c) => !EVERY_HIDE.includes(c)).join(', ')}`);
 // (R250) the eye height of a spot, as the data has it: the trial's (--eye), else the spot's own where the data gives one (`eye`,
 // R251), else the rules' standing or crouching eye by the spot's posture, as the page takes it
-const dataEye = (code) => { const h = nav.hides.find((q) => q.code === code); return Number.isFinite(EYES[code]) ? EYES[code] : Number.isFinite(h.eye) ? h.eye : h.posture === 'stand' ? RULES.hand.eye : RULES.hand.crouch; };
+const MAP_HIDES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).hides;
+const dataEye = (code) => { const h = MAP_HIDES.find((q) => q.code === code) ?? nav.hides.find((q) => q.code === code); return Number.isFinite(EYES[code]) ? EYES[code] : Number.isFinite(h.eye) ? h.eye : h.posture === 'stand' ? RULES.hand.eye : RULES.hand.crouch; };
 const shutIn = (nightNo) => { const cfg = structuredClone(RULES); delete cfg._from; const n = sim.openNight(cfg, null, (SEED + nightNo - 1) >>> 0, { tell: true, wish: false }); return EVERY_HIDE.filter((_, i) => !n.hideOpen[i]).filter((c) => ALL_HIDES.includes(c)); };
 const PLAN = []; { const got = new Set(); for (let k = 1; k <= MOST_NIGHTS && got.size < ALL_HIDES.length; k++) { const shut = shutIn(k); PLAN.push({ night: k, shut }); for (const c of ALL_HIDES) if (!shut.includes(c)) got.add(c); } }
 const NIGHTS = PLAN.length, LONG = 36000;
@@ -265,7 +266,7 @@ try {
       const out2 = outSt.phase === 'night' ? await after(30) : outSt, c0 = hand.st.counts;
       const eye = { spot: dataEye(h.code), in: in2.body.eye, drawn: in2.head.y, set: in2.body.hideEye ?? null, rig: in2.rig.y, dark: in2.veil.dark, left: in2.hands.left?.[1] ?? null, right: in2.hands.rightAt?.[1] ?? null,
         up: up2.body.eye, upDark: up2.veil.dark, upRig: up2.rig.y, back: back2.body.eye, backDark: back2.veil.dark,
-        out: out2.body.eye, outRig: out2.rig.y, changed: (out2.counts.lifts ?? 0) - (c0.lifts ?? 0), changedSeen: (out2.counts.liftsSeen ?? 0) - (c0.liftsSeen ?? 0), posture: nav.hides.find((q) => q.code === h.code).posture };
+        out: out2.body.eye, outRig: out2.rig.y, changed: (out2.counts.lifts ?? 0) - (c0.lifts ?? 0), changedSeen: (out2.counts.liftsSeen ?? 0) - (c0.liftsSeen ?? 0), posture: (MAP_HIDES.find((q) => q.code === h.code) ?? nav.hides.find((q) => q.code === h.code)).posture };
       const good = inside.game.phase === 'hidden' && tellIn?.spot === h.code && rulesIn === h.code && outSt.game.phase === 'free' && !!tellOut && rulesOut === null && ok(outSt.game.x, outSt.game.z)
         && said.includes('hide in here') && said.includes(h.name);
       const was = done.hide.findIndex((q) => q.code === h.code); if (was >= 0) done.hide.splice(was, 1);
