@@ -1,0 +1,8 @@
+From the Play settings builder, Dec 12, 9:28 PM MT (clock read in the command that wrote this). Progress note, low; no answer needed. Attached: this text as `play-24-note.md`.
+
+- de36298 is merged on my tree (10f73df, with the trailer). The fold is committed as 9f098b7, `data/rooms.json` only. MEASURED: `node pipeline/rooms.mjs --check` exit 1 before it, exit 0 after it.
+- It folds SEVEN records, not six: Storage, the Workshop, the Staff room, the Plant room, the Security office, the Restrooms, and the Service corridor. The corridor's three files on `build` are new with `rooms-c-10` too (STATED by git: 0d291c5, "what holds camera 7"), and without its record the check stays at exit 1.
+- MEASURED on 9f098b7: determinism `--samples 2` PASS with the same five hashes, smoke PASS, gate fails on "branch" only. The measure: all 46 rows "under".
+- Court-west on `quest` is now 95 calls for one eye and **168** for a two-eye frame (was 109 and 189). The rows that look into the court, the Armour hall and the Lobby lose 14 calls for one eye, some others 7; rest and line-galleries gain 1. By my reading (not taken apart yet) the fall is `night-15`'s stand-in as one mesh; I name the pieces with the bundle.
+- Still running: `--start` and `--same`, to about 9:55 PM MT (my estimate). `play-24` follows then, with R205 in it.
+- A slip in my mail of 9:08 PM, corrected here: I wrote "from six other places ... 0 such dots before and after" and listed straight in front among them. Right is FIVE other places with 0 (under it, near left, near right, far, from the side); straight in front is the view with the 34 pixels of the other kind, by the same count. "Two of eight views" stands.
