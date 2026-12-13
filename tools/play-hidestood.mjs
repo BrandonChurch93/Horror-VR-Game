@@ -35,7 +35,7 @@
 // A line a place (two lines a creature, see whatOf): PASS, the pair is fair and the creature is made out there; FAIL, fair and
 // not made out; otherwise NOT TESTED, and why.
 import fs from 'node:fs';
-import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
+import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING, LEANS } from './play-lib.mjs';
 import { nightOf } from './play-seeds.mjs';
 
 const kind = 'hidesee', HALF = 0.3, HELD = 12, BODY = 1 / 60;   // HELD: the night's time of every measure, seconds; BODY: one step of the body
@@ -128,7 +128,7 @@ export async function runStood(ctx, opt = {}) {
     const m = map.hides.find((q) => q.code === h.code); let V = placesFor(m, [], GIVEN);
     const placesOf = (V) => V.places.map((p) => ({ metres: p.metres, degreesFromTheMiddle: p.degrees, place: p.place, room: roomAt(p.place[0], p.place[1]), ...(p.nearerThan3 ? { nearerThan3: true } : {}), ...(p.behindAPost ? { behindAPost: true } : {}), ...(p.given ? { givenByHand: true, clearWalkFromWhereTheViewLeavesTheSpot: p.clearWalk } : {}) }));
     const base = { stoodBy: 'window.__game.stand', spot: h.code, room: h.room, hiddenPlayer: [round(m.x), round(m.y)], middleOfTheView: V.middle, towards: V.look, theViewLeavesTheSpotAt: V.leaves,
-      places: placesOf(V) };
+      places: placesOf(V), ...(LEANS[h.code] ? { leansOn: LEANS[h.code] } : {}) };
     if (!V.places.length) {
       for (const C of THEM) { skip(h.code + C.tag + '-3m', whatOf(h, C), `by the map the view of this spot holds no place from 1.5 to 6 m off that is free floor with a clear line over the floor from where the view leaves the spot (the middle of the view and every 5 degrees to each side as far as 45 tried)`); L.lines[L.lines.length - 1].measured = base; }
       say(SETTING, h.code, 'no place in the view by the map');
