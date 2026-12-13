@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 63881,
+  "bytes": 63877,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/antiq_air.exr",
-  "room_sha256": "4b2b41a51de7b26dce71b3cf8dd28b3e10635c81173e11e9c545c875a6bd3a1a",
-  "sha256": "7b09cf6f38f73c170175e72820732b60b42674206ffd6dd11302ed4ee63dc2ab",
+  "room_sha256": "7fd3edc22a63345ad59d0f3c80c9982e0028689df4df5803c1704d39e63428a4",
+  "sha256": "71eebca080f723a76cacceded154018ee15bb3fdfebca6d97b8499bacfdbde3e",
   "size": [
    17,
    6.41667,
@@ -57,11 +57,11 @@
   }
  ],
  "light": {
-  "bytes": 983389,
+  "bytes": 983102,
   "one": "rooms/antiq_light.exr",
-  "room_sha256": "4b2b41a51de7b26dce71b3cf8dd28b3e10635c81173e11e9c545c875a6bd3a1a",
+  "room_sha256": "7fd3edc22a63345ad59d0f3c80c9982e0028689df4df5803c1704d39e63428a4",
   "samples": 64,
-  "sha256": "2fbbdc7781c26ef88f3a87a86add4acbd9b796bfcf8825c55c160d085b4e96e9",
+  "sha256": "8777f408f3235b5e9f1e54a40d5c477aebe71fae7688beadd523ce033e359be5",
   "size": 512
  },
  "parts": [
@@ -83,7 +83,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "4b2b41a51de7b26dce71b3cf8dd28b3e10635c81173e11e9c545c875a6bd3a1a",
+ "sha256": "7fd3edc22a63345ad59d0f3c80c9982e0028689df4df5803c1704d39e63428a4",
  "shape": {
   "box": [
    43.15,

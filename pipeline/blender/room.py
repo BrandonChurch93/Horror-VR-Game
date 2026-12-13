@@ -339,8 +339,9 @@ class Shell:
         return {'size': size, 'pad': pad, 'texels_per_m': round(lo, 2), 'patches': len(boxes), 'filled': round(used / (size * size), 3)}
 
 
-    def box(self, mat, x0, y0, z0, x1, y1, z1, skip=''):
-        """An axis-aligned block. skip: letters of faces to leave out, from 'x', 'X', 'y', 'Y', 'z', 'Z' (capital = the far side)."""
+    def box(self, mat, x0, y0, z0, x1, y1, z1, skip='', kind=None):
+        """An axis-aligned block. skip: letters of faces to leave out, from 'x', 'X', 'y', 'Y', 'z', 'Z' (capital = the far side).
+        kind: the name its faces are counted under, when that is not mat (a lamp's fitting, see FITTING)."""
         dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
         faces = {
             'x': ([(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], [(0, 0), (dz, 0), (dz, dy), (0, dy)], (-1, 0, 0)),
@@ -352,7 +353,7 @@ class Shell:
         }
         for k, (pts, uvs, want) in faces.items():
             if k not in skip:
-                self.quad(mat, pts, uvs, want)
+                self.quad(mat, pts, uvs, want, kind=kind)
 
 
 S = Shell()
@@ -1673,6 +1674,13 @@ def lamp_lens(l):
     return float(json.load(open(os.path.join(ROOT, 'config', 'showcase.json')))['look']['lamps'][l['kind']].get('lens', 0.0))
 
 
+# A lamp's fitting (the shade, its plate and stub, a hood and its bracket) is counted under this name whatever it is
+# made of. In a room with no part of metal it is made of the room's plaster, and until Dec 12 it was then counted as
+# 'wall': close_edges() took its faces for the room's skin and made them again as fans (request R187: the Restrooms
+# in plaster only, 18 edges with a corner inside found, 4 left, 94 triangles more, MEASURED by room builder B).
+FITTING = 'fitting'
+
+
 def wall_lamp(l):
     """The fitting of a lamp inside the room: a scoop shade on a plate on the nearest wall, open downward and to
     the room. Its side toward the wall hangs low, so that the wall close under the lamp is not lit from a hand's
@@ -1695,28 +1703,44 @@ def wall_lamp(l):
         for q, n in ((pts, want), (inner, tuple(-v for v in want))):
             a_, b_, c_ = q[0], q[1], q[3]
             du = math.dist(a_, b_); dv = math.dist(a_, c_)
-            S.quad(mat, [P(r, *c) for c in q], [(0, 0), (du, 0), (du, dv), (0, dv)], N(r, n[1], n[2], n[0]))
+            S.quad(mat, [P(r, *c) for c in q], [(0, 0), (du, 0), (du, dv), (0, dv)], N(r, n[1], n[2], n[0]), kind=FITTING)
 
     lo_r, lo_w, hi = y - rim, y - back, y + top
+    # The inside is a box of its own, e inside the outer one on every side and under its top. Until Dec 12 each inner
+    # face was as large as its outer one, so its edges lay in the planes of the outer faces beside it: along those
+    # lines the lit inside and the dark outside stood at one depth, and the inside won single pixels (request R164:
+    # a dotted pale line along the top of the shade and down its corners).
+    hin, wi = hi - 0.015, w - e
+
+    def low(d):                          # the height of a cheek's lower edge, d out from the wall
+        return lo_w + (lo_r - lo_w) * (d - (d0 - w)) / (2 * w)
+
     # the top, the side to the room, the side to the wall, and the two cheeks (their lower edge runs from the one rim to the other)
     face([(s0 - w, d0 - w, hi), (s0 + w, d0 - w, hi), (s0 + w, d0 + w, hi), (s0 - w, d0 + w, hi)], (0, 0, 1),
-         [(s0 - w, d0 - w, hi - 0.015), (s0 + w, d0 - w, hi - 0.015), (s0 + w, d0 + w, hi - 0.015), (s0 - w, d0 + w, hi - 0.015)])
+         [(s0 - wi, d0 - wi, hin), (s0 + wi, d0 - wi, hin), (s0 + wi, d0 + wi, hin), (s0 - wi, d0 + wi, hin)])
     face([(s0 - w, d0 + w, lo_r), (s0 + w, d0 + w, lo_r), (s0 + w, d0 + w, hi), (s0 - w, d0 + w, hi)], (0, 1, 0),
-         [(s0 - w, d0 + w - e, lo_r), (s0 + w, d0 + w - e, lo_r), (s0 + w, d0 + w - e, hi), (s0 - w, d0 + w - e, hi)])
+         [(s0 - wi, d0 + wi, lo_r), (s0 + wi, d0 + wi, lo_r), (s0 + wi, d0 + wi, hin), (s0 - wi, d0 + wi, hin)])
     face([(s0 - w, d0 - w, lo_w), (s0 + w, d0 - w, lo_w), (s0 + w, d0 - w, hi), (s0 - w, d0 - w, hi)], (0, -1, 0),
-         [(s0 - w, d0 - w + e, lo_w), (s0 + w, d0 - w + e, lo_w), (s0 + w, d0 - w + e, hi), (s0 - w, d0 - w + e, hi)])
+         [(s0 - wi, d0 - wi, lo_w), (s0 + wi, d0 - wi, lo_w), (s0 + wi, d0 - wi, hin), (s0 - wi, d0 - wi, hin)])
     for sg in (-1, 1):
         S_ = s0 + sg * w
         face([(S_, d0 - w, lo_w), (S_, d0 + w, lo_r), (S_, d0 + w, hi), (S_, d0 - w, hi)], (sg, 0, 0),
-             [(S_ - sg * e, d0 - w, lo_w), (S_ - sg * e, d0 + w, lo_r), (S_ - sg * e, d0 + w, hi), (S_ - sg * e, d0 - w, hi)])
-    # the plate on the wall, and the stub that carries the shade
+             [(S_ - sg * e, d0 - wi, low(d0 - wi)), (S_ - sg * e, d0 + wi, low(d0 + wi)), (S_ - sg * e, d0 + wi, hin), (S_ - sg * e, d0 - wi, hin)])
+    # the plate on the wall, and the stub that carries the shade. Each has four narrow sides: (s, s, h0, h1) is one that
+    # stands, (s0, s1, h, h) one that lies. (Until Dec 12 the two that stand had no area: their corners were written
+    # in pairs at one point, so the plate and the stub were open at both sides.)
+    def sides(rows, d_a, d_b):
+        for sa, sb, ha, hb, n in rows:
+            long = (hb - ha) if sa == sb else (sb - sa)
+            S.quad(mat, [P(r, sa, d_a, ha), P(r, sb, d_a, hb), P(r, sb, d_b, hb), P(r, sa, d_b, ha)],
+                   [(0, 0), (long, 0), (long, d_b - d_a), (0, d_b - d_a)], N(r, 0, n[2], n[0]), kind=FITTING)
+
     a0, a1, b0, b1 = s0 - w - SCOOP_PLATE[0], s0 + w + SCOOP_PLATE[0], lo_w - SCOOP_PLATE[1], hi + SCOOP_PLATE[2]
-    S.quad(mat, [P(r, a0, 0.02, b0), P(r, a1, 0.02, b0), P(r, a1, 0.02, b1), P(r, a0, 0.02, b1)], [(0, 0), (a1 - a0, 0), (a1 - a0, b1 - b0), (0, b1 - b0)], N(r))
-    for sa, sb, ha, hb, n in ((a0, a0, b0, b1, (-1, 0, 0)), (a1, a1, b0, b1, (1, 0, 0)), (a0, a1, b0, b0, (0, 0, -1)), (a0, a1, b1, b1, (0, 0, 1))):
-        S.quad(mat, [P(r, sa, 0, ha), P(r, sb, 0, ha if sa == sb else hb), P(r, sb, 0.02, hb), P(r, sa, 0.02, hb if sa == sb else ha)], [(0, 0), (0.02, 0), (0.02, 0.02), (0, 0.02)], N(r, 0, n[2], n[0]))
+    S.quad(mat, [P(r, a0, 0.02, b0), P(r, a1, 0.02, b0), P(r, a1, 0.02, b1), P(r, a0, 0.02, b1)], [(0, 0), (a1 - a0, 0), (a1 - a0, b1 - b0), (0, b1 - b0)], N(r), kind=FITTING)
+    sides(((a0, a0, b0, b1, (-1, 0, 0)), (a1, a1, b0, b1, (1, 0, 0)), (a0, a1, b0, b0, (0, 0, -1)), (a0, a1, b1, b1, (0, 0, 1))), 0.0, 0.02)
     if d0 - w > 0.02 + 1e-6:
-        for sa, sb, ha, hb, n in ((s0 - 0.03, s0 - 0.03, hi - 0.06, hi, (-1, 0, 0)), (s0 + 0.03, s0 + 0.03, hi - 0.06, hi, (1, 0, 0)), (s0 - 0.03, s0 + 0.03, hi - 0.06, hi - 0.06, (0, 0, -1)), (s0 - 0.03, s0 + 0.03, hi, hi, (0, 0, 1))):
-            S.quad(mat, [P(r, sa, 0.02, ha), P(r, sb, 0.02, ha if sa == sb else hb), P(r, sb, d0 - w, hb), P(r, sa, d0 - w, hb if sa == sb else ha)], [(0, 0), (0.06, 0), (0.06, d0 - w - 0.02), (0, d0 - w - 0.02)], N(r, 0, n[2], n[0]))
+        sides(((s0 - 0.03, s0 - 0.03, hi - 0.06, hi, (-1, 0, 0)), (s0 + 0.03, s0 + 0.03, hi - 0.06, hi, (1, 0, 0)),
+               (s0 - 0.03, s0 + 0.03, hi - 0.06, hi - 0.06, (0, 0, -1)), (s0 - 0.03, s0 + 0.03, hi, hi, (0, 0, 1))), 0.02, d0 - w)
     return 'inside'
 
 
@@ -1730,13 +1754,13 @@ def lantern(l):
     if far < T + w:
         return False                     # too near the wall for a hood: a bare point
     mat = 'iron' if 'metal' in S.parts else 'wall'
-    S.box(mat, x - w, y - rim, z - w, x + w, y + top, z + w, 'y')
+    S.box(mat, x - w, y - rim, z - w, x + w, y + top, z + w, 'y', kind=FITTING)
     e, y0, y1 = 0.006, y - rim, y + top - 0.015
     for X, want in ((x - w + e, (1, 0, 0)), (x + w - e, (-1, 0, 0))):
-        S.quad(mat, [(X, y0, z - w), (X, y0, z + w), (X, y1, z + w), (X, y1, z - w)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want)
+        S.quad(mat, [(X, y0, z - w), (X, y0, z + w), (X, y1, z + w), (X, y1, z - w)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want, kind=FITTING)
     for Z, want in ((z - w + e, (0, 0, 1)), (z + w - e, (0, 0, -1))):
-        S.quad(mat, [(x - w, y0, Z), (x + w, y0, Z), (x + w, y1, Z), (x - w, y1, Z)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want)
-    S.quad(mat, [(x - w, y1, z - w), (x + w, y1, z - w), (x + w, y1, z + w), (x - w, y1, z + w)], [(0, 0), (2 * w, 0), (2 * w, 2 * w), (0, 2 * w)], (0, -1, 0))
+        S.quad(mat, [(x - w, y0, Z), (x + w, y0, Z), (x + w, y1, Z), (x - w, y1, Z)], [(0, 0), (2 * w, 0), (2 * w, y1 - y0), (0, y1 - y0)], want, kind=FITTING)
+    S.quad(mat, [(x - w, y1, z - w), (x + w, y1, z - w), (x + w, y1, z + w), (x - w, y1, z + w)], [(0, 0), (2 * w, 0), (2 * w, 2 * w), (0, 2 * w)], (0, -1, 0), kind=FITTING)
     if lamp_lens(l) > 0:
         # The lens (request R128): a small glass under the hood's mouth, so that the pool on the floor has a source
         # a player can see through the window; the hood alone showed as a small dark box. Nothing of it is live
@@ -1758,11 +1782,11 @@ def lantern(l):
     face = (0 if sign < 0 else (M['W'] if axis == 'x' else M['H'])) + sign * T
     a0, a1 = sorted((face, x if axis == 'x' else z))
     if axis == 'x':
-        S.box(mat, a0, y + top, z - 0.02, a1, y + top + 0.04, z + 0.02, 'xX')
-        S.box(mat, min(face, face + sign * 0.02), y - 0.1, z - 0.06, max(face, face + sign * 0.02), y + top + 0.14, z + 0.06, 'x' if sign > 0 else 'X')
+        S.box(mat, a0, y + top, z - 0.02, a1, y + top + 0.04, z + 0.02, 'xX', kind=FITTING)
+        S.box(mat, min(face, face + sign * 0.02), y - 0.1, z - 0.06, max(face, face + sign * 0.02), y + top + 0.14, z + 0.06, 'x' if sign > 0 else 'X', kind=FITTING)
     else:
-        S.box(mat, x - 0.02, y + top, a0, x + 0.02, y + top + 0.04, a1, 'zZ')
-        S.box(mat, x - 0.06, y - 0.1, min(face, face + sign * 0.02), x + 0.06, y + top + 0.14, max(face, face + sign * 0.02), 'z' if sign > 0 else 'Z')
+        S.box(mat, x - 0.02, y + top, a0, x + 0.02, y + top + 0.04, a1, 'zZ', kind=FITTING)
+        S.box(mat, x - 0.06, y - 0.1, min(face, face + sign * 0.02), x + 0.06, y + top + 0.14, max(face, face + sign * 0.02), 'z' if sign > 0 else 'Z', kind=FITTING)
     return 'outside'
 
 
