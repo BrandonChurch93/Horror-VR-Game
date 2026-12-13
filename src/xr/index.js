@@ -400,6 +400,172 @@ export function installXR(o) {
       canvas: { width: renderer.domElement.width, height: renderer.domElement.height },
     };
   }
+  // ---- for the check only: how near the parts of a figure are to each eye (R162, R190). The doors partsNear and jointsTest ----
+  // A figure made of boxes, each a mesh of its own, is read as its meshes lie. A figure that is ONE mesh on joints (R190) is read
+  // where its joints have moved its corners, which is where the graphics card draws them, and not as they lie at rest. For such a
+  // mesh a part is named from the figure's list of shapes, rig.shapes: { name, joint (the joint itself, its name, or its place in
+  // the mesh's list of joints), box: [x, y, z] or ball: radius, at: [x, y, z] in the joint's own frame }: each triangle belongs to
+  // the joint that carries most of its three corners. Whether an eye is inside it is read from its skin when the mesh is closed
+  // (every edge shared by an even number of triangles): on a line from the eye, the times the skin is left less the times it is
+  // entered is the number of shells the eye is in, so shells that overlap are read right. When the mesh is not closed it is read
+  // from the listed boxes and balls, and when there are none of those either the reading says so ('none').
+  const closedOf = new WeakMap();
+  const isClosed = (g) => {
+    if (!closedOf.has(g)) {
+      const pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count, edges = new Map();
+      const at = (i) => `${Math.round(pos.getX(i) * 1e5)},${Math.round(pos.getY(i) * 1e5)},${Math.round(pos.getZ(i) * 1e5)}`;
+      for (let k = 0; k + 2 < n; k += 3) {
+        const t = [0, 1, 2].map((q) => at(ix ? ix.getX(k + q) : k + q));
+        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3]; if (a === b) continue; const e = a < b ? `${a}|${b}` : `${b}|${a}`; edges.set(e, (edges.get(e) ?? 0) + 1); }
+      }
+      let ok = edges.size > 0; for (const c of edges.values()) if (c % 2 !== 0) { ok = false; break; }
+      closedOf.set(g, ok);
+    }
+    return closedOf.get(g);
+  };
+  const partsOf = (rig, rays = 12) => {
+    const cams = session.presenting ? renderer.xr.getCamera().cameras : null; if (!rig || !cams?.length) return null;
+    rig.root.updateWorldMatrix(true, true);
+    const keyOf = new Map(); for (const [k, v] of Object.entries(rig)) for (const o of Array.isArray(v) ? v : [v]) if (o?.isObject3D && o !== rig.root) keyOf.set(o, k);
+    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    const meshes = []; rig.root.traverse((o) => { if (o.isMesh && shown(o)) meshes.push(o); });
+    const nameOf = (o) => {
+      let k = 'body'; for (let q = o; q && q !== rig.root; q = q.parent) if (keyOf.has(q)) { k = keyOf.get(q); break; }
+      const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()).multiply(o.scale);
+      return `${k} ${[z.x, z.y, z.z].map((v) => +Math.abs(v).toFixed(3)).join(' x ')}`;
+    };
+    // a mesh on joints: its own way back from the world is made fresh, as the next picture makes it (its joints are read where
+    // they are now), and the round and the box it keeps of its last pose are set aside while it is read (the library tests a
+    // line against them first) and put back after
+    const jointed = meshes.filter((m) => m.isSkinnedMesh), shapes = Array.isArray(rig.shapes) ? rig.shapes : [];
+    const kept = jointed.map((m) => {
+      if (m.bindMode === 'attached') m.bindMatrixInverse.copy(m.matrixWorld).invert();
+      const k = { m, s: m.boundingSphere, b: m.boundingBox }; m.boundingSphere = null; m.boundingBox = null; return k;
+    });
+    const jointOf = (m, s) => (typeof s.joint === 'string' ? m.skeleton.bones.find((q) => q.name === s.joint) : Number.isInteger(s.joint) ? m.skeleton.bones[s.joint] : s.joint) ?? null;
+    const sizeOf = (s) => (Array.isArray(s.box) ? s.box : Number.isFinite(s.ball) ? [2 * s.ball, 2 * s.ball, 2 * s.ball] : null);
+    const restSizes = new Map();
+    const restSize = (m, j) => {                                // no listed shape on this joint: the size of the corners it carries most of, at rest
+      const key = `${m.uuid}:${j}`;
+      if (!restSizes.has(key)) {
+        const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, pos = m.geometry.attributes.position, box = new THREE.Box3(), v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) { let top = 0; for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, top)) top = k; if (si.getComponent(i, top) === j) box.expandByPoint(v.fromBufferAttribute(pos, i)); }
+        const z = box.isEmpty() ? new THREE.Vector3() : box.getSize(new THREE.Vector3()); restSizes.set(key, [z.x, z.y, z.z]);
+      }
+      return restSizes.get(key);
+    };
+    const said = (name, z) => `${String(name).trim().replace(/\s+/g, ' ') || 'part'} ${z.map((v) => +Math.abs(v).toFixed(3)).join(' x ')}`;
+    const triName = (m, a, b, c) => {                           // the joint that carries most of a triangle's three corners, and its listed shape
+      const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, w = new Map();
+      for (const v of [a, b, c]) for (let k = 0; k < 4; k++) { const i = si.getComponent(v, k); w.set(i, (w.get(i) ?? 0) + sw.getComponent(v, k)); }
+      let j = 0, top = -1; for (const [i, x] of w) if (x > top) { top = x; j = i; }
+      const bone = m.skeleton.bones[j], s = shapes.find((q) => jointOf(m, q) === bone);
+      return said(s?.name ?? (bone?.name || `joint ${j}`), (s && sizeOf(s)) ?? restSize(m, j));
+    };
+    const inJoint = new THREE.Matrix4(), q3 = new THREE.Vector3();
+    const inShapes = (m, at) => shapes.filter((s) => {          // the listed boxes and balls the eye is in, each in its joint's own frame
+      const j = jointOf(m, s), z = sizeOf(s); if (!j || !z) return false;
+      const o = s.at ?? [0, 0, 0]; q3.copy(at).applyMatrix4(inJoint.copy(j.matrixWorld).invert()); q3.set(q3.x - o[0], q3.y - o[1], q3.z - o[2]);
+      return Array.isArray(s.box) ? Math.abs(q3.x) <= z[0] / 2 && Math.abs(q3.y) <= z[1] / 2 && Math.abs(q3.z) <= z[2] / 2 : q3.length() <= s.ball;
+    }).map((s) => said(s.name ?? 'part', sizeOf(s)));
+    const listed = (m) => shapes.some((s) => jointOf(m, s) && sizeOf(s));
+    const how = !jointed.length ? null : jointed.every((m) => isClosed(m.geometry)) ? 'skin' : jointed.every((m) => isClosed(m.geometry) || listed(m)) ? 'shapes' : 'none';
+    const rc = new THREE.Raycaster(); rc.near = 0; rc.layers.enableAll();
+    const lines = [[0.36, 0.48, 0.8], [-0.6, 0.64, -0.48], [0.8, -0.36, 0.48]].map((d) => new THREE.Vector3(...d).normalize());
+    const tri = new THREE.Triangle(), p = new THREE.Vector3(), ndc = new THREE.Vector2(), fwd = new THREE.Vector3(), nrm = new THREE.Vector3();
+    const eyes = cams.map((c) => {
+      const at = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), inside = []; let nearest = null, part = null;
+      for (const m of meshes) {
+        const jo = m.isSkinnedMesh, closed = jo ? isClosed(m.geometry) : true;
+        const mats = Array.isArray(m.material) ? m.material : [m.material], was = mats.map((x) => x.side); mats.forEach((x) => { x.side = THREE.DoubleSide; });
+        let odd = 0;
+        for (const d of lines) {
+          rc.set(at, d); const hits = rc.intersectObject(m, false);
+          if (!jo) { if (hits.length % 2 === 1) odd++; continue; }
+          let shells = 0; for (const h of hits) shells += nrm.copy(h.face.normal).transformDirection(m.matrixWorld).dot(d) > 0 ? 1 : -1;
+          if (shells > 0) odd++;
+        }
+        mats.forEach((x, k) => { x.side = was[k]; });
+        const pos = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : pos.count; let best = Infinity, bestAt = -1;
+        for (let k = 0; k + 2 < n; k += 3) {
+          if (jo) { m.getVertexPosition(ix ? ix.getX(k) : k, tri.a).applyMatrix4(m.matrixWorld); m.getVertexPosition(ix ? ix.getX(k + 1) : k + 1, tri.b).applyMatrix4(m.matrixWorld); m.getVertexPosition(ix ? ix.getX(k + 2) : k + 2, tri.c).applyMatrix4(m.matrixWorld); }
+          else { tri.a.fromBufferAttribute(pos, ix ? ix.getX(k) : k).applyMatrix4(m.matrixWorld); tri.b.fromBufferAttribute(pos, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(m.matrixWorld); tri.c.fromBufferAttribute(pos, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(m.matrixWorld); }
+          const d = tri.closestPointToPoint(at, p).distanceTo(at); if (d < best) { best = d; bestAt = k; }
+        }
+        const called = !jo ? nameOf(m) : bestAt < 0 ? said('part', [0, 0, 0]) : triName(m, ix ? ix.getX(bestAt) : bestAt, ix ? ix.getX(bestAt + 1) : bestAt + 1, ix ? ix.getX(bestAt + 2) : bestAt + 2);
+        if (!jo || closed) { if (odd >= 2) inside.push(called); } else inside.push(...inShapes(m, at));
+        if (nearest === null || best < nearest) { nearest = best; part = called; }
+      }
+      fwd.set(0, 0, -1).transformDirection(c.matrixWorld); let cut = 0, cutPart = null, cutNear = null;
+      for (let j = 0; j < rays; j++) for (let i = 0; i < rays; i++) {
+        rc.setFromCamera(ndc.set(((i + 0.5) / rays) * 2 - 1, 1 - ((j + 0.5) / rays) * 2), c);
+        const h = rc.intersectObjects(meshes, false)[0]; if (!h) continue;
+        const deep = h.distance * rc.ray.direction.dot(fwd);
+        if (deep < c.near) { cut++; if (cutNear === null || deep < cutNear) { cutNear = deep; cutPart = h.object.isSkinnedMesh ? triName(h.object, h.face.a, h.face.b, h.face.c) : nameOf(h.object); } }
+      }
+      const parts = meshes.reduce((n, m) => n + (m.isSkinnedMesh ? Math.max(1, shapes.filter((s) => jointOf(m, s)).length || m.skeleton.bones.length) : 1), 0);
+      return { inside, nearest, part, cut, cutPart, lines: rays * rays, near: c.near, parts,
+        ...(how ? { joints: { meshes: jointed.length, triangles: jointed.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0), corners: jointed.reduce((n, m) => n + m.geometry.attributes.position.count, 0), inside: how, shapes: shapes.length } } : {}) };
+    });
+    for (const k of kept) { k.m.boundingSphere = k.s; k.m.boundingBox = k.b; }
+    return eyes;
+  };
+  // The small figure of the check's own (R190): one mesh on two joints, set before the eyes as the left eye looks, never put
+  // into the scene. A trunk (a box 0.2 by 0.2 by 0.1 m) hangs on the first joint, 0.2 m under the eyes and 0.45 m ahead. A flap
+  // (a box 0.2 by 0.02 by 0.4 m) hangs on the second, hinged 0.2 m under the eyes and 0.3 m ahead; at rest it lies ahead, away
+  // from the eyes and through the trunk. The flap's joint is turned so that the flap lies through both eyes, and 4 degrees short
+  // of that. What the reading must give is worked out here by hand from the joint's own turn and place, not from the mesh: the
+  // eye's distance to the two boxes. It is read twice: with the mesh closed, and with the hinge end of the flap left open.
+  const jointsTest = () => {
+    const cams = session.presenting ? renderer.xr.getCamera().cameras : null; if (!cams?.length) return null;
+    const eyes = cams.map((c) => new THREE.Vector3().setFromMatrixPosition(c.matrixWorld)), mid = eyes.reduce((s, e) => s.add(e), new THREE.Vector3()).multiplyScalar(1 / eyes.length);
+    const turned = new THREE.Quaternion().setFromRotationMatrix(cams[0].matrixWorld);
+    const A = [0, -0.2, -0.45], B = [0, 0, 0.15], TRUNK = [0.2, 0.2, 0.1], FLAP = [0.2, 0.02, 0.4], aim = Math.PI - Math.atan2(0.2, 0.3);
+    const make = (open) => {
+      const root = new THREE.Group(); root.position.copy(mid); root.quaternion.copy(turned);
+      const trunk = new THREE.Bone(); trunk.name = 'trunk'; trunk.position.set(...A); root.add(trunk);
+      const flap = new THREE.Bone(); flap.name = 'flap'; flap.position.set(...B); trunk.add(flap);
+      const pos = [], si = [], sw = [];
+      const put = (size, at, joint, leaveOut) => {
+        const g = new THREE.BoxGeometry(...size).toNonIndexed(), q = g.attributes.position;
+        for (let k = 0; k < q.count; k += 3) {
+          const t = [0, 1, 2].map((n) => [q.getX(k + n) + at[0], q.getY(k + n) + at[1], q.getZ(k + n) + at[2]]);
+          if (leaveOut && t.every((v) => Math.abs(v[2] - leaveOut) < 1e-6)) continue;
+          for (const v of t) { pos.push(...v); si.push(joint, 0, 0, 0); sw.push(1, 0, 0, 0); }
+        }
+        g.dispose();
+      };
+      put(TRUNK, A, 0, null);
+      put(FLAP, [0, A[1] + B[1], A[2] + B[2] - FLAP[2] / 2], 1, open ? A[2] + B[2] : null);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+      const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshBasicMaterial()); root.add(mesh);
+      root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton([trunk, flap]));
+      return { root, mesh, trunk, flap, shapes: [{ name: 'trunk', joint: 'trunk', box: TRUNK, at: [0, 0, 0] }, { name: 'flap', joint: flap, box: FLAP, at: [0, 0, -FLAP[2] / 2] }] };
+    };
+    // by hand: the eye in a joint's own frame, from the figure's place and turn, the joints' places and the flap's turn alone
+    const want = (deg) => eyes.map((e) => {
+      const rootM = new THREE.Matrix4().compose(mid, turned, new THREE.Vector3(1, 1, 1));
+      const trunkM = rootM.clone().multiply(new THREE.Matrix4().makeTranslation(...A));
+      const flapM = trunkM.clone().multiply(new THREE.Matrix4().makeTranslation(...B)).multiply(new THREE.Matrix4().makeRotationX((deg * Math.PI) / 180));
+      const box = (M, size, at) => {
+        const q = e.clone().applyMatrix4(M.clone().invert()), d = [q.x - at[0], q.y - at[1], q.z - at[2]].map((v, k) => Math.abs(v) - size[k] / 2);
+        const inside = d.every((v) => v <= 0);
+        return { inside, far: inside ? Math.min(...d.map((v) => -v)) : Math.hypot(...d.map((v) => Math.max(v, 0))) };
+      };
+      const t = box(trunkM, TRUNK, [0, 0, 0]), f = box(flapM, FLAP, [0, 0, -FLAP[2] / 2]);
+      return { nearest: Math.min(t.far, f.far), part: f.far <= t.far ? 'flap' : 'trunk', inside: [...(t.inside ? ['trunk'] : []), ...(f.inside ? ['flap'] : [])] };
+    });
+    const out = { eyes: eyes.map((e) => e.toArray()), aim: (aim * 180) / Math.PI, poses: [] };
+    const figs = { closed: make(false), open: make(true) };
+    for (const [how, deg] of [['at rest', 0], ['the flap turned through the eyes', (aim * 180) / Math.PI], ['the flap turned 4 degrees short of the eyes', (aim * 180) / Math.PI - 4]]) {
+      const pose = { how, deg, want: want(deg) };
+      for (const [k, f] of Object.entries(figs)) { f.flap.rotation.x = (deg * Math.PI) / 180; pose[k] = partsOf(f, 12); }
+      out.poses.push(pose);
+    }
+    for (const f of Object.values(figs)) { f.mesh.geometry.dispose(); f.mesh.material.dispose(); f.mesh.skeleton.dispose(); }
+    return out;
+  };
   window.__gameXR = {
     enter: () => session.enter(), leave: () => session.leave(), state,
     probe: () => new Promise((res, rej) => { probeWanted = res; setTimeout(() => rej(new Error('no headset frame was drawn in 120 s')), 120000); }),
@@ -463,45 +629,11 @@ export function installXR(o) {
     // near: such a face is cut open in the picture). "Inside" is read by counting: a line from the eye crosses the skin of a closed
     // part an odd number of times when the eye is in it (three lines, two must agree), so it holds for any closed shape. A part is
     // named by the rig's own name for it or for what carries it (src/creatures/standins.js) and by its true size in metres.
-    // Nothing is drawn, and nothing is left changed.
-    partsNear: (who, rays = 12) => {
-      const rig = G.creatures.rigs[who], cams = session.presenting ? renderer.xr.getCamera().cameras : null; if (!rig || !cams?.length) return null;
-      rig.root.updateWorldMatrix(true, true);
-      const keyOf = new Map(); for (const [k, v] of Object.entries(rig)) for (const o of Array.isArray(v) ? v : [v]) if (o?.isObject3D && o !== rig.root) keyOf.set(o, k);
-      const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-      const meshes = []; rig.root.traverse((o) => { if (o.isMesh && shown(o)) meshes.push(o); });
-      const nameOf = (o) => {
-        let k = 'body'; for (let q = o; q && q !== rig.root; q = q.parent) if (keyOf.has(q)) { k = keyOf.get(q); break; }
-        const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const z = g.boundingBox.getSize(new THREE.Vector3()).multiply(o.scale);
-        return `${k} ${[z.x, z.y, z.z].map((v) => +Math.abs(v).toFixed(3)).join(' x ')}`;
-      };
-      const rc = new THREE.Raycaster(); rc.near = 0; rc.layers.enableAll();
-      const lines = [[0.36, 0.48, 0.8], [-0.6, 0.64, -0.48], [0.8, -0.36, 0.48]].map((d) => new THREE.Vector3(...d).normalize());
-      const tri = new THREE.Triangle(), p = new THREE.Vector3(), ndc = new THREE.Vector2(), fwd = new THREE.Vector3();
-      return cams.map((c) => {
-        const at = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), inside = []; let nearest = null, part = null;
-        for (const m of meshes) {
-          const mats = Array.isArray(m.material) ? m.material : [m.material], was = mats.map((x) => x.side); mats.forEach((x) => { x.side = THREE.DoubleSide; });
-          let odd = 0; for (const d of lines) { rc.set(at, d); if (rc.intersectObject(m, false).length % 2 === 1) odd++; }
-          mats.forEach((x, k) => { x.side = was[k]; });
-          if (odd >= 2) inside.push(nameOf(m));
-          const pos = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : pos.count; let best = Infinity;
-          for (let k = 0; k + 2 < n; k += 3) {
-            tri.a.fromBufferAttribute(pos, ix ? ix.getX(k) : k).applyMatrix4(m.matrixWorld); tri.b.fromBufferAttribute(pos, ix ? ix.getX(k + 1) : k + 1).applyMatrix4(m.matrixWorld); tri.c.fromBufferAttribute(pos, ix ? ix.getX(k + 2) : k + 2).applyMatrix4(m.matrixWorld);
-            const d = tri.closestPointToPoint(at, p).distanceTo(at); if (d < best) best = d;
-          }
-          if (nearest === null || best < nearest) { nearest = best; part = nameOf(m); }
-        }
-        fwd.set(0, 0, -1).transformDirection(c.matrixWorld); let cut = 0, cutPart = null, cutNear = null;
-        for (let j = 0; j < rays; j++) for (let i = 0; i < rays; i++) {
-          rc.setFromCamera(ndc.set(((i + 0.5) / rays) * 2 - 1, 1 - ((j + 0.5) / rays) * 2), c);
-          const h = rc.intersectObjects(meshes, false)[0]; if (!h) continue;
-          const deep = h.distance * rc.ray.direction.dot(fwd);
-          if (deep < c.near) { cut++; if (cutNear === null || deep < cutNear) { cutNear = deep; cutPart = nameOf(h.object); } }
-        }
-        return { inside, nearest, part, cut, cutPart, lines: rays * rays, near: c.near, parts: meshes.length };
-      });
-    },
+    // Nothing is drawn, and nothing is left changed. The reading itself is partsOf, above this list of doors.
+    partsNear: (who, rays = 12) => partsOf(G.creatures.rigs[who], rays),
+    // for the check only (R190): the same reading proved on a small figure of the check's own, one mesh on two joints, which is
+    // never put into the scene and never drawn. See jointsTest above this list of doors.
+    jointsTest: () => jointsTest(),
     numbers: XR,
     // for the check only: the numbers in force (the ones the tuning panel changes; config/rules.json is not touched),
     // and a way to wake every creature now, so that a check need not wait half a night for a catch
