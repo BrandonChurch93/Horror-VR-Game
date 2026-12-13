@@ -1681,6 +1681,21 @@ def lamp_lens(l):
 FITTING = 'fitting'
 
 
+def furniture_faces(high):
+    """The standing faces of this room's plain rectangular furniture that reach up to `high`, written as runs() writes
+    a wall (request R178: the night light inside the tomb chamber of Antiquities hangs on the chamber's own wall; no
+    wall of the room stands near it). A slab on posts, a glass case and a piece the room's file shapes itself have no
+    such face."""
+    out = []
+    for f in M['furn']:
+        if f['room'] != RID or f.get('shape') != 'rect' or f.get('roof') or f['kind'] in ('glass', 'grate', 'rope') \
+                or f['id'] in OWN.get('OWN_FURNITURE', ()) or f['id'].startswith('plinth') or f['h'] < high:
+            continue
+        out += [{'o': 'h', 'at': f['y1'] - T, 'side': 1, 'lo': f['x0'], 'hi': f['x1']}, {'o': 'h', 'at': f['y0'] + T, 'side': -1, 'lo': f['x0'], 'hi': f['x1']},
+                {'o': 'v', 'at': f['x1'] - T, 'side': 1, 'lo': f['y0'], 'hi': f['y1']}, {'o': 'v', 'at': f['x0'] + T, 'side': -1, 'lo': f['y0'], 'hi': f['y1']}]
+    return out
+
+
 def wall_lamp(l):
     """The fitting of a lamp inside the room: a scoop shade on a plate on the nearest wall, open downward and to
     the room. Its side toward the wall hangs low, so that the wall close under the lamp is not lit from a hand's
@@ -1688,12 +1703,18 @@ def wall_lamp(l):
     wall. Each face is there twice, outside and inside, so that the shade keeps the light in the bake."""
     x, y, z = l['at']
     w, rim, back, top = SCOOP
-    best = None
-    for r in runs():
-        s, d = (x, r['side'] * (z - r['at']) - T) if r['o'] == 'h' else (z, r['side'] * (x - r['at']) - T)
-        if r['lo'] <= s <= r['hi'] and d > 0 and (best is None or d < best[0]):
-            best = (d, s, r)
-    if not best or not (w + 0.02 <= best[0] <= 0.5):
+
+    def nearest(faces):
+        best = None
+        for r in faces:
+            s, d = (x, r['side'] * (z - r['at']) - T) if r['o'] == 'h' else (z, r['side'] * (x - r['at']) - T)
+            if r['lo'] <= s <= r['hi'] and d > 0 and (best is None or d < best[0]):
+                best = (d, s, r)
+        return best if best and w + 0.02 <= best[0] <= 0.5 else None
+
+    # a wall of the room first; a piece of furniture's standing face only where no wall of the room is near enough
+    best = nearest(runs()) or nearest(furniture_faces(y + top + SCOOP_PLATE[2]))
+    if not best:
         return False                     # no wall near enough, or too near for a shade: a bare point
     d0, s0, r = best
     mat = 'iron' if 'metal' in S.parts else 'wall'
