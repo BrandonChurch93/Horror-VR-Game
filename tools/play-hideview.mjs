@@ -27,16 +27,16 @@ import { openPage, makeLines, round, rules, stepsFor, say } from './play-lib.mjs
 export const kind = 'hideview';
 const SPOTS = [{ code: 'H4', seed: 16 }, { code: 'H3', seed: 8 }];
 
-async function rows(ctx, png) {
+async function rows(ctx, png, sides = false) {   // sides: each row's mean over the left and right three tenths of the width only (the words for E stand in the middle)
   if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
-  return ctx.eye.evaluate(async (b64) => {
+  return ctx.eye.evaluate(async ([b64, sides]) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
     const W = img.width, H = img.height, d = g.getImageData(0, 0, W, H).data, out = [];
-    for (let y = 0; y < H; y++) { let t = 0; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; t += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; } out.push(t / W); }
+    for (let y = 0; y < H; y++) { let t = 0, n = 0; for (let x = 0; x < W; x++) { if (sides && x >= 0.3 * W && x < 0.7 * W) continue; const i = (y * W + x) * 4; t += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; } out.push(t / n); }
     return out;
-  }, png.toString('base64'));
+  }, [png.toString('base64'), sides]);
 }
 
 export async function run(ctx, opt = {}) {
@@ -88,7 +88,7 @@ export async function run(ctx, opt = {}) {
       o.theEye = { before: { x: round(nz.x, 3), z: round(nz.z, 3), height: nz.eye, yaw: round(nz.yaw, 4), pitch: round(nz.pitch, 4) }, inside: { x: round(na.x, 3), z: round(na.z, 3), height: na.eye, yaw: round(na.yaw, 4), pitch: round(na.pitch, 4) } };
       o.theEye.moved = ['x', 'z', 'height', 'yaw', 'pitch'].some((k) => Math.abs(o.theEye.before[k] - o.theEye.inside[k]) > 0.002);
       const [rz, ra, rb, rc, rd] = [await rows(ctx, z), await rows(ctx, a), await rows(ctx, b), await rows(ctx, c), await rows(ctx, d)], N = ra.length, at = (h) => Math.round(h / 100 * N);
-      const [b0, b1, b2, b3] = H.band.map(at), wordsFrom = Math.round(0.76 * N);
+      const [b0, b1, b2, b3] = H.band.map(at), sa = await rows(ctx, a, true);   // Dec 13: where the words for E stand is no longer taken as a share of the height (it was 0.76; the band has moved since and moves again): the black below the band is read at the sides of the picture, where the words are not
       o.rows = { of: N, blackDownTo: b0, clearFrom: b1, clearTo: b2, blackFrom: b3 };
       const most = (p, q) => round(Math.max(...p.map((v, i) => Math.abs(v - q[i]))), 2);              // the greatest difference of a row's mean, of 255
       o.backIsTheSecondAgain = most(ra, rc); o.theSetChangedThePicture = most(rc, rb); o.leavingTheDarkOutChangedThePicture = most(ra, rd);
@@ -101,7 +101,7 @@ export async function run(ctx, opt = {}) {
       o.byTheSet = o.setTo0 === true && o.setBack === true && o.theSetChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rb) : `not to be had: set gave ${o.setTo0}, the picture changed by ${o.theSetChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
       o.byLeavingTheDarkOut = o.darkLeftOut === true && o.leavingTheDarkOutChangedThePicture > 1 && o.backIsTheSecondAgain <= 1 ? witness(rd) : `not to be had: the layer ${o.darkLeftOut === true ? 'was found' : o.darkLeftOut}, the picture changed by ${o.leavingTheDarkOutChangedThePicture} of 255 at most, back differs by ${o.backIsTheSecondAgain}`;
       o.byBeforeE = !o.theEye.moved ? witness(rz) : 'not to be had: getting in moved the eye';
-      o.black = { above: round(mean(ra.slice(0, b0 - 1)), 2), below: round(mean(ra.slice(b3 + 1, wordsFrom)), 2), belowWithTheWordsForE: round(mean(ra.slice(b3 + 1)), 2) };
+      o.black = { above: round(mean(ra.slice(0, b0 - 1)), 2), below: round(mean(sa.slice(b3 + 1)), 2), belowHow: 'the rows under the band to the bottom of the picture, each read over its left and right three tenths', belowWithTheWordsForE: round(mean(ra.slice(b3 + 1)), 2) };
       // where the light begins and ends as it is: from the middle row outwards, the rows brighter than 2 of 255
       { let y0 = Math.floor(N / 2), y1 = y0; while (y0 > 0 && ra[y0 - 1] > 2) y0--; while (y1 < N - 1 && ra[y1 + 1] > 2) y1++;
         o.theLight = ra[Math.floor(N / 2)] > 2 ? { firstRow: y0, lastRow: y1, asHundredths: [round(y0 / N * 100, 1), round((y1 + 1) / N * 100, 1)] } : null; }
