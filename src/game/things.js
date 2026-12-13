@@ -92,7 +92,7 @@ export function buildThings({ map, nav, rules, body }) {
 
   // ---- the boxes: how many there are is known before any is made
   const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 3 + LINKS + 1, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -162,10 +162,12 @@ export function buildThings({ map, nav, rules, body }) {
   let heldWas = -1;
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
+  // The light is two bars crossed through the box, so that a small red square shows on each of its four sides, whichever way
+  // the camera looks (R202; it was one bar from north to south, and nothing of it showed from the east or the west).
   const cams = map.cams.map((c) => {
-    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), led = B.add([0.05, 0.05, 0.22], '#ff2020', 1);
-    B.place(b, c.x, c.h, c.y); B.place(led, c.x, c.h - 0.03, c.y);
-    return { led, at: [c.x, c.h - 0.03, c.y], on: true };
+    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), leds = [B.add([0.05, 0.05, 0.22], '#ff2020', 1), B.add([0.22, 0.05, 0.05], '#ff2020', 1)];
+    B.place(b, c.x, c.h, c.y); for (const k of leds) B.place(k, c.x, c.h - 0.03, c.y);
+    return { leds, at: [c.x, c.h - 0.03, c.y], on: true };
   });
 
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
@@ -215,7 +217,7 @@ export function buildThings({ map, nav, rules, body }) {
       B.place(v.shards, m.x, (home ? v.base : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
-    for (const c of cams) if (c.on !== led) { c.on = led; B.place(c.led, ...c.at, { shown: led }); }
+    for (const c of cams) if (c.on !== led) { c.on = led; for (const k of c.leds) B.place(k, ...c.at, { shown: led }); }
     held.visible = b.holding >= 0;
     hang(drop);
   }
