@@ -2206,6 +2206,7 @@
    "kind": "under",
    "posture": "lie",
    "eye": 0.3,
+   "roof": 0.5,
    "entry": "quiet",
    "view": "feet, between the wheels",
    "group": "p6",
