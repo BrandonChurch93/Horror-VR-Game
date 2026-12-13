@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 21058,
+  "bytes": 21064,
   "cells": [
    60,
    4,
@@ -12,8 +12,8 @@
    10
   ],
   "one": "rooms/corridor_air.exr",
-  "room_sha256": "1124b27e73f5bf553bec6d24d8fb4d51ec0c437c4fa378932e4bcbf310c5d68a",
-  "sha256": "d48746e26551a6203f5423149bf2855e5b27fc47f39bf4fc5d7e34a358977f21",
+  "room_sha256": "afc671a520dd337d48b64eadc007d038a25646f5a5f06d784aad59b51543faf2",
+  "sha256": "74e295695fae1b1efbd1a9ef30911b7de6a187ed19ce935b059022ae7864768a",
   "size": [
    60,
    3.33333,
@@ -28,18 +28,21 @@
   "cupboard_w",
   "trolley"
  ],
- "bytes": 187868,
+ "bytes": 190952,
  "cover": 0.3,
  "file": "rooms/corridor.glb",
  "light": {
-  "bytes": 382690,
+  "bytes": 385832,
   "one": "rooms/corridor_light.exr",
-  "room_sha256": "1124b27e73f5bf553bec6d24d8fb4d51ec0c437c4fa378932e4bcbf310c5d68a",
+  "room_sha256": "afc671a520dd337d48b64eadc007d038a25646f5a5f06d784aad59b51543faf2",
   "samples": 64,
-  "sha256": "0c05a10a8a35d2a5ad276abe066fd1e3de7e6eb6e4b170e1843afd45d1769877",
+  "sha256": "64d4f63e6037393586e231736e931c7f76a96833f5d592856f25c0dedf136b6a",
   "size": 512
  },
  "outside_windows": 2,
+ "own": {
+  "camera_bracket": "rough"
+ },
  "parts": [
   "case",
   "floor",
@@ -59,7 +62,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "1124b27e73f5bf553bec6d24d8fb4d51ec0c437c4fa378932e4bcbf310c5d68a",
+ "sha256": "afc671a520dd337d48b64eadc007d038a25646f5a5f06d784aad59b51543faf2",
  "shape": {
   "box": [
    0.15,

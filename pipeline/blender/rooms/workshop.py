@@ -11,6 +11,9 @@ MOULDINGS = ('skirting', 'surround')
 # Storage: the door in front of the spray booth's opening (seen from the hiding spot H5 a little left of straight
 # ahead; the booth's own wall hides D8 from there), and the doorway one looks into from Storage.
 LAMPS = [{'kind': 'night', 'door': 'D7'}]
+# What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
+# room's own in rough form, which the quality round finishes.
+OWN = {'climate_panel': 'rough'}
 
 
 def pieces(R):
