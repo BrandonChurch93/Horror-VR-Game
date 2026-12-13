@@ -53,6 +53,9 @@
   "sha256": "e03419f5fbf5efa1fb634455ce8897e362251fdbbdf7229ff0eede7d6a728f43",
   "size": 512
  },
+ "own": {
+  "climate_panel": "rough"
+ },
  "parts": [
   "floor",
   "metal",
