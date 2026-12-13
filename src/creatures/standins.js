@@ -54,7 +54,9 @@ function lamplighter(H, lampR, L) {
   const n3 = new THREE.Group(); n3.position.y = 0.3; n2.add(n3);
   const head = ball(0.1, 0.11, 0.13, pale, 0.1); head.position.set(0, 0.06, -0.08); n3.add(head);
   const jaw = part(0.11, 0.05, 0.14, '#8f8a86', 0.05); jaw.position.set(0, -0.06, -0.1); jaw.rotation.x = 0.35; n3.add(jaw);   // the mouth hangs open
-  const stalk = new THREE.Group(); stalk.position.set(0, 0.15, -0.1); n3.add(stalk);
+  // lean: the joint the stalk swings on hangs from this one, which a catch turns to hold the lamp back from the player's face (R162)
+  const lean = new THREE.Group(); lean.position.set(0, 0.15, -0.1); n3.add(lean);
+  const stalk = new THREE.Group(); lean.add(stalk);
   const rod = part(0.025, 0.3, 0.025, pale, 0.07); rod.position.set(0, 0.1, -0.1); rod.rotation.x = -0.9; stalk.add(rod);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffb54a' })); bulb.position.set(0, 0.13, -0.27); stalk.add(bulb);
   // its lamp is hooded: it lights what is in front of it and not the body that carries it (a creature is seen, it does not shine)
@@ -62,7 +64,7 @@ function lamplighter(H, lampR, L) {
   glow.target.position.set(0, 0, -L.ahead); root.add(glow.target);          // aimed at the floor ahead of its feet, wherever the neck swings
   const arms = [-1, 1].map((sx) => { const a = limb(0.06, H * 0.42, 0.06, pale, 0.07); a.position.set(sx * 0.22, H * 0.24, -0.1); body.add(a); return a; });
   const legs = [-1, 1].map((sx) => { const l = limb(0.1, hip, 0.11, pale, 0.07); l.position.set(sx * 0.1, hip, 0); root.add(l); return l; });
-  return { root, body, neck: n1, n2, n3, head, stalk, arms, legs, glow, stride: 0.95 };
+  return { root, body, neck: n1, n2, n3, head, lean, stalk, arms, legs, glow, stride: 0.95 };
 }
 // 1.0 m to the tips of the ears, on all fours, no eyes
 function listener(H) {
@@ -196,7 +198,7 @@ export function buildCreatures(map, rules) {
     r.root.scale.setScalar(1 + ((C.loom?.[i] ?? 1) - 1) * e);
     st[i].yaw = yawToPlayer;
     if (i === 0) { r.arms[0].rotation.x = -1.5 * e; r.arms[1].rotation.x = -1.5 * e; r.body.rotation.set(-0.5 * e, 0, 0); r.neck.rotation.set(-0.3 * e, 0, Math.sin(t * 40) * 0.06 * e); }   // it bends down to you
-    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); }                     // the head turns from side to side on its neck
+    if (i === 1) { r.neck.rotation.set(-0.9, 0, 0); r.n2.rotation.set(-0.3, 0, Math.sin(t * 40) * 0.08 * e); r.n3.rotation.set(-0.1, Math.sin(t * 6.1) * 0.3 * e, 0); r.lean.rotation.x = (C.lampBack ?? 0) * e; }                     // the head turns from side to side on its neck
     if (i === 2) { r.neck.rotation.set(0.5 * e, 0, Math.sin(t * 40) * 0.08 * e); r.body.rotation.set(0.5 * e, 0, 0); r.jaw.rotation.x = (-0.9 + 0.25 * Math.sin(t * 13)) * e; }               // it rears, the mouth opens and works
     // the head ends at the eyes, whatever the pose: measure where the head is, then move the whole creature.
     // The head goes in a straight line from where it is at its true size to its end place (R126): the creature grows as it
@@ -218,10 +220,40 @@ export function buildCreatures(map, rules) {
     const tx = eye[0] - (dx / d) * face - (dz / d) * sx, ty = eye[1] + sy, tz = eye[2] - (dz / d) * face + (dx / d) * sx;   // where the middle of the head ends
     const hx = headTrue.x + (tx - headTrue.x) * e - headAt.x, hy = headTrue.y + (ty - headTrue.y) * e - headAt.y, hz = headTrue.z + (tz - headTrue.z) * e - headAt.z;
     r.root.position.set(from[0] + hx + Math.sin(t * 71) * 0.012 * e, hy + Math.sin(t * 53) * 0.012 * e, from[1] + hz);
+    // R162: no part of it comes to the eyes. Two parts swing on a joint of their own while it is in the face, the Listener's
+    // mouth on its jaw and the Lamplighter's lamp on its stalk, and either could swing through the place of the eyes. Each is
+    // drawn smaller about its joint by as little as keeps it stage.catch.clear from the middle of the eyes, and at its own size
+    // wherever it is clear of them. (A headset's eyes are 0.032 m to either side of the middle, whichever way the head is
+    // turned, and draw from 0.05 m.) It is worked out from where the parts are in this picture and from nothing else.
+    const swings = i === 1 ? r.stalk : i === 2 ? r.jaw : null;
+    if (swings) { r.root.updateWorldMatrix(true, true); keepClear(swings, eye, C.clear); }
+  }
+  const eyeAt = new THREE.Vector3(), toPart = new THREE.Matrix4(), inPart = new THREE.Vector3(), onPart = new THREE.Vector3();
+  // metres from the eyes (eyeAt) to the nearest point of the boxes and balls that hang from a joint, as they are drawn now
+  function nearest(joint) {
+    let best = Infinity;
+    joint.updateWorldMatrix(false, true);
+    joint.traverse((m) => {
+      if (!m.isMesh) return;
+      const g = m.geometry.parameters;
+      if (m.geometry.type === 'BoxGeometry') {
+        inPart.copy(eyeAt).applyMatrix4(toPart.copy(m.matrixWorld).invert());
+        onPart.set(Math.max(-g.width / 2, Math.min(g.width / 2, inPart.x)), Math.max(-g.height / 2, Math.min(g.height / 2, inPart.y)), Math.max(-g.depth / 2, Math.min(g.depth / 2, inPart.z))).applyMatrix4(m.matrixWorld);
+        best = Math.min(best, onPart.distanceTo(eyeAt));
+      } else best = Math.min(best, m.getWorldPosition(onPart).distanceTo(eyeAt) - g.radius * m.matrixWorld.getMaxScaleOnAxis());   // a round ball (the lamp)
+    });
+    return best;
+  }
+  function keepClear(joint, eye, clear) {
+    eyeAt.set(eye[0], eye[1], eye[2]); joint.scale.setScalar(1);
+    if (!(clear > 0) || nearest(joint) >= clear) return;
+    let fits = 0, tooBig = 1;
+    for (let n = 0; n < 10; n++) { const f = (fits + tooBig) / 2; joint.scale.setScalar(f); if (nearest(joint) >= clear) fits = f; else tooBig = f; }
+    joint.scale.setScalar(fits);
   }
   const headAt = new THREE.Vector3(), headTrue = new THREE.Vector3();
   const tallOf = (i) => [tall.statue, tall.lamplighter ?? tall.lamp, tall.listener][i];
-  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
+  function reset() { st.forEach((s, i) => Object.assign(s, { yaw: faces0(i), phase: 0, t: 0, moving: 0, ear: 0, has: false })); rigs.forEach((r) => { r.body.rotation.set(0, 0, 0); r.jaw?.rotation.set(0, 0, 0); r.jaw?.scale.setScalar(1); r.stalk?.scale.setScalar(1); r.lean?.rotation.set(0, 0, 0); r.root.scale.setScalar(1); }); dark(); }
   // the catch is over, or the picture has gone black: the spill is put out
   function dark() { spill.intensity = 0; spill.position.set(0, -50, 0); }
   // The spill is the flashlight's own light: it burns only while the flashlight that is drawn is on. The picture tells it, after the
