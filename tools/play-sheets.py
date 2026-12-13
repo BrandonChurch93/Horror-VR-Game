@@ -450,7 +450,7 @@ def lean(setting="desktop"):
         f = A["picture"] + tag + ".png"; f = os.path.join(pics, os.path.basename(f)) if pics else os.path.join(ROOT, f)
         if not os.path.exists(f): continue
         ch = A.get("changedAgainstTheLast")
-        cells.append({"file": f, "crop": [0, 0.12, 1, 0.90], "words": f"Lean {A['lean']} m: the eye at ({A['eyeAt'][0]}, {A['eyeAt'][1]}). Light {'on' if A.get('roomLit') else 'OFF'}. " + ("The spot's own place." if ch is None else f"Changed against the lean before: {round(ch * 100, 2)} in 100 of the squares.")})
+        cells.append({"file": f, "crop": [0, 0.12, 1, 0.90], "words": f"Lean {A['lean']} m: the eye at ({A['eyeAt'][0]}, {A['eyeAt'][1]}). Light {'on' if A.get('roomLit') else 'OFF'}. " + (("The spot's own place." if not A['lean'] else "The first picture of this row of leans.") if ch is None else f"Changed against the lean before: {round(ch * 100, 2)} in 100 of the squares.")})
     if not cells: print("no pictures for", code); return
     j = m.get("jumps") or []
     side = f" and turned {turn.lstrip('abcdefghijklmnopqrstuvwxyz')} degrees to the {turn.rstrip('0123456789')}" if T else ""
