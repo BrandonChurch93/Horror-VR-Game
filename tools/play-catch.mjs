@@ -46,7 +46,9 @@ export async function run(ctx, opt = {}) {
 
   const results = await pool(jobs, opt.jobs ?? 3, async ({ c, way }) => {
     const seed = opt.seed ?? firstOf(c.id), o = { seed, way, wakesFirst: c.id };
-    const P = await openPage(FC, seed, 'full'), F = framesOf(P);
+    // a page that does not open is a line that did not run, said as such, not the end of the whole run
+    let P; try { P = await openPage(FC, seed, 'full'); } catch (e) { const error = 'the page did not open: ' + String(e.message ?? e).split('\n')[0]; say(SETTING, c.id, way, error); return { o: { ...o, error }, ok: { ran: false } }; }
+    const F = framesOf(P);
     try {
       await P.start();
       const me = (n) => n.creatures.find((q) => q.id === c.id);
@@ -144,7 +146,7 @@ export async function run(ctx, opt = {}) {
       };
       return { o, ok };
     } catch (e) { return { o: { ...o, error: String(e.message ?? e).split('\n')[0] }, ok: { ran: false } }; }
-    finally { errors.push(...P.errors); await P.close(); say(SETTING, c.id, way, 'most covered', o.mostCovered, 'frames', o.frames?.length, 'music steps', o.music?.stepsThatCarriedIt, 'of', o.music?.stepsFromThePutToTheCatch); }
+    finally { errors.push(...P.errors); await P.close(); say(SETTING, c.id, way, 'most covered', o.mostCovered, 'frames', o.frames?.length, 'music steps', o.music?.stepsThatCarriedIt, 'of', o.music?.stepsFromThePutToTheCatch, o.error ? 'ERROR: ' + o.error : '', o.note ? 'NOTE: ' + o.note : ''); }
   });
   results.forEach(({ o, ok }, i) => {
     const { c, way } = jobs[i];
