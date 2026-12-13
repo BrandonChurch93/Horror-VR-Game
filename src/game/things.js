@@ -64,8 +64,8 @@ export function buildThings({ map, nav, rules, body }) {
   // its posts and the alcove's sides and top (R191; where they stand: kit/mail/room-builder-b-51.md). Each spot is found by the
   // piece of the map's furniture it is in (`obj`) and its dress is placed from that piece, in the spot's own frame: x along the
   // piece, y up, z into it from the way in. The eyes inside look out along -z, and the dress leaves a gap about that line (the
-  // map's `view`: "between the coats", "the gap in the curtain"): `gap` metres wide, close to 40 degrees to either side.
-  const WOOL = ['#2b2a30', '#3a3026', '#30363a', '#4a3a2c'];
+  // map's `view`: "between the coats", "the gap in the curtain"): `gap` metres wide.
+  const WOOL = ['#30363a', '#4a3a2c'];
   const dressOf = (h) => {
     const m = map.hides.find((q) => q.code === h.code), f = map.furn.find((q) => q.id === m?.obj && q.shape === 'rect');
     if (!f || (f.id !== 'coats' && f.id !== 'alcove')) return null;
@@ -74,10 +74,12 @@ export function buildThings({ map, nav, rules, body }) {
     const x0 = Math.min(...corners.map((c) => c[0])), x1 = Math.max(...corners.map((c) => c[0])), z0 = Math.min(...corners.map((c) => c[1]));
     const list = [];
     if (f.id === 'coats') {
-      // the room's rail runs 0.2 m in from the piece's face, 0.03 m under its top, between posts 0.05 m in from its ends: two
-      // coats hang from it to either side of the gap, each 0.15 m along the rail and 1.15 m long
+      // the room's rail runs 0.2 m in from the piece's face, 0.03 m under its top, between posts 0.05 m in from its ends: coats
+      // hang from it to one side of the gap, each 0.15 m along the rail and 1.15 m long. None hangs on the other side (x under
+      // 0 here), which is the side of the Lobby's front window: seen from inside, a coat there stands in front of the window,
+      // and the window is the light in that view when the room is dark (the lead's ruling of Dec 12, after night-16).
       const gap = 0.5, long = 1.15, top = f.h - 0.08;
-      for (const [k, x] of [-gap / 2 - 0.24, -gap / 2 - 0.08, gap / 2 + 0.08, gap / 2 + 0.24].entries()) if (x - 0.075 >= x0 + 0.08 && x + 0.075 <= x1 - 0.08) list.push({ size: [0.15, long, 0.12], color: WOOL[k], at: [x, top - long / 2, z0 + 0.2] });
+      for (const [k, x] of [gap / 2 + 0.08, gap / 2 + 0.24].entries()) if (x - 0.075 >= x0 + 0.08 && x + 0.075 <= x1 - 0.08) list.push({ size: [0.15, long, 0.12], color: WOOL[k], at: [x, top - long / 2, z0 + 0.2] });
     } else {
       // the alcove's sides and top are 0.1 m thick: the curtain hangs just inside the opening, from under the top to the floor,
       // in two halves drawn back from the middle
