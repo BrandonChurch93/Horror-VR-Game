@@ -26,20 +26,21 @@
   },
   {
    "id": "1.4a",
-   "what": "no wake within 20 m of the player, but for a creature the rules held back 20 s and then woke anyway",
+   "what": "no wake within 20 m of the player unless the creature was held back the full 20 s, and then 5 s before it acts",
    "ok": true,
    "wakes": 2220,
-   "within": 0,
-   "nearest": {
+   "withinAndNotHeldBackTheFullWait": 0,
+   "nearestNotHeldBack": {
     "who": "statue",
     "t": 522.25,
     "late": 12.25,
     "far": 20.01,
     "straight": 20.02,
+    "acted": 0.25,
     "seed": 133,
     "skill": "careless"
    },
-   "heldBackTheWholeWait": 424,
+   "heldBackTheFullWait": 424,
    "ofThoseWithin": 422,
    "nearestOfThose": {
     "who": "statue",
@@ -47,9 +48,13 @@
     "late": 20,
     "far": 1.54,
     "straight": 1.39,
+    "acted": 5,
     "seed": 68,
     "skill": "average"
-   }
+   },
+   "ofThoseActedBeforeTheTell": 0,
+   "soonestActed": 5,
+   "caughtBeforeTheTell": 0
   },
   {
    "id": "1.4b",
@@ -323,8 +328,9 @@
    ]
   }
  ],
- "asTheKitWritesIt": {
+ "wakesWithin": {
   "line": "No creature wakes within 20 m of the player (kit/02, kit/07, kit/09 line 4)",
+  "heldBackTheFullWait": 422,
   "wakes": 2220,
   "within": 422,
   "share": 0.19,
