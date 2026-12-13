@@ -90,7 +90,9 @@ export function makeWords({ scene }) {
   // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell and stays there: no part of it lies in
   // the opening, so it is never in front of a creature seen through it (the lead, Dec 13, 7:03 AM MT; Brandon: "I do not like
   // the idea of your eyes, not being able to see an enemy"). On the wall with the opening it lies in the black next to the
-  // opening, past its soft edge: under it, over it or beside it, whichever is nearest the middle of the view and has room. It
+  // opening, past its soft edge, and always under it (the lead, Dec 13, 11:18 AM MT): the page keeps its prompt under the
+  // opening on the lower black, and a hidden player looks level or down, not up. Until xr-27 it took the place nearest the
+  // middle of the view, under or over, and a lower band (82, 88) would have sent it over the opening. It
   // is in the opening's own plane, so no lean of the head brings it in front of the opening. With the head turned to another
   // wall of the shell it lies on that wall, low in the view; a line from inside the shell through a side or the back never
   // reaches the opening. It is drawn smaller by as much as it is nearer, so the words take the same share of the view.
@@ -103,12 +105,7 @@ export function makeWords({ scene }) {
     if (board.placed && board.spot === sh.i && board.wall === k) return;
     const dist = k === 0 ? far : sh.room, s = dist / n.far, w = n.width * s, h = n.height * s;
     let u = 0, v = n.up * s;
-    if (k === 0) {
-      const lo = -(sh.under + sh.soft.under + I.gap + h / 2), hi = sh.over + sh.soft.over + I.gap + h / 2;
-      const rt = sh.right + sh.soft.right + I.gap + w / 2, lf = -(sh.left + sh.soft.left + I.gap + w / 2);
-      const places = [[0, lo], [0, hi], ...(rt + w / 2 <= sh.room ? [[rt, I.beside]] : []), ...(-lf + w / 2 <= sh.room ? [[lf, I.beside]] : [])];
-      [u, v] = places.reduce((x, y) => (Math.hypot(...y) < Math.hypot(...x) - 1e-9 ? y : x));
-    }
+    if (k === 0) v = -(sh.under + sh.soft.under + I.gap + h / 2);    // under the opening, its top edge `gap` under the end of the soft edge
     const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
     board.mesh.position.set(sh.place[0] + fx * dist + rx * u, sh.place[1] + v, sh.place[2] + fz * dist + rz * u);
     board.mesh.rotation.set(0, a, 0); board.mesh.scale.set(s, s, 1);
