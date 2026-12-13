@@ -46,15 +46,18 @@
 //   --dist                      draws from dist/ (after npm run build) and not from the dev server
 //   --slot                      the opening as it was before xr-23 (0.1 m or 0.16 m tall, 1.0 m or 1.2 m wide), for a before-and-after
 //                               picture: set for this page only (XR.hide.byBand, as the address sets numbers); the lines are then not the tool's
+//   --head 1.62                 the emulated head so many metres over the play space's floor (1.7 as it comes; the page's eye is
+//                               config/rules.json hand.eye): how much of a low thing the opening shows goes with the player's height
 //   --name before               the pictures go to out/work/hides-before/ and the result to out/work/xrhides-before.json
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
-const a = args({ width: 1600, height: 800, seed: 1, per: 10, bright: 1 });
+const a = args({ width: 1600, height: 800, seed: 1, per: 10, bright: 1, head: 1.7 });
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 const BRIGHT = Math.max(1, +a.bright || 1), ONLY = a.only ? String(a.only).split(',') : null;
+const HEAD = Math.min(2.2, Math.max(0.8, +a.head || 1.7));              // how high the emulated head is over the play space's floor, m
 const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, degOf = (v) => (v * 180) / Math.PI;
 const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
 const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
@@ -151,7 +154,7 @@ try {
   const lookAt = (x, z, tx, tz) => degOf(Math.atan2(-(tx - x), -(tz - z)));
   // what a hand does in several steps, and one stand-in's three pictures, are done on the page in one go: each question to the
   // page waits for the picture being drawn
-  await xr(([SQUARE, SQUARES, MEAN]) => {
+  await xr(([SQUARE, SQUARES, MEAN, HEAD]) => {
     const X = window.__gameXR, H = window.__headset;
     // one picture of both eyes, as the headset is given it: each eye's brightness in squares, and the picture itself
     const grid = async () => {
@@ -175,7 +178,7 @@ try {
       press: async (hand, id) => { const c = H.controllers[hand]; c.setButtonValueImmediate(id, 1); await X.after(1); c.setButtonValueImmediate(id, 0); return X.after(1); },
       // the head turned by so many degrees where it is (0: level and straight, as the game leaves it)
       turn: async (deg) => { const t = (deg * Math.PI) / 360; H.quaternion.set(0, Math.sin(t), 0, Math.cos(t)); return X.after(2); },
-      stand: async (x, z, look) => { H.position.set(0, 1.7, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
+      stand: async (x, z, look) => { H.position.set(0, HEAD, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
       // the left hand at a point of the map (the game's hand is at the controller's grip: it is read and the controller put right once)
       hand: async (x, z, y) => {
         const put = (wx, wz) => { const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180, c = Math.cos(ry), s = Math.sin(ry), dx = wx - st.rig.x, dz = wz - st.rig.z; H.controllers.left.position.set(c * dx - s * dz, y, s * dx + c * dz); };
@@ -200,7 +203,7 @@ try {
           jpg: A.canvas.toDataURL('image/jpeg', 0.88) };
       },
     };
-  }, [SQUARE, SQUARES, MEAN]);
+  }, [SQUARE, SQUARES, MEAN, HEAD]);
   const untilGame = (phase, most = 900) => xr(([p, m, b]) => window.__t.untilGame(p, m, 60, b), [phase, most, PER]);
 
   // ---- into the headset ----
@@ -208,10 +211,10 @@ try {
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
   await holdAt(PER);
-  await headTo(0, 1.7, 0);
+  await headTo(0, HEAD, 0);
   const startNight = async (length) => {
     await xr(([length, times]) => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = times; R.jobs.jitter = 0; R.night = length; }, [length, nav.jobs.map(() => 100000)]);
-    await headTo(0, 1.7, 0);
+    await headTo(0, HEAD, 0);
     await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 3600, 10);
     await button('right', 'trigger', 1); const st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
     await after(2);
@@ -359,7 +362,7 @@ const missing = ALL_HIDES.filter((c) => !spots.some((q) => q.code === c));
   const kinds = [...new Set(looked.map((q) => `${r(q.in.opening.wide, 2)} m wide and ${r(q.in.opening.tall, 2)} m tall (${r(q.in.opening.over, 2)} m over the eyes and ${r(q.in.opening.under, 2)} m under them${q.in.opening.byTheGamesBand ? ', the band the page shows' : ''})`))], aimed = looked.filter((q) => q.in.opening.towardsItsLookPoint).map((q) => q.code);
   const eyes = [...new Set(looked.map((q) => `${q.in.head.y} m`))], low = looked.filter((q) => q.posture !== 'stand').map((q) => `${q.code} (the map's word for it: ${q.posture}; the game's eye there: ${q.in.gamesEye} m)`);
   say(looked.length === WANT && !stoppedAt, 'every hiding spot is got into by the left hand and looked out of in the headset', `${looked.length} of ${WANT} (${inn.length} got into)${not.length ? `; not: ${not.join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}${looked.length ? `; inside each: the flashlight off by itself, the dark shell up, the head level and looking out of the middle of the opening; the openings: ${kinds.join('; ')}, 0.5 m from the eyes; towards the spot's own look point in ${aimed.length} (${aimed.join(' ') || 'none'}), towards the way out in the others; the eyes ${eyes.join(', ')} up${low.length ? `; ${low.join(', ')}` : ''}` : ''}`,
-    `the nights of tools/xrhands.mjs (${PLAN.map((p) => `night ${p.night}: ${p.todo.length} spots`).join(', ')}); the head is the emulator's, level, 1.7 m over the play space's floor: how high the eyes are in a spot is read from the page`); }
+    `the nights of tools/xrhands.mjs (${PLAN.map((p) => `night ${p.night}: ${p.todo.length} spots`).join(', ')}); the head is the emulator's, level, ${HEAD} m over the play space's floor: how high the eyes are in a spot is read from the page`); }
 for (const c of THEM) {
   const L = spots.map((q) => ({ q, e: q.creatures[c.id] })), got = L.filter((x) => x.e?.eyes), fair = got.filter((x) => x.e.fair), made = fair.filter((x) => x.e.madeOutInBothEyes);
   const eye = (e) => `${e.changed} squares${e.changed ? ` by ${e.meanDifference}` : ''}`, one = (x) => `${x.q.code} (${x.q.name}, ${x.q.room}; at ${x.e.metres} m${x.e.degreesFromTheMiddle ? `, ${x.e.degreesFromTheMiddle} degrees off the middle` : ''}: left eye ${eye(x.e.eyes[0])}, right eye ${eye(x.e.eyes[1])}${x.e.nothingOfItInThePicture ? '; nothing of it is in the picture' : ''})`;
