@@ -78,6 +78,12 @@
 //                               src/xr/index.js), as the game's hides will carry one (R251). The game's data is not touched
 //   --far                       a look for a still: the stand-in stands at the furthest place the hand-play checker takes in the spot's view
 //                               (6 m where the view holds one) and not at the nearest (3 m). The bar is held to 3 m: the lines are then not the tool's
+//   --hands                     in each spot, after the stand-ins: the two hands held at the sides, reached down in front and in front of the
+//                               face (and there once more with the flashlight on): the lowest point of each hand's shape and the
+//                               flashlight's light over the game's floor, and how much of each eye's picture is the hands (the same
+//                               instant with the hands left out, the bar of the stand-ins). One line more, and a picture of each hold
+//                               (H2-hands-face-170.jpg). The lead's ruling of Dec 13, 2:37 PM MT: a hand rests on the floor of a
+//                               spot that lowered the rig
 //   --name before               the pictures go to out/work/hides-before/ and the result to out/work/xrhides-before.json
 import fs from 'node:fs';
 import path from 'node:path';
@@ -234,6 +240,24 @@ try {
         return { wanted: want, t: t(), insideAt: t0, stepsToTheEdge: singles, stepsMore: more, phase: st.phase, game: st.game.phase, nightSteps: st.counts.nightSteps };
       },
       press: async (hand, id) => { const c = H.controllers[hand]; c.setButtonValueImmediate(id, 1); await X.after(1); c.setButtonValueImmediate(id, 0); return X.after(1); },
+      // (--hands) the two hands held somewhere, in the play space: the picture, and the same instant with the hands' shapes left out
+      // holds: [name, left [x, y, z], right [x, y, z], with the flashlight on]
+      hands: async (holds) => {
+        const L = H.controllers.left, R = H.controllers.right, keep = [L.position.clone(), R.position.clone()], res = [];
+        for (const [name, l, rt, lit] of holds) {
+          L.position.set(...l); R.position.set(...rt);
+          if (lit) await window.__t.press('right', 'trigger');
+          await X.after(3);
+          const A = await grid(), parts = X.handsOut(true), B = await grid(); X.handsOut(false);
+          const d = differ(A, B, 12), st = A.state;
+          res.push({ name, left: l, right: rt, steps: [A.state.step, B.state.step], partsLeftOut: parts, eyes: d, fainter: differ(A, B, 2), seen: d.map((e) => e.changed >= SQUARES && e.meanDifference >= MEAN),
+            lowest: st.hands.lowest, drawnOverTheController: st.hands.rest, grip: st.hands.left?.[1] ?? null, rightAt: st.hands.rightAt?.[1] ?? null, light: st.torch?.pos?.[1] ?? null, lightDrawn: st.torch?.on ?? null, flashlight: st.game.torch,
+            rig: st.rig.y, eye: st.body.eye, black: st.veil.dark, lightUnder: st.counts.lightUnder, beamUnder: st.counts.beamUnder, jpg: A.canvas.toDataURL('image/jpeg', 0.88) });
+          if (lit) await window.__t.press('right', 'trigger');
+        }
+        L.position.copy(keep[0]); R.position.copy(keep[1]); await X.after(2);
+        return res;
+      },
       // the head turned by so many degrees where it is (0: level and straight, as the game leaves it)
       turn: async (deg) => { const t = (deg * Math.PI) / 360; H.quaternion.set(0, Math.sin(t), 0, Math.cos(t)); return X.after(2); },
       stand: async (x, z, look) => { H.position.set(0, window.__t.headY, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
@@ -370,10 +394,19 @@ try {
         }
         await xr(() => window.__t.turn(0));
       }
+      // (--hands) the hands in there: at the sides, reached down in front, in front of the face, and there with the flashlight on
+      if (a.hands && rec.gotIn) {
+        const holds = [['sides', [-0.25, head - 0.75, -0.05], [0.25, head - 0.75, -0.05], false], ['down', [-0.15, head - 0.9, -0.35], [0.15, head - 0.9, -0.35], false],
+          ['face', [-0.12, head - 0.1, -0.35], [0.12, head - 0.1, -0.35], false], ['face-lit', [-0.12, head - 0.1, -0.35], [0.12, head - 0.1, -0.35], true]];
+        const got = await xr((holds) => window.__t.hands(holds), holds);
+        rec.hands = got.map(({ jpg, ...g }) => { const file = path.join(DIR, `${h.code}-hands-${g.name}-${TAG}.jpg`); fs.writeFileSync(file, Buffer.from(jpg.split(',')[1], 'base64')); return { ...g, picture: path.relative(ROOT, file) }; });
+        tell(`night ${nightNo}: ${h.code}, head ${head} m, the hands: ${rec.hands.map((g) => `${g.name}: lowest ${r(g.lowest.left ?? NaN, 3)} and ${r(g.lowest.right ?? NaN, 3)} m, the light ${r(g.light ?? NaN, 3)} m, ${g.eyes.map((e) => e.changed).join(' | ')} squares`).join('; ')}`);
+      }
       await holdAt(PER);
       await press('left', 'trigger');
       const outSt = await untilGame('free');
       rec.out = outSt.game.phase;
+      if (a.hands) { const o2 = outSt.phase === 'night' ? await after(30) : outSt; rec.handsOut = { drawnOverTheController: o2.hands.rest ?? null, floor: o2.hands.floor ?? null, lowest: o2.hands.lowest ?? null, lightUnder: o2.counts.lightUnder ?? null, beamUnder: o2.counts.beamUnder ?? null }; }
       tell(`night ${nightNo}: ${h.code}, head ${head} m, eye ${rec.in?.eye ?? '?'} m, ${rec.gotIn ? `in, the night at ${HT?.t} s` : 'NOT in'}; ${THEM.map((c) => { const q = rec.creatures[c.id]; return q?.eyes ? `${c.id} ${q.eyes.map((e) => `${e.changed} by ${e.meanDifference}`).join(' | ')}${q.fair ? '' : ' (not fair)'}` : `${c.id} -`; }).join('; ')}`);
       if (outSt.phase !== 'night') break;
     }
@@ -443,6 +476,17 @@ for (const c of THEM) {
   say(made.length === WANT && !stoppedAt, `from inside every hiding spot, flashlight off, ${c.name}'s stand-in in the spot's view at ${FAR ? 'the furthest place the hand-play checker takes (6 m where the view holds one; --far: not the tool\'s own line)' : '3 m'} (or at the spot's one place) is made out in both eyes`,
     `${made.length} of ${WANT} with the head at ${HS} over the floor (at ${alone})${notMade.length ? `; NOT made out in ${notMade.length}: ${notMade.map(one).join('; ')}` : ''}${notFair.length ? `; not a fair pair in ${notFair.length}: ${notFair.map((x) => `${x.q.code} with the head at ${x.q.headOverTheFloor} m (${JSON.stringify({ hidden: x.e.rules.hidden, flashlight: x.e.flashlight, shell: x.e.shell, lit: x.e.rules.lit, itsRoom: x.e.itsRoom, awake: x.e.rules.awake, t: x.e.rules.t, heldAt: x.q.theNightsTimeIsHeldAt?.wanted, fromWhereStood: x.e.metresFromWhereItWasStood, parts: x.e.partsLeftOut, steps: x.e.steps })})`).join('; ')}` : ''}${none.length ? `; no picture in ${none.length}: ${none.map((x) => `${x.q.code} with the head at ${x.q.headOverTheFloor} m${x.e?.why ? ` (${x.e.why})` : x.q.why ? ` (${x.q.why})` : !x.q.place ? ' (the view holds no place by the map)' : ''}`).join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}`,
     `made out: ${SQUARES} squares of ${SQUARE} pixels or more that differ by more than ${BY} of 255 from the same instant without it, by ${MEAN} or more on average, in both eyes, at each height of the head; each eye is ${size.width / 2} by ${size.height} here`);
+}
+// (--hands) the lead's ruling of Dec 13, 2:37 PM MT: in a spot that lowered the rig a hand rests on the game's floor
+if (a.hands) {
+  const F = XR.hide.handFloor, L = spots.filter((q) => q.hands), low = L.filter((q) => q.in.theRig < 0), sq = (g) => g.eyes.map((e) => `${e.changed}${e.changed ? ` by ${e.meanDifference}` : ''}`).join(' | ');
+  const over = (g) => Math.min(g.lowest.left ?? 1e9, g.lowest.right ?? 1e9) >= F - 0.001 && (g.light === null || g.light >= 0);
+  const good = (q) => q.hands.every(over) && q.hands.filter((g) => g.name.startsWith('face')).every((g) => g.seen.every(Boolean)) && q.hands.every((g) => g.steps[0] === g.steps[1] && g.partsLeftOut > 0) && (q.handsOut?.lightUnder ?? 0) === 0 && (q.handsOut?.beamUnder ?? 0) === 0;
+  const notGood = low.filter((q) => !good(q));
+  say(Number.isFinite(F) && low.length > 0 && !notGood.length && !stoppedAt, 'in a hiding spot that lowered the rig both hands are at or over the hands\' floor, and seen in the picture when held in front of the face',
+    `${low.length - notGood.length} of ${low.length} (the hands' floor: ${F} m over the game's floor); ` + L.map((q) => `${q.code} with the head at ${q.headOverTheFloor} m (the eye ${q.in.eye} m, the rig at ${q.in.theRig} m): ${q.hands.map((g) => `${g.name}: the lowest point of the left hand ${r(g.lowest.left ?? NaN, 3)} m and of the right ${r(g.lowest.right ?? NaN, 3)} m, drawn ${r(g.drawnOverTheController.left, 3)} and ${r(g.drawnOverTheController.right, 3)} m over the controllers, the flashlight's light at ${r(g.light ?? NaN, 3)} m${g.flashlight ? ' (on)' : ''}, squares that are the hands ${sq(g)}${g.seen.every(Boolean) ? '' : ' (NOT seen in both eyes)'}`).join('; ')}; out again drawn ${q.handsOut?.drawnOverTheController?.left ?? '?'} and ${q.handsOut?.drawnOverTheController?.right ?? '?'} m over the controllers, pictures in a spot with the light under the floor so far ${q.handsOut?.lightUnder}, steps with a beam from under it ${q.handsOut?.beamUnder}`).join('. ')
+      + `${notGood.length ? `. NOT: ${notGood.map((q) => `${q.code} at ${q.headOverTheFloor} m`).join(', ')}` : ''}`,
+    `the hands in the play space, the head level at h: at the sides (0.25 m out, 0.75 m under h), reached down in front (0.9 m under h, 0.35 m ahead), in front of the face (0.1 m under h, 0.35 m ahead, 0.12 m to each side), and there with the flashlight put on by the right trigger; seen: ${SQUARES} squares of ${SQUARE} pixels or more that differ by more than ${BY} of 255 from the same instant with the hands' shapes left out, by ${MEAN} or more on average, in both eyes; the lowest point is of the shape as drawn`);
 }
 { const all = spots.flatMap((q) => Object.values(q.creatures).filter((e) => e.eyes).flatMap((e) => e.theSameInstantDrawnTwice.map((t, k) => ({ code: `${q.code} at ${q.headOverTheFloor} m`, n: t.changed, faint: e.theSameInstantDrawnTwiceFainter[k].changed })))), worst = all.reduce((x, y) => (y.n > x.n ? y : x), { n: -1 }), faint = all.reduce((x, y) => (y.faint > x.faint ? y : x), { faint: -1 });
   say(all.length > 0 && worst.n < SQUARES, 'the same instant drawn twice with the stand-in in it is the same picture, within the measure', all.length ? `${all.length} pairs (each eye of each stand-in in each spot at each height): at the most ${worst.n} squares differ by more than ${BY} of 255 (${worst.code}), and ${faint.faint} by more than 2 (${faint.code})` : `no pair${why}`,

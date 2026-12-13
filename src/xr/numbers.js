@@ -98,6 +98,12 @@ export const XR = {
     roof: { H2: 0.5 }, // m over the floor: what is over the eye in a spot, by the spot's code, for as long as the game's hides carry no
                        // such number (`roof`; asked of the lead with xr-28). H2: the sill of the delivery van, 0.50 m (STATED by room
                        // builder B, rooms-b-22). A roof that is not over the spot's eye by more than `clear` is not believed and not used
+    handFloor: 0.05,   // m over the game's floor (the lead's ruling of Dec 13, 2:37 PM MT): while a hiding spot has lowered the rig, a hand,
+                       // what it holds and the flashlight's light are drawn no lower than this. A player who stands while the game has
+                       // the eye low (lying under the van at 0.3 m, the rig 1.4 m down) holds the hands under the game's floor: there a
+                       // hand is lost, and so is the light. So the hand rests on the ground, as a lying person's does. Only the height is
+                       // held: nothing sideways, and over this height the hand follows the player one to one. It is the lowest corner
+                       // of the hand's shape that is held to it (hands.js). Out of a spot, and in one that raises the rig, nothing is done
     turn: true,        // on getting in, under the black, the head is turned to look out of the opening (the page turns its view the same way).
                        // The switch for it is the game's: `stage.hide.turn` in config/rules.json, the row "Turn to the way out on hiding" of
                        // the tuning panel and of the board in the headset (R66, R73); the page reads the same field. This one is only the
