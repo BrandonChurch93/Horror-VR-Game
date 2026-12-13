@@ -1,0 +1,341 @@
+// node tools/xrhides.mjs
+// The view from inside each of the 23 hiding spots in an emulated Meta Quest 3, in the test browser: the body gets into every
+// spot by the left hand, and from inside, with the flashlight off, each creature's stand-in is stood in the spot's view and the
+// two eyes' pictures are measured: can it be made out. The hand-play checker measures the page's view of the same thing
+// (tools/play-hidestood.mjs); the headset has its own dark shell with its own opening (src/xr/hide.js), and the VR check
+// (npm run xrtest) looks out of one spot only. This goes round all of them. It is a tool of its own and no part of the VR
+// check: its lines are not the check's lines.
+//
+// Where the stand-in stands: the place the hand-play checker takes, by its own function (placesFor of
+// tools/play-hidestood.mjs, read, not changed), from the map alone: 3 m from the hidden player on the middle of the view (the
+// line to the spot's look point where data/map.json gives one, else to its way out), or the first place every 5 degrees to
+// each side of it as far as 45 that is free floor with a clear line over the floor; where the view holds no such place at
+// 3 m, the furthest from 1.5 to 2.9 m (the spot's one place). The posts of the page's green frame are not counted: the
+// headset does not draw them from inside. It is stood by the game's own door for tests (window.__game.stand, R111), facing
+// the hidden player, drawn as the night draws one that stands in one place.
+// The measure is the hand-play checker's (tools/play-lib.mjs differ) and the bar is the lead's rule for the rough pass (Dec 12,
+// 10:54 PM MT): the picture as drawn against the same instant with the stand-in left out of the drawing (the door leaveOut
+// of src/xr/index.js; its lights stay), in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it
+// differs by more than 12 of 255; made out = twelve squares or more, by 16 of 255 or more on average. Each eye apart; a spot
+// counts as made out when it is so in both eyes. The same instant is also drawn twice with the stand-in in it: what differs
+// between those two is what the drawing changes by itself.
+// A pair is fair when: the night is on, the rules have the player hidden in this spot, the flashlight is off, the dark shell is
+// up, the spot's room and the stand-in's room are dark, no fault is broken and no fault's dark, haze or strobe is on, the
+// rules have not woken that creature, it is drawn within 0.05 m of where it was stood, some part of it was left out in the
+// second picture, and the three pictures are of one step of the game.
+// The squares are counted in the picture the emulator's window gives each eye (half its width), so the count goes with the
+// window: 1,600 by 800 (each eye 800 by 800, the size of the pictures Brandon is sent) is the size the bar is held to here.
+//
+// The nights are those of tools/xrhands.mjs: one hiding spot of each pair is shut for a night, so which are shut is worked out
+// beforehand from the rules (src/sim/night.js) and each spot is used in the first night that has it open; no fault breaks and
+// nothing wakes (set for this page only, as the tuning panel sets numbers; config/rules.json is not touched); the night is
+// held for the tool (the door `hold`), so nothing waits on seconds.
+//
+// One line a creature, PASS or FAIL, with its count and every spot that was not made out; then MEASURE lines (no bar); then
+// XRHIDES PASS (exit 0) or XRHIDES FAIL (exit 1). The whole result, spot by spot, goes to out/work/xrhides.json, the pictures
+// (both eyes, JPG at quality 88) to out/work/hides/ and one sheet of all 23 (the left eye, the Statue's stand-in in it) to
+// out/work/hides/sheet.jpg: 1,600 wide.
+// What this cannot know: how dark a real Quest 3's panels show these pictures, and whether a person makes the stand-in out
+// in them. The head is the emulator's, level, where the game put it on getting in; a player can also lean and peer. Those are UNKNOWN until Brandon plays.
+//   --width 1600 --height 800   the emulator's window (each eye half of it)
+//   --seed 1                    the first night's number
+//   --per 10                    steps of the game with each picture asked for (1 to 60)
+//   --only H7,H9                only those spots
+//   --bright 1                  the sheet's pictures made this many times as bright (1: as drawn); the measure is not touched
+//   --tell                      says on the way what was done (to stderr)
+//   --dist                      draws from dist/ (after npm run build) and not from the dev server
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+
+const a = args({ width: 1600, height: 800, seed: 1, per: 10, bright: 1 });
+const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
+const BRIGHT = Math.max(1, +a.bright || 1), ONLY = a.only ? String(a.only).split(',') : null;
+const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, degOf = (v) => (v * 180) / Math.PI;
+const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
+const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+const u8 = (name) => { const b = fs.readFileSync(path.join(ROOT, 'data', name)); return new Uint8Array(b.buffer, b.byteOffset, b.length); };
+const { XR } = await import('../src/xr/numbers.js');
+const { placesFor: viewOf } = await import('./play-hidestood.mjs');       // the hand-play checker's own places (read only)
+const SQUARE = 4, BY = 12, SQUARES = 12, MEAN = 16;                       // the bar (the lead, Dec 12, 10:54 PM MT)
+const THEM = [{ id: 'statue', name: 'the Statue' }, { id: 'lamp', name: 'the Lamplighter' }, { id: 'listener', name: 'the Listener' }];
+
+// ---- before a page is opened: where to stand for each spot, where the stand-in stands, which spots each night shuts ----
+try { execFileSync(process.execPath, [path.join(ROOT, 'tools/xrreach.mjs')], { cwd: ROOT, stdio: 'ignore' }); } catch { /* it says FAIL when a thing has no place; its table is written all the same */ }
+const REACH_ROWS = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/work/xrreach.json'), 'utf8')).rows;
+const rowOf = (kind, code) => REACH_ROWS.find((q) => q.kind === kind && q.code === code) ?? null;
+const free = u8('free.u8'), NX = 600, NY = 400, RES = 0.1, HALF = RULES.hand.body;
+const isFree = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
+const ok = (x, z) => isFree(x - HALF, z - HALF) && isFree(x + HALF, z - HALF) && isFree(x - HALF, z + HALF) && isFree(x + HALF, z + HALF);
+const roomAt = (x, z) => map.rooms.find((q) => q.rects.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && z >= y0 && z <= y1))?.id ?? null;
+const { makeWorld, createSim } = await import('../src/sim/night.js');
+const { makePaths } = await import('../src/sim/paths.js');
+const sim = createSim(makeWorld({ nav, sight: u8('sight.u8'), paths: makePaths(nav, { keep: 1500 }) }));
+const ALL_HIDES = nav.hides.map((h) => h.code).filter((c) => !ONLY || ONLY.includes(c)), MOST_NIGHTS = 6;
+const shutIn = (nightNo) => { const cfg = structuredClone(RULES); delete cfg._from; const n = sim.openNight(cfg, null, (SEED + nightNo - 1) >>> 0, { tell: true, wish: false }); return nav.hides.map((h) => h.code).filter((_, i) => !n.hideOpen[i]); };
+const PLAN = []; { const got = new Set(); for (let k = 1; k <= MOST_NIGHTS && got.size < ALL_HIDES.length; k++) { const shut = shutIn(k), todo = ALL_HIDES.filter((c) => !shut.includes(c) && !got.has(c)); PLAN.push({ night: k, shut, todo }); for (const c of todo) got.add(c); } }
+const NIGHTS = PLAN.length;
+// the stand-in's place for each spot: the nearest the hand-play checker takes (3 m, or the spot's one place)
+const VIEW = Object.fromEntries(map.hides.map((m) => { const V = viewOf(m), near = V.places.length ? V.places.reduce((x, y) => (y.metres < x.metres ? y : x)) : null; return [m.code, { m, middle: V.middle, towards: V.look, place: near }]; }));
+
+const T0 = Date.now();
+const lines = [], measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, per: PER, plan: PLAN, bar: { squarePixels: SQUARE, differsByMoreThan: BY, squares: SQUARES, meanDifference: MEAN }, lines, measures };
+const say = (okay, name, measured, note = '') => { lines.push({ check: name, pass: !!okay, measured, ...(note ? { note } : {}) }); console.log(`${okay ? 'PASS' : 'FAIL'}  ${name}: ${measured}${note ? `  (${note})` : ''}`); };
+const tell = (text) => { if (a.tell) console.error(`  . ${Math.round((Date.now() - T0) / 1000)} s  ${text}`); };
+const measure = (text) => { measures.push(text); console.log(`MEASURE  ${text}`); };
+const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
+out.emulator = `iwer ${JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/iwer/package.json'), 'utf8')).version}, Meta Quest 3`;
+const DIR = path.join(ROOT, 'out/work/hides');
+fs.mkdirSync(DIR, { recursive: true });
+
+const site = await serve({ dist: !!a.dist });
+const browser = await launch();
+const withHeadset = {
+  newPage: async (o) => {
+    const page = await browser.newPage(o);
+    await page.addInitScript({ path: emulator });
+    await page.addInitScript(() => { const d = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: true }); d.installRuntime({ forceInstall: true }); window.__headset = d; });
+    return page;
+  },
+};
+let errors = [], stoppedAt = null;
+const spots = [], nights = [];
+out.spots = spots; out.nights = nights;
+try {
+  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED }, size);
+  const page = opened.page; errors = opened.errors; out.commit = opened.info.commit;
+  // what the page is drawn from, said as it is: the commit, and whether files under src/, data/, config/ or public/ differ from it
+  { let dirty = ''; try { dirty = execFileSync('git', ['status', '--porcelain', '--', 'src', 'data', 'config', 'public'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { dirty = '?'; }
+    out.drawnFrom = a.dist ? `dist/, built at commit ${out.commit ?? '?'}` : `commit ${out.commit ?? '?'}${dirty ? ' and changes not committed yet' : ''}`; }
+  const xr = (f, arg) => page.evaluate(f, arg);
+  const state = () => xr(() => window.__gameXR.state());
+  const after = (steps) => xr((n) => window.__gameXR.after(n), steps);
+  const until = async (good, most = 1200, every = 2) => { let st = await state(); const end = st.step + most; while (!good(st) && st.step < end) st = await after(every); return st; };
+  const holdAt = (per) => xr((p) => window.__gameXR.hold(true, p), per);
+  const night = () => xr(() => window.__game.night());
+  const headTo = (x, y, z) => xr(([x, y, z]) => { const d = window.__headset; d.position.set(x, y, z); d.quaternion.set(0, 0, 0, 1); }, [x, y, z]);
+  const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [hand, id, v]);
+  const press = (hand, id) => xr(([h, i]) => window.__t.press(h, i), [hand, id]);
+  const handAt = (x, z, y = 1.0) => xr(([x, z, y]) => window.__t.hand(x, z, y), [x, z, y]);
+  const standAt = (x, z, lookDeg) => xr(([x, z, l]) => window.__t.stand(x, z, l), [x, z, lookDeg]);
+  const lookAt = (x, z, tx, tz) => degOf(Math.atan2(-(tx - x), -(tz - z)));
+  // what a hand does in several steps, and one stand-in's three pictures, are done on the page in one go: each question to the
+  // page waits for the picture being drawn
+  await xr(([SQUARE, SQUARES, MEAN]) => {
+    const X = window.__gameXR, H = window.__headset;
+    // one picture of both eyes, as the headset is given it: each eye's brightness in squares, and the picture itself
+    const grid = async () => {
+      const p = await X.picture('image/png'); const im = new Image(); im.src = p.url; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+      const w = Math.floor(im.width / 2), h = im.height, W = Math.floor(w / SQUARE), Hh = Math.floor(h / SQUARE);
+      return { state: p.state, canvas: c, eyes: [0, 1].map((e) => {
+        const d = g.getImageData(e * w, 0, w, h).data, v = new Float64Array(W * Hh);
+        for (let y = 0; y < Hh * SQUARE; y++) for (let x = 0; x < W * SQUARE; x++) { const k = (y * w + x) * 4; v[Math.floor(y / SQUARE) * W + Math.floor(x / SQUARE)] += (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / (SQUARE * SQUARE); }
+        return { v, W, H: Hh, w, h };
+      }) };
+    };
+    // the hand-play checker's measure (tools/play-lib.mjs differ), an eye at a time
+    const differ = (P, Q, by) => P.eyes.map((A, e) => {
+      const B = Q.eyes[e]; let n = 0, sum = 0, most = 0, la = 0, lb = 0, x0 = A.W, y0 = A.H, x1 = -1, y1 = -1;
+      for (let k = 0; k < A.v.length; k++) { const d = Math.abs(A.v[k] - B.v[k]); if (d > by) { n++; sum += d; most = Math.max(most, d); la += A.v[k]; lb += B.v[k]; const x = k % A.W, y = Math.floor(k / A.W); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+      const f = (v) => +v.toFixed(1);
+      return { squares: A.v.length, changed: n, meanDifference: n ? f(sum / n) : 0, greatestDifference: f(most), itsBrightness: n ? f(la / n) : null, behindIt: n ? f(lb / n) : null, box: n ? [x0 / A.W, y0 / A.H, (x1 + 1) / A.W, (y1 + 1) / A.H].map((v) => +v.toFixed(3)) : null };
+    });
+    window.__t = {
+      press: async (hand, id) => { const c = H.controllers[hand]; c.setButtonValueImmediate(id, 1); await X.after(1); c.setButtonValueImmediate(id, 0); return X.after(1); },
+      stand: async (x, z, look) => { H.position.set(0, 1.7, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
+      // the left hand at a point of the map (the game's hand is at the controller's grip: it is read and the controller put right once)
+      hand: async (x, z, y) => {
+        const put = (wx, wz) => { const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180, c = Math.cos(ry), s = Math.sin(ry), dx = wx - st.rig.x, dz = wz - st.rig.z; H.controllers.left.position.set(c * dx - s * dz, y, s * dx + c * dz); };
+        put(x, z); let q = await X.after(1);
+        if (q.hands.left) { const ex = q.hands.left[0] - x, ez = q.hands.left[2] - z; if (Math.hypot(ex, ez) > 1e-3) { put(x - ex, z - ez); q = await X.after(1); } }
+        return q;
+      },
+      untilGame: async (phase, most, per, back) => { X.hold(true, per); let st = X.state(); const end = st.step + most; while (st.game.phase !== phase && st.phase === 'night' && st.step < end) st = await X.after(per); X.hold(true, back); return st; },
+      // one creature's stand-in stood at a place facing the hidden player: the picture, the same instant again, and the same
+      // instant with it left out; then it is let go
+      look: async (i, place, spot) => {
+        const stood = window.__game.stand(i, place[0], place[1], spot[0], spot[1]);
+        if (stood !== true) return { stood };
+        await X.after(2);
+        const dr = window.__game.screen().creatures[i], n = window.__game.night();
+        const A = await grid(), A2 = await grid(), parts = X.leaveOut(i, true), B = await grid(); X.leaveOut(i, false);
+        const letGo = window.__game.stand(i); await X.after(1);
+        const d = differ(A, B, 12);
+        return { stood, letGo, parts, drawnAt: [dr.at[0], dr.at[2]], drawn: dr.shown, steps: [A.state.step, A2.state.step, B.state.step], st: A.state,
+          rules: { t: n.t, phase: n.phase, over: n.over, hidden: n.player.hidden, flashlight: n.player.flashlight, lit: n.lit, awake: n.creatures[i].awake, at: [n.creatures[i].x, n.creatures[i].z], effects: { dark: n.effects.dark, haze: n.effects.haze, strobe: n.effects.strobe }, broken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code) },
+          eyes: d, fainter: differ(A, B, 2), twice: differ(A, A2, 12), twiceFainter: differ(A, A2, 2), madeOut: d.map((e) => e.changed >= SQUARES && e.meanDifference >= MEAN),
+          jpg: A.canvas.toDataURL('image/jpeg', 0.88) };
+      },
+    };
+  }, [SQUARE, SQUARES, MEAN]);
+  const untilGame = (phase, most = 900) => xr(([p, m, b]) => window.__t.untilGame(p, m, 60, b), [phase, most, PER]);
+
+  // ---- into the headset ----
+  await page.click('#enter-vr');
+  await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
+  const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  await holdAt(PER);
+  await headTo(0, 1.7, 0);
+  const startNight = async (length) => {
+    await xr(([length, times]) => { const R = window.__gameXR.rules; R.wakes = [100000, 100000, 100000]; R.jobs.times = times; R.jobs.jitter = 0; R.night = length; }, [length, nav.jobs.map(() => 100000)]);
+    await headTo(0, 1.7, 0);
+    await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 3600, 10);
+    await button('right', 'trigger', 1); const st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
+    await after(2);
+    return st.phase === 'night';
+  };
+  const placesFor = (code, x, z, node, rings = [0.6, 0.9, 1.2]) => {
+    const row = rowOf('hide', code);
+    return [...(row?.from ? [row.from] : []), ...(row?.itsPoint ? [row.itsPoint] : []), ...(node ? [node] : []), ...rings.flatMap((d) => [...Array(8)].map((_, k) => [x + Math.cos((k * Math.PI) / 4) * d, z + Math.sin((k * Math.PI) / 4) * d]))];
+  };
+  const standFor = async (tries, x, z, good) => {
+    for (const [px, pz] of tries) {
+      if (!ok(px, pz)) continue;
+      const s = await standAt(px, pz, lookAt(px, pz, x, z));
+      if (!s) continue;
+      if (s.phase !== 'night') return null;
+      if (good(s)) return s;
+    }
+    return null;
+  };
+  const handFor = async (s, x, z, reach, fits) => {
+    const d = Math.hypot(x - s.game.x, z - s.game.z) || 1e-9, u = [(x - s.game.x) / d, (z - s.game.z) / d];
+    for (const within of [reach - 0.03, reach * 0.5, 0.05]) { const o = Math.max(0, d - within), q = await handAt(s.game.x + u[0] * o, s.game.z + u[1] * o); if (fits(q)) return q; }
+    return null;
+  };
+  const onLine = (px, pz, x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((px - x0) * dx + (pz - z0) * dz) / l2)) : 0; return [x0 + dx * t, z0 + dz * t]; };
+  const turnApart = (p, q) => Math.abs(((p - q + 540) % 360) - 180);
+
+  // ---- the nights ----
+  let T = null;
+  for (let nightNo = 1; nightNo <= NIGHTS; nightNo++) {
+    const todo = PLAN[nightNo - 1].todo, last = nightNo === NIGHTS;
+    if (!todo.length && !last) { /* a night with nothing to do is still played through: the next night's number follows it */ }
+    const length = 40 + 10 * todo.length;
+    const began = await startNight(length);
+    if (!began) { nights.push({ night: nightNo, began: false }); stoppedAt = `night ${nightNo} did not start on the trigger`; break; }
+    T ??= await xr(() => window.__game.things());
+    const open = (await night()).hides.open, info = { night: nightNo, began: true, seconds: length, asPlanned: T.hides.every((h) => open.includes(h.code) === !PLAN[nightNo - 1].shut.includes(h.code)) };
+    nights.push(info); tell(`night ${nightNo} began (${length} s long), ${todo.length} spots`);
+    for (const h of T.hides) {
+      if (!todo.includes(h.code)) continue;
+      const V = VIEW[h.code], rec = { code: h.code, name: h.name, kind: V.m.kind, posture: V.m.posture, room: V.m.room, night: nightNo, hiddenPlayer: [V.m.x, V.m.y], middleOfTheView: V.middle, towards: V.towards, place: V.place, creatures: {} };
+      spots.push(rec);
+      if (!open.includes(h.code)) { rec.why = 'the page has this spot shut in the night the rules were worked out to have it open'; continue; }
+      const s = await standFor(placesFor(h.code, h.x, h.z, h.node), h.x, h.z, (q) => q.game.focus?.kind === 'hide' && q.game.focus.i === h.i);
+      if (!s) { if ((await state()).phase !== 'night') { rec.why = 'the night ended before this spot'; break; } rec.why = 'no place found from which the game takes it as the thing in front'; continue; }
+      const [tx, tz] = onLine(s.game.x, s.game.z, h.x, h.z, h.spot[0], h.spot[1]);
+      const hand = await handFor(s, tx, tz, XR.hand.reach, (q) => q.hands.near?.kind === 'hide' && q.hands.near.i === h.i);
+      if (!hand) { rec.why = 'the hand was not taken as at it'; continue; }
+      await press('left', 'trigger');
+      const inside = await untilGame('hidden');
+      // the left hand back at the side, and half a second for the flashlight to go off and the black of getting in to lift
+      await xr(() => window.__headset.controllers.left.position.set(-0.2, 1.0, -0.1));
+      const in2 = await after(30), n2 = await night();
+      rec.in = { phase: inside.game.phase, rules: n2.player.hidden, flashlight: in2.game.torch, lightDrawn: in2.torch?.on ?? null, shell: in2.hide.on, opening: in2.hide.on ? { wide: in2.hide.wide, tall: r(in2.hide.tall, 3), over: r(in2.hide.over ?? in2.hide.tall / 2, 3), under: r(in2.hide.under ?? in2.hide.tall / 2, 3), byTheGamesBand: !!in2.hide.byBand, black: in2.hide.dim, towardsItsLookPoint: in2.hide.aimed, at: in2.hide.at?.map((v) => r(v)) } : null,
+        head: { x: r(in2.head.x), y: r(in2.head.y), z: r(in2.head.z), yaw: r(in2.head.yaw, 1) }, gamesEye: r(in2.game.eye), headOffTheOpening: in2.hide.on ? r(turnApart(in2.head.yaw, in2.hide.look), 1) : null, black: in2.veil.dark, lit: n2.lit };
+      rec.gotIn = rec.in.phase === 'hidden' && rec.in.rules === h.code;
+      rec.lookedOut = rec.gotIn && rec.in.flashlight === false && rec.in.lightDrawn === false && rec.in.shell === true && rec.in.headOffTheOpening <= 1 && rec.in.black < 0.01;
+      if (rec.gotIn && V.place) {
+        for (let i = 0; i < THEM.length; i++) {
+          const g = await xr(([i, place, spot]) => window.__t.look(i, place, spot), [i, V.place.place, [V.m.x, V.m.y]]);
+          if (g.stood !== true) { rec.creatures[THEM[i].id] = { why: `the game did not stand ${THEM[i].name} (stand gave ${JSON.stringify(g.stood)})` }; continue; }
+          const file = path.join(DIR, `${h.code}-${THEM[i].id}.jpg`); fs.writeFileSync(file, Buffer.from(g.jpg.split(',')[1], 'base64'));
+          const fromStood = Math.hypot(g.drawnAt[0] - V.place.place[0], g.drawnAt[1] - V.place.place[1]), itsRoom = roomAt(g.drawnAt[0], g.drawnAt[1]);
+          const fair = g.rules.phase === 'night' && !g.rules.over && g.rules.hidden === h.code && g.rules.flashlight === false && g.st.game.torch === false && g.st.torch?.on === false && g.st.hide.on === true
+            && !g.rules.lit.includes(V.m.room) && !g.rules.lit.includes(itsRoom) && !g.rules.effects.dark && !g.rules.effects.haze && !g.rules.effects.strobe && g.rules.broken.length === 0
+            && g.rules.awake === false && g.drawn === true && fromStood <= 0.05 && g.parts > 0 && g.steps.every((v) => v === g.steps[0]);
+          rec.creatures[THEM[i].id] = { metres: V.place.metres, degreesFromTheMiddle: V.place.degrees, place: V.place.place, itsRoom, drawnAt: g.drawnAt.map((v) => r(v)), metresFromWhereItWasStood: r(fromStood), partsLeftOut: g.parts, steps: g.steps, rules: g.rules,
+            flashlight: g.st.game.torch, lightDrawn: g.st.torch?.on ?? null, shell: g.st.hide.on, fair, eyes: g.eyes, fainter: g.fainter, theSameInstantDrawnTwice: g.twice, theSameInstantDrawnTwiceFainter: g.twiceFainter, madeOut: g.madeOut, madeOutInBothEyes: g.madeOut.every(Boolean),
+            nothingOfItInThePicture: g.fainter.every((e) => e.changed === 0), picture: path.relative(ROOT, file) };
+        }
+      }
+      await press('left', 'trigger');
+      const outSt = await untilGame('free');
+      rec.out = outSt.game.phase;
+      tell(`night ${nightNo}: ${h.code} ${rec.gotIn ? 'in' : 'NOT in'}; ${THEM.map((c) => { const q = rec.creatures[c.id]; return q?.eyes ? `${c.id} ${q.eyes.map((e) => `${e.changed} by ${e.meanDifference}`).join(' | ')}${q.fair ? '' : ' (not fair)'}` : `${c.id} -`; }).join('; ')}`);
+      if (outSt.phase !== 'night') break;
+    }
+    if (!last) {
+      await holdAt(60);
+      await until((s) => s.phase !== 'night', (length + 30) * 60, 60);
+      const title = await until((s) => s.phase === 'title' && s.words.screen === 'title', 3600, 60);
+      await holdAt(PER);
+      info.title = title.phase === 'title'; tell(`night ${nightNo} ran out; the title is back: ${info.title}`);
+      if (!info.title) { stoppedAt = `night ${nightNo} did not come to 6 AM and back to the title (the game is at: ${title.phase})`; break; }
+    }
+  }
+  out.endedAt = (await state()).phase;
+
+  // ---- the sheet: all the spots on one picture, the left eye, the Statue's stand-in in it ----
+  const tiles = spots.filter((q) => q.creatures.statue?.picture).map((q) => {
+    const c = (id) => { const e = q.creatures[id]; if (!e?.eyes) return null; const least = e.eyes.reduce((x, y) => (y.changed < x.changed ? y : x)); return { changed: least.changed, by: least.meanDifference, made: e.madeOutInBothEyes, fair: e.fair }; };
+    return { code: q.code, name: q.name, room: q.room, metres: q.creatures.statue.metres, degrees: q.creatures.statue.degreesFromTheMiddle, url: 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, q.creatures.statue.picture)).toString('base64'), them: THEM.map((t) => ({ name: t.name.replace('the ', ''), ...c(t.id) })) };
+  }).sort((p, q) => Number(p.code.slice(1)) - Number(q.code.slice(1)));   // H1 to H23, whatever night each was got into
+  if (tiles.length) {
+    const sheet = await browser.newPage(); await sheet.goto('about:blank');
+    const url = await sheet.evaluate(async ({ tiles, head, bright }) => {
+      const COLS = 5, TW = 320, CAP = 66, TOP = 64, rows = Math.ceil(tiles.length / COLS), c = document.createElement('canvas'); c.width = COLS * TW; c.height = TOP + rows * (TW + CAP);
+      const g = c.getContext('2d'); g.fillStyle = '#101010'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'top';
+      const fit = (text, w) => { let t = text; while (t.length > 4 && g.measureText(t).width > w) t = t.slice(0, -2); return t === text ? t : t + '…'; };
+      g.fillStyle = '#e8e8e8'; g.font = 'bold 17px sans-serif'; g.fillText(fit(head[0], c.width - 16), 8, 6);
+      g.font = '13px sans-serif'; g.fillStyle = '#b8b8b8'; g.fillText(fit(head[1], c.width - 16), 8, 28); g.fillText(fit(head[2], c.width - 16), 8, 45);
+      for (let k = 0; k < tiles.length; k++) {
+        const t = tiles[k], x = (k % COLS) * TW, y = TOP + Math.floor(k / COLS) * (TW + CAP), im = new Image(); im.src = t.url; await im.decode();
+        if (bright > 1) g.filter = `brightness(${bright})`;
+        g.drawImage(im, 0, 0, im.width / 2, im.height, x + 1, y, TW - 2, TW - 2); g.filter = 'none';
+        const bad = t.them.filter((q) => q.made === false), word = (q) => (q.changed === undefined ? `${q.name} not stood` : `${q.name} ${q.changed} by ${q.by}${q.fair ? '' : ' (not fair)'}`);
+        g.font = 'bold 13px sans-serif'; g.fillStyle = '#e8e8e8'; g.fillText(fit(`${t.code} ${t.name} (${t.room}), ${t.metres} m${t.degrees ? `, ${t.degrees}° off` : ''}`, TW - 8), x + 4, y + TW);
+        g.font = '12px sans-serif'; g.fillStyle = '#b8b8b8'; g.fillText(fit(t.them.slice(0, 2).map(word).join(' · '), TW - 8), x + 4, y + TW + 16); g.fillText(fit(t.them.slice(2).map(word).join(' · '), TW - 8), x + 4, y + TW + 31);
+        g.fillStyle = bad.length ? '#ff8a80' : '#9be29b'; g.fillText(fit(bad.length ? `NOT made out: ${bad.map((q) => q.name).join(', ')}` : 'made out: all three, in both eyes', TW - 8), x + 4, y + TW + 46);
+      }
+      return c.toDataURL('image/jpeg', 0.88);
+    }, { tiles, bright: BRIGHT, head: [
+      `Horror VR Game: the view from inside each hiding spot in the emulated headset, flashlight off (${tiles.length} of ${nav.hides.length} spots; left eye${BRIGHT > 1 ? `; shown ${BRIGHT} times as bright as drawn` : ', as drawn'})`,
+      'In each picture the Statue\'s stand-in stands in the spot\'s view, facing the spot, at the metres said (the degrees are off the middle of the view). Under it, for each stand-in: squares that differ from the same',
+      `instant without it, by their mean difference of 255, in the eye that has fewer. Made out = ${SQUARES} squares of ${SQUARE} pixels or more, by ${MEAN} or more, in both eyes. Window ${size.width} by ${size.height}; ${out.drawnFrom}; ${out.when.slice(0, 10)}.`] });
+    fs.writeFileSync(path.join(DIR, 'sheet.jpg'), Buffer.from(url.split(',')[1], 'base64')); out.sheet = 'out/work/hides/sheet.jpg';
+    await sheet.close();
+  }
+} catch (e) { stoppedAt = `the tool stopped: ${String(e?.message ?? e).split('\n')[0]}`; }
+await browser.close(); await site.close();
+
+// ---- the lines ----
+const why = stoppedAt ? `; ${stoppedAt}` : '', WANT = ALL_HIDES.length;
+const missing = ALL_HIDES.filter((c) => !spots.some((q) => q.code === c));
+{ const inn = spots.filter((q) => q.gotIn), looked = spots.filter((q) => q.lookedOut), not = spots.filter((q) => !q.lookedOut).map((q) => `${q.code} (${q.why ?? (q.gotIn ? `inside: flashlight ${q.in.flashlight ? 'on' : 'off'}, shell ${q.in.shell ? 'up' : 'not up'}, the head ${q.in.headOffTheOpening} degrees off the opening, black ${r(q.in.black)}` : 'not got into')})`);
+  const kinds = [...new Set(looked.map((q) => `${q.in.opening.wide} m wide and ${r(q.in.opening.tall, 2)} m tall (${r(q.in.opening.over, 2)} m over the eyes and ${r(q.in.opening.under, 2)} m under them${q.in.opening.byTheGamesBand ? ', the band the page shows' : ''})`))], aimed = looked.filter((q) => q.in.opening.towardsItsLookPoint).map((q) => q.code);
+  const eyes = [...new Set(looked.map((q) => `${q.in.head.y} m`))], low = looked.filter((q) => q.posture !== 'stand').map((q) => `${q.code} (the map's word for it: ${q.posture}; the game's eye there: ${q.in.gamesEye} m)`);
+  say(looked.length === WANT && !stoppedAt, 'every hiding spot is got into by the left hand and looked out of in the headset', `${looked.length} of ${WANT} (${inn.length} got into)${not.length ? `; not: ${not.join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}${looked.length ? `; inside each: the flashlight off by itself, the dark shell up, the head level and looking out of the middle of the opening; the openings: ${kinds.join('; ')}, 0.5 m from the eyes; towards the spot's own look point in ${aimed.length} (${aimed.join(' ') || 'none'}), towards the way out in the others; the eyes ${eyes.join(', ')} up${low.length ? `; ${low.join(', ')}` : ''}` : ''}`,
+    `the nights of tools/xrhands.mjs (${PLAN.map((p) => `night ${p.night}: ${p.todo.length} spots`).join(', ')}); the head is the emulator's, level, 1.7 m over the play space's floor: how high the eyes are in a spot is read from the page`); }
+for (const c of THEM) {
+  const L = spots.map((q) => ({ q, e: q.creatures[c.id] })), got = L.filter((x) => x.e?.eyes), fair = got.filter((x) => x.e.fair), made = fair.filter((x) => x.e.madeOutInBothEyes);
+  const eye = (e) => `${e.changed} squares${e.changed ? ` by ${e.meanDifference}` : ''}`, one = (x) => `${x.q.code} (${x.q.name}, ${x.q.room}; at ${x.e.metres} m${x.e.degreesFromTheMiddle ? `, ${x.e.degreesFromTheMiddle} degrees off the middle` : ''}: left eye ${eye(x.e.eyes[0])}, right eye ${eye(x.e.eyes[1])}${x.e.nothingOfItInThePicture ? '; nothing of it is in the picture' : ''})`;
+  const notMade = fair.filter((x) => !x.e.madeOutInBothEyes), notFair = got.filter((x) => !x.e.fair), none = L.filter((x) => !x.e?.eyes);
+  say(made.length === WANT && !stoppedAt, `from inside every hiding spot, flashlight off, ${c.name}'s stand-in in the spot's view at 3 m (or at the spot's one place) is made out in both eyes`,
+    `${made.length} of ${WANT}${notMade.length ? `; NOT made out in ${notMade.length}: ${notMade.map(one).join('; ')}` : ''}${notFair.length ? `; not a fair pair in ${notFair.length}: ${notFair.map((x) => `${x.q.code} (${JSON.stringify({ hidden: x.e.rules.hidden, flashlight: x.e.flashlight, shell: x.e.shell, lit: x.e.rules.lit, itsRoom: x.e.itsRoom, awake: x.e.rules.awake, fromWhereStood: x.e.metresFromWhereItWasStood, parts: x.e.partsLeftOut, steps: x.e.steps })})`).join('; ')}` : ''}${none.length ? `; no picture in ${none.length}: ${none.map((x) => `${x.q.code}${x.e?.why ? ` (${x.e.why})` : x.q.why ? ` (${x.q.why})` : !x.q.place ? ' (the view holds no place by the map)' : ''}`).join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}`,
+    `made out: ${SQUARES} squares of ${SQUARE} pixels or more that differ by more than ${BY} of 255 from the same instant without it, by ${MEAN} or more on average; each eye is ${size.width / 2} by ${size.height} here`);
+}
+{ const all = spots.flatMap((q) => Object.values(q.creatures).filter((e) => e.eyes).flatMap((e) => e.theSameInstantDrawnTwice.map((t, k) => ({ code: q.code, n: t.changed, faint: e.theSameInstantDrawnTwiceFainter[k].changed })))), worst = all.reduce((x, y) => (y.n > x.n ? y : x), { n: -1 }), faint = all.reduce((x, y) => (y.faint > x.faint ? y : x), { faint: -1 });
+  say(all.length > 0 && worst.n < SQUARES, 'the same instant drawn twice with the stand-in in it is the same picture, within the measure', all.length ? `${all.length} pairs (each eye of each stand-in in each spot): at the most ${worst.n} squares differ by more than ${BY} of 255 (${worst.code}), and ${faint.faint} by more than 2 (${faint.code})` : `no pair${why}`,
+    `passes when what the drawing changes by itself would nowhere count as a stand-in made out (fewer than ${SQUARES} squares)`); }
+{ const short = nights.filter((n) => n.began && n.night < NIGHTS);
+  say(nights.length === NIGHTS && nights.every((n) => n.began && n.asPlanned) && short.every((n) => n.title), 'each night starts on the trigger at the title with the hiding spots shut that the rules were worked out to shut', `${nights.filter((n) => n.began).length} of ${NIGHTS} nights started, ${nights.filter((n) => n.asPlanned).length} as worked out; ${short.filter((n) => n.title).length} of ${NIGHTS - 1} ran out and came back to the title${why}`); }
+say(errors.length === 0 && !stoppedAt, 'no page error', `${errors.length} errors${errors.length ? `: ${errors.slice(0, 3).join(' | ').slice(0, 300)}` : ''}${why}`);
+
+// ---- measures (no bar) ----
+for (const c of THEM) {
+  const got = spots.map((q) => ({ q, e: q.creatures[c.id] })).filter((x) => x.e?.eyes && x.e.fair); if (!got.length) continue;
+  const least = (x) => x.e.eyes.reduce((p, q) => (q.changed < p.changed ? q : p)), by = got.map((x) => ({ code: x.q.code, ...least(x) })).sort((p, q) => p.changed - q.changed);
+  measure(`${c.name}: squares that differ in the eye that has fewer, the least three: ${by.slice(0, 3).map((q) => `${q.code} ${q.changed}${q.changed ? ` by ${q.meanDifference}` : ''}`).join(', ')}; the most: ${by.at(-1).code} ${by.at(-1).changed} by ${by.at(-1).meanDifference}; over ${got.length} spots`);
+}
+out.seconds = Math.round((Date.now() - T0) / 1000);
+measure(`${out.seconds} s on this machine at ${size.width}x${size.height}, ${NIGHTS} nights; the pictures: out/work/hides/, the sheet: ${out.sheet ?? 'none'}`);
+out.passed = lines.filter((l) => l.pass).length; out.failed = lines.length - out.passed; out.verdict = out.failed ? 'FAIL' : 'PASS';
+fs.writeFileSync(path.join(ROOT, 'out/work/xrhides.json'), JSON.stringify(out, null, 2) + '\n');
+console.log(`${out.passed} of ${lines.length} checks passed, ${out.failed} failed`);
+console.log(`XRHIDES ${out.verdict}`);
+process.exit(out.failed ? 1 : 0);

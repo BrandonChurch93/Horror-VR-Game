@@ -44,7 +44,12 @@ export function installXR(o) {
   const hands = makeHands({ rig: session.rig, game: G });
   const words = makeWords({ scene });
   const veil = makeVeil(camera);
-  const hide = makeHide({ scene, dim: () => (Number.isFinite(live.stage?.hide?.dim) ? live.stage.hide.dim : XR.hide.dim) });                          // the dark of a hiding spot, standing in the world
+  // the dark of a hiding spot, standing in the world. What the eyes get in there is the game's (`stage.hide` in config/rules.json,
+  // the numbers the page reads: src/game/screens.js): how black the pane is, how high the opening, and each kind's own when `byKind` is on
+  const hide = makeHide({ scene, view: (kind) => {
+    const h = live.stage?.hide ?? {}, v = (h.byKind && h.views?.[kind]) || h, band = Array.isArray(v.band) && v.band.length === 4 && v.band.every(Number.isFinite) ? v.band : null;
+    return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
+  } });
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
   // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
