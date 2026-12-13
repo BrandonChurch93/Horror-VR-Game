@@ -20,10 +20,11 @@ import { XR } from './numbers.js';
 //     left stick up and down      to the row above or below (held: it goes on)
 //     left stick left and right   a number down or up by one step (held: it goes on)
 //     left trigger                presses a button row (a preset, a switch, the save)
-//   Four rows are not the game's but the headset's own, under the game's switches: "Snap turn" (R102), "Snap step, degrees",
-//   "Smooth turn, degrees a second" and "Darkened edge while a stick moves the view". A player in a headset cannot write
-//   `?xrturn=snap`, `?xrsnap=45`, `?xrturnspeed=120` or `?xredge=1` into the page's address, so they are here. They set the
-//   same numbers the address sets (numbers.js). A visit starts with smooth turn and no darkened edge.
+//   Five rows are not the game's but the headset's own, under the game's switches: "Snap turn" (R102), "Snap step, degrees",
+//   "Smooth turn, degrees a second", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
+//   A player in a headset cannot write `?xrturn=snap`, `?xrsnap=45`, `?xrturnspeed=120`, `?xredge=1` or `?xrbuzz=0` into the page's
+//   address, so they are here. They set the
+//   same numbers the address sets (numbers.js). A visit starts with smooth turn, no darkened edge and the buzz on.
 //   The player does not walk while it is up (the stick is busy); turning, the flashlight and the night go on.
 //
 // The board is put down in front of the head when it comes up and then stays where it is in the world.
@@ -51,6 +52,9 @@ function readPanel(t) {
   rows.push({ kind: 'number', own: OWN.snap, label: () => 'Snap step, degrees' });
   rows.push({ kind: 'number', own: OWN.smooth, label: () => 'Smooth turn, degrees a second' });
   rows.push({ kind: 'check', label: () => 'Darkened edge while a stick moves the view', get: () => XR.edge.on, set: (v) => { XR.edge.on = !!v; } });
+  // and one more of the headset's own: the short buzz in the left controller when the left hand comes within reach of a thing
+  // (hands.js). On at the start of a visit; this row switches it off and on
+  rows.push({ kind: 'check', label: () => 'Buzz in the left hand when it reaches a thing', get: () => XR.buzz.on, set: (v) => { XR.buzz.on = !!v; } });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });

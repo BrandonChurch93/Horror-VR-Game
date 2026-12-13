@@ -3,9 +3,9 @@
 // and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
-// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1
-// In the headset the same four are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
-// "Snap step, degrees" and "Darkened edge while a stick moves the view".
+// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0
+// In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
+// "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
 export const XR = {
   stick: {
     dead: 0.15,        // tilt under this is no tilt (0..1): a stick at rest is never exactly 0
@@ -47,6 +47,14 @@ export const XR = {
   hand: {
     reach: 0.35,       // m, measured on the map: the left hand this near a thing can take or use it
                        // (a thing in the middle of a piece of furniture: `handReach` below adds the rules' own lean)
+  },
+  buzz: {              // one short buzz in the left controller at the picture the left hand comes within reach of a thing it can take or
+                       // use: the picture at which the hand lights (hands.js). None while it stays there; the next when it comes back
+    on: true,          // in the headset: the row "Buzz in the left hand when it reaches a thing" of the tuning board; in the address ?xrbuzz=0
+    strength: 0.5,     // 0 to 1, of the most the controller gives
+    time: 40,          // ms
+                       // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
+                       // emulated controller only says that it was asked
   },
   swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
@@ -129,6 +137,7 @@ export function readOptions(search = (typeof location !== 'undefined' ? location
   if (+p.get('xrturnspeed') > 0) XR.turn.smooth = +p.get('xrturnspeed');
   if (+p.get('xrsnap') > 0) XR.turn.snap = +p.get('xrsnap');
   if (p.get('xredge') === '1') XR.edge.on = true;
+  if (p.get('xrbuzz') === '0') XR.buzz.on = false;
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
   if (p.get('xrprobeglide') === '1') XR.probe.glide = true;
   // the check's short walk only: a walk of a few pictures cannot hold a place for 200
