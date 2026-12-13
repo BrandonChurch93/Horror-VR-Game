@@ -60,8 +60,9 @@ export const XR = {
   hide: {              // inside a hiding spot (hide.js): a dark shell stands in the world round the spot, with one opening toward the way out (or the spot's look point, R141)
     far: 0.5,          // m from the spot's place to the opening
     room: 0.6,         // m from the spot's place to the shell's sides and back
-    shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it (a slot at the height of the eyes)
+    shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it
     open: { wide: 1.2, tall: 0.16 },   // m: the opening of the others (under, among, behind something soft)
+                       // `tall` only where config/rules.json has no `stage.hide.band`: the opening is as high as the page's band (hide.js)
     soft: 0.05,        // m: round the opening the black comes in over this
     dim: 0.25,         // only where config/rules.json has no `stage.hide.dim` (it comes with night-07): how black the pane in the opening is (0 clear, 1 black)
     leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
