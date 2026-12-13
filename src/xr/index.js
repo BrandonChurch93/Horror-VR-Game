@@ -268,10 +268,11 @@ export function installXR(o) {
       const b = body.state, w = pageWords();
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
       wish.panel.on = tune.frame({ wish, dt, head: [b.hx, b.eye, b.hz], yaw: b.look });
-      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look });
+      // the dark shell of a hiding spot first: inside one the prompt lies on the shell, outside its opening (words.js)
+      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.eye });
+      words.frame({ ...(wish.panel.on ? { screen: null, prompt: null } : boards(w)), head: [b.hx, b.eye, b.hz], yaw: b.look, shell: hide.state.on ? hide.state : null });
       const eye = renderer.xr.getCamera().cameras[0];
       veil.frame({ dark: Math.max(b.dark, cut, w.black), moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
-      hide.frame({ spot: spot && gb.state.phase === 'hidden' ? spot : null, eye: b.eye });
     }
     renderer.info.reset();
     renderer.clear();

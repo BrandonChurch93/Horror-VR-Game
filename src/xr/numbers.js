@@ -64,7 +64,10 @@ export const XR = {
     room: 0.6,         // m from the spot's place to the shell's sides and back
     shut: { wide: 1.0, tall: 0.1 },    // m: the opening of a spot with a door or boards round it
     open: { wide: 1.2, tall: 0.16 },   // m: the opening of the others (under, among, behind something soft)
-                       // `tall` only where config/rules.json has no `stage.hide.band`: the opening is as high as the page's band (hide.js)
+                       // `wide` and `tall` only where config/rules.json has no `stage.hide.band`: with a band the opening is as high as the
+                       // page's band and as wide as the page's view, taken as 16 wide by 9 high (hide.js)
+    byBand: true,      // false: the opening is the `wide` and `tall` above whatever the rules say, as it was before xr-23. For a before-and-after
+                       // picture only (tools/xrhides.mjs --slot sets it on its own page); a player's night never has it false
     soft: 0.05,        // m: round the opening the black comes in over this
     dim: 0.25,         // only where config/rules.json has no `stage.hide.dim` (it comes with night-07): how black the pane in the opening is (0 clear, 1 black)
     leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
@@ -102,6 +105,9 @@ export const XR = {
     screen: { width: 1.6, height: 0.9, far: 2.0, up: -0.05, turnAway: 50, walkAway: 0.8 },   // m; the title, the ending line
     prompt: { width: 0.9, height: 0.225, far: 1.2, up: -0.38, turnAway: 35, walkAway: 0.4 }, // m; a prompt, low in the view
     long: { width: 2.4, height: 1.6, far: 2.2, up: 0, turnAway: 60, walkAway: 1.0 },         // m; a long text: the probe's result (probe.js)
+    inSpot: { gap: 0.01, beside: -0.12, turnAway: 55 },   // inside a hiding spot the prompt lies flat on the dark shell, outside its opening:
+                       // gap: m of black between the opening's soft edge and the board; beside: m over the eyes (negative is below) where the
+                       // board lies beside an upright gap; turnAway: degrees the head turns from a wall of the shell before the board moves to the wall it faces
     startAfter: 1.0,   // s: the title must have been up this long before a trigger starts the night (a trigger held through a catch starts nothing)
     // far: metres in front of the head; up: metres above the eyes (negative is below);
     // a board is put down again in front of the head after the head has turned `turnAway` degrees from it or gone `walkAway` metres
