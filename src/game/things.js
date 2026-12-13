@@ -102,9 +102,10 @@ export function buildThings({ map, nav, rules, body }) {
     open.push({ k: B.add([0.86, 0.06, 0.06], '#2f5a3a', 0.25), at: [0, tall, 0], rz: 0 });
     for (const [y, tilt] of [[tall * 0.3, 0.22], [tall * 0.55, -0.18], [tall * 0.8, 0.12]]) shut.push({ k: B.add([1.0, 0.14, 0.05], '#7a5a36', 0.06), at: [0, y, 0], rz: tilt });
     for (const sx of [-0.4, 0.4]) shut.push({ k: B.add([0.06, tall, 0.06], '#7a5a36', 0.06), at: [sx, tall / 2, 0], rz: 0 });
-    const set = (isOpen) => { for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen }); };
+    // R168: the green mark of the spot the player is hidden in is left out while they are in it (it stood between the eyes and the room)
+    const set = (isOpen, inside = false) => { for (const p of open) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: isOpen && !inside }); for (const p of shut) B.place(p.k, ...p.at, { frame, rz: p.rz, shown: !isOpen }); };
     set(true);
-    return { set, open: true };
+    return { set, open: true, inside: false };
   });
 
   // ---- noise makers: a small block where the thing stands (on its furniture, or on the floor)
@@ -162,7 +163,7 @@ export function buildThings({ map, nav, rules, body }) {
     beacon.intensity = broken.has('J5') ? 10 * (0.55 + 0.45 * Math.sin(t * 6.3)) : 0;
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
-    hides.forEach((h, i) => { const open = night.hideOpen[i] === 1; if (h.open !== open) { h.open = open; h.set(open); } });
+    hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
