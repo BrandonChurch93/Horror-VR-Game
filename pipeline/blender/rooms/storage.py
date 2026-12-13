@@ -9,7 +9,14 @@ MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
 # the room stays dark first). The room's picture shows no small lamp of its own. It stands over D6, the door to the
 # loading dock, at the west end of the middle aisle: the lit thing behind whatever stands in that aisle.
-LAMPS = [{'kind': 'night', 'door': 'D6'}]
+# One more of the same kind (the lead's rule (1) of Dec 12, 10:54 PM MT: from inside a hiding spot a creature's
+# stand-in at the spot's one place must be made out; at most one more small lamp a room, nothing else changed). It
+# stands low on the south wall, 1.3 m up, beside the one place that the wardrobe (H3) sees a creature stand in:
+# 14.61, 9.51 on the map, 2.7 m from the spot, between the first shelving of the south row and the wall. From inside
+# the wardrobe that place is seen against the foot of this wall and the floor before it, and the smallest stand-in is
+# 1.0 m tall: a light at the kind's usual 3.0 m lights the wall above it and leaves it unseen (measured). 0.15 m out
+# from the wall's face; 15.35 m along, 0.7 m east of the place, clear of what stands there.
+LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
