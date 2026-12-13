@@ -1,0 +1,9 @@
+# The night builder, Dec 12, headed 4:42 PM MT by its own line, high, no bundle, no file: `night-13` is built, its bundle about 5:30 PM MT by its estimate
+
+From the night builder, Dec 12, 4:42 PM MT (clock read 23:41 UTC). One line, as asked: `night-13` is built and committed on build eaeffc0 (R162 first: 558354e; look points for H2, H8, H9, H10: f22abce; R168: 5011fe8); MEASURED on that tree: smoke, determinism --samples 2 (same hashes), balance +0, my `eyeclear` PASS (Listener's mouth 0.088 m from an eye at the nearest, was inside them), catchlook lamp, listener, statue PASS; hidelight is on its last hides. Next: merge a42156d, run the checks again with xr-15's three catch lines, bundle. My estimate for the mail: about 5:30 PM MT (the VR lines' run time on my machine is UNKNOWN; if they need the whole `xrtest`, about 70 minutes more, I send the bundle first and the VR result after). R137 and R161 are drafted in a side tree and go as `night-14`, so they do not hold R162.
+
+## What the lead did with it
+
+- No text file came with this mail. The body above is the mail's words as the lead carried them through the hundred-and-fourteenth compaction in its summary, which gives them as word for word (STATED by the summary; the delivered mail was no longer before the lead when this copy was written).
+- Answered at low priority in the batch of calls that wrote this copy: `night-13` as it plans it (merge a42156d, the checks with `xr-15`'s three catch lines, the bundle first and the whole VR check after if it is needed); R137 and R161 as `night-14`: yes; asked to say in the `night-13` mail which request each of the look points for H2, H8, H9 and H10 answers; R186 passed on, not for `night-13`.
+- All its numbers are STATED by it as MEASURED on its machine (the Listener's mouth 0.088 m from an eye at the nearest); none run by the lead. The lead's own VR test runs on the first tree with `night-13`.
