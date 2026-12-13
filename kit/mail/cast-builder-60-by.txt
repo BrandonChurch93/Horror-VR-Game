@@ -1,0 +1,168 @@
+=== 4 -> 4 neither eye is empty
+  A: mean level 22.56 of 255  (lit = brighter than 8 of 255; 
+  B: mean level 22.57 of 255  (lit = brighter than 8 of 255; 
+=== 5 -> 5 the two eyes differ
+  A: mean difference 4.799 of 255 between the same pixel of each eye  (passes above 0.05)
+  B: mean difference 4.8 of 255 between the same pixel of each eye  (passes above 0.05)
+=== 12 -> 12 a trigger at the title starts the night
+  A: this machine draws a picture in 499 ms here)
+  B: this machine draws a picture in 489 ms here)
+=== 13 -> 13 the night steps in the headset
+  A: 287 steps of the clock: 
+  B: 300 steps of the clock: 
+  A: the night stepped 287 times, 
+  B: the night stepped 300 times, 
+  A: the VR source was asked for the player's wish 287 times, 
+  B: the VR source was asked for the player's wish 300 times, 
+  A: the rules stepped 19 times (4 a second), 
+  B: the rules stepped 20 times (4 a second), 
+  A: the night's clock went from 4.25 s to 9 s  (up to here the night went by the clock on the wall, 
+  B: the night's clock went from 5 s to 10 s  (up to here the night went by the clock on the wall, 
+  A: in 2992 steps)
+  B: in 2926 steps)
+=== 27 -> 27 past a wall the picture is black
+  A: 23.92, 
+  B: 23.09, 
+  A: 9.49, 
+  B: 9.17, 
+  A: mean level 24.75
+  B: mean level 23.87
+=== 36 -> 36 a hiding spot
+  A: mean level 3.55; 
+  B: mean level 2.89; 
+=== 37 -> 37 inside a hiding spot the opening stands still in the world, and the head looks o
+  A: 23.44 % (mean level 14.9 of 255); 
+  B: 23.2 % (mean level 12.2 of 255); 
+=== 38 -> 38 a creature outside a hiding spot is seen through the opening (R63)
+  A: 2002 pixels differ by more than 3 of 255, 
+  B: 2437 pixels differ by more than 3 of 255, 
+  A: mean level 33.6 with the figure against 66.5 without it (two pictures without it differ in 0 pixels); 
+  B: mean level 28.3 with the figure against 58.4 without it (two pictures without it differ in 0 pixels); 
+  A: 731 pixels differ by more than 3 of 255, 
+  B: 860 pixels differ by more than 3 of 255, 
+  A: mean level 39.9 with the figure against 82.1 without it (two pictures without it differ in 0 pixels). flashlight off: 
+  B: mean level 34.6 with the figure against 73.5 without it (two pictures without it differ in 0 pixels). flashlight off: 
+  A: 854 pixels differ by more than 3 of 255, 
+  B: 1077 pixels differ by more than 3 of 255, 
+  A: mean level 6.4 with the figure against 13.9 without it (two pictures without it differ in 0 pixels); 
+  B: mean level 5.4 with the figure against 12.6 without it (two pictures without it differ in 0 pixels); 
+=== 39 -> 39 in a hiding spot the flashlight goes off, and the right trigger puts it on again
+  A: in the first step the body is hidden (step 7543) it is on; 
+  B: in the first step the body is hidden (step 7574) it is on; 
+  A: it is off at step 7544, 
+  B: it is off at step 7575, 
+=== 40 -> 40 in a hiding spot the flashlight put on again lights what stands 3 m outside (R99
+  A: 5577 of 102400 pixels differ by more than 3 of 255 (5.45 %); 
+  B: 6199 of 102400 pixels differ by more than 3 of 255 (6.05 %); 
+  A: their mean level 40.8 of 255 with the flashlight and 10.8 without  (passes when at least 1 % of the eye's pixels change and are br
+  B: their mean level 38.5 of 255 with the flashlight and 10.7 without  (passes when at least 1 % of the eye's pixels change and are br
+=== 41 -> 41 a hiding spot with a look point of its own opens toward it, and its way out is a
+  A: 1 with a look point (H16: 
+  B: 5 with a look point (H2: 
+  A: the look point is 104.7 degrees from its way out); 
+  B: the look point is 90 degrees from its way out; 
+  A: the turn the shell and the head are given is the look point's for those and the way out's for all others: 
+  B: H8: 
+  A: true (worst 0 degrees off; 
+  B: the look point is 82.9 degrees from its way out; 
+  A: the way out worst 0 degrees off the map's); 
+  B: H9: 
+  A: got into Inside the wolf diorama (H16): 
+  B: the look point is 83.2 degrees from its way out; 
+=== 47 -> 47 at a doorway nothing an eye would see is left out, in either eye
+  A: the Play setting left out 38 to 53 parts at these places; 
+  B: the Play setting left out 39 to 54 parts at these places; 
+=== 48 -> 48 the body faces the way the head faces after every step, and the sound hears from
+  A: 5 looks over 110 steps and 22 pictures (head turned to 0, 
+  B: 5 looks over 110 steps and 23 pictures (head turned to 0, 
+  A: 22 pictures and 8.4 s by the clock on the wall (3 a second, 
+  B: 23 pictures and 8.8 s by the clock on the wall (2.8 a second, 
+  A: 1.14 a picture; 
+  B: 1.09 a picture; 
+=== 49 -> 49 the headset taken off
+  A: and the night went on (step 9222 -> 9232, 
+  B: and the night went on (step 9253 -> 9263, 
+=== 50 -> 50 the headset's own menu up
+  A: the night went on (step 9232 -> 9242, 
+  B: the night went on (step 9263 -> 9273, 
+=== 54 -> 54 leaving VR gives the flat game back
+  A: the night goes on flat (step 11613 -> 11663, 
+  B: the night goes on flat (step 11644 -> 11695, 
+=== 55 -> 55 back into VR in the middle of the night
+  A: in 3440 steps)
+  B: in 3442 steps)
+=== 57 -> 57 the catch
+  A: step 1595 of the catch, 
+  B: step 1612 of the catch, 
+  A: its head 0.44 m from the eyes, 
+  B: its head 0.45 m from the eyes, 
+  A: 2 degrees off the middle of the view; 
+  B: 1 degrees off the middle of the view; 
+  A: step 1803 of the catch, 
+  B: step 1792 of the catch, 
+  A: its head 0.46 m from the eyes, 
+  B: its head 0.44 m from the eyes, 
+  A: 0.1 degrees off the middle of the view; 
+  B: 1.9 degrees off the middle of the view; 
+=== 62 -> 62 the catch, measured
+  A: at its most the stand-in fills 71.7 % of the left eye (step 60 of the catch, 
+  B: at its most the stand-in fills 68.6 % of the left eye (step 44 of the catch, 
+  A: those squares at a mean of 219.9 of 255) and 71.6 % of the right eye (step 44, 
+  B: those squares at a mean of 218.7 of 255) and 68.5 % of the right eye (step 60, 
+  A: mean 223.2); 
+  B: mean 219.9); 
+  A: 70.1 % and 68.3 %, 
+  B: 68.1 % and 68.1 %, 
+  A: to the end of the catch never under 58.8 % and 58.5 %; 
+  B: to the end of the catch never under 57.8 % and 57.7 %; 
+  A: at a mean of 214.5 of 255 with the flashlight and 55.4 without, 
+  B: at a mean of 217.5 of 255 with the flashlight and 56.4 without, 
+=== 63 -> 63 the catch, measured
+  A: 0.093 m at step 23, 
+  B: 0.11 m at step 0, 
+  A: its lamp's rod (a part 0.025 by 0.3 by 0.025 m at its true size)  (passes when the right creature caught, 
+  B: its head (a part 0.2 by 0.22 by 0.26 m at its true size)  (passes when the right creature caught, 
+=== 64 -> 64 the catch, measured
+  A: at its most the stand-in fills 85.6 % of the left eye (step 80 of the catch, 
+  B: at its most the stand-in fills 90.8 % of the left eye (step 60 of the catch, 
+  A: those squares at a mean of 165.1 of 255) and 85.4 % of the right eye (step 80, 
+  B: those squares at a mean of 184.4 of 255) and 87.2 % of the right eye (step 64, 
+  A: mean 165.4); 
+  B: mean 175.6); 
+  A: 76 % and 77 %, 
+  B: 82 % and 83.3 %, 
+  A: to the end of the catch never under 67.3 % and 66.4 %; 
+  B: to the end of the catch never under 63.9 % and 63.7 %; 
+  A: at a mean of 193.2 of 255 with the flashlight and 39.3 without, 
+  B: at a mean of 190.1 of 255 with the flashlight and 39.1 without, 
+=== 65 -> 65 the catch, measured
+  A: FAIL  the catch, 
+  B: PASS  the catch, 
+  A: an eye is inside a part at 14 steps (steps 34 to 40, 
+  B: an eye is inside a part at 0 steps; 
+  A: 62 to 68: 
+  B: a part's skin is nearer to an eye than the eye draws from at 0 steps; 
+  A: its jaw (a part 0.2 by 0.05 by 0.2 m at its true size)); 
+  B: on 144 lines through each eye's picture a part is met nearer than the eye draws, 
+  A: a part's skin is nearer to an eye than the eye draws from at 29 steps (steps 30 to 43, 
+  B: so that its face is cut open in the picture, 
+  A: 58 to 72: 
+  B: at 0 steps; 
+=== 67 -> 67 in the headset the pace is told of every frame and each eye is asked for its sha
+  A: after 96 pictures (one window is 90): 
+  B: after 97 pictures (one window is 90): 
+  A: told 96 times, 
+  B: told 97 times, 
+=== 70 -> 70 what a session builds that the screen did not, counted (R62)
+  A: programs on the graphics card (renderer.info.programs). A page started and loaded on quest (319 after its loading step): 
+  B: programs on the graphics card (renderer.info.programs). A page started and loaded on quest (332 after its loading step): 
+  A: the screen's walk 319, 
+  B: the screen's walk 332, 
+  A: 319, 
+  B: 332, 
+  A: 319 (at the start, 
+  B: 332 (at the start, 
+  A: in the headset 319 when the headset went on, 
+  B: in the headset 332 when the headset went on, 
+  A: 319 at the trigger, 
+  B: 332 at the trigger, 
