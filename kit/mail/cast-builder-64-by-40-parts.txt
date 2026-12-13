@@ -1,0 +1,108 @@
+=== 12 -> 12 a trigger at the title starts the night
+  A: this machine draws a picture in 451 ms here)
+  B: this machine draws a picture in 442 ms here)
+=== 13 -> 13 the night steps in the headset
+  A: 244 steps of the clock: 
+  B: 238 steps of the clock: 
+  A: the night stepped 244 times, 
+  B: the night stepped 238 times, 
+  A: the VR source was asked for the player's wish 244 times, 
+  B: the VR source was asked for the player's wish 238 times, 
+=== 39 -> 39 in a hiding spot the flashlight goes off, and the right trigger puts it on again
+  A: in the first step the body is hidden (step 7547) it is on; 
+  B: in the first step the body is hidden (step 7543) it is on; 
+  A: it is off at step 7548, 
+  B: it is off at step 7544, 
+=== 48 -> 48 the body faces the way the head faces after every step, and the sound hears from
+  A: 23 pictures and 8.5 s by the clock on the wall (2.9 a second, 
+  B: 23 pictures and 8.8 s by the clock on the wall (2.9 a second, 
+  A: this machine draws 2.7 pictures a second and the page does nothing else while it draws one); 
+  B: this machine draws 2.6 pictures a second and the page does nothing else while it draws one); 
+=== 49 -> 49 the headset taken off
+  A: and the night went on (step 9226 -> 9236, 
+  B: and the night went on (step 9222 -> 9232, 
+=== 50 -> 50 the headset's own menu up
+  A: 5 pictures were drawn behind the menu (mean level 29.28 of 255) and the night went on 0 steps; 
+  B: 5 pictures were drawn behind the menu (mean level 29.27 of 255) and the night went on 0 steps; 
+  A: the night went on (step 9236 -> 9246, 
+  B: the night went on (step 9232 -> 9242, 
+=== 51 -> 51 the tuning panel comes up on A and B held together, and its numbers are the game
+  A: in 210 steps of the game), 
+  B: in 200 steps of the game), 
+=== 54 -> 54 leaving VR gives the flat game back
+  A: the night goes on flat (step 11627 -> 11660, 
+  B: the night goes on flat (step 11612 -> 11642, 
+=== 55 -> 55 back into VR in the middle of the night
+  A: body 270, 
+  B: body 630, 
+  A: rig 270; 
+  B: rig 630; 
+  A: body 270); 
+  B: body 630); 
+  A: in 3425 steps)
+  B: in 3464 steps)
+=== 57 -> 57 the catch
+  A: step 1552 of the catch, 
+  B: step 1565 of the catch, 
+  A: step 1778 of the catch, 
+  B: step 1813 of the catch, 
+  A: its head 0.44 m from the eyes, 
+  B: its head 0.45 m from the eyes, 
+  A: 1.6 degrees off the middle of the view; 
+  B: 1.2 degrees off the middle of the view; 
+  A: step 1978 of the catch, 
+  B: step 2121 of the catch, 
+  A: its head 0.44 m from the eyes, 
+  B: its head 0.45 m from the eyes, 
+=== 67 -> 60 no page error
+  A: where each came from is in out/xrtest.json)
+  B: where each came from is in out/work/xrtest-part-1-of-3.json)
+=== 60 -> 61 the catch, measured
+  A: those squares at a mean of 209.8 of 255) and 84.6 % of the right eye (step 53, 
+  B: those squares at a mean of 209.9 of 255) and 84.5 % of the right eye (step 53, 
+  A: mean 209.1); 
+  B: mean 209.4); 
+  A: 83.3 % and 84.6 %, 
+  B: 83.3 % and 84.5 %, 
+  A: to the end of the catch never under 83.3 % and 84.6 %; 
+  B: to the end of the catch never under 83.3 % and 84.5 %; 
+  A: at a mean of 212 of 255 with the flashlight and 18 without, 
+  B: at a mean of 212.1 of 255 with the flashlight and 18.1 without, 
+  A: at a mean of 210.9 of 255 with the flashlight and 16.5 without, 
+  B: at a mean of 211.1 of 255 with the flashlight and 16.6 without, 
+=== 62 -> 63 the catch, measured
+  A: those squares at a mean of 218.7 of 255) and 68.5 % of the right eye (step 60, 
+  B: those squares at a mean of 219.2 of 255) and 68.6 % of the right eye (step 44, 
+  A: mean 219.9); 
+  B: mean 219.2); 
+  A: 68.1 % and 68.1 %, 
+  B: 68.1 % and 68 %, 
+  A: 1.1 degrees off the middle of the view; 
+  B: 1.2 degrees off the middle of the view; 
+  A: to the end of the catch never under 57.8 % and 57.7 %; 
+  B: to the end of the catch never under 57.6 % and 57.7 %; 
+  A: the head looks off the middle of its head by 27.7 degrees (0.5 round from straight ahead and 27.7 down; 
+  B: the head looks off the middle of its head by 27.7 degrees (0.4 round from straight ahead and 27.7 down; 
+=== 63 -> 64 the catch, measured
+  A: 0.11 m at step 0, 
+  B: 0.111 m at step 0, 
+=== 64 -> 65 the catch, measured
+  A: 22 instants of it each drawn three times at one step of the game, 
+  B: 21 instants of it each drawn three times at one step of the game, 
+  A: at its most the stand-in fills 90.8 % of the left eye (step 60 of the catch, 
+  B: at its most the stand-in fills 87.5 % of the left eye (step 61 of the catch, 
+  A: those squares at a mean of 184.4 of 255) and 87.2 % of the right eye (step 64, 
+  B: those squares at a mean of 179.8 of 255) and 89.7 % of the right eye (step 33, 
+  A: mean 175.6); 
+  B: mean 181.6); 
+  A: when its lunge has ended (step 28): 
+  B: when its lunge has ended (step 29): 
+  A: 82 % and 83.3 %, 
+  B: 83.1 % and 82.1 %, 
+=== 65 -> 66 the catch, measured
+  A: 85 lit steps of the catch read (steps 0 to 84, 
+  B: 84 lit steps of the catch read (steps 1 to 84, 
+=== NEW 68 no page error
+=== 70 -> 71 in the probe nothing moves the view while it can be seen, and a trigger starts i
+  A: where the view stood in the world at each of the 40 pictures drawn, 
+  B: where the view stood in the world at each of the 42 pictures drawn, 
