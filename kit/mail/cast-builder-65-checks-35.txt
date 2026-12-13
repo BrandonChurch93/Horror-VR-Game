@@ -1,0 +1,39 @@
+{"check":"as it was","ok":true,"standIns":"statue@9.6,35.4 lamplighter@3.5,3.1 listener@24.8,2.6","picture":"c0c0c4b83e0bd669","errors":[]}
+{"check":"creatures=0","ok":true,"standIns":"","picture":"d3704e024bbdcbfc","errors":[]}
+{"check":"stand","ok":true,"standIns":"statue@12,36.5","picture":"022f7c0d98ec7610","errors":[]}
+{"check":"creatures=0 and two stand","ok":true,"standIns":"listener@12,36.5 listener@11,34","picture":"e0ecc5fb778a6531","errors":[]}
+{"check":"the four pictures differ","ok":true}
+SMOKE PASS
+=== DET
+> node tools/determinism.mjs --samples 2
+
+┌─────────┬───────┬──────┬────────────────────┬────────────────────┬────────────────────┐
+│ (index) │ frame │ same │ sha256             │ reversed           │ freshPage          │
+├─────────┼───────┼──────┼────────────────────┼────────────────────┼────────────────────┤
+│ 0       │ 0     │ true │ 'f1abbdf3d6bff646' │ 'f1abbdf3d6bff646' │ 'f1abbdf3d6bff646' │
+│ 1       │ 45    │ true │ '67f660999bb3ccb3' │ '67f660999bb3ccb3' │ '67f660999bb3ccb3' │
+│ 2       │ 123   │ true │ '107e8690f45db185' │ '107e8690f45db185' │ '107e8690f45db185' │
+│ 3       │ 240   │ true │ '2db63149f6c0f92c' │ '2db63149f6c0f92c' │ '2db63149f6c0f92c' │
+│ 4       │ 359   │ true │ 'c7bc3c312ca8469a' │ 'c7bc3c312ca8469a' │ 'c7bc3c312ca8469a' │
+└─────────┴───────┴──────┴────────────────────┴────────────────────┴────────────────────┘
+DETERMINISM PASS
+=== GATE
+> node tools/gate.cjs
+
+PASS  approved pictures  23 of 23 hashes match
+PASS  file sizes  1039 tracked files, none over 50 MB
+PASS  no keys or handles in the repo
+PASS  free disk  14.5 GB free
+PASS  configs  showcase.json and rules.json read
+FAIL  branch  on team/xr
+GATE FAILED (1)
+=== BUILD
+dist/assets/sight-CJL0E-EX.u8          240.00 kB
+dist/assets/nav-CZoCSs2C.json        1,415.53 kB │ gzip: 219.69 kB
+dist/assets/index-CqglqRpl.js        1,172.94 kB │ gzip: 335.64 kB
+
+✓ built in 643ms
+iwer files: 0
+=== DONE
+Sun Dec 13 03:29:08 UTC 2026
+?? tools/xhand-tmp.mjs
