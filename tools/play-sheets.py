@@ -30,8 +30,9 @@ def cameras():
     # camera 4: as the player gets it, the same brightened four times, with the room's light on; then the Statue there and gone
     l = LINES[("cameras", "C4")]; m = l["measured"]
     dim = m['picture']['mean'] < 30
+    others = [LINES[("cameras", c["code"])]["measured"]["picture"]["shareBrighterThan16"] for c in PLAY["things"]["cameras"]["things"] if c["code"] != "C4"]
     cells = [
-        {"file": pic("camera-4-dark"), "crop": TABLET, "words": f"{l['result']}. As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: 98% to 100%."},
+        {"file": pic("camera-4-dark"), "crop": TABLET, "words": f"{l['result']}. As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: {pct(min(others))} to {pct(max(others))}."},
     ] + ([{"file": pic("camera-4-dark"), "crop": TABLET, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."}] if dim else []) + [
         {"file": pic("camera-4-lit"), "crop": TABLET, "words": f"The court's light switched on with E at its switch: mean {m['roomLit']['mean']} of 255."},
     ]
