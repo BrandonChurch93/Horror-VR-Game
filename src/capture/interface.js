@@ -1,6 +1,6 @@
 // The frame interface: the one way tests, stills and the film recorder talk to the game.
 // window.__game: ready, info(), setTier(), setFormat(), loadTake(), renderFrame(n), film(), filmState(n), night(),
-// screen(), start(), nights(), tuning(), things(), put(), stand(), leaveOut(), set(), look(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
+// screen(), start(), nights(), tuning(), things(), put(), stand(), leaveOut(), holdAt(), set(), look(), panel(), hideTurn(), hideLightOff(), byHand(), saveLog() (the game, in live
 // and bot mode),
 // plus hash() and png() so a helper can read the picture back.
 
@@ -48,6 +48,8 @@ export function installInterface(app) {
     onSounds: (fn) => app.game?.onSounds(fn),          // fn(sounds, told, session) after every step of the rules (src/game/SOUNDS.md)
     clock: () => app.clock(),                          // { steps, pictures }: body steps since the page opened (60 to a second of game time) and pictures drawn in live and bot mode
     speed: (k) => app.speed(k),                        // bot mode: body steps to a picture
+    // for tests only (R199): holds the night at the rules step n (night().step) while pictures are taken; holdAt() lets it go on
+    holdAt: (n) => app.holdAt(n),
     // draws frame n of the loaded take and nothing else
     renderFrame(n) { app.drawFrame(n); return { frame: n, calls: app.renderer.info.render.calls, triangles: app.renderer.info.render.triangles }; },
     async hash() {
