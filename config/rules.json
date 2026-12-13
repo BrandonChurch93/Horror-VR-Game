@@ -128,7 +128,7 @@
   "feed": { "width": 480, "height": 270, "every": 6, "pictures": 3, "level": 0.04, "cloth": 0.08, "metal": 0.14 },
   "plinthFaces": [1, 0],
   "follow": { "slack": 1.5, "near": 0.3, "least": 1.2, "most": 1.25, "lag": 4 },
-  "hide": { "dim": 0.25, "band": [14, 20, 76, 82], "turn": true, "lightOff": true, "lightPast": 0.3, "byKind": false,
+  "hide": { "dim": 0.25, "band": [14, 20, 82, 88], "turn": true, "lightOff": true, "lightPast": 0.3, "byKind": false,
    "views": { "under": { "dim": 0.25, "band": [50, 58, 84, 92] }, "among": { "dim": 0.5, "band": [0, 0, 100, 100] }, "soft": { "dim": 0.25, "band": [40, 46, 54, 60], "upright": true } } },
   "nightSight": 0.7,
   "glow": { "statue": 0, "lamp": 0, "listener": 0 },

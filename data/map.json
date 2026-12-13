@@ -3379,6 +3379,8 @@
    "name": "Amphora on a stand",
    "kind": "shatter",
    "reach": "wing",
+   "on": 0.9,
+   "shards": 0,
    "code": "N22"
   },
   {
@@ -3388,6 +3390,7 @@
    "name": "Table of clay pots",
    "kind": "shatter",
    "reach": "next",
+   "on": 0.75,
    "code": "N23"
   },
   {

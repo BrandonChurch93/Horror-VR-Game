@@ -284,6 +284,22 @@ def rough(setting="desktop"):
               "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. Under each picture is the same picture brightened four times. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
               "cells": cells}, "sheet-rough-hides-" + called + tag)
         return
+    if "--round" in sys.argv:   # --round: two spots, each with the view as left and turned half round, dark, brightened four times and with the room's light on (R247, Dec 13: H1 and H2 on the new dock)
+        of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), " and ".join(codes)); called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "round")
+        cells = [[], [], []]
+        for c in codes:
+            l = by.get(c)
+            if not l or not isinstance(l["measured"].get("view"), dict): continue
+            v = l["measured"]["view"]; h = names[c]; nb = l["measured"].get("notBlackBothCounts", {}).get("withoutTheBarsAndTheWords", {})
+            for way, suffix, said in (("asLeft", "", "as the game leaves it on getting in"), ("turnedRound", "-out", "turned half round")):
+                share = nb.get(way); d = v["dark"][way]; t = v["lit"][way]
+                cells[0].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "words": f"{l['result'] + '. ' if way == 'asLeft' else ''}{c}, {h['name']} ({h['kindName']}, {h['room']}), {said}. Room dark, flashlight off. {round(share * 100, 1) if share is not None else '?'} in 100 of the view is brighter than 16 of 255 (my bar for not black: 5 in 100, in one of the two)."})
+                cells[1].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+                cells[2].append({"file": pic(f"hide-{c}-lit{suffix}{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['inTheBand']['mean']} of 255."})
+        make({"cols": len(cells[0]) or 1, "title": f"Horror VR Game: the view from inside {of}, as left and turned half round ({setting} setting)",
+              "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
+              "cells": cells[0] + cells[1] + cells[2]}, "sheet-rough-hides-" + called + tag)
+        return
     make({"cols": len(rows[0]) or 1, "title": f"Horror VR Game: the view from inside the hiding spots {"of the two rough rooms" if codes[0] == "H1" else " and ".join(codes) + " of a rough room"}, room dark ({setting} setting)",
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
           "cells": rows[0] + rows[1] + rows[2]}, "sheet-rough-hides" + ("" if codes[0] == "H1" else "-" + "-".join(codes)) + tag)
@@ -441,4 +457,4 @@ def title(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"title": title, "title-quest": lambda: title("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"title": title, "title-quest": lambda: title("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
