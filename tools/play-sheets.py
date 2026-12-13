@@ -372,14 +372,15 @@ def hidestood(setting="desktop"):
     want = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--at=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
     cells = []; commits = set(); posts = False; held = set(); bands = set()
-    two = any(c.partition("@")[0].endswith(("-3m", "-6m")) for c in codes)   # the lines since Dec 12, 10:54 PM MT: a line a place
+    two = any(c.partition("@")[0].endswith(("-3m", "-6m")) or "-at-" in c for c in codes)   # the lines since Dec 12, 10:54 PM MT: a line a place
     pics = next((os.path.join(ROOT, a.split("=", 1)[1]) for a in sys.argv if a.startswith("--pics=")), None)   # --pics=folder: copies of the record's pictures kept there
     for c in codes:
-        c, _, pick = c.partition("@"); pick = pick or want
+        # a look at a place given by hand (play.mjs --at, ids Hn-at-3m@15): the id holds an @ of its own
+        c, _, pick = (c, "", "") if "-at-" in c else c.partition("@"); pick = pick or want
         l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
         if l and m.get("thePostsOfItsFrame"): posts = True
         if l: held.add((m.get("theNightsTimeIsHeldAt") or {}).get("t"))
-        keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k[:-1]))
+        keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k.split("m")[0]))
         if not l or not keys: continue
         k = pick if pick in keys else keys[0]; A = at[k]
         f = os.path.join(pics, os.path.basename(A["pictures"][0])) if pics else os.path.join(ROOT, A["pictures"][0])
@@ -399,7 +400,8 @@ def hidestood(setting="desktop"):
         rest = [said(q, at[q]) for q in reversed(keys) if q != k]
         box = A["fainter"]["moreThan2"].get("box")
         where = f" It is {round(box[0] * 100)} to {round(box[2] * 100)} in 100 of the width from the left." if box else ""
-        cells.append({"file": sf, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['room']}). {name}, shown {said(k, A)}.{where}" + (f" Also {'; '.join(rest)}." if rest else "")})
+        look = "-at-" in c   # a look, not a line of the rule: the words say what the bar would give
+        cells.append({"file": sf, "words": f"{('A look at a place given by hand, not a line of the rule; by the bar: ' + l['result']) if look else l['result']}. {h['code']}, {h['name']} ({h['room']}). {name}, shown {said(k, A)}.{where}" + (f" Also {'; '.join(rest)}." if rest else "")})
     if not cells: print("no pictures for", codes); return
     frame = "The green bars are the game's own frame." if posts else "The check found no post of the hiding spot's own green frame in these views; other green marks of the game may show."
     when = f" at {next(iter(held))} s of the night" if len(held) == 1 and None not in held else ""
