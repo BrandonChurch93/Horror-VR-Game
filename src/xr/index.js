@@ -191,17 +191,19 @@ export function installXR(o) {
 
   // one frame in the headset
   const _hq = new THREE.Quaternion(), _he = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
-  // (R250) the hiding spot the body is getting into, is in or is getting out of, and how high its eye is: the game's own hide where
-  // it carries a height (`eye`, R251), else the rules' standing or crouching eye by its posture, as the page takes it. Held through
+  // (R250) the hiding spot the body is getting into, is in or is getting out of, and how high its eye is: what the game's own hide
+  // carries (`eye` at `gb.hides[i]`, metres over the floor: R251, night-23). The map's word for the posture is not asked (R256): the
+  // height says it. A game whose hides carry no height (before night-23) gets the rules' standing eye in every spot. Held through
   // a catch (a player caught in a spot is caught at the spot's height); given back at the title and at dawn.
   const spotNow = () => {
     if (gb.state.phase === 'free' || (G.phase !== 'night' && G.phase !== 'caught')) return null;
     const h = gb.hides[gb.state.hidden]; if (!h) return null;
     // (in a catch the game's body is not stepped, and the rig is left as the catch found it: nothing is taken anew)
-    return { phase: G.phase === 'night' || gb.state.phase === 'exiting' ? gb.state.phase : 'hidden', eye: Number.isFinite(h.eye) ? h.eye : h.posture === 'crouch' ? live.hand.crouch : live.hand.eye, roof: Number.isFinite(h.roof) ? h.roof : XR.hide.roof?.[h.code] };
+    return { phase: G.phase === 'night' || gb.state.phase === 'exiting' ? gb.state.phase : 'hidden', eye: Number.isFinite(h.eye) ? h.eye : live.hand.eye, roof: Number.isFinite(h.roof) ? h.roof : XR.hide.roof?.[h.code] };
   };
-  // with `hide.eye` off a low hiding spot lowers the rig as a stick crouch does (as before xr-28); with it on the spot's own height does it
-  const lowered = () => wish.crouch || (XR.hide.eye === false && gb.state.phase !== 'free' && G.phase === 'night' && gb.hides[gb.state.hidden]?.posture === 'crouch');
+  // with `hide.eye` off a low hiding spot (its eye at the rules' crouching eye or under it) lowers the rig as a stick crouch does (as
+  // before xr-28); with it on the spot's own height does it
+  const lowered = () => wish.crouch || (XR.hide.eye === false && gb.state.phase !== 'free' && G.phase === 'night' && (gb.hides[gb.state.hidden]?.eye ?? Infinity) <= live.hand.crouch + 1e-9);
   function frame(dt) {
     if (!session.presenting) return false;
     const f = renderer.xr.getFrame(), space = renderer.xr.getReferenceSpace();
@@ -631,10 +633,10 @@ export function installXR(o) {
     // function they use), the way out's turn, and whether the first is the spot's own look point. Degrees; 0 looks along -z.
     hideAim: (i) => { const h = gb.hides[i]; return h ? { look: deg(hide.lookOut(h)), wayOut: deg(hide.wayOut(h)), aimed: hide.aim(h)[2] } : null; },
     // for the check only (R250; it does nothing without the emulated headset): hiding spot `i` is given an eye height of its own for
-    // this page (metres over the floor; null: none, the rules' eye for its posture again), as the game's hides will carry one (R251),
+    // this page (metres over the floor; null: none, the rules' standing eye again), as the game's hides carry one from night-23 on (R251),
     // and a height of what is over the eye (`roof`; null: none). Answers what the spot then has. The game's data is not touched
     hideEye: (i, eye = null, roof) => { const h = gb.hides[i]; if (!h || !window.__headset) return null; if (eye === null) delete h.eye; else h.eye = +eye; if (roof === null) delete h.roof; else if (roof !== undefined) h.roof = +roof;
-      return { code: h.code, posture: h.posture, eye: h.eye ?? null, roof: h.roof ?? XR.hide.roof?.[h.code] ?? null }; },
+      return { code: h.code, eye: h.eye ?? null, roof: h.roof ?? XR.hide.roof?.[h.code] ?? null }; },
     // for the check only: which squares of each eye's picture show the head of a creature's stand-in. Each eye's picture is cut
     // into `across` by `down` squares, counted from the top left along the rows; a square counts when the line from that eye
     // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it).

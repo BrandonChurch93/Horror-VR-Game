@@ -85,10 +85,11 @@ export const XR = {
                        // less the head's height (the head's at the last step of getting in, not the standing height the rig keeps: it holds
                        // for a seated player, and what is seen when the black lifts is what the page measures). Inside, the head moves the
                        // eye one to one: never pinned, never slowed. At getting out, under that black, the rig goes back.
-                       // The spot's eye height: the game's own hide where it carries one (`eye`, R251), else the rules' standing eye
-                       // (`hand.eye`) in a spot to stand in and their crouching eye (`hand.crouch`) in one to crouch in, as the page does.
+                       // The spot's eye height: what the game's own hide carries (`eye` at `gb.hides[i]`, R251, night-23: the map's own
+                       // where it has one, as H2 lying at 0.3 m, else the rules' standing or crouching eye). The map's word for the
+                       // posture is not asked here (R256). A game whose hides carry no height gets the rules' standing eye (`hand.eye`).
                        // false (or ?xrhideeye=0 in the address) turns it off: the eye in a standing spot is then the player's own, and a
-                       // crouching spot lowers the rig by the rules' share of the player's standing height, as before xr-28.
+                       // low spot (its eye at the rules' crouching eye or under) lowers the rig by the rules' share of the player's standing height, as before xr-28.
                        // How the jump in height under black and a floor that is not the real one feel is UNKNOWN: nobody on the build has a headset
     riseFrom: 0.2,     // m the head has risen over, or sunk under, the spot's eye height: the picture starts to darken (as far as the lean)
     riseTo: 0.35,      // m: black. Nearer where the spot has less room: the picture is black `clear` before the eye reaches what is

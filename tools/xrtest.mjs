@@ -804,7 +804,7 @@ try {
     // head, one step of the game with each picture: the rig's height may change only in a picture that is wholly black. Inside, the
     // head's own 10 cm must move the eye 10 cm with the picture clear, and far over and far under the spot's height it must be black.
     {
-      const dataEye = Number.isFinite(W.m.eye) ? W.m.eye : W.m.posture === 'crouch' ? RULES.hand.crouch : RULES.hand.eye, rows = [];
+      const dataEye = Number.isFinite(W.m.eye) ? W.m.eye : W.m.posture === 'stand' ? RULES.hand.eye : RULES.hand.crouch, rows = [];
       for (const hy of [1.2, 1.44, 1.62, 1.7, 1.84]) {
         await headTo(0, hy, 0); const f0 = await after(2); await handOn(f0, h.x, h.z); await after(1);
         await xr(() => window.__gameXR.hold(true, 1));
@@ -843,7 +843,7 @@ try {
       && q.out.phase === 'free' && near(q.out.eye, q.head) && near(q.out.drawn, q.head) && q.out.rig === 0 && q.out.dark === 0
       && q.movedSeen === 0 && q.liftsSeen === 0 && (near(q.head, E.dataEye) || (q.moved >= 2 && q.lifts >= 2)) && near(q.rig, E.dataEye - q.head);
     check('in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)', !!E && E.on && R.length === 5 && R.every(good),
-      E ? `${hid.name} (${hid.code}), a spot to ${E.posture} in: the spot's eye height ${E.dataEye} m (${E.own ? 'its own, from data/map.json' : `the rules' ${E.posture === 'crouch' ? 'crouching' : 'standing'} eye, config/rules.json \`hand\`: the map gives this spot none of its own`}). `
+      E ? `${hid.name} (${hid.code}), a spot to ${E.posture} in: the spot's eye height ${E.dataEye} m (${E.own ? 'its own, from data/map.json' : `the rules' ${E.posture === 'stand' ? 'standing' : 'crouching'} eye, config/rules.json \`hand\`: the map gives this spot none of its own`}). `
         + R.map((q) => `Head ${q.head} m over the play space's floor: in, the eye ${r(q.eye, 4)} m over the game's floor (${mm(q.eye - E.dataEye)} mm from the spot's; the eyes' cameras ${r(q.drawn, 4)} m, the shell's opening about ${r(q.shellAt ?? -1, 4)} m), the rig ${q.rig < 0 ? 'lowered' : 'raised'} by ${r(Math.abs(q.rig), 4)} m, darkness ${q.dark}; `
           + `the head 0.1 m up: eye ${r(q.up.eye, 4)} m, darkness ${q.up.dark}; 0.1 m down: ${r(q.down.eye, 4)} m, darkness ${q.down.dark}; ${r(N.hide.riseTo + 0.02, 2)} m up: darkness ${q.over.dark}; ${r(N.hide.riseTo + 0.02, 2)} m down: darkness ${q.under.dark}; back: ${r(q.back.eye, 4)} m, darkness ${q.back.dark}; `
           + `out: the eye ${r(q.out.eye, 4)} m (${mm(q.out.eye - q.head)} mm from the head's own), the rig at ${r(q.out.rig, 4)} m, darkness ${q.out.dark}; pictures in which the rig's height changed: ${q.moved} by the check's count, ${q.lifts} by the game's, of them not wholly black: ${q.movedSeen} and ${q.liftsSeen}`).join('. ')
