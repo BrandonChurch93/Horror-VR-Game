@@ -30,9 +30,13 @@ ROUGH = True
 # 1.77 m up, 1.2 m long, between two posts 5 cm inside the outline's ends (z 35.25 and 36.45), each on a foot bar that
 # lies east to west on the floor. The hidden player stands 30 cm east of the rail's line (33.4, 35.85), between the
 # posts; nothing of the piece is nearer than 0.33 m to an eye 1.62 m up there. It joins `wood`.
-# The round settee (the map's `settee`: a circle 1.1 m across the half, 1.0 m high; row 17 of the table): one turned
-# shape in `plaster`, for cloth. A plinth 6 cm in from the outline, a seat 45 cm up and half a metre deep with a
-# rounded front, and a back that leans in from the seat to the map's height. Its top ends where the pedestal begins.
+# The round settee (the map's `settee`: a circle 1.1 m across the half, 1.0 m high; row 17 of the table), shaped so
+# that it reads as a seat (the lead's word of Dec 13, 12:38 AM MT: as one turned shape it read as a plinth under the
+# urn). A frame in `wood`: eight turned feet 15 cm tall, a rail round the seat's foot, a cap round the top of the
+# back. On it, in `plaster` for cloth: eight seat cushions side by side in a ring, each 23 cm thick and half a metre
+# deep with a rounded front and its two ends drawn in, so that a seam shows between two cushions; eight back cushions
+# over them that lean in to the cap; and four padded arms that lie on every second seam, so that the ring is four
+# seats for two. The floor shows under the rail between the feet. Its top ends where the pedestal begins.
 # The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16): one turned shape in
 # `plaster`, for stone, from the settee's top up: a round pedestal with a foot and a cap, and on it an urn with a
 # foot, a body, a neck, a lip and a lid, 2.40 m at its tip. Nothing of it is wider than the map's circle.
@@ -45,6 +49,128 @@ ROUGH = True
 OWN_FURNITURE = ('coats', 'settee', 'settee_post', 'ticket_desk', 'bench_l')
 OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'settee': 'rough', 'urn': 'rough',
        'ticket_desk': 'rough', 'bench': 'rough'}
+
+
+import math
+ROW, GAP = 3.0, 0.15       # a named patch is laid out in rows this long, with this much between two pieces (metres)
+LAID = {}                  # (patch, material) -> [where the next piece goes along its row, the row's foot, the row's height, its number]
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def pad(R, mat, name, grid, inside, keep):
+    """A cushion's skin: a grid of points (grid[i][k]: i along it, k across it) drawn as one rounded surface, shaded
+    round over the whole of it and with an edge at its ends, laid flat into the patch `name` of the light sheet.
+    inside: a point inside the cushion, so that the skin faces away from it.
+    keep = (cx, cz, r, top): every corner lies inside the map's circle and under its height."""
+    n, m = len(grid), len(grid[0])
+    sub = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+    dist = lambda a, b: math.sqrt(sum((a[q] - b[q]) ** 2 for q in range(3)))
+    for row in grid:
+        for p in row:
+            assert math.hypot(p[0] - keep[0], p[2] - keep[1]) <= keep[2] and -1e-9 <= p[1] <= keep[3], '%s leaves its outline at %r' % (name, (p,))
+
+    def normal(i, k):
+        a = sub(grid[min(i + 1, n - 1)][k], grid[max(i - 1, 0)][k])
+        b = sub(grid[i][min(k + 1, m - 1)], grid[i][max(k - 1, 0)])
+        c = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        ln = math.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2])
+        return (c[0] / ln, c[1] / ln, c[2] / ln)
+
+    mid = grid[n // 2][m // 2]
+    c = normal(n // 2, m // 2)
+    sign = 1.0 if sum(c[q] * (mid[q] - inside[q]) for q in range(3)) > 0 else -1.0
+    ns = [[tuple(sign * x for x in normal(i, k)) for k in range(m)] for i in range(n)]
+    along = [0.0]
+    for i in range(1, n):
+        along.append(along[-1] + max(dist(grid[i][k], grid[i - 1][k]) for k in range(m)))
+    across = [0.0]
+    for k in range(1, m):
+        across.append(across[-1] + max(dist(grid[i][k], grid[i][k - 1]) for i in range(n)))
+    cu, cv, off = place(name, mat, along[-1], across[-1])
+    for i in range(n - 1):
+        for k in range(m - 1):
+            idx = ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))
+            lay = [(cu + along[a], cv + across[b]) for a, b in idx]
+            want = tuple(sum(ns[a][b][q] for a, b in idx) for q in range(3))
+            R['S'].quad(mat, [grid[a][b] for a, b in idx], [(u + off[0], v + off[1]) for u, v in lay], want,
+                        ns=[ns[a][b] for a, b in idx], lay=lay, patch=name)
+
+
+def settee(R, f, q):
+    """The round settee as a seat (the head of this file). f: the map's circle and height; q: the pedestal's radius."""
+    cx, cz, r, h = f['cx'], f['cy'], f['r'], f['h']
+    assert r >= 1.1 and h >= 1.0 and q <= 0.36, 'the settee is made for the map\'s circle of 1.1 m and height of 1.0 m'
+    W, P = 'wood', 'plaster'
+    keep = (cx, cz, r, h)
+    at = lambda t, rad, y: (cx + rad * math.cos(t), y, cz + rad * math.sin(t))
+    seats, step = 8, math.pi / 4
+    for i in range(seats):                                   # the feet, one under the middle of each cushion
+        t = (i + 0.5) * step
+        R['lathe'](W, at(t, r - 0.13, 0.0), R['AY'], [(0.030, 0.0), (0.030, 0.02), (0.050, 0.05), (0.050, 0.08), (0.034, 0.11), (0.060, 0.15)], 8, True, True)
+    R['lathe'](W, (cx, 0.0, cz), R['AY'], [(r - 0.05, 0.15), (r - 0.05, 0.22), (r - 0.12, 0.245)], 32, True, True)      # the rail round the seat's foot
+    R['lathe'](W, (cx, 0.0, cz), R['AY'], [(0.43, h - 0.10), (0.50, h - 0.055), (0.50, h - 0.025), (0.46, h), (q - 0.03, h)], 32)       # the cap of the back
+    ss = (0.0, 0.04, 0.12, 0.30, 0.50, 0.70, 0.88, 0.96, 1.0)      # where a cushion's cross-sections stand along it
+    drawn = lambda s: max(0.0, 1.0 - min(s, 1.0 - s) / 0.14) ** 2  # how far a cushion is drawn in there: 1 at its ends
+    for i in range(seats):
+        t0 = i * step
+        seat, back = [], []
+        for s in ss:
+            t, d = t0 + s * step, drawn(s)
+            ro, top = r - 0.02 - 0.030 * d, 0.47 - 0.035 * d
+            seat.append([at(t, a, y) for a, y in ((ro - 0.06, 0.20), (ro, 0.275), (ro, top - 0.05), (ro - 0.02, top - 0.015),
+                                                  (ro - 0.07, top), (0.80, top + 0.004 * (1.0 - d)), (0.56, top))])
+            b = 0.035 * (1.0 - d)
+            back.append([at(t, a, y) for a, y in ((0.585 + 0.3 * b, 0.42), (0.570 + b, 0.56), (0.535 + b, 0.70), (0.500 + b, 0.84),
+                                                  (0.470 + 0.5 * b, h - 0.08), (0.44, h - 0.05))])
+        tm = t0 + 0.5 * step
+        pad(R, P, 'settee seat', seat, at(tm, 0.82, 0.33), keep)
+        pad(R, P, 'settee back', back, at(tm, 0.30, 0.70), keep)
+    for i in range(0, seats, 2):                             # an arm on every second seam: a roll on a narrow block
+        t = i * step
+        out, side = (math.cos(t), 0.0, math.sin(t)), (-math.sin(t), 0.0, math.cos(t))
+        ss2 = (0.0, 0.15, 0.5, 0.85, 1.0)
+        roll = []
+        for j in range(7):                                   # round over the top, from one side's foot to the other's
+            a = math.pi * j / 6
+            w_, up = 0.055 * math.cos(a), 0.055 * math.sin(a)
+            roll.append([(cx + out[0] * rad + side[0] * w_, y + up, cz + out[2] * rad + side[2] * w_)
+                         for rad, y in ((0.50, 0.640), (0.62, 0.640), (0.78, 0.625), (0.92, 0.605), (0.975, 0.585))])
+        foot = lambda j, rad, y: (cx + out[0] * rad + side[0] * (0.055 if j == 0 else -0.055), y, cz + out[2] * rad + side[2] * (0.055 if j == 0 else -0.055))
+        cols = ((0.50, 0.42), (0.62, 0.42), (0.78, 0.42), (0.92, 0.42), (0.975, 0.42))
+        grid = [[foot(0, rad, y) for rad, y in cols]] + roll + [[foot(6, rad, y) for rad, y in cols]]
+        pad(R, P, 'settee arms', grid, (cx + out[0] * 0.74, 0.55, cz + out[2] * 0.74), keep)
+        # its front end: a flat face, a half round over a block
+        e = 0.975
+        face = [[(cx + out[0] * e + side[0] * 0.055 * math.cos(math.pi * j / 6), 0.585 + 0.055 * math.sin(math.pi * j / 6), cz + out[2] * e + side[2] * 0.055 * math.cos(math.pi * j / 6)) for j in range(7)],
+                [(cx + out[0] * e + side[0] * 0.055 * math.cos(math.pi * j / 6), 0.42, cz + out[2] * e + side[2] * 0.055 * math.cos(math.pi * j / 6)) for j in range(7)]]
+        flat(R, P, 'settee arms', face, out, keep)
+
+
+def flat(R, mat, name, grid, want, keep):
+    """A flat face between two rows of points (grid[0][j] over grid[1][j]), in the patch `name`."""
+    dist = lambda a, b: math.sqrt(sum((a[q] - b[q]) ** 2 for q in range(3)))
+    w = sum(dist(grid[1][j], grid[1][j + 1]) for j in range(len(grid[1]) - 1))
+    hgt = max(dist(a, b) for a, b in zip(grid[0], grid[1]))
+    cu, cv, off = place(name, mat, w, hgt)
+    run = 0.0
+    for j in range(len(grid[0]) - 1):
+        g = dist(grid[1][j], grid[1][j + 1])
+        pts = [grid[1][j], grid[1][j + 1], grid[0][j + 1], grid[0][j]]
+        for p in pts:
+            assert math.hypot(p[0] - keep[0], p[2] - keep[1]) <= keep[2] and p[1] <= keep[3], '%s leaves its outline at %r' % (name, (p,))
+        lay = [(cu + run, cv), (cu + run + g, cv), (cu + run + g, cv + dist(grid[0][j + 1], grid[1][j + 1])), (cu + run, cv + dist(grid[0][j], grid[1][j]))]
+        R['S'].quad(mat, pts, [(u + off[0], v + off[1]) for u, v in lay], want, lay=lay, patch=name)
+        run += g
 
 
 def pieces(R):
@@ -81,9 +207,7 @@ def pieces(R):
     f, g = R['furn']('settee'), R['furn']('settee_post')
     assert abs(f['cx'] - g['cx']) < 1e-6 and abs(f['cy'] - g['cy']) < 1e-6, 'the urn stands at the settee\'s middle'
     r, h, q = f['r'], f['h'], g['r']
-    R['lathe'](P, (f['cx'], 0.0, f['cy']), R['AY'],
-               [(r - 0.06, 0.0), (r - 0.06, 0.30), (r, 0.33), (r, 0.42), (r - 0.03, 0.45), (r - 0.50, 0.45),       # plinth, seat
-                (r - 0.58, 0.60), (r - 0.62, h - 0.06), (r - 0.66, h), (q - 0.03, h)], 24)                          # the back
+    settee(R, f, q)
     top = g['h']
     R['lathe'](P, (g['cx'], h, g['cy']), R['AY'],
                [(q - 0.02, 0.0), (q - 0.02, 0.07), (q - 0.09, 0.11), (q - 0.09, 0.50), (q - 0.04, 0.54), (q - 0.04, 0.60),      # the pedestal
