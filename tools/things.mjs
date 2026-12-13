@@ -234,7 +234,7 @@ try {
           if (r.in && r.out) continue;                          // tried open in the first night already
           const m = await N.mark(), words = await N.stand([h.x, h.z], h.node, '^E: hide in here \\(' + esc(h.name));
           if (!words) { r.note = 'no words at the way in'; continue; }
-          const before = await view(h.code), litBefore = await flashOn();
+          const before = await view(h.code), litBefore = await flashOn(), wordsOutside = await N.G(() => window.__game.screen().promptAt);
           await tap('KeyE');
           // still on while getting in (null: the check did not catch the 1.2 s)
           const onGettingIn = await until(() => { const p = window.__game.night().player; if (p.gettingIn !== true) return false; window.__litIn = p.flashlight; return true; }, null, 3) ? await N.G(() => window.__litIn) : null;
@@ -248,6 +248,8 @@ try {
           // R63 (a), R116: in, the view looks from the spot to its look point (the way out, ex, ez, or the map's own `look`) and is level
           const after = await view(h.code); r.turn = { walkedInAt: before.off, off: after.off, pitch: after.pitch };
           const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4), getOut = (await N.prompt()) === 'E: get out';
+          // R234: where the hand's words stand inside (top and bottom, hundredths of the view's height), and where they stood outside
+          r.words = { outside: wordsOutside, inside: await N.G(() => window.__game.screen().promptAt) };
           if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
           await tap('KeyE');
           r.out = r.in && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
@@ -289,6 +291,15 @@ try {
       walkedInFacing: list.filter((r) => r.turn).map((r) => `${r.code} ${r.turn.walkedInAt}`).join(', '), failed: list.filter((r) => !turned.includes(r)).map((r) => ({ code: r.code, ...r.turn })) });
     const dark = list.filter((r) => r.light && r.light.before === true && r.light.gettingIn !== false && r.light.in === false && r.light.out !== true);
     say('once in a hiding spot the game has switched the flashlight off; it is on until then, and getting out leaves it off: every spot', dark.length === 23, { off: dark.length, of: 23, seenOnWhileGettingIn: list.filter((r) => r.light?.gettingIn === true).length, failed: list.filter((r) => !dark.includes(r)).map((r) => ({ code: r.code, ...r.light })) });
+    {
+      // R234: inside a spot the hand's words stand on the lower black, under the opening and clear of it (the black starts at the band's
+      // last number, config/rules.json stage.hide.band); outside a spot they stand where they always stood, the same place at every spot
+      const band = rules.stage.hide.band, under = list.filter((r) => r.words?.inside && r.words.inside[0] >= band[3] && r.words.inside[1] <= 100);
+      const out = list.filter((r) => r.words?.outside), same = out.filter((r) => Math.abs(r.words.outside[0] - out[0].words.outside[0]) <= 0.2 && r.words.outside[1] <= band[3]);
+      say('inside a hiding spot the hand\'s words stand on the lower black, under the opening and clear of it; outside a spot they stand where they stood: every spot (R234)', under.length === 23 && same.length === 23,
+        { under: under.length, of: 23, band, theBlackFrom: band[3], insideAt: [...new Set(list.filter((r) => r.words?.inside).map((r) => r.words.inside.join(' to ')))], outsideAt: [...new Set(out.map((r) => r.words.outside.join(' to ')))],
+          failed: list.filter((r) => !under.includes(r) || !same.includes(r)).map((r) => ({ code: r.code, ...r.words })) });
+    }
     say('F switches the flashlight on again inside a hiding spot, and getting out leaves it on', !!inside && inside.onInside === true && inside.afterGettingOut === true, inside ?? {});
     say('a spot shut for the night says so in its own words and does not let the player in', shut.length > 0 && shut.every((r) => r.refused), { tried: shut.length, refused: shut.filter((r) => r.refused).length, nights: seeds });
     record.parts.hides = { nights: seeds, spots: list };
