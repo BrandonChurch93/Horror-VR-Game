@@ -3,6 +3,9 @@
 //                                 Anything but the default is written to out/standcheck/<unit>-<setting>/
 //   --eye x,y,z --aim x,y,z [--fov 75]   one view of your own, named "spot", instead of the unit's judging views: this is
 //                                 how a grey-box room, which has no judging views, is checked (--unit room:dock ...)
+//   --body --eye x,z --at x,z [--kinds statue,lamplighter,listener] [--tier quest] [--label words]
+//                                 the same measure with the NIGHT'S OWN body (src/creatures/standins.js) and not the grey
+//                                 box's stand-in: see "--body" below
 // The look lock's check: "a creature in view can always be seen". For each fixed judging view of the unit
 // (config/judge.json), with the flashlight off, it stands a creature stand-in at the darkest place of the view where a
 // creature could stand, facing the camera, and measures how far it differs from what was behind it.
@@ -24,12 +27,14 @@ import * as THREE from 'three';
 import { args, ROOT } from './lib/harness.mjs';
 import { VIEWS } from '../src/world/views.js';
 
-const a = args({ unit: 'room:sculpture', view: '', kind: 'statue', at: '', w: 960, h: 540, samples: 6, tries: 4, tier: '', eye: '', aim: '', fov: 75, live: false, label: '', from: 0, only: '', wait: 45, wake: false });
+const a = args({ unit: 'room:sculpture', view: '', kind: 'statue', at: '', w: 960, h: 540, samples: 6, tries: 4, tier: '', eye: '', aim: '', fov: 75, live: false, label: '', from: 0, only: '', wait: 45, wake: false, body: false, kinds: 'statue,lamplighter,listener' });
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+// the setting in plain words, for the title line of a picture (a picture may go to someone who does not know the settings' names)
+const plain = (t) => ({ quest: 'the Play setting for the headset', desktop: 'the Play setting for a desktop', film: 'the Film setting' })[t] ?? `setting ${t}`;
 const cfg = read('config/judge.json'), MAP = read('data/map.json'), look = read('config/showcase.json').look;
 const tier = a.tier || cfg.tier;
 const own = a.eye && a.aim ? { spot: { take: 'spot', eye: String(a.eye).split(',').map(Number), aim: String(a.aim).split(',').map(Number), fov: Number(a.fov) } } : null;
-const unit = own ? { stills: own } : cfg.units[a.unit];
+const unit = own ? { stills: own } : a.body ? { stills: {} } : cfg.units[a.unit];
 if (!unit) { console.error('no such unit in config/judge.json: ' + a.unit + ' (give --eye and --aim for a view of your own)'); process.exit(1); }
 const roomId = String(a.unit).split(':')[1], room = MAP.rooms.find((r) => r.id === roomId);
 if (!room) { console.error('no such room in data/map.json: ' + roomId); process.exit(1); }
@@ -55,6 +60,84 @@ const still = (eye, aim, fov, out, more = []) => {
 };
 const py = (...v) => JSON.parse(execFileSync('python3', ['tools/standcheck.py', ...v.map(String)], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').pop());
 const bright = ['--look.exposure', String(look.exposure * 15)];
+
+// --body: the measure of the grey box's stand-in (how far the figure differs from what was behind it), taken of the night's
+// own body in live play. A night is started, F puts the flashlight out, the player is stood at --eye facing --at
+// (window.__game.put: the eye is at the rules' height and field of view, so a height in --eye is not read), and each kind in
+// turn is stood at --at facing the eye (window.__game.stand, the night builder's hook for tests, R111), drawn, left out of
+// the picture (window.__game.leaveOut), and the picture drawn again twice. The night is opened twice, at the look's exposure
+// and at fifteen times it: as above, the figure's pixels are found in the bright pair and the measures are taken from the
+// other. A night moves by itself (dust, a lamp's flicker), which a still does not: the two pictures without the figure are
+// compared the same way and the share of the figure's box that changed by itself is written beside the measures
+// (`boxChangedByItself`), so that a number can be told from that.
+// Written to out/standcheck/body-<setting>[-<label>]/: <kind>.jpg (as the stills' sheet), the pictures, and record.json.
+//   node tools/standcheck.mjs --body --tier quest --eye 6,4 --at 6,9 --label dock-lamp
+if (a.body) {
+  const { serve, launch, openGame } = await import('./lib/harness.mjs');
+  const RULES = read('config/rules.json'), eyeH = RULES.hand.eye, fovL = RULES.hand.fov;
+  if (!read('config/measure.json').tiers.includes(tier)) { console.error('--body is live play: --tier is one of ' + read('config/measure.json').tiers.join(', ')); process.exit(1); }
+  const e = String(a.eye).split(',').map(Number), at = String(a.at).split(',').map(Number), ex = e[0], ez = e[e.length - 1];
+  if (!(e.length >= 2 && at.length === 2 && [ex, ez, ...at].every(Number.isFinite))) { console.error('--body needs --eye x,z and --at x,z'); process.exit(1); }
+  const ID = { statue: 'statue', lamplighter: 'lamp', listener: 'listener' }, ORDER = ['statue', 'lamp', 'listener'];
+  const kinds = String(a.kinds).split(',').filter(Boolean);
+  for (const k of kinds) if (!ID[k]) { console.error('--kinds is a list of ' + Object.keys(ID).join(', ')); process.exit(1); }
+  // the box each body is looked for in: its height on the map and a half-width that holds the widest of it
+  const TALL = Object.fromEntries(MAP.creatures.map((c) => [c.id, c.tall])), HALF = { statue: 0.45, lamp: 0.45, listener: 0.6 };
+  const roomAt = MAP.rooms.find((r) => r.rects.some(([x0, z0, x1, z1]) => at[0] >= x0 && at[0] < x1 && at[1] >= z0 && at[1] < z1))?.id ?? null;
+  const out = path.join('out/standcheck', 'body-' + tier + (a.label ? '-' + a.label : ''));
+  fs.mkdirSync(path.join(ROOT, out), { recursive: true });
+  const site = await serve({ dist: !!a.dist }), browser = await launch(), W = Number(a.w), H = Number(a.h);
+  const dist = Math.hypot(at[0] - ex, at[1] - ez), files = {}, pageErrors = [];
+  let size = null;
+  try {
+    for (const [name, more] of [['', {}], ['-bright', { 'look.exposure': look.exposure * 15 }]]) {
+      const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: 1, tier, tune: 0, ...more }, { width: W, height: H });
+      await page.evaluate(() => window.__game.start());
+      await page.waitForFunction(() => window.__game.night()?.step > 2, null, { timeout: 120000 });
+      await page.keyboard.press('KeyF');
+      await page.waitForFunction(() => window.__game.night().player.flashlight === false, null, { timeout: 120000 });
+      if (!await page.evaluate(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [ex, ez, at[0], at[1]])) throw new Error(`the player cannot be stood at ${ex}, ${ez}`);
+      // a picture of the game's own loop, copied straight after it is drawn (two pictures on, so that what was asked is in it)
+      const snap = async (file) => {
+        const got = await page.evaluate(() => new Promise((res) => { let n = 3; const f = () => { if (--n > 0) return requestAnimationFrame(f); const c = document.querySelector('canvas'); res({ png: c.toDataURL('image/png'), w: c.width, h: c.height }); }; requestAnimationFrame(f); }));
+        fs.writeFileSync(path.join(ROOT, out, file), Buffer.from(got.png.split(',')[1], 'base64')); size = [got.w, got.h];
+        return path.join(out, file);
+      };
+      for (const k of kinds) {
+        const id = ID[k], i = ORDER.indexOf(id);
+        const yes = await page.evaluate(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [id, at[0], at[1], ex, ez]);
+        if (yes !== true) throw new Error(`the night would not stand the ${k} (it has woken, or the night is over)`);
+        const f = files[k] ??= {};
+        f['with' + name] = await snap(`${k}${name}.png`);
+        f.drawnAt ??= await page.evaluate((i) => window.__game.screen().creatures[i], i);
+        await page.evaluate((i) => window.__game.leaveOut(i, true), i);
+        f['empty' + name] = await snap(`${k}-empty${name}.png`);
+        f['again' + name] = await snap(`${k}-empty-again${name}.png`);
+        await page.evaluate((i) => window.__game.leaveOut(i, false), i);
+        await page.evaluate((id) => window.__game.stand(id), id);                       // let go: the next one is alone in the picture
+      }
+      pageErrors.push(...errors); await page.close();
+    }
+  } finally { await browser.close(); await site.close(); }
+  const cam = new THREE.PerspectiveCamera(fovL, size[0] / size[1], 0.05, 200);
+  cam.position.set(ex, eyeH, ez); cam.lookAt(at[0], eyeH, at[1]); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  const px = (x, y, z) => { const q = new THREE.Vector3(x, y, z).project(cam); return [(q.x + 1) / 2 * size[0], (1 - q.y) / 2 * size[1]]; };
+  const rows = [];
+  for (const k of kinds) {
+    const id = ID[k], f = files[k], foot = px(at[0], 0, at[1]), top = px(at[0], TALL[id] + 0.1, at[1]);
+    const wpx = HALF[id] / (dist * Math.tan(fovL * Math.PI / 360)) * (size[1] / 2);
+    const rect = [Math.round(foot[0] - wpx), Math.round(top[1]), Math.round(foot[0] + wpx), Math.round(foot[1])];
+    const m = py('measure', f.empty, f.with, f['empty-bright'], f['with-bright'], JSON.stringify(rect), path.join(out, `${k}.jpg`),
+      `live play, ${plain(tier)}, flashlight off: empty, and with the night's own ${k} at x ${at[0]}, z ${at[1]}, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`);
+    const noise = py('shown', f.empty, f.again, JSON.stringify(rect)), noiseB = py('shown', f['empty-bright'], f['again-bright'], JSON.stringify(rect));
+    const row = { tier, kind: k, body: "the night's own (src/creatures/standins.js)", room: roomAt, place: { x: at[0], z: at[1], metresFromEye: +dist.toFixed(2) }, eye: [ex, eyeH, ez], fov: fovL,
+      picture: size.join('x'), box: rect, drawnAt: f.drawnAt?.at ?? null, shown: f.drawnAt?.shown ?? null, ...m, boxChangedByItself: { asDrawn: noise.share, atFifteenTimesTheExposure: noiseB.share } };
+    rows.push(row); console.log(JSON.stringify(row));
+  }
+  if (pageErrors.length) console.log(JSON.stringify({ errors: pageErrors }));
+  fs.writeFileSync(path.join(ROOT, out, 'record.json'), JSON.stringify({ what: "the night's own bodies in live play, flashlight off: each against the same picture without it", tier, size: size.join('x'), rows, errors: pageErrors }, null, 2) + '\n');
+  process.exit(pageErrors.length ? 1 : 0);
+}
 
 // --live: the night's own stand-ins (src/creatures/standins.js) in live play, on the Play settings. The page is opened in
 // live mode, a night is started, F puts the flashlight out, and for each creature that is shown (window.__game.screen()
@@ -127,7 +210,7 @@ if (a.live) {
       const whole = [foot[0] - 1.3 * perM, px(c2.at[0], c2.at[1] + TALL[name] + 0.3, c2.at[2])[1], foot[0] + 1.3 * perM, foot[1] + 0.2 * perM].map(Math.round);
       const wide = [foot[0] - 0.35 * perM, yTop, foot[0] + 0.35 * perM, yLow].map(Math.round);
       const m = py('beside', shot, JSON.stringify(core), JSON.stringify(sides), JSON.stringify(whole), path.join(out, name + '.jpg'),
-        `live play, setting ${t}, flashlight off: the night's ${name} stand-in, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`, JSON.stringify(wide));
+        `live play, ${plain(t)}, flashlight off: the night's own ${name}, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`, JSON.stringify(wide));
       return { tier: t, creature: name, at: c2.at, eye: [put.x, put.z], metresFromEye: +dist.toFixed(2), movedWhileDrawn: moved, room: MAP.rooms.find((r) => r.rects.some(([x0, z0, x1, z1]) => c2.at[0] >= x0 && c2.at[0] < x1 && c2.at[2] >= z0 && c2.at[2] < z1))?.id, flashlight: got.flashlight, ...m };
     };
     const say = (r) => { rows.push(r); console.log(JSON.stringify(r)); };
@@ -199,7 +282,7 @@ for (const [id, v] of Object.entries(unit.stills)) {
     tried.push({ x: p.x, z: p.z, boxMean: p.mean ?? null, shareOfBoxFilled: shown.share });
     if (shown.share < 0.12 && !a.at) continue;                                    // hidden behind something: the next darkest
     still(eye, aim, fov, withF, stand);
-    const m = py('measure', base, withF, baseB, withB, JSON.stringify(rect), path.join(dir, `${id}-${a.kind}.jpg`), `${a.unit}, setting ${tier}, view ${id}, flashlight off: empty, and with the ${a.kind} stand-in at x ${p.x}, z ${p.z}`);
+    const m = py('measure', base, withF, baseB, withB, JSON.stringify(rect), path.join(dir, `${id}-${a.kind}.jpg`), `${a.unit}, ${plain(tier)}, view ${id}, flashlight off: empty, and with a plain test figure the size of the ${a.kind} at x ${p.x}, z ${p.z}`);
     done = { view: id, tier, kind: a.kind, place: { x: p.x, z: p.z, metresFromEye: +p.dist.toFixed(2) }, box: rect, tried, ...m };
     break;
   }
