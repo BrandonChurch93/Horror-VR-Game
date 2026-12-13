@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Mesher } from './mesher.js';
 import { floorLit, STAND_IN_DECAY, STAND_IN_WINDOW } from '../core/play.js';
 import ROOMS from '../../data/rooms.json';
+import SHOW from '../../config/showcase.json';
 
 // The whole museum at true size from data/map.json, as plain shapes. Every finished room replaces its part of this.
 // Map x runs across the building, map y runs back to front and becomes world z. Up is world y.
@@ -281,6 +282,26 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   put(moon, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending }), 'moonlight', false, false);
   put(glow, new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(0.5, 0.5, 0.5) }), 'glow', false, false);
 
+  // Where a glowing thing's light stands. The map gives the thing's middle (M.glows). In a piece of furniture that is
+  // taller than the light stands, that is inside the piece: the light casts no shadow, so it lit the built front's
+  // ledges from behind (the Staff room's vending machine, request R215). Such a light stands GLOW.out metres in front
+  // of the piece's lit panel instead, by the panel's own rule above (the long face that looks into the room), and has
+  // GLOW.strength: out in the room it lights more of the room than it did from inside the piece, and the room must not
+  // read brighter for it (the lead, Dec 13). A low piece (the Office's desk, 0.75 m) keeps the map's place and the
+  // strength it had: its light is over it already. glowOut gives the new place, or nothing where the map's place stays.
+  const GLOW_UP = 1.3, GLOW = SHOW.look.standInGlow;
+  const glowOut = (g) => {
+    const f = M.furn.find((q) => q.glow && q.shape === 'rect' && q.h > GLOW_UP && g.x > q.x0 && g.x < q.x1 && g.y > q.y0 && g.y < q.y1);
+    if (!f) return null;
+    const cx = (f.x0 + f.x1) / 2, cz = (f.y0 + f.y1) / 2;
+    const open = (x, z) => RID[f.room].rects.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+    if (f.y1 - f.y0 > f.x1 - f.x0) {
+      const lo = open(f.x0 - 0.3, cz), hi = open(f.x1 + 0.3, cz);
+      return lo === hi ? null : [hi ? f.x1 + GLOW.out : f.x0 - GLOW.out, cz];
+    }
+    const lo = open(cx, f.y0 - 0.3), hi = open(cx, f.y1 + 0.3);
+    return lo === hi ? null : [cx, hi ? f.y1 + GLOW.out : f.y0 - GLOW.out];
+  };
   // one cool, shadowless light under each window and at each glowing thing. These stand-ins shine through walls,
   // so one that would reach into a finished room is left out: a finished room holds its small lights in its bake.
   // A room of the rough pass does not count here: each of these lights reaches a long way (the west corridor window's
@@ -305,8 +326,9 @@ export function buildGreybox(M, { finished = [], built = [], scanned = [] } = {}
   }
   for (const g of M.glows) {
     if (reaches(g.x, g.y, 7)) continue;
-    const p = new THREE.PointLight(0xbfe3ff, 1.6, 7, 1.8);
-    p.position.set(g.x, 1.3, g.y);
+    const at = glowOut(g);
+    const p = new THREE.PointLight(0xbfe3ff, at ? GLOW.strength : 1.6, 7, 1.8);
+    p.position.set(at ? at[0] : g.x, GLOW_UP, at ? at[1] : g.y);
     lights.add(p);
   }
   // a rough room's surfaces know these lights by their fall-off and take them only from inside their own walls;
