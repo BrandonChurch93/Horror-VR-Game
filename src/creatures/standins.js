@@ -57,14 +57,15 @@ function statue(H, S) {
   const joints = [], joint = (name, x, y, z, parent) => { const j = new THREE.Bone(); j.name = name; j.position.set(x, y, z); parent.add(j); joints.push(j); return j; };
   // shapes: what hangs from which joint, for the mesh and for whoever measures the figure (tools/eyeclear.mjs, the VR check):
   // its name, its joint's name (`joint`) and the joint itself (`on`), a box's width, height and depth or a ball's three half
-  // widths, and where its middle is from the joint. Each shape is a closed skin of its own; the eight are not welded into one.
+  // widths, and where its middle is from the joint. One shape to a joint (nine joints: the neck carries none). Each shape is a
+  // closed skin of its own; the eight are not welded into one.
   const shapes = [], CLOTH = [0.05, 0.75, 0], METAL = [0.18, 0.75, 1], HEAD = [0.18, 0.6, 1];
   const box = (name, j, w, h, d, y, part) => shapes.push({ name, on: j, box: [w, h, d], at: [0, y, 0], geo: new THREE.BoxGeometry(w, h, d).translate(0, y, 0), part });
   const body = joint('body', 0, hip, 0, root);                                              // leans and sways from the hips
   box('body', body, 0.36, sh - hip + 0.04, 0.2, (sh - hip) / 2, CLOTH);
   const neck = joint('neck', 0, sh - hip + 0.04, 0, body), head = joint('head', 0, H - sh - 0.24, 0, neck);
   shapes.push({ name: 'head', on: head, ball: [0.13, 0.2, 0.15], at: [0, 0, 0], geo: new THREE.SphereGeometry(1, 16, 12).scale(0.13, 0.2, 0.15), part: HEAD });
-  const arms = [-1, 1].map((sx, k) => { const a = joint('arms ' + k, sx * 0.225, sh - hip - 0.03, 0, body); box('arms ' + k, a, 0.075, sleeve, 0.09, -sleeve / 2, CLOTH); box('hands ' + k, a, S.hand[0], S.hand[1], S.hand[2], -reach + S.hand[1] / 2, METAL); return a; });
+  const arms = [-1, 1].map((sx, k) => { const a = joint('arms ' + k, sx * 0.225, sh - hip - 0.03, 0, body); box('arms ' + k, a, 0.075, sleeve, 0.09, -sleeve / 2, CLOTH); box('hands ' + k, joint('hands ' + k, 0, 0, 0, a), S.hand[0], S.hand[1], S.hand[2], -reach + S.hand[1] / 2, METAL); return a; });   // a hand has a joint of its own, at the shoulder and never turned, so each joint carries one shape and gives it its name
   const legs = [-1, 1].map((sx, k) => { const l = joint('legs ' + k, sx * 0.085, hip, 0, root); box('legs ' + k, l, 0.11, hip, 0.13, -hip / 2, CLOTH); return l; });
   // as it stands at rest: every shape is moved from its joint's frame into the figure's, and the joints are bound as they stand
   root.updateMatrixWorld(true);
