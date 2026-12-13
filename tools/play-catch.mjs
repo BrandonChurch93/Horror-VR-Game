@@ -46,6 +46,7 @@ export async function run(ctx, opt = {}) {
 
   // one page at a time unless --jobs says more: with three at once on four cores a picture or a page ran into the browser's
   // own 30 s limit and the line did not run (my machine, Dec 12; the night builder's, Dec 13)
+  // (one page at a time: 32 minutes for the six nights on desktop on four cores, measured Dec 12 with --jobs 1 and Dec 13 by default)
   const results = await pool(jobs, opt.jobs ?? 1, async ({ c, way }) => {
     const seed = opt.seed ?? firstOf(c.id), o = { seed, way, wakesFirst: c.id };
     // a page that does not open is a line that did not run, said as such, not the end of the whole run
