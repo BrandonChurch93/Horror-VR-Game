@@ -1029,7 +1029,7 @@
  },
  "sculpture": {
   "air": {
-   "bytes": 41251,
+   "bytes": 41245,
    "cells": [
     20,
     7,
@@ -1041,8 +1041,8 @@
     30
    ],
    "one": "rooms/sculpture_air1.exr",
-   "room_sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
-   "sha256": "cea57023da23ba05bb2fdb2cae141625d384f082442c67e7e4a63ca9eaf9d850",
+   "room_sha256": "75578ab02e8fcf28bbda4f13e4422be957c964e5c4c5c8f61b889d80b01b096f",
+   "sha256": "8b461987891965d8aa174c9571f32e1e96999dc3b60f736f003d4066350d11ca",
    "size": [
     20,
     6.41667,
@@ -1062,14 +1062,14 @@
    "plinth6",
    "scaffold"
   ],
-  "bytes": 1931488,
+  "bytes": 1930112,
   "file": "rooms/sculpture.glb",
   "light": {
-   "bytes": 2947640,
+   "bytes": 2947625,
    "one": "rooms/sculpture_light1.exr",
-   "room_sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
+   "room_sha256": "75578ab02e8fcf28bbda4f13e4422be957c964e5c4c5c8f61b889d80b01b096f",
    "samples": 64,
-   "sha256": "79356e21f8825349df035465643074c8de114a1cf4a5f7cab52114fc76ae268b",
+   "sha256": "844513b35aa9dfda257ec590563efd2fe9b8fab7ab9b47864ef0788dd33103c7",
    "size": 1024
   },
   "parts": [
@@ -1099,7 +1099,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
+  "sha256": "75578ab02e8fcf28bbda4f13e4422be957c964e5c4c5c8f61b889d80b01b096f",
   "shape": {
    "box": [
     0.15,
@@ -1113,12 +1113,12 @@
    "skirt": 0.34
   },
   "wear": {
-   "bytes": 2040199,
+   "bytes": 2041155,
    "file": "rooms/sculpture_wear.png",
    "reach": 0.35,
-   "room_sha256": "269c79a029770b41b7426e4323d572eebb563a62896c5bf300a901546fdcf5be",
+   "room_sha256": "75578ab02e8fcf28bbda4f13e4422be957c964e5c4c5c8f61b889d80b01b096f",
    "samples": 32,
-   "sha256": "7456d226b6a70efa927113de19bf1d15f4e1b5c247c506a48848a26d00e373af",
+   "sha256": "09a820856562184d6abdbdbe14946fe9a6d8f1bb9a4bdc4d4f09314e59c6f582",
    "size": 2048,
    "wide": 0.06
   }

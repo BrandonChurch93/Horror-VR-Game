@@ -1111,7 +1111,11 @@ def crate(mat, f):
 
     for i in range(n):
         a = lo + i * (bh + gap)
-        plank(mat, ax, a, az, bx, a + bh, az + t, 0.003, 'xX', turn=True, show='z', sheet=xy('north', 'z'))
+        if i == 7:                                          # one board of the north wall left out: the way to look out
+            global planks
+            planks += 1                                      # the boards after it keep their places on the scan
+        else:
+            plank(mat, ax, a, az, bx, a + bh, az + t, 0.003, 'xX', turn=True, show='z', sheet=xy('north', 'z'))
         plank(mat, ax, a, bz - t, bx, a + bh, bz, 0.003, 'xX', turn=True, show='Z', sheet=xy('south', 'Z'))
         plank(mat, ax, a, az + t, ax + t, a + bh, bz - t, 0.003, 'zZ', turn=True, show='x', sheet=zy('west', 'x'))
         plank(mat, bx - t, a, az + t, bx, a + bh, bz - t, 0.003, 'zZ', turn=True, show='X', sheet=zy('east', 'X'))
@@ -1346,7 +1350,7 @@ def scaffold(f):
         plank('boards', sx[0] - 0.066, deck, a, sx[1] + 0.066, deck + 0.038, a + bw, 0.003, '', turn=True, show='y')
     edge = off + r + 0.006                                   # the sheets lie just outside the outermost tubes
     return sheets('cloth', sx[0] - edge, sz[0] - edge, sx[1] + edge, sz[1] + edge, levels[2] + r + 0.006,
-                  seam_z=(z0 + z1) / 2, rip_z=(z0 + z1) / 2 + 0.58)
+                  seam_z=(z0 + z1) / 2, rip_z=(z0 + z1) / 2 + 0.58, rip=(0.75, 1.86, 0.10))
 
 
 SCAFFOLD = None
