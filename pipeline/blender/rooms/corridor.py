@@ -3,12 +3,18 @@
 # cornice, a lino floor, eight doors (five to the back rooms, three to the galleries) and a window in each end
 # wall, which the builder cuts and cases. The map's two pairs of fire doors, held open, are still the grey box's
 # flat leaves on the wall face; the builder knows where each leaf lies and keeps the skirting clear of it (README,
-# The grey-box's flat doors). No lamp: the corridor has its two windows. The cleaner's cupboard (the
+# The grey-box's flat doors). The corridor has its two windows, 60 m apart, and one night light (below). The cleaner's cupboard (the
 # hiding spot H8), the stacked chairs and the crates are plain solids in oak; the cleaning cart and the riser
 # cupboard (the hiding spot H10) are plain solids in the painted metal; the trolley under its dust sheet (the
 # hiding spot H9) is a plain block in the wall's plaster.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
+# One night light (request R195, a try for the lead's ruling, Dec 12, 2026): beside D2, the door to Storage, 11 m west
+# of the trolley (the hiding spot H9). From under the trolley's sheet the view looks west down the corridor, and a
+# figure that stands 3 m or 6 m off on that line had nothing lit behind it: the two windows are 32 m and 27 m away.
+# The light's pool on the floor in front of D2 lies behind that line. Its colour and strength are the kind's own
+# (config/showcase.json, look.lamps.night); nothing is set here.
+LAMPS = [{'kind': 'night', 'door': 'D2'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'camera_bracket': 'rough'}
