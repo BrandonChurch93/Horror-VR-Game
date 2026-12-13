@@ -12,10 +12,16 @@
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
-# the room stays dark first). The room's picture shows no small lamp of its own. It stands over D5, the door to
-# the corridor: the door straight ahead of the gap between the boilers (the hiding spot H7; the west boiler hides
-# D9 from there, and D9 has the Staff room's night light on its other side).
-LAMPS = [{'kind': 'night', 'door': 'D5'}]
+# the room stays dark first). The room's picture shows no small lamp of its own. It hangs on the south wall beside
+# D5, the door to the corridor, 3.0 m up (as high as it hung over that door until Dec 13) and 1.4 m west of the
+# door's middle: straight ahead of the gap between the boilers (the hiding spot H7), in the middle of the slot the
+# gap's view is. The lead's order R260 of Dec 13, 2026 and its ruling of 2:56 PM MT: what counts at H7 is that a
+# creature before the gap's mouth can be made out from inside, and "a dark figure needs lit floor or wall behind it
+# along its height". Over D5 the light stood at the left edge of that slot, and a figure in the slot stood before
+# the unlit wall: the Statue's stand-in was made out by 36 squares at 3 m and 10 at 6 m (desktop; 50 and 16 on the
+# Quest setting); with the light straight ahead by 285 and 155 (323 and 172). MEASURED Dec 13 with the checker's
+# line `hidesee`. (The west boiler hides D9 from the gap, and D9 has the Staff room's night light on its other side.)
+LAMPS = [{'kind': 'night', 'at': (53.6, 3.0, 9.69)}]
 # The loose floor grating (the noise maker N11) is shaped here, not as the builder's plain slab: a frame with bars
 # across it, inside the map's outline and height of it (2 cm), in the room's painted metal.
 # The two boilers, the chiller, the water tank and the bench are the large furniture of the rough pass (the lead's
