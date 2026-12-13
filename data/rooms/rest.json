@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 4598,
+  "bytes": 4624,
   "cells": [
    6,
    4,
@@ -12,8 +12,8 @@
    35
   ],
   "one": "rooms/rest_air.exr",
-  "room_sha256": "9eda67ac3d4e2b99d6e5b26ce0d8c57543e4fdc69f9f6bffa3a496230e3d54ee",
-  "sha256": "d741a15eaa3b9726b2c3f8288ff7ee35937e44f28b1447058ce31a87a8a5dd8a",
+  "room_sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
+  "sha256": "e697e3229cd4ba2b4cfc0a411b54da7cce927d601dc6ab09b582a9ece265cb4f",
   "size": [
    6,
    3.33333,
@@ -24,7 +24,7 @@
   "sinks",
   "stalls"
  ],
- "bytes": 66912,
+ "bytes": 91000,
  "cover": 0.3,
  "file": "rooms/rest.glb",
  "lamps": [
@@ -41,20 +41,22 @@
   }
  ],
  "light": {
-  "bytes": 702369,
+  "bytes": 670507,
   "one": "rooms/rest_light.exr",
-  "room_sha256": "9eda67ac3d4e2b99d6e5b26ce0d8c57543e4fdc69f9f6bffa3a496230e3d54ee",
+  "room_sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
   "samples": 64,
-  "sha256": "3f38db71ff40112b69ae27d18c1449868c2319e0ef486bb72fcb45392ceb0a90",
+  "sha256": "ac62b973e6e5fcc3ea3c661131490c53a105c2314c0833285a4080a085c2e4cc",
   "size": 512
  },
  "own": {
   "hand_dryer": "rough",
   "mirror": "stand-in",
-  "sinks": "rough"
+  "sinks": "rough",
+  "stalls": "rough"
  },
  "own_furniture": [
-  "sinks"
+  "sinks",
+  "stalls"
  ],
  "parts": [
   "floor",
@@ -74,7 +76,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "9eda67ac3d4e2b99d6e5b26ce0d8c57543e4fdc69f9f6bffa3a496230e3d54ee",
+ "sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
  "shape": {
   "box": [
    34.15,
