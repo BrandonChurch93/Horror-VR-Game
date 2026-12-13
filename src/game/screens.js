@@ -18,6 +18,7 @@ export function buildScreens(projectName, hideView) {
     const V = (hideView.byKind && hideView.views?.[kind]) || hideView, [b0, b1, b2, b3] = V.band, dim = `rgba(0,0,0,${V.dim})`;
     const g = `linear-gradient(${V.upright ? 'to right,' : ''}#000 0,#000 ${b0}%,${dim} ${b1}%,${dim} ${b2}%,#000 ${b3}%,#000 100%)`;
     if (g !== hideIs) { hideIs = g; hide.style.background = g; }
+    return V;
   };
   hideLook();
   const black = el('div', 'position:absolute;inset:0;background:#000;opacity:0');
@@ -26,6 +27,19 @@ export function buildScreens(projectName, hideView) {
   const prompt = el('div', GROUND + ';bottom:16%');
   const said = el('div', GROUND + ';bottom:22%;color:#e6c79a');
   const show = (e, text) => { set(e, text); e.style.display = text ? 'block' : 'none'; };
+  // R234: inside a hiding spot the two lines stand on the black, not on the opening. The hand's words stand in the middle of the
+  // lower black, under the opening, always; the line that was said in the middle of the upper black. Both places come from the
+  // band's own numbers (the black from, the black down to), so a change of the band moves the lines with it. Where a spot's look
+  // has no black below or above (a gap down the view, or no black at all: stage.hide.byKind), that line stays where it stands
+  // outside a spot.
+  let linesAre = '';
+  const lineAt = (e, mid, home) => { const s = e.style; if (mid === null) { s.top = 'auto'; s.bottom = home + '%'; s.transform = 'translateX(-50%)'; } else { s.top = mid + '%'; s.bottom = 'auto'; s.transform = 'translate(-50%,-50%)'; } };
+  const lines = (k, V) => {
+    const in_ = k > 0 && !V.upright, under = in_ && V.band[3] < 100 ? (V.band[3] + 100) / 2 : null, over = in_ && V.band[0] > 0 ? V.band[0] / 2 : null, key = under + ' ' + over;
+    if (key !== linesAre) { linesAre = key; lineAt(prompt, under, 16); lineAt(said, over, 22); }
+  };
+  // where a line stands: its top and its bottom in hundredths of the view's height from the top (null while it is not shown; for tests)
+  const span = (e) => { if (e.style.display === 'none') return null; const r = e.getBoundingClientRect(), h = root.getBoundingClientRect().height || 1; return [+(r.top / h * 100).toFixed(1), +(r.bottom / h * 100).toFixed(1)]; };
   // the closing words at dawn stand on the same dark ground, low in the view and clear of the bright window of the front doors, and over
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
   const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
@@ -51,15 +65,17 @@ export function buildScreens(projectName, hideView) {
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
-    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { hideLook(kind); hide.style.opacity = k; },
+    black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { lines(k, hideLook(kind)); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
     // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
     // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when
     // they are not showing) and closing: are they showing; black: 0 to 1; hidden: 0 to 1, how dark the hiding slit is; dot: 0 to 1
+    // promptAt, saidAt: where the two lines stand, top and bottom in hundredths of the view's height (null while not shown)
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
       return { title: up, name: name.textContent, last: last.textContent, start: start.textContent, help: help.textContent.split('\n'), prompt: prompt.textContent, said: said.textContent,
-        words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity) };
+        words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
+        promptAt: span(prompt), saidAt: span(said) };
     },
   };
 }

@@ -1,0 +1,3 @@
+To /root/sound_builder (the sound builder), low priority. Copy kept by the lead, word for word.
+
+Lead to the sound builder, 12:31 PM MT, Dec 13. Low. Step 12, the stand-in sound, is ticked at 12:31 PM MT: the lead's own `npm run sound:check` on the tree of 395aee1 ran from 11:54:01 AM to 12:19:30 PM MT (1,529 s) and ended with exit 0, 71 PASS lines, no FAIL, and the closing line `sound:check PASS: 71 of 71 lines pass. Numbers in out/sound-check.json. Nothing here was heard by anyone.`; your table of this morning is the measure from the other hand. That nothing was heard by anyone, and that Brandon judges the sound by ear from the clips Sound 02 to 07, stays said in every status. Nothing new is asked of you by this mail.
