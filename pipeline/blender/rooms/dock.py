@@ -37,6 +37,7 @@ LINE = 1.75                # a piece that stops sight stays closed to its outlin
 ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
 LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
 THIN, WIDE = 0.12, 0.16    # a step of a grid narrower than THIN is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
+EDGE, INSET = 0.08, 0.05   # a block's face narrower than EDGE takes its light along a line INSET inside a roomier face of the block (metres)
 
 
 def place(name, mat, w, h):
@@ -62,11 +63,16 @@ def box_of(f):
 
 def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
     """A block at any angle, as the builder's obox (middle c, three axes at right angles, half its size along each;
-    skip names the faces left out), but all its faces join the patch `name` of the light sheet. A face thinner than a
-    texel (a board's edge) has no texel of its own and takes its light from the faces of the same piece that lie beside
-    it in the patch: laying those out wider, as cells() does, was tried and cost the whole room's sheet its fineness
-    (12.94 texels a metre fell to 11.27), so it is not done."""
+    skip names the faces left out), but all its faces join the patch `name` of the light sheet.
+
+    A face narrower than EDGE (a board's edge or end) would hold no texel of the sheet and would take the light of
+    whatever lies beside it there: the end of one pallet board came out pale that way. Such a face is given no room
+    of its own. It takes the light along a line a little inside a face of the same block that has room (the builder's
+    own way for an eased edge): the face it meets at an edge, or, where only the face across from it has room, that
+    face's middle line. A block whose faces are all narrow (a pallet's foot board) has its longest face laid out WIDE
+    wide, and that one holds the others."""
     axes, half = (ax, ay, az), (hx, hy, hz)
+    faces = []
     for a in range(3):
         b, d = (a + 1) % 3, (a + 2) % 3
         for sign, nm in ((-1, 'xyz'[a]), (1, 'XYZ'[a])):
@@ -74,15 +80,47 @@ def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
                 continue
             s = [0, 0, 0]
             s[a] = sign
-            pts = []
+            pts, cs = [], []
             for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                 s[b], s[d] = sb, sd
+                cs.append(tuple(s))
                 pts.append(tuple(c[q] + sum(axes[m][q] * s[m] * half[m] for m in range(3)) for q in range(3)))
             held(pts, keep, name)
-            w, h = 2 * half[b], 2 * half[d]
-            u, v, off = place(name, mat, w, h)
-            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
-            R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay, patch=name)
+            faces.append({'a': a, 'b': b, 'd': d, 'sign': sign, 'cs': cs, 'pts': pts, 'w': 2 * half[b], 'h': 2 * half[d],
+                          'want': tuple(axes[a][q] * sign for q in range(3))})
+    if not faces:
+        return
+    roomy = [f for f in faces if min(f['w'], f['h']) >= EDGE]
+    if not roomy:
+        roomy = [max(faces, key=lambda f: max(f['w'], f['h']))]
+    for f in roomy:
+        f['lw'], f['lh'] = (f['w'] if f['w'] >= EDGE else WIDE), (f['h'] if f['h'] >= EDGE else WIDE)
+        f['u'], f['v'], f['off'] = place(name, mat, f['lw'], f['lh'])
+    for f in faces:
+        w, h = f['w'], f['h']
+        real = [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)]
+        if any(f is g for g in roomy):
+            sheet = [(f['u'] + (sb + 1) / 2 * f['lw'], f['v'] + (sd + 1) / 2 * f['lh']) for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            g = f
+        else:
+            beside = [g for g in roomy if g['a'] != f['a']]
+            g = max(beside, key=lambda g: (g['lw'] * g['lh'], g['sign'])) if beside else roomy[0]
+            sheet = []
+            for q in f['cs']:
+                if g['a'] != f['a']:
+                    # the line lies along the edge the two faces share, a little inside g
+                    along = [(q[g['b']] + 1) / 2 * g['lw'], (q[g['d']] + 1) / 2 * g['lh']]
+                    k = 0 if f['a'] == g['b'] else 1
+                    size = (g['lw'], g['lh'])[k]
+                    along[k] -= f['sign'] * min(INSET, 0.4 * size)
+                elif g['lw'] >= g['lh']:
+                    along = [(q[g['b']] + 1) / 2 * g['lw'], g['lh'] / 2]       # the middle line of the face across from it
+                else:
+                    along = [g['lw'] / 2, (q[g['d']] + 1) / 2 * g['lh']]
+                sheet.append((g['u'] + along[0], g['v'] + along[1]))
+        off = g['off']
+        tex = [(p + g['u'] + off[0], q + g['v'] + off[1]) for p, q in real]
+        R['S'].quad(mat, f['pts'], tex, f['want'], lay=sheet, patch=name)
 
 
 def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
