@@ -26,13 +26,13 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 
 | What | How |
 |---|---|
-| Walk | Left stick. Forward is the way you are looking. |
+| Walk | Left stick. Forward is the way you are looking; pull it back to walk backward, push it to a side to step sideways. Walking any way does not turn the view. |
 | Sneak | Tilt the left stick a little. |
 | Run | Click the left stick while moving. You run until you let the stick go. |
 | Turn | Right stick, left and right. Smooth by default. To turn in steps of 30 degrees instead, switch on the row "Snap turn" of the tuning panel (below). |
 | Crouch | Click the right stick (click again to stand), or really crouch. |
 | Flashlight on and off | Right trigger. The light is in your right hand and shines where the hand points. The Statue is held by the light of your hand: point the hand at it and it stands still, point the hand away and it comes, wherever you look. |
-| Use: a light switch, a hiding spot | Face it, reach to it with the left hand and pull the left trigger. |
+| Use: a light switch, a hiding spot, a lure (the bell on the ticket desk, the radio on the bench) | Face it, reach to it with the left hand and pull the left trigger. |
 | Get out of a hiding spot | Left trigger. |
 | Flashlight in a hiding spot | It goes off by itself once you are in. The right trigger puts it on again; it stays as you leave it when you get out. To keep it on, switch off the row "Flashlight off once hidden" of the tuning panel. |
 | Fix a fault | Face it, reach to it with the left hand and hold the left trigger until the count is done. |
