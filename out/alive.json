@@ -1,0 +1,122 @@
+{
+ "nights": 6,
+ "firstSeed": 1,
+ "skill": "average",
+ "sizes": [
+  {
+   "name": "statue",
+   "mapTall": 3,
+   "standing": {
+    "topFrom": 2.987,
+    "topTo": 2.998,
+    "lowest": 0,
+    "wide": 0.596,
+    "deep": 0.341
+   },
+   "atItsFastest": {
+    "speed": 3.2,
+    "topFrom": 2.971,
+    "topTo": 2.983,
+    "wide": 0.599,
+    "deep": 2.223
+   },
+   "ok": true
+  },
+  {
+   "name": "lamplighter",
+   "mapTall": 1.7,
+   "standing": {
+    "topFrom": 1.635,
+    "topTo": 1.829,
+    "lowest": 0,
+    "wide": 0.638,
+    "deep": 1.192
+   },
+   "atItsFastest": {
+    "speed": 2.8,
+    "topFrom": 1.477,
+    "topTo": 1.674,
+    "wide": 0.556,
+    "deep": 1.661
+   },
+   "ok": true
+  },
+  {
+   "name": "listener",
+   "mapTall": 1,
+   "standing": {
+    "topFrom": 1.006,
+    "topTo": 1.084,
+    "lowest": -0.028,
+    "wide": 0.749,
+    "deep": 1.335
+   },
+   "atItsFastest": {
+    "speed": 5,
+    "topFrom": 1.001,
+    "topTo": 1.092,
+    "wide": 0.751,
+    "deep": 1.669
+   },
+   "ok": true
+  }
+ ],
+ "rows": [
+  {
+   "name": "statue",
+   "parts": 10,
+   "awakeSteps": 132102,
+   "stillSteps": 0,
+   "longestStillSeconds": 0,
+   "litSteps": 5023,
+   "movedLit": 0,
+   "movedLitMost": 0,
+   "seconds": 2172,
+   "leastInASecond": 0.012,
+   "leastAt": {
+    "seed": 6,
+    "t": 601.017,
+    "mode": "patrol"
+   },
+   "ok": true
+  },
+  {
+   "name": "lamplighter",
+   "parts": 22,
+   "awakeSteps": 95220,
+   "stillSteps": 0,
+   "longestStillSeconds": 0,
+   "litSteps": 0,
+   "movedLit": 0,
+   "movedLitMost": 0,
+   "seconds": 1587,
+   "leastInASecond": 0.126,
+   "leastAt": {
+    "seed": 2,
+    "t": 390.767,
+    "mode": "snuff"
+   },
+   "ok": true
+  },
+  {
+   "name": "listener",
+   "parts": 18,
+   "awakeSteps": 184200,
+   "stillSteps": 0,
+   "longestStillSeconds": 0,
+   "litSteps": 0,
+   "movedLit": 0,
+   "movedLitMost": 0,
+   "seconds": 3070,
+   "leastInASecond": 0.072,
+   "leastAt": {
+    "seed": 5,
+    "t": 618.767,
+    "mode": "patrol"
+   },
+   "ok": true
+  }
+ ],
+ "pass": true,
+ "seconds": 29
+}
