@@ -15,7 +15,8 @@
 // --hides: each named hiding spot is gone into with the real keys, the flashlight off, in a night in which it is open, and the
 // creature is stood 6 m and then 3 m from the spot along the line the view inside looks down (the way in, or the map's `look`),
 // or the nearest line to it, in steps of 5 degrees to either side up to 40, on which the floor is free there and the line from
-// the way in is clear; facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many).
+// the way in is clear; facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many);
+// most of those are the picture's own noise, so no brightness of the figure or of what is behind it is given from inside a spot.
 // Record: out/madeout-hides-<tier>.json.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -142,7 +143,7 @@ try {
             await P.pass(0.3);
             const pics = [null, null]; pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
             pics[0] = pics[2]; pics[1] = pics[3];
-            const { itsSquares, ...ms } = await measure(page, pics, true), row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, stood, ...ms, there: itsSquares };
+            const { itsSquares, figure, behind, meanDifference, ...ms } = await measure(page, pics, true), row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, stood, ...ms, there: itsSquares };
             rows.push(row); console.log(JSON.stringify(row));
             await G((id) => window.__game.stand(id), id);
           }
