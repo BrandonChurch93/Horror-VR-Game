@@ -10,6 +10,9 @@ MOULDINGS = ('skirting', 'surround')
 # the room stays dark first). The room's picture shows no small lamp of its own. It stands over D6, the door to the
 # loading dock, at the west end of the middle aisle: the lit thing behind whatever stands in that aisle.
 LAMPS = [{'kind': 'night', 'door': 'D6'}]
+# What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
+# room's own in rough form, which the quality round finishes.
+OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
 
 
 def pieces(R):
@@ -37,3 +40,17 @@ def pieces(R):
     xj = job['wx']
     tube('metal', (xj - 0.07, y, z), (xj + 0.07, y, z), 0.07, 8, 'ab')                             # the tee
     tube('metal', (xj, y - r, z), (xj, 0.0, z), 0.04, 8, '')                                       # the branch
+
+    # ---- what holds camera 8 (the map's C8): the game draws the camera as a box 0.2 by 0.14 by 0.2 m with a red
+    # light, 0.35 m in front of the south wall and 3.3 m up, and nothing joins it to the wall. Here: a wall plate, an
+    # arm from the plate to the back of the game's box, a conduit from the plate to the ceiling and an aerial that
+    # stands on the arm behind the box, all in the room's painted metal. All of it stands behind the feed's own
+    # lens, which stands 0.2 m in front of the box and 0.1 m under its middle (src/game/tablet.js) and must see
+    # none of it.
+    c = next(c for c in R['M']['cams'] if c['code'] == 'C8')
+    south = z1 - R['M']['wall']                             # the south wall's face (the room is to its north)
+    cx, cy, back = c['x'], c['h'], c['y'] + 0.10            # the back of the game's box
+    S.box('metal', cx - 0.07, cy - 0.09, south - 0.012, cx + 0.07, cy + 0.09, south, 'Z')      # the wall plate
+    S.box('metal', cx - 0.02, cy - 0.02, back, cx + 0.02, cy + 0.02, south - 0.012, 'Z')       # the arm
+    tube('metal', (cx, cy + 0.09, south - 0.03), (cx, R['CEIL'], south - 0.03), 0.012, 8, '')  # the conduit
+    tube('metal', (cx, cy + 0.02, back + 0.03), (cx, cy + 0.27, back + 0.03), 0.008, 8, 'b')   # the aerial, up from the arm

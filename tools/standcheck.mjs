@@ -72,6 +72,12 @@ const bright = ['--look.exposure', String(look.exposure * 15)];
 // (`boxChangedByItself`), so that a number can be told from that.
 // Written to out/standcheck/body-<setting>[-<label>]/: <kind>.jpg (as the stills' sheet), the pictures, and record.json.
 //   node tools/standcheck.mjs --body --tier quest --eye 6,4 --at 6,9 --label dock-lamp
+//   --step 40                     each body's picture waits for a step of the night (40, 80, 120): two runs are then taken at
+//                                 nearly the same step, not at the same one; the step of each picture is in the record.
+//                                 MEASURED Dec 12 on the build machine, two runs: pictures at steps 44/44, 86/82, 125/123, mean
+//                                 difference 7.87/7.99 (Statue), 21.07/21.21 (Lamplighter), 24.98/26.02 (Listener); no two
+//                                 pictures the same bytes. With --step 900 the Listener could not be stood (its picture would
+//                                 wait for step 2700). The check cannot hold the night's step itself: the page has no hook for it.
 if (a.body) {
   const { serve, launch, openGame } = await import('./lib/harness.mjs');
   const RULES = read('config/rules.json'), eyeH = RULES.hand.eye, fovL = RULES.hand.fov;
@@ -89,6 +95,7 @@ if (a.body) {
   const site = await serve({ dist: !!a.dist }), browser = await launch(), W = Number(a.w), H = Number(a.h);
   const dist = Math.hypot(at[0] - ex, at[1] - ez), files = {}, pageErrors = [];
   let size = null;
+  const steps = {};
   try {
     for (const [name, more] of [['', {}], ['-bright', { 'look.exposure': look.exposure * 15 }]]) {
       const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: 1, tier, tune: 0, ...more }, { width: W, height: H });
@@ -98,17 +105,24 @@ if (a.body) {
       await page.waitForFunction(() => window.__game.night().player.flashlight === false, null, { timeout: 120000 });
       if (!await page.evaluate(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [ex, ez, at[0], at[1]])) throw new Error(`the player cannot be stood at ${ex}, ${ez}`);
       // a picture of the game's own loop, copied straight after it is drawn (two pictures on, so that what was asked is in it)
-      const snap = async (file) => {
-        const got = await page.evaluate(() => new Promise((res) => { let n = 3; const f = () => { if (--n > 0) return requestAnimationFrame(f); const c = document.querySelector('canvas'); res({ png: c.toDataURL('image/png'), w: c.width, h: c.height }); }; requestAnimationFrame(f); }));
+      // least: the picture is not taken before the night has made this many steps (--step N: the first body at N, the next at 2N, ...). A stood body sways and the
+      // Lamplighter's lamp flickers with the night's steps (src/creatures/standins.js), and a live page makes as many steps to
+      // a picture as the machine's pace gives: so two runs do not take their pictures at the same step, and the step each
+      // picture was taken at is written into the record (bodyStepAtPicture).
+      const snap = async (file, least = 0) => {
+        const got = await page.evaluate((least) => new Promise((res) => { let n = 3; const f = () => { const steps = window.__game.night()?.step ?? 0; if (steps < least || --n > 0) return requestAnimationFrame(f); const c = document.querySelector('canvas'); res({ png: c.toDataURL('image/png'), w: c.width, h: c.height, steps }); }; requestAnimationFrame(f); }), least);
         fs.writeFileSync(path.join(ROOT, out, file), Buffer.from(got.png.split(',')[1], 'base64')); size = [got.w, got.h];
+        (steps[file] ??= got.steps);
         return path.join(out, file);
       };
       for (const k of kinds) {
         const id = ID[k], i = ORDER.indexOf(id);
+        // the Statue's sway counts from the step it is stood at, the other two from the night's first: with --step it is stood half-way to its picture
+        if (a.step) await page.waitForFunction((n) => window.__game.night().step >= n, Number(a.step) * (0.5 + kinds.indexOf(k)), { timeout: 240000 });
         const yes = await page.evaluate(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [id, at[0], at[1], ex, ez]);
         if (yes !== true) throw new Error(`the night would not stand the ${k} (it has woken, or the night is over)`);
         const f = files[k] ??= {};
-        f['with' + name] = await snap(`${k}${name}.png`);
+        f['with' + name] = await snap(`${k}${name}.png`, a.step ? Number(a.step) * (1 + kinds.indexOf(k)) : 0);
         f.drawnAt ??= await page.evaluate((i) => window.__game.screen().creatures[i], i);
         await page.evaluate((i) => window.__game.leaveOut(i, true), i);
         f['empty' + name] = await snap(`${k}-empty${name}.png`);
@@ -131,7 +145,7 @@ if (a.body) {
       `live play, ${plain(tier)}, flashlight off: empty, and with the night's own ${k} at x ${at[0]}, z ${at[1]}, ${dist.toFixed(1)} m from the eye${a.label ? ' (' + a.label + ')' : ''}`);
     const noise = py('shown', f.empty, f.again, JSON.stringify(rect)), noiseB = py('shown', f['empty-bright'], f['again-bright'], JSON.stringify(rect));
     const row = { tier, kind: k, body: "the night's own (src/creatures/standins.js)", room: roomAt, place: { x: at[0], z: at[1], metresFromEye: +dist.toFixed(2) }, eye: [ex, eyeH, ez], fov: fovL,
-      picture: size.join('x'), box: rect, drawnAt: f.drawnAt?.at ?? null, shown: f.drawnAt?.shown ?? null, ...m, boxChangedByItself: { asDrawn: noise.share, atFifteenTimesTheExposure: noiseB.share } };
+      picture: size.join('x'), box: rect, drawnAt: f.drawnAt?.at ?? null, shown: f.drawnAt?.shown ?? null, bodyStepAtPicture: { asDrawn: steps[`${k}.png`] ?? null, atFifteenTimesTheExposure: steps[`${k}-bright.png`] ?? null }, ...m, boxChangedByItself: { asDrawn: noise.share, atFifteenTimesTheExposure: noiseB.share } };
     rows.push(row); console.log(JSON.stringify(row));
   }
   if (pageErrors.length) console.log(JSON.stringify({ errors: pageErrors }));

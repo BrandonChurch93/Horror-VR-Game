@@ -9,7 +9,7 @@ import freeUrl from '../data/free.u8?url';
 import navUrl from '../data/nav.json?url';
 import sightUrl from '../data/sight.u8?url';
 import { Random } from './core/random.js';
-import { Clock } from './core/time.js';
+import { Clock, BODY_PER_RULE } from './core/time.js';
 import { makeRenderer, glFacts } from './core/renderer.js';
 import { buildGreybox, buildStandIns } from './world/greybox.js';
 import { loadRooms, roomsOf } from './world/rooms.js';
@@ -249,7 +249,7 @@ const app = {
   film: () => ({ fps: SHOW.film.fps, targetSeconds: SHOW.film.targetSeconds, takes: Object.keys(TAKES), cut: null }),
   filmState(n) { if (!take) throw new Error('load a take first'); return take.view(n); },
   night: () => null, // the rules state: the game sets this in live and bot mode
-  game: null, speed: () => 1, clock: () => ({ steps: clock.step, pictures: 0 }),
+  game: null, speed: () => 1, holdAt: () => null, clock: () => ({ steps: clock.step, pictures: 0 }),
   drawFrame(n) { if (!take) throw new Error('load a take first'); drawView(take.view(n), n); },
 };
 const ready = installInterface(app);
@@ -349,6 +349,13 @@ async function boot() {
   app.speed = (k) => { if (bot && k >= 1) speed = Math.floor(k); return speed; };
   let last = 0, xr = null, pictures = 0;
   app.clock = () => ({ steps: clock.step, pictures });       // for tests: they wait on the game's steps and count its pictures, not seconds
+  // For tests only (R199): holdAt(n) holds the night once its rules step (night().step) is n or more. No step is taken from then
+  // on and the same instant is drawn picture after picture, so a test can take its pictures of one step of the night, the same
+  // step in every run. holdAt() lets the night go on. It gives back the step it holds at, or null. A player has no key for it;
+  // in a headset the VR code steps the night (src/xr) and nothing is held.
+  let hold = null;
+  const held = () => hold !== null && game.phase === 'night' && game.session.night.step >= hold;
+  app.holdAt = (n) => { hold = Number.isFinite(n) && n >= 0 ? Math.floor(n) : null; return hold; };
   const loop = (ms) => {
     pictures++;
     const dt = last ? (ms - last) / 1000 : 0;
@@ -356,10 +363,12 @@ async function boot() {
     if (xr && xr.frame(dt)) return;                          // a headset is on: the VR code stepped and drew this picture
     if (speed > 1) {
       const was = game.phase, most = was === 'night' ? speed : Math.min(speed, 6);
-      for (let k = 0; k < most && game.phase === was; k++) clock.advance(() => game.step());
+      for (let k = 0; k < most && game.phase === was && !held(); k++) clock.advance(() => game.step());
       clock.alpha = 0;
-    } else clock.feed(dt, () => game.step());
-    drawView(game.frame(clock.alpha), clock.step);
+    } else clock.feed(dt, () => game.step(), null, hold === null ? null : held);
+    // held: the picture's own number (what its grain is drawn from) is the held step's, not the page's count of steps, which
+    // differs from run to run by how long the title stood
+    drawView(game.frame(clock.alpha), held() ? hold * BODY_PER_RULE : clock.step);
   };
 
   // ==== HOOKS ==== (R6) The other helpers' lines go here and nowhere else in this file: each is one import at the top,

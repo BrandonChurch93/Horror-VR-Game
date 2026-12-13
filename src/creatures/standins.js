@@ -24,23 +24,86 @@ function ball(rx, ry, rz, color, glow = 0) {
   return m;
 }
 
-// 3.0 m and far too thin: dark suit, bronze egg head, long bronze hands that end at the knees.
-// S: config/rules.json stage.statue: the bronze's colour and the size of a hand (R135). The finger tips stay where they were:
-// a longer hand takes its length from the sleeve.
-function statue(H, S) {
-  const root = new THREE.Group(), suit = '#1b1a1c', bronze = S.bronze, hip = H * 0.485, sh = H * 0.84, reach = H * 0.47 + 0.22, sleeve = reach - S.hand[1] + 0.02;   // reach: shoulder to finger tips
-  const body = new THREE.Group(); body.position.y = hip; root.add(body);          // leans and sways from the hips
-  const torso = part(0.36, sh - hip + 0.04, 0.2, suit, 0.05); torso.position.y = (sh - hip) / 2; body.add(torso);
-  const neck = new THREE.Group(); neck.position.y = sh - hip + 0.04; body.add(neck);
-  const head = ball(0.13, 0.2, 0.15, bronze, 0.18); head.position.y = H - sh - 0.24; neck.add(head);
-  const arms = [-1, 1].map((sx) => { const a = limb(0.075, sleeve, 0.09, suit, 0.05); a.position.set(sx * 0.225, sh - hip - 0.03, 0); const hand = part(S.hand[0], S.hand[1], S.hand[2], bronze, 0.18); hand.position.y = -reach + S.hand[1] / 2; a.add(hand); body.add(a); return a; });
-  const legs = [-1, 1].map((sx) => { const l = limb(0.11, hip, 0.13, suit, 0.05); l.position.set(sx * 0.085, hip, 0); root.add(l); return l; });
-  // cloth: the suit's own materials, which a camera's picture draws lighter (see onCamera below)
-  const cloth = [torso, ...arms.map((a) => a.children[0]), ...legs.map((l) => l.children[0])].map((m) => m.material);
-  // metal: the bronze of the head and the hands, which a camera's picture draws as a pale grey too (R95)
-  const metal = [head, ...arms.map((a) => a.children[1])].map((m) => m.material);
-  return { root, body, neck, head, arms, legs, cloth, metal, stride: 1.5 };
+// several shapes as one: each is given in the frame of the whole figure, with the joint it hangs from and what its part is
+// (four numbers for each corner)
+function joined(shapes) {
+  const count = shapes.reduce((n, s) => n + s.geo.attributes.position.count, 0);
+  const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), uv = new Float32Array(count * 2), part = new Float32Array(count * 4);
+  const bone = new Uint16Array(count * 4), weight = new Float32Array(count * 4), index = [];
+  let at = 0;
+  for (const s of shapes) {
+    const g = s.geo, n = g.attributes.position.count;
+    pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); uv.set(g.attributes.uv.array, at * 2);
+    for (let k = 0; k < n; k++) { bone[(at + k) * 4] = s.joint; weight[(at + k) * 4] = 1; part.set(s.part, (at + k) * 4); }
+    for (const i of g.index.array) index.push(at + i);
+    at += n; g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4)); geo.setAttribute('part', new THREE.BufferAttribute(part, 4));
+  geo.setIndex(index);
+  return geo;
 }
+
+// 3.0 m and far too thin: dark suit, bronze egg head, long bronze hands that end at the knees.
+// It is one mesh with one material (R137): its eight shapes are joined, each hanging from its joint (a bone), so it is one
+// picture call an eye and one shadow call where it was eight of each. The suit and the bronze are two colours of the one
+// material, told apart by four numbers each corner carries (`part`: what it gives off, how rough it is, 0 for cloth and 1
+// for metal, 1 where a shadow falls on it and 0 where none does: the head took no shadow as a mesh of its own and takes none now).
+// S: config/rules.json stage.statue: the suit's and the bronze's colour and the size of a hand (R135). The finger tips stay
+// where they were: a longer hand takes its length from the sleeve. floor: the bronze takes the floor of light, the suit not.
+function statue(H, S) {
+  const root = new THREE.Group(), hip = H * 0.485, sh = H * 0.84, reach = H * 0.47 + 0.22, sleeve = reach - S.hand[1] + 0.02;   // reach: shoulder to finger tips
+  const joints = [], joint = (name, x, y, z, parent) => { const j = new THREE.Bone(); j.name = name; j.position.set(x, y, z); parent.add(j); joints.push(j); return j; };
+  // shapes: what hangs from which joint, for the mesh and for whoever measures the figure (tools/eyeclear.mjs, the VR check):
+  // its name, its joint's name (`joint`) and the joint itself (`on`), a box's width, height and depth or a ball's three half
+  // widths, and where its middle is from the joint. One shape to a joint (nine joints: the neck carries none). Each shape is a
+  // closed skin of its own; the eight are not welded into one.
+  const shapes = [], CLOTH = [0.05, 0.75, 0, 1], METAL = [0.18, 0.75, 1, 1], HEAD = [0.18, 0.6, 1, 0];
+  const box = (name, j, w, h, d, y, part) => shapes.push({ name, on: j, box: [w, h, d], at: [0, y, 0], geo: new THREE.BoxGeometry(w, h, d).translate(0, y, 0), part });
+  const body = joint('body', 0, hip, 0, root);                                              // leans and sways from the hips
+  box('body', body, 0.36, sh - hip + 0.04, 0.2, (sh - hip) / 2, CLOTH);
+  const neck = joint('neck', 0, sh - hip + 0.04, 0, body), head = joint('head', 0, H - sh - 0.24, 0, neck);
+  shapes.push({ name: 'head', on: head, ball: [0.13, 0.2, 0.15], at: [0, 0, 0], geo: new THREE.SphereGeometry(1, 16, 12).scale(0.13, 0.2, 0.15), part: HEAD });
+  const arms = [-1, 1].map((sx, k) => { const a = joint('arms ' + k, sx * 0.225, sh - hip - 0.03, 0, body); box('arms ' + k, a, 0.075, sleeve, 0.09, -sleeve / 2, CLOTH); box('hands ' + k, joint('hands ' + k, 0, 0, 0, a), S.hand[0], S.hand[1], S.hand[2], -reach + S.hand[1] / 2, METAL); return a; });   // a hand has a joint of its own, at the shoulder and never turned, so each joint carries one shape and gives it its name
+  const legs = [-1, 1].map((sx, k) => { const l = joint('legs ' + k, sx * 0.085, hip, 0, root); box('legs ' + k, l, 0.11, hip, 0.13, -hip / 2, CLOTH); return l; });
+  // as it stands at rest: every shape is moved from its joint's frame into the figure's, and the joints are bound as they stand
+  root.updateMatrixWorld(true);
+  for (const s of shapes) { s.geo.applyMatrix4(s.on.matrixWorld); s.joint = joints.indexOf(s.on); }
+  const cloth = { value: new THREE.Color(S.suit) }, metal = { value: new THREE.Color(S.bronze) };
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75, emissive: '#ffffff', emissiveIntensity: 1 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uStatueCloth = cloth; sh.uniforms.uStatueMetal = metal;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 part;\nvarying vec4 vPart;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStatueCloth;\nuniform vec3 uStatueMetal;\nvarying vec4 vPart;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 statueOwn = mix( uStatueCloth, uStatueMetal, vPart.z );\ndiffuseColor.rgb *= statueOwn;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vPart.y;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= statueOwn * vPart.x;');
+    // a light's shadow falls on a corner only where its fourth number says so (three's own lines, with that one word widened)
+    const lights = '#include <lights_fragment_begin>', word = '&& receiveShadow )', chunk = THREE.ShaderChunk.lights_fragment_begin;
+    if (!sh.fragmentShader.includes(lights) || !chunk.includes(word)) throw new Error('the Statue\'s shadows do not fit this version of three: missing "' + lights + '" or "' + word + '"');
+    sh.fragmentShader = sh.fragmentShader.replace(lights, chunk.replaceAll(word, '&& receiveShadow && vPart.w > 0.5 )'));
+  };
+  mat.customProgramCacheKey = () => 'the Statue stand-in';
+  // R135: the floor of light the walls take on the Play settings (src/core/play.js floorLit) reaches the bronze and not the suit:
+  // the line floorLit writes is kept as it is and counted by the corner's third number (0 on cloth)
+  if (S.floor) {
+    floorLit(mat);
+    const withFloor = mat.onBeforeCompile, line = 'irradiance += uPlayFloor';
+    mat.onBeforeCompile = (sh, renderer) => {
+      withFloor(sh, renderer);
+      if (!sh.fragmentShader.includes(line)) throw new Error('the Statue\'s floor of light does not fit src/core/play.js: missing "' + line + '"');
+      sh.fragmentShader = sh.fragmentShader.replace(line, 'irradiance += vPart.z * uPlayFloor');
+    };
+  }
+  const mesh = new THREE.SkinnedMesh(joined(shapes), mat); mesh.name = 'the Statue, one mesh'; mesh.castShadow = true; mesh.receiveShadow = true;
+  root.add(mesh); mesh.bind(new THREE.Skeleton(joints));
+  // what it is tested against before it is drawn: a ball round the hips that holds it in every pose (three would measure it once, as it stands at rest)
+  mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, hip, 0), H); mesh.boundingSphere = mesh.geometry.boundingSphere.clone();
+  // cloth, metal: what a camera's picture draws lighter (see onCamera below); each holds the colour the material draws that part in
+  return { root, body, neck, head, arms, legs, cloth: [{ color: cloth.value }], metal: [{ color: metal.value }], shapes: shapes.map(({ name, on, box, ball, at }) => ({ name, joint: on.name, on, box, ball, at })), mat, stride: 1.5 };
+}
+
 // 1.7 m, pale and hunched; the neck leads, the bulb sways in front
 function lamplighter(H, lampR, L) {
   const root = new THREE.Group(), pale = '#c9c6c0', hip = H * 0.5;
@@ -99,9 +162,8 @@ export function buildCreatures(map, rules) {
   // R87: the two pale ones take the floor of light the walls take on the Play settings (src/core/play.js; black on Film, where it
   // adds nothing): in a dark room a pale body then stands out from a darker wall by being pale, not by shining. Not the
   // Lamplighter's bulb, which is drawn as it is. Of the Statue the bronze takes it, the head and the hands (R135), and the suit
-  // does not: it stays a dark figure, and where nothing is lit behind it the bronze is what is seen of it.
+  // does not: it stays a dark figure, and where nothing is lit behind it the bronze is what is seen of it (see statue above).
   for (const r of [rigs[1], rigs[2]]) r.root.traverse((o) => { if (o.material?.isMeshStandardMaterial) floorLit(o.material); });
-  if (rules.stage.statue.floor) for (const m of rigs[0].metal) floorLit(m);
   // the flashlight's spill at a catch: what a flashlight held this close throws wide of its beam (stage.catch.spill). It is here from
   // the start, dark, so that the picture's shaders are the same before a catch and in it; it burns only while a creature is in the face.
   const spill = new THREE.PointLight(rules.stage.catch.spill.color, 0, rules.stage.catch.spill.reach, rules.stage.catch.spill.fall); spill.name = 'flashlight spill at a catch'; spill.position.set(0, -50, 0); group.add(spill);

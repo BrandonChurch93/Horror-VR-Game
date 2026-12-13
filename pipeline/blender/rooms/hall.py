@@ -22,8 +22,13 @@
 # PARTS (request R123 of the Play settings builder, Dec 12): the roof's iron bars (`metal`) join `wood` and the roof's
 # glass joins the cases' glass (`case`), so the room draws five parts and not seven. The cost: the bars wear the room's
 # wood, and the roof's glass is drawn as the cases' glass, a little denser.
+# The bracket of camera C2 (the lead's order of Dec 12, 4:59 PM MT): a plate on the south wall and an arm from it to
+# the BACK of the box the game draws for the camera (0.2 by 0.14 by 0.2 m at 40.5, 8.0, 29.5; `src/game/things.js`),
+# 3 cm over the box's middle so that it stays clear of the camera's red light. Nothing of it is in front of the box
+# or of the feed's lens (20 cm in front of the box, `src/game/tablet.js`). It joins `wood`, as the roof's bars do.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
+OWN = {'skeleton': 'stand-in', 'wolves': 'stand-in', 'camera_bracket': 'rough'}
 
 
 def pieces(R):
@@ -92,6 +97,11 @@ def pieces(R):
         run([(head[0] - 0.26, head[1] - 0.55, zc + s * 0.14), (x0 + 0.52, 1.75, zc + s * 0.34),
              (x0 + 0.26, 1.18, zc + s * 0.46), (x0 + 0.20, 1.42, zc + s * 0.30)], [0.07, 0.055, 0.04])
     wolves(R)
+    # camera C2's bracket on the south wall
+    c = next(q for q in R['M']['cams'] if q['code'] == 'C2')
+    wall = max(r[3] for r in R['ROOM']['rects']) - R['T']  # the south wall's face
+    R['S'].box('wood', c['x'] - 0.08, c['h'] - 0.08, wall - 0.015, c['x'] + 0.08, c['h'] + 0.08, wall, 'Z')
+    tube('wood', (c['x'], c['h'] + 0.03, wall - 0.015), (c['x'], c['h'] + 0.03, c['y'] + 0.10), 0.02, 8, '')
 
 
 def wolves(R):
