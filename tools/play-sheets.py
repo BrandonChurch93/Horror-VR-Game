@@ -430,7 +430,8 @@ def lean(setting="desktop"):
     """The kind `lean` (R261, Dec 13): the view from inside one hiding spot with the eye moved towards the way out, a picture
     a lean, the room's light on. Each cell is the part of the picture from 12 to 90 in 100 of its height (the clear band and
     a little of the black round it). --codes=H23 picks the spot, --every=2 takes every second lean, --called=name names the
-    sheet, --pics=folder takes copies of the pictures kept there, --from=file reads the line from a copy of the record."""
+    sheet, --pics=folder takes copies of the pictures kept there, --from=file reads the line from a copy of the record,
+    --turn=right60 takes the leans with the head turned, --part=62,76 shows only that part of the width, larger."""
     tag = "" if setting == "desktop" else "-" + setting
     src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
     data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
@@ -445,19 +446,21 @@ def lean(setting="desktop"):
     turn = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--turn=")), None)   # --turn=right60: the leans with the head turned (the tool's --turn), that side
     T = next((S for S in (m.get("turned") or {}).get("sides", []) if turn and S["side"].endswith(turn.rstrip("0123456789")) and str(S.get("degrees", (m["turned"]["degreesWanted"]))) == turn.lstrip("abcdefghijklmnopqrstuvwxyz")), None)
     if turn and not T: print("no turned leans", turn); return
+    part = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--part=")), None)   # --part=62,76: only that part of the width, in 100 from the left, so that a thin line can be seen
+    px = [float(v) / 100 for v in part.split(",")] if part else [0, 1]
     for i, A in enumerate(T["leans"] if T else m["leans"]):
         if i % every: continue
         f = A["picture"] + tag + ".png"; f = os.path.join(pics, os.path.basename(f)) if pics else os.path.join(ROOT, f)
         if not os.path.exists(f): continue
         ch = A.get("changedAgainstTheLast")
-        cells.append({"file": f, "crop": [0, 0.12, 1, 0.90], "words": f"Lean {A['lean']} m: the eye at ({A['eyeAt'][0]}, {A['eyeAt'][1]}). Light {'on' if A.get('roomLit') else 'OFF'}. " + (("The spot's own place." if not A['lean'] else "The first picture of this row of leans.") if ch is None else f"Changed against the lean before: {round(ch * 100, 2)} in 100 of the squares.")})
+        cells.append({"file": f, "crop": [px[0], 0.12, px[1], 0.90], "words": f"Lean {A['lean']} m: the eye at ({A['eyeAt'][0]}, {A['eyeAt'][1]}). Light {'on' if A.get('roomLit') else 'OFF'}. " + (("The spot's own place." if not A['lean'] else "The first picture of this row of leans.") if ch is None else f"Changed against the lean before: {round(ch * 100, 2)} in 100 of the squares.")})
     if not cells: print("no pictures for", code); return
     j = m.get("jumps") or []
     side = f" and turned {turn.lstrip('abcdefghijklmnopqrstuvwxyz')} degrees to the {turn.rstrip('0123456789')}" if T else ""
     said = (f"The head turned with the real mouse by {T['yawMovedDegrees']} degrees of the game's yaw; these pictures are a look, not a line: no PASS or FAIL is given to them." if T else f"{l['result']}: {'no picture jumps against the one before it' if not j else 'a jump at ' + ', '.join(str(x) for x in j) + ' m'} up to {m.get('statedFreeToMetres')} m (the bar is the checker's, not the kit's).")
     make({"cols": 4, "size": 18, "title": f"Horror VR Game: {code}, {h['name']} ({h['room']}), from inside with the head leant forward{side} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, commit {l.get('commit') or data.get('commit')}. {said} The flat game never leans: the check moves the spot's place in the running page towards its way out ({m['wayOutAt'][0]}, {m['wayOutAt'][1]}), {(m["turned"].get("stepMetres", 0.1) if T else m.get("stepMetres"))} m a step, and puts it back; no file is touched. The room's light is on, the flashlight off. Each cell is the part from 12 to 90 in 100 of the picture's height. Nothing is drawn over a picture.",
-          "cells": cells}, f"sheet-lean-{called}{'-' + turn if T else ''}{tag}")
+          "note": f"Hand-play check, 960 by 540, commit {l.get('commit') or data.get('commit')}. {said} The flat game never leans: the check moves the spot's place in the running page towards its way out ({m['wayOutAt'][0]}, {m['wayOutAt'][1]}), {(m["turned"].get("stepMetres", 0.1) if T else m.get("stepMetres"))} m a step, and puts it back; no file is touched. The room's light is on, the flashlight off. Each cell is the part from 12 to 90 in 100 of the picture's height{(' and from ' + part.replace(',', ' to ') + ' in 100 of its width from the left, shown larger') if part else ''}. Nothing is drawn over a picture.",
+          "cells": cells}, f"sheet-lean-{called}{'-' + turn if T else ''}{'-part' if part else ''}{tag}")
 
 def title(setting="desktop"):
     """The title: before anything is pressed, the first view of the night after the click, and the title as it comes back
