@@ -35,8 +35,8 @@ ROUGH = True
 # urn). A frame in `wood`: eight turned feet 15 cm tall, a rail round the seat's foot, a cap round the top of the
 # back. On it, in `plaster` for cloth: eight seat cushions side by side in a ring, each 23 cm thick and half a metre
 # deep with a rounded front and its two ends drawn in, so that a seam shows between two cushions; eight back cushions
-# over them that lean in to the cap; and four padded arms that lie on every second seam, so that the ring is four
-# seats for two. The floor shows under the rail between the feet. Its top ends where the pedestal begins.
+# over them that lean in to the cap; and four low padded arms, 20 cm wide, that lie on every second seam, so that the
+# ring is four seats for two. The floor shows under the rail between the feet. Its top ends where the pedestal begins.
 # The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16): one turned shape in
 # `plaster`, for stone, from the settee's top up: a round pedestal with a foot and a cap, and on it an urn with a
 # foot, a body, a neck, a lip and a lid, 2.40 m at its tip. Nothing of it is wider than the map's circle.
@@ -135,24 +135,22 @@ def settee(R, f, q):
         tm = t0 + 0.5 * step
         pad(R, P, 'settee seat', seat, at(tm, 0.82, 0.33), keep)
         pad(R, P, 'settee back', back, at(tm, 0.30, 0.70), keep)
-    for i in range(0, seats, 2):                             # an arm on every second seam: a roll on a narrow block
+    # An arm on every second seam: a low bolster 20 cm wide whose flat-round top lies 15 cm over the seat at the back
+    # and 11 cm at the front (the lead's word of Dec 13, after 4:24 AM MT: wider and lower; as a roll 11 cm wide and
+    # up to 22 cm over the seat it read as a peg when seen end-on). Its front is drawn in a little, as a cushion's is.
+    arm = ((0.50, 0.100, 0.565), (0.68, 0.100, 0.562), (0.88, 0.100, 0.545), (0.975, 0.097, 0.533), (1.005, 0.082, 0.524))
+    rise, foot_y, turns = 0.055, 0.42, 6                     # (out from the middle, half its width, where its round top springs)
+    for i in range(0, seats, 2):
         t = i * step
         out, side = (math.cos(t), 0.0, math.sin(t)), (-math.sin(t), 0.0, math.cos(t))
-        ss2 = (0.0, 0.15, 0.5, 0.85, 1.0)
-        roll = []
-        for j in range(7):                                   # round over the top, from one side's foot to the other's
-            a = math.pi * j / 6
-            w_, up = 0.055 * math.cos(a), 0.055 * math.sin(a)
-            roll.append([(cx + out[0] * rad + side[0] * w_, y + up, cz + out[2] * rad + side[2] * w_)
-                         for rad, y in ((0.50, 0.640), (0.62, 0.640), (0.78, 0.625), (0.92, 0.605), (0.975, 0.585))])
-        foot = lambda j, rad, y: (cx + out[0] * rad + side[0] * (0.055 if j == 0 else -0.055), y, cz + out[2] * rad + side[2] * (0.055 if j == 0 else -0.055))
-        cols = ((0.50, 0.42), (0.62, 0.42), (0.78, 0.42), (0.92, 0.42), (0.975, 0.42))
-        grid = [[foot(0, rad, y) for rad, y in cols]] + roll + [[foot(6, rad, y) for rad, y in cols]]
-        pad(R, P, 'settee arms', grid, (cx + out[0] * 0.74, 0.55, cz + out[2] * 0.74), keep)
-        # its front end: a flat face, a half round over a block
-        e = 0.975
-        face = [[(cx + out[0] * e + side[0] * 0.055 * math.cos(math.pi * j / 6), 0.585 + 0.055 * math.sin(math.pi * j / 6), cz + out[2] * e + side[2] * 0.055 * math.cos(math.pi * j / 6)) for j in range(7)],
-                [(cx + out[0] * e + side[0] * 0.055 * math.cos(math.pi * j / 6), 0.42, cz + out[2] * e + side[2] * 0.055 * math.cos(math.pi * j / 6)) for j in range(7)]]
+        spot = lambda rad, w_, y: (cx + out[0] * rad + side[0] * w_, y, cz + out[2] * rad + side[2] * w_)
+        over = [(math.cos(math.pi * j / turns), math.sin(math.pi * j / turns)) for j in range(turns + 1)]   # round over the top
+        grid = ([[spot(rad, hw, foot_y) for rad, hw, y in arm]]
+                + [[spot(rad, hw * c, y + rise * sn) for rad, hw, y in arm] for c, sn in over]
+                + [[spot(rad, -hw, foot_y) for rad, hw, y in arm]])
+        pad(R, P, 'settee arms', grid, (cx + out[0] * 0.74, 0.50, cz + out[2] * 0.74), keep)
+        rad, hw, y = arm[-1]                                 # its front end: a flat face under the round top
+        face = [[spot(rad, hw * c, y + rise * sn) for c, sn in over], [spot(rad, hw * c, foot_y) for c, sn in over]]
         flat(R, P, 'settee arms', face, out, keep)
 
 
