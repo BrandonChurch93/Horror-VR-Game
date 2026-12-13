@@ -284,7 +284,9 @@ try {
     // a short night is as long as its hiding spots need, with room to spare; it then runs out to 6 AM by itself
     const todo = ALL_HIDES.filter((c) => !PLAN[nightNo - 1].shut.includes(c) && !done.hide.some((q) => q.code === c && q.ok)).length;
     const length = last ? LONG : 30 + 7 * todo + 2 * PLAN[nightNo - 1].shut.length;
-    const began = await startNight(length, last ? JOB_TIMES : JOB_TIMES.map(() => 100000));
+    // with the hiding spots alone (--hides, --only) no fault breaks in the last night either: the check does not use them, and a night
+    // that breaks all 12 can leave the rules without a fault to pick (src/sim/night.js: the ones left are all in the wing of the last)
+    const began = await startNight(length, last && !HIDES_ONLY ? JOB_TIMES : JOB_TIMES.map(() => 100000));
     if (!began) { done.nights.push({ night: nightNo, began: false }); stoppedAt = `night ${nightNo} did not start on the trigger`; break; }
     T ??= await things();
     // a trial's eye heights (--eye), given to the game's hides of this page once
