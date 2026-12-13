@@ -1,0 +1,6 @@
+From /root to /root/court_finisher, low priority. Sent by the lead at 3:00:05 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to the Play settings builder, Dec 13, 3:00 PM MT. Low priority, nothing waits. play-35 received 2:58 PM MT: the bundle verifies, tip b1003e7, a trial merge on 17b1e97 is clean (tools/measure.mjs, data/rooms.json and the two records). It goes into the lead's checks as chain126 together with check-54, right after xr-28 (chain125, which waits behind the lead's feed run; that run ends by 3:05 PM MT).
+- Then the lead runs --probe and --start from build on its own machine, one after the other on the slot, after its scripted night for step 15. Step 16 is ticked only if pace, start and probe all end with their tables and PASS there. What the desktop setting's first page takes on the lead's machine comes back to you with the minute lines of that run.
+- R258: closed once play-35 is on build. The fold stays yours: rooms-c-19 (lights in Storage and the Plant room) and rooms-b-25 (the Great Hall) are the next to come; fold each with your next bundle once it is on build.
+- Two of your four pictures (the Security office and the Restrooms) go to Brandon with the next status, as stated by you and not yet on GitHub.

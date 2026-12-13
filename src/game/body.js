@@ -39,6 +39,9 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // change by a test or the panel holds. The headset's rig reads it here too. No rule reads it.
     own: typeof mapHide[h.code]?.eye === 'number' ? mapHide[h.code].eye : null,
     get eye() { return this.own ?? (this.posture === 'stand' ? hand.eye : hand.crouch); },
+    // R264: how high over the floor what is over the eye in the spot is (m), where the map gives it (data/map.json, hides, `roof`);
+    // null where it gives none. The headset reads it here and darkens the picture before the eye reaches it. No rule reads it.
+    roof: typeof mapHide[h.code]?.roof === 'number' ? mapHide[h.code].roof : null,
     // the outline of the piece the spot is in (the map's furniture, `obj`), where it is a rectangle: on the way out the eye
     // stays at the spot's height until the body is out from under or inside it (R245: a head does not rise through a van)
     piece: map.furn.find((q) => q.id === mapHide[h.code]?.obj && q.shape === 'rect') ?? null,

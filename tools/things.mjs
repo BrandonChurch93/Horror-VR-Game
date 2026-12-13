@@ -252,7 +252,7 @@ try {
           r.words = { outside: wordsOutside, inside: await N.G(() => window.__game.screen().promptAt) };
           // R245, R251: in, the eye stands at the spot's own height (the game's hides carry it; the map's `eye` where it gives one)
           const eyeIn = r.in && await until((e) => Math.abs(window.__game.night().player.eye - e) <= 0.01, h.eye, 4);
-          r.eye = { spot: h.eye, in: (await state()).player.eye, reached: eyeIn, out: null };
+          r.eye = { spot: h.eye, roof: h.roof ?? null, in: (await state()).player.eye, reached: eyeIn, out: null };
           if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
           await tap('KeyE');
           r.out = r.in && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
@@ -308,9 +308,12 @@ try {
       // R245, R251: the eye in a spot is the spot's own: data/map.json's `eye` where the spot has one, else the hand's eye standing and
       // the hand's crouch for any other posture (config/rules.json hand); out again, the hand's eye
       const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), want = (c) => { const m = map.hides.find((q) => q.code === c); return m.eye ?? (m.posture === 'stand' ? rules.hand.eye : rules.hand.crouch); };
-      const at = list.filter((r) => r.eye && r.eye.spot === want(r.code) && r.eye.reached && Math.abs(r.eye.in - want(r.code)) <= 0.01 && Math.abs(r.eye.out - rules.hand.eye) <= 0.01);
-      say('in a hiding spot the eye stands at the spot\'s own height, the map\'s where it gives one, and at the hand\'s again once out: every spot (R245, R251)', at.length === 23,
-        { at: at.length, of: 23, heights: [...new Set(list.filter((r) => r.eye).map((r) => r.eye.spot))].sort((p, q) => p - q), notStanding: list.filter((r) => r.eye && r.eye.spot !== rules.hand.eye).map((r) => `${r.code} ${r.eye.spot}`).join(', '),
+      // R264: the spot's `roof` (what is over the eye, m over the floor) is the map's where it gives one and none elsewhere, and the eye is under it
+      const roofOf = (c) => map.hides.find((q) => q.code === c).roof ?? null, roofOk = (r) => r.eye.roof === roofOf(r.code) && (r.eye.roof === null || r.eye.in < r.eye.roof);
+      const at = list.filter((r) => r.eye && r.eye.spot === want(r.code) && r.eye.reached && Math.abs(r.eye.in - want(r.code)) <= 0.01 && Math.abs(r.eye.out - rules.hand.eye) <= 0.01 && roofOk(r));
+      say('in a hiding spot the eye stands at the spot\'s own height, the map\'s where it gives one, under the spot\'s roof where the map gives one, and at the hand\'s again once out: every spot (R245, R251, R264)', at.length === 23,
+        { at: at.length, of: 23, heights: [...new Set(list.filter((r) => r.eye).map((r) => r.eye.spot))].sort((p, q) => p - q), notTheHandsEye: list.filter((r) => r.eye && r.eye.spot !== rules.hand.eye).map((r) => `${r.code} ${r.eye.spot}`).join(', '),
+          roofs: list.filter((r) => r.eye && r.eye.roof !== null).map((r) => `${r.code} ${r.eye.roof}`).join(', '),
           failed: list.filter((r) => !at.includes(r)).map((r) => ({ code: r.code, ...r.eye })) });
     }
     say('F switches the flashlight on again inside a hiding spot, and getting out leaves it on', !!inside && inside.onInside === true && inside.afterGettingOut === true, inside ?? {});
