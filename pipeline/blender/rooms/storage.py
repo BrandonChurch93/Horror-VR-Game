@@ -1,9 +1,12 @@
 # Storage, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
 # A store room 18 by 10 m under a 3.6 m ceiling: plain plastered walls with a skirting and door frames, no cornice,
 # a concrete floor, three doors (to the corridor, the loading dock and the Workshop), no window. The nine runs of
-# shelving are plain solids in the painted metal (the builder's part for the map's kind `rack`); the wardrobe (the
-# hiding spot H3), the crate pile and the small crate are plain solids in oak; the five figures under dust sheets
-# (the hiding spot H4 is among them) are a cone with a rounded head each, in the wall's plaster. Four surfaces.
+# shelving and the crate pile are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and
+# height of it: the shelving in the painted metal (the builder's part for the map's kind `rack`), each run closed at
+# its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak. The wardrobe
+# (the hiding spot H3) and the small crate stay the builder's plain solids in oak; the five figures under dust
+# sheets (the hiding spot H4 is among them) are a cone with a rounded head each, in the wall's plaster. Four
+# surfaces.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -20,6 +23,12 @@ LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
+# The nine runs of shelving and the crate pile are the large furniture of the rough pass (the lead's order of kinds,
+# Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more). The wardrobe (H3) is
+# not in this list: a hide's furniture is not shaped until that is ruled (request R169). Nor is the small crate,
+# which is one of the five things the game's state moves (request R157).
+OWN_FURNITURE = ('rack_n0', 'rack_n1', 'rack_n2', 'rack_n3', 'rack_s0', 'rack_s1', 'rack_s2', 'rack_s3', 'rack_s4',
+                 'crate_pile')
 
 
 def pieces(R):
@@ -61,3 +70,55 @@ def pieces(R):
     S.box('metal', cx - 0.02, cy - 0.02, back, cx + 0.02, cy + 0.02, south - 0.012, 'Z')       # the arm
     tube('metal', (cx, cy + 0.09, south - 0.03), (cx, R['CEIL'], south - 0.03), 0.012, 8, '')  # the conduit
     tube('metal', (cx, cy + 0.02, back + 0.03), (cx, cy + 0.27, back + 0.03), 0.008, 8, 'b')   # the aerial, up from the arm
+
+    def wb(mat, a0, lo, c0, a1, hi, c1, skip=''):
+        """A block as S.box makes it, its faces textured by their place in the room."""
+        faces = {
+            'x': ([(a0, lo, c0), (a0, lo, c1), (a0, hi, c1), (a0, hi, c0)], 2, (-1, 0, 0)),
+            'X': ([(a1, lo, c0), (a1, lo, c1), (a1, hi, c1), (a1, hi, c0)], 2, (1, 0, 0)),
+            'y': ([(a0, lo, c0), (a1, lo, c0), (a1, lo, c1), (a0, lo, c1)], 1, (0, -1, 0)),
+            'Y': ([(a0, hi, c0), (a1, hi, c0), (a1, hi, c1), (a0, hi, c1)], 1, (0, 1, 0)),
+            'z': ([(a0, lo, c0), (a1, lo, c0), (a1, hi, c0), (a0, hi, c0)], 0, (0, 0, -1)),
+            'Z': ([(a0, lo, c1), (a1, lo, c1), (a1, hi, c1), (a0, hi, c1)], 0, (0, 0, 1)),
+        }
+        for k, (pts, how, want) in faces.items():
+            if k not in skip:
+                uvs = [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts]
+                S.quad(mat, pts, uvs, want)
+
+    # ---- the shelving (the map's nine `rack_*`: each 0.8 m deep, 2.2 m long and 2.4 m high, its length north to
+    # south), in the room's painted metal. A run is shelving from both of its long sides: an end panel at each end,
+    # the full depth and height; a panel down its middle from end to end, its back from either side; a plinth, three
+    # shelves and a top through from side to side, 0.6 m apart as the room's picture has its three lines. Nothing
+    # is seen through a run from any side, as through the map's solid: its ends and its middle are closed. The
+    # shelves are bare.
+    for f in [f for f in R['M']['furn'] if f['room'] == 'storage' and f['kind'] == 'rack']:
+        x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+        e, t = 0.04, 0.04                                   # an end panel's and a shelf's thickness
+        xm = (x0 + x1) / 2
+        wb('metal', x0, 0.0, za, x1, h, za + e, 'y')        # the north end panel
+        wb('metal', x0, 0.0, zb - e, x1, h, zb, 'y')        # the south end panel
+        wb('metal', xm - 0.01, 0.10, za + e, xm + 0.01, h - t, zb - e, 'yYzZ')    # the panel down the middle
+        wb('metal', x0, 0.0, za + e, x1, 0.10, zb - e, 'yzZ')                     # the plinth, the lowest shelf
+        for y in (0.6, 1.2, 1.8):
+            wb('metal', x0, y - t, za + e, x1, y, zb - e, 'zZ')                   # a shelf
+        wb('metal', x0, h - t, za + e, x1, h, zb - e, 'zZ')                       # the top
+
+    # ---- the crate pile (the map's `crate_pile`: 1.8 by 1.6 m, 1.9 m high), in the room's oak: six crates in three
+    # layers, two a layer, each a box with a batten round its foot and a lid that stands out round its top. The
+    # layers stand one on the other without a gap, and the two crates of a layer 4 to 6 cm apart.
+    f = R['furn']('crate_pile')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+
+    def crate(a0, lo, c0, a1, hi, c1):
+        """A crate that fills the block given: its body 2 cm inside it, a batten round its foot and its lid."""
+        b, w = 0.02, 0.09
+        wb('wood', a0 + b, lo + w, c0 + b, a1 - b, hi - w, c1 - b, 'yY')          # the body between batten and lid
+        wb('wood', a0, lo, c0, a1, lo + w, c1, 'y')                               # the batten round its foot
+        wb('wood', a0, hi - w, c0, a1, hi, c1)                                    # the lid
+    crate(x0, 0.0, za, x0 + 0.92, 0.68, zb)                 # the lowest layer: two crates side by side
+    crate(x0 + 0.96, 0.0, za + 0.05, x1, 0.68, zb - 0.05)
+    crate(x0, 0.68, za + 0.10, x0 + 1.00, 1.32, zb - 0.10)  # the second layer
+    crate(x0 + 1.06, 0.68, za + 0.06, x1, 1.32, za + 1.10)
+    crate(x0 + 0.10, 1.32, za + 0.20, x0 + 1.00, h, za + 1.30)                    # the top layer
+    crate(x0 + 1.08, 1.32, za + 0.12, x1 - 0.05, 1.75, za + 0.85)
