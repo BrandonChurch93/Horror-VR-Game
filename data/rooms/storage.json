@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 19771,
+  "bytes": 19627,
   "cells": [
    18,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/storage_air.exr",
-  "room_sha256": "dff8d5b4e66f5bef2390eb0520f6fc474b9b3441f06c9fd494134c6667468e62",
-  "sha256": "aaa28d37c7e321c3d1694416cb715c3a043557a6cd16e483e25e3d79bfa9a39c",
+  "room_sha256": "4bb73571b9ea1c40a307da850cc26f9b3b882b3bac334110dcc4a988e34edf0c",
+  "sha256": "80379cc686463e2e6f8c9d7205ba14dc6a9a9004c59a04452b3ac736d7a81092",
   "size": [
    18,
    4.13333,
@@ -39,7 +39,7 @@
   "sheeted4",
   "wardrobe"
  ],
- "bytes": 168972,
+ "bytes": 224196,
  "cover": 0.3,
  "file": "rooms/storage.glb",
  "lamps": [
@@ -66,17 +66,29 @@
   }
  ],
  "light": {
-  "bytes": 752099,
+  "bytes": 721802,
   "one": "rooms/storage_light.exr",
-  "room_sha256": "dff8d5b4e66f5bef2390eb0520f6fc474b9b3441f06c9fd494134c6667468e62",
+  "room_sha256": "4bb73571b9ea1c40a307da850cc26f9b3b882b3bac334110dcc4a988e34edf0c",
   "samples": 64,
-  "sha256": "f85e5d2a6dd07c6a26d5ac64048090f5dd128e053005dc92d81041f4d2d09f9f",
+  "sha256": "11714e05cf31b2af8d52900d752a85d02c3f7add1c2c81f2f0624277b4a532a3",
   "size": 512
  },
  "own": {
   "camera_bracket": "rough",
   "water_pipe": "rough"
  },
+ "own_furniture": [
+  "crate_pile",
+  "rack_n0",
+  "rack_n1",
+  "rack_n2",
+  "rack_n3",
+  "rack_s0",
+  "rack_s1",
+  "rack_s2",
+  "rack_s3",
+  "rack_s4"
+ ],
  "parts": [
   "floor",
   "metal",
@@ -95,7 +107,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "dff8d5b4e66f5bef2390eb0520f6fc474b9b3441f06c9fd494134c6667468e62",
+ "sha256": "4bb73571b9ea1c40a307da850cc26f9b3b882b3bac334110dcc4a988e34edf0c",
  "shape": {
   "box": [
    12.15,
