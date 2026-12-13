@@ -4,7 +4,8 @@
 # wall, which the builder cuts and cases; each holds a wooden frame with a mullion and a transom (pieces(R) below). The map's two pairs of fire doors, held open, are still the grey box's
 # flat leaves on the wall face; the builder knows where each leaf lies and keeps the skirting clear of it (README,
 # The grey-box's flat doors). The corridor has its two windows, 60 m apart, and one night light (below). The cleaner's cupboard (the
-# hiding spot H8), the stacked chairs and the crates are plain solids in oak; the cleaning cart and the riser
+# hiding spot H8) and the stacked chairs are plain solids in oak; the three crates are shaped here (OWN_FURNITURE,
+# pieces(R) below), in the same oak; the cleaning cart and the riser
 # cupboard (the hiding spot H10) are plain solids in the painted metal; the trolley under its dust sheet (the
 # hiding spot H9) is a plain block in the wall's plaster.
 ROUGH = True
@@ -19,6 +20,11 @@ LAMPS = [{'kind': 'night', 'door': 'D2'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough'}
+# The crates are the large furniture of the rough pass (the lead's order of kinds, Dec 12, 2026: kind 4, plain
+# shapes joined into the surfaces the room has, no draw call more). The two cupboards (H8, H10) and the trolley (H9)
+# are hides' furniture and stay as they are (request R169); the cart and the chairs are things the game's state
+# moves (request R157).
+OWN_FURNITURE = ('corr_crates',)
 
 
 def pieces(R):
@@ -87,3 +93,37 @@ def pieces(R):
         S.box('metal', x - 0.02, top - 0.03, south - 0.93, x + 0.02, top, south - 0.13) # the cross bar
         for z in (south - 0.90, south - 0.315):                                         # its two drop rods
             S.box('metal', x - 0.008, top, z - 0.008, x + 0.008, R['CEIL'], z + 0.008, 'yY')
+
+    # ---- the crates (the map's `corr_crates`: 1.2 m long, 0.8 m deep, 1.8 m high, against the north wall), in the
+    # room's oak: three crates one on the other, each a box with a batten round its foot and a lid that stands out
+    # round its top. The piece stops sight in the game's rules over its whole outline (data/sight.u8), so every
+    # crate stands out to the outline on all four sides and nothing is seen past the pile that the plain block
+    # hid; the three differ in height alone (0.70, 0.60 and 0.50 m).
+    f = R['furn']('corr_crates')
+    cx0, cza, cx1, czb, ch = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+
+    def wb(mat, a0, lo, c0, a1, hi, c1, skip=''):
+        """A block as S.box makes it, its faces textured by their place in the room."""
+        faces = {
+            'x': ([(a0, lo, c0), (a0, lo, c1), (a0, hi, c1), (a0, hi, c0)], 2, (-1, 0, 0)),
+            'X': ([(a1, lo, c0), (a1, lo, c1), (a1, hi, c1), (a1, hi, c0)], 2, (1, 0, 0)),
+            'y': ([(a0, lo, c0), (a1, lo, c0), (a1, lo, c1), (a0, lo, c1)], 1, (0, -1, 0)),
+            'Y': ([(a0, hi, c0), (a1, hi, c0), (a1, hi, c1), (a0, hi, c1)], 1, (0, 1, 0)),
+            'z': ([(a0, lo, c0), (a1, lo, c0), (a1, hi, c0), (a0, hi, c0)], 0, (0, 0, -1)),
+            'Z': ([(a0, lo, c1), (a1, lo, c1), (a1, hi, c1), (a0, hi, c1)], 0, (0, 0, 1)),
+        }
+        for k, (pts, how, want) in faces.items():
+            if k not in skip:
+                uvs = [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts]
+                S.quad(mat, pts, uvs, want)
+
+    def crate(a0, lo, c0, a1, hi, c1, top):
+        """A crate that fills the block given: its body 2 cm inside it, a batten round its foot and its lid. top: the
+        lid's upper face is seen (nothing stands on it)."""
+        b, w = 0.02, 0.09
+        wb('wood', a0 + b, lo + w, c0 + b, a1 - b, hi - w, c1 - b, 'yY')          # the body between batten and lid
+        wb('wood', a0, lo, c0, a1, lo + w, c1, 'y')                               # the batten round its foot
+        wb('wood', a0, hi - w, c0, a1, hi, c1, '' if top else 'Y')                # the lid
+    crate(cx0, 0.0, cza, cx1, 0.70, czb, False)
+    crate(cx0, 0.70, cza, cx1, 1.30, czb, False)
+    crate(cx0, 1.30, cza, cx1, ch, czb, True)

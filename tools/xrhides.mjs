@@ -33,6 +33,9 @@
 // and so the whole round is run once for the record when the game's band changes (two heights of all 23 are 46 nights: by
 // the first of them some two and a half hours here, not yet run to the end, and too long for every bundle). The dark shell stands at the height the eyes had on getting in, so each
 // height is a getting in of its own. A seated height is added once a headset has been used.
+// (R250, xr-28) In a hiding spot the eye is now at the spot's own height, whatever the head's: the rig is raised or lowered under
+// the black of getting in. So the height of the head no longer changes what is seen from a spot (every line says how high the eye
+// was in there, and one MEASURE line says it for all), and a sweep of eye heights is run with --own or with --eye.
 // The emulated right hand rests low and straight ahead (0.2, 1.3, -0.25 m, where a whole night of the headset check leaves
 // it): as the emulator comes it is held up in front of the face and hid a stand-in from one eye. What a real player's own
 // hand hides is UNKNOWN and is no fault of a hide.
@@ -69,6 +72,10 @@
 //   --without                   keeps the second picture of each pair too, the same instant without the stand-in (H17-listener-170-without.jpg)
 //   --band 14,20,78,84          a trial: the game's band (stage.hide.band, hundredths of the page's height from the top) set to these
 //                               four in the page for this run only, to see what another opening would show; no file is changed
+//   --own                       the eye in a spot is the player's own, as it was before xr-28 (R250 off: XR.hide.eye false for this
+//                               page only), so that --heads again sets how high the eye is in the spot: for a sweep of eye heights
+//   --eye H14=1.5,H2=0.3        a trial: those spots are given an eye height of their own for this page (the door `hideEye` of
+//                               src/xr/index.js), as the game's hides will carry one (R251). The game's data is not touched
 //   --name before               the pictures go to out/work/hides-before/ and the result to out/work/xrhides-before.json
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,6 +85,8 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 const a = args({ width: 1600, height: 800, seed: 1, per: 10, bright: 1, heads: '1.7', held: 12 });
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 const BRIGHT = Math.max(1, +a.bright || 1), ONLY = a.only ? String(a.only).split(',') : null;
+const EYES = typeof a.eye === 'string' ? Object.fromEntries(a.eye.split(',').map((q) => { const [c, v] = q.split('='); return [c.trim(), +v]; })) : {};
+if (Object.values(EYES).some((v) => !(v > 0 && v < 2.5))) throw new Error('--eye wants metres, as --eye H14=1.5');
 const BAND = a.band ? String(a.band).split(',').map(Number) : null;      // a trial of another band (see --band): the game's file is not touched
 if (BAND && !(BAND.length === 4 && BAND.every(Number.isFinite))) throw new Error('--band wants four numbers, as stage.hide.band');
 const high = (v) => Math.min(2.2, Math.max(0.8, +v || 1.7));
@@ -171,6 +180,7 @@ try {
     out.drawnFrom = a.dist ? `dist/, built at commit ${out.commit ?? '?'}` : `commit ${out.commit ?? '?'}${dirty ? ' and changes not committed yet' : ''}`; }
   const xr = (f, arg) => page.evaluate(f, arg);
   if (a.slot) { await xr(() => { window.__gameXR.numbers.hide.byBand = false; }); out.slot = true; }
+  if (a.own) { await xr(() => { window.__gameXR.numbers.hide.eye = false; }); out.theEyeInASpotIsThePlayersOwn = true; }
   const state = () => xr(() => window.__gameXR.state());
   const after = (steps) => xr((n) => window.__gameXR.after(n), steps);
   const until = async (good, most = 1200, every = 2) => { let st = await state(); const end = st.step + most; while (!good(st) && st.step < end) st = await after(every); return st; };
@@ -297,6 +307,8 @@ try {
     const began = await startNight(length, head);
     if (!began) { nights.push({ night: nightNo, began: false }); stoppedAt = `night ${nightNo} did not start on the trigger`; break; }
     T ??= await xr(() => window.__game.things());
+    // a trial's eye heights (--eye), given to the game's hides of this page once
+    if (nightNo === 1 && Object.keys(EYES).length) out.eyesOfTheTrial = await xr(([E, hides]) => hides.filter((h) => h.code in E).map((h) => window.__gameXR.hideEye(h.i, E[h.code])), [EYES, T.hides.map((h) => ({ i: h.i, code: h.code }))]);
     const open = (await night()).hides.open, info = { night: nightNo, began: true, seconds: length, head, spot: todo[0] ?? null, asPlanned: T.hides.every((h) => open.includes(h.code) === !PLAN[nightNo - 1].shut.includes(h.code)) };
     nights.push(info); tell(`night ${nightNo} of ${NIGHTS} began (${length} s long): ${todo[0] ?? 'no spot'}, the head ${head} m up`);
     for (const h of T.hides) {
@@ -315,7 +327,7 @@ try {
       await xr(() => window.__headset.controllers.left.position.set(-0.2, 1.0, -0.1));
       const in2 = await after(30), n2 = await night();
       rec.in = { phase: inside.game.phase, rules: n2.player.hidden, flashlight: in2.game.torch, lightDrawn: in2.torch?.on ?? null, shell: in2.hide.on, opening: in2.hide.on ? { wide: in2.hide.wide, tall: r(in2.hide.tall, 3), over: r(in2.hide.over ?? in2.hide.tall / 2, 3), under: r(in2.hide.under ?? in2.hide.tall / 2, 3), byTheGamesBand: !!in2.hide.byBand, black: in2.hide.dim, towardsItsLookPoint: in2.hide.aimed, at: in2.hide.at?.map((v) => r(v)) } : null,
-        head: { x: r(in2.head.x), y: r(in2.head.y), z: r(in2.head.z), yaw: r(in2.head.yaw, 1) }, gamesEye: r(in2.game.eye), headOffTheOpening: in2.hide.on ? r(turnApart(in2.head.yaw, in2.hide.look), 1) : null, black: in2.veil.dark, lit: n2.lit };
+        head: { x: r(in2.head.x), y: r(in2.head.y), z: r(in2.head.z), yaw: r(in2.head.yaw, 1) }, gamesEye: r(in2.game.eye), eye: r(in2.body.eye, 4), theSpotsEye: in2.body.hideEye ?? null, theRig: r(in2.rig.y, 4), handsOverTheGamesFloor: { left: in2.hands.left ? r(in2.hands.left[1]) : null, right: in2.hands.rightAt ? r(in2.hands.rightAt[1]) : null }, headOffTheOpening: in2.hide.on ? r(turnApart(in2.head.yaw, in2.hide.look), 1) : null, black: in2.veil.dark, lit: n2.lit };
       // the prompt's board against the opening, as the game leaves the head
       { const b = boardAgainstOpening(in2.words?.at?.prompt, in2.hide, XR.hide.far, XR.hide.leanTo);
         rec.in.prompt = b ? { words: in2.words.promptLines.at(-1) ?? '', wall: b.wall, inTheOpeningsPlane: b.inPlane, blackBetween: r(b.gap, 3), linesThroughItToTheOpening: b.through, lines: b.lines, wide: r(b.wide, 3), high: r(b.high, 3), topUnderTheEyes: r(-b.top, 3), bottomUnderTheEyes: r(-b.bottom, 3) } : null;
@@ -359,7 +371,7 @@ try {
       await press('left', 'trigger');
       const outSt = await untilGame('free');
       rec.out = outSt.game.phase;
-      tell(`night ${nightNo}: ${h.code}, head ${head} m, ${rec.gotIn ? `in, the night at ${HT?.t} s` : 'NOT in'}; ${THEM.map((c) => { const q = rec.creatures[c.id]; return q?.eyes ? `${c.id} ${q.eyes.map((e) => `${e.changed} by ${e.meanDifference}`).join(' | ')}${q.fair ? '' : ' (not fair)'}` : `${c.id} -`; }).join('; ')}`);
+      tell(`night ${nightNo}: ${h.code}, head ${head} m, eye ${rec.in?.eye ?? '?'} m, ${rec.gotIn ? `in, the night at ${HT?.t} s` : 'NOT in'}; ${THEM.map((c) => { const q = rec.creatures[c.id]; return q?.eyes ? `${c.id} ${q.eyes.map((e) => `${e.changed} by ${e.meanDifference}`).join(' | ')}${q.fair ? '' : ' (not fair)'}` : `${c.id} -`; }).join('; ')}`);
       if (outSt.phase !== 'night') break;
     }
     if (!last) {
@@ -451,6 +463,9 @@ for (const c of THEM) {
   const t = Math.tan((RULES.hand.fov * Math.PI) / 360), page = (w, h) => r(degOf(Math.atan((t * w) / h)), 1);
   const sides = [...new Set(spots.filter((q) => q.in?.sides).map((q) => `${r(q.in.sides.left + q.in.sides.right, 2)} m wide, ${q.in.sides.degrees[0]} degrees to the left and ${q.in.sides.degrees[1]} to the right (${spots.filter((p) => p.in?.sides && p.in.sides.left === q.in.sides.left && p.in.sides.right === q.in.sides.right).length} of ${spots.length} times got into)`))];
   measure(`to the side, from the resting head: the opening is ${sides.join('; ') || 'not read'}. The page: its lens sees ${RULES.hand.fov} degrees up and down (\`hand.fov\`, config/rules.json) and its band lies across the whole width, so in a view 16 wide by 9 high it shows ${page(16, 9)} degrees to each side (worked out from the lens, not measured in a picture; the page's camera takes its window's shape, src/main.js: 4 by 3 gives ${page(4, 3)}, 21 by 9 gives ${page(21, 9)})`); }
+{ const inn = spots.filter((q) => q.in && Number.isFinite(q.in.eye)), es = [...new Set(inn.map((q) => q.in.eye))].sort((x, y) => y - x);
+  measure(`the eye in the spots (R250): ${es.map((e) => { const G = inn.filter((q) => q.in.eye === e); return `${e} m over the game's floor in ${G.length} (${[...new Set(G.map((q) => q.code))].join(' ')}; the head ${[...new Set(G.map((q) => q.headOverTheFloor))].join(', ')} m over the play space's floor, the rig at ${[...new Set(G.map((q) => q.in.theRig))].join(', ')} m)`; }).join('; ') || 'not read'}`
+    + `${a.own ? '. With --own: the eye is the head\'s own, as before xr-28' : '. The eye is the spot\'s own height whatever the head\'s: the rules\' standing eye in a spot to stand in, their crouching eye in one to crouch in, the spot\'s own where the data or --eye gives one'}`); }
 { const T = spots.filter((q) => q.turned);
   if (T.length) measure(`with the head turned to a stand-in that stands 30 degrees or more off the middle of the view, as a player turns his head (not judged: the bar is held to the head as the game leaves it): ${T.map((q) => `${q.code}, the head ${q.headOverTheFloor} m up (${q.place.degrees} degrees off; the head then ${q.turned.headOffTheOpening} degrees off the middle of the opening, the prompt on the ${q.turned.promptOn ?? 'no'} wall): ${THEM.map((c) => { const e = q.turned.creatures[c.id]; return e ? `${c.name} ${e.eyes.map((x) => `${x.changed} by ${x.meanDifference}`).join(' | ')}${e.madeOutInBothEyes ? ', made out' : ', NOT made out'}` : `${c.name} not drawn`; }).join('; ')}`).join('. ')}`); }
 { const inn = spots.filter((q) => q.theNightsTimeIsHeldAt), at = inn.filter((q) => q.theNightsTimeIsHeldAt.t === HELD), other = inn.filter((q) => !at.includes(q));
