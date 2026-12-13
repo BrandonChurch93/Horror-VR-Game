@@ -25,11 +25,31 @@
 //   --width 1600 --height 800   the emulator's window (each eye half of it)
 //   --per 10          steps of the game with each picture the check asks for while it holds the night (1 to 60)
 //   --night 36000     the length of the check's first night in seconds (a short one shows what NOT JUDGED looks like)
+//   --part 1 --of 3   one part of the check, for a machine that cannot run the whole of it in the time it has (R197).
+//                     Part 1: the first night and the short night to 6 AM (the lines up to the catches measured).
+//                     Part 2: the catches measured and the lines that stand on them. Part 3: the pace and the probe.
+//                     The check is cut where it can start afresh, from a page at the title, and nowhere else: the first
+//                     night is one night on one page, each line standing on what the line before left. What a part has
+//                     to run of another part to get there (the session started, the title) is said as ON THE WAY when it
+//                     passes and is counted in its own part; when it fails it is a FAIL of this part. "no page error" is
+//                     said by every part that keeps a page of its own to its end (parts 1 and 2), so the three parts say
+//                     one line more than the whole check. A part ends with its own count line, a closing line that
+//                     names the part (XRTEST PASS  part 1 of 3) and its own exit code, and writes
+//                     out/work/xrtest-part-1-of-3.json (a folder git leaves alone); out/xrtest.json is the whole
+//                     check's alone. Without --part the check is the whole check, line for line as before.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
-const a = args({ width: 1280, height: 640, seed: 1, per: 10, night: 36000 });
+const a = args({ width: 1280, height: 640, seed: 1, per: 10, night: 36000, part: 0, of: 0 });
+// (R197) the part asked for: 0 is the whole check. The parts are these three and no others, so anything else is refused
+// before a page is opened, with exit code 2 (nothing judged).
+const PARTS = 3, ASKED = a.part !== 0 || a.of !== 0, PART = ASKED ? +a.part : 0;
+if (ASKED && !(+a.of === PARTS && [1, 2, 3].includes(PART))) {
+  console.log(`NOT JUDGED  --part ${a.part} --of ${a.of}: the check has ${PARTS} parts and can be cut nowhere else: --part 1 --of 3 (the first night and the short night to 6 AM), --part 2 --of 3 (the catches measured), --part 3 --of 3 (the pace and the probe). Nothing was run`);
+  console.log('XRTEST NOT JUDGED');
+  process.exit(2);
+}
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10));
 const SYNC = 240;   // steps of the rules (60 s of the night) the held night is brought to after each part that went by the clock on the wall
 const size = { width: +a.width, height: +a.height };
@@ -54,8 +74,17 @@ const track = (st) => {
   if (mustBe && st && st.phase && st.phase !== mustBe) { const want = mustBe; mustBe = null; throw new NotJudged(`the game left the ${want} under the check: it is at: ${st.phase} at step ${st.step}, ${st.counts?.nightSteps ?? '?'} steps of the night gone. Nothing after this was measured`); }
   return st;
 };
+const onTheWay = [];
+const RESULT = PART ? `out/work/xrtest-part-${PART}-of-${PARTS}.json` : 'out/xrtest.json';      // where the result is written
 const check = (name, ok, measured, note = '') => {
   const went = { pictures: seen.pictures - mark.pictures, steps: seen.step - mark.step }; mark = seen;
+  // (R197) a line of another part that this part had to run to get where it starts: said, not counted here, when it passes
+  const other = PART ? Object.values(LINES).flat().find((line) => isLine(name, line) && !inPart(line)) : null;
+  if (other && ok) {
+    onTheWay.push({ check: name, pass: true, part: partsOf(other)[0], measured, ...went });
+    console.log(`ON THE WAY  ${name}: passed; a line of part ${partsOf(other)[0]}, counted there and not here  [${went.pictures} pictures, ${went.steps} steps]`);
+    return;
+  }
   checks.push({ check: name, pass: !!ok, judged: true, measured, ...went, ...(note ? { note } : {}) });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${typeof measured === 'string' ? measured : JSON.stringify(measured)}${note ? '  (' + note + ')' : ''}  [${went.pictures} pictures, ${went.steps} steps]`);
 };
@@ -93,13 +122,20 @@ const LINES = {
     'what a session builds that the screen did not, counted (R62)'],
 };
 const isLine = (name, line) => (line.endsWith(':') ? name.startsWith(line + ' ') : name === line);
+// (R197) the parts a line belongs to: the first page's lines up to the catches measured are part 1, from there on part 2;
+// "no page error" is said by each of the two; the pace and the probe are part 3
+const MEASURED = LINES.night.findIndex((line) => line.startsWith('the catch, measured'));
+const partsOf = (line) => (line === 'no page error' ? [1, 2] : LINES.night.includes(line) ? [LINES.night.indexOf(line) < MEASURED ? 1 : 2] : [3]);
+const inPart = (line) => PART === 0 || partsOf(line).includes(PART);
+// part 3 opens the first page only to measure how slowly this machine draws (its waits are stretched by that), and leaves
+class Leave extends Error {}
 const said = (line) => checks.some((c) => c.listed === line || isLine(c.check, line));
 // a page stopped at `e` before its end: if it was not the game leaving the check's night, the stop itself is a fail; either
 // way the lines of that page not yet reached are named, not judged
 const stopped = (pageName, e) => {
   const why = String(e.stack ?? e.message ?? e).split('\n').slice(0, 3).join(' ');
   if (!(e instanceof NotJudged)) check(`the check ran to the end of its page (${pageName})`, false, why);
-  const left = LINES[pageName].filter((line) => !said(line));
+  const left = LINES[pageName].filter((line) => inPart(line) && !said(line));
   for (const line of left) notJudged(line, e instanceof NotJudged ? e.message : `the check stopped before this line (the fail above: ${why.slice(0, 160)})`);
 };
 const r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
@@ -211,6 +247,7 @@ try {
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: T(120000) }).catch(() => {});
   const first = await probe();
   { const t0 = Date.now(); for (let k = 0; k < 4; k++) await probe(); out.machine = { msAPicture: Math.round((Date.now() - t0) / 4) }; SLOW = Math.max(1, out.machine.msAPicture / 200); out.machine.waitsStretched = r(SLOW, 2); }
+  if (PART === 3) throw new Leave();                        // (R197) part 3 wanted this number and nothing else of this page
   let st = await state();
   check('an immersive session starts from the Enter VR button', st.presenting === true && flat.button !== 'none', `presenting ${st.presenting}, setting ${flat.tier} -> ${st.tier}, the game is at: ${st.phase}`);
 
@@ -275,6 +312,16 @@ try {
   const STATUE_SLOW = 0.8, NIGHT_LONG = +a.night;
   const nightWas = await xr(([slow, long]) => { const R = window.__gameXR.rules, was = R.night; R.wakes = [100000, 100000, 100000]; R.jobs.times = [2, 100000, 100000]; R.jobs.jitter = 0; R.statue.chase = slow; R.night = long; return was; }, [STATUE_SLOW, NIGHT_LONG]);
   out.night = { wakes: 'none until the check asks', firstFault: '2 s into the night', statueChase: STATUE_SLOW, seconds: NIGHT_LONG, secondsInTheGame: nightWas, note: 'the numbers in force for this page only; config/rules.json is not touched' };
+  // (R197) what both the first night and the catches measured need: the map, read here as the game reads it, and the
+  // rules' own numbers of a catch. They stand here, before the first night, so that the catches can be run without it.
+  const free = fs.readFileSync(path.join(ROOT, 'data/free.u8')), sight = fs.readFileSync(path.join(ROOT, 'data/sight.u8'));
+  const NX = 600, NY = 400, RES = 0.1, R = RULES.hand.body;
+  const isFree = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
+  const ok = (x, z) => isFree(x - R, z - R) && isFree(x + R, z - R) && isFree(x - R, z + R) && isFree(x + R, z + R);
+  const C = RULES.stage.catch;
+  // (R197) The first night and the short night after it, down to the catches measured: part 1 of 3. Left out by part 2,
+  // which starts its nights from the title this page is at here. The lines in this block are not set in further.
+  if (PART !== 2) {
   st = await until((s) => s.counts.titleSteps >= 60 * N.words.startAfter + 2, 600);
   await button('right', 'trigger', 1); st = await until((s) => s.phase === 'night', 600, 1); await button('right', 'trigger', 0);
   // the state and the rules' own count, read at the same instant (the page does not stand still between two questions)
@@ -297,11 +344,7 @@ try {
     `up to here the night went by the clock on the wall, as it does for a player; from here on the check holds it; ${synced(sync1, `${sync1.to / 4} s into the night`)}`);
 
   // ---- the body, the sticks ----
-  // the map, read here as the game reads it: a long free run to walk along, and a wall to lean into
-  const free = fs.readFileSync(path.join(ROOT, 'data/free.u8')), sight = fs.readFileSync(path.join(ROOT, 'data/sight.u8'));
-  const NX = 600, NY = 400, RES = 0.1, R = RULES.hand.body;
-  const isFree = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return i >= 0 && j >= 0 && i < NX && j < NY && free[j * NX + i] === 1; };
-  const ok = (x, z) => isFree(x - R, z - R) && isFree(x + R, z - R) && isFree(x - R, z + R) && isFree(x + R, z + R);
+  // the map, read as the game reads it (above, before the first night): a long free run to walk along, and a wall to lean into
   const solid = (x, z) => { const i = Math.floor(x / RES), j = Math.floor(z / RES); return !(i >= 0 && j >= 0 && i < NX && j < NY) || sight[j * NX + i] !== 0; };
   let run = { len: 0 };
   for (let j = 5; j < NY - 5; j++) for (let i = 0, from = -1; i <= NX; i++) {
@@ -1228,7 +1271,7 @@ try {
     }
     cst = await after(20); tries++;
   }
-  const C = RULES.stage.catch, slowest = Math.max(C.lunge, C.gutter), comeSteps = Math.round((C.turn / 2 + FACE * slowest) * 60) + 6;
+  const slowest = Math.max(C.lunge, C.gutter), comeSteps = Math.round((C.turn / 2 + FACE * slowest) * 60) + 6;
   // it has come when the catch is `comeSteps` old. From then on the end is kept ahead: the creature stays where it is
   // as long as the time it took to come is no more than the catch is old, so `face` may grow with the catch's age.
   const holdOn = () => xr(([slow, turn]) => { const c = window.__gameXR.rules.stage.catch, k = window.__gameXR.state().catch; if (k) c.face = Math.max(c.face, (0.95 * (k.steps / 60 - turn / 2)) / slow); return c.face; }, [slowest, C.turn]);
@@ -1281,6 +1324,10 @@ try {
     `a night of 12 s for the check, started with the left trigger; at its end the game is at: ${dawn.phase}; the board said "${dawn.words.screenLines[0] ?? ''}"; the head stood ${r(dawnOn * 1000, 2)} mm from the place the game looks at the front doors from; then the title with the line "${title3.words.screenLines.find((l) => l.startsWith('Night')) ?? ''}"`,
     'the length of the night is changed for this page only');
 
+  }   // (R197) the end of part 1's block
+
+  // (R197) The catches measured and the lines that stand on them: part 2 of 3. Left out by part 1.
+  if (PART !== 1) {
   // ---- the catch, measured (R79): how much of each eye each creature's stand-in fills ----
   // Three nights of their own, one for each creature, at the rules' own speed of a catch (not the slow one of the line above).
   // These are held, so that each instant can be drawn three times: with the stand-in, with the game's flashlight left out (the door
@@ -1498,18 +1545,19 @@ try {
       'passes when, at each of the three turns, for both eyes, with the mesh closed and with it open: the nearest skin is within 0.5 mm of the hand\'s number and named as by hand, the parts an eye is inside of are the hand\'s, the closed mesh is read from its skin and the open one from its listed shapes; and at rest nothing is near, turned through the eyes both eyes are inside the flap, 4 degrees short no eye is inside and the skin is nearer than the eye draws from. The lines through the picture are said, and judged at rest only. The figure is two boxes each carried whole by one joint: corners shared between joints, as a soft skin has, are read by the library\'s own blend and are not proved here');
   }
   track(await xr(() => window.__gameXR.hold(false)));
+  }   // (R197) the end of part 2's block
 
   // nothing went wrong on the page
   const warned = await xr(() => window.__warned ?? []);
   out.warnings = warned;
   const kinds = [...new Set(warned.map((w) => w.text))];
-  check('no page error', errors.length === 0, `${errors.length ? errors.join(' | ') : '0 errors'}; ${warned.length} warnings${kinds.length ? `: ${kinds.map((k) => `"${k}" ${warned.filter((w) => w.text === k).length} times (at step ${warned.filter((w) => w.text === k).map((w) => `${w.step}${w.presenting ? ' in VR' : ' flat'}`).join(', ')})`).join('; ')}` : ''}`, 'a warning does not fail the check; where each came from is in out/xrtest.json');
+  check('no page error', errors.length === 0, `${errors.length ? errors.join(' | ') : '0 errors'}; ${warned.length} warnings${kinds.length ? `: ${kinds.map((k) => `"${k}" ${warned.filter((w) => w.text === k).length} times (at step ${warned.filter((w) => w.text === k).map((w) => `${w.step}${w.presenting ? ' in VR' : ' flat'}`).join(', ')})`).join('; ')}` : ''}`, `a warning does not fail the check; where each came from is in ${RESULT}`);
   await page.close();
   mustBe = null;
-} catch (e) { mustBe = null; stopped('night', e); await nightPage?.close().catch(() => {}); }
+} catch (e) { mustBe = null; if (!(e instanceof Leave)) stopped('night', e); await nightPage?.close().catch(() => {}); }
 
-// ---- other pages, one for each thing that needs a page started another way ----
-{
+// ---- other pages, one for each thing that needs a page started another way ---- (R197: part 3 of 3)
+if (PART === 0 || PART === 3) {
   const SHOWCFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
   const fresh = (st) => { seen = { pictures: st?.counts?.pictures ?? 0, step: st?.step ?? 0 }; };   // a new page counts from nothing
   const lost = (n) => (n === 1 ? '1 program' : `${n} programs`);
@@ -1661,12 +1709,23 @@ try {
 await browser.close(); await site.close();
 
 // a line of the list that was never said (the list is out of date, or a line is said only on some runs) is not judged either
-for (const pageName of Object.keys(LINES)) for (const line of LINES[pageName]) if (!said(line)) notJudged(line, 'this line was not reached and no reason was given: the list of lines in tools/xrtest.mjs and the check itself do not agree');
+for (const pageName of Object.keys(LINES)) for (const line of LINES[pageName]) if (inPart(line) && !said(line)) notJudged(line, 'this line was not reached and no reason was given: the list of lines in tools/xrtest.mjs and the check itself do not agree');
 out.passed = checks.filter((c) => c.pass === true).length; out.failed = checks.filter((c) => c.pass === false).length; out.notJudged = checks.filter((c) => c.pass === null).length;
 out.pass = out.failed === 0 && out.notJudged === 0; out.verdict = out.failed ? 'FAIL' : out.notJudged ? 'NOT JUDGED' : 'PASS';
 if (shots.length) out.pictures = shots;
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'out/xrtest.json'), JSON.stringify(out, null, 2) + '\n');
-console.log(`${out.passed} of ${checks.length} checks passed, ${out.failed} failed, ${out.notJudged} not judged`);
-console.log(`XRTEST ${out.verdict}`);
+if (PART) {
+  // (R197) a part says what it was, and how the parts add up, in its count line and in its closing line
+  const all = Object.values(LINES).flat(), mine = all.filter(inPart).length, sum = [1, 2, 3].reduce((t, k) => t + all.filter((line) => partsOf(line).includes(k)).length, 0);
+  const WHAT = ['', 'the first night and the short night to 6 AM', 'the catches measured', 'the pace and the probe'];
+  out.part = { part: PART, of: PARTS, what: WHAT[PART], lines: mine, linesOfTheWholeCheck: all.length, linesOfAllParts: sum, onTheWay };
+  fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, RESULT), JSON.stringify(out, null, 2) + '\n');
+  console.log(`${out.passed} of ${checks.length} checks passed, ${out.failed} failed, ${out.notJudged} not judged  (part ${PART} of ${PARTS}, ${WHAT[PART]}: ${mine} of the check's lines are this part's; ${onTheWay.length} ${onTheWay.length === 1 ? 'line' : 'lines'} of another part ${onTheWay.length === 1 ? 'was' : 'were'} run on the way, passed, and ${onTheWay.length === 1 ? 'is' : 'are'} counted there. The ${PARTS} parts say ${sum} lines where the whole check says ${all.length}: "no page error" is said by part 1 and by part 2)`);
+  console.log(`XRTEST ${out.verdict}  part ${PART} of ${PARTS}`);
+} else {
+  fs.writeFileSync(path.join(ROOT, RESULT), JSON.stringify(out, null, 2) + '\n');
+  console.log(`${out.passed} of ${checks.length} checks passed, ${out.failed} failed, ${out.notJudged} not judged`);
+  console.log(`XRTEST ${out.verdict}`);
+}
 process.exit(out.failed ? 1 : out.notJudged ? 2 : 0);
