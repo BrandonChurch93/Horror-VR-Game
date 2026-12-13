@@ -21,7 +21,12 @@ if (typeof a.tier === 'string') setSetting(a.tier);
 const only = typeof a.only === 'string' ? a.only.split(',') : KINDS;
 if (!fs.existsSync(path.join(ROOT, 'out/play.json'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/play-list.mjs')], { stdio: 'inherit' });
 if (!a.dev && !a.nobuild) execFileSync('npm', ['run', 'build', '--silent'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
+// the commit each line is said to have run on: the one the built game was made from. With --nobuild the built game may be
+// older than the branch's head (a merge since), so the note written beside the build (out/work/dist.commit, not committed)
+// is taken where it is there; else the head.
+const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
+const built = path.join(ROOT, 'out/work/dist.commit');
+const commit = a.nobuild && fs.existsSync(built) ? fs.readFileSync(built, 'utf8').trim() || head : head;
 const ctx = await openSite({ dist: !a.dev });
 let fail = 0, pass = 0, none = 0;
 try {
