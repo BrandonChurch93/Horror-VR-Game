@@ -3,9 +3,9 @@
 # a concrete floor, three doors (to the corridor, the loading dock and the Workshop), no window. The nine runs of
 # shelving and the crate pile are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and
 # height of it: the shelving in the painted metal (the builder's part for the map's kind `rack`), each run closed at
-# its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak. The wardrobe
-# (the hiding spot H3) and the small crate stay the builder's plain solids in oak; the five figures under dust
-# sheets (the hiding spot H4 is among them) are a cone with a rounded head each, in the wall's plaster. Four
+# its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak, closed too. The
+# wardrobe (the hiding spot H3) and the small crate stay the builder's plain solids in oak; the five figures under
+# dust sheets (the hiding spot H4 is among them) are a cone with a rounded head each, in the wall's plaster. Four
 # surfaces.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
@@ -106,19 +106,37 @@ def pieces(R):
 
     # ---- the crate pile (the map's `crate_pile`: 1.8 by 1.6 m, 1.9 m high), in the room's oak: six crates in three
     # layers, two a layer, each a box with a batten round its foot and a lid that stands out round its top. The
-    # layers stand one on the other without a gap, and the two crates of a layer 4 to 6 cm apart.
+    # pile stops sight in the game's rules over its whole outline (data/sight.u8), as the shelving does, so nothing
+    # is seen through it or past it inside its outline below 1.76 m: every crate stands out to the outline, the two
+    # crates of a layer touch, and the groove between their bodies is closed half way along by a board. The layers
+    # are split the other way from one to the next (north to south, east to west, north to south), and the two
+    # crates of the top layer are of two heights (1.9 and 1.76 m): what tells a pile from a block.
     f = R['furn']('crate_pile')
     x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    b, w = 0.02, 0.09                                       # a body stands 2 cm inside its batten and its lid, each 9 cm high
 
-    def crate(a0, lo, c0, a1, hi, c1):
-        """A crate that fills the block given: its body 2 cm inside it, a batten round its foot and its lid."""
-        b, w = 0.02, 0.09
+    def crate(a0, lo, c0, a1, hi, c1, top):
+        """A crate that fills the block given: its body, a batten round its foot and its lid. top: the lid's upper
+        face is seen (nothing stands on it)."""
         wb('wood', a0 + b, lo + w, c0 + b, a1 - b, hi - w, c1 - b, 'yY')          # the body between batten and lid
         wb('wood', a0, lo, c0, a1, lo + w, c1, 'y')                               # the batten round its foot
-        wb('wood', a0, hi - w, c0, a1, hi, c1)                                    # the lid
-    crate(x0, 0.0, za, x0 + 0.92, 0.68, zb)                 # the lowest layer: two crates side by side
-    crate(x0 + 0.96, 0.0, za + 0.05, x1, 0.68, zb - 0.05)
-    crate(x0, 0.68, za + 0.10, x0 + 1.00, 1.32, zb - 0.10)  # the second layer
-    crate(x0 + 1.06, 0.68, za + 0.06, x1, 1.32, za + 1.10)
-    crate(x0 + 0.10, 1.32, za + 0.20, x0 + 1.00, h, za + 1.30)                    # the top layer
-    crate(x0 + 1.08, 1.32, za + 0.12, x1 - 0.05, 1.75, za + 0.85)
+        wb('wood', a0, hi - w, c0, a1, hi, c1, '' if top else 'Y')                # the lid
+
+    def shut(lo, hi, x=None, z=None):
+        """The board that closes the groove between the bodies of two crates that touch, half way along it."""
+        if x is not None:                                   # the groove runs north to south at x
+            m = (za + zb) / 2
+            S.quad('wood', [(x - b, lo + w, m), (x + b, lo + w, m), (x + b, hi - w, m), (x - b, hi - w, m)],
+                   [(x - b, lo + w), (x + b, lo + w), (x + b, hi - w), (x - b, hi - w)], (0, 0, -1))
+            S.quad('wood', [(x - b, lo + w, m), (x + b, lo + w, m), (x + b, hi - w, m), (x - b, hi - w, m)],
+                   [(x - b, lo + w), (x + b, lo + w), (x + b, hi - w), (x - b, hi - w)], (0, 0, 1))
+        else:                                               # the groove runs east to west at z
+            m = (x0 + x1) / 2
+            S.quad('wood', [(m, lo + w, z - b), (m, lo + w, z + b), (m, hi - w, z + b), (m, hi - w, z - b)],
+                   [(z - b, lo + w), (z + b, lo + w), (z + b, hi - w), (z - b, hi - w)], (-1, 0, 0))
+            S.quad('wood', [(m, lo + w, z - b), (m, lo + w, z + b), (m, hi - w, z + b), (m, hi - w, z - b)],
+                   [(z - b, lo + w), (z + b, lo + w), (z + b, hi - w), (z - b, hi - w)], (1, 0, 0))
+    xa, zm, xb = x0 + 0.92, za + 0.86, x0 + 1.08            # where each layer is split
+    crate(x0, 0.0, za, xa, 0.66, zb, False); crate(xa, 0.0, za, x1, 0.66, zb, False); shut(0.0, 0.66, x=xa)       # the lowest layer
+    crate(x0, 0.66, za, x1, 1.30, zm, False); crate(x0, 0.66, zm, x1, 1.30, zb, False); shut(0.66, 1.30, z=zm)    # the second
+    crate(x0, 1.30, za, xb, h, zb, True); crate(xb, 1.30, za, x1, 1.76, zb, True); shut(1.30, 1.76, x=xb)         # the top layer
