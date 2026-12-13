@@ -113,11 +113,13 @@ const LINES = {
     'the flashlight points where the hand points', 'the source gives the game the flashlight\'s aim (R27)', 'the right trigger turns the flashlight off and on',
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the tablet\'s Y goes through all nine cameras, one at a press', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
     'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger',
-    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', 'a hiding spot with a look point of its own opens toward it, and its way out is as it was (R141)',
+    'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'inside a hiding spot the prompt lies on the dark shell, and no part of it in the opening', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', 'a hiding spot with a look point of its own opens toward it, and its way out is as it was (R141)',
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
-    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)', 'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
+    'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)',
+    'the size of a snap step is set in the headset, on a row of the tuning board', 'the speed of the smooth turn is set in the headset, on a row of the tuning board', 'the darkened edge is switched on and off in the headset, on a row of the tuning board',
+    'left alone, nothing moves the view', 'leaving VR gives the flat game back', 'back into VR in the middle of the night',
     'the Statue stands still while the hand\'s beam is on it, and comes when the hand points away (R27)', 'the catch: the creature is in the face wherever the player looks',
     'after the catch: black, then the title with the line on how the night ended', 'a night to 6 AM: the closing words, then the title with its line',
     'the catch, measured: how much of each eye the Statue\'s stand-in fills (R79)', 'the catch, measured: no part of the Statue\'s stand-in comes into the eyes at any step of the catch (R162)',
@@ -149,6 +151,29 @@ const r = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
 const turnApart = (p, q) => Math.abs(((((p - q + 540) % 360) + 360) % 360) - 180);      // right for turns wound any number of times round, either way
 const rad = (d) => (d * Math.PI) / 180, degOf = (v) => (v * 180) / Math.PI;
 // how far a point of the world is from the head, and how many degrees off the middle of the view
+// Where the prompt's board lies against the opening of the dark shell (src/xr/words.js, hide.js), worked out from the numbers the
+// page's state gives: nine points of the board (corners, middles of the edges, middle) in the shell's own space; how much black
+// lies between the board and the opening with its soft edges, in the opening's plane; and how many straight lines from nine
+// places of a head inside the shell (at rest; leaned `leanTo` to each side, forward and back; 0.3 m higher and lower; lower and
+// leaned) through those points go on to the opening.
+const boardAgainstOpening = (pr, hd, far, leanTo) => {
+  if (!pr || !hd?.on || !hd.place || !hd.soft) return null;
+  const L = (hd.look * Math.PI) / 180, R = [Math.cos(L), -Math.sin(L)], F = [-Math.sin(L), -Math.cos(L)], br = [Math.cos(pr.yaw), -Math.sin(pr.yaw)];
+  const local = (p) => { const d = [p[0] - hd.place[0], p[1] - hd.place[1], p[2] - hd.place[2]]; return [d[0] * R[0] + d[2] * R[1], d[1], d[0] * F[0] + d[2] * F[1]]; };   // m to the right, up, out towards the opening
+  const pts = []; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) pts.push(local([pr.x + (br[0] * i * pr.wide) / 2, pr.y + (j * pr.high) / 2, pr.z + (br[1] * i * pr.wide) / 2]));
+  const box = { x: [-(hd.left + hd.soft.left), hd.right + hd.soft.right], y: [-(hd.under + hd.soft.under), hd.over + hd.soft.over] };
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), ds = pts.map((p) => p[2]);
+  const gap = Math.max(box.x[0] - Math.max(...xs), Math.min(...xs) - box.x[1], box.y[0] - Math.max(...ys), Math.min(...ys) - box.y[1]);
+  const heads = [[0, 0, 0], [leanTo, 0, 0], [-leanTo, 0, 0], [0, 0, leanTo], [0, 0, -leanTo], [0, 0.3, 0], [0, -0.3, 0], [leanTo * 0.7, -0.3, leanTo * 0.7], [-leanTo * 0.7, -0.3, leanTo * 0.7]];
+  let through = 0;
+  for (const h of heads) for (const p of pts) {
+    const dz = p[2] - h[2]; if (dz <= 1e-9) continue;                     // a line that does not go towards the opening's wall
+    const t = (far - h[2]) / dz, x = h[0] + (p[0] - h[0]) * t, y = h[1] + (p[1] - h[1]) * t;
+    if (x > box.x[0] + 1e-6 && x < box.x[1] - 1e-6 && y > box.y[0] + 1e-6 && y < box.y[1] - 1e-6) through++;
+  }
+  return { wall: pr.wall, inPlane: ds.every((d) => Math.abs(d - far) < 1e-4), out: Math.min(...ds), gap, through, lines: heads.length * pts.length,
+    top: Math.max(...ys), bottom: Math.min(...ys), left: Math.min(...xs), right: Math.max(...xs), wide: pr.wide, high: pr.high, at: [pr.x, pr.y, pr.z], box };
+};
 const inView = (s, p) => {
   const d = [p[0] - s.head.x, p[1] - s.head.y, p[2] - s.head.z], far = Math.hypot(...d), yw = rad(s.head.yaw), pt = rad(s.head.pitch);
   const f = [-Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)];
@@ -708,6 +733,9 @@ try {
     await keep('toward'); inn.toward = await level('toward');
     await headTo(0, 1.7, 0, 90, 0); const tn = await after(3); await keep('turned'); inn.turned = { ...(await level('turned')), off: tn.hide.at ? inView(tn, tn.hide.at).off : null, same: JSON.stringify(tn.hide.at) === JSON.stringify(in2.hide.at) };
     await shot('hidden-turned');
+    // the prompt's board against the opening: as the game leaves the head, then with the head turned to each other wall of the shell, then back
+    inn.boards = [{ turn: 0, ...boardAgainstOpening(in2.words.at.prompt, in2.hide, N.hide.far, N.hide.leanTo) }, { turn: 90, ...boardAgainstOpening(tn.words.at.prompt, tn.hide, N.hide.far, N.hide.leanTo) }];
+    for (const yw of [180, 270, 0]) { await headTo(0, 1.7, 0, yw, 0); const bq = await after(3); inn.boards.push({ turn: yw, ...boardAgainstOpening(bq.words.at.prompt, bq.hide, N.hide.far, N.hide.leanTo) }); if (yw === 180) await shot('hidden-turned-back'); }
     await headTo(0.05, 1.7, 0); const l1 = await after(40); await headTo(0.4, 1.7, 0); const l2 = await after(40); await headTo(0, 1.7, 0); const l3 = await after(40);
     inn.leans = [l1, l2, l3].map((q) => ({ lean: q.body.lean, dark: q.veil.dark, phase: q.game.phase }));
     // a creature's stand-in (the Statue's) stood 3 m and 6 m out along the way out: the picture with it against the picture without
@@ -783,9 +811,17 @@ try {
     check('inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)',
       !!q && sh.on && q.to && q.to.off < 1 && Math.abs(q.to.far - N.hide.far) < 0.01 && q.wayOff < 1 && q.toward.lit > 0.03 && q.turned.same && q.turned.lit < q.toward.lit / 4 && q.leans[0].dark === 0 && q.leans[1].dark === 1 && q.leans[2].dark === 0 && hid.shellOut === false && q.backTurn < 1 && q.off?.phase === 'hidden' && q.off.out === 'free' && q.off.turned < 1 && q.off.awayBefore > 80 && q.off.wayOff > 80
         && q.offField?.field === false && q.offField.back === true && q.offField.phase === 'hidden' && q.offField.out === 'free' && q.offField.turned < 1 && q.offField.awayBefore > 80 && q.offField.wayOff > 80,
-      q ? `${hid.name} (${hid.code}, the map calls it "${q.mapKind}"): on getting in the head looks ${r(q.wayOff, 2)} degrees from ${q.aimed ? "the spot's look point (data/map.json \`hides\`: \`look\`; R141)" : "the spot's way out (from its place to its way in, data/map.json \`hides\`: x, y to ex, ey)"}; the opening is ${r(q.to?.far ?? -1, 2)} m in front of it, ${r(q.to?.off ?? -1, 2)} degrees off the middle of the view, ${sh.wide} m wide and ${r(sh.tall, 2)} m high: ${r(wideDeg, 0)} degrees across and ${r(tallDeg, 0)} up and down from the resting head${sh.byBand ? ` (${r(upDeg, 1)} above the height of the eyes and ${r(downDeg, 1)} below it: the band the page shows from a hiding spot, \`stage.hide.band\` in config/rules.json)` : ''}, and to ${r(leanDeg, 0)} degrees either side with the head leaned ${N.hide.leanFrom} m; `
+      q ? `${hid.name} (${hid.code}, the map calls it "${q.mapKind}"): on getting in the head looks ${r(q.wayOff, 2)} degrees from ${q.aimed ? "the spot's look point (data/map.json \`hides\`: \`look\`; R141)" : "the spot's way out (from its place to its way in, data/map.json \`hides\`: x, y to ex, ey)"}; the opening is ${r(q.to?.far ?? -1, 2)} m in front of it, ${r(q.to?.off ?? -1, 2)} degrees off the middle of the view, ${r(sh.wide, 2)} m wide and ${r(sh.tall, 2)} m high: ${r(wideDeg, 0)} degrees across and ${r(tallDeg, 0)} up and down from the resting head${sh.byBand ? ` (${r(upDeg, 1)} above the height of the eyes and ${r(downDeg, 1)} below it: the band the page shows from a hiding spot, \`stage.hide.band\` in config/rules.json)` : ''}, and to ${r(leanDeg, 0)} degrees either side with the head leaned ${N.hide.leanFrom} m; `
         + `lit pixels of the left eye looking out: ${pc(q.toward.lit)} (mean level ${r(q.toward.mean, 1)} of 255); with the head turned 90 degrees: ${pc(q.turned.lit)}, the opening ${r(q.turned.off ?? -1, 1)} degrees off the view and at the same place on the map: ${q.turned.same}; the spot's place cannot be seen over on the map: ${q.solid}; the head ${r(q.leans[0].lean, 2)} m off the body: darkness ${q.leans[0].dark}; ${r(q.leans[1].lean, 2)} m off: darkness ${q.leans[1].dark}; back: ${q.leans[2].dark}; after getting out the shell is up: ${hid.shellOut}, and the head looks ${r(q.backTurn, 2)} degrees from where it looked inside (no turn back); with the game's switch off (\`stage.hide.turn\` in config/rules.json, set as the tuning panel's row \"Turn to the way out on hiding\" sets it: ${q.offField?.field}), the head first turned ${r(q.offField?.awayBefore ?? -1, 0)} degrees from ${q.aimed ? 'the look point' : 'the way out'}, and in again: ${q.offField?.phase}, the head ${r(q.offField?.turned ?? -1, 2)} degrees from where it looked before getting in, ${r(q.offField?.wayOff ?? -1, 0)} degrees from the way out; out again: ${q.offField?.out}, the switch back on: ${q.offField?.back}; with the address's switch off (\`hide.turn\` in src/xr/numbers.js, ?xrhideturn=0), the head first turned ${r(q.off?.awayBefore ?? -1, 0)} degrees from ${q.aimed ? 'the look point' : 'the way out'}, and in again: ${q.off?.phase}, the head ${r(q.off?.turned ?? -1, 2)} degrees from where it looked before getting in, ${r(q.off?.wayOff ?? -1, 0)} degrees from the way out; out again: ${q.off?.out}` : 'no hiding spot was entered',
       'what is left lit with the head turned away is the board with the prompt. Before this the dark was a band fixed to the head; and a head not exactly over the body would have been black in every spot that is inside something (20 of the 23): the emulator\'s head is exactly over it, a real one never is');
+    {
+      const B = q?.boards ?? [], b0 = B[0], bEnd = B.at(-1), cm = (v) => r(v, 3), dg = (v) => r(degOf(Math.atan(v / N.hide.far)), 1), sidesOf = B.length === 5 ? [B[1].wall, B[3].wall].sort().join(' and ') : '';
+      check('inside a hiding spot the prompt lies on the dark shell, and no part of it in the opening',
+        B.length === 5 && B.every((b) => !!b.wall && b.through === 0) && b0.wall === 'front' && b0.inPlane && b0.gap >= N.words.inSpot.gap - 1e-6 && B[2].wall === 'back' && sidesOf === 'left and right' && bEnd.wall === 'front' && bEnd.inPlane && JSON.stringify(bEnd.at) === JSON.stringify(b0.at),
+        b0?.wall ? `${hid.name} (${hid.code}): as the game leaves the head the board "${hid.promptIn}" lies on the ${b0.wall} wall of the shell (the one with the opening), in the opening's own plane: ${b0.inPlane} (${cm(b0.out)} m out), ${cm(b0.wide)} m wide and ${cm(b0.high)} m high, from ${cm(-b0.top)} to ${cm(-b0.bottom)} m under the level of the eyes (${dg(-b0.top)} to ${dg(-b0.bottom)} degrees under it from the resting head); the opening is clear down to ${cm(sh.under)} m under the eyes (${dg(sh.under)} degrees) and black from ${cm(-b0.box.y[0])} m (${dg(-b0.box.y[0])} degrees): ${cm(b0.gap)} m of black lie between the two; `
+          + `with the head turned ${B.slice(1).map((b) => `${b.turn} degrees: on the ${b.wall ?? 'NO'} wall${b.wall && b.wall !== 'front' ? `, ${cm(-b.top)} to ${cm(-b.bottom)} m under the eyes` : ''}`).join('; ')}; back at the same place: ${JSON.stringify(bEnd.at) === JSON.stringify(b0.at)}; straight lines from 9 places of a head in the shell through 9 points of the board that go on to the opening: ${B.map((b) => `${b.through ?? '?'} of ${b.lines ?? '?'}`).join(', ')}` : 'no board with a prompt was up inside the spot',
+        `the board stays where it lies: it moves to another wall only when the head has turned ${N.words.inSpot.turnAway} degrees from the wall it is on. The 9 places of the head: at rest; ${N.hide.leanTo} m to each side, forward and back; 0.3 m higher and lower; lower and leaned. Worked out from the places the page gives, not from the picture. Until xr-23 the board stood 1.2 m in front of the head, 0.38 m under the eyes, which is inside the opening since the opening follows the page's band. Whether words 0.5 m from the eyes and that low read well in a headset is UNKNOWN: nobody on the build has one`);
+    }
     const figs = q?.figs ?? [], seenAll = figs.length === 4 && figs[0].light && !figs[2].light && figs.every((f) => f.fig.n >= 50 && f.noise.n < f.fig.n / 10);
     check('a creature outside a hiding spot is seen through the opening (R63)', seenAll,
       figs.length ? `${hid.name} (${hid.code}) in the ${q.room}, room light on there: ${q.lit.includes(q.room)}; room lights on in the building: ${q.lit.length ? q.lit.join(', ') : 'none'}; the pane ${q.shell.dim} black (${q.dimIn ? '`stage.hide.dim` in config/rules.json, the page\'s own number' : 'config/rules.json has no `stage.hide.dim` yet: the 0.25 in src/xr/numbers.js stands in for it'}); the Statue's stand-in stood ${q.aimed ? 'toward the look point' : 'on the way out'}, the picture with it against the picture without (left eye, ${figs[0].fig.of} pixels): `
@@ -1219,6 +1255,90 @@ try {
         + `the row is on the page's own panel: ${onPage}; lines in the night's log for it: ${log1 - log0}`,
       'the row is the headset\'s own and no rule of the game. It holds until the page is loaded again: a visit starts with smooth turn unless the address says ?xrturn=snap. How a snap of 30 degrees feels is UNKNOWN: nobody on the build has a headset.');
     out.turn.chosen = { label: snapLabel, snap: left1, smoothAgain: rate2 };
+    await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
+  }
+
+  // ---- the rough comfort options chosen in the headset: three more rows of the board that are the headset's own ----
+  // The size of a snap, the speed of the smooth turn and the darkened edge could be set in the page's address alone
+  // (?xrsnap= ?xrturnspeed= ?xredge=1), which a player in a headset cannot write. The rows set the same numbers.
+  {
+    const wasAt = await state();
+    const L = { snapStep: 'Snap step, degrees', smooth: 'Smooth turn, degrees a second', edge: 'Darkened edge while a stick moves the view' };
+    const snapLabel = () => state().then((s) => s.tune.labels.find((l) => l.startsWith('Snap turn')) ?? '');
+    const num = () => xr(() => { const n = window.__gameXR.numbers; return { mode: n.turn.mode, snap: n.turn.snap, smooth: n.turn.smooth, edge: n.edge.on }; });
+    const logLines = () => xr(() => (window.__gameXR.log()?.changes ?? []).length);
+    // to a row by its words: up or down the board, whichever way it lies
+    const toRow = async (label) => {
+      let t = await state(); const want = t.tune.labels.indexOf(label), at = t.tune.labels.indexOf(t.tune.row?.label), dir = want < at ? -1 : 1;
+      for (let i = 0; i < 80 && want >= 0 && t.tune.row?.label !== label; i++) t = await flick(0, dir);
+      return t;
+    };
+    const boardUp = async () => { await both2(1); await until((s) => s.tune.open, 1800, 1); await both2(0); return after(2); };
+    const boardAway = async () => { await both2(1); const t = await until((s) => !s.tune.open, 1800, 1); await both2(0); await after(2); return t; };
+    const onPage = await G((ls) => ls.filter((l) => document.getElementById('tuning')?.textContent.includes(l)).length, Object.values(L));
+    const n0 = await num(), log0 = await logLines();
+
+    // the board: the smooth turn one step faster, the edge on
+    const b0 = await boardUp(), has = Object.values(L).filter((l) => b0.tune.labels.includes(l)).length;
+    const sm0 = await toRow(L.smooth), sm1 = await flick(1, 0), n1 = await num();
+    const ed0 = await toRow(L.edge), ed1 = await press('left', 'trigger'), n2 = await num();
+    await boardAway();
+    const q0 = await after(1);                                     // at rest: the edge is clear
+    await stick('right', 1, 0); const t0 = await after(2), t1 = await after(30);
+    await shot('edge-on');                                         // the right stick held: the edge is dark, the middle clear
+    await stick('right', 0, 0); const q1 = await after(20);        // let go: clear again
+    await stick('left', 0, -1); const w1 = await after(20);        // walking darkens it as well
+    await stick('left', 0, 0); const q2 = await after(20);
+    const rateUp = (t0.body.turned - t1.body.turned) / ((t1.step - t0.step) / 60);
+
+    // the board again: the edge off, the smooth turn back; snap turn on, one snap a step larger
+    await boardUp();
+    await toRow(L.edge); const ed2 = await press('left', 'trigger');
+    await toRow(L.smooth); const sm2 = await flick(-1, 0);
+    await toRow(await snapLabel()); const sn0 = await press('left', 'trigger');
+    const ss0 = await toRow(L.snapStep), ss1 = await flick(1, 0), n3 = await num();
+    await shot('comfort-rows');                                    // the board with the headset's own rows on it
+    await boardAway();
+    const c0 = await after(1);
+    await stick('right', 1, 0); const c1 = await after(20);        // held to the right: one step, of the new size; the edge stays clear (it is off)
+    await stick('right', 0, 0); await after(1);
+    await stick('right', -1, 0); const c2 = await after(2);        // and one back to the left
+    await stick('right', 0, 0); await after(1);
+    const stepRight = c0.body.turned - c1.body.turned, stepLeft = c2.body.turned - c1.body.turned;
+
+    // the board a third time: the snap's size down to the least the board sets and back to what the visit began with; smooth turn again
+    await boardUp();
+    await toRow(L.snapStep); const lo = []; for (let i = 0; i < 4; i++) lo.push((await flick(-1, 0)).tune.row?.value);
+    const ss2 = await flick(1, 0);
+    await toRow(await snapLabel()); const sn1 = await press('left', 'trigger');
+    const end = await boardAway(), n4 = await num(), log1 = await logLines();
+    await stick('right', 1, 0); const m0 = await after(2), m1 = await after(30);
+    await stick('right', 0, 0); await after(1);
+    const rateBack = (m0.body.turned - m1.body.turned) / ((m1.step - m0.step) / 60);
+    const least = Math.min(...lo.filter(Number.isFinite));
+
+    check('the size of a snap step is set in the headset, on a row of the tuning board',
+      has === 3 && n0.snap === N.turn.snap && ss0.tune.row?.kind === 'number' && ss0.tune.row.label === L.snapStep && ss0.tune.row.value === n0.snap && ss1.tune.row?.value === n0.snap + 15 && n3.snap === n0.snap + 15 && n3.mode === 'snap'
+        && Math.abs(stepRight - (n0.snap + 15)) < 0.01 && Math.abs(stepLeft - (n0.snap + 15)) < 0.01
+        && lo.length === 4 && least === 15 && lo.at(-1) === 15 && ss2.tune.row?.value === n0.snap && n4.snap === n0.snap && n4.mode === n0.mode && !end.tune.open,
+      `the board has the row \"${L.snapStep}\": ${ss0.tune.row?.value}; left stick to the right once: ${ss1.tune.row?.value}, in force: ${n3.snap} (the same number ?xrsnap= sets); snap turn on, board away, the right stick held right for ${c1.step - c0.step} steps: ${r(stepRight, 3)} degrees (one step); let go and pushed left: ${r(stepLeft, 3)} degrees back; `
+        + `the board again, left stick to the left four times: ${lo.join(', ')} (15 is the least the board sets); to the right once: ${ss2.tune.row?.value}; at the end in force: ${n4.snap} degrees, ${n4.mode} turn`,
+      'the row is the headset\'s own and no rule of the game: it is not on the page\'s panel and not in the night\'s log, and it holds until the page is loaded again. The board sets 15 to 90 degrees in steps of 15. Which size is comfortable is UNKNOWN: nobody on the build has a headset.');
+    check('the speed of the smooth turn is set in the headset, on a row of the tuning board',
+      n0.smooth === N.turn.smooth && sm0.tune.row?.kind === 'number' && sm0.tune.row.label === L.smooth && sm0.tune.row.value === n0.smooth && sm1.tune.row?.value === n0.smooth + 15 && n1.smooth === n0.smooth + 15
+        && Math.abs(rateUp - (n0.smooth + 15)) < 0.5 && sm2.tune.row?.value === n0.smooth && n4.smooth === n0.smooth && Math.abs(rateBack - n0.smooth) < 0.5,
+      `the board has the row \"${L.smooth}\": ${sm0.tune.row?.value}; left stick to the right once: ${sm1.tune.row?.value}, in force: ${n1.smooth} (the same number ?xrturnspeed= sets); board away, the right stick full right: ${r(rateUp, 2)} degrees a second over ${t1.step - t0.step} steps; `
+        + `the board again, left stick to the left once: ${sm2.tune.row?.value}; at the end in force: ${n4.smooth}, the right stick full right: ${r(rateBack, 2)} degrees a second over ${m1.step - m0.step} steps`,
+      'the headset\'s own row, as the one above. The board sets 30 to 180 degrees a second in steps of 15. Which speed is comfortable is UNKNOWN.');
+    check('the darkened edge is switched on and off in the headset, on a row of the tuning board',
+      n0.edge === false && ed0.tune.row?.kind === 'check' && ed0.tune.row.label === L.edge && ed0.tune.row.value === false && ed1.tune.row?.value === true && n2.edge === true
+        && q0.veil.edge === 0 && t1.veil.edge === 1 && q1.veil.edge === 0 && w1.veil.edge === 1 && q2.veil.edge === 0
+        && ed2.tune.row?.value === false && c1.veil.edge === 0 && n4.edge === false && onPage === 0 && log1 === log0,
+      `the visit started with the edge ${n0.edge ? 'on' : 'off'}; the board has the row \"${L.edge}\", ${ed0.tune.row?.value ? 'on' : 'off'}; left trigger: ${ed1.tune.row?.value ? 'on' : 'off'}, in force: ${n2.edge} (the same switch ?xredge=1 sets); board away, the sticks at rest: the edge is ${r(q0.veil.edge, 2)} dark (0 clear, 1 black); `
+        + `the right stick held for ${t1.step - t0.step + 2} steps: ${r(t1.veil.edge, 2)}; let go, ${q1.step - t1.step} steps on: ${r(q1.veil.edge, 2)}; the left stick held forward for ${w1.step - q1.step} steps: ${r(w1.veil.edge, 2)}; let go: ${r(q2.veil.edge, 2)}; `
+        + `the board again, left trigger: ${ed2.tune.row?.value ? 'on' : 'off'}; a snap turn after that: ${r(c1.veil.edge, 2)}; at the end in force: ${n4.edge}; of the three rows on the page's own panel: ${onPage}; lines in the night's log for the three: ${log1 - log0}`,
+      `the headset's own row, as the two above. The edge leaves the middle ${Math.round(N.edge.open * 100)} of 100 of the view (up and down) clear and takes ${N.edge.time} s to darken and to clear. A visit starts with it off. Whether it helps is UNKNOWN: nobody on the build has a headset.`);
+    out.comfort = { snap: stepRight, smooth: rateUp, edge: t1.veil.edge };
     await place(wasAt.game.x, wasAt.game.z, wasAt.body.look);
   }
 

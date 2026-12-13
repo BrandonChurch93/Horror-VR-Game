@@ -20,8 +20,10 @@ import { XR } from './numbers.js';
 //     left stick up and down      to the row above or below (held: it goes on)
 //     left stick left and right   a number down or up by one step (held: it goes on)
 //     left trigger                presses a button row (a preset, a switch, the save)
-//   One row is not the game's but the headset's own: "Snap turn", under the game's switches (R102). A player in a headset cannot
-//   write `?xrturn=snap` into the page's address, so the switch for it is here. Smooth turn is what a visit starts with.
+//   Four rows are not the game's but the headset's own, under the game's switches: "Snap turn" (R102), "Snap step, degrees",
+//   "Smooth turn, degrees a second" and "Darkened edge while a stick moves the view". A player in a headset cannot write
+//   `?xrturn=snap`, `?xrsnap=45`, `?xrturnspeed=120` or `?xredge=1` into the page's address, so they are here. They set the
+//   same numbers the address sets (numbers.js). A visit starts with smooth turn and no darkened edge.
 //   The player does not walk while it is up (the stick is busy); turning, the flashlight and the night go on.
 //
 // The board is put down in front of the head when it comes up and then stays where it is in the world.
@@ -42,6 +44,13 @@ function readPanel(t) {
   // about VR), so it is not in `game.tuning`, not on the page's panel and not in the night's log: it sets XR.turn.mode
   // (numbers.js), which input.js reads at every picture. It holds until the page is loaded again, as every row of the board does
   rows.push({ kind: 'check', label: () => `Snap turn (the right stick turns in steps of ${XR.turn.snap} degrees)`, get: () => XR.turn.mode === 'snap', set: (v) => { XR.turn.mode = v ? 'snap' : 'smooth'; } });
+  // three more of the headset's own (the rough comfort options): the size of one snap, the speed of the smooth turn and the
+  // darkened edge. Like "Snap turn" they are no rule of the game, are not in `game.tuning`, not on the page's panel and not in
+  // the night's log, and hold until the page is loaded again. A number of the headset's own carries its own get, set, step and
+  // bounds (`own`), since `game.tuning` knows nothing of it. Whether any value of them is comfortable is UNKNOWN
+  rows.push({ kind: 'number', own: OWN.snap, label: () => 'Snap step, degrees' });
+  rows.push({ kind: 'number', own: OWN.smooth, label: () => 'Smooth turn, degrees a second' });
+  rows.push({ kind: 'check', label: () => 'Darkened edge while a stick moves the view', get: () => XR.edge.on, set: (v) => { XR.edge.on = !!v; } });
   for (const grp of R.groups) {
     rows.push({ kind: 'head', label: () => grp.head });
     for (const r of grp.rows) rows.push({ kind: 'number', path: r.path, label: () => r.label });
@@ -58,6 +67,12 @@ function pageBits() {
   const save = [...p.children].filter((e) => e.tagName === 'BUTTON').at(-1) ?? null, under = save ? save.nextElementSibling : null;
   return { checks, save, note: under && under.tagName === 'DIV' ? under : null };
 }
+// the headset's own numbers on the board: where each is kept, one step of the stick, and the least and the most the board sets
+// (the address may set any number above 0)
+const OWN = {
+  snap: { get: () => XR.turn.snap, set: (v) => { XR.turn.snap = v; }, step: 15, min: 15, max: 90 },
+  smooth: { get: () => XR.turn.smooth, set: (v) => { XR.turn.smooth = v; }, step: 15, min: 30, max: 180 },
+};
 // one step of a number: small numbers in small steps (the page's field takes any number)
 const stepOf = (v) => { const a = Math.abs(v); return a <= 1 ? 0.05 : a < 10 ? 0.25 : a < 30 ? 1 : a < 100 ? 5 : 10; };
 const tidy = (v) => Math.round(v * 100) / 100;
@@ -80,7 +95,7 @@ export function makeTune({ scene, tuning }) {
 
   // now: what the game's panel says at this picture (its title, the preset in force, the first-night switch, every number)
   let now = null; const vals = {};
-  const valueOf = (r) => (r.kind === 'number' ? vals[r.path] : r.kind === 'check' ? r.get(now) : r.kind === 'choice' ? now.preset === r.key : null);
+  const valueOf = (r) => (r.kind === 'number' ? (r.own ? r.own.get() : vals[r.path]) : r.kind === 'check' ? r.get(now) : r.kind === 'choice' ? now.preset === r.key : null);
   function load() {
     const t = tuning(); state.has = !!t;
     if (!t) { model = null; now = null; return false; }
@@ -154,6 +169,7 @@ export function makeTune({ scene, tuning }) {
   function change(dir) {
     const r = model.rows[state.sel]; if (!r || r.kind !== 'number') return;
     const v = Number(valueOf(r)); if (!Number.isFinite(v)) return;
+    if (r.own) { const o = r.own, to = Math.max(o.min, Math.min(o.max, tidy(v + dir * o.step))); if (to !== v) { o.set(to); state.changes++; } return; }   // the headset's own: not the game's, not in its log
     model.t.apply(r.path, Math.max(0, tidy(v + dir * stepOf(dir > 0 ? v : v - 1e-9))));   // the game's own way: into the numbers in force, the running night and its log
     state.changes++;
   }
