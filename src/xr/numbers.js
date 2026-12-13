@@ -93,11 +93,10 @@ export const XR = {
                        // How the jump in height under black and a floor that is not the real one feel is UNKNOWN: nobody on the build has a headset
     riseFrom: 0.2,     // m the head has risen over, or sunk under, the spot's eye height: the picture starts to darken (as far as the lean)
     riseTo: 0.35,      // m: black. Nearer where the spot has less room: the picture is black `clear` before the eye reaches what is
-                       // over it (`roof`) or the floor, and starts to darken at the same share of that (riseFrom / riseTo)
+                       // over it or the floor, and starts to darken at the same share of that (riseFrom / riseTo). What is over the
+                       // eye in a spot is the game's own number (`roof` of its hide, from data/map.json: R264, night-24; H2: 0.5 m,
+                       // the sill of the delivery van). A roof that is not over the spot's eye by more than `clear` is not used
     clear: 0.07,       // m: the eye draws from 0.05 m into the picture; black comes this far before a roof or the floor
-    roof: { H2: 0.5 }, // m over the floor: what is over the eye in a spot, by the spot's code, for as long as the game's hides carry no
-                       // such number (`roof`; asked of the lead with xr-28). H2: the sill of the delivery van, 0.50 m (STATED by room
-                       // builder B, rooms-b-22). A roof that is not over the spot's eye by more than `clear` is not believed and not used
     handFloor: 0.05,   // m over the game's floor (the lead's ruling of Dec 13, 2:37 PM MT): while a hiding spot has lowered the rig, a hand,
                        // what it holds and the flashlight's light are drawn no lower than this. A player who stands while the game has
                        // the eye low (lying under the van at 0.3 m, the rig 1.4 m down) holds the hands under the game's floor: there a

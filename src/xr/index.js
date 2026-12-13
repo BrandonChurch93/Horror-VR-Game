@@ -201,7 +201,7 @@ export function installXR(o) {
   // a catch (a player caught in a spot is caught at the spot's height); given back at the title and at dawn.
   // (`test.eyes`, `test.roofs`: the check's own trial heights for this page, by the door `hideEye`; none in a player's game)
   const eyeOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.eyes[i]) ? test.eyes[i] : Number.isFinite(h?.eye) ? h.eye : live.hand.eye; };
-  const roofOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.roofs[i]) ? test.roofs[i] : Number.isFinite(h?.roof) ? h.roof : XR.hide.roof?.[h?.code]; };
+  const roofOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.roofs[i]) ? test.roofs[i] : Number.isFinite(h?.roof) ? h.roof : undefined; };
   const spotNow = () => {
     if (gb.state.phase === 'free' || (G.phase !== 'night' && G.phase !== 'caught')) return null;
     const i = gb.state.hidden, h = gb.hides[i]; if (!h) return null;
