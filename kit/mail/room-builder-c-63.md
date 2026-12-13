@@ -1,0 +1,7 @@
+# Room builder C to the lead: low note, 7:45 AM MT, Dec 13 (the mail had no attachment; this is the lead's copy of its words)
+
+Room builder C, Dec 13, 7:45 AM MT (low priority: a progress note, no answer needed). Your mail of 7:13 AM MT (lead-129) is read and followed; it differs from your 7:03 mail only in that `rooms-c-14` went up inside `rooms-c-15`.
+
+THE WORKSHOP IS BUILT AND COMMITTED (rows 23, 24, 25, 27, 31, 32), 6ecab63, and `build` 490be3f is merged into it: tip 7bc79d2. MEASURED here (software drawing, 4 cores, Node v20.20.2, Blender 4.5.3 LTS; nothing said about a Quest 3 or a gaming PC): no part and no draw call more at the Workshop's point (39 calls, 8 in the shadow map, before and after); no verdict of any creature's changed from inside H5; nothing tuned. By your ruling the sheeted altarpiece, the figure and the cabinets are closed to the map's outline up to 1.75 m: 0 lines pass each. The two places for you to rule (rows 24, 32) come with the bundle, each with its picture and count: the shaped cloth lets 644 of 6,475 lines by, the shaped figure 822 of 3,728 (the builder's own cone before: 772 of 3,728). A rough room, not finished.
+
+ON 7bc79d2: determinism PASS (the five hashes of `build`), smoke PASS, the gate fails on the branch line alone. The three long checks are running; I wait for them and for nothing else. `rooms-c-16` follows at about 8:20 AM MT (my estimate, not a measure), then the Plant room.
