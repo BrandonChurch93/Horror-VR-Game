@@ -76,6 +76,8 @@
 //                               page only), so that --heads again sets how high the eye is in the spot: for a sweep of eye heights
 //   --eye H14=1.5,H2=0.3        a trial: those spots are given an eye height of their own for this page (the door `hideEye` of
 //                               src/xr/index.js), as the game's hides will carry one (R251). The game's data is not touched
+//   --far                       a look for a still: the stand-in stands at the furthest place the hand-play checker takes in the spot's view
+//                               (6 m where the view holds one) and not at the nearest (3 m). The bar is held to 3 m: the lines are then not the tool's
 //   --name before               the pictures go to out/work/hides-before/ and the result to out/work/xrhides-before.json
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,6 +89,7 @@ const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed 
 const BRIGHT = Math.max(1, +a.bright || 1), ONLY = a.only ? String(a.only).split(',') : null;
 const EYES = typeof a.eye === 'string' ? Object.fromEntries(a.eye.split(',').map((q) => { const [c, v] = q.split('='); return [c.trim(), +v]; })) : {};
 if (Object.values(EYES).some((v) => !(v > 0 && v < 2.5))) throw new Error('--eye wants metres, as --eye H14=1.5');
+const FAR = !!a.far;
 const BAND = a.band ? String(a.band).split(',').map(Number) : null;      // a trial of another band (see --band): the game's file is not touched
 if (BAND && !(BAND.length === 4 && BAND.every(Number.isFinite))) throw new Error('--band wants four numbers, as stage.hide.band');
 const high = (v) => Math.min(2.2, Math.max(0.8, +v || 1.7));
@@ -145,8 +148,8 @@ const JOBS = ALL_HIDES.flatMap((code) => HEADS.map((head) => ({ code, head })));
 const AHEAD = ONLY ? 8 : 0;
 const PLAN = []; { const left = [...JOBS]; for (let k = 1; k <= MOST_NIGHTS && left.length; k++) { const shut = shutIn(k), rare = (j) => { let n = 0; for (let d = 1; d <= AHEAD; d++) if (shutIn(k + d).includes(j.code)) n++; return n; }; let at = -1, most = -1; left.forEach((j, i) => { if (shut.includes(j.code)) return; const n = rare(j); if (n > most) { most = n; at = i; } }); const job = at >= 0 ? left.splice(at, 1)[0] : null; PLAN.push({ night: k, shut, todo: job ? [job.code] : [], head: job?.head ?? HEADS[0] }); } }
 const NIGHTS = PLAN.length;
-// the stand-in's place for each spot: the nearest the hand-play checker takes (3 m, or the spot's one place)
-const VIEW = Object.fromEntries(map.hides.map((m) => { const V = viewOf(m), near = V.places.length ? V.places.reduce((x, y) => (y.metres < x.metres ? y : x)) : null; return [m.code, { m, middle: V.middle, towards: V.look, place: near }]; }));
+// the stand-in's place for each spot: the nearest the hand-play checker takes (3 m, or the spot's one place); with --far the furthest (6 m where the view holds one)
+const VIEW = Object.fromEntries(map.hides.map((m) => { const V = viewOf(m), near = V.places.length ? V.places.reduce((x, y) => ((FAR ? y.metres > x.metres : y.metres < x.metres) ? y : x)) : null; return [m.code, { m, middle: V.middle, towards: V.look, place: near }]; }));
 
 const T0 = Date.now();
 const lines = [], measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, per: PER, plan: PLAN, bar: { squarePixels: SQUARE, differsByMoreThan: BY, squares: SQUARES, meanDifference: MEAN }, heads: HEADS, theNightsTimeHeldAt: HELD, theRightHandAtRest: RIGHT_REST, bandTried: BAND, lines, measures };
@@ -437,7 +440,7 @@ for (const c of THEM) {
   const eye = (e) => `${e.changed} squares${e.changed ? ` by ${e.meanDifference}` : ''}`;
   const one = (code) => { const xs = fair.filter((x) => x.q.code === code), x = xs[0]; return `${code} (${x.q.name}, ${x.q.room}; at ${x.e.metres} m${x.e.degreesFromTheMiddle ? `, ${x.e.degreesFromTheMiddle} degrees off the middle` : ''}: ${xs.map((y) => `head ${y.q.headOverTheFloor} m: left eye ${eye(y.e.eyes[0])}, right eye ${eye(y.e.eyes[1])}, ${y.e.madeOutInBothEyes ? 'made out' : 'NOT made out'}${y.e.nothingOfItInThePicture ? ' (nothing of it is in the picture)' : ''}`).join('; ')})`; };
   const notMade = ALL_HIDES.filter((code) => fair.some((x) => x.q.code === code && !x.e.madeOutInBothEyes)), notFair = got.filter((x) => !x.e.fair), none = L.filter((x) => !x.e?.eyes);
-  say(made.length === WANT && !stoppedAt, `from inside every hiding spot, flashlight off, ${c.name}'s stand-in in the spot's view at 3 m (or at the spot's one place) is made out in both eyes`,
+  say(made.length === WANT && !stoppedAt, `from inside every hiding spot, flashlight off, ${c.name}'s stand-in in the spot's view at ${FAR ? 'the furthest place the hand-play checker takes (6 m where the view holds one; --far: not the tool\'s own line)' : '3 m'} (or at the spot's one place) is made out in both eyes`,
     `${made.length} of ${WANT} with the head at ${HS} over the floor (at ${alone})${notMade.length ? `; NOT made out in ${notMade.length}: ${notMade.map(one).join('; ')}` : ''}${notFair.length ? `; not a fair pair in ${notFair.length}: ${notFair.map((x) => `${x.q.code} with the head at ${x.q.headOverTheFloor} m (${JSON.stringify({ hidden: x.e.rules.hidden, flashlight: x.e.flashlight, shell: x.e.shell, lit: x.e.rules.lit, itsRoom: x.e.itsRoom, awake: x.e.rules.awake, t: x.e.rules.t, heldAt: x.q.theNightsTimeIsHeldAt?.wanted, fromWhereStood: x.e.metresFromWhereItWasStood, parts: x.e.partsLeftOut, steps: x.e.steps })})`).join('; ')}` : ''}${none.length ? `; no picture in ${none.length}: ${none.map((x) => `${x.q.code} with the head at ${x.q.headOverTheFloor} m${x.e?.why ? ` (${x.e.why})` : x.q.why ? ` (${x.q.why})` : !x.q.place ? ' (the view holds no place by the map)' : ''}`).join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}`,
     `made out: ${SQUARES} squares of ${SQUARE} pixels or more that differ by more than ${BY} of 255 from the same instant without it, by ${MEAN} or more on average, in both eyes, at each height of the head; each eye is ${size.width / 2} by ${size.height} here`);
 }
