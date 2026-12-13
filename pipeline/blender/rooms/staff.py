@@ -1,11 +1,11 @@
 # The Staff room, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
 # A service room 8 by 10 m under a 3 m ceiling: plain plastered walls with a skirting and door frames, no cornice,
 # a lino floor, three doors (to the corridor, the Workshop and the Plant room), no window. The table with its
-# chairs and the kitchenette are plain solids in oak; the row of lockers (the hiding spot H6 is one of them) and the
-# sofa are plain solids: the lockers in the painted metal, the sofa in the wall's plaster. The vending machine is
-# shaped here (OWN_FURNITURE, pieces(R) below), in the painted metal. Its lit panel is a part of its own (`glow`),
-# one draw call more than the four: on its 1.4 m front, the face that looks into the room (request R91), not on
-# its two narrow ends.
+# chairs and the kitchenette are plain solids in oak; the sofa is a plain solid in the wall's plaster. The row of
+# lockers (the hiding spot H6 is one of them) and the vending machine are shaped here (OWN_FURNITURE, pieces(R)
+# below), in the painted metal: the lockers a closed carcass with plain doors, the hide's own locker left plain.
+# The vending machine's lit panel is a part of its own (`glow`), one draw call more than the four: on its 1.4 m
+# front, the face that looks into the room (request R91), not on its two narrow ends.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -14,8 +14,9 @@ MOULDINGS = ('skirting', 'surround')
 # ceiling the builder stands it beside the door, not over it (README, Lamps).
 LAMPS = [{'kind': 'night', 'door': 'D9'}]
 # The vending machine is the room's file's to shape (requests R160, R163): the lit thing of this room, the light a
-# figure in front of it is seen against.
-OWN_FURNITURE = ('vending',)
+# figure in front of it is seen against. So is the row of lockers (the film's moment T4, ruled by the lead Dec 12,
+# 2026, 10:54 PM MT: plain locker doors; the one locker that is the hiding spot H6 stays as it is, request R169).
+OWN_FURNITURE = ('vending', 'staff_lockers')
 
 
 def pieces(R):
@@ -58,3 +59,36 @@ def pieces(R):
     S.box('metal', face, 0.30, ha, face + 0.035, 0.60, ha + 0.04, 'xyY')          # its two cheeks
     S.box('metal', face, 0.30, hb - 0.04, face + 0.035, 0.60, hb, 'xyY')
     S.box('metal', face, 0.30, ha + 0.04, face + 0.012, 0.60, hb - 0.04, 'xyYzZ') # and the flap
+
+    # ---- the row of lockers (the map's `staff_lockers`: 2.8 m long, 0.7 m deep, 1.9 m high, its back to the north
+    # wall), inside the map's outline and height of it, in the room's painted metal: no part more. A closed carcass
+    # 2 cm less deep than the outline, and on its front plain doors 0.4 m apart, each a flat plate 2 cm thick with
+    # 1 cm of the carcass showing round it, from 0.10 m to 1.86 m up. No slats, no handles, no hinges: those are the
+    # quality round's. The carcass is solid, not hollow.
+    # The hiding spot H6 is one locker of the row: the game marks its way in with a frame 0.8 m wide (posts 0.4 m to
+    # each side of the spot, src/game/things.js). That width at the row's east end gets no door: its front is one
+    # plain plate in the plane the plain solid's front had, as it was. Whether that locker is hollow and has a door
+    # of its own is not ruled (request R169).
+    # Two things follow from the hide being a solid the player's eyes stand inside:
+    # - a door's EAST edge is left out. From inside the hide every face of the row is seen from behind and so not
+    #   drawn, but for a door's edge that looks east: it faces the eyes, and the nearest one stood as a dark bar in
+    #   the hide's view (measured on the first try). From the room that edge is 2 cm deep in a 2 cm gap.
+    # - the fronts take the metal's texture as one front would, measured from the row's west end, and not each door
+    #   from its own corner: five doors with the same marks read as a pattern (seen on the first try).
+    f = R['furn']('staff_lockers')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    hide = next(q for q in R['M']['hides'] if q.get('obj') == 'staff_lockers')
+    own = hide['x'] - 0.4                                   # where the hide's own locker begins
+    front = zb - 0.02                                       # the carcass's front: 2 cm inside the outline's
+    S.box('metal', x0, 0.0, za, x1, h, front, 'y')                                # the carcass
+
+    def plate(a, lo, b, hi, skip):
+        """A plate on the carcass's front, out to the outline; its back is left out, and the faces in skip."""
+        S.box('metal', a, lo, front, b, hi, zb, 'zZ' + skip)
+        S.quad('metal', [(a, lo, zb), (b, lo, zb), (b, hi, zb), (a, hi, zb)],
+               [(a - x0, lo), (b - x0, lo), (b - x0, hi), (a - x0, hi)], (0, 0, 1))
+    n = int(round((own - x0) / 0.4))
+    w = (own - x0) / n
+    for i in range(n):                                                            # the plain doors
+        plate(x0 + i * w + 0.01, 0.10, x0 + (i + 1) * w - 0.01, h - 0.04, 'X')
+    plate(own, 0.0, x1, h, 'y')                                                   # the hide's own locker: a plain front

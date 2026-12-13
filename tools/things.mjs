@@ -17,6 +17,7 @@ import { WORDS } from '../src/game/input.js';
 const a = args({ seed: 1, only: 'faults,hides,makers' });
 const parts = String(a.only).split(','), seed = Number(a.seed);
 const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
+const camFov = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).cam_fov;
 const dir = path.join(ROOT, 'out/work/things');
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
@@ -172,13 +173,15 @@ try {
         const c = document.createElement('canvas'); c.width = 14; c.height = 6; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 14, 6);
         const d = g.getImageData(0, 0, 14, 6).data, out = []; for (let i = 0; i < d.length; i += 4) out.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); return out;
       }, b64);
-      cams.push({ camera: k, chosen, brightness: +(grid.reduce((x, y) => x + y, 0) / grid.length).toFixed(1), grid });
+      cams.push({ camera: k, chosen, brightness: +(grid.reduce((x, y) => x + y, 0) / grid.length).toFixed(1), grid, across: await G(() => window.__game.screen().feed.across) });
     }
     await tap('Tab'); const down = await until(() => window.__game.night().player.tablet === false);
     let nearest = 1e9, pair = '';
     for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) { const d = cams[i].grid.reduce((x, v, q) => x + Math.abs(v - cams[j].grid[q]), 0) / cams[i].grid.length; if (d < nearest) { nearest = d; pair = `${i + 1} and ${j + 1}`; } }
     say('keys 1 to 9 choose the nine cameras', up && down && cams.every((c) => c.chosen), { chosen: cams.filter((c) => c.chosen).length });
     say('every camera has a picture that can be read (brightness of the middle of the tablet, 0 to 255, over 12)', cams.every((c) => c.brightness > 12), { brightness: cams.map((c) => c.brightness) });
+    // the lens: read back from the lens each picture was drawn through (its width across the picture), not judged in the picture
+    say(`every camera's picture is drawn through a lens ${camFov} degrees across (data/map.json cam_fov)`, cams.every((c) => Math.abs(c.across - camFov) < 0.05), { across: cams.map((c) => c.across) });
     say('no two cameras show the same picture (the two most alike differ by over 2 of 255 on average)', nearest > 2, { mostAlike: pair, differBy: +nearest.toFixed(1) });
     record.parts.cameras = cams.map(({ grid, ...c }) => c);
 
