@@ -404,7 +404,8 @@ export function installXR(o) {
   // A figure made of boxes, each a mesh of its own, is read as its meshes lie. A figure that is ONE mesh on joints (R190) is read
   // where its joints have moved its corners, which is where the graphics card draws them, and not as they lie at rest. For such a
   // mesh a part is named from the figure's list of shapes, rig.shapes: { name, joint (the joint itself, its name, or its place in
-  // the mesh's list of joints), box: [x, y, z] or ball: radius, at: [x, y, z] in the joint's own frame }: each triangle belongs to
+  // the mesh's list of joints; `on` may hold the joint itself), box: [x, y, z] or ball: one radius or three half widths, at: [x, y, z]
+  // in the joint's own frame }: each triangle belongs to
   // the joint that carries most of its three corners. Whether an eye is inside it is read from its skin when the mesh is closed
   // (every edge shared by an even number of triangles): on a line from the eye, the times the skin is left less the times it is
   // entered is the number of shells the eye is in, so shells that overlap are read right. When the mesh is not closed it is read
@@ -443,7 +444,8 @@ export function installXR(o) {
       const k = { m, s: m.boundingSphere, b: m.boundingBox }; m.boundingSphere = null; m.boundingBox = null; return k;
     });
     const jointOf = (m, s) => (typeof s.joint === 'string' ? m.skeleton.bones.find((q) => q.name === s.joint) : Number.isInteger(s.joint) ? m.skeleton.bones[s.joint] : s.joint) ?? null;
-    const sizeOf = (s) => (Array.isArray(s.box) ? s.box : Number.isFinite(s.ball) ? [2 * s.ball, 2 * s.ball, 2 * s.ball] : null);
+    const halfOf = (s) => (Array.isArray(s.ball) && s.ball.length === 3 && s.ball.every((v) => v > 0) ? s.ball : s.ball > 0 ? [s.ball, s.ball, s.ball] : null);   // a ball: one radius, or three half widths (an egg)
+    const sizeOf = (s) => (Array.isArray(s.box) ? s.box : halfOf(s) ? halfOf(s).map((v) => 2 * v) : null);
     const restSizes = new Map();
     const restSize = (m, j) => {                                // no listed shape on this joint: the size of the corners it carries most of, at rest
       const key = `${m.uuid}:${j}`;
@@ -466,7 +468,7 @@ export function installXR(o) {
     const inShapes = (m, at) => shapes.filter((s) => {          // the listed boxes and balls the eye is in, each in its joint's own frame
       const j = jointOf(m, s), z = sizeOf(s); if (!j || !z) return false;
       const o = s.at ?? [0, 0, 0]; q3.copy(at).applyMatrix4(inJoint.copy(j.matrixWorld).invert()); q3.set(q3.x - o[0], q3.y - o[1], q3.z - o[2]);
-      return Array.isArray(s.box) ? Math.abs(q3.x) <= z[0] / 2 && Math.abs(q3.y) <= z[1] / 2 && Math.abs(q3.z) <= z[2] / 2 : q3.length() <= s.ball;
+      return Array.isArray(s.box) ? Math.abs(q3.x) <= z[0] / 2 && Math.abs(q3.y) <= z[1] / 2 && Math.abs(q3.z) <= z[2] / 2 : Math.hypot(q3.x / (z[0] / 2), q3.y / (z[1] / 2), q3.z / (z[2] / 2)) <= 1;
     }).map((s) => said(s.name ?? 'part', sizeOf(s)));
     const listed = (m) => shapes.some((s) => jointOf(m, s) && sizeOf(s));
     const how = !jointed.length ? null : jointed.every((m) => isClosed(m.geometry)) ? 'skin' : jointed.every((m) => isClosed(m.geometry) || listed(m)) ? 'shapes' : 'none';
@@ -608,15 +610,33 @@ export function installXR(o) {
     hideAim: (i) => { const h = gb.hides[i]; return h ? { look: deg(hide.lookOut(h)), wayOut: deg(hide.wayOut(h)), aimed: hide.aim(h)[2] } : null; },
     // for the check only: which squares of each eye's picture show the head of a creature's stand-in. Each eye's picture is cut
     // into `across` by `down` squares, counted from the top left along the rows; a square counts when the line from that eye
-    // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it)
+    // through its middle meets the head (the head is a ball pulled to an egg, so this is exact, but for what stands in front of it).
+    // A head that is a mesh of its own is that ball: one metre round in its own frame, pulled to its size by the mesh. On a figure
+    // that is ONE mesh on joints (R137) the head is a joint, and a joint has no size: there the size is the listed shape that hangs
+    // from that joint (rig.shapes: a ball's one radius or three half widths, or a box's width, height and depth, and where its
+    // middle is from the joint). A joint with no listed shape answers null: no square is said to show a head that has no size.
     headIn: (who, across, down) => {
-      const h = G.creatures.rigs[who]?.head; if (!h || !session.presenting) return null;
-      h.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(h.matrixWorld).invert(), un = new THREE.Matrix4();
+      const rig = G.creatures.rigs[who], h = rig?.head; if (!h || !session.presenting) return null;
+      h.updateWorldMatrix(true, false); const inv = new THREE.Matrix4().copy(h.matrixWorld), un = new THREE.Matrix4(); let boxed = false;
+      if (!h.isMesh) {
+        const s = (Array.isArray(rig.shapes) ? rig.shapes : []).find((q) => q.on === h || q.joint === h || (typeof q.joint === 'string' && q.joint !== '' && q.joint === h.name));
+        const half = !s ? null : Array.isArray(s.box) ? s.box.map((v) => v / 2) : Array.isArray(s.ball) ? s.ball : s.ball > 0 ? [s.ball, s.ball, s.ball] : null;
+        if (!half || half.length !== 3 || !half.every((v) => v > 0)) return null;
+        const o = s.at ?? [0, 0, 0]; boxed = Array.isArray(s.box);
+        inv.multiply(new THREE.Matrix4().makeTranslation(o[0], o[1], o[2])).multiply(new THREE.Matrix4().makeScale(half[0], half[1], half[2]));   // the shape as a ball of 1, or a box of 1 each way, in its own frame
+      }
+      inv.invert();
       return renderer.xr.getCamera().cameras.map((c) => {
         const at = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), o = at.clone().applyMatrix4(inv), d = new THREE.Vector3(), list = [];
         un.copy(c.projectionMatrix).invert();
         for (let y = 0; y < down; y++) for (let x = 0; x < across; x++) {
           d.set(((x + 0.5) / across) * 2 - 1, 1 - ((y + 0.5) / down) * 2, 0.5).applyMatrix4(un).applyMatrix4(c.matrixWorld).applyMatrix4(inv).sub(o);
+          if (boxed) {                                            // a box: the line is inside all three pairs of sides at once, ahead of the eye
+            let t0 = 0, t1 = Infinity;
+            for (const k of ['x', 'y', 'z']) { if (Math.abs(d[k]) < 1e-12) { if (Math.abs(o[k]) > 1) t1 = -1; continue; } const u = (-1 - o[k]) / d[k], v = (1 - o[k]) / d[k]; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+            if (t1 >= t0) list.push(y * across + x);
+            continue;
+          }
           const b = o.dot(d), a = d.lengthSq();
           if (b < 0 && b * b - a * (o.lengthSq() - 1) >= 0) list.push(y * across + x);
         }
