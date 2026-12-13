@@ -10,6 +10,12 @@ MOULDINGS = ('skirting', 'surround')
 # the corridor: the door straight ahead of the gap between the boilers (the hiding spot H7; the west boiler hides
 # D9 from there, and D9 has the Staff room's night light on its other side).
 LAMPS = [{'kind': 'night', 'door': 'D5'}]
+# The loose floor grating (the noise maker N11) is shaped here, not as the builder's plain slab: a frame with bars
+# across it, inside the map's outline and height of it (2 cm), in the room's painted metal.
+OWN_FURNITURE = ('grating',)
+# What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
+# room's own in rough form, which the quality round finishes.
+OWN = {'breaker_cabinet': 'rough', 'grating': 'rough'}
 
 
 def pieces(R):
@@ -57,3 +63,21 @@ def pieces(R):
         tube('metal', (wall - 0.035, top, z), (wall - 0.035, ceil, z), 0.02, 8, '')
     for y in (top + 0.60, top + 1.30):
         block(wall - 0.06, y, zc - 0.31, wall, y + 0.04, zc + 0.31, 'X')
+
+    # ---- the loose floor grating (the noise maker N11; the game lays its own flat block, 0.7 by 0.7 m and 4 cm high,
+    # on its middle): a frame of flat bar 5 cm wide round the map's outline and nine bars 6 cm wide across the short
+    # way, all 2 cm high, the map's height of it. There is no pit under it: the floor is the builder's and is not cut.
+    # A bar is its top face alone, with no sides: a bar's side under the game's block, seen from the end of the bar,
+    # is a face seen edge on, and such a face showed as single bright and dark dots on the game's block in live play
+    # (measured here, in software drawing). The frame keeps its sides: none of them lies under the block.
+    g = R['furn']('grating')
+    gx0, gz0, gx1, gz1, gh, fw = g['x0'], g['y0'], g['x1'], g['y1'], g['h'], 0.05
+    S.box('metal', gx0, 0.0, gz0, gx1, gh, gz0 + fw, 'y')                       # the frame's two long sides
+    S.box('metal', gx0, 0.0, gz1 - fw, gx1, gh, gz1, 'y')
+    S.box('metal', gx0, 0.0, gz0 + fw, gx0 + fw, gh, gz1 - fw, 'yzZ')           # and its two short sides, between them
+    S.box('metal', gx1 - fw, 0.0, gz0 + fw, gx1, gh, gz1 - fw, 'yzZ')
+    bars, bw = 9, 0.06
+    gap = (gx1 - gx0 - 2 * fw - bars * bw) / (bars + 1)
+    for n in range(bars):
+        bx = gx0 + fw + gap + n * (bw + gap)
+        S.box('metal', bx, 0.0, gz0 + fw, bx + bw, gh, gz1 - fw, 'yxXzZ')       # the top face alone
