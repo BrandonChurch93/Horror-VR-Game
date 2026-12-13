@@ -182,16 +182,19 @@ def pieces(R):
             wb('wood', a + p, 0.14, za + 0.04, b, 0.18, zb - 0.06, 'xXyz')        # the low shelf
 
     # ---- the chemical cabinets (the map's `chem_cab`: 2.9 m long, 0.65 m deep, 2.0 m high, their backs to the
-    # east wall), in the room's painted metal: three cabinets side by side, each on a plinth set back 3 cm, with two
+    # east wall), in the room's painted metal: three cabinets side by side, each on a plinth, with two
     # plain doors and a bar handle on each door; the joint between two cabinets is closed 1 cm behind their fronts.
-    # The piece stops sight in the rules: nothing of it is open. No label: a printed surface would be a part more.
+    # The piece stops sight in the rules: nothing of it is open. Its plinth stands flush with the doors, 2.5 cm
+    # inside the outline, and reaches up to the doors' foot: a plinth set back under the cabinets let level lines
+    # by, up to 7 cm inside the outline (measured Dec 13, 2026; the lead's ruling of that day: no line more than
+    # 3 cm inside the outline may pass below 1.75 m). No label: a printed surface would be a part more.
     f = R['furn']('chem_cab')
     x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
     w = (zb - za) / 3
     for k in range(3):
         a, b = za + k * w + 0.008, za + (k + 1) * w - 0.008
-        wb('metal', x0 + 0.07, 0.0, a, x1, 0.10, b, 'yYX')                        # the plinth, set back 3 cm
-        wb('metal', x0 + 0.04, 0.10, a, x1, h, b, 'yX')                           # the carcass
+        wb('metal', x0 + 0.025, 0.0, a, x1, 0.13, b, 'yX')                        # the plinth, flush with the doors
+        wb('metal', x0 + 0.04, 0.13, a, x1, h, b, 'yX')                           # the carcass
         m = (a + b) / 2
         for c, d, hz in ((a + 0.015, m - 0.004, m - 0.07), (m + 0.004, b - 0.015, m + 0.045)):
             wb('metal', x0 + 0.025, 0.13, c, x0 + 0.04, h - 0.03, d, 'X')         # a door

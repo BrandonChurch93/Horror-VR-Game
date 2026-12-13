@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/staff_air.exr",
-  "room_sha256": "5626ecfa428f3c4fdbd1f3e6f6e860f432e60deca3376e0f9c6e42b5b69bd399",
-  "sha256": "09400737690379ec40dde9d694422f6964d4c512af8915d881db8fc00e7e7a14",
+  "room_sha256": "6d6a4270a7054845c9e6f8434c8eea30d77f25e0851335c661e6b08d3cae64bf",
+  "sha256": "a47541287726c8eda066833d8ba667734e2b8145afa503bfdb18e6fe6767bc1a",
   "size": [
    8,
    3.33333,
@@ -44,11 +44,11 @@
   }
  ],
  "light": {
-  "bytes": 790787,
+  "bytes": 791769,
   "one": "rooms/staff_light.exr",
-  "room_sha256": "5626ecfa428f3c4fdbd1f3e6f6e860f432e60deca3376e0f9c6e42b5b69bd399",
+  "room_sha256": "6d6a4270a7054845c9e6f8434c8eea30d77f25e0851335c661e6b08d3cae64bf",
   "samples": 64,
-  "sha256": "328ae2a3ba00dd2bd559748252cf5bf2e2138ed812dd6adec2239e45c4580f77",
+  "sha256": "7c98e85b08be4cf306ee8f56ed3206f7bd8a14d7ed40eeed75e37fc01d9dda72",
   "size": 512
  },
  "own_furniture": [
@@ -77,7 +77,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "5626ecfa428f3c4fdbd1f3e6f6e860f432e60deca3376e0f9c6e42b5b69bd399",
+ "sha256": "6d6a4270a7054845c9e6f8434c8eea30d77f25e0851335c661e6b08d3cae64bf",
  "shape": {
   "box": [
    42.15,
