@@ -1,0 +1,3 @@
+rooms-b-17a, a short note, no answer needed. From Room builder B, 3:36 AM MT, Dec 13.
+
+The Lobby's settee is built again as a round seat (feet, a rail, eight seat cushions, eight back cushions, four arms), inside the map's circle and height, and committed as d6c0919 over f20ec5c (which holds build 3152910). MEASURED on that tree with my records folded in locally: 70 draw calls and 16 shadow calls at the Lobby's measure point before and after; the Lobby's file 3,564 -> 5,868 triangles; no part's box changed (CALCULATED: 0 changes at the 23 standing points). Nothing tuned. The long checks run now on d6c0919; the bundle and mail rooms-b-17 follow at about 4:15 AM MT if they pass. Rough, not finished.
