@@ -188,7 +188,14 @@ such a window gets nothing from `yard`.
 `night` (a working lamp of the rough pass, Dec 12; cold `#a9c0ff`): an old night light in a scoop shade on the wall
 over a door, for a room without a window. Name the door by its code on the map (`data/map.json`); the builder puts
 the light over the door's middle, `above` metres over its head and `off` metres out from the room's own wall face,
-and makes the shade and its wall plate in the room's `metal` part. Its strength is set by what it gives the floor
+and makes the shade and its wall plate in the room's `metal` part (or in `plaster` if the room has no metal; either
+way the fitting is counted as a fitting and not as the room's skin, so the closing of the skin's edges leaves it
+alone: request R187). The shade's lit inside is a box of its own, 6 mm inside the outer one on every side and 15 mm
+under its top: with inside faces as large as the outer ones the lit inside won single pixels along the top and the
+corners (request R164). A faint line one pixel wide can still show where a lit inside face ends behind the shade's
+side and is seen almost along itself: MEASURED Dec 12 to be the software drawing of the build machine with four
+samples a pixel, which takes a sample's depth up to half a pixel beside the sample (a bare page shows it without any
+of our code; with one sample a pixel it does not). Its strength is set by what it gives the floor
 straight under it (`look.lamps.night.floor`), so a lamp over a 3.5 m arch throws the same pool as one over a 2.1 m
 door. Under a low ceiling the light stands lower, so that the top of its wall plate stays `under` metres below
 the ceiling (request R134: over a 2.1 m door in a room 3.0 m high it stood at the ceiling's height, the shade's top

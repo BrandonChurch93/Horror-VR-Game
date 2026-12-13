@@ -371,10 +371,12 @@ def hidestood(setting="desktop"):
     called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
     want = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--at=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
-    cells = []; commits = set()
+    cells = []; commits = set(); posts = False; held = set()
     for c in codes:
         c, _, pick = c.partition("@"); pick = pick or want
         l = by.get(c); m = (l or {}).get("measured") or {}; at = m.get("at") or {}
+        if l and m.get("thePostsOfItsFrame"): posts = True
+        if l: held.add((m.get("theNightsTimeIsHeldAt") or {}).get("t"))
         keys = sorted((k for k in at if at[k].get("differs")), key=lambda k: float(k[:-1]))
         if not l or not keys: continue
         k = pick if pick in keys else keys[0]; A = at[k]
@@ -396,8 +398,10 @@ def hidestood(setting="desktop"):
         where = f" It is {round(box[0] * 100)} to {round(box[2] * 100)} in 100 of the width from the left." if box else ""
         cells.append({"file": sf, "words": f"{l['result']}. {h['code']}, {h['name']} ({h['room']}). {name}, shown {said(k, A)}.{where}" + (f" Also {'; '.join(rest)}." if rest else "")})
     if not cells: print("no pictures for", codes); return
+    frame = "The green bars are the game's own frame." if posts else "The check found no post of a hiding spot's green frame in these views."
+    when = f" at {next(iter(held))} s of the night" if len(held) == 1 and None not in held else ""
     make({"cols": 2, "title": f"Horror VR Game: a creature stood in the view of a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is the middle third of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, at every place tried. The green bars are the game's own frame.",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is the middle third of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped{when}. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, at every place tried. {frame}",
           "cells": cells}, "sheet-hidestood-" + called + tag)
 
 def title(setting="desktop"):
