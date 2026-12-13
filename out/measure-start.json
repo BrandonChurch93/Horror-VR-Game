@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-13T04:28:21.478Z",
-  "commit": "9f098b7",
+  "when": "2026-12-13T19:18:09.161Z",
+  "commit": "b7f1eae",
   "gpu": false,
   "rows": [
     {
@@ -16,14 +16,23 @@
       "texturesAtReady": 55,
       "texturesAtDawn": 55,
       "nightEnded": true,
-      "loadingStepMs": 41198,
-      "readyMsWith": 53883,
-      "readyMsWithout": 5333,
+      "loadingStepMs": 49781,
+      "readyMsWith": 68187,
+      "readyMsWithout": 7915,
       "errors": 0,
+      "cubeFacesByReady": 102,
+      "underTheLoadingScreen": 102,
+      "afterReady": 0,
+      "loadingScreenDownAtReady": true,
+      "nightCubeFacesByReady": 102,
+      "nightUnderTheLoadingScreen": 102,
+      "cubeFacesInTheNight": 0,
+      "cubeFacesWithoutTheStep": 102,
+      "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "fa948be22a9f7ff3",
-        "7ee7ba657d3810e6"
+        "8e76a29a1a68a6a2",
+        "ec59b985caeb9dd6"
       ],
       "night": {
         "night": 1,
@@ -70,14 +79,23 @@
       "texturesAtReady": 72,
       "texturesAtDawn": 72,
       "nightEnded": true,
-      "loadingStepMs": 28182,
-      "readyMsWith": 41373,
-      "readyMsWithout": 6022,
+      "loadingStepMs": 37532,
+      "readyMsWith": 54343,
+      "readyMsWithout": 8967,
       "errors": 0,
+      "cubeFacesByReady": 102,
+      "underTheLoadingScreen": 102,
+      "afterReady": 0,
+      "loadingScreenDownAtReady": true,
+      "nightCubeFacesByReady": 102,
+      "nightUnderTheLoadingScreen": 102,
+      "cubeFacesInTheNight": 0,
+      "cubeFacesWithoutTheStep": 102,
+      "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "c55bdfb344366884",
-        "8493455a45a82fe5"
+        "3eb49c805f760810",
+        "26d8d5e1c5556f80"
       ],
       "night": {
         "night": 1,
@@ -112,5 +130,5 @@
       "errorLines": []
     }
   ],
-  "what": "the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn)"
+  "what": "the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn); the reflection pictures' cube faces counted against the loading screen"
 }

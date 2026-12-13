@@ -32,11 +32,23 @@
 //                                         and says a line as each is ready; its table comes when the last setting ends.
 //                                         The counts are those of the scripted night's page (?mode=bot), which does not make
 //                                         the headset's things (src/xr); a ?mode=live page builds those as well.
+//                                         The order of the reflection pictures is counted too: how often a face of a cube
+//                                         picture was made the drawing target before the page said ready, how many of those
+//                                         while the loading screen was up (all of them), and how many after ready, in the
+//                                         two pictures' page and through the scripted night (none).
 //   --pace                                holding the pace (src/core/pacesteps.js, pace.js): the steps it takes for fixed lists
 //                                         of picture times (no browser), then a page with ?pace=1: the drawing size steps down
 //                                         on this slow machine and the picture still fills the window. out/measure-pace.json
+//                                         Then game time against real time (src/core/time.js, the page's loop): the game's
+//                                         clock fed fixed lists of picture times (no browser), and a page in a night whose
+//                                         loop is handed slow picture times as if a display had given them: the body steps
+//                                         it takes against the seconds handed (60 steps are one second of the game), and the
+//                                         night's own seconds. Last, the same page left to this machine's own pictures for
+//                                         --seconds 10 by the browser's clock: said, and held to the same rule.
+//                                         --pace --node: the lists alone, no browser.
 //   --probe                               the probe page (?mode=probe) on each setting, a short walk (--frames 60 a lap): its
 //                                         words as the page shows them. The times are this machine's. out/measure-probe.json
+//                                         --probe --live opens ?mode=live&probe=1 instead, the page with the headset's things.
 // How a point is counted: the page is opened as ?mode=live&tier=<setting>&take=spot&eye=..&aim=.., so it is live mode's
 // renderer, drawing size and settings; one frame is drawn from the point through the same drawView() the live loop
 // uses, and the counts of that frame are read straight after. A fresh page for each point, so programs and textures
@@ -117,6 +129,67 @@ async function paceLists() {
   return rows;
 }
 
+// --pace, game time against real time, first part: no browser. The game's own clock (src/core/time.js) is fed fixed lists
+// of picture times, as the page's loop feeds it the seconds since the last picture. 60 body steps are one second of the
+// game. What the clock itself says it does: it keeps pace down to one picture a second; a picture is counted as one
+// second at most, and what is over is dropped. The rule a list is held to (`mayLose`): with every picture under 59/60 s
+// no more than one step in the whole list; with pictures from 59/60 s to 1 s one step a picture; with longer pictures
+// 60 steps a picture are due, give or take one a picture, and the row says how much real time was dropped.
+const due = (dts) => {   // dts in seconds: the steps due by the clock's own rule, what may be lost, the real seconds dropped
+  let secs = 0, counted = 0, near = 0;
+  for (const d of dts) { secs += d; counted += Math.min(Math.max(d, 0), 1); if (d >= 59 / 60) near++; }
+  return { seconds: secs, counted, steps: counted * 60, mayLose: 1 + near, dropped: secs - counted };
+};
+async function timeLists() {
+  const { Clock } = await import('../src/core/time.js');
+  const lists = [
+    ['72 pictures a second (the Quest setting\'s pace), 10 s', Array(720).fill(1 / 72)],
+    ['60 a second, 10 s', Array(600).fill(1 / 60)],
+    ['30 a second, 10 s', Array(300).fill(1 / 30)],
+    ['20 a second, 10 s', Array(200).fill(1 / 20)],
+    ['5 a second, 10 s', Array(50).fill(1 / 5)],
+    ['2 a second, 10 s', Array(20).fill(1 / 2)],
+    ['uneven: 0.3 s then 0.05 s, 58 pictures', Array.from({ length: 58 }, (_, i) => (i % 2 ? 0.05 : 0.3))],
+    ['60 a second with a picture of 0.8 s in every 60, 10 times', Array.from({ length: 600 }, (_, i) => (i % 60 === 59 ? 0.8 : 1 / 60))],
+    ['at the limit: 1 a second, 10 s', Array(10).fill(1)],
+    ['past the limit: 1 every 2 s, 10 s (half the pace is due: a picture counts as 1 s at most)', Array(5).fill(2)],
+  ];
+  return lists.map(([list, dts]) => {
+    const c = new Clock(); let fed = 0;
+    for (const d of dts) fed += c.feed(d, () => {});
+    const w = due(dts), lost = +(w.steps - c.step).toFixed(3);
+    return { list, pictures: dts.length, secondsFed: +w.seconds.toFixed(3), steps: c.step, gameSeconds: +(c.step / 60).toFixed(3), pace: +(c.step / 60 / w.seconds).toFixed(4),
+      realSecondsDropped: +w.dropped.toFixed(3), stepsLost: lost, mayLose: w.mayLose, ok: fed === c.step && lost <= w.mayLose && lost > -1 };
+  });
+}
+
+// A page opened as openGame() opens it (tools/lib/harness.mjs), with a count started before any of the page's code runs:
+// how often a face of a cube picture is made the drawing target (a room's reflection picture is drawn into the six faces
+// of one, src/world/mirror.js; nothing else in the game draws into a cube), and whether the loading screen was up then.
+async function openCounted(browser, base, q, size) {
+  const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(() => {
+    const P = WebGL2RenderingContext.prototype, inner = P.framebufferTexture2D, c = window.__cube = { faces: 0, underLoading: 0, loadingUp: 0, loadingDown: 0 };
+    P.framebufferTexture2D = function (target, attachment, textarget, ...rest) {
+      if (textarget >= 0x8515 && textarget <= 0x851A) { c.faces++; if (document.getElementById('loading')) c.underLoading++; }   // TEXTURE_CUBE_MAP_POSITIVE_X .. NEGATIVE_Z
+      return inner.call(this, target, attachment, textarget, ...rest);
+    };
+    let up = false;
+    new MutationObserver(() => { const on = !!document.getElementById('loading'); if (on && !up) c.loadingUp++; if (!on && up) c.loadingDown++; up = on; }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(base + '?' + new URLSearchParams(q).toString(), { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
+  const info = await Promise.race([
+    page.evaluate(() => window.__game.ready),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('the game did not become ready in 180 s: ' + errors.join(' | '))), 180000)),
+  ]);
+  const cube = await page.evaluate(() => ({ ...window.__cube, loadingUpNow: !!document.getElementById('loading') }));
+  return { page, info, errors, cube };
+}
+
 if (a.pace || a.start || a.probe) {
   const out = { ...head(), rows: [] };
   let ok = true;
@@ -125,6 +198,9 @@ if (a.pace || a.start || a.probe) {
     out.rows = await paceLists();
     console.table(out.rows);
     ok = out.rows.every((r) => r.ok);
+    out.time = { what: 'game time against real time: the game\'s clock fed fixed lists of picture times (no browser); then a page in a night, its loop handed picture times, and left to this machine\'s own', lists: await timeLists(), pages: [] };
+    console.table(out.time.lists);
+    ok &&= out.time.lists.every((r) => r.ok);
   }
   const site = await serve({ dist: !!a.dist }), browser = await launch();
   try {
@@ -152,14 +228,87 @@ if (a.pace || a.start || a.probe) {
         await page.close();
       }
       console.table(out.pages.map(({ errorLines, ...r }) => r));
+      // Game time against real time on the page. A night is started; from then on every picture's time passes through a
+      // tap on requestAnimationFrame (the number the page's loop, three.js's, is handed). First the tap hands out fixed
+      // lists of slow picture times in place of the browser's, as --pace does for the drawing size: the same on every
+      // machine. After each list: the body steps the game took and the seconds its night went on, against the seconds
+      // handed. Then the tap hands on the browser's own times for --seconds by the browser's clock and only notes them:
+      // what this machine does, held to the same rule (pictures over 1 s lose their time over it, and the row says so).
+      // The window is small (320 by 180) so that this machine's own pictures come more than once a second; the count of
+      // steps does not hang on the window.
+      const lists = [['5 a second, 20 pictures', Array(20).fill(200)], ['2 a second, 8 pictures', Array(8).fill(500)],
+        ['uneven: 300 ms then 50 ms, 24 pictures', Array.from({ length: 24 }, (_, i) => (i % 2 ? 50 : 300))], ['20 a second, 60 pictures', Array(60).fill(50)]];
+      const small = { width: 320, height: 180 };
+      for (const tier of tiers) {
+        const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, pace: 1, warm: 0 }, small);
+        await page.evaluate(() => window.__game.start());
+        await page.waitForFunction(() => window.__game.night()?.phase === 'night' && window.__game.night().t > 0, null, { timeout: 180000 });
+        await page.evaluate(() => {
+          const raf = window.requestAnimationFrame.bind(window), t = window.__time = { queue: [], at: null, real: null, held: false, note: false, own: [] };
+          // One picture of the browser's is one time for every loop of the page that asks (the game's, the pace's, the sound's).
+          // What a picture is handed: the next time of the queue; with the queue empty, no time at all while `held`, and
+          // else the browser's own time since its last picture. `own` notes each picture: the time it was handed and the
+          // game's steps and the night's seconds before it.
+          window.requestAnimationFrame = (fn) => raf((ms) => {
+            if (ms !== t.real) {
+              const dt = t.queue.length ? t.queue.shift() : t.held || t.real === null ? 0 : ms - t.real;
+              if (t.at === null) t.at = ms;
+              t.at += dt; t.real = ms;
+              if (t.note) t.own.push({ ms: dt, before: window.__game.clock().steps, night: window.__game.night()?.t ?? null });
+            }
+            return fn(t.at);
+          });
+        });
+        const facts = () => page.evaluate(() => { const g = window.__game, n = g.night(); return { steps: g.clock().steps, pictures: g.clock().pictures, phase: n?.phase ?? null, t: n?.t ?? null }; });
+        // hold: no time passes between lists (the same time is handed again), so that what is read belongs to the list alone
+        const hand = async (dts) => {
+          await page.evaluate(() => { window.__time.held = true; });
+          await page.waitForFunction(() => { const c = window.__game.clock(), t = window.__time; if (t.seen === c.steps) return (t.still = (t.still ?? 0) + 1) >= 3; t.seen = c.steps; t.still = 0; return false; }, null, { polling: 'raf', timeout: 180000 });
+          const was = await facts();
+          await page.evaluate((dts) => { window.__time.queue.push(...dts); }, dts);
+          await page.waitForFunction(() => window.__time.queue.length === 0, null, { polling: 'raf', timeout: 600000 });
+          await page.waitForFunction(() => { const c = window.__game.clock(), t = window.__time; if (t.seen === c.steps) return (t.still = (t.still ?? 0) + 1) >= 3; t.seen = c.steps; t.still = 0; return false; }, null, { polling: 'raf', timeout: 180000 });
+          return [was, await facts()];
+        };
+        for (const [list, dts] of lists) {
+          const [was, now] = await hand(dts), w = due(dts.map((d) => d / 1000)), steps = now.steps - was.steps, lost = +(w.steps - steps).toFixed(3);
+          const row = { tier, window: '320x180', list: 'handed: ' + list, pictures: dts.length, secondsHanded: +w.seconds.toFixed(3), steps, gameSeconds: +(steps / 60).toFixed(3), nightSeconds: +(now.t - was.t).toFixed(2),
+            pace: +(steps / 60 / w.seconds).toFixed(4), realSecondsDropped: +w.dropped.toFixed(3), stepsLost: lost, mayLose: w.mayLose, inTheNight: was.phase === 'night' && now.phase === 'night', errors: errors.length };
+          // the night's own seconds go by the rules' quarter seconds: within one rules step of the seconds handed
+          // (one step may come over from the list before: the clock keeps what is left of a step, so -1 is let through)
+          row.ok = lost <= w.mayLose && lost >= -1 && row.inTheNight && Math.abs(row.nightSeconds - w.counted) <= 0.5 && errors.length === 0;
+          out.time.pages.push(row); ok &&= row.ok;
+        }
+        // this machine's own pictures, by the browser's clock
+        const secs = Number(a.seconds) || 10;   // with the lists above under 30 s of the night: before the first creature wakes
+        const was = await facts();
+        await page.evaluate(() => { const t = window.__time; t.own = []; t.note = true; t.held = false; });
+        await wait(secs * 1000);
+        const own = await page.evaluate(() => { const t = window.__time; t.note = false; return t.own; });
+        const now = await facts();
+        if (own.length >= 2) {
+          // from the first noted picture to the last: the steps between them against the times between them
+          const dts = own.slice(0, -1).map((p) => p.ms / 1000), w = due(dts), steps = own[own.length - 1].before - own[0].before, lost = +(w.steps - steps).toFixed(3), sorted = [...dts].sort((x, y) => x - y);
+          const row = { tier, window: '320x180', list: `this machine's own pictures, ${secs} s`, pictures: dts.length, secondsHanded: +w.seconds.toFixed(3), steps, gameSeconds: +(steps / 60).toFixed(3), nightSeconds: +(own[own.length - 1].night - own[0].night).toFixed(2),
+            pace: +(steps / 60 / w.seconds).toFixed(4), realSecondsDropped: +w.dropped.toFixed(3), stepsLost: lost, mayLose: w.mayLose, inTheNight: was.phase === 'night' && now.phase === 'night', errors: errors.length,
+            picturesASecond: +(dts.length / w.seconds).toFixed(2), middlePictureMs: Math.round(sorted[sorted.length >> 1] * 1000), longestPictureMs: Math.round(sorted[sorted.length - 1] * 1000), picturesOver1s: dts.filter((d) => d > 1).length };
+          // the night's own seconds between the same two pictures, within one rules step of the game's seconds
+          row.ok = lost <= w.mayLose && lost >= -1 && row.inTheNight && Math.abs(row.nightSeconds - row.gameSeconds) <= 0.5 && errors.length === 0;
+          out.time.pages.push(row); ok &&= row.ok;
+        } else { out.time.pages.push({ tier, list: `this machine's own pictures, ${secs} s`, pictures: own.length, ok: false, why: 'fewer than two pictures came' }); ok = false; }
+        if (errors.length) console.log(tier, 'errors', errors);
+        await page.close();
+      }
+      console.table(out.time.pages);
     }
     if (a.start) {
-      out.what = 'the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn)';
+      out.what = 'the loading step: two pictures with it and without it, and one scripted night with it (programs built at ready and by dawn); the reflection pictures\' cube faces counted against the loading screen';
       for (const tier of tiers) {
-        const pics = {}, readyMs = {};
+        const pics = {}, readyMs = {}, cube = {};
         for (const warm of [1, 0]) {
           const t0 = Date.now();
-          const { page, errors } = await openGame(browser, site.url, { mode: 'live', tier, tune: 0, warm }, { width: W, height: H });
+          const { page, errors, cube: c } = await openCounted(browser, site.url, { mode: 'live', tier, tune: 0, warm }, { width: W, height: H });
+          cube[warm] = c;
           readyMs[warm] = Date.now() - t0;
           console.log(`${tier}: the page was ready ${warm ? 'with' : 'without'} the loading step after ${readyMs[warm]} ms`);   // said as it goes: a run that is stopped shows how far it came
           // The pictures are taken once the game has made its first body step, on both pages. The Statue's stand-in turns to
@@ -168,10 +317,11 @@ if (a.pace || a.start || a.probe) {
           // Statue alone (MEASURED on 2d74dd7, desktop: 3,960 and 2,288 pixels of 640x360), which is not the loading step's doing.
           await page.waitForFunction(() => window.__game.clock().steps > 0);
           pics[warm] = await page.evaluate(async () => { const g = window.__game, h = []; g.loadTake('court-sweep'); for (const n of [45, 240]) { g.renderFrame(n); h.push((await g.hash()).sha256.slice(0, 16)); } return h; });
+          cube[warm].after = await page.evaluate(() => window.__cube.faces) - cube[warm].faces;   // cube faces drawn since ready, the two pictures among it
           if (errors.length) { ok = false; console.log(tier, 'errors', errors); }
           await page.close();
         }
-        const { page, errors } = await openGame(browser, site.url, { mode: 'bot', bot: 'average', seed: a.seed ?? 7, nights: 1, speed: a.speed ?? 60, tune: 0, tier, warm: 1 }, { width: W, height: H });
+        const { page, errors, cube: nightCube } = await openCounted(browser, site.url, { mode: 'bot', bot: 'average', seed: a.seed ?? 7, nights: 1, speed: a.speed ?? 60, tune: 0, tier, warm: 1 }, { width: W, height: H });
         const at = await page.evaluate(() => ({ loaded: window.__play.loaded(), built: window.__play.built() }));
         console.log(`${tier}: the scripted night's page is ready (programs ${at.built.programs}, geometries ${at.built.geometries}, textures ${at.built.textures}); the night runs now, to dawn or 10 minutes`);
         const t0 = Date.now();
@@ -179,22 +329,34 @@ if (a.pace || a.start || a.probe) {
         for (;;) { end = await page.evaluate(() => ({ built: window.__play.built(), nights: window.__game.nights()?.length ?? 0, t: window.__game.night()?.t ?? null, night: window.__game.nights()?.[0] ?? null, state: window.__game.night() })); if (end.nights >= 1 || Date.now() - t0 > 600000) break; await wait(1000); }
         const row = { tier, samePictures: pics[1].join() === pics[0].join(), cases: at.loaded.cases, passes: at.loaded.passes, programsBefore: at.loaded.programsBefore, programsAtReady: at.built.programs, programsAtDawn: end.built.programs,
           geometriesAtReady: at.built.geometries, geometriesAtDawn: end.built.geometries, texturesAtReady: at.built.textures, texturesAtDawn: end.built.textures, nightEnded: end.nights >= 1, loadingStepMs: at.loaded.ms, readyMsWith: readyMs[1], readyMsWithout: readyMs[0], errors: errors.length };
-        row.ok = row.samePictures && row.nightEnded && row.programsAtReady === row.programsAtDawn && row.geometriesAtReady === row.geometriesAtDawn && errors.length === 0;
+        // The order of the reflection pictures (cube faces made the drawing target): with the loading step, all of them
+        // before ready and under the loading screen, which is down at ready; none after, in the two pictures or in the night.
+        // (A test tool's page without the step puts no loading screen up: its count is said, not judged.)
+        const nightAfter = await page.evaluate(() => window.__cube.faces) - nightCube.faces;
+        Object.assign(row, { cubeFacesByReady: cube[1].faces, underTheLoadingScreen: cube[1].underLoading, afterReady: cube[1].after, loadingScreenDownAtReady: !cube[1].loadingUpNow && cube[1].loadingUp === 1 && cube[1].loadingDown === 1,
+          nightCubeFacesByReady: nightCube.faces, nightUnderTheLoadingScreen: nightCube.underLoading, cubeFacesInTheNight: nightAfter, cubeFacesWithoutTheStep: cube[0].faces });
+        row.mirrorOk = row.cubeFacesByReady > 0 && row.underTheLoadingScreen === row.cubeFacesByReady && row.afterReady === 0 && row.loadingScreenDownAtReady
+          && row.nightCubeFacesByReady > 0 && row.nightUnderTheLoadingScreen === row.nightCubeFacesByReady && row.cubeFacesInTheNight === 0;
+        row.ok = row.samePictures && row.nightEnded && row.programsAtReady === row.programsAtDawn && row.geometriesAtReady === row.geometriesAtDawn && row.mirrorOk && errors.length === 0;
         out.rows.push({ ...row, pictures: pics[1], night: end.night, jobs: end.state?.jobs ?? null, errorLines: errors }); ok &&= row.ok;
         await page.close();
       }
-      console.table(out.rows.map(({ pictures, errorLines, night, jobs, ...r }) => r));
+      const MIRROR = ['cubeFacesByReady', 'underTheLoadingScreen', 'afterReady', 'loadingScreenDownAtReady', 'nightCubeFacesByReady', 'nightUnderTheLoadingScreen', 'cubeFacesInTheNight', 'cubeFacesWithoutTheStep', 'mirrorOk'];
+      console.table(out.rows.map(({ pictures, errorLines, night, jobs, ...r }) => Object.fromEntries(Object.entries(r).filter(([k]) => !MIRROR.includes(k)))));
+      console.table(out.rows.map((r) => Object.fromEntries([['tier', r.tier], ...MIRROR.map((k) => [k, r[k]])])));
     }
     if (a.probe) {
       out.what = 'the probe page on each setting, a short walk; the times are this machine\'s and say nothing about a Quest 3 or a gaming PC';
       for (const tier of tiers) {
-        const { page, errors } = await openGame(browser, site.url, { mode: 'live', probe: 1, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
+        // the page step 16 names, ?mode=probe; --live: ?mode=live&probe=1, the same walk on the page that also makes the headset's things
+        const q = a.live ? { mode: 'live', probe: 1 } : { mode: 'probe' };
+        const { page, errors } = await openGame(browser, site.url, { ...q, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
         const t0 = Date.now();
         let f = null;
         for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > 600000) break; await wait(1000); }
         const shown = await page.evaluate(() => document.getElementById('probe')?.textContent ?? '');
         await page.screenshot({ path: path.join(ROOT, `out/work/measure-probe-${tier}.png`) });
-        const row = { tier, done: !!f?.done, wordsShown: shown === f?.text && shown.length > 0, programs: f?.programs?.join(' ') ?? '', errors: errors.length };
+        const row = { tier, page: '?' + new URLSearchParams(q).toString(), done: !!f?.done, wordsShown: shown === f?.text && shown.length > 0, programs: f?.programs?.join(' ') ?? '', errors: errors.length };
         row.ok = row.done && row.wordsShown && f.programs[0] === f.programs[2] && errors.length === 0;
         out.rows.push({ ...row, facts: f, errorLines: errors }); ok &&= row.ok;
         console.log('\n' + (f?.text ?? 'the probe did not finish') + '\n');
