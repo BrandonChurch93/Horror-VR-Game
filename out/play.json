@@ -11982,7 +11982,7 @@
      "theFaultsSeconds": 4
     },
     "sheetDone": {
-     "words": "1:22 AM =s-\u00ab Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "1:22 AM =s-« Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 166.75
     },
@@ -12258,7 +12258,7 @@
      "theFaultsSeconds": 6
     },
     "sheetDone": {
-     "words": "12:27 AM =\u2014s\u00ab Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "12:27 AM =—s« Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 57.75
     },
@@ -12539,7 +12539,7 @@
      "theFaultsSeconds": 3
     },
     "sheetDone": {
-     "words": "12:28 AM =\u2014s\u00ab Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "12:28 AM =—s« Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 58.25
     },
@@ -13083,7 +13083,7 @@
      "theFaultsSeconds": 5
     },
     "sheetDone": {
-     "words": "12:26 AM = =\u00a9Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "12:26 AM = =©Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 54.25
     },
@@ -13454,7 +13454,7 @@
      "theFaultsSeconds": 5
     },
     "sheetDone": {
-     "words": "12:27 AM = =\u00a9Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "12:27 AM = =©Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 56.25
     },
@@ -14956,7 +14956,7 @@
      "theFaultsSeconds": 4
     },
     "sheetDone": {
-     "words": "12:29 AM =s-\u00ab Camera 1 of 9: Lobby Nothing broken right now.",
+     "words": "12:29 AM =s-« Camera 1 of 9: Lobby Nothing broken right now.",
      "stillNamesIt": false,
      "t": 60.5
     },
@@ -15126,7 +15126,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on \u00bb \u2014 a! Bt",
+     "readInTheWholeStrip": "E: light on » — a! Bt",
      "theWholeStripReadsIt": true,
      "ground": 10,
      "ink": 206.3,
@@ -15202,7 +15202,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on -~- \u2014 ~~)",
+     "readInTheWholeStrip": "E: light on -~- — ~~)",
      "theWholeStripReadsIt": true,
      "ground": 10.9,
      "ink": 206.3,
@@ -15240,7 +15240,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on ~*~ | \u2014 ~~)",
+     "readInTheWholeStrip": "E: light on ~*~ | — ~~)",
      "theWholeStripReadsIt": true,
      "ground": 12.8,
      "ink": 206.4,
@@ -15573,7 +15573,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on \u2014_",
+     "readInTheWholeStrip": "E: light on —_",
      "theWholeStripReadsIt": true,
      "ground": 8.5,
      "ink": 206.2,
@@ -15649,7 +15649,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "4 E: light on \u00a2",
+     "readInTheWholeStrip": "4 E: light on ¢",
      "theWholeStripReadsIt": true,
      "ground": 19.9,
      "ink": 206.6,
@@ -18374,7 +18374,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on - | _\u2014 ~~!",
+     "readInTheWholeStrip": "E: light on - | _— ~~!",
      "theWholeStripReadsIt": true,
      "ground": 9.7,
      "ink": 206.3,
@@ -18454,7 +18454,7 @@
      "prompt": "E: light on",
      "read": "E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on - | _\u2014 wi",
+     "readInTheWholeStrip": "E: light on - | _— wi",
      "theWholeStripReadsIt": true,
      "ground": 12.9,
      "ink": 206.4,
@@ -18574,7 +18574,7 @@
      "prompt": "E: light on",
      "read": ": E: light on",
      "readsIt": true,
-     "readInTheWholeStrip": "\u2018 E: light on 4",
+     "readInTheWholeStrip": "‘ E: light on 4",
      "theWholeStripReadsIt": true,
      "ground": 21.1,
      "ink": 206.6,
@@ -18854,7 +18854,7 @@
      "prompt": "E: light on",
      "read": "E: light on |",
      "readsIt": true,
-     "readInTheWholeStrip": "E: light on \u2019 a",
+     "readInTheWholeStrip": "E: light on ’ a",
      "theWholeStripReadsIt": true,
      "ground": 33.9,
      "ink": 206.5,
@@ -18970,7 +18970,7 @@
      "prompt": "E: hide in here (Trolley under a dust sheet)",
      "read": "E: hide in here (Trolley under a dust sheet)",
      "readsIt": true,
-     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) \u2014\u2014\u2014\u2014e ti (i\u2018zx",
+     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) ————e ti (i‘zx",
      "theWholeStripReadsIt": true,
      "ground": 21.4,
      "ink": 210,
@@ -34542,7 +34542,7 @@
       "Nothing broken yet."
      ]
     },
-    "wordsRead": "12:68 AM = Camera \u00ae of 9: Loading dock Mething broken yet.",
+    "wordsRead": "12:68 AM = Camera ® of 9: Loading dock Mething broken yet.",
     "nameRead": true,
     "numberRead": true,
     "picture": {
@@ -66896,9 +66896,9 @@
     "promptAtTheWayIn": "E: hide in here (Crate with a loose side)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -66912,7 +66912,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -66947,8 +66947,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 391,
-       "pictures": 36
+       "steps": 453,
+       "pictures": 37
       },
       "differs": {
        "squares": 32400,
@@ -66966,7 +66966,7 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 166,
+        "squares": 164,
         "meanDifference": 3.9,
         "itsBrightness": 6,
         "behindIt": 9.3,
@@ -67022,7 +67022,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -67057,8 +67057,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 392,
-       "pictures": 58
+       "steps": 454,
+       "pictures": 59
       },
       "differs": {
        "squares": 32400,
@@ -67076,10 +67076,10 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 363,
+        "squares": 365,
         "meanDifference": 4.2,
-        "itsBrightness": 5.1,
-        "behindIt": 8.7,
+        "itsBrightness": 5.2,
+        "behindIt": 8.8,
         "box": [
          0.463,
          0.4,
@@ -67126,7 +67126,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -67223,9 +67223,9 @@
     "promptAtTheWayIn": "E: hide in here (Crate with a loose side)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -67239,7 +67239,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -67274,49 +67274,49 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 395,
-       "pictures": 84
+       "steps": 457,
+       "pictures": 85
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 16,
+       "changed": 15,
        "share": 0.0005,
        "meanDifferenceOfAll": 0,
        "box": [
-        0.487,
-        0.496,
+        0.475,
+        0.489,
         0.508,
-        0.563
+        0.541
        ],
-       "meanDifference": 49.9,
-       "greatestDifference": 158.5,
-       "brightnessInFirst": 65.4,
-       "brightnessInSecond": 15.4
+       "meanDifference": 55.1,
+       "greatestDifference": 157.6,
+       "brightnessInFirst": 64.7,
+       "brightnessInSecond": 9.6
       },
-      "itsBrightness": 65.4,
-      "behindIt": 15.4,
+      "itsBrightness": 64.7,
+      "behindIt": 9.6,
       "fainter": {
        "moreThan2": {
-        "squares": 91,
-        "meanDifference": 14.2,
-        "itsBrightness": 22.4,
+        "squares": 115,
+        "meanDifference": 12.5,
+        "itsBrightness": 20.8,
         "behindIt": 8.3,
         "box": [
-         0.483,
-         0.496,
+         0.471,
+         0.481,
          0.517,
-         0.607
+         0.615
         ]
        },
        "moreThan8": {
-        "squares": 36,
-        "meanDifference": 27.6,
-        "itsBrightness": 39.1,
-        "behindIt": 11.5,
+        "squares": 37,
+        "meanDifference": 28,
+        "itsBrightness": 39.4,
+        "behindIt": 11.4,
         "box": [
-         0.487,
-         0.496,
+         0.475,
+         0.489,
          0.512,
          0.57
         ]
@@ -67334,10 +67334,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0243,
+       "brighterThan16": 0.0245,
        "theGreenBars": 0.0172,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0064,
+       "withoutTheBarsAndTheWords": 0.0066,
        "bandInHundredths": [
         38,
         62
@@ -67359,7 +67359,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -67394,51 +67394,51 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 396,
-       "pictures": 106
+       "steps": 458,
+       "pictures": 107
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 52,
-       "share": 0.0016,
-       "meanDifferenceOfAll": 0.1,
+       "changed": 78,
+       "share": 0.0024,
+       "meanDifferenceOfAll": 0.2,
        "box": [
-        0.479,
-        0.489,
+        0.438,
+        0.467,
         0.521,
-        0.615
+        0.585
        ],
-       "meanDifference": 26.7,
-       "greatestDifference": 68.5,
-       "brightnessInFirst": 36.3,
-       "brightnessInSecond": 9.6
+       "meanDifference": 56.7,
+       "greatestDifference": 161.2,
+       "brightnessInFirst": 65,
+       "brightnessInSecond": 8.3
       },
-      "itsBrightness": 36.3,
-      "behindIt": 9.6,
+      "itsBrightness": 65,
+      "behindIt": 8.3,
       "fainter": {
        "moreThan2": {
-        "squares": 176,
-        "meanDifference": 12.5,
-        "itsBrightness": 19.2,
-        "behindIt": 6.7,
+        "squares": 278,
+        "meanDifference": 20.2,
+        "itsBrightness": 27.8,
+        "behindIt": 7.7,
         "box": [
+         0.429,
          0.467,
-         0.489,
          0.533,
          0.622
         ]
        },
        "moreThan8": {
-        "squares": 94,
-        "meanDifference": 19.2,
-        "itsBrightness": 27.6,
-        "behindIt": 8.4,
+        "squares": 137,
+        "meanDifference": 36.4,
+        "itsBrightness": 44.9,
+        "behindIt": 8.5,
         "box": [
-         0.475,
-         0.489,
-         0.525,
-         0.615
+         0.438,
+         0.467,
+         0.529,
+         0.593
         ]
        }
       },
@@ -67454,10 +67454,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0256,
+       "brighterThan16": 0.0273,
        "theGreenBars": 0.0172,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0077,
+       "withoutTheBarsAndTheWords": 0.0094,
        "bandInHundredths": [
         38,
         62
@@ -67473,7 +67473,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -67570,9 +67570,9 @@
     "promptAtTheWayIn": "E: hide in here (Crate with a loose side)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -67586,7 +67586,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -67621,50 +67621,50 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 398,
-       "pictures": 133
+       "steps": 460,
+       "pictures": 134
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 3,
-       "share": 0.0001,
+       "changed": 5,
+       "share": 0.0002,
        "meanDifferenceOfAll": 0,
        "box": [
         0.487,
-        0.6,
+        0.593,
         0.5,
         0.607
        ],
-       "meanDifference": 17,
-       "greatestDifference": 19.5,
-       "brightnessInFirst": 19,
-       "brightnessInSecond": 2
+       "meanDifference": 17.8,
+       "greatestDifference": 19.1,
+       "brightnessInFirst": 20,
+       "brightnessInSecond": 2.2
       },
-      "itsBrightness": 19,
-      "behindIt": 2,
+      "itsBrightness": 20,
+      "behindIt": 2.2,
       "fainter": {
        "moreThan2": {
-        "squares": 36,
-        "meanDifference": 6.1,
-        "itsBrightness": 9.1,
-        "behindIt": 3.1,
+        "squares": 40,
+        "meanDifference": 6.7,
+        "itsBrightness": 9.9,
+        "behindIt": 3.3,
         "box": [
          0.479,
-         0.57,
+         0.563,
          0.512,
-         0.615
+         0.622
         ]
        },
        "moreThan8": {
-        "squares": 4,
-        "meanDifference": 15,
-        "itsBrightness": 17.2,
-        "behindIt": 2.2,
+        "squares": 8,
+        "meanDifference": 14.9,
+        "itsBrightness": 17.3,
+        "behindIt": 2.5,
         "box": [
-         0.487,
-         0.593,
-         0.5,
+         0.483,
+         0.57,
+         0.504,
          0.607
         ]
        }
@@ -67681,10 +67681,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0233,
-       "theGreenBars": 0.0172,
+       "brighterThan16": 0.0235,
+       "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0054,
+       "withoutTheBarsAndTheWords": 0.0055,
        "bandInHundredths": [
         38,
         62
@@ -67706,7 +67706,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H1",
@@ -67741,8 +67741,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 399,
-       "pictures": 156
+       "steps": 461,
+       "pictures": 157
       },
       "differs": {
        "squares": 32400,
@@ -67786,8 +67786,8 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.0231,
-       "theGreenBars": 0.0173,
+       "brighterThan16": 0.023,
+       "theGreenBars": 0.0172,
        "theWordsOutsideTheBand": 0.0007,
        "withoutTheBarsAndTheWords": 0.0051,
        "bandInHundredths": [
@@ -67805,7 +67805,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -68121,7 +68121,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -68249,7 +68249,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 470,
-       "pictures": 84
+       "pictures": 83
       },
       "differs": {
        "squares": 32400,
@@ -68369,7 +68369,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 471,
-       "pictures": 106
+       "pictures": 105
       },
       "differs": {
        "squares": 32400,
@@ -68447,7 +68447,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -68575,7 +68575,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 473,
-       "pictures": 132
+       "pictures": 131
       },
       "differs": {
        "squares": 32400,
@@ -68694,8 +68694,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 474,
-       "pictures": 155
+       "steps": 475,
+       "pictures": 153
       },
       "differs": {
        "squares": 32400,
@@ -68709,19 +68709,19 @@
         0.479,
         0.541
        ],
-       "meanDifference": 13.7,
-       "greatestDifference": 14.9,
-       "brightnessInFirst": 23.7,
-       "brightnessInSecond": 10
+       "meanDifference": 14.3,
+       "greatestDifference": 15.5,
+       "brightnessInFirst": 24.1,
+       "brightnessInSecond": 9.8
       },
-      "itsBrightness": 23.7,
-      "behindIt": 10,
+      "itsBrightness": 24.1,
+      "behindIt": 9.8,
       "fainter": {
        "moreThan2": {
-        "squares": 112,
+        "squares": 114,
         "meanDifference": 5.6,
-        "itsBrightness": 16.4,
-        "behindIt": 10.7,
+        "itsBrightness": 16.3,
+        "behindIt": 10.6,
         "box": [
          0.454,
          0.481,
@@ -68730,10 +68730,10 @@
         ]
        },
        "moreThan8": {
-        "squares": 27,
-        "meanDifference": 12.4,
-        "itsBrightness": 22.5,
-        "behindIt": 10.1,
+        "squares": 26,
+        "meanDifference": 12.8,
+        "itsBrightness": 22.9,
+        "behindIt": 10,
         "box": [
          0.458,
          0.481,
@@ -68754,10 +68754,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0245,
+       "brighterThan16": 0.0243,
        "theGreenBars": 0.0141,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0097,
+       "withoutTheBarsAndTheWords": 0.0095,
        "bandInHundredths": [
         38,
         62
@@ -68773,7 +68773,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -68870,7 +68870,7 @@
     "promptAtTheWayIn": "E: hide in here (Among the sheeted figures)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -68886,7 +68886,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -68921,7 +68921,7 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 466,
+       "steps": 452,
        "pictures": 35
       },
       "differs": {
@@ -68941,9 +68941,9 @@
       "fainter": {
        "moreThan2": {
         "squares": 177,
-        "meanDifference": 3.8,
-        "itsBrightness": 5.2,
-        "behindIt": 9,
+        "meanDifference": 3.7,
+        "itsBrightness": 5.1,
+        "behindIt": 8.9,
         "box": [
          0.546,
          0.4,
@@ -68971,10 +68971,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0213,
+       "brighterThan16": 0.0211,
        "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0032,
+       "withoutTheBarsAndTheWords": 0.0031,
        "bandInHundredths": [
         38,
         62
@@ -68996,7 +68996,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -69031,7 +69031,7 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 467,
+       "steps": 453,
        "pictures": 57
       },
       "differs": {
@@ -69050,13 +69050,13 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 62,
-        "meanDifference": 3.5,
-        "itsBrightness": 6.4,
-        "behindIt": 7.2,
+        "squares": 63,
+        "meanDifference": 3.4,
+        "itsBrightness": 6.3,
+        "behindIt": 7,
         "box": [
          0.467,
-         0.415,
+         0.407,
          0.533,
          0.6
         ]
@@ -69081,10 +69081,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0213,
+       "brighterThan16": 0.0214,
        "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0033,
+       "withoutTheBarsAndTheWords": 0.0034,
        "bandInHundredths": [
         38,
         62
@@ -69100,7 +69100,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -69197,7 +69197,7 @@
     "promptAtTheWayIn": "E: hide in here (Among the sheeted figures)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -69213,7 +69213,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -69248,46 +69248,46 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 470,
+       "steps": 456,
        "pictures": 83
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 18,
-       "share": 0.0006,
+       "changed": 16,
+       "share": 0.0005,
        "meanDifferenceOfAll": 0,
        "box": [
         0.537,
-        0.481,
+        0.489,
         0.575,
         0.541
        ],
-       "meanDifference": 47.4,
-       "greatestDifference": 160.4,
-       "brightnessInFirst": 56.8,
-       "brightnessInSecond": 9.4
+       "meanDifference": 52.4,
+       "greatestDifference": 159.8,
+       "brightnessInFirst": 62.4,
+       "brightnessInSecond": 9.9
       },
-      "itsBrightness": 56.8,
-      "behindIt": 9.4,
+      "itsBrightness": 62.4,
+      "behindIt": 9.9,
       "fainter": {
        "moreThan2": {
-        "squares": 115,
-        "meanDifference": 11.4,
-        "itsBrightness": 20.2,
+        "squares": 112,
+        "meanDifference": 11.7,
+        "itsBrightness": 20.4,
         "behindIt": 8.7,
         "box": [
-         0.533,
+         0.537,
          0.481,
          0.583,
          0.6
         ]
        },
        "moreThan8": {
-        "squares": 28,
-        "meanDifference": 34.1,
-        "itsBrightness": 43.3,
-        "behindIt": 9.2,
+        "squares": 30,
+        "meanDifference": 32.7,
+        "itsBrightness": 42.2,
+        "behindIt": 9.5,
         "box": [
          0.537,
          0.481,
@@ -69333,7 +69333,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -69368,36 +69368,36 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 471,
+       "steps": 457,
        "pictures": 105
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 87,
-       "share": 0.0027,
+       "changed": 91,
+       "share": 0.0028,
        "meanDifferenceOfAll": 0.2,
        "box": [
-        0.433,
+        0.438,
         0.467,
         0.521,
         0.585
        ],
-       "meanDifference": 54.6,
-       "greatestDifference": 161.7,
-       "brightnessInFirst": 61.7,
-       "brightnessInSecond": 7.1
+       "meanDifference": 51.1,
+       "greatestDifference": 161.9,
+       "brightnessInFirst": 57.7,
+       "brightnessInSecond": 6.6
       },
-      "itsBrightness": 61.7,
-      "behindIt": 7.1,
+      "itsBrightness": 57.7,
+      "behindIt": 6.6,
       "fainter": {
        "moreThan2": {
-        "squares": 285,
-        "meanDifference": 21.2,
+        "squares": 270,
+        "meanDifference": 21.5,
         "itsBrightness": 27.9,
-        "behindIt": 6.7,
+        "behindIt": 6.3,
         "box": [
-         0.425,
+         0.429,
          0.467,
          0.533,
          0.607
@@ -69405,11 +69405,11 @@
        },
        "moreThan8": {
         "squares": 161,
-        "meanDifference": 34,
-        "itsBrightness": 41.1,
-        "behindIt": 7.1,
+        "meanDifference": 33.1,
+        "itsBrightness": 39.8,
+        "behindIt": 6.7,
         "box": [
-         0.433,
+         0.438,
          0.467,
          0.529,
          0.593
@@ -69428,10 +69428,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0256,
+       "brighterThan16": 0.0253,
        "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0076,
+       "withoutTheBarsAndTheWords": 0.0073,
        "bandInHundredths": [
         38,
         62
@@ -69447,7 +69447,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -69544,7 +69544,7 @@
     "promptAtTheWayIn": "E: hide in here (Among the sheeted figures)",
     "gotIn": {
      "ok": true,
-     "pictures": 7,
+     "pictures": 6,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -69560,7 +69560,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -69595,46 +69595,46 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 473,
+       "steps": 459,
        "pictures": 131
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 3,
-       "share": 0.0001,
+       "changed": 5,
+       "share": 0.0002,
        "meanDifferenceOfAll": 0,
        "box": [
-        0.554,
-        0.6,
+        0.55,
+        0.593,
         0.567,
         0.607
        ],
-       "meanDifference": 17.3,
-       "greatestDifference": 18.4,
-       "brightnessInFirst": 20.6,
-       "brightnessInSecond": 3.2
+       "meanDifference": 14.7,
+       "greatestDifference": 18.2,
+       "brightnessInFirst": 18.2,
+       "brightnessInSecond": 3.5
       },
-      "itsBrightness": 20.6,
-      "behindIt": 3.2,
+      "itsBrightness": 18.2,
+      "behindIt": 3.5,
       "fainter": {
        "moreThan2": {
-        "squares": 24,
-        "meanDifference": 6.5,
-        "itsBrightness": 10.7,
-        "behindIt": 4.3,
+        "squares": 27,
+        "meanDifference": 6.1,
+        "itsBrightness": 10.8,
+        "behindIt": 4.7,
         "box": [
          0.546,
-         0.57,
+         0.563,
          0.579,
          0.615
         ]
        },
        "moreThan8": {
-        "squares": 5,
-        "meanDifference": 14.6,
-        "itsBrightness": 17.8,
-        "behindIt": 3.2,
+        "squares": 6,
+        "meanDifference": 14.2,
+        "itsBrightness": 17.9,
+        "behindIt": 3.7,
         "box": [
          0.55,
          0.593,
@@ -69655,10 +69655,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0214,
+       "brighterThan16": 0.0215,
        "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0034,
+       "withoutTheBarsAndTheWords": 0.0035,
        "bandInHundredths": [
         38,
         62
@@ -69680,7 +69680,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.75,
+      "t": 6.5,
       "phase": "night",
       "over": false,
       "hiddenIn": "H4",
@@ -69715,8 +69715,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 475,
-       "pictures": 154
+       "steps": 460,
+       "pictures": 153
       },
       "differs": {
        "squares": 32400,
@@ -69760,10 +69760,10 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.0212,
+       "brighterThan16": 0.0214,
        "theGreenBars": 0.0173,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0032,
+       "withoutTheBarsAndTheWords": 0.0034,
        "bandInHundredths": [
         38,
         62
@@ -69779,7 +69779,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -69876,9 +69876,9 @@
     "promptAtTheWayIn": "E: hide in here (Staff locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -69892,7 +69892,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.25,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -69927,8 +69927,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 385,
-       "pictures": 32
+       "steps": 466,
+       "pictures": 36
       },
       "differs": {
        "squares": 32400,
@@ -69946,15 +69946,15 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 162,
+        "squares": 164,
         "meanDifference": 4.1,
-        "itsBrightness": 5.8,
-        "behindIt": 9.9,
+        "itsBrightness": 5.6,
+        "behindIt": 9.7,
         "box": [
          0.483,
-         0.4,
+         0.407,
          0.517,
-         0.593
+         0.6
         ]
        },
        "moreThan8": {
@@ -69977,10 +69977,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0876,
+       "brighterThan16": 0.0877,
        "theGreenBars": 0.0342,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0527,
+       "withoutTheBarsAndTheWords": 0.0529,
        "bandInHundredths": [
         38,
         62
@@ -70002,7 +70002,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.25,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -70037,8 +70037,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 386,
-       "pictures": 54
+       "steps": 467,
+       "pictures": 58
       },
       "differs": {
        "squares": 32400,
@@ -70056,7 +70056,7 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 360,
+        "squares": 357,
         "meanDifference": 4.5,
         "itsBrightness": 4.9,
         "behindIt": 9.4,
@@ -70090,7 +70090,7 @@
        "brighterThan16": 0.0871,
        "theGreenBars": 0.0342,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0523,
+       "withoutTheBarsAndTheWords": 0.0522,
        "bandInHundredths": [
         38,
         62
@@ -70106,7 +70106,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -70203,9 +70203,9 @@
     "promptAtTheWayIn": "E: hide in here (Staff locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -70219,7 +70219,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.25,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -70254,51 +70254,51 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 389,
-       "pictures": 80
+       "steps": 470,
+       "pictures": 84
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 17,
+       "changed": 15,
        "share": 0.0005,
        "meanDifferenceOfAll": 0,
        "box": [
-        0.487,
-        0.496,
+        0.471,
+        0.481,
         0.508,
-        0.563
+        0.541
        ],
-       "meanDifference": 47,
-       "greatestDifference": 147.8,
-       "brightnessInFirst": 62.5,
-       "brightnessInSecond": 15.6
+       "meanDifference": 55.6,
+       "greatestDifference": 160.1,
+       "brightnessInFirst": 65.4,
+       "brightnessInSecond": 9.7
       },
-      "itsBrightness": 62.5,
-      "behindIt": 15.6,
+      "itsBrightness": 65.4,
+      "behindIt": 9.7,
       "fainter": {
        "moreThan2": {
-        "squares": 88,
-        "meanDifference": 13.4,
-        "itsBrightness": 23.5,
-        "behindIt": 10.1,
+        "squares": 111,
+        "meanDifference": 11.7,
+        "itsBrightness": 21.6,
+        "behindIt": 9.9,
         "box": [
-         0.483,
-         0.496,
+         0.471,
+         0.481,
          0.517,
          0.607
         ]
        },
        "moreThan8": {
-        "squares": 28,
-        "meanDifference": 32.4,
-        "itsBrightness": 46.1,
-        "behindIt": 13.7,
+        "squares": 26,
+        "meanDifference": 36.4,
+        "itsBrightness": 46.2,
+        "behindIt": 9.8,
         "box": [
-         0.487,
-         0.496,
+         0.471,
+         0.481,
          0.512,
-         0.563
+         0.548
         ]
        }
       },
@@ -70314,10 +70314,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0893,
-       "theGreenBars": 0.0342,
+       "brighterThan16": 0.0898,
+       "theGreenBars": 0.0341,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0544,
+       "withoutTheBarsAndTheWords": 0.0549,
        "bandInHundredths": [
         38,
         62
@@ -70339,7 +70339,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -70374,51 +70374,51 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 390,
-       "pictures": 102
+       "steps": 471,
+       "pictures": 106
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 42,
-       "share": 0.0013,
-       "meanDifferenceOfAll": 0.1,
+       "changed": 64,
+       "share": 0.002,
+       "meanDifferenceOfAll": 0.2,
        "box": [
-        0.479,
-        0.489,
+        0.438,
+        0.467,
         0.521,
         0.578
        ],
-       "meanDifference": 29.2,
-       "greatestDifference": 60.5,
-       "brightnessInFirst": 40.8,
-       "brightnessInSecond": 11.6
+       "meanDifference": 66,
+       "greatestDifference": 161.1,
+       "brightnessInFirst": 78.1,
+       "brightnessInSecond": 12.1
       },
-      "itsBrightness": 40.8,
-      "behindIt": 11.6,
+      "itsBrightness": 78.1,
+      "behindIt": 12.1,
       "fainter": {
        "moreThan2": {
-        "squares": 164,
-        "meanDifference": 11.9,
-        "itsBrightness": 20.3,
-        "behindIt": 8.4,
+        "squares": 261,
+        "meanDifference": 20.5,
+        "itsBrightness": 32.8,
+        "behindIt": 12.4,
         "box": [
+         0.425,
          0.467,
-         0.489,
          0.533,
-         0.622
+         0.6
         ]
        },
        "moreThan8": {
-        "squares": 73,
-        "meanDifference": 20.9,
-        "itsBrightness": 31.2,
-        "behindIt": 10.2,
+        "squares": 103,
+        "meanDifference": 44.8,
+        "itsBrightness": 56.6,
+        "behindIt": 11.9,
         "box": [
-         0.475,
-         0.489,
-         0.525,
-         0.615
+         0.433,
+         0.467,
+         0.521,
+         0.593
         ]
        }
       },
@@ -70434,10 +70434,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0906,
+       "brighterThan16": 0.092,
        "theGreenBars": 0.0342,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0558,
+       "withoutTheBarsAndTheWords": 0.0571,
        "bandInHundredths": [
         38,
         62
@@ -70453,7 +70453,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -70550,9 +70550,9 @@
     "promptAtTheWayIn": "E: hide in here (Staff locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -70566,7 +70566,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -70601,50 +70601,50 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 392,
-       "pictures": 128
+       "steps": 473,
+       "pictures": 133
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 3,
-       "share": 0.0001,
+       "changed": 5,
+       "share": 0.0002,
        "meanDifferenceOfAll": 0,
        "box": [
         0.487,
-        0.6,
+        0.593,
         0.5,
         0.607
        ],
-       "meanDifference": 15.9,
-       "greatestDifference": 18.6,
-       "brightnessInFirst": 19.1,
-       "brightnessInSecond": 3.1
+       "meanDifference": 16.2,
+       "greatestDifference": 17.5,
+       "brightnessInFirst": 19.7,
+       "brightnessInSecond": 3.5
       },
-      "itsBrightness": 19.1,
-      "behindIt": 3.1,
+      "itsBrightness": 19.7,
+      "behindIt": 3.5,
       "fainter": {
        "moreThan2": {
         "squares": 28,
-        "meanDifference": 5.5,
-        "itsBrightness": 10,
-        "behindIt": 4.5,
+        "meanDifference": 6.1,
+        "itsBrightness": 10.5,
+        "behindIt": 4.4,
         "box": [
          0.479,
-         0.57,
+         0.563,
          0.512,
          0.615
         ]
        },
        "moreThan8": {
-        "squares": 3,
-        "meanDifference": 15.9,
-        "itsBrightness": 19.1,
-        "behindIt": 3.1,
+        "squares": 6,
+        "meanDifference": 15.2,
+        "itsBrightness": 18.6,
+        "behindIt": 3.4,
         "box": [
          0.487,
-         0.6,
-         0.5,
+         0.593,
+         0.504,
          0.607
         ]
        }
@@ -70661,10 +70661,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0878,
+       "brighterThan16": 0.0881,
        "theGreenBars": 0.0342,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0529,
+       "withoutTheBarsAndTheWords": 0.0532,
        "bandInHundredths": [
         38,
         62
@@ -70686,7 +70686,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H6",
@@ -70721,8 +70721,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 394,
-       "pictures": 150
+       "steps": 475,
+       "pictures": 155
       },
       "differs": {
        "squares": 32400,
@@ -70766,10 +70766,10 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.088,
+       "brighterThan16": 0.0876,
        "theGreenBars": 0.0342,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0531,
+       "withoutTheBarsAndTheWords": 0.0527,
        "bandInHundredths": [
         38,
         62
@@ -70785,7 +70785,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -70882,7 +70882,7 @@
     "promptAtTheWayIn": "E: hide in here (Sentry box)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -70898,7 +70898,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -70933,34 +70933,34 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 452,
+       "steps": 466,
        "pictures": 35
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 21,
+       "changed": 18,
        "share": 0.0006,
        "meanDifferenceOfAll": 0,
        "box": [
         0.35,
-        0.43,
+        0.437,
         0.358,
-        0.511
+        0.504
        ],
-       "meanDifference": 14.2,
-       "greatestDifference": 17.1,
+       "meanDifference": 14.4,
+       "greatestDifference": 16.9,
        "brightnessInFirst": 5.7,
-       "brightnessInSecond": 19.9
+       "brightnessInSecond": 20.1
       },
       "itsBrightness": 5.7,
-      "behindIt": 19.9,
+      "behindIt": 20.1,
       "fainter": {
        "moreThan2": {
-        "squares": 195,
+        "squares": 194,
         "meanDifference": 6.1,
-        "itsBrightness": 7.5,
-        "behindIt": 11.4,
+        "itsBrightness": 7.4,
+        "behindIt": 11.3,
         "box": [
          0.346,
          0.407,
@@ -70970,9 +70970,9 @@
        },
        "moreThan8": {
         "squares": 39,
-        "meanDifference": 12.1,
-        "itsBrightness": 8.4,
-        "behindIt": 15.5,
+        "meanDifference": 12,
+        "itsBrightness": 8.2,
+        "behindIt": 15.3,
         "box": [
          0.346,
          0.422,
@@ -71018,7 +71018,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -71053,33 +71053,33 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 453,
+       "steps": 467,
        "pictures": 57
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 62,
-       "share": 0.0019,
+       "changed": 54,
+       "share": 0.0017,
        "meanDifferenceOfAll": 0.1,
        "box": [
         0.325,
-        0.43,
+        0.437,
         0.404,
-        0.585
+        0.578
        ],
-       "meanDifference": 14.2,
-       "greatestDifference": 18,
-       "brightnessInFirst": 9.6,
-       "brightnessInSecond": 15.8
+       "meanDifference": 14.3,
+       "greatestDifference": 16.5,
+       "brightnessInFirst": 10.1,
+       "brightnessInSecond": 15.2
       },
-      "itsBrightness": 9.6,
-      "behindIt": 15.8,
+      "itsBrightness": 10.1,
+      "behindIt": 15.2,
       "fainter": {
        "moreThan2": {
-        "squares": 425,
+        "squares": 422,
         "meanDifference": 6.6,
-        "itsBrightness": 6.8,
+        "itsBrightness": 7,
         "behindIt": 10.8,
         "box": [
          0.321,
@@ -71089,10 +71089,10 @@
         ]
        },
        "moreThan8": {
-        "squares": 128,
-        "meanDifference": 12,
-        "itsBrightness": 8.8,
-        "behindIt": 14.1,
+        "squares": 130,
+        "meanDifference": 11.7,
+        "itsBrightness": 8.9,
+        "behindIt": 13.9,
         "box": [
          0.325,
          0.422,
@@ -71113,10 +71113,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0264,
-       "theGreenBars": 0.0207,
+       "brighterThan16": 0.0262,
+       "theGreenBars": 0.0208,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0049,
+       "withoutTheBarsAndTheWords": 0.0048,
        "bandInHundredths": [
         38,
         62
@@ -71132,7 +71132,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -71229,7 +71229,7 @@
     "promptAtTheWayIn": "E: hide in here (Sentry box)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -71245,7 +71245,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -71280,34 +71280,34 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 456,
+       "steps": 470,
        "pictures": 83
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 59,
-       "share": 0.0018,
+       "changed": 60,
+       "share": 0.0019,
        "meanDifferenceOfAll": 0.1,
        "box": [
         0.338,
-        0.489,
+        0.481,
         0.383,
         0.578
        ],
-       "meanDifference": 27.2,
-       "greatestDifference": 156.7,
-       "brightnessInFirst": 36.5,
-       "brightnessInSecond": 9.3
+       "meanDifference": 27,
+       "greatestDifference": 154.5,
+       "brightnessInFirst": 36.2,
+       "brightnessInSecond": 9.1
       },
-      "itsBrightness": 36.5,
-      "behindIt": 9.3,
+      "itsBrightness": 36.2,
+      "behindIt": 9.1,
       "fainter": {
        "moreThan2": {
-        "squares": 142,
-        "meanDifference": 15.1,
-        "itsBrightness": 23.4,
-        "behindIt": 8.2,
+        "squares": 146,
+        "meanDifference": 14.9,
+        "itsBrightness": 23.3,
+        "behindIt": 8.4,
         "box": [
          0.333,
          0.481,
@@ -71317,11 +71317,11 @@
        },
        "moreThan8": {
         "squares": 93,
-        "meanDifference": 20.9,
-        "itsBrightness": 29.6,
-        "behindIt": 8.7,
+        "meanDifference": 21,
+        "itsBrightness": 29.7,
+        "behindIt": 8.8,
         "box": [
-         0.338,
+         0.333,
          0.481,
          0.383,
          0.593
@@ -71340,10 +71340,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0309,
+       "brighterThan16": 0.0306,
        "theGreenBars": 0.0207,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0095,
+       "withoutTheBarsAndTheWords": 0.0092,
        "bandInHundredths": [
         38,
         62
@@ -71365,7 +71365,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -71400,49 +71400,49 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 457,
+       "steps": 471,
        "pictures": 105
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 185,
-       "share": 0.0057,
-       "meanDifferenceOfAll": 0.3,
+       "changed": 171,
+       "share": 0.0053,
+       "meanDifferenceOfAll": 0.2,
        "box": [
         0.3,
-        0.467,
+        0.459,
         0.392,
         0.6
        ],
-       "meanDifference": 37.5,
-       "greatestDifference": 161.9,
+       "meanDifference": 37,
+       "greatestDifference": 160.5,
        "brightnessInFirst": 46.3,
-       "brightnessInSecond": 8.8
+       "brightnessInSecond": 9.3
       },
       "itsBrightness": 46.3,
-      "behindIt": 8.8,
+      "behindIt": 9.3,
       "fainter": {
        "moreThan2": {
-        "squares": 330,
-        "meanDifference": 23.4,
-        "itsBrightness": 32.7,
-        "behindIt": 9.3,
+        "squares": 316,
+        "meanDifference": 22.9,
+        "itsBrightness": 32.5,
+        "behindIt": 9.6,
         "box": [
          0.287,
-         0.467,
+         0.459,
          0.404,
          0.615
         ]
        },
        "moreThan8": {
-        "squares": 209,
-        "meanDifference": 34.4,
-        "itsBrightness": 43,
-        "behindIt": 8.6,
+        "squares": 204,
+        "meanDifference": 32.8,
+        "itsBrightness": 41.6,
+        "behindIt": 8.8,
         "box": [
          0.3,
-         0.467,
+         0.459,
          0.4,
          0.6
         ]
@@ -71460,10 +71460,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0336,
-       "theGreenBars": 0.0208,
+       "brighterThan16": 0.0333,
+       "theGreenBars": 0.0207,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0121,
+       "withoutTheBarsAndTheWords": 0.0119,
        "bandInHundredths": [
         38,
         62
@@ -71479,7 +71479,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -71576,7 +71576,7 @@
     "promptAtTheWayIn": "E: hide in here (Sentry box)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
       "t": 6.5,
       "flashlight": false
@@ -71592,7 +71592,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -71627,7 +71627,7 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 459,
+       "steps": 473,
        "pictures": 131
       },
       "differs": {
@@ -71642,19 +71642,19 @@
         0.367,
         0.607
        ],
-       "meanDifference": 14.6,
-       "greatestDifference": 14.6,
-       "brightnessInFirst": 16.5,
-       "brightnessInSecond": 1.9
+       "meanDifference": 13,
+       "greatestDifference": 13.7,
+       "brightnessInFirst": 14.8,
+       "brightnessInSecond": 1.8
       },
-      "itsBrightness": 16.5,
-      "behindIt": 1.9,
+      "itsBrightness": 14.8,
+      "behindIt": 1.8,
       "fainter": {
        "moreThan2": {
-        "squares": 42,
-        "meanDifference": 6.4,
-        "itsBrightness": 9.1,
-        "behindIt": 2.7,
+        "squares": 39,
+        "meanDifference": 6.1,
+        "itsBrightness": 8.6,
+        "behindIt": 2.5,
         "box": [
          0.342,
          0.57,
@@ -71663,10 +71663,10 @@
         ]
        },
        "moreThan8": {
-        "squares": 12,
-        "meanDifference": 10.3,
-        "itsBrightness": 13.1,
-        "behindIt": 2.8,
+        "squares": 10,
+        "meanDifference": 10,
+        "itsBrightness": 12.3,
+        "behindIt": 2.2,
         "box": [
          0.346,
          0.57,
@@ -71687,10 +71687,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0281,
+       "brighterThan16": 0.0284,
        "theGreenBars": 0.0207,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0067,
+       "withoutTheBarsAndTheWords": 0.007,
        "bandInHundredths": [
         38,
         62
@@ -71712,7 +71712,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H11",
@@ -71747,7 +71747,7 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 460,
+       "steps": 474,
        "pictures": 153
       },
       "differs": {
@@ -71811,7 +71811,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -71908,9 +71908,9 @@
     "promptAtTheWayIn": "E: hide in here (Hollow tree trunk)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.5,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -71924,7 +71924,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -71959,8 +71959,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 392,
-       "pictures": 33
+       "steps": 466,
+       "pictures": 35
       },
       "differs": {
        "squares": 32400,
@@ -71974,19 +71974,19 @@
         0.517,
         0.533
        ],
-       "meanDifference": 37.1,
-       "greatestDifference": 52.4,
-       "brightnessInFirst": 16.4,
-       "brightnessInSecond": 53.4
+       "meanDifference": 37.4,
+       "greatestDifference": 52.2,
+       "brightnessInFirst": 15.8,
+       "brightnessInSecond": 53.3
       },
-      "itsBrightness": 16.4,
-      "behindIt": 53.4,
+      "itsBrightness": 15.8,
+      "behindIt": 53.3,
       "fainter": {
        "moreThan2": {
-        "squares": 142,
-        "meanDifference": 5.2,
-        "itsBrightness": 6.5,
-        "behindIt": 10.4,
+        "squares": 146,
+        "meanDifference": 5.1,
+        "itsBrightness": 6.4,
+        "behindIt": 10.2,
         "box": [
          0.483,
          0.4,
@@ -71996,9 +71996,9 @@
        },
        "moreThan8": {
         "squares": 5,
-        "meanDifference": 31.6,
-        "itsBrightness": 13.2,
-        "behindIt": 44.8,
+        "meanDifference": 31.9,
+        "itsBrightness": 12.8,
+        "behindIt": 44.7,
         "box": [
          0.504,
          0.519,
@@ -72019,10 +72019,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0588,
+       "brighterThan16": 0.0589,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0488,
+       "withoutTheBarsAndTheWords": 0.0489,
        "bandInHundredths": [
         38,
         62
@@ -72044,7 +72044,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -72079,8 +72079,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 393,
-       "pictures": 55
+       "steps": 467,
+       "pictures": 57
       },
       "differs": {
        "squares": 32400,
@@ -72094,19 +72094,19 @@
         0.517,
         0.533
        ],
-       "meanDifference": 48.1,
-       "greatestDifference": 52.6,
-       "brightnessInFirst": 5.3,
-       "brightnessInSecond": 53.4
+       "meanDifference": 48.2,
+       "greatestDifference": 52.8,
+       "brightnessInFirst": 5.2,
+       "brightnessInSecond": 53.3
       },
-      "itsBrightness": 5.3,
-      "behindIt": 53.4,
+      "itsBrightness": 5.2,
+      "behindIt": 53.3,
       "fainter": {
        "moreThan2": {
-        "squares": 318,
-        "meanDifference": 5.2,
-        "itsBrightness": 5.1,
-        "behindIt": 10,
+        "squares": 312,
+        "meanDifference": 5.3,
+        "itsBrightness": 5.2,
+        "behindIt": 10.1,
         "box": [
          0.463,
          0.393,
@@ -72117,8 +72117,8 @@
        "moreThan8": {
         "squares": 10,
         "meanDifference": 24.6,
-        "itsBrightness": 5.1,
-        "behindIt": 29.6,
+        "itsBrightness": 4.8,
+        "behindIt": 29.4,
         "box": [
          0.504,
          0.437,
@@ -72139,10 +72139,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0581,
+       "brighterThan16": 0.0582,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0481,
+       "withoutTheBarsAndTheWords": 0.0482,
        "bandInHundredths": [
         38,
         62
@@ -72158,7 +72158,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -72255,9 +72255,9 @@
     "promptAtTheWayIn": "E: hide in here (Hollow tree trunk)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.5,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -72271,7 +72271,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -72306,49 +72306,49 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 396,
-       "pictures": 82
+       "steps": 470,
+       "pictures": 83
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 26,
-       "share": 0.0008,
-       "meanDifferenceOfAll": 0,
+       "changed": 23,
+       "share": 0.0007,
+       "meanDifferenceOfAll": 0.1,
        "box": [
-        0.487,
-        0.496,
+        0.471,
+        0.481,
         0.512,
-        0.563
+        0.548
        ],
-       "meanDifference": 37.4,
-       "greatestDifference": 162.7,
-       "brightnessInFirst": 47.2,
-       "brightnessInSecond": 9.8
+       "meanDifference": 40.5,
+       "greatestDifference": 159.7,
+       "brightnessInFirst": 48.6,
+       "brightnessInSecond": 8.1
       },
-      "itsBrightness": 47.2,
-      "behindIt": 9.8,
+      "itsBrightness": 48.6,
+      "behindIt": 8.1,
       "fainter": {
        "moreThan2": {
-        "squares": 92,
-        "meanDifference": 15.2,
-        "itsBrightness": 22.2,
+        "squares": 117,
+        "meanDifference": 13,
+        "itsBrightness": 20.2,
         "behindIt": 7.4,
         "box": [
-         0.483,
-         0.496,
+         0.471,
+         0.481,
          0.517,
          0.615
         ]
        },
        "moreThan8": {
-        "squares": 51,
-        "meanDifference": 23.7,
-        "itsBrightness": 31.8,
-        "behindIt": 8,
+        "squares": 55,
+        "meanDifference": 22.4,
+        "itsBrightness": 30.3,
+        "behindIt": 7.9,
         "box": [
-         0.483,
-         0.496,
+         0.471,
+         0.481,
          0.517,
          0.57
         ]
@@ -72366,10 +72366,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0608,
+       "brighterThan16": 0.0607,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0508,
+       "withoutTheBarsAndTheWords": 0.0507,
        "bandInHundredths": [
         38,
         62
@@ -72391,7 +72391,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -72426,49 +72426,49 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 397,
-       "pictures": 105
+       "steps": 471,
+       "pictures": 106
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 65,
-       "share": 0.002,
-       "meanDifferenceOfAll": 0.1,
+       "changed": 77,
+       "share": 0.0024,
+       "meanDifferenceOfAll": 0.2,
        "box": [
-        0.479,
-        0.489,
+        0.433,
+        0.467,
         0.521,
-        0.615
+        0.578
        ],
-       "meanDifference": 23.9,
-       "greatestDifference": 67.2,
-       "brightnessInFirst": 31.5,
-       "brightnessInSecond": 9.8
+       "meanDifference": 57.2,
+       "greatestDifference": 159.3,
+       "brightnessInFirst": 67.3,
+       "brightnessInSecond": 10.9
       },
-      "itsBrightness": 31.5,
-      "behindIt": 9.8,
+      "itsBrightness": 67.3,
+      "behindIt": 10.9,
       "fainter": {
        "moreThan2": {
-        "squares": 177,
-        "meanDifference": 12.8,
-        "itsBrightness": 18.7,
-        "behindIt": 7.1,
+        "squares": 279,
+        "meanDifference": 20.4,
+        "itsBrightness": 28.9,
+        "behindIt": 8.9,
         "box": [
+         0.425,
          0.467,
-         0.489,
          0.533,
-         0.622
+         0.615
         ]
        },
        "moreThan8": {
-        "squares": 104,
-        "meanDifference": 18.6,
-        "itsBrightness": 25.7,
-        "behindIt": 8.7,
+        "squares": 145,
+        "meanDifference": 34.9,
+        "itsBrightness": 43.5,
+        "behindIt": 9.2,
         "box": [
-         0.475,
-         0.489,
+         0.433,
+         0.467,
          0.525,
          0.615
         ]
@@ -72486,10 +72486,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0621,
+       "brighterThan16": 0.0634,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.052,
+       "withoutTheBarsAndTheWords": 0.0534,
        "bandInHundredths": [
         38,
         62
@@ -72505,7 +72505,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -72602,9 +72602,9 @@
     "promptAtTheWayIn": "E: hide in here (Hollow tree trunk)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 5.5,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -72618,7 +72618,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -72653,50 +72653,50 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 399,
+       "steps": 473,
        "pictures": 132
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 3,
-       "share": 0.0001,
+       "changed": 6,
+       "share": 0.0002,
        "meanDifferenceOfAll": 0,
        "box": [
         0.487,
-        0.6,
-        0.5,
+        0.593,
+        0.504,
         0.607
        ],
-       "meanDifference": 16.1,
-       "greatestDifference": 18.2,
-       "brightnessInFirst": 19,
-       "brightnessInSecond": 2.9
+       "meanDifference": 15.2,
+       "greatestDifference": 17.8,
+       "brightnessInFirst": 18.1,
+       "brightnessInSecond": 2.8
       },
-      "itsBrightness": 19,
-      "behindIt": 2.9,
+      "itsBrightness": 18.1,
+      "behindIt": 2.8,
       "fainter": {
        "moreThan2": {
-        "squares": 35,
-        "meanDifference": 5.8,
+        "squares": 37,
+        "meanDifference": 5.9,
         "itsBrightness": 9.2,
-        "behindIt": 4.6,
+        "behindIt": 4.3,
         "box": [
          0.479,
-         0.57,
+         0.563,
          0.517,
          0.615
         ]
        },
        "moreThan8": {
-        "squares": 3,
-        "meanDifference": 16.1,
-        "itsBrightness": 19,
-        "behindIt": 2.9,
+        "squares": 6,
+        "meanDifference": 15.2,
+        "itsBrightness": 18.1,
+        "behindIt": 2.8,
         "box": [
          0.487,
-         0.6,
-         0.5,
+         0.593,
+         0.504,
          0.607
         ]
        }
@@ -72713,10 +72713,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.059,
+       "brighterThan16": 0.0594,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0491,
+       "withoutTheBarsAndTheWords": 0.0494,
        "bandInHundredths": [
         38,
         62
@@ -72738,7 +72738,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H15",
@@ -72773,7 +72773,7 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 401,
+       "steps": 475,
        "pictures": 154
       },
       "differs": {
@@ -72818,10 +72818,10 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.0593,
+       "brighterThan16": 0.0592,
        "theGreenBars": 0.0093,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0493,
+       "withoutTheBarsAndTheWords": 0.0492,
        "bandInHundredths": [
         38,
         62
@@ -72837,7 +72837,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -72936,7 +72936,7 @@
      "ok": true,
      "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -72950,7 +72950,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -72985,8 +72985,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 391,
-       "pictures": 34
+       "steps": 466,
+       "pictures": 35
       },
       "differs": {
        "squares": 32400,
@@ -73006,7 +73006,7 @@
        "moreThan2": {
         "squares": 166,
         "meanDifference": 4.1,
-        "itsBrightness": 5.5,
+        "itsBrightness": 5.4,
         "behindIt": 9.5,
         "box": [
          0.483,
@@ -73060,7 +73060,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -73095,8 +73095,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 392,
-       "pictures": 56
+       "steps": 467,
+       "pictures": 57
       },
       "differs": {
        "squares": 32400,
@@ -73114,10 +73114,10 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 363,
+        "squares": 362,
         "meanDifference": 4.4,
-        "itsBrightness": 4.6,
-        "behindIt": 9,
+        "itsBrightness": 4.7,
+        "behindIt": 9.1,
         "box": [
          0.467,
          0.4,
@@ -73164,7 +73164,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -73263,7 +73263,7 @@
      "ok": true,
      "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -73277,7 +73277,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -73312,8 +73312,8 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 395,
-       "pictures": 83
+       "steps": 470,
+       "pictures": 84
       },
       "differs": {
        "squares": 32400,
@@ -73322,41 +73322,41 @@
        "share": 0.0006,
        "meanDifferenceOfAll": 0,
        "box": [
-        0.487,
-        0.496,
+        0.471,
+        0.481,
         0.508,
-        0.563
+        0.541
        ],
-       "meanDifference": 48.9,
-       "greatestDifference": 158.4,
+       "meanDifference": 52,
+       "greatestDifference": 160.1,
        "brightnessInFirst": 64,
-       "brightnessInSecond": 15.1
+       "brightnessInSecond": 12.1
       },
       "itsBrightness": 64,
-      "behindIt": 15.1,
+      "behindIt": 12.1,
       "fainter": {
        "moreThan2": {
-        "squares": 87,
-        "meanDifference": 14.4,
-        "itsBrightness": 24.2,
-        "behindIt": 9.8,
+        "squares": 108,
+        "meanDifference": 12.7,
+        "itsBrightness": 22.5,
+        "behindIt": 9.7,
         "box": [
-         0.483,
-         0.496,
+         0.471,
+         0.481,
          0.517,
          0.607
         ]
        },
        "moreThan8": {
-        "squares": 29,
-        "meanDifference": 34.1,
-        "itsBrightness": 47.1,
-        "behindIt": 13.1,
+        "squares": 26,
+        "meanDifference": 39.2,
+        "itsBrightness": 50.5,
+        "behindIt": 11.3,
         "box": [
-         0.487,
-         0.496,
+         0.471,
+         0.481,
          0.512,
-         0.563
+         0.548
         ]
        }
       },
@@ -73372,10 +73372,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0376,
+       "brighterThan16": 0.0379,
        "theGreenBars": 0.0297,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0072,
+       "withoutTheBarsAndTheWords": 0.0075,
        "bandInHundredths": [
         38,
         62
@@ -73397,7 +73397,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -73432,51 +73432,51 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 396,
-       "pictures": 105
+       "steps": 471,
+       "pictures": 106
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 56,
-       "share": 0.0017,
-       "meanDifferenceOfAll": 0.1,
+       "changed": 78,
+       "share": 0.0024,
+       "meanDifferenceOfAll": 0.2,
        "box": [
-        0.479,
-        0.489,
+        0.433,
+        0.467,
         0.521,
-        0.615
+        0.578
        ],
-       "meanDifference": 32.7,
-       "greatestDifference": 72.3,
-       "brightnessInFirst": 43.5,
-       "brightnessInSecond": 10.8
+       "meanDifference": 63.1,
+       "greatestDifference": 161.3,
+       "brightnessInFirst": 73.2,
+       "brightnessInSecond": 10.1
       },
-      "itsBrightness": 43.5,
-      "behindIt": 10.8,
+      "itsBrightness": 73.2,
+      "behindIt": 10.1,
       "fainter": {
        "moreThan2": {
-        "squares": 164,
-        "meanDifference": 15,
-        "itsBrightness": 23.2,
-        "behindIt": 8.2,
+        "squares": 265,
+        "meanDifference": 22.3,
+        "itsBrightness": 31.5,
+        "behindIt": 9.2,
         "box": [
+         0.425,
          0.467,
-         0.489,
          0.533,
-         0.622
+         0.6
         ]
        },
        "moreThan8": {
-        "squares": 82,
-        "meanDifference": 25.4,
-        "itsBrightness": 35.3,
-        "behindIt": 9.9,
+        "squares": 104,
+        "meanDifference": 49.8,
+        "itsBrightness": 59.9,
+        "behindIt": 10.1,
         "box": [
-         0.475,
-         0.489,
-         0.525,
-         0.615
+         0.433,
+         0.467,
+         0.521,
+         0.593
         ]
        }
       },
@@ -73492,10 +73492,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0392,
+       "brighterThan16": 0.0409,
        "theGreenBars": 0.0297,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0088,
+       "withoutTheBarsAndTheWords": 0.0105,
        "bandInHundredths": [
         38,
         62
@@ -73511,7 +73511,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -73610,7 +73610,7 @@
      "ok": true,
      "pictures": 7,
      "got": {
-      "t": 5.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -73624,7 +73624,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -73659,49 +73659,49 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 398,
-       "pictures": 131
+       "steps": 473,
+       "pictures": 132
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 3,
-       "share": 0.0001,
+       "changed": 6,
+       "share": 0.0002,
        "meanDifferenceOfAll": 0,
        "box": [
         0.487,
-        0.6,
-        0.5,
+        0.593,
+        0.504,
         0.607
        ],
-       "meanDifference": 17.3,
-       "greatestDifference": 20.3,
-       "brightnessInFirst": 20.2,
-       "brightnessInSecond": 3
+       "meanDifference": 16.3,
+       "greatestDifference": 20.1,
+       "brightnessInFirst": 19.9,
+       "brightnessInSecond": 3.5
       },
-      "itsBrightness": 20.2,
-      "behindIt": 3,
+      "itsBrightness": 19.9,
+      "behindIt": 3.5,
       "fainter": {
        "moreThan2": {
-        "squares": 27,
-        "meanDifference": 6.2,
-        "itsBrightness": 10.7,
-        "behindIt": 4.5,
+        "squares": 26,
+        "meanDifference": 7,
+        "itsBrightness": 11.8,
+        "behindIt": 4.7,
         "box": [
          0.479,
-         0.57,
+         0.563,
          0.512,
          0.615
         ]
        },
        "moreThan8": {
         "squares": 7,
-        "meanDifference": 12.4,
-        "itsBrightness": 14.5,
-        "behindIt": 2.1,
+        "meanDifference": 15.2,
+        "itsBrightness": 18.4,
+        "behindIt": 3.2,
         "box": [
          0.487,
-         0.6,
+         0.593,
          0.504,
          0.615
         ]
@@ -73719,10 +73719,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0368,
+       "brighterThan16": 0.0367,
        "theGreenBars": 0.0297,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0064,
+       "withoutTheBarsAndTheWords": 0.0063,
        "bandInHundredths": [
         38,
         62
@@ -73744,7 +73744,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 5.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H19",
@@ -73779,8 +73779,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 400,
-       "pictures": 153
+       "steps": 475,
+       "pictures": 154
       },
       "differs": {
        "squares": 32400,
@@ -73824,10 +73824,10 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.0366,
+       "brighterThan16": 0.0364,
        "theGreenBars": 0.0297,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0062,
+       "withoutTheBarsAndTheWords": 0.0061,
        "bandInHundredths": [
         38,
         62
@@ -73843,7 +73843,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -74122,7 +74122,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 467,
-       "pictures": 57
+       "pictures": 58
       },
       "differs": {
        "squares": 32400,
@@ -74200,7 +74200,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -74369,7 +74369,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 470,
-       "pictures": 83
+       "pictures": 84
       },
       "differs": {
        "squares": 32400,
@@ -74567,7 +74567,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -74736,7 +74736,7 @@
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
        "steps": 473,
-       "pictures": 133
+       "pictures": 132
       },
       "differs": {
        "squares": 32400,
@@ -74855,8 +74855,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 475,
-       "pictures": 155
+       "steps": 474,
+       "pictures": 154
       },
       "differs": {
        "squares": 32400,
@@ -74900,10 +74900,10 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.0717,
-       "theGreenBars": 0.0301,
+       "brighterThan16": 0.0721,
+       "theGreenBars": 0.03,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.041,
+       "withoutTheBarsAndTheWords": 0.0414,
        "bandInHundredths": [
         38,
         62
@@ -74919,7 +74919,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -75007,9 +75007,9 @@
     "promptAtTheWayIn": "E: hide in here (Office locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 6.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -75023,7 +75023,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H22",
@@ -75058,8 +75058,8 @@
       "partsLeftOut": 15,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 450,
-       "pictures": 33
+       "steps": 466,
+       "pictures": 35
       },
       "differs": {
        "squares": 32400,
@@ -75077,10 +75077,10 @@
       "behindIt": null,
       "fainter": {
        "moreThan2": {
-        "squares": 355,
+        "squares": 356,
         "meanDifference": 4.8,
-        "itsBrightness": 5.1,
-        "behindIt": 9.8,
+        "itsBrightness": 5,
+        "behindIt": 9.7,
         "box": [
          0.467,
          0.4,
@@ -75089,11 +75089,16 @@
         ]
        },
        "moreThan8": {
-        "squares": 0,
-        "meanDifference": 0,
-        "itsBrightness": null,
-        "behindIt": null,
-        "box": null
+        "squares": 3,
+        "meanDifference": 8.2,
+        "itsBrightness": 4.9,
+        "behindIt": 13.1,
+        "box": [
+         0.525,
+         0.452,
+         0.529,
+         0.556
+        ]
        }
       },
       "theSameInstantDrawnTwiceDiffers": {
@@ -75108,10 +75113,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0524,
-       "theGreenBars": 0.04,
+       "brighterThan16": 0.0523,
+       "theGreenBars": 0.0401,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0116,
+       "withoutTheBarsAndTheWords": 0.0115,
        "bandInHundredths": [
         38,
         62
@@ -75127,7 +75132,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -75215,9 +75220,9 @@
     "promptAtTheWayIn": "E: hide in here (Office locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 6.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -75231,7 +75236,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H22",
@@ -75266,49 +75271,49 @@
       "partsLeftOut": 22,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 453,
-       "pictures": 59
+       "steps": 468,
+       "pictures": 61
       },
       "differs": {
        "squares": 32400,
        "squarePixels": 4,
-       "changed": 82,
-       "share": 0.0025,
+       "changed": 78,
+       "share": 0.0024,
        "meanDifferenceOfAll": 0.2,
        "box": [
-        0.442,
-        0.474,
+        0.438,
+        0.467,
         0.521,
-        0.593
+        0.578
        ],
-       "meanDifference": 57,
-       "greatestDifference": 158.8,
-       "brightnessInFirst": 67.4,
-       "brightnessInSecond": 10.5
+       "meanDifference": 62.9,
+       "greatestDifference": 160.5,
+       "brightnessInFirst": 73.7,
+       "brightnessInSecond": 10.8
       },
-      "itsBrightness": 67.4,
-      "behindIt": 10.5,
+      "itsBrightness": 73.7,
+      "behindIt": 10.8,
       "fainter": {
        "moreThan2": {
-        "squares": 257,
-        "meanDifference": 21.9,
-        "itsBrightness": 30.9,
-        "behindIt": 9.1,
+        "squares": 272,
+        "meanDifference": 21.8,
+        "itsBrightness": 31,
+        "behindIt": 9.2,
         "box": [
-         0.433,
+         0.425,
          0.467,
          0.533,
          0.607
         ]
        },
        "moreThan8": {
-        "squares": 120,
-        "meanDifference": 41.9,
-        "itsBrightness": 51.5,
-        "behindIt": 9.7,
+        "squares": 108,
+        "meanDifference": 48.1,
+        "itsBrightness": 58.2,
+        "behindIt": 10,
         "box": [
-         0.442,
-         0.474,
+         0.433,
+         0.467,
          0.529,
          0.593
         ]
@@ -75326,10 +75331,10 @@
       },
       "nothingOfItInThePicture": false,
       "pictureShare": {
-       "brighterThan16": 0.0576,
-       "theGreenBars": 0.0402,
+       "brighterThan16": 0.0572,
+       "theGreenBars": 0.0401,
        "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0167,
+       "withoutTheBarsAndTheWords": 0.0165,
        "bandInHundredths": [
         38,
         62
@@ -75345,7 +75350,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -75433,9 +75438,9 @@
     "promptAtTheWayIn": "E: hide in here (Office locker)",
     "gotIn": {
      "ok": true,
-     "pictures": 6,
+     "pictures": 7,
      "got": {
-      "t": 6.25,
+      "t": 6.5,
       "flashlight": false
      }
     },
@@ -75449,7 +75454,7 @@
       ],
       "behindAPost": false,
       "stood": true,
-      "t": 6.5,
+      "t": 6.75,
       "phase": "night",
       "over": false,
       "hiddenIn": "H22",
@@ -75484,8 +75489,8 @@
       "partsLeftOut": 19,
       "leftOutBy": "the drawing (layers)",
       "theGamesClock": {
-       "steps": 455,
-       "pictures": 86
+       "steps": 471,
+       "pictures": 87
       },
       "differs": {
        "squares": 32400,
@@ -75529,7 +75534,7 @@
       },
       "nothingOfItInThePicture": true,
       "pictureShare": {
-       "brighterThan16": 0.053,
+       "brighterThan16": 0.0529,
        "theGreenBars": 0.0401,
        "theWordsOutsideTheBand": 0.0007,
        "withoutTheBarsAndTheWords": 0.0122,
@@ -75548,7 +75553,7 @@
     },
     "letGo": true
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   },
   {
    "kind": "hidesee",
@@ -75560,7 +75565,7 @@
     "errors": [],
     "nights": 9
    },
-   "commit": "5d87ac5"
+   "commit": "30bc369"
   }
  ],
  "run": {
@@ -76494,7 +76499,7 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped. The Lamplighter and the Listener are stood where the Statue cannot be made out.",
-   "commit": "5d87ac5",
+   "commit": "30bc369",
    "pass": 22,
    "fail": 44,
    "notTested": 0,
