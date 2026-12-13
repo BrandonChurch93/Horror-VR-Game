@@ -11,7 +11,13 @@
 // part where the camera's picture sits (tools/play-lib.mjs TABLET.picture), in squares of 4 pixels, twelve or more that differ by
 // more than 12 of 255 and by 16 or more on average. The figure is about 6 pixels wide there, so how many squares it changes
 // depends on where the grid of squares starts: it is counted for all 16 starts and the least of them is judged.
+// Every picture is taken with the night held at a rules step set beforehand (holdAt, R199): the first at step 40, then 8 steps on
+// for each camera and 2 for each light switch, however fast the machine is. So a picture shows the same instant of the night in
+// every run (a fault's lamp that blinks is caught at the same blink), and the record names each picture's step and a mark of
+// its dots (`picture`): two runs on one machine give the same marks. The night goes on only between two pictures, and only as
+// far as the next one's step; while it is held the camera's picture is drawn again by the test's own call (feedAgain).
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
@@ -27,11 +33,27 @@ try {
   const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed, tier: a.tier }, { width: W, height: H });
   const P = await playing(page), { G } = P;
   for (const k of [0, 1, 2]) await G((k) => window.__game.set('wakes.' + k, 1e6), k);
-  await P.click();
-  await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20);
-  // waits until the camera's picture has been drawn again n times, and one picture of the view more
-  const drawn = async (n = 1) => { const d = (await G(() => window.__game.screen().feed.drawn)); await page.waitForFunction((to) => window.__game.screen().feed.drawn >= to, d + n, { timeout: 120000 }); await pictures(1); };
   const pictures = async (n) => { const p = (await P.now()).pictures; await page.waitForFunction((to) => window.__game.clock().pictures >= to, p + n, { timeout: 120000 }); };
+  // the night is held at rules step n (asked for before it gets there), and two pictures of the view have been drawn of it
+  const FIRST = 40, ON = 8, SWITCH = 2, held = [];
+  let at = 0;
+  const hold = async (n, what) => {
+    at = n; await G((n) => window.__game.holdAt(n), n);
+    await page.waitForFunction((n) => window.__game.screen().phase === 'night' && window.__game.night().step >= n, n, { timeout: 300000 });
+    await pictures(2); held.push({ what, planned: n, step: await G(() => window.__game.night().step) });
+  };
+  const on = (steps, what) => hold(at + steps, what);
+  // in the held night: one picture of the view (so its shadows are those of what stands there now), then the camera's picture
+  // drawn again, and one picture of the view more
+  const again = async () => {
+    await pictures(1); const d = await G(() => window.__game.screen().feed.drawn);
+    if (!(await G(() => window.__game.feedAgain()))) throw new Error('the tablet is down: no camera picture to draw again');
+    await page.waitForFunction((to) => window.__game.screen().feed.drawn >= to, d + 1, { timeout: 120000 }); await pictures(1);
+  };
+  const mark = (b64) => crypto.createHash('sha256').update(Buffer.from(b64, 'base64')).digest('hex').slice(0, 16);
+  await G((n) => window.__game.holdAt(n), FIRST);
+  await P.click();
+  await hold(FIRST, 'the night begun');
   // where the camera's picture is in the window: the tablet's picture is 0.24 m wide, 0.26 m from the eyes, 0.011 m under the middle
   const fov = rules.hand.fov * Math.PI / 180, half = Math.tan(fov / 2) * 0.26, feed = rules.stage.feed, pw = 0.24, ph = pw * feed.height / feed.width;
   const clip = { x: Math.ceil(W / 2 - (pw / 2) / half * (H / 2)) + 2, y: Math.ceil(H / 2 + (0.011 - ph / 2) / half * (H / 2)) + 2 };
@@ -84,29 +106,30 @@ try {
     const least = starts.reduce((x, y) => (y.changed < x.changed ? y : x)), most = starts.reduce((x, y) => (y.changed > x.changed ? y : x));
     return { checkersGrid: starts[0], least, most, counts: starts.map((q) => q.changed) };
   }, { a, b, part: PART });
-  await P.tap('Tab'); await P.within(() => window.__game.night().player.tablet === true, null, 5);
+  await P.tap('Tab'); await on(ON, 'the tablet up');
+  if ((await G(() => window.__game.night().player.tablet)) !== true) throw new Error('the tablet did not come up');
   const statue = map.creatures[0], cams = map.cams;
   // The gain is put on when the tablet's picture is shown, so one camera picture can be read at several gains: the last is the one checked.
   const words = [], levels = a.levels !== undefined ? String(a.levels).split(',').map(Number) : [rules.stage.feed.level], tried = levels.map((level) => ({ level, cameras: [] }));
-  const shots = async (name) => { const r = []; for (const level of levels) { await G((v) => window.__game.set('stage.feed.level', v), level); await pictures(2); r.push(await read(await grab(level === levels.at(-1) ? name : null))); } return r; };
+  const shots = async (name) => { const r = []; for (const level of levels) { await G((v) => window.__game.set('stage.feed.level', v), level); await again(); const b64 = await grab(level === levels.at(-1) ? name : null); r.push({ ...(await read(b64)), picture: mark(b64) }); } return r; };
   const cloths = a.cloth !== undefined ? String(a.cloth).split(',').map(Number) : [rules.stage.feed.cloth ?? 0];
   for (let k = 1; k <= (a.only === 'wall' ? 0 : cams.length); k++) {
     if (a.only === 'statue' && cams[k - 1].room !== statue.wake.room) continue;
-    await P.tap('Digit' + k); await P.within((c) => window.__game.night().player.cam === c, k - 1, 3);
-    await drawn(2);
+    await P.tap('Digit' + k); await on(ON, `camera ${k}`);
+    if ((await G(() => window.__game.night().player.cam)) !== k - 1) throw new Error(`camera ${k} did not come up`);
     const withIt = await shots(`camera ${k}`);
     words.push((await G(() => window.__game.screen())).tabletWords);
-    const rows = withIt.map((w) => ({ camera: k, name: cams[k - 1].name, mean: w.mean, over16: w.over16 }));
+    const rows = withIt.map((w) => ({ camera: k, name: cams[k - 1].name, step: at, picture: w.picture, mean: w.mean, over16: w.over16 }));
     if (cams[k - 1].room === statue.wake.room) {
-      await G(() => window.__game.leaveOut(0, true)); await drawn(2);
+      await G(() => window.__game.leaveOut(0, true));
       const without = await shots(`camera ${k} without the Statue`);
       await G(() => window.__game.leaveOut(0, false));
       // R72: the checker's line, at each grey tried for the suit (the last is the one in config/rules.json unless --cloth says otherwise)
       out.statue = [];
       for (const c of cloths) {
         await G((v) => window.__game.set('stage.feed.cloth', v), c); await G((v) => window.__game.set('stage.feed.level', v), levels.at(-1));
-        await drawn(2); await pictures(2); const withS = await whole(`view, camera ${k}, cloth ${c}`);
-        await G(() => window.__game.leaveOut(0, true)); await drawn(2); await pictures(2); const withoutS = await whole(c === cloths.at(-1) ? `view, camera ${k}, without the Statue` : null);
+        await again(); const withS = await whole(`view, camera ${k}, cloth ${c}`);
+        await G(() => window.__game.leaveOut(0, true)); await again(); const withoutS = await whole(c === cloths.at(-1) ? `view, camera ${k}, without the Statue` : null);
         await G(() => window.__game.leaveOut(0, false));
         const r = { camera: k, cloth: c, ...(await told(withS, withoutS)) }; out.statue.push(r); console.log(JSON.stringify(r));
       }
@@ -134,21 +157,24 @@ try {
   if (a.only !== 'statue') {
     const sw = (await G(() => window.__game.things().switches)), rooms = new Set(sw.map((o) => o.room)), far = cams.findIndex((c) => !rooms.has(c.room));
     const cam = far >= 0 ? far : cams.length - 1;       // a camera that sees no switch, so that its picture is the same wherever the body stands
-    await P.tap('Digit' + (cam + 1)); await P.within((c) => window.__game.night().player.cam === c, cam, 3); await pictures(feed.pictures * 3 + 2);
-    const base = await read(await grab(null)), rows = [];
+    await P.tap('Digit' + (cam + 1)); await on(ON, `camera ${cam + 1}, in the open`);
+    if ((await G(() => window.__game.night().player.cam)) !== cam) throw new Error(`camera ${cam + 1} did not come up`);
+    await again(); const base = await read(await grab(null)), rows = [];
     for (const o of sw) {
-      await G((o) => window.__game.put(o.node[0], o.node[1], o.x, o.z), o); await pictures(3);
-      const at = await read(await grab(null)), under = (await G(() => window.__game.screen())).prompt;
-      rows.push({ i: o.i, room: o.room, differs: +(100 * at.squares.filter((v, k) => Math.abs(v - base.squares[k]) > 12).length / at.squares.length).toFixed(1), prompt: under });
+      await G((o) => window.__game.put(o.node[0], o.node[1], o.x, o.z), o); await on(SWITCH, `at switch ${o.i}`);
+      await again(); const here = await read(await grab(null)), under = (await G(() => window.__game.screen())).prompt;
+      rows.push({ i: o.i, room: o.room, step: at, differs: +(100 * here.squares.filter((v, k) => Math.abs(v - base.squares[k]) > 12).length / here.squares.length).toFixed(1), prompt: under });
     }
     const worst = rows.reduce((x, y) => (y.differs > x.differs ? y : x));
     say('at every light switch the lifted tablet is whole: under 2 % of its picture differs from the same picture in the open', rows.every((r) => r.differs < 2), { camera: cam + 1, worst, over1: rows.filter((r) => r.differs > 1).map((r) => `${r.i}: ${r.differs} %`) });
     say('no prompt shows under the lifted tablet', rows.every((r) => r.prompt === ''), { shown: rows.filter((r) => r.prompt !== '').map((r) => `${r.i}: ${r.prompt}`) });
-    await P.tap('Tab'); await P.within(() => window.__game.night().player.tablet === false, null, 5); await pictures(4);
+    await P.tap('Tab'); await on(ON, 'the tablet down');
     const down = (await G(() => window.__game.screen())).prompt;
-    say('with the tablet down the prompt is back', down !== '', { prompt: down });
+    say('with the tablet down the prompt is back', (await G(() => window.__game.night().player.tablet)) === false && down !== '', { prompt: down });
     out.wall = rows;
   }
+  out.held = held;
+  say('every picture was taken with the night held at the step set for it beforehand', held.length > 0 && held.every((h) => h.step === h.planned), { first: held[0], last: held.at(-1), holds: held.length, missed: held.filter((h) => h.step !== h.planned) });
   say('no page errors', errors.length === 0, { errors });
 } catch (e) { say('the check ran to its end', false, { error: String(e.stack ?? e).slice(0, 600) }); }
 await browser.close(); await site.close?.();
