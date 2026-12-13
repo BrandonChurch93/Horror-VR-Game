@@ -37,7 +37,7 @@ import fs from 'node:fs';
 import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, roomAt, framesCtx, framesOf, roomShare, say, SETTING } from './play-lib.mjs';
 import { nightOf } from './play-seeds.mjs';
 
-const kind = 'hidesee', HALF = 0.3;
+const kind = 'hidesee', HALF = 0.3, HELD = 12, BODY = 1 / 60;   // HELD: the night's time of every measure, seconds; BODY: one step of the body
 // The posts of the spot's own green frame, measured in a picture taken from inside (not taken from the game's code): the
 // columns of the picture in which half or more of the points of the open band (config/rules.json stage.hide.band, its fully
 // open rows) are green, as [from, to] in degrees from the middle of the picture, to the right counted up. The picture is
@@ -152,8 +152,17 @@ export async function runStood(ctx, opt = {}) {
         }, { code: h.code }, 0.25, 40);
         if (!inn.ok) stop = 'the player did not get into the spot' + (inn.error ? ` (${inn.error})` : ` in ${inn.pictures} pictures`);
         else {
+          // The night's time is brought to the same instant in every run. The first seconds of a night go by in real time in
+          // this check (the start, the F key), so the player is inside a second or two sooner or later from run to run, and the
+          // grain and the Lamplighter's lamp go by the night's time: the same line gave other numbers (never another answer).
+          // So: on to the edge of a step of the rules (5 ms a picture), then a step a picture to HELD seconds of the night (the
+          // next four seconds, if the night is already past it), and from there one step of the body (1/60 s) where the clock
+          // has to move for a stand to take.
+          const edge = await F.align(), want = Math.max(HELD, Math.ceil((edge.t + 0.25) / 4) * 4), to = await F.toTime(want);
+          base.theNightsTimeIsHeldAt = { wanted: want, t: to.t, pictures: to.pictures, insideAt: inn.got?.t ?? null, clock: await P.G(() => window.__game.clock()) };
+          if (to.t !== want) stop = `the night's time was not brought to ${want} s (it is ${to.t})`;
           // the posts of the spot's green frame as the hidden player has them, and the places again, clear of them where the view allows
-          await F.on(0.02); await F.wait(2);
+          await F.on(BODY); await F.wait(2);
           const posts = await postsOf(ctx, await P.png(`hidesee-${h.code}-inside`));
           base.thePostsOfItsFrame = posts; base.placesByTheMapAlone ??= base.places;
           V = placesFor(m, posts.map((p) => p.degrees)); base.places = placesOf(V);
@@ -168,7 +177,7 @@ export async function runStood(ctx, opt = {}) {
             const key = pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place, behindAPost: !!pl.behindAPost });
             A.stood = await P.G(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [ID, pl.place[0], pl.place[1], m.x, m.y]);
             if (A.stood !== true) { why = `the game did not stand ${C.name} (stand gave ${JSON.stringify(A.stood)})`; break; }
-            await F.on(0.02); await F.wait(2);
+            await F.on(BODY); await F.wait(2);
             const IX = THEM.findIndex((t) => t.id === ID), n = await P.now(), rl = (await P.night()).creatures[IX], dr = await P.G((i) => window.__game.screen().creatures[i], IX);
             // where the game draws it (screen().creatures[i].at is x, height, z); the rules keep their own creature asleep where it waits
             const q = { x: dr?.at?.[0] ?? NaN, z: dr?.at?.[2] ?? NaN, room: roomAt(dr?.at?.[0] ?? -1, dr?.at?.[2] ?? -1), shown: dr?.shown ?? null, mode: rl?.mode ?? null, awake: rl?.awake ?? null }, b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch }; });
@@ -195,7 +204,7 @@ export async function runStood(ctx, opt = {}) {
             light.push(...A.faultsBroken.filter((f) => LIGHT.includes(f)));
           }
           o.letGo = await P.G((id) => window.__game.stand(id), ID);
-          await F.on(0.02); await F.wait(1);
+          await F.on(BODY); await F.wait(1);
           const got = Object.values(o.at).filter((A) => A.differs);
           const result = why || !got.length ? 'NOT TESTED' : got.some((A) => A.fair && !A.madeOut) ? 'FAIL' : got.every((A) => A.fair && A.madeOut) && got.length === V.places.length ? 'PASS' : 'NOT TESTED';
           res[ID] = { o, why, result, code, C };
@@ -217,5 +226,5 @@ export async function runStood(ctx, opt = {}) {
     }
   }
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game\'s test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot\'s view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped. The Lamplighter and the Listener are stood where the Statue cannot be made out.' } };
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The creature is stood with the game\'s test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot\'s view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (' + HELD + ' s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood where the Statue cannot be made out.' } };
 }
