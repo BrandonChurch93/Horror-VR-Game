@@ -33,7 +33,16 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const mapHide = byCode(map.hides), mapJob = byCode(map.jobs), mapNoise = byCode(map.noise);
   // everything a hand can act on, with its place in the rules' lists
   const switches = nav.switches.map((s, i) => ({ i, x: s.x, z: s.y, node: s.node, room: s.room }));
-  const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: h.posture, kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '',
+  const hides = nav.hides.map((h, i) => ({ i, code: h.code, x: h.x, z: h.y, ex: h.ex, ez: h.ey, node: h.node, name: h.name, posture: mapHide[h.code]?.posture ?? h.posture,
+    // R251: how high the eye is in the spot (m). Its own height where the map gives one (data/map.json, hides, `eye`), else the
+    // number of its posture in config/rules.json: hand.eye standing, hand.crouch for any other. Read when asked, so that a
+    // change by a test or the panel holds. The headset's rig reads it here too. No rule reads it.
+    own: typeof mapHide[h.code]?.eye === 'number' ? mapHide[h.code].eye : null,
+    get eye() { return this.own ?? (this.posture === 'stand' ? hand.eye : hand.crouch); },
+    // the outline of the piece the spot is in (the map's furniture, `obj`), where it is a rectangle: on the way out the eye
+    // stays at the spot's height until the body is out from under or inside it (R245: a head does not rise through a van)
+    piece: map.furn.find((q) => q.id === mapHide[h.code]?.obj && q.shape === 'rect') ?? null,
+    kind: h.kind, shut: mapHide[h.code]?.blocked ?? 'shut', view: mapHide[h.code]?.view ?? '',
     // lx, lz: the point the eyes look at from inside (R116). The map's own look point for the spot (data/map.json, hides, look: [x, y])
     // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.
     lx: mapHide[h.code]?.look?.[0] ?? h.ex, lz: mapHide[h.code]?.look?.[1] ?? h.ey }));
@@ -132,10 +141,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       const h = hides[P.hidden >= 0 ? P.hidden : P.hideIdx]; s.hidden = h.i;
       if (s.phase !== was) { hideT = 0; hideFrom = [s.x, s.z]; }
       hideT += BODY_DT;
-      const low = h.posture === 'crouch' ? hand.crouch : hand.eye;
+      const low = h.eye;
       if (s.phase === 'entering') { const k = Math.min(1, hideT / pl.hideEnter); s.x = hideFrom[0] + (h.x - hideFrom[0]) * k; s.z = hideFrom[1] + (h.z - hideFrom[1]) * k; s.eye += (low - s.eye) * 0.2; }
       else if (s.phase === 'hidden') { s.x = h.x; s.z = h.z; s.eye += (low - s.eye) * 0.2; if (press) acc.leave = true; }
-      else { const k = Math.min(1, hideT / pl.hideExit); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; s.eye += (hand.eye - s.eye) * 0.2; }
+      else { const k = Math.min(1, hideT / pl.hideExit); s.x = h.x + (h.ex - h.x) * k; s.z = h.z + (h.ez - h.z) * k; const f = h.piece, inIt = !!f && s.x >= f.x0 && s.x <= f.x1 && s.z >= f.y0 && s.z <= f.y1; s.eye += ((inIt ? low : hand.eye) - s.eye) * 0.2; }
       s.pace = 'still'; s.focus = null; s.prompt = promptFor(night);
       return;
     }
@@ -229,5 +238,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     if (faceX !== undefined && faceZ !== undefined) s.yaw = Math.atan2(-(faceX - x), -(faceZ - z));
     return true;
   }
-  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w) { W = w ?? WORDS.keys; } };
+  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w) { W = w ?? WORDS.keys; },
+    // for tests only (R245, R251): a hiding spot's own eye height for this page; null gives it back to the data's
+    hideEye(code, metres) { const h = hides.find((q) => q.code === code); if (!h) return false; h.own = metres === null ? (typeof mapHide[code]?.eye === 'number' ? mapHide[code].eye : null) : metres; return true; } };
 }

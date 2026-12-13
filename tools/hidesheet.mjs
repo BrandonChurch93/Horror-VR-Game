@@ -59,7 +59,7 @@ try {
       if (!at) { row.error = 'could not get in'; rows.push(row); console.log(JSON.stringify(row)); continue; }
       await flash(false); await P.pass(0.6);
       const st = await G(() => ({ p: window.__game.night().player, s: window.__game.screen(), l: window.__game.look() }));
-      row.eye = [st.p.x, st.p.z]; row.eyeHeight = m.posture === 'crouch' ? rules.hand.crouch : rules.hand.eye; row.flashlightOffOnceIn = st.p.flashlight === false;
+      row.eye = [st.p.x, st.p.z]; row.eyeHeight = (await G(() => window.__game.night().player.eye)) ?? h.eye; row.flashlightOffOnceIn = st.p.flashlight === false;
       row.words = st.s.prompt; row.wordsAt = st.s.promptAt ?? null; row.pitch = +(st.l.pitch * 180 / Math.PI).toFixed(1);
       row.off = `${tag}${a.tier}-${code}-off.png`; await page.screenshot({ path: path.join(dir, row.off), type: 'png', timeout: 180000 });
       await P.tap('KeyF'); row.flashlightOnAfterF = await flash(true); await P.pass(0.4);

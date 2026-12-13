@@ -250,10 +250,14 @@ try {
           const inSound = r.in && await N.heard('in hiding', 'spot', h.code, m, 4), getOut = (await N.prompt()) === 'E: get out';
           // R234: where the hand's words stand inside (top and bottom, hundredths of the view's height), and where they stood outside
           r.words = { outside: wordsOutside, inside: await N.G(() => window.__game.screen().promptAt) };
+          // R245, R251: in, the eye stands at the spot's own height (the game's hides carry it; the map's `eye` where it gives one)
+          const eyeIn = r.in && await until((e) => Math.abs(window.__game.night().player.eye - e) <= 0.01, h.eye, 4);
+          r.eye = { spot: h.eye, in: (await state()).player.eye, reached: eyeIn, out: null };
           if (r.in && kept++ < 2) { await N.pictures(4); await N.shot(`hidden in ${h.code}, ${h.name}`); }
           await tap('KeyE');
           r.out = r.in && await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut && !p.gettingIn; }, null, 15);
           r.sounds = inSound && getOut && await N.G((i) => window.__heard.slice(i).some((e) => e.what === 'out of hiding'), m);
+          if (r.out) { await until((e) => Math.abs(window.__game.night().player.eye - e) <= 0.01, rules.hand.eye, 4); r.eye.out = (await state()).player.eye; }
           if (inside && inside.spot === h.code && inside.afterGettingOut === null) inside.afterGettingOut = r.out && await flash();
           else if (r.out) r.light.out = await flash();          // off in, and still off out: getting out changes nothing
         } else {
@@ -299,6 +303,15 @@ try {
       say('inside a hiding spot the hand\'s words stand on the lower black, under the opening and clear of it; outside a spot they stand where they stood: every spot (R234)', under.length === 23 && same.length === 23,
         { under: under.length, of: 23, band, theBlackFrom: band[3], insideAt: [...new Set(list.filter((r) => r.words?.inside).map((r) => r.words.inside.join(' to ')))], outsideAt: [...new Set(out.map((r) => r.words.outside.join(' to ')))],
           failed: list.filter((r) => !under.includes(r) || !same.includes(r)).map((r) => ({ code: r.code, ...r.words })) });
+    }
+    {
+      // R245, R251: the eye in a spot is the spot's own: data/map.json's `eye` where the spot has one, else the hand's eye standing and
+      // the hand's crouch for any other posture (config/rules.json hand); out again, the hand's eye
+      const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), want = (c) => { const m = map.hides.find((q) => q.code === c); return m.eye ?? (m.posture === 'stand' ? rules.hand.eye : rules.hand.crouch); };
+      const at = list.filter((r) => r.eye && r.eye.spot === want(r.code) && r.eye.reached && Math.abs(r.eye.in - want(r.code)) <= 0.01 && Math.abs(r.eye.out - rules.hand.eye) <= 0.01);
+      say('in a hiding spot the eye stands at the spot\'s own height, the map\'s where it gives one, and at the hand\'s again once out: every spot (R245, R251)', at.length === 23,
+        { at: at.length, of: 23, heights: [...new Set(list.filter((r) => r.eye).map((r) => r.eye.spot))].sort((p, q) => p - q), notStanding: list.filter((r) => r.eye && r.eye.spot !== rules.hand.eye).map((r) => `${r.code} ${r.eye.spot}`).join(', '),
+          failed: list.filter((r) => !at.includes(r)).map((r) => ({ code: r.code, ...r.eye })) });
     }
     say('F switches the flashlight on again inside a hiding spot, and getting out leaves it on', !!inside && inside.onInside === true && inside.afterGettingOut === true, inside ?? {});
     say('a spot shut for the night says so in its own words and does not let the player in', shut.length > 0 && shut.every((r) => r.refused), { tried: shut.length, refused: shut.filter((r) => r.refused).length, nights: seeds });
