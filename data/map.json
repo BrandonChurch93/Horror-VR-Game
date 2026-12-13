@@ -2208,7 +2208,7 @@
    "entry": "quiet",
    "view": "feet, between the wheels",
    "group": "p6",
-   "blocked": "the van is out",
+   "blocked": "boarded up underneath",
    "code": "H2",
    "vs": {
     "statue": [
@@ -2270,7 +2270,7 @@
    "entry": "quiet",
    "view": "dim shapes through the sheet",
    "group": "p1",
-   "blocked": "figures moved out",
+   "blocked": "boarded off",
    "code": "H4",
    "vs": {
     "statue": [
@@ -2422,7 +2422,7 @@
    "entry": "quiet",
    "view": "under the hem of the sheet",
    "group": "opt",
-   "blocked": "trolley gone",
+   "blocked": "boarded up underneath",
    "code": "H9",
    "vs": {
     "statue": [
@@ -2545,7 +2545,7 @@
    "entry": "quiet",
    "view": "a tear in the sheet",
    "group": "p4",
-   "blocked": "sheets taken down",
+   "blocked": "boarded up",
    "code": "H13",
    "vs": {
     "statue": [
