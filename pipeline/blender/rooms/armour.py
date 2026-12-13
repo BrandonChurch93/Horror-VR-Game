@@ -1,8 +1,307 @@
 # The Armour hall, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
-# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The suits, the knight on
-# horseback and the cannon are plain solids in the painted metal; the sentry box and the bases of the three cases are
-# oak; the tent is a plain solid in the wall's plaster. The glass of the cases is a part of its own (`case`), one draw
-# call more than the four.
+# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The bases of the three
+# cases are oak and their glass is a part of its own (`case`, one draw call more than the four): they stand as the
+# shared builder makes them, as the room's picture has them (references/rooms/room_armour.jpg).
+# The other pieces of the map's furniture are this file's own (OWN_FURNITURE), each a plain shape in a part the room
+# has, inside the map's outline and height of the piece, so none costs a draw call (the lead's order of Dec 13,
+# 7:13 AM MT):
+# - The cannon (it does not stop sight in data/sight.u8, so it is shaped freely): a turned barrel in the painted
+#   metal that points east, on a carriage of two cheeks, a trail and two spoked wheels in the oak.
+# The rest stop sight over their whole outline in data/sight.u8. The rule of Dec 13 for such a piece: it stays closed
+# to its outline from the floor up to 1.75 m; only what is above that, and its faces, are shaped.
+# - The knight on horseback: a closed block to 1.75 m. On it, above the line: the horse's neck, head and ears at the
+#   east end, the saddle, the rider from the waist (body, shoulders, arms, helmet with a crest), a shield on his left
+#   arm and a lance under his right. The horse below its neck is inside the block and is not made.
+# - The eleven suits of armour (the lead's ruling of Dec 13, 7:25 AM MT): each stands in a niche of oak the size of
+#   its outline: a back and two cheeks 4 cm thick from the floor to the top, a foot 0.10 m high and a head, open on
+#   ONE side (towards the avenue; on the west wall, into the room), so that no straight line through the outline
+#   passes without meeting a face. In the niche stands a suit of plain blocks in the painted metal (feet, legs,
+#   knees, skirt, body, shoulders, arms, a turned helmet with a visor and a crest), with the gaps between its legs
+#   and beside its arms open, its hands on a sword that stands point down. From the other three sides it is a pillar.
+# - The sentry box (hiding spot H11) and the campaign tent (H12): closed to the outline to 2.05 m and 1.75 m, with a
+#   pitched roof above (the box's ridge runs north to south, the tent's east to west, towards its flap). Their
+#   standing faces are left plain, so that nothing changes in what is seen from inside either. The box is oak; the
+#   tent is the wall's plaster, not cloth.
+# All of them are rough; the suits and the knight are named in the record as stand-ins.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
 LAMPS = [{'kind': 'night', 'door': 'D15'}]
+SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', 'suit5': 'z',
+         'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
+OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS)
+OWN = {'cannon': 'rough', 'knight': 'stand-in', 'suits': 'stand-in', 'sentry_box': 'rough', 'tent': 'rough'}
+
+import math
+UP = (0.0, 1.0, 0.0)
+LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
+ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
+LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def held(pts, keep, what):
+    """Every corner lies inside keep = (x0, x1, top, z0, z1): the map's outline and height of the piece it belongs to."""
+    for p in pts:
+        assert keep[0] - 1e-9 <= p[0] <= keep[1] + 1e-9 and p[1] <= keep[2] + 1e-9 and keep[3] - 1e-9 <= p[2] <= keep[4] + 1e-9, '%s leaves its outline at %r' % (what, (p,))
+
+
+def box_of(f):
+    return (f['x0'], f['x1'], f['h'], f['y0'], f['y1'])
+
+
+def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
+    """A block at any angle, as the builder's obox (middle c, three axes at right angles, half its size along each;
+    skip names the faces left out), but all its faces join the patch `name` of the light sheet."""
+    axes, half = (ax, ay, az), (hx, hy, hz)
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for sign, nm in ((-1, 'xyz'[a]), (1, 'XYZ'[a])):
+            if nm in skip:
+                continue
+            s = [0, 0, 0]
+            s[a] = sign
+            pts = []
+            for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                s[b], s[d] = sb, sd
+                pts.append(tuple(c[q] + sum(axes[m][q] * s[m] * half[m] for m in range(3)) for q in range(3)))
+            held(pts, keep, name)
+            w, h = 2 * half[b], 2 * half[d]
+            u, v, off = place(name, mat, w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+            R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay, patch=name)
+
+
+def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
+    """A bar from a to b, round (six sides or more, shaded round) or square (four), unrolled into the patch `name`.
+    caps: 'a', 'b': that end is closed; a closed end takes the light at its rim."""
+    d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    L = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+    w = (d[0] / L, d[1] / L, d[2] / L)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = (w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0])
+    n = math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2])
+    u = (u[0] / n, u[1] / n, u[2] / n)
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    ring = []
+    for i in range(sides + 1):
+        t = 2 * math.pi * ((i % sides) + (0.5 if sides == 4 else 0.0)) / sides
+        cs, sn = math.cos(t), math.sin(t)
+        ring.append((u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn))
+    g = 2 * math.pi * r / sides
+    cu, cv, off = place(name, mat, g * sides, L)
+    tex = lambda lay: [(p + off[0], q + off[1]) for p, q in lay]
+    pt = lambda e, q: (e[0] + q[0] * r, e[1] + q[1] * r, e[2] + q[2] * r)
+    for i in range(sides):
+        d0, d1 = ring[i], ring[i + 1]
+        pts = [pt(a, d0), pt(a, d1), pt(b, d1), pt(b, d0)]
+        held(pts, keep, name)
+        lay = [(cu + g * i, cv), (cu + g * (i + 1), cv), (cu + g * (i + 1), cv + L), (cu + g * i, cv + L)]
+        R['S'].quad(mat, pts, tex(lay), (d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2]), ns=[d0, d1, d1, d0] if sides > 4 else None, lay=lay, patch=name)
+    for end, e, out, at in (('a', a, (-w[0], -w[1], -w[2]), cv), ('b', b, w, cv + L)):
+        if end in caps:
+            for i in range(sides):
+                lay = [(cu + g * i, at), (cu + g * (i + 1), at), (cu + g * (i + 0.5), at), (cu + g * (i + 0.5), at)]
+                R['S'].quad(mat, [pt(e, ring[i]), pt(e, ring[i + 1]), e, e], tex(lay), out, lay=lay, patch=name)
+
+
+def cells(R, mat, xs, ys, zs, full, keep, at=(0.0, 0.0)):
+    """A solid made of the cells of a grid (cuts xs, ys, zs; full(i, j, k) says whether a cell is filled): one face
+    wherever a filled cell meets an empty one or the outside, none on the floor. Every face ends on the grid's lines,
+    so no edge has another face's corner inside it. The faces of one plane lie together in one patch of the light
+    sheet, as they lie in the plane."""
+    cuts = (xs, ys, zs)
+    n = [len(c) - 1 for c in cuts]
+    held([(xs[0], 0.0, zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
+    is_full = lambda c: all(0 <= c[q] < n[q] for q in range(3)) and full(*c)
+    flat = ((2, 1), (0, 2), (0, 1))       # the two axes a face is laid out along: (z, y) for a face across x, (x, z) for a top, (x, y) across z
+    for a in range(3):
+        b, d = flat[a]
+        for sign in (-1, 1):
+            for layer in range(n[a] + 1):
+                if a == 1 and sign < 0 and layer == 0:
+                    continue
+                faces = []
+                for p in range(n[b]):
+                    for q in range(n[d]):
+                        inn, out = [0, 0, 0], [0, 0, 0]
+                        inn[b] = out[b] = p
+                        inn[d] = out[d] = q
+                        inn[a], out[a] = (layer - 1, layer) if sign > 0 else (layer, layer - 1)
+                        if is_full(inn) and not is_full(out):
+                            faces.append((p, q))
+                if not faces:
+                    continue
+                R['S'].patch()
+                for p, q in faces:
+                    pts, lay = [], []
+                    for pp, qq in ((p, q), (p + 1, q), (p + 1, q + 1), (p, q + 1)):
+                        c = [0.0, 0.0, 0.0]
+                        c[a], c[b], c[d] = cuts[a][layer], cuts[b][pp], cuts[d][qq]
+                        pts.append(tuple(c))
+                        lay.append((cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
+                    want = [0.0, 0.0, 0.0]
+                    want[a] = float(sign)
+                    R['S'].quad(mat, pts, [(u + at[0], v + at[1]) for u, v in lay], tuple(want), lay=lay)
+                R['S'].done()
+
+
+def tri(R, mat, a, b, c, want, lay):
+    """A three-cornered face (a gable), its own patch of the light sheet."""
+    R['S'].quad(mat, [a, b, c, c], lay + [lay[2]], want, lay=lay + [lay[2]])
+
+
+def pitched(R, mat, f, eaves, along):
+    """A hut closed to its outline: standing faces from the floor to the eaves, and over them a roof of two slopes up
+    to the map's height, its ridge along x or z on the middle line, with a gable at each end."""
+    x0, x1, top, z0, z1 = box_of(f)
+    R['obox'](mat, ((x0 + x1) / 2, eaves / 2, (z0 + z1) / 2), R['AX'], R['AY'], R['AZ'], (x1 - x0) / 2, eaves / 2, (z1 - z0) / 2, 'yY')
+    S = R['S']
+    if along == 'z':
+        xm, run, rise = (x0 + x1) / 2, z1 - z0, math.hypot((x1 - x0) / 2, top - eaves)
+        for xe, sx in ((x0, -1.0), (x1, 1.0)):
+            S.quad(mat, [(xe, eaves, z0), (xe, eaves, z1), (xm, top, z1), (xm, top, z0)], [(0, 0), (run, 0), (run, rise), (0, rise)], (sx * (top - eaves), (x1 - x0) / 2, 0.0))
+        for ze, sz in ((z0, -1.0), (z1, 1.0)):
+            tri(R, mat, (x0, eaves, ze), (x1, eaves, ze), (xm, top, ze), (0.0, 0.0, sz), [(0, 0), (x1 - x0, 0), ((x1 - x0) / 2, top - eaves)])
+    else:
+        zm, run, rise = (z0 + z1) / 2, x1 - x0, math.hypot((z1 - z0) / 2, top - eaves)
+        for ze, sz in ((z0, -1.0), (z1, 1.0)):
+            S.quad(mat, [(x0, eaves, ze), (x1, eaves, ze), (x1, top, zm), (x0, top, zm)], [(0, 0), (run, 0), (run, rise), (0, rise)], (0.0, (z1 - z0) / 2, sz * (top - eaves)))
+        for xe, sx in ((x0, -1.0), (x1, 1.0)):
+            tri(R, mat, (xe, eaves, z0), (xe, eaves, z1), (xe, top, zm), (sx, 0.0, 0.0), [(0, 0), (z1 - z0, 0), ((z1 - z0) / 2, top - eaves)])
+
+
+def suit(R, f, face):
+    """One suit of armour: the pillar with its niche, and the figure in the niche (see the head of this file)."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    wall, foot, head, front = 0.04, 0.10, 0.04, 0.27             # the niche's boards; how far behind its mouth the suit's middle stands
+    ys = [0.0, foot, top - head, top]
+    if face == 'Z':
+        xs, zs, hole = [x0, x0 + wall, x1 - wall, x1], [z0, z0 + wall, z1], (1, 1, 1)
+        o, s, F = ((x0 + x1) / 2, foot, z1 - front), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)
+    elif face == 'z':
+        xs, zs, hole = [x0, x0 + wall, x1 - wall, x1], [z0, z1 - wall, z1], (1, 1, 0)
+        o, s, F = ((x0 + x1) / 2, foot, z0 + front), (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)
+    else:
+        xs, zs, hole = [x0, x0 + wall, x1], [z0, z0 + wall, z1 - wall, z1], (1, 1, 1)
+        o, s, F = (x1 - front, foot, (z0 + z1) / 2), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0)
+    cells(R, 'wood', xs, ys, zs, lambda i, j, k: (i, j, k) != hole, keep, at=(x0, z0))
+    name = f['id']
+    P = lambda u, y, d: (o[0] + u * s[0] + d * F[0], o[1] + y, o[2] + u * s[2] + d * F[2])
+    B = lambda u, y0, y1, d, hu, hd, skip='yz': solid(R, 'metal', name, P(u, (y0 + y1) / 2, d), s, UP, F, hu, (y1 - y0) / 2, hd, skip, keep)
+    for q in (-1, 1):
+        B(q * 0.095, 0.00, 0.07, 0.03, 0.050, 0.120)             # foot
+        B(q * 0.095, 0.07, 0.46, 0.00, 0.050, 0.055, 'yYz')      # shin
+        B(q * 0.095, 0.46, 0.56, 0.01, 0.062, 0.070)             # knee
+        B(q * 0.095, 0.56, 0.88, 0.00, 0.064, 0.064, 'yYz')      # thigh
+        B(q * 0.235, 1.36, 1.47, 0.00, 0.070, 0.085)             # shoulder
+        B(q * 0.235, 1.09, 1.36, 0.00, 0.045, 0.050, 'yYz')      # upper arm
+        B(q * 0.235, 1.00, 1.09, 0.00, 0.055, 0.060)             # elbow
+        rod(R, 'metal', name, P(q * 0.235, 1.03, 0.02), P(q * 0.045, 0.93, 0.115), 0.042, 4, 'b', keep)    # forearm, to the sword's grip
+    B(0.0, 0.86, 1.04, 0.00, 0.175, 0.095)                       # skirt
+    B(0.0, 1.04, 1.42, 0.00, 0.185, 0.105, 'yz')                 # body
+    B(0.0, 1.42, 1.50, 0.00, 0.070, 0.060, 'yYz')                # neck
+    R['lathe']('metal', P(0.0, 1.50, 0.0), UP, [(0.085, 0.0), (0.105, 0.08), (0.105, 0.17), (0.07, 0.25), (0.0, 0.27)], 8)     # helmet
+    B(0.0, 1.60, 1.645, 0.085, 0.070, 0.030)                     # visor
+    B(0.0, 1.76, 1.82, 0.00, 0.012, 0.090, 'y')                  # crest
+    B(0.0, 0.00, 0.86, 0.135, 0.022, 0.006, 'y')                 # the sword: blade,
+    B(0.0, 0.86, 0.885, 0.135, 0.110, 0.012, '')                 # guard,
+    B(0.0, 0.885, 1.01, 0.135, 0.016, 0.012, 'yY')               # grip
+    B(0.0, 1.01, 1.045, 0.135, 0.028, 0.020, '')                 # and pommel
+
+
+def knight(R, f):
+    """The knight on horseback: the closed block to the line, and on it what stands above the line."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    R['obox']('metal', ((x0 + x1) / 2, LINE / 2, (z0 + z1) / 2), R['AX'], R['AY'], R['AZ'], (x1 - x0) / 2, LINE / 2, (z1 - z0) / 2, 'y')
+    zc, M, N = (z0 + z1) / 2, 'metal', 'knight'
+    X = lambda t: x0 + t                                         # lengths along the horse, from its tail's end; it looks east
+    unit = lambda v: tuple(q / math.sqrt(sum(p * p for p in v)) for q in v)
+
+    def slant(a, b, deep, wide, skip=''):
+        """A block from a to b in the upright plane along the horse: `deep` in that plane, `wide` across it."""
+        u = unit((b[0] - a[0], b[1] - a[1], 0.0))
+        v = (-u[1], u[0], 0.0)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        solid(R, M, N, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]), u, v, (0.0, 0.0, 1.0), L / 2, deep / 2, wide / 2, skip, keep)
+
+    blk = lambda cx, y0, y1, cz, hx, hz, skip='y': solid(R, M, N, (cx, (y0 + y1) / 2, cz), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), hx, (y1 - y0) / 2, hz, skip, keep)
+    # the horse: neck up from the withers, head down and forward from the poll, two ears
+    slant((X(1.80), LINE - 0.05, zc), (X(2.12), 1.98, zc), 0.44, 0.24)       # the neck, thick at the withers
+    slant((X(2.08), 1.94, zc), (X(2.40), 2.18, zc), 0.32, 0.20)             # and thinner to the poll
+    slant((X(1.74), 1.96, zc), (X(2.24), 2.34, zc), 0.07, 0.04)             # the mane's crest along its back
+    slant((X(2.34), 2.22, zc), (X(2.56), 2.05, zc), 0.26, 0.19)             # the skull
+    slant((X(2.54), 2.07, zc), (X(2.78), 1.88, zc), 0.17, 0.15)             # the muzzle
+    for q in (-1, 1):
+        blk(X(2.34), 2.28, 2.41, zc + q * 0.065, 0.025, 0.025)              # an ear
+    # the saddle's two ends, and the rider from the waist
+    blk(X(1.12), LINE, LINE + 0.14, zc, 0.04, 0.16)
+    blk(X(1.62), LINE, LINE + 0.10, zc, 0.04, 0.12)
+    rx = X(1.36)
+    blk(rx, LINE, 2.30, zc, 0.12, 0.20)                          # body
+    blk(rx, 2.30, 2.37, zc, 0.065, 0.065, 'yY')                  # neck
+    R['lathe'](M, (rx, 2.37, zc), UP, [(0.09, 0.0), (0.112, 0.08), (0.112, 0.17), (0.075, 0.25), (0.0, 0.27)], 8)        # helmet
+    blk(rx + 0.09, 2.47, 2.515, zc, 0.03, 0.07)                  # visor
+    blk(rx - 0.02, 2.63, 2.74, zc, 0.10, 0.012)                  # crest
+    for q in (-1, 1):
+        blk(rx, 2.22, 2.33, zc + q * 0.255, 0.085, 0.075)        # shoulder
+    # his right arm (south) holds the lance under it; the lance rises to the east and ends inside the outline
+    lance = lambda x: 1.82 + (x - X(0.30)) * 0.35
+    rod(R, M, N, (rx, 2.24, zc + 0.265), (rx - 0.03, 1.99, zc + 0.30), 0.05, 4, '', keep)
+    rod(R, M, N, (rx - 0.03, 1.99, zc + 0.30), (rx + 0.26, lance(rx + 0.26) - 0.03, zc + 0.31), 0.045, 4, 'b', keep)
+    rod(R, M, N, (X(0.30), lance(X(0.30)), zc + 0.33), (X(2.92), lance(X(2.92)), zc + 0.33), 0.022, 6, 'ab', keep)
+    # his left arm (north) carries the shield
+    rod(R, M, N, (rx, 2.24, zc - 0.265), (rx + 0.04, 2.00, zc - 0.31), 0.05, 4, '', keep)
+    rod(R, M, N, (rx + 0.04, 2.00, zc - 0.31), (rx + 0.28, 2.02, zc - 0.27), 0.045, 4, 'b', keep)
+    blk(rx + 0.06, 1.80, 2.26, zc - 0.385, 0.19, 0.018, '')      # shield
+
+
+def cannon(R, f):
+    """The cannon: barrel (metal), carriage and wheels (wood). It points east."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    zc, W, N = (z0 + z1) / 2, 'wood', 'cannon'
+    ax, ay, rw = x0 + 1.15, 0.46, 0.46                           # the axle, and the wheels' radius
+    for q in (-1, 1):
+        zw = zc + q * ((z1 - z0) / 2 - 0.045)
+        o = (ax, ay, zw)
+        R['lathe'](W, o, R['AZ'], [(rw - 0.07, -0.035), (rw, -0.035), (rw, 0.035), (rw - 0.07, 0.035), (rw - 0.07, -0.035)], 16, False)     # the rim
+        R['lathe'](W, o, R['AZ'], [(0.0, -0.045), (0.075, -0.045), (0.075, 0.045), (0.0, 0.045)], 8, False)                              # the hub
+        for i in range(8):
+            t = 2 * math.pi * (i + 0.5) / 8
+            c, s = math.cos(t), math.sin(t)
+            rod(R, W, N, (ax + 0.07 * c, ay + 0.07 * s, zw), (ax + (rw - 0.06) * c, ay + (rw - 0.06) * s, zw), 0.02, 4, '', keep)
+        # a cheek of the carriage: the block that carries the barrel, and the trail from it down to the floor behind
+        zk = zc + q * 0.19
+        solid(R, W, N, (ax + 0.10, 0.56, zk), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), 0.26, 0.14, 0.03, '', keep)
+        a, b = (ax - 0.05, 0.50), (x0 + 0.14, 0.11)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L, 0.0)
+        solid(R, W, N, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zk), u, (-u[1], u[0], 0.0), (0.0, 0.0, 1.0), L / 2 + 0.06, 0.085, 0.03, '', keep)
+    rod(R, W, N, (ax, ay, z0 + 0.01), (ax, ay, z1 - 0.01), 0.04, 6, 'ab', keep)                    # the axle
+    solid(R, W, N, (x0 + 0.20, 0.12, zc), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), 0.06, 0.05, 0.16, 'zZ', keep)    # the trail's cross-piece
+    solid(R, W, N, (ax - 0.30, 0.42, zc), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), 0.05, 0.05, 0.16, 'zZ', keep)    # the cross-piece under the breech
+    rod(R, 'metal', N, (ax + 0.10, 0.74, zc - 0.22), (ax + 0.10, 0.74, zc + 0.22), 0.04, 6, 'ab', keep)        # the trunnions
+    w = (1.0, 0.07, 0.0)
+    n = math.hypot(w[0], w[1])
+    w = (w[0] / n, w[1] / n, 0.0)
+    back = (ax + 0.10 - 0.80 * w[0], 0.74 - 0.80 * w[1], zc)     # the breech's face; the barrel is 1.66 m from there to the muzzle
+    R['lathe']('metal', back, w, [(0.0, -0.11), (0.045, -0.095), (0.05, -0.06), (0.03, -0.03), (0.13, 0.0), (0.15, 0.04), (0.15, 0.12),
+                                  (0.135, 0.14), (0.108, 1.46), (0.13, 1.50), (0.13, 1.62), (0.10, 1.66), (0.0, 1.66)], 16)
+
+
+def pieces(R):
+    for fid, face in SUITS.items():
+        suit(R, R['furn'](fid), face)
+    knight(R, R['furn']('horse'))
+    cannon(R, R['furn']('cannon'))
+    pitched(R, 'wood', R['furn']('sentry'), 2.05, 'z')
+    pitched(R, 'plaster', R['furn']('tent'), LINE, 'x')
