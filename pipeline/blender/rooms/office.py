@@ -13,8 +13,10 @@
 #   monitors is the game's own.
 # - The lockers on the south wall (painted metal; the middle one is hiding spot H22): three lockers in one body that
 #   is closed to the map's outline (the lead's rule of Dec 13, 7:25 AM MT for a piece that stops sight: every straight
-#   line through its outline below 1.75 m meets a face). The doors are sunk 1.2 cm between the uprights, each with
-#   two sets of louvre bars and a grip; the foot is set back 2.5 cm. No door opens: the door that moves is later.
+#   line through its outline below 1.75 m meets a face). A door panel to each locker, 1 cm proud of the body's front,
+#   each with two sets of louvres cut into it and a pull plate; the foot is set back 2.5 cm. No door opens: the door
+#   that moves is later. The front is shaped so that none of it is drawn for an eye inside the middle locker (see
+#   lockers()).
 # - The shelf by the east wall (wood; the kettle and the mugs, which shatter, are the game's and stand on its top):
 #   a low open shelf unit, two bays, one shelf across, a back.
 # - The camera recorder rack beside the desk (painted metal; the lead's order of Dec 12, 4:59 PM MT: a rough
@@ -216,31 +218,129 @@ def desk(R, f):
 
 
 def lockers(R, f):
-    """Three lockers in one body, closed to the outline; the room is north of them."""
+    """Three lockers in one body, closed to the outline; the room is north of them.
+
+    Hiding spot H22 is the middle locker: the game puts the eye inside this body, behind its front, and a face is
+    drawn only from its front side. So the front is shaped so that no face of it has its front side turned to an
+    eye inside the middle locker (x within the middle door, 1.0 to 1.8 m up, 0.25 m or more behind the front):
+    a face that stands square to the front looks away from that eye, and a face that would look toward it is a
+    slope instead, 1 in 4 or flatter (1 in 7 for the low louvres' sills). At the first try the doors were sunk
+    between uprights and the louvres were bars: their edges hung as dark lines in the view from inside H22.
+
+    The front: a door to each locker, a panel 1 cm proud of the body's front, 4 mm inside the outline; the edge of
+    each outer door that lies next to the middle door is a slope. Across each door two sets of louvres: three low
+    (a sill sloping in, a flat, a square head) and five at eye height (a flat-bottomed groove with sloped sides).
+    A pull plate on each door, sloped all round, rises to the outline. The foot is set back 2.5 cm."""
     x0, x1, h, z0, z1 = keep = box_of(f)
-    n, post, door, foot = 3, 0.03, 0.012, 0.025
+    n, P, G, V, foot, base, head = 3, 0.004, 0.008, 0.014, 0.025, 0.10, h - 0.06
     w = (x1 - x0) / n
-    assert foot < 0.03 and h >= LINE
-    xs = [x0] + [q for i in range(n) for q in (x0 + i * w + post, x0 + (i + 1) * w - post)] + [x1]
-    ys = [0.0, 0.10, 0.14, h - 0.06, h]
-    zs = [z0, z0 + door, z0 + foot, z1]
-
-    def full(i, j, k):
-        x, y, z = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, (zs[k] + zs[k + 1]) / 2
-        if z > z0 + foot:
-            return True
-        if y < 0.10:
-            return False                                    # the foot, set back
-        if z > z0 + door:
-            return True
-        return not (0.14 < y < h - 0.06 and any(x0 + i * w + post < x < x0 + (i + 1) * w - post for i in range(n)))      # a door, sunk between the uprights
-
-    cells(R, 'metal', xs, ys, zs, full, keep)
+    assert foot < 0.03 and V < 0.03 and h >= LINE and P < G < V
+    mid = n // 2
+    # the columns: ('V',) the body's front; ('P',) a door's flat; ('C', where the slope starts, where it ends at V)
+    xs, cols = [x0], []
     for i in range(n):
         a = x0 + i * w
-        for y in (0.28, 0.33, 0.38, 1.46, 1.51, 1.56, 1.61, 1.66):         # louvre bars, low and at eye height
-            blk(R, 'metal', 'lockers', keep, a + 0.14, a + 0.46, y, y + 0.025, z0 + 0.002, z0 + door, 'Z')
-        blk(R, 'metal', 'lockers', keep, a + 0.50, a + 0.52, 0.95, 1.10, z0, z0 + door, 'Z')      # the grip
+        l, r, c = a + 0.04, a + 0.56, 0.04
+        cols.append(('V',)); xs.append(l)
+        if i > mid:
+            cols.append(('C', l + c, l)); xs.append(l + c)
+        cols.append(('P',))
+        if i < mid:
+            xs.append(r - c); cols.append(('C', r - c, r))
+        xs.append(r)
+    cols.append(('V',)); xs.append(x1)
+    # the rows: (foot, head, how far the louvre is cut into the door at the row's foot, and at its head)
+    rows, y = [], base
+    def row(to, g0=0.0, g1=0.0):
+        nonlocal y
+        rows.append((y, to, g0, g1)); y = to
+    for b in (0.26, 0.31, 0.36):                            # the low louvres: a sill sloping in (1 in 7), a flat, a square head
+        row(b); row(b + 0.028, 0.0, G - P); row(b + 0.036, G - P, G - P)
+    for b in (1.44, 1.484, 1.528, 1.572, 1.616):            # the louvres at eye height: sloped (1 in 4), flat, sloped
+        row(b); row(b + 0.016, 0.0, G - P); row(b + 0.024, G - P, G - P); row(b + 0.040, G - P, 0.0)
+    row(head)
+    rows.append((head, h, None, None))                      # over the doors: the body's front
+    ys = [r[0] for r in rows] + [h]
+
+    def depth(i, j, x, y):
+        """How far behind the outline's front the surface of column i, row j lies at (x, y)."""
+        col, (ya, yb, g0, g1) = cols[i], rows[j]
+        if g0 is None or col[0] == 'V':
+            return V
+        if col[0] == 'C':
+            return P + (V - P) * (x - col[1]) / (col[2] - col[1])
+        return P + g0 + (g1 - g0) * (y - ya) / (yb - ya)
+
+    off = (0.23, 0.41)
+    def add(pts, lay, want, patch='lockers front'):
+        held(pts, keep, 'the lockers')
+        tex = [(p[0] - x0 + (p[2] - z0) + off[0], p[1] + off[1]) for p in pts] if abs(want[1]) < 0.5 else [(p[0] - x0 + off[0], p[2] - z0 + off[1]) for p in pts]
+        R['S'].quad('metal', pts, tex, want, lay=lay, patch=patch)
+
+    def step(A, B, C, D, want):
+        """A face square to the front between two levels (A, B on one, D, C on the other): a quad, or a triangle
+        where the levels meet at one end (written as the builder writes one: a quad with its last corner twice).
+        It takes its light at its own line of the front's patch."""
+        same = lambda p, q: abs(p[2] - q[2]) < 1e-9
+        if same(A, D) and same(B, C):
+            return
+        assert (A[2] - D[2]) * (B[2] - C[2]) >= -1e-12, 'a step that crosses itself'
+        pts = [A, B, C, C] if same(A, D) else [D, A, B, B] if same(B, C) else [A, B, C, D]
+        add(pts, [(p[0] - x0, p[1]) for p in pts], want)
+
+    nx, ny = len(cols), len(rows)
+    P3 = lambda i, j, x, y: (x, y, z0 + depth(i, j, x, y))
+    for i in range(nx):
+        for j in range(ny):
+            pts = [P3(i, j, xs[i], ys[j]), P3(i, j, xs[i + 1], ys[j]), P3(i, j, xs[i + 1], ys[j + 1]), P3(i, j, xs[i], ys[j + 1])]
+            add(pts, [(p[0] - x0, p[1]) for p in pts], (0.0, 0.0, -1.0))
+            if i:                                           # between this column and the one west of it
+                A, B = P3(i - 1, j, xs[i], ys[j]), P3(i - 1, j, xs[i], ys[j + 1])
+                D, C = P3(i, j, xs[i], ys[j]), P3(i, j, xs[i], ys[j + 1])
+                step(A, B, C, D, (-1.0 if A[2] + B[2] > C[2] + D[2] else 1.0, 0.0, 0.0))
+            if j:                                           # between this row and the one under it
+                A, B = P3(i, j - 1, xs[i], ys[j]), P3(i, j - 1, xs[i + 1], ys[j])
+                D, C = P3(i, j, xs[i], ys[j]), P3(i, j, xs[i + 1], ys[j])
+                step(A, B, C, D, (0.0, -1.0 if A[2] + B[2] > C[2] + D[2] else 1.0, 0.0))
+    # under the doors and the body's front, down to the foot's front: it takes its light at the front's lowest line
+    zf, zv = z0 + foot, z0 + V
+    for i in range(nx):
+        pts = [P3(i, 0, xs[i], base), P3(i, 0, xs[i + 1], base), (xs[i + 1], base, zf), (xs[i], base, zf)]
+        add(pts, [(p[0] - x0, base) for p in pts], (0.0, -1.0, 0.0))
+    # the foot's front (laid out WIDE high), the two sides, the top and the back, cut where the front is cut
+    u, v, _ = place('lockers', 'metal', x1 - x0, WIDE)
+    for i in range(nx):
+        pts = [(xs[i], 0.0, zf), (xs[i + 1], 0.0, zf), (xs[i + 1], base, zf), (xs[i], base, zf)]
+        add(pts, [(u + p[0] - x0, v + p[1] / base * WIDE) for p in pts], (0.0, 0.0, -1.0), 'lockers')
+    for x, sign in ((x0, -1.0), (x1, 1.0)):
+        u, v, _ = place('lockers', 'metal', z1 - zv, h)
+        lay = lambda pts: [(u + p[2] - zv, v + p[1]) for p in pts]
+        side = lambda pts: add(pts, lay(pts), (sign, 0.0, 0.0), 'lockers')
+        side([(x, 0.0, zf), (x, 0.0, z1), (x, base, z1), (x, base, zf)])                        # the foot's side
+        side([(x, base, zv), (x, base, zf), (x, ys[1], z1), (x, ys[1], zv)])                    # the lowest strip, in two,
+        side([(x, base, zf), (x, base, z1), (x, ys[1], z1), (x, ys[1], z1)])                    # so that it ends on the foot's corner
+        for j in range(1, ny):
+            side([(x, ys[j], zv), (x, ys[j], z1), (x, ys[j + 1], z1), (x, ys[j + 1], zv)])
+    u, v, _ = place('lockers', 'metal', x1 - x0, z1 - zv)
+    for i in range(nx):
+        pts = [(xs[i], h, zv), (xs[i + 1], h, zv), (xs[i + 1], h, z1), (xs[i], h, z1)]
+        add(pts, [(u + p[0] - x0, v + p[2] - zv) for p in pts], (0.0, 1.0, 0.0), 'lockers')
+    u, v, _ = place('lockers', 'metal', x1 - x0, h)
+    pts = [(x0, 0.0, z1), (x1, 0.0, z1), (x1, h, z1), (x0, h, z1)]
+    add(pts, [(u + p[0] - x0, v + p[1]) for p in pts], (0.0, 0.0, 1.0), 'lockers')
+    # a pull plate on each door: sloped all round (1 in 4.5), its flat in the plane of the outline
+    for i in range(n):
+        a = x0 + i * w
+        gx0, gx1, gy0, gy1, c = a + 0.455, a + 0.505, 0.94, 1.10, 0.018
+        u, v, _ = place('lockers', 'metal', gx1 - gx0, gy1 - gy0)
+        zp = z0 + P
+        o = [(gx0, gy0, zp), (gx1, gy0, zp), (gx1, gy1, zp), (gx0, gy1, zp)]
+        t = [(gx0 + c, gy0 + c, z0), (gx1 - c, gy0 + c, z0), (gx1 - c, gy1 - c, z0), (gx0 + c, gy1 - c, z0)]
+        lay = lambda pts: [(u + p[0] - gx0, v + p[1] - gy0) for p in pts]
+        add(t, lay(t), (0.0, 0.0, -1.0), 'lockers')
+        for q, want in enumerate(((0.0, -1.0, -4.5), (1.0, 0.0, -4.5), (0.0, 1.0, -4.5), (-1.0, 0.0, -4.5))):
+            pts = [o[q], o[(q + 1) % 4], t[(q + 1) % 4], t[q]]
+            add(pts, lay(pts), want, 'lockers')
 
 
 def shelf(R, f):
