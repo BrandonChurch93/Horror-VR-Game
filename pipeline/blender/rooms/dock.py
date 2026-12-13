@@ -1,7 +1,319 @@
-# The loading dock, rough pass (pipeline/blender/room.py reads this file; what it may set is written there).
+# The loading dock, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
 # A service room: bare walls with a skirting and nothing else, a concrete floor, crates of boards, a van.
+# Every piece of the map's furniture here is this file's own (OWN_FURNITURE), each a plain shape in a part the room
+# has, inside the map's outline and height of the piece, so none costs a draw call (the lead's order of Dec 13,
+# 7:13 AM MT). The rule of Dec 13, 7:25 AM MT for a piece that stops sight over its whole outline in data/sight.u8:
+# every straight line through its outline below 1.75 m meets a face. A closed block does that, and so does a box
+# with one side open and the others closed.
+# - The delivery van (hiding spot H2; the lead's ruling R231 of Dec 13, 7:42 AM MT: always there, on its wheels, the
+#   space under it kept). Its nose is east. From the sill (0.5 m) up it is closed to its outline: a box body 2.3 m
+#   high, a cab 2.0 m high, the windscreen and the cab's side windows sunk 3 cm into the faces (painted metal, no
+#   glass). Under the sill it stands on four wheels, each in its arch. The space under it is real and is open at the
+#   east end only, the way the hiding spot looks (the map: "feet, between the wheels"). Along both sides and across
+#   the tail the space is closed 0.3 m in from the outline, behind the wheels, so the van shows a dark gap under its
+#   sill all round; at the four corners a block of the body reaches the floor, or a line could cut a corner under it.
+#   Painted metal.
+# - The tallest crate (the lead's ruling 3 of Dec 13, 7:25 AM MT): walls of boards 7 cm thick with corner posts and
+#   rails, a lid, open on its south side (the Lamplighter wakes south of it) and empty.
+# - The crate with a loose side (hiding spot H1) and the 2.0 m crate: closed to their outlines, with corner posts,
+#   rails and the boards sunk 2 cm between them. The loose side is not shown (it moves: later).
+# These do not stop sight in data/sight.u8 and are shaped freely:
+# - Two lower crates, made the same way, each with a lid sunk inside its rim.
+# - The pallet stack: six pallets, each a deck on three bearers on three foot boards; the top one's deck is seven
+#   boards with gaps.
+# - The packing bench: a top, four legs, a low shelf.
+# All of them are rough.
 ROUGH = True
 MOULDINGS = ('skirting',)
 SURFACES = {'wood': 'boards'}
 # One small night light over the door a creature comes in by (README, Lamps).
 LAMPS = [{'kind': 'night', 'door': 'D1'}]
+OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
+OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough'}
+
+import math
+UP = (0.0, 1.0, 0.0)
+LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
+ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
+LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+THIN, WIDE = 0.12, 0.16    # a step of a grid narrower than THIN is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def held(pts, keep, what):
+    """Every corner lies inside keep = (x0, x1, top, z0, z1): the map's outline and height of the piece it belongs to."""
+    for p in pts:
+        assert keep[0] - 1e-9 <= p[0] <= keep[1] + 1e-9 and p[1] <= keep[2] + 1e-9 and keep[3] - 1e-9 <= p[2] <= keep[4] + 1e-9, '%s leaves its outline at %r' % (what, (p,))
+
+
+def box_of(f):
+    return (f['x0'], f['x1'], f['h'], f['y0'], f['y1'])
+
+
+def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
+    """A block at any angle, as the builder's obox (middle c, three axes at right angles, half its size along each;
+    skip names the faces left out), but all its faces join the patch `name` of the light sheet. A face thinner than a
+    texel (a board's edge) has no texel of its own and takes its light from the faces of the same piece that lie beside
+    it in the patch: laying those out wider, as cells() does, was tried and cost the whole room's sheet its fineness
+    (12.94 texels a metre fell to 11.27), so it is not done."""
+    axes, half = (ax, ay, az), (hx, hy, hz)
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for sign, nm in ((-1, 'xyz'[a]), (1, 'XYZ'[a])):
+            if nm in skip:
+                continue
+            s = [0, 0, 0]
+            s[a] = sign
+            pts = []
+            for sb, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                s[b], s[d] = sb, sd
+                pts.append(tuple(c[q] + sum(axes[m][q] * s[m] * half[m] for m in range(3)) for q in range(3)))
+            held(pts, keep, name)
+            w, h = 2 * half[b], 2 * half[d]
+            u, v, off = place(name, mat, w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+            R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay, patch=name)
+
+
+def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
+    """A bar from a to b, round (six sides or more, shaded round) or square (four), unrolled into the patch `name`.
+    caps: 'a', 'b': that end is closed; a closed end takes the light at its rim."""
+    d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    L = math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+    w = (d[0] / L, d[1] / L, d[2] / L)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = (w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0])
+    n = math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2])
+    u = (u[0] / n, u[1] / n, u[2] / n)
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    ring = []
+    for i in range(sides + 1):
+        t = 2 * math.pi * ((i % sides) + (0.5 if sides == 4 else 0.0)) / sides
+        cs, sn = math.cos(t), math.sin(t)
+        ring.append((u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn))
+    g = 2 * math.pi * r / sides
+    cu, cv, off = place(name, mat, g * sides, L)
+    tex = lambda lay: [(p + off[0], q + off[1]) for p, q in lay]
+    pt = lambda e, q: (e[0] + q[0] * r, e[1] + q[1] * r, e[2] + q[2] * r)
+    for i in range(sides):
+        d0, d1 = ring[i], ring[i + 1]
+        pts = [pt(a, d0), pt(a, d1), pt(b, d1), pt(b, d0)]
+        held(pts, keep, name)
+        lay = [(cu + g * i, cv), (cu + g * (i + 1), cv), (cu + g * (i + 1), cv + L), (cu + g * i, cv + L)]
+        R['S'].quad(mat, pts, tex(lay), (d0[0] + d1[0], d0[1] + d1[1], d0[2] + d1[2]), ns=[d0, d1, d1, d0] if sides > 4 else None, lay=lay, patch=name)
+    for end, e, out, at in (('a', a, (-w[0], -w[1], -w[2]), cv), ('b', b, w, cv + L)):
+        if end in caps:
+            for i in range(sides):
+                lay = [(cu + g * i, at), (cu + g * (i + 1), at), (cu + g * (i + 0.5), at), (cu + g * (i + 0.5), at)]
+                R['S'].quad(mat, [pt(e, ring[i]), pt(e, ring[i + 1]), e, e], tex(lay), out, lay=lay, patch=name)
+
+
+def laid(cuts):
+    """Where a grid's cuts lie in the light sheet (metres from the first). A step narrower than THIN is laid out WIDE
+    wide, so that a face on it (the 2 cm edge of a sunk board) has texels of its own. Without this such a face holds
+    no texel and takes whatever lies beside it in the sheet: at the first try one edge of a crate came out white."""
+    out = [0.0]
+    for i in range(len(cuts) - 1):
+        w = cuts[i + 1] - cuts[i]
+        out.append(out[-1] + (WIDE if w < THIN else w))
+    return out
+
+
+def cells(R, mat, xs, ys, zs, full, keep, at=(0.0, 0.0)):
+    """A solid made of the cells of a grid (cuts xs, ys, zs; full(i, j, k) says whether a cell is filled): one face
+    wherever a filled cell meets an empty one or the outside, none on the floor. Every face ends on the grid's lines,
+    so no edge has another face's corner inside it. The faces of one plane lie together in one patch of the light
+    sheet, as they lie in the plane, but for thin steps, which are laid out wider (laid)."""
+    cuts = (xs, ys, zs)
+    wide = tuple(laid(c) for c in cuts)   # where the cuts lie in the light sheet: a thin step is laid out wider than it is
+    n = [len(c) - 1 for c in cuts]
+    held([(xs[0], 0.0, zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
+    is_full = lambda c: all(0 <= c[q] < n[q] for q in range(3)) and full(*c)
+    flat = ((2, 1), (0, 2), (0, 1))       # the two axes a face is laid out along: (z, y) for a face across x, (x, z) for a top, (x, y) across z
+    for a in range(3):
+        b, d = flat[a]
+        for sign in (-1, 1):
+            for layer in range(n[a] + 1):
+                if a == 1 and sign < 0 and layer == 0:
+                    continue
+                faces = []
+                for p in range(n[b]):
+                    for q in range(n[d]):
+                        inn, out = [0, 0, 0], [0, 0, 0]
+                        inn[b] = out[b] = p
+                        inn[d] = out[d] = q
+                        inn[a], out[a] = (layer - 1, layer) if sign > 0 else (layer, layer - 1)
+                        if is_full(inn) and not is_full(out):
+                            faces.append((p, q))
+                if not faces:
+                    continue
+                R['S'].patch()
+                for p, q in faces:
+                    pts, lay, sheet = [], [], []
+                    for pp, qq in ((p, q), (p + 1, q), (p + 1, q + 1), (p, q + 1)):
+                        c = [0.0, 0.0, 0.0]
+                        c[a], c[b], c[d] = cuts[a][layer], cuts[b][pp], cuts[d][qq]
+                        pts.append(tuple(c))
+                        lay.append((cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
+                        sheet.append((wide[b][pp], wide[d][qq]))
+                    want = [0.0, 0.0, 0.0]
+                    want[a] = float(sign)
+                    R['S'].quad(mat, pts, [(u + at[0], v + at[1]) for u, v in lay], tuple(want), lay=sheet)
+                R['S'].done()
+
+
+def tri(R, mat, a, b, c, want, lay):
+    """A three-cornered face (a gable), its own patch of the light sheet."""
+    R['S'].quad(mat, [a, b, c, c], lay + [lay[2]], want, lay=lay + [lay[2]])
+
+def blk(R, mat, name, keep, x0, x1, y0, y1, z0, z1, skip='y'):
+    """A block along the room's lines, its faces in the patch `name`."""
+    solid(R, mat, name, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, skip, keep)
+
+
+def crate(R, f, mids=(), lid=False):
+    """A closed crate: corner posts, a rail at the foot and at the top (and at each height in mids), the boards
+    between them sunk 2 cm. lid: the top's boards sunk inside its rim too (a crate low enough to be looked down on)."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    s, b = 0.02, 0.10
+    xs = [x0, x0 + s, x0 + b, x1 - b, x1 - s, x1]
+    zs = [z0, z0 + s, z0 + b, z1 - b, z1 - s, z1]
+    ys = [0.0, b] + [q for m in mids for q in (m - b / 2, m + b / 2)] + [h - b] + ([h - s] if lid else []) + [h]
+    assert ys == sorted(ys), ys
+
+    def full(i, j, k):
+        x, y, z = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, (zs[k] + zs[k + 1]) / 2
+        rail = y < b or y > h - b or any(abs(y - m) < b / 2 for m in mids)
+        px, pz = x0 + b < x < x1 - b, z0 + b < z < z1 - b
+        if (x < x0 + s or x > x1 - s) and pz and not rail:
+            return False
+        if (z < z0 + s or z > z1 - s) and px and not rail:
+            return False
+        if lid and y > h - s and px and pz:
+            return False
+        return True
+
+    cells(R, 'wood', xs, ys, zs, full, keep)
+
+
+def open_crate(R, f):
+    """The tallest crate: three walls and a lid, open to the south, empty."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    s, t, b, m = 0.02, 0.07, 0.12, 1.60
+    xs = [x0, x0 + s, x0 + t, x0 + b, x1 - b, x1 - t, x1 - s, x1]
+    zs = [z0, z0 + s, z0 + t, z0 + b, z1 - b, z1]
+    ys = [0.0, b, m - b / 2, m + b / 2, h - b, h - t, h]
+
+    def full(i, j, k):
+        x, y, z = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, (zs[k] + zs[k + 1]) / 2
+        west, east, north = x < x0 + t, x > x1 - t, z < z0 + t
+        if not (y > h - t or west or east or north):
+            return False                                   # the inside, and the open south side
+        rail = y < b or abs(y - m) < b / 2 or y > h - b
+        if (x < x0 + s or x > x1 - s) and not (rail or z < z0 + b or z > z1 - b):
+            return False                                   # the boards of the west and east walls, sunk between posts and rails
+        if z < z0 + s and not (rail or x < x0 + b or x > x1 - b):
+            return False                                   # and of the north wall
+        return True
+
+    cells(R, 'wood', xs, ys, zs, full, keep)
+
+
+def pallets(R, f, n=6):
+    """The pallet stack."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    each = h / n
+    foot, deck, w = 0.022, 0.028, 0.10
+    xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
+    for i in range(n):
+        y = i * each
+        for a in (z0, zc - w / 2, z1 - w):                                               # three foot boards, east to west
+            blk(R, 'wood', 'pallets', keep, x0, x1, y, y + foot, a, a + w, 'yY')
+        for a in (x0, xc - w / 2, x1 - w):                                               # three bearers, north to south
+            blk(R, 'wood', 'pallets', keep, a, a + w, y + foot, y + each - deck, z0, z1, 'yY')
+        if i < n - 1:
+            blk(R, 'wood', 'pallets', keep, x0, x1, y + each - deck, y + each, z0, z1, 'y')      # the deck, one slab where it is not seen from above
+        else:
+            k, g = 7, 0.025
+            bw = (z1 - z0 - (k - 1) * g) / k
+            for q in range(k):
+                a = z0 + q * (bw + g)
+                blk(R, 'wood', 'pallets', keep, x0, x1, y + each - deck, y + each, a, a + bw, 'y')
+
+
+def bench(R, f):
+    """The packing bench."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    top, leg, low = 0.05, 0.08, 0.22
+    blk(R, 'wood', 'bench', keep, x0, x1, h - top, h, z0, z1, '')
+    for a in (x0 + 0.05, x1 - 0.05 - leg):
+        for c in (z0 + 0.05, z1 - 0.05 - leg):
+            blk(R, 'wood', 'bench', keep, a, a + leg, 0.0, h - top, c, c + leg, 'yY')
+    blk(R, 'wood', 'bench', keep, x0 + 0.05 + leg, x1 - 0.05 - leg, low, low + 0.03, z0 + 0.07, z1 - 0.07, '')      # the shelf between the legs
+
+
+def van(R, f):
+    """The delivery van, its nose east."""
+    x0, x1, h, z0, z1 = keep = box_of(f)
+    sill, arch, w0, w1, cab, rw = 0.50, 0.90, 1.25, 1.85, 2.00, 0.42
+    deep, wall, sink = 0.30, 0.05, 0.03                     # the gap under the sill, the wall that closes it, a window
+    ra, rb = x0 + 0.42, x0 + 1.38                           # the rear wheels' arch
+    fa, fb = x1 - 1.33, x1 - 0.37                           # the front wheels' arch
+    split = x0 + 3.40                                       # the box body ends, the cab begins
+    tail = x0 + 0.25                                        # the wall under the tail
+    xs = [x0, tail, tail + wall, ra, rb, split, fa, fb, x1 - sink, x1]
+    ys = [0.0, sill, arch, w0, w1, cab, h]
+    zs = [z0, z0 + sink, z0 + deep, z0 + deep + wall, z1 - deep - wall, z1 - deep, z1 - sink, z1]
+    assert xs == sorted(xs) and ys == sorted(ys) and zs == sorted(zs)
+
+    def full(i, j, k):
+        x, y, z = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2, (zs[k] + zs[k + 1]) / 2
+        side = z < z0 + deep or z > z1 - deep
+        rear, front = ra < x < rb, fa < x < fb
+        if y > cab:
+            return x < split                               # the box body stands higher than the cab
+        if y > arch:
+            if w0 < y < w1:
+                if x > x1 - sink and not side:
+                    return False                           # the windscreen
+                if (z < z0 + sink or z > z1 - sink) and front:
+                    return False                           # the cab's side windows
+            return True
+        if y > sill:
+            return not (side and (rear or front))          # the wheels' arches
+        if side:
+            return x < ra or x > fb                        # under the sill: the four corners reach the floor
+        if z < z0 + deep + wall or z > z1 - deep - wall:
+            return x > tail                                # the walls behind the wheels, along both sides
+        return tail < x < tail + wall                      # the wall under the tail; east of it the space under the van
+
+    cells(R, 'metal', xs, ys, zs, full, keep)
+    # a wheel as it is seen from outside its arch: the tread, the tyre's wall, the hub; its back is left open
+    tyre = [(rw, -0.13), (rw, 0.10), (0.40, 0.13), (0.27, 0.13), (0.24, 0.09), (0.0, 0.09)]
+    for xc in ((ra + rb) / 2, (fa + fb) / 2):
+        for zc, out in ((z0 + 0.02 + 0.13, (0.0, 0.0, -1.0)), (z1 - 0.02 - 0.13, (0.0, 0.0, 1.0))):
+            held([(xc - rw, 0.0, zc - 0.13), (xc + rw, 2 * rw, zc + 0.13)], keep, 'a wheel')
+            assert (ra < xc - rw and xc + rw < rb) or (fa < xc - rw and xc + rw < fb), 'a wheel leaves its arch'
+            assert 2 * rw < arch and 0.26 + 0.02 < deep
+            R['lathe']('metal', (xc, rw, zc), out, tyre, 16)
+
+
+def pieces(R):
+    van(R, R['furn']('van'))
+    open_crate(R, R['furn']('crate_tall'))
+    crate(R, R['furn']('crate_b'), mids=(1.0,))
+    crate(R, R['furn']('crate_hide'), mids=(1.05,))
+    crate(R, R['furn']('crate_a'), lid=True)
+    crate(R, R['furn']('crate_c'), lid=True)
+    pallets(R, R['furn']('pallets'))
+    bench(R, R['furn']('dock_bench'))
