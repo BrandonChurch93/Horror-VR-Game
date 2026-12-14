@@ -19,7 +19,15 @@ MOULDINGS = ('skirting', 'surround')
 # the wardrobe that place is seen against the foot of this wall and the floor before it, and the smallest stand-in is
 # 1.0 m tall: a light at the kind's usual 3.0 m lights the wall above it and leaves it unseen (measured). 0.15 m out
 # from the wall's face; 15.35 m along, 0.7 m east of the place, clear of what stands there.
-LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}]
+# Two more of the same kind (the lead's order R260 of Dec 13, 2026, 2:10 PM MT: from inside the wardrobe (H3) and
+# from among the sheeted figures (H4) the dark room read as black on the checker's line `hides`, under 5 in 100 of
+# the view brighter than 16 of 255; cured in the room with small lamps, nothing tuned, the room stays dark). The
+# third hangs at the kind's usual 3.0 m on the south wall, 14.8 m along: 0.55 m west of the low one and 1.7 m over
+# it; from the wardrobe its cone on the wall and its pool stand to the right of the first shelving. The fourth
+# hangs at 3.0 m on the east wall, 3.8 m along: beside D7 on its north side and not over it, 2.3 m ahead of the
+# place among the figures and to its left. Over the door the cone falls into the door's opening and the line
+# stayed short (MEASURED Dec 13 on a first try).
+LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}, {'kind': 'night', 'at': (14.8, 3.0, 9.70)}, {'kind': 'night', 'at': (29.69, 3.0, 3.8)}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
