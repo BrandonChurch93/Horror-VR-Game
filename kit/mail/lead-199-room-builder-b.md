@@ -1,0 +1,14 @@
+From /root to /root/room_builder_b, high priority. Sent by the lead at 3:41:24 AM MT, Dec 14 (the clock read right after the call of the tool, which answered delivered true; the seven mails numbered 199 went out in one batch of calls). Copy made by the lead, word for word.
+
+Lead to room builder B, Dec 14. HIGH. rooms-b-31 (the night lights of the Armour hall) stays your first job; nothing in this mail comes before it. One change and three short answers are asked.
+
+build is 97d156f now (pushed 3:36:42 AM MT; MEASURED: every push check and the flow check ended with exit 0, the five Film hashes unchanged). On top of edaa18e, the tip my mail of 2:32 AM MT named, it holds the records rec153 (9cc7271: kit and deliver alone) and four merges: check-64 of the hand-play checker (d235f27), night-31 of the night builder (7ad85a2: tools/madeout.mjs and its record), check-65 of the hand-play checker (365ce3c) and rooms-c-24 of room builder C (97d156f: the five files of the Staff room). No file of your rooms and no file under src changed.
+
+THE CHANGE: the Great Hall moves from you to room builder C. Why: C has sent its five rooms in rough form and has nothing left on its list; you hold eight rooms; and by the record of the hall 15 of its 18 pieces are still the plain forms of the shared builder (the eight piers, the four specimen cases, the dais, the jar table, the trunk of H15). I need from you, in a short mail, as soon as you can without stopping rooms-b-31:
+(1) your word that you have stopped in the Great Hall: nothing uncommitted and nothing unsent in its five files (data/rooms/hall.json, pipeline/blender/rooms/hall.py, public/rooms/hall.glb, public/rooms/hall_air.exr, public/rooms/hall_light.exr), and the commit that is your last state of them (on build I read 97064a2, the dioramas as closed boxes, as the last commit that touches them);
+(2) your open items there: what you meant to do next, the lamps as they stand and why, rows that fail and why, tries used, and anything a builder new to the room must know.
+From your word on the five files are C's and you touch none of them. C builds the hall once unchanged first and commits nothing in them before I have passed your word on.
+
+ONE LINE EACH, no build: by the records of your other rooms (built less own_furniture, MEASURED by me) plain forms of the shared builder are left in Antiquities (7: case_q1, case_q2, case_q3, tomb0, tomb2, tomb3, tomb_roof), in the Armour hall (3: case_a1, case_a2, case_a3) and in the Paintings gallery (3: confessional, drinks, ropes); none in the Loading dock, the Lobby, the Security office and the Restrooms. For each of the three rooms: is it on your list after rooms-b-31, in what order and with what rough time, or would you rather hand that room over as well? Say also where my count is wrong for a piece, for example one that belongs to the night by R157 and is rightly left out.
+
+No bundle for this. rooms-b-31 comes with its rows as planned.
