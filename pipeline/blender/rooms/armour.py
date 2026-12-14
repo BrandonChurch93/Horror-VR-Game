@@ -23,13 +23,23 @@
 #   standing faces are left plain, so that nothing changes in what is seen from inside either. The box is oak; the
 #   tent is the wall's plaster, not cloth.
 # All of them are rough; the suits and the knight are named in the record as stand-ins.
+# The motion sensor of fault J6 and the wall panel it is reset at (the lead's order of Dec 13, 11:39 AM MT, by R191:
+# the room draws what never changes, in rough form and joined into a part it has; what moves, lights or changes with
+# the night stays the game's). On the west wall where the map has the fault (`jobs`, J6: wx 0.15, wy 23.3), between
+# two of the wall's suits. The game stands its box there, 0.34 by 0.44 by 0.34 m with its middle on the wall's face
+# 1.25 m up, and a tell-tale band round it at 1.37 m (`src/game/things.js`). The panel is over that box, 3 cm clear of
+# it (1.50 to 1.90 m): a case 0.40 m wide and 6 cm deep, a plate for its display, twelve keys in four rows. From it a
+# conduit runs up the wall to the sensor, 3.10 m up: a small box with a lens block that looks into the room. All of
+# it joins `metal`, so it costs no draw call. Nothing of it lights, flashes or moves: the strobe is the game's light
+# under the ceiling at the hall's middle, and nothing is made for it here.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
 LAMPS = [{'kind': 'night', 'door': 'D15'}]
 SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', 'suit5': 'z',
          'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
 OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS)
-OWN = {'cannon': 'rough', 'knight': 'stand-in', 'suits': 'stand-in', 'sentry_box': 'rough', 'tent': 'rough'}
+OWN = {'cannon': 'rough', 'knight': 'stand-in', 'suits': 'stand-in', 'sentry_box': 'rough', 'tent': 'rough',
+       'reset_panel_J6': 'rough', 'motion_sensor_J6': 'rough'}
 
 import math
 UP = (0.0, 1.0, 0.0)
@@ -298,7 +308,29 @@ def cannon(R, f):
                                   (0.135, 0.14), (0.108, 1.46), (0.13, 1.50), (0.13, 1.62), (0.10, 1.66), (0.0, 1.66)], 16)
 
 
+def sensor(R):
+    """The wall panel of fault J6 over the game's box, and the motion sensor above it (see the top of this file)."""
+    M = 'metal'
+    blk = lambda a, y0, c, b, y1, d, skip='x': R['obox'](M, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J6')
+    x, z = j['wx'], j['wy']
+    assert abs(x - (min(r[0] for r in R['ROOM']['rects']) + R['T'])) < 1e-6, 'fault J6 is on the west wall\'s face'
+    for f in (R['furn'](k) for k in SUITS):
+        assert not (f['x0'] < x + 0.2 and f['y0'] - 0.1 < z + 0.2 and z - 0.2 < f['y1'] + 0.1), 'the panel is clear of the suits'
+    hi = 1.25 + 0.22 + 0.03                                    # 3 cm clear over the game's box: 1.50 m
+    blk(x, hi, z - 0.20, x + 0.06, 1.90, z + 0.20)             # the panel's case
+    blk(x + 0.06, 1.77, z - 0.15, x + 0.07, 1.87, z + 0.15)    # its display plate
+    for row in range(4):                                       # twelve keys
+        for col in (-1, 0, 1):
+            y0, c = 1.535 + 0.055 * row, z + 0.07 * col
+            blk(x + 0.06, y0, c - 0.022, x + 0.072, y0 + 0.035, c + 0.022)
+    R['tube'](M, (x + 0.02, 1.90, z), (x + 0.02, 3.10, z), 0.012, 8, '')      # the conduit
+    blk(x, 3.10, z - 0.09, x + 0.10, 3.28, z + 0.09)           # the sensor
+    blk(x + 0.10, 3.12, z - 0.055, x + 0.125, 3.21, z + 0.055) # its lens
+
+
 def pieces(R):
+    sensor(R)
     for fid, face in SUITS.items():
         suit(R, R['furn'](fid), face)
     knight(R, R['furn']('horse'))
