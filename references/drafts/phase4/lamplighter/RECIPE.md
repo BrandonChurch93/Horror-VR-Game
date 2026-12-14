@@ -21,14 +21,16 @@ The approved pictures went in as they are, never edited: `references/approved/cr
 | 1 | front | t1 | M47-A (who, proportions, stance, arch of the neck, skin, mouth at rest), M47-D (the face from the front, stalk, bulb), M47-B (ribbed neck, knobs, stalk, bulb), M47-E (legs, arms, hands, feet, spine) | 34 | kept |
 | 2 | side | t1 | the kept front (stance, scale, light, details), M47-A (the hunch and the arch), M47-B, M47-E, M47-D | 40 | kept |
 | 3 | back | t1 | the kept front, the kept side, M47-E (the back; not its turned head), M47-A, M47-B | 42 | kept |
+| 4 | side | t2, first attempt | the kept front, M47-A, M47-B, the kept back (how the arms and hands are held, seen from behind), M47-D | not measured | no picture: my own script stopped on an error of its own while the call was under way; counted as a failed call |
+| 5 | side | t2, second attempt | as call 4 | 33 | not kept: the arms do not agree with front and back |
 
-3 calls made, 0 failed. No retake.
+5 calls made, 1 failed (call 4 gave no picture; the fault was my script's, and whether the tool finished the picture is UNKNOWN). One retake, of the side, by the lead's word (mail 224), so that the three views agree in how the arms are held; call 5 repeats call 4 with the same prompt and references. Against the side's t1, the prompt of t2 changed in two places: image 4 is the kept back view in place of M47-E, and the lines on the near arm and hand. The retake did not agree, so t1 stays the kept side view.
 
 The front was made first; the kept front then went in as image 1 for the side, and the kept front and side as images 1 and 2 for the back.
 
 ## Files
 
-- `M47-front-t1.png`, `M47-side-t1.png`, `M47-back-t1.png`: every take as it came.
+- `M47-front-t1.png`, `M47-side-t1.png`, `M47-side-t2.png`, `M47-back-t1.png`: every take as it came.
 - `prompts/`: the exact prompt of each call.
 - `calls.json`: one entry per call.
 - `CHECKLIST.md`: the items and the judgement.
