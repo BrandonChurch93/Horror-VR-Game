@@ -57,7 +57,8 @@ export function installXR(o) {
 
   // counts, for the check and for the cuts
   const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0,
-    lifts: 0, liftsSeen: 0 };   // (R250) pictures in which the rig's height for a hiding spot changed, and those of them that were not wholly black
+    lifts: 0, liftsSeen: 0,     // (R250) pictures in which the rig's height for a hiding spot changed, and those of them that were not wholly black
+    lightUnder: 0, beamUnder: 0 };   // in a hiding spot: pictures in which the flashlight's light was put under the game's floor, and steps in which the rules were given a beam from under it
   let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
@@ -191,13 +192,16 @@ export function installXR(o) {
 
   // one frame in the headset
   const _hq = new THREE.Quaternion(), _he = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  // (The lead's ruling of Dec 13, 2:37 PM MT) While a hiding spot has lowered the rig, the hands rest on the game's floor: the lowest
+  // height a hand is drawn at, in the headset's floor space (hands.js `rest`); null where nothing is held
+  const handFloor = () => { const b = body.state; return Number.isFinite(XR.hide.handFloor) && b.hideEye !== null && b.lift < 0 ? XR.hide.handFloor - b.ry : null; };
   // (R250) the hiding spot the body is getting into, is in or is getting out of, and how high its eye is: what the game's own hide
   // carries (`eye` at `gb.hides[i]`, metres over the floor: R251, night-23). The map's word for the posture is not asked (R256): the
   // height says it. A game whose hides carry no height (before night-23) gets the rules' standing eye in every spot. Held through
   // a catch (a player caught in a spot is caught at the spot's height); given back at the title and at dawn.
   // (`test.eyes`, `test.roofs`: the check's own trial heights for this page, by the door `hideEye`; none in a player's game)
   const eyeOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.eyes[i]) ? test.eyes[i] : Number.isFinite(h?.eye) ? h.eye : live.hand.eye; };
-  const roofOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.roofs[i]) ? test.roofs[i] : Number.isFinite(h?.roof) ? h.roof : XR.hide.roof?.[h?.code]; };
+  const roofOf = (i) => { const h = gb.hides[i]; return Number.isFinite(test.roofs[i]) ? test.roofs[i] : Number.isFinite(h?.roof) ? h.roof : undefined; };
   const spotNow = () => {
     if (gb.state.phase === 'free' || (G.phase !== 'night' && G.phase !== 'caught')) return null;
     const i = gb.state.hidden, h = gb.hides[i]; if (!h) return null;
@@ -236,14 +240,17 @@ export function installXR(o) {
       }
       if (fed >= 0) dt = fed * BODY_DT;                    // held, a picture is as long as the steps it was given
       if (!held) input.read(session.session, f, space, dt); else input.away();   // (the hands are the menu's then: no button is read, the hands stay where they were, and no swing is read across it)
+      hands.rest(wish, handFloor());                           // (ruling of Dec 13, 2:37 PM MT) in a spot that lowered the rig the hands rest on the floor
       // a trigger at the title starts the night (the page's own way is a click)
       if (G.phase === 'title' && wish.trigger && !triggerWas && n.titleSteps >= XR.words.startAfter / BODY_DT) G.start();
       triggerWas = wish.trigger;
       if (G.phase === 'night' && body.carry(gb.state) > 0.5) cutNow();       // a test stood the body somewhere
       // not while it holds. (With the headset off a real one asks for no picture, so this is never reached; the emulated one goes on asking)
       const step1 = () => {
-        const was = G.phase;
+        const was = G.phase, hid = body.state.hideEye !== null;
+        hands.rest(wish, handFloor());                       // the hands as the rig stands at this step
         G.step(); n.steps++;
+        if (was === 'night' && hid && source.last?.beam?.from[1] < 0) n.beamUnder++;
         if (was === 'night') { body.after(gb.state, lowered(), spotNow()); n.nightSteps++; } else body.idle(wish, lowered(), spotNow());
         const now = G.phase;
         n.titleSteps = now === 'title' ? n.titleSteps + 1 : 0;
@@ -281,6 +288,7 @@ export function installXR(o) {
       session.rig.rotation.set(0, r.yaw, 0);
       session.rig.updateMatrixWorld(true);
       if (ph === 'caught') catchOnHead(v, clock.alpha); else catchAim = null;
+      hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
       flashlight(v);
       const b = body.state, w = pageWords();
@@ -320,6 +328,7 @@ export function installXR(o) {
     if (h && !catchAim) {
       pos = _v.set(h.pos[0], h.pos[1], h.pos[2]).applyMatrix4(session.rig.matrixWorld).toArray();
       aim = _w.set(h.pos[0] + h.aim[0] * 10, h.pos[1] + h.aim[1] * 10, h.pos[2] + h.aim[2] * 10).applyMatrix4(session.rig.matrixWorld).toArray();
+      if (b.hideEye !== null && pos[1] < 0) n.lightUnder++;
     } else {
       const e = catchAim ? _he.set(catchAim.pitch, catchAim.yaw, 0) : _he.set(b.head.pitch, b.look, 0);
       const at = catchAim ? XR.catch.light : BESIDE;
@@ -410,7 +419,11 @@ export function installXR(o) {
       asked: source.asked, intent: source.last, thrown: source.thrown, swing: { ...wish.swing },
       hands: { near: hands.state.near, canTake: hands.state.canTake, buzz: { ...hands.state.buzz }, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, curls: hands.curls(),
         tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt,
-        rightAt: hands.shapes.right.visible ? hands.shapes.right.getWorldPosition(new THREE.Vector3()).toArray() : null },      // the right hand on the map [x, y, z]
+        rightAt: hands.shapes.right.visible ? hands.shapes.right.getWorldPosition(new THREE.Vector3()).toArray() : null,      // the right hand on the map [x, y, z]
+        // resting on the floor of a hiding spot that lowered the rig: how far each hand is drawn over the controller's place, that floor
+        // in the headset's floor space, where the two shapes are in that space, and the lowest point of each shape over the game's floor
+        rest: { ...hands.state.rest }, floor: hands.state.floor, inRig: { left: hands.shapes.left.visible ? hands.shapes.left.position.toArray() : null, right: hands.shapes.right.visible ? hands.shapes.right.position.toArray() : null },
+        lowest: { left: hands.shapes.left.visible ? new THREE.Box3().setFromObject(hands.shapes.left, true).min.y : null, right: hands.shapes.right.visible ? new THREE.Box3().setFromObject(hands.shapes.right, true).min.y : null } },
       veil: { ...veil.state, cut },
       hide: { ...hide.state, look: deg(hide.state.look) },
       view: flatView ? { x: flatView.pos[0], z: flatView.pos[2], yaw: deg(flatView.yaw) } : null,      // the flat game's view of this instant
@@ -632,6 +645,9 @@ export function installXR(o) {
     // for the check only (it does nothing without the emulated headset): the game's flashlight is left out of the pictures from
     // here on, or put back, to see what it lights. Only the drawn light: what the rules are given is not touched
     lightOut: (out = true) => { test.noLight = !!out && !!window.__headset; return test.noLight; },
+    // for the check only (it does nothing without the emulated headset): the two hands' shapes are left out of the drawing, or put
+    // back, to see what of a picture is the hands. Answers how many parts
+    handsOut: (out = true) => { let k = 0; if (!window.__headset) return 0; for (const o of [hands.shapes.left, hands.shapes.right]) o.traverse((q) => { if (out) { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); } else if (q.userData.xrMask !== undefined) { q.layers.mask = q.userData.xrMask; delete q.userData.xrMask; } k++; }); return k; },
     // for the check only (R141): the turn the shell's opening and the head rig are given at hiding spot `i` (hide.lookOut, the very
     // function they use), the way out's turn, and whether the first is the spot's own look point. Degrees; 0 looks along -z.
     hideAim: (i) => { const h = gb.hides[i]; return h ? { look: deg(hide.lookOut(h)), wayOut: deg(hide.wayOut(h)), aimed: hide.aim(h)[2] } : null; },
