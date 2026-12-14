@@ -1,0 +1,513 @@
+{
+ "tier": "desktop",
+ "seed": 5,
+ "picture": {
+  "width": 960,
+  "height": 540
+ },
+ "lampStrength": {
+  "default": 70,
+  "ofTheirOwn": {
+   "corridor fitting 1": 9,
+   "corridor fitting 2": 9,
+   "corridor fitting 3": 9,
+   "corridor fitting 4": 9,
+   "corridor fitting 5": 9
+  }
+ },
+ "bar": 184.5,
+ "switches": [
+  {
+   "switch": 1,
+   "room": "dock",
+   "at": [
+    6.9,
+    9.8
+   ],
+   "stoodAt": [
+    6.55,
+    9.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 5.6,
+   "off": {
+    "step": 17,
+    "mean": 28.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   },
+   "on": {
+    "step": 33,
+    "flashlight": false,
+    "lit": true,
+    "mean": 131.7,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   }
+  },
+  {
+   "switch": 2,
+   "room": "storage",
+   "at": [
+    21.9,
+    9.8
+   ],
+   "stoodAt": [
+    21.55,
+    9.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 6.28,
+   "off": {
+    "step": 18,
+    "mean": 12.7,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   },
+   "on": {
+    "step": 34,
+    "flashlight": false,
+    "lit": true,
+    "mean": 135.4,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   }
+  },
+  {
+   "switch": 3,
+   "room": "workshop",
+   "at": [
+    36.9,
+    9.8
+   ],
+   "stoodAt": [
+    36.55,
+    9.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 5.22,
+   "off": {
+    "step": 13,
+    "mean": 11.8,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   },
+   "on": {
+    "step": 29,
+    "flashlight": false,
+    "lit": true,
+    "mean": 129.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   }
+  },
+  {
+   "switch": 4,
+   "room": "staff",
+   "at": [
+    46.9,
+    9.8
+   ],
+   "stoodAt": [
+    46.55,
+    9.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 5.04,
+   "off": {
+    "step": 13,
+    "mean": 16.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   },
+   "on": {
+    "step": 26,
+    "flashlight": false,
+    "lit": true,
+    "mean": 144.8,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   }
+  },
+  {
+   "switch": 5,
+   "room": "plant",
+   "at": [
+    55.9,
+    9.8
+   ],
+   "stoodAt": [
+    55.55,
+    9.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 5.22,
+   "off": {
+    "step": 13,
+    "mean": 11.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   },
+   "on": {
+    "step": 28,
+    "flashlight": false,
+    "lit": true,
+    "mean": 121.4,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.2
+   }
+  },
+  {
+   "switch": 6,
+   "room": "corridor",
+   "at": [
+    7.2,
+    12.8
+   ],
+   "stoodAt": [
+    7.25,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.17,
+   "off": {
+    "step": 13,
+    "mean": 57.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 29,
+    "flashlight": false,
+    "lit": true,
+    "mean": 172.8,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 7,
+   "room": "corridor",
+   "at": [
+    31,
+    12.8
+   ],
+   "stoodAt": [
+    30.55,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.06,
+   "off": {
+    "step": 17,
+    "mean": 14.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.7
+   },
+   "on": {
+    "step": 33,
+    "flashlight": false,
+    "lit": true,
+    "mean": 114.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.8
+   }
+  },
+  {
+   "switch": 8,
+   "room": "corridor",
+   "at": [
+    52.6,
+    12.8
+   ],
+   "stoodAt": [
+    52.75,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.28,
+   "off": {
+    "step": 13,
+    "mean": 11,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 29,
+    "flashlight": false,
+    "lit": true,
+    "mean": 132.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 9,
+   "room": "armour",
+   "at": [
+    16.8,
+    19.7
+   ],
+   "stoodAt": [
+    16.55,
+    19.75
+   ],
+   "metresFromThePlateToTheNearestLamp": 6.04,
+   "off": {
+    "step": 14,
+    "mean": 11.4,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 30,
+    "flashlight": false,
+    "lit": true,
+    "mean": 172.9,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 10,
+   "room": "hall",
+   "at": [
+    28.2,
+    29.8
+   ],
+   "stoodAt": [
+    28.25,
+    29.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 7.25,
+   "off": {
+    "step": 17,
+    "mean": 19.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 30,
+    "flashlight": false,
+    "lit": true,
+    "mean": 128.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 11,
+   "room": "antiq",
+   "at": [
+    43.2,
+    19.7
+   ],
+   "stoodAt": [
+    43.45,
+    19.75
+   ],
+   "metresFromThePlateToTheNearestLamp": 6.04,
+   "off": {
+    "step": 14,
+    "mean": 11.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 30,
+    "flashlight": false,
+    "lit": true,
+    "mean": 172.9,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 12,
+   "room": "sculpture",
+   "at": [
+    19.8,
+    34.3
+   ],
+   "stoodAt": [
+    19.55,
+    34.25
+   ],
+   "metresFromThePlateToTheNearestLamp": 6.13,
+   "off": {
+    "step": 13,
+    "mean": 12.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 29,
+    "flashlight": false,
+    "lit": true,
+    "mean": 146,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 13,
+   "room": "lobby",
+   "at": [
+    26.2,
+    36.5
+   ],
+   "stoodAt": [
+    26.45,
+    36.25
+   ],
+   "metresFromThePlateToTheNearestLamp": 5.43,
+   "off": {
+    "step": 17,
+    "mean": 11.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 33,
+    "flashlight": false,
+    "lit": true,
+    "mean": 165.7,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  },
+  {
+   "switch": 14,
+   "room": "office",
+   "at": [
+    25.8,
+    38.5
+   ],
+   "stoodAt": [
+    25.55,
+    38.05
+   ],
+   "metresFromThePlateToTheNearestLamp": 3.23,
+   "off": {
+    "step": 14,
+    "mean": 13.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.7
+   },
+   "on": {
+    "step": 26,
+    "flashlight": false,
+    "lit": true,
+    "mean": 184.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 41
+   }
+  },
+  {
+   "switch": 15,
+   "room": "rest",
+   "at": [
+    34.2,
+    38.5
+   ],
+   "stoodAt": [
+    34.45,
+    38.05
+   ],
+   "metresFromThePlateToTheNearestLamp": 3.23,
+   "off": {
+    "step": 14,
+    "mean": 12.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.7
+   },
+   "on": {
+    "step": 26,
+    "flashlight": false,
+    "lit": true,
+    "mean": 143.7,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 33.9
+   }
+  },
+  {
+   "switch": 16,
+   "room": "paintings",
+   "at": [
+    40.2,
+    34.3
+   ],
+   "stoodAt": [
+    40.45,
+    34.25
+   ],
+   "metresFromThePlateToTheNearestLamp": 6.13,
+   "off": {
+    "step": 17,
+    "mean": 11.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 33,
+    "flashlight": false,
+    "lit": true,
+    "mean": 163.9,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   }
+  }
+ ],
+ "corridorPoint": {
+  "point": "corridor",
+  "what": "the service corridor from its west end: 60 m, the longest straight sight line",
+  "asked": [
+   0.8,
+   11.5
+  ],
+  "at": [
+   0.8,
+   11.5
+  ],
+  "aim": [
+   60,
+   11.5
+  ],
+  "litAt": "corridor switch 6",
+  "lit": true,
+  "off": {
+   "step": 13,
+   "mean": 11.4,
+   "at250OrMoreIn100": 0,
+   "aColourAt250OrMoreIn100": 0
+  },
+  "on": {
+   "step": 40,
+   "flashlight": false,
+   "mean": 67.6,
+   "at250OrMoreIn100": 0,
+   "aColourAt250OrMoreIn100": 1.1,
+   "changedShare": 0.975
+  },
+  "rise": 56.2,
+  "readsAsOn": true
+ },
+ "checks": [
+  {
+   "check": "every switch asked for was measured",
+   "ok": true,
+   "notTaken": []
+  },
+  {
+   "check": "with the room light on and the flashlight off, no switch measured reads higher than the bar (184.5 of 255 on this setting)",
+   "ok": true,
+   "means": "switch 1 131.7; switch 2 135.4; switch 3 129.6; switch 4 144.8; switch 5 121.4; switch 6 172.8; switch 7 114.3; switch 8 132.5; switch 9 172.9; switch 10 128.3; switch 11 172.9; switch 12 146; switch 13 165.7; switch 14 184.5; switch 15 143.7; switch 16 163.9"
+  },
+  {
+   "check": "from the corridor's measure point the light still reads as on (the mean rises by 10 or more and 25 in 100 of the view or more changes by more than 12)",
+   "ok": true,
+   "off": 11.4,
+   "on": 67.6,
+   "rise": 56.2,
+   "changedShare": 0.975
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}
