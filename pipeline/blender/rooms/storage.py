@@ -4,9 +4,10 @@
 # shelving and the crate pile are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and
 # height of it: the shelving in the painted metal (the builder's part for the map's kind `rack`), each run closed at
 # its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak, closed too. The
-# wardrobe (the hiding spot H3) and the small crate stay the builder's plain solids in oak; the five figures under
-# dust sheets (the hiding spot H4 is among them) are shaped here too, in the wall's plaster: each closed to the map's
-# circle from the floor up to 1.76 m, the cloth closing over a head above that. Four surfaces.
+# wardrobe (the hiding spot H3) is shaped here too, in the oak: closed, whole to the map's outline, not hollow (ruled
+# by the lead Dec 13, 2026, 5:52 PM MT). The small crate stays the builder's plain solid in oak; the five figures
+# under dust sheets (the hiding spot H4 is among them) are shaped here too, in the wall's plaster: each closed to the
+# map's circle from the floor up to 1.76 m, the cloth closing over a head above that. Four surfaces.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -33,14 +34,15 @@ LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9
 OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
 # The nine runs of shelving and the crate pile are the large furniture of the rough pass (the lead's order of kinds,
 # Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more). The wardrobe (H3) is
-# not in this list: a hide's furniture is not shaped until that is ruled (request R169). Nor is the small crate,
-# which is one of the five things the game's state moves (request R157).
+# in this list since the lead's ruling of Dec 13, 2026, 5:52 PM MT (closed, whole to the map's outline, not hollow;
+# request R169 stays open for the night builder). The small crate is not: it is one of the five things the game's
+# state moves (request R157).
 # The five figures under dust sheets are in the list since Dec 13, 2026 (ruled by the lead that day: a piece whose
 # whole outline stops sight in data/sight.u8 stays closed to its outline up to 1.75 m at the least; the builder's
 # own cone narrows to half its width under the head and lets lines by that the rules stop). They are not made
 # hollow, and nothing is cut into them.
 OWN_FURNITURE = ('rack_n0', 'rack_n1', 'rack_n2', 'rack_n3', 'rack_s0', 'rack_s1', 'rack_s2', 'rack_s3', 'rack_s4',
-                 'crate_pile', 'sheeted0', 'sheeted1', 'sheeted2', 'sheeted3', 'sheeted4')
+                 'crate_pile', 'sheeted0', 'sheeted1', 'sheeted2', 'sheeted3', 'sheeted4', 'wardrobe')
 
 
 def pieces(R):
@@ -215,3 +217,81 @@ def pieces(R):
               [(0.0, r, r, 0.0), (0.88, r, r, 0.0), (1.76, r, r, 0.0), (1.76 + top * 0.34, r * 0.62, r * 0.62, 0.0),
                (1.76 + top * 0.67, r * 0.36, r * 0.36, 0.0), (1.76 + top * 0.94, r * 0.17, r * 0.17, 0.0),
                (h, 0.0, 0.0, 0.0)], 16, 4, 1.0)
+
+    # ---- the wardrobe (the map's `wardrobe`: 1.0 m deep, 1.6 m wide, 2.2 m high, its back to the west wall), in
+    # the oak: no part more. It is the hiding spot H3 ('the crack between the doors') and it stops sight in the
+    # game's rules over its whole outline, so it is one closed body on that outline from the floor to 2.04 m, not
+    # hollow (ruled by the lead Dec 13, 2026). Its front, to the east, is two doors between two corner posts: each
+    # door a frame with two sunk panels, 1.2 cm deep with sloped edges, and where the doors meet a groove of 0.8 cm
+    # with sloped sides: the crack is drawn shut. Its north and south sides have one sunk panel each. Over the body
+    # a frieze stands 2.5 cm in and a cornice comes out again to the outline under the top at 2.2 m, on the three
+    # sides that are seen; the back is plain to the top. No knob, no foot: either would stand outside the map's
+    # outline.
+    # The player's eyes stand inside this body in the hide (12.7, 1.62, 7.6 m, src/game/things.js), where a face is
+    # drawn only if it looks toward them. So every face of the wardrobe looks away from that place: the panels'
+    # edges and the groove's sides are gentle slopes, the ledge under the frieze looks up from above the eyes and
+    # the cornice's underside is steep. Nothing of the wardrobe is drawn in the view from inside, as with the plain
+    # solid before.
+    f = R['furn']('wardrobe')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    body = 2.04                                             # the body's top, where the frieze begins
+    zm = (za + zb) / 2
+    deep, slope = 0.012, 0.06                               # a panel's depth; its sloped edge's width
+
+    def wq(pts, want, lay=None):
+        """A face of the wardrobe, textured by its place in the room; lay: where it lies in its patch of the light."""
+        how = 2 if abs(want[0]) > 0.7 else 1 if abs(want[1]) > 0.7 else 0
+        S.quad('wood', pts, [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts], want, lay=lay)
+
+    def side(axis, at, out, a, b, cells, grooves=()):
+        """One upright side of the body, in one patch of the light. axis: 'x' for a side at x = at that runs along
+        z from a to b, 'z' for one at z = at that runs along x; out: +1 or -1, the way it looks; cells: the sunk
+        panels as (a, b, lo, hi); grooves: a groove from the floor to the body's top, as (middle, half its width,
+        depth). What is not a panel or a groove is flat in the outline's plane."""
+        if axis == 'x':
+            P, want = (lambda u, y, d=0.0: (at - out * d, y, u)), (out, 0, 0)
+        else:
+            P, want = (lambda u, y, d=0.0: (u, y, at - out * d)), (0, 0, out)
+        put = lambda pts: wq([P(*q) for q in pts], want, [(q[0], q[1]) for q in pts])
+        S.patch()
+        us = sorted({a, b} | {v for c in cells for v in c[:2]} | {g[0] + k * g[1] for g in grooves for k in (-1, 1)})
+        for u0, u1 in zip(us, us[1:]):                      # the side in upright bands between the cuts
+            g = next((g for g in grooves if abs((u0 + u1) / 2 - g[0]) < g[1]), None)
+            if g:                                           # the groove: two slopes that meet in its middle
+                put([(u0, 0.0), (g[0], 0.0, g[2]), (g[0], body, g[2]), (u0, body)])
+                put([(g[0], 0.0, g[2]), (u1, 0.0), (u1, body), (g[0], body, g[2])])
+                continue
+            y = 0.0
+            for c in sorted((c for c in cells if c[0] <= u0 + 1e-9 and u1 <= c[1] + 1e-9), key=lambda c: c[2]):
+                put([(u0, y), (u1, y), (u1, c[2]), (u0, c[2])])   # the frame under each panel of this band
+                y = c[3]
+            put([(u0, y), (u1, y), (u1, body), (u0, body)])  # and over the last
+        for ca, cb, lo, hi in cells:                        # the panels: a field and four sloped edges
+            o = [(ca, lo), (cb, lo), (cb, hi), (ca, hi)]
+            q = [(ca + slope, lo + slope, deep), (cb - slope, lo + slope, deep), (cb - slope, hi - slope, deep), (ca + slope, hi - slope, deep)]
+            put(q)
+            for k in range(4):
+                put([o[k], o[(k + 1) % 4], q[(k + 1) % 4], q[k]])
+        S.done()
+
+    post, rim, crack = 0.06, 0.09, 0.015                    # a corner post's width; a door's frame; half the groove's width
+    doors = []
+    for a, b in ((za + post, zm - crack), (zm + crack, zb - post)):
+        doors += [(a + rim, b - rim, 0.24, 0.96), (a + rim, b - rim, 0.96 + rim, 1.92)]
+    side('x', x1, 1, za, zb, doors, [(zm, crack, 0.008)])   # the front: two doors, the crack between them shut
+    panel = [(x0 + 0.12, x1 - 0.12, 0.24, 1.92)]
+    side('z', za, -1, x0, x1, panel)                        # the north side
+    side('z', zb, 1, x0, x1, panel)                         # the south side
+    wb('wood', x0, 0.0, za, x1, h, zb, 'yYzZX')             # the back, plain to the top
+    ins, fr, cv = 0.025, 2.10, 2.18                         # the frieze: in by this much, to this height; the cornice's foot
+    ro = [(x0, za), (x1, za), (x1, zb), (x0, zb)]           # the outline, and the frieze's line inside it
+    ri = [(x0, za + ins), (x1 - ins, za + ins), (x1 - ins, zb - ins), (x0, zb - ins)]
+    for k, want in enumerate(((0, 0, -1), (1, 0, 0), (0, 0, 1))):
+        j = k + 1
+        for (ra, ya), (rb, yb), w in (((ro, body), (ri, body), (0, 1, 0)),      # the ledge under the frieze
+                                      ((ri, body), (ri, fr), want),             # the frieze
+                                      ((ri, fr), (ro, cv), want),               # the cornice's underside, steep
+                                      ((ro, cv), (ro, h), want)):               # its face
+            wq([(ra[k][0], ya, ra[k][1]), (ra[j][0], ya, ra[j][1]), (rb[j][0], yb, rb[j][1]), (rb[k][0], yb, rb[k][1])], w)
+    wq([(x0, h, za), (x1, h, za), (x1, h, zb), (x0, h, zb)], (0, 1, 0))                             # the top
+
