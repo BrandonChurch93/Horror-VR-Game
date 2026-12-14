@@ -80599,612 +80599,6 @@
    "commit": "fc994ca"
   },
   {
-   "kind": "hidden",
-   "id": "H12-light-on",
-   "setting": "desktop",
-   "what": "H12 Campaign tent, seed 16, flashlight on: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
-   "result": "PASS",
-   "measured": {
-    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
-    "seed": 16,
-    "spot": "H12 Campaign tent (Soft cover, armour)",
-    "flashlight": "on",
-    "inAt": 7,
-    "firstWake": 30,
-    "stayedUntil": 90,
-    "alwaysHidden": true,
-    "neverMoved": true,
-    "caught": null,
-    "caughtAt": null,
-    "secondsAfterTheWake": null,
-    "musicFirstAt": 50,
-    "stingAt": null,
-    "huntStartsAt": null,
-    "secondsOfMusicBeforeTheCatch": null,
-    "theCreature": [
-     {
-      "t": 10,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 15,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 20,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 25,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 30,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 35,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 40,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 45,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 50,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.5,
-      "music": true
-     },
-     {
-      "t": 55,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.2,
-      "music": true
-     },
-     {
-      "t": 60,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 2.4,
-      "music": true
-     },
-     {
-      "t": 65,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 5.1,
-      "music": true
-     },
-     {
-      "t": 70,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 6.7,
-      "music": true
-     },
-     {
-      "t": 75,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 3.1,
-      "music": true
-     },
-     {
-      "t": 80,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 4.2,
-      "music": true
-     },
-     {
-      "t": 85,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.5,
-      "music": true
-     },
-     {
-      "t": 90,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 6.5,
-      "music": true
-     }
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "hidden",
-   "id": "H12-light-off",
-   "setting": "desktop",
-   "what": "H12 Campaign tent, seed 16, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
-   "result": "PASS",
-   "measured": {
-    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
-    "seed": 16,
-    "spot": "H12 Campaign tent (Soft cover, armour)",
-    "flashlight": "off",
-    "inAt": 8,
-    "firstWake": 30,
-    "stayedUntil": 90,
-    "alwaysHidden": true,
-    "neverMoved": true,
-    "caught": null,
-    "caughtAt": null,
-    "secondsAfterTheWake": null,
-    "musicFirstAt": 50,
-    "stingAt": null,
-    "huntStartsAt": null,
-    "secondsOfMusicBeforeTheCatch": null,
-    "theCreature": [
-     {
-      "t": 10,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 15,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 20,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 25,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 30,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 35,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 40,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 45,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 50,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.5,
-      "music": true
-     },
-     {
-      "t": 55,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.2,
-      "music": true
-     },
-     {
-      "t": 60,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 2.4,
-      "music": true
-     },
-     {
-      "t": 65,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 5.1,
-      "music": true
-     },
-     {
-      "t": 70,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 6.7,
-      "music": true
-     },
-     {
-      "t": 75,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 3.1,
-      "music": true
-     },
-     {
-      "t": 80,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 4.2,
-      "music": true
-     },
-     {
-      "t": 85,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 7.5,
-      "music": true
-     },
-     {
-      "t": 90,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 6.5,
-      "music": true
-     }
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "hidden",
-   "id": "H21-light-off",
-   "setting": "desktop",
-   "what": "H21 Cloakroom rail, seed 16, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
-   "result": "PASS",
-   "measured": {
-    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
-    "seed": 16,
-    "spot": "H21 Cloakroom rail (Soft cover, lobby)",
-    "flashlight": "off",
-    "inAt": 8,
-    "firstWake": 30,
-    "stayedUntil": 90.25,
-    "alwaysHidden": true,
-    "neverMoved": true,
-    "caught": null,
-    "caughtAt": null,
-    "secondsAfterTheWake": null,
-    "musicFirstAt": 58,
-    "stingAt": null,
-    "huntStartsAt": null,
-    "secondsOfMusicBeforeTheCatch": null,
-    "theCreature": [
-     {
-      "t": 10,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 15,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 20,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 25,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 30,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 23.6,
-      "music": false
-     },
-     {
-      "t": 35,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 23,
-      "music": false
-     },
-     {
-      "t": 40,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 23.3,
-      "music": false
-     },
-     {
-      "t": 45,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 23.6,
-      "music": false
-     },
-     {
-      "t": 50,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 22.1,
-      "music": false
-     },
-     {
-      "t": 55,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 18.1,
-      "music": false
-     },
-     {
-      "t": 60,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 12.3,
-      "music": true
-     },
-     {
-      "t": 65,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 6.8,
-      "music": true
-     },
-     {
-      "t": 70,
-      "mode": "patrol",
-      "room": "lobby",
-      "far": 2.3,
-      "music": true
-     },
-     {
-      "t": 75,
-      "mode": "patrol",
-      "room": "lobby",
-      "far": 2.8,
-      "music": true
-     },
-     {
-      "t": 80,
-      "mode": "patrol",
-      "room": "lobby",
-      "far": 1.7,
-      "music": true
-     },
-     {
-      "t": 85,
-      "mode": "patrol",
-      "room": "lobby",
-      "far": 4.4,
-      "music": true
-     },
-     {
-      "t": 90,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 9.9,
-      "music": true
-     },
-     {
-      "t": 90.25,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 10.2,
-      "music": true
-     }
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "hidden",
-   "id": "H23-light-off",
-   "setting": "desktop",
-   "what": "H23 Middle stall, seed 8, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
-   "result": "PASS",
-   "measured": {
-    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
-    "seed": 8,
-    "spot": "H23 Middle stall (Shut in, rest)",
-    "flashlight": "off",
-    "inAt": 8.25,
-    "firstWake": 30,
-    "stayedUntil": 90,
-    "alwaysHidden": true,
-    "neverMoved": true,
-    "caught": null,
-    "caughtAt": null,
-    "secondsAfterTheWake": null,
-    "musicFirstAt": null,
-    "stingAt": null,
-    "huntStartsAt": null,
-    "secondsOfMusicBeforeTheCatch": null,
-    "theCreature": [
-     {
-      "t": 10,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 15,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 20,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 25,
-      "mode": null,
-      "room": null,
-      "far": null,
-      "music": false
-     },
-     {
-      "t": 30,
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 28.4,
-      "music": false
-     },
-     {
-      "t": 35,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 28,
-      "music": false
-     },
-     {
-      "t": 40,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 28.2,
-      "music": false
-     },
-     {
-      "t": 45,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 28.4,
-      "music": false
-     },
-     {
-      "t": 50,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 28.4,
-      "music": false
-     },
-     {
-      "t": 55,
-      "mode": "patrol",
-      "room": "armour",
-      "far": 26.2,
-      "music": false
-     },
-     {
-      "t": 60,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 24.4,
-      "music": false
-     },
-     {
-      "t": 65,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 22.4,
-      "music": false
-     },
-     {
-      "t": 70,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 22.6,
-      "music": false
-     },
-     {
-      "t": 75,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 22.4,
-      "music": false
-     },
-     {
-      "t": 80,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 19.6,
-      "music": false
-     },
-     {
-      "t": 85,
-      "mode": "patrol",
-      "room": "hall",
-      "far": 18.4,
-      "music": false
-     },
-     {
-      "t": 90,
-      "mode": "patrol",
-      "room": "antiq",
-      "far": 18.3,
-      "music": false
-     }
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "hidden",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "fc994ca"
-  },
-  {
    "kind": "flow",
    "id": "title",
    "setting": "desktop",
@@ -93022,6 +92416,605 @@
     "nights": 3
    },
    "commit": "ba9cc62"
+  },
+  {
+   "kind": "hidden",
+   "id": "H12-light-on",
+   "setting": "desktop",
+   "what": "H12 Campaign tent, seed 16, flashlight on: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
+   "result": "PASS",
+   "measured": {
+    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
+    "seed": 16,
+    "spot": "H12 Campaign tent (Soft cover, armour)",
+    "flashlight": "on",
+    "inAt": 6.75,
+    "firstWake": 30,
+    "stayedUntil": 90,
+    "alwaysHidden": true,
+    "neverMoved": true,
+    "caught": null,
+    "caughtAt": null,
+    "secondsAfterTheWake": null,
+    "musicFirstAt": 50,
+    "stingAt": null,
+    "huntStartsAt": null,
+    "secondsOfMusicBeforeTheCatch": null,
+    "theCreature": [
+     {
+      "t": 10,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 15,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 20,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 25,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 30,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 35,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 40,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 45,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 50,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.5,
+      "music": true
+     },
+     {
+      "t": 55,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.2,
+      "music": true
+     },
+     {
+      "t": 60,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 2.4,
+      "music": true
+     },
+     {
+      "t": 65,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 5.1,
+      "music": true
+     },
+     {
+      "t": 70,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 6.7,
+      "music": true
+     },
+     {
+      "t": 75,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 3.1,
+      "music": true
+     },
+     {
+      "t": 80,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 4.2,
+      "music": true
+     },
+     {
+      "t": 85,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.5,
+      "music": true
+     },
+     {
+      "t": 90,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 6.5,
+      "music": true
+     }
+    ]
+   },
+   "commit": "ba9cc62"
+  },
+  {
+   "kind": "hidden",
+   "id": "H12-light-off",
+   "setting": "desktop",
+   "what": "H12 Campaign tent, seed 16, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
+   "result": "PASS",
+   "measured": {
+    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
+    "seed": 16,
+    "spot": "H12 Campaign tent (Soft cover, armour)",
+    "flashlight": "off",
+    "inAt": 7.5,
+    "firstWake": 30,
+    "stayedUntil": 90,
+    "alwaysHidden": true,
+    "neverMoved": true,
+    "caught": null,
+    "caughtAt": null,
+    "secondsAfterTheWake": null,
+    "musicFirstAt": 50,
+    "stingAt": null,
+    "huntStartsAt": null,
+    "secondsOfMusicBeforeTheCatch": null,
+    "theCreature": [
+     {
+      "t": 10,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 15,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 20,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 25,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 30,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 35,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 40,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 45,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 50,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.5,
+      "music": true
+     },
+     {
+      "t": 55,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.2,
+      "music": true
+     },
+     {
+      "t": 60,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 2.4,
+      "music": true
+     },
+     {
+      "t": 65,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 5.1,
+      "music": true
+     },
+     {
+      "t": 70,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 6.7,
+      "music": true
+     },
+     {
+      "t": 75,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 3.1,
+      "music": true
+     },
+     {
+      "t": 80,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 4.2,
+      "music": true
+     },
+     {
+      "t": 85,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 7.5,
+      "music": true
+     },
+     {
+      "t": 90,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 6.5,
+      "music": true
+     }
+    ]
+   },
+   "commit": "ba9cc62"
+  },
+  {
+   "kind": "hidden",
+   "id": "H21-light-off",
+   "setting": "desktop",
+   "what": "H21 Cloakroom rail, seed 16, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
+   "result": "PASS",
+   "measured": {
+    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
+    "seed": 16,
+    "spot": "H21 Cloakroom rail (Soft cover, lobby)",
+    "flashlight": "off",
+    "inAt": 9,
+    "firstWake": 30,
+    "stayedUntil": 90,
+    "alwaysHidden": true,
+    "neverMoved": true,
+    "caught": null,
+    "caughtAt": null,
+    "secondsAfterTheWake": null,
+    "musicFirstAt": 58,
+    "stingAt": null,
+    "huntStartsAt": null,
+    "secondsOfMusicBeforeTheCatch": null,
+    "theCreature": [
+     {
+      "t": 10,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 15,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 20,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 25,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 30,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 23.6,
+      "music": false
+     },
+     {
+      "t": 35,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 23,
+      "music": false
+     },
+     {
+      "t": 40,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 23.3,
+      "music": false
+     },
+     {
+      "t": 45,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 23.6,
+      "music": false
+     },
+     {
+      "t": 50,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 22.1,
+      "music": false
+     },
+     {
+      "t": 55,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 18.1,
+      "music": false
+     },
+     {
+      "t": 60,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 12.3,
+      "music": true
+     },
+     {
+      "t": 65,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 6.8,
+      "music": true
+     },
+     {
+      "t": 70,
+      "mode": "patrol",
+      "room": "lobby",
+      "far": 2.3,
+      "music": true
+     },
+     {
+      "t": 75,
+      "mode": "patrol",
+      "room": "lobby",
+      "far": 2.8,
+      "music": true
+     },
+     {
+      "t": 80,
+      "mode": "patrol",
+      "room": "lobby",
+      "far": 1.7,
+      "music": true
+     },
+     {
+      "t": 85,
+      "mode": "patrol",
+      "room": "lobby",
+      "far": 4.4,
+      "music": true
+     },
+     {
+      "t": 90,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 9.9,
+      "music": true
+     }
+    ]
+   },
+   "commit": "ba9cc62"
+  },
+  {
+   "kind": "hidden",
+   "id": "H23-light-off",
+   "setting": "desktop",
+   "what": "H23 Middle stall, seed 8, flashlight off: a player inside since before the first creature woke, who does not move, is not caught in the 60 s after it wakes (what is wanted is mine, not the kit's)",
+   "result": "PASS",
+   "measured": {
+    "mine": "what is wanted is mine, not the kit's: the kit says the spots \"hide the player by the rules\" and does not give the rule",
+    "seed": 8,
+    "spot": "H23 Middle stall (Shut in, rest)",
+    "flashlight": "off",
+    "inAt": 8.25,
+    "firstWake": 30,
+    "stayedUntil": 90,
+    "alwaysHidden": true,
+    "neverMoved": true,
+    "caught": null,
+    "caughtAt": null,
+    "secondsAfterTheWake": null,
+    "musicFirstAt": null,
+    "stingAt": null,
+    "huntStartsAt": null,
+    "secondsOfMusicBeforeTheCatch": null,
+    "theCreature": [
+     {
+      "t": 10,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 15,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 20,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 25,
+      "mode": null,
+      "room": null,
+      "far": null,
+      "music": false
+     },
+     {
+      "t": 30,
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 28.4,
+      "music": false
+     },
+     {
+      "t": 35,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 28,
+      "music": false
+     },
+     {
+      "t": 40,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 28.2,
+      "music": false
+     },
+     {
+      "t": 45,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 28.4,
+      "music": false
+     },
+     {
+      "t": 50,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 28.4,
+      "music": false
+     },
+     {
+      "t": 55,
+      "mode": "patrol",
+      "room": "armour",
+      "far": 26.2,
+      "music": false
+     },
+     {
+      "t": 60,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 24.4,
+      "music": false
+     },
+     {
+      "t": 65,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 22.4,
+      "music": false
+     },
+     {
+      "t": 70,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 22.6,
+      "music": false
+     },
+     {
+      "t": 75,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 22.4,
+      "music": false
+     },
+     {
+      "t": 80,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 19.6,
+      "music": false
+     },
+     {
+      "t": 85,
+      "mode": "patrol",
+      "room": "hall",
+      "far": 18.4,
+      "music": false
+     },
+     {
+      "t": 90,
+      "mode": "patrol",
+      "room": "antiq",
+      "far": 18.3,
+      "music": false
+     }
+    ]
+   },
+   "commit": "ba9cc62"
+  },
+  {
+   "kind": "hidden",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "ba9cc62"
   }
  ],
  "run": {
@@ -93351,7 +93344,7 @@
    "setting": "desktop",
    "stay": 60,
    "firstWake": 30,
-   "commit": "fc994ca",
+   "commit": "ba9cc62",
    "pass": 5,
    "fail": 0,
    "notTested": 0

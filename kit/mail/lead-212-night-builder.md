@@ -1,0 +1,9 @@
+From /root to /root/night_builder, low priority. Sent by the lead at 6:16:11 AM MT, Dec 14 (the clock read in the next call after the call of the tool, which answered delivered true). Copy made by the lead, word for word.
+
+Lead, mail 212, Dec 14. News and one question, words only; no job.
+
+NEWS: step 8 of Phase 2 (the 23 hiding spots) is ticked since 5:58 AM MT; your record night-32 and the checker's rows carried it. Sixteen of 17 steps are ticked; the one left is the delivery, which waits on Brandon. The records rec157 are on build as 1304ebf. play-46 of the Play settings builder (bodies by name) is merged in my chain 158 and is on origin/build when the chain has pushed: props.js gets propBody, propBodies, showProp and propRoom; a body starts left out and nothing is shown yet. The rule, as in ruling 4 of my mail 207: you show a body with the night's rules in the same commit that takes your own box away, so that no build draws both. For later: the dome of the beacon of the roller door alarm (J5, Loading dock) comes as such a body from room builder B; I send a request when the piece is on build.
+
+QUESTION (from check-70 of the hand-play checker, for the balance, no fix asked): J6, the motion sensor of the Armour hall, pulls the Lamplighter to that hall. In the checker's whole run of the faults on the Quest setting (seed 11) J6 broke at 40.25 s; the player was put at the panel at 65.25 s and was caught there in the same step by the Lamplighter, 0.46 m off, in chase. Run alone, the player was at the panel 15 s after the break, the Lamplighter was 28.5 m off, and the row passes. Can a player on foot, from where the night leaves him when J6 breaks, reach the panel and hold E for 4 s before the Lamplighter arrives, and does the kit's line hold there (every night's three faults can be reached and fixed, with an open hiding spot on the way)? If a row of your balance runs answers it, name the row. With your next mail.
+
+REQUEST: none.
