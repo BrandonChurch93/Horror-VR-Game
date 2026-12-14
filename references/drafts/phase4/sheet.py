@@ -30,6 +30,7 @@ def row(paths, height=None):
 
 def main():
     cre, kept = sys.argv[1], sys.argv[2:5]
+    ver = sys.argv[5] if len(sys.argv) > 5 else ''  # 'v2' for a sheet made again: the first sheet stays
     name, code = CODE[cre]
     approved = sorted(glob.glob(os.path.join(ROOT, 'references', 'approved', 'creatures', code + '-*.png')))
     top = row([os.path.join(HERE, cre, k) for k in kept])
@@ -48,8 +49,9 @@ def main():
             d.text((x + (im.width - tw) / 2, y + im.height + 6), label, font=FONT, fill=INK)
             x += im.width + GAP
         y += r[0][0].height + LABEL + GAP
-    for old in glob.glob(os.path.join(HERE, cre, 'Horror VR Game - Phase 4 * picture set - *.jpg')): os.remove(old)
-    out = os.path.join(HERE, cre, f'Horror VR Game - Phase 4 {name} picture set - {W}x{H}.jpg')
+    if not ver:
+        for old in glob.glob(os.path.join(HERE, cre, 'Horror VR Game - Phase 4 * picture set - *.jpg')): os.remove(old)
+    out = os.path.join(HERE, cre, f'Horror VR Game - Phase 4 {name} picture set{(" " + ver) if ver else ""} - {W}x{H}.jpg')
     sheet.save(out, 'JPEG', quality=88)
     print(out, sheet.size, os.path.getsize(out), 'bytes; upper row', top[0][0].size, 'lower row', [i.size for i, _ in low])
 
