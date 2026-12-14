@@ -4,6 +4,7 @@ import { propSurface, propSurfaceNow } from './materials.js';
 import { airLit } from './air.js';
 import { mirrorLit } from './mirror.js';
 import { rejoin } from './joined.js';
+import { makeCopies } from './copies.js';
 import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
 import LIGHT from '../../data/light.json';
@@ -32,10 +33,11 @@ import LIGHT from '../../data/light.json';
 // such body (?props=0; a room that is not finished), so that a night may call them on every setting. A name that
 // data/props.json and the scans do not have stops with the names there are.
 // A body costs one draw call for each of its surfaces in each eye's picture and one in each shadow map it casts into,
-// however it is turned (world/joined.js); for the many of one kind there are the copies (world/copies.js, to come).
+// however it is turned (world/joined.js); for the many of one kind there are the copies (world/copies.js): a model
+// whose record says `copies`: true has no body here. It is one mesh a surface there, with a copy for each place.
 
 // surfaces that are too thin or too flat to cast a shadow of their own
-const NO_SHADOW = new Set(['print', 'water']);
+const NO_SHADOW = new Set(['print', 'water', 'glass']);
 
 // The models that stand with their light copy beside them (shadowCopies). On such a model (a child of the group `props`)
 // userData.full is the list of its own parts and userData.light the list of its light copy's parts.
@@ -59,7 +61,7 @@ export function setCopies(draw) { const want = !!draw?.lightCopies; if (want !==
 // the bodies of this page by name, every name the records hold (data/props.json, data/statues.json), and what a
 // surface made later needs (propRoom)
 const BODIES = new Map();
-const KNOWN = new Set(Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.place ?? []).map((at) => `${id}@${at.code}`)));
+const KNOWN = new Set(Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).map((at) => `${id}@${at.code}`)));
 const MADE = { surfaces: null, res: '1k' };
 const find = (name) => {
   const body = BODIES.get(name);
@@ -150,8 +152,10 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
   const surfaces = new Map();   // one material for each surface in each room: a material is pointed at one room's air
   BODIES.clear(); MADE.surfaces = surfaces; MADE.res = res;
   const standIns = [];
+  const kinds = [];             // the models that are drawn as copies (world/copies.js), not as a body for each place
   for (const [i, id] of ids.entries()) {
     const parts = partsOf(files[i], id), light = copies[i] ? partsOf(copies[i], id) : null;
+    if (index[id].copies) { kinds.push({ id, record: index[id], parts }); continue; }
     for (const place of index[id].place) {
       const body = new THREE.Group();
       body.name = `${id}@${place.code}`;
@@ -197,5 +201,10 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
       group.add(body);
     }
   }
-  return { group, ids, standIns, lightCopies };
+  // The copies stand beside the props in the scene, not among them: what the page does with every prop (a room's
+  // mirror light, leaving out by room) is not for a mesh that stands in many rooms. They come and go with the props.
+  const many = await makeCopies(kinds, { surface: (name) => propSurface(name, { base, res, aniso }), air });
+  group.addEventListener('added', () => group.parent?.add(many));
+  group.addEventListener('removed', () => many.removeFromParent());
+  return { group, ids, standIns, lightCopies, copies: many };
 }

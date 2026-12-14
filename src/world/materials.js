@@ -157,6 +157,8 @@ function propMaterial(name, s, maps) {
     };
     m.customProgramCacheKey = () => 'prop-wear';
   }
+  // clear: a sheet of glass, of which this much shows (0 to 1); it writes no depth, so what stands behind it is drawn
+  if (s.clear !== undefined) { m.transparent = true; m.opacity = s.clear; m.depthWrite = false; }
   // vcol: the model carries its own wear in its vertex colours (the scanned sculptures: grime, dust and stains)
   if (s.vcol) m.vertexColors = true;
   m.name = `prop_${name}`;

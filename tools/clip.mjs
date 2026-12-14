@@ -14,7 +14,7 @@ const dir = path.resolve(ROOT, a.out);
 fs.mkdirSync(dir, { recursive: true });
 const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const meta = { take: a.take, tier: a.tier, size: `${a.w}x${a.h}`, samples: Number(a.samples), step: Number(a.step), fps: Number(a.fps), dist: !!a.dist, commit };
-for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'rooms', 'surfaces', 'baked', 'props', 'mirror', 'creatures', 'stand'].includes(k)) meta[k] = a[k];
+for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'rooms', 'surfaces', 'baked', 'props', 'copies', 'mirror', 'creatures', 'stand'].includes(k)) meta[k] = a[k];
 const metaFile = path.join(dir, 'meta.json');
 if (fs.existsSync(metaFile)) {
   const old = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
@@ -28,7 +28,7 @@ let drawnNow = 0;
 try {
   const q = { mode: 'capture', tier: a.tier, take: a.take, w: a.w, h: a.h };
   if (Number(a.samples) > 0) q.samples = a.samples;
-  for (const k of Object.keys(meta)) if (k.startsWith('look.') || ['air', 'rooms', 'surfaces', 'baked', 'props', 'mirror', 'creatures', 'stand'].includes(k)) q[k] = meta[k];
+  for (const k of Object.keys(meta)) if (k.startsWith('look.') || ['air', 'rooms', 'surfaces', 'baked', 'props', 'copies', 'mirror', 'creatures', 'stand'].includes(k)) q[k] = meta[k];
   const { page, errors } = await openGame(browser, site.url, q);
   for (let n = Number(a.from); n <= Number(a.to); n += Number(a.step)) {
     const file = path.join(dir, 'f' + String(n).padStart(5, '0') + '.png');

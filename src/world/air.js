@@ -60,6 +60,7 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
     const img = files[i].image;
     if (img.width !== nx || img.height !== 6 * nz * ny) throw new Error(`the air lattice of ${id} is ${img.width} x ${img.height}, not ${nx} x ${6 * nz * ny}`);
     rooms.set(id, {
+      data: img.data, half: files[i].type === THREE.HalfFloatType, cells: [nx, ny, nz],
       map: volume(img.data, nx, ny, nz * 6, files[i].type),
       min: new THREE.Vector3(...a.min),
       inv: new THREE.Vector3(1 / a.size[0], 1 / a.size[1], 1 / a.size[2]),
@@ -76,7 +77,7 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
   [side, side, up, down, side, side].forEach((c, f) => {
     flatData.set([c.r, c.g, c.b, 1].map((v) => THREE.DataUtils.toHalfFloat(v)), f * 4);
   });
-  const flat = { map: volume(flatData, 1, 1, 6, THREE.HalfFloatType), min: new THREE.Vector3(), inv: new THREE.Vector3(), deep: 1, level: 1 };
+  const flat = { data: flatData, half: true, cells: [1, 1, 1], map: volume(flatData, 1, 1, 6, THREE.HalfFloatType), min: new THREE.Vector3(), inv: new THREE.Vector3(), deep: 1, level: 1 };
 
   // points a lit material at a room's lattice (a creature calls this as it walks from room to room)
   function move(material, roomId) {
@@ -131,7 +132,28 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
     return material;
   }
 
-  loaded = { rooms, flat, lit, move };
+  // The light of a room's air at one point, reckoned here as the shader reckons it at a pixel (GLSL above): 18 numbers,
+  // the colour that falls on a face turned to +x, -x, +y, -y, +z, -z, with the room's level in it. For what cannot be
+  // pointed at one room's lattice: the copies (world/copies.js), one mesh of which stands in many rooms.
+  function at(roomId, x, y, z, out = new Float32Array(18)) {
+    const v = rooms.get(roomId) ?? flat, [nx, ny, nz] = v.cells, d = v.data;
+    const tz = Math.min(Math.max((z - v.min.z) * v.inv.z, 0.5 / nz), 1 - 0.5 / nz) * nz - 0.5;
+    const tx = Math.min(Math.max((x - v.min.x) * v.inv.x * nx - 0.5, 0), nx - 1), ty = Math.min(Math.max((y - v.min.y) * v.inv.y * ny - 0.5, 0), ny - 1);
+    const x0 = Math.floor(tx), y0 = Math.floor(ty), z0 = Math.min(Math.floor(tz), nz - 1), fx = tx - x0, fy = ty - y0, fz = tz - z0;
+    const x1 = Math.min(x0 + 1, nx - 1), y1 = Math.min(y0 + 1, ny - 1), z1 = Math.min(z0 + 1, nz - 1);
+    const get = v.half ? (i) => THREE.DataUtils.fromHalfFloat(d[i]) : (i) => d[i];
+    for (let f = 0; f < 6; f++) {
+      for (let c = 0; c < 3; c++) {
+        const t = (xi, yi, zi) => get((((f * nz + zi) * ny + yi) * nx + xi) * 4 + c);
+        const a = (t(x0, y0, z0) * (1 - fx) + t(x1, y0, z0) * fx) * (1 - fy) + (t(x0, y1, z0) * (1 - fx) + t(x1, y1, z0) * fx) * fy;
+        const b = (t(x0, y0, z1) * (1 - fx) + t(x1, y0, z1) * fx) * (1 - fy) + (t(x0, y1, z1) * (1 - fx) + t(x1, y1, z1) * fx) * fy;
+        out[f * 3 + c] = (a * (1 - fz) + b * fz) * v.level;
+      }
+    }
+    return out;
+  }
+
+  loaded = { rooms, flat, lit, move, at };
   for (const [material, roomId] of WAITING.splice(0)) lit(material, roomId);
   return loaded;
 }

@@ -1,0 +1,231 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import PROPS from '../../data/props.json';
+import MAP from '../../data/map.json';
+
+// The copies (request R286, ruled Dec 14): the shapes that stand in many places, drawn as copies of one mesh.
+// A kind is one model of data/props.json that says `copies`: true (built by pipeline/blender/room.py --loose 1 from
+// pipeline/blender/loose.py): a kind of noise maker (clatter, shatter, clang), the leaf of a fire door. Each of its
+// surfaces is one mesh of as many copies as the record has places, so a kind costs one draw call a surface in each
+// eye's picture and one in each shadow map it casts into (its glass casts none), however many copies there are,
+// wherever they stand and however they are turned. No copy costs anything beyond that.
+//
+// One mesh stands in many rooms, so its material cannot be pointed at one room's air, as a body's is (world/props.js).
+// Each copy carries the light of the air at its own place instead: six colours, read from the lattice of the room it
+// stands in at the middle of the copy (world/air.js, `at`), once when it is placed and again whenever it is moved or
+// turned. The shader gives each point of the copy the share of the six that its own side faces. Flashlight, moon and
+// lamps light a copy as they light anything, and it casts and takes their shadows.
+//
+// By code, from the night's own files. The code is the map's code of the thing (data/map.json; data/props.json,
+// `place`): 'N7' for a noise maker, 'D2' for a fire door. Where two copies stand under one code (the two leaves of a
+// door) every call below speaks to both, or to one of them with `n` (0: the first place of the record, the west leaf).
+//   showCopy('N7')                  shows it; showCopy('N7', false) leaves it out. EVERY COPY STARTS LEFT OUT: the night's
+//                                   rules show a copy in the same change that takes their own box away, so the two are
+//                                   never drawn together, and a setting that runs no night (the Film) draws none.
+//   placeCopy('N7', x, y, z)        where its foot point stands (metres, as the scene counts: y up)
+//   turnCopy('N7', ry, rx, rz)      its turn in radians, as a Group's rotation in the order YXZ: about the upright,
+//                                   then tipped. A thing lying on its side is turned so and placed half its width up.
+//   swingCopy('D2', angle)          a leaf, turned on its hinge line: 0 is shut, a positive angle (radians) opens it
+//                                   toward the side it stands open on (pi / 2 square to the wall, pi flat against the
+//                                   wall), a negative angle to the other side. Any angle, each frame.
+//   homeCopy('N7')                  back where the record has it, turned as the record turns it (a leaf: shut)
+//   copyAt('N7')                    what it is and where: { kind, code, n, room, shown, at: [x, y, z], turn: [ry, rx, rz],
+//                                   home: { x, y, z, rot (radians), swing } }, or null on a page that holds none
+// Each gives true when the copy is there and now stands as asked, and false on a page that holds no copies (?props=0),
+// so a night may call them on every setting and keep its own box where the answer is false. A code no kind has stops
+// with the codes there are.
+// A copy needs no change of room: its light is read where it stands, from the lattice of the room the map has there.
+
+const KNOWN = new Set(Object.values(PROPS).filter((p) => p.copies).flatMap((p) => p.place.map((at) => at.code)));
+const BY = new Map();      // code -> its copies, in the record's order
+const KINDS = [];          // { id, meshes, matrix, light: [six attributes], mid, list, shown }
+const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
+// surfaces that cast no shadow and take none: a sheet of glass
+const CLEAR = new Set(['glass']);
+
+// the room a point of the plan lies in: the first room whose rectangle holds it, else the nearest
+function roomAt(x, z) {
+  let best = null, d = Infinity;
+  for (const r of MAP.rooms) for (const [x0, z0, x1, z1] of r.rects) {
+    const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), q = dx * dx + dz * dz;
+    if (q < d) { d = q; best = r.id; }
+  }
+  return best;
+}
+
+// makes a standard material take its soft light from the six colours each copy carries
+function copyLit(material) {
+  const own = Object.hasOwn(material, 'onBeforeCompile') ? material.onBeforeCompile : null;
+  const ownKey = own && Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey() : '';
+  material.onBeforeCompile = (shader, renderer) => {
+    if (own) own(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${FACES.map((f) => `attribute vec3 copyAir${f};`).join('\n')}\nvarying vec3 vCopyAir;`)
+      .replace('#include <defaultnormal_vertex>', [
+        '#include <defaultnormal_vertex>',
+        '{',
+        '\tvec3 copyN = inverseTransformDirection( transformedNormal, viewMatrix );',
+        '\tvec3 copyW = copyN * copyN;',
+        '\tvCopyAir = copyW.x * ( copyN.x > 0.0 ? copyAirXp : copyAirXn ) + copyW.y * ( copyN.y > 0.0 ? copyAirYp : copyAirYn ) + copyW.z * ( copyN.z > 0.0 ? copyAirZp : copyAirZn );',
+        '}',
+      ].join('\n'));
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCopyAir;')
+      .replace('#include <lights_fragment_maps>', [
+        '#if defined( RE_IndirectDiffuse )',
+        '\tirradiance = vCopyAir;',
+        '#endif',
+        '#include <lights_fragment_maps>',
+      ].join('\n'));
+  };
+  material.customProgramCacheKey = () => (ownKey ? `copy-air+${ownKey}` : 'copy-air');
+  material.needsUpdate = true;
+  return material;
+}
+
+const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1), C = new THREE.Vector3();
+const NONE = new THREE.Matrix4().makeScale(0, 0, 0), SIX = new Float32Array(18);
+let AIR = null;
+
+// one copy onto its kind's mesh: where it stands, how it is turned, the light of the air at its middle
+function write(c) {
+  const k = c.kind;
+  if (!c.shown) M.copy(NONE);
+  else {
+    M.compose(P.set(c.x, c.y, c.z), Q.setFromEuler(E.set(c.rx, c.ry, c.rz, 'YXZ')), ONE);
+    C.copy(k.mid).applyMatrix4(M);
+    c.room = roomAt(C.x, C.z);
+    if (AIR) AIR.at(c.room, C.x, C.y, C.z, SIX); else SIX.fill(0);
+    k.light.forEach((a, f) => { a.setXYZ(c.k, SIX[f * 3], SIX[f * 3 + 1], SIX[f * 3 + 2]); a.needsUpdate = true; });
+  }
+  M.toArray(k.matrix.array, c.k * 16);
+  k.matrix.needsUpdate = true;
+}
+function shown(k) { const any = k.list.some((c) => c.shown); for (const m of k.meshes) m.visible = any; }
+
+const find = (code, n) => {
+  const list = BY.get(code);
+  if (!list) { if (!KNOWN.has(code)) throw new Error(`there is no copy for "${code}" (there are: ${[...KNOWN].sort().join(', ') || 'none'})`); return null; }
+  if (n === undefined || n === null) return list;
+  if (!list[n]) throw new Error(`"${code}" has ${list.length} ${list.length === 1 ? 'copy' : 'copies'}, counted from 0; there is no ${n}`);
+  return [list[n]];
+};
+export function showCopy(code, on = true, n) {
+  const list = find(code, n);
+  if (!list) return false;
+  for (const c of list) if (c.shown !== !!on) { c.shown = !!on; write(c); shown(c.kind); }
+  return true;
+}
+export function placeCopy(code, x, y, z, n) {
+  const list = find(code, n);
+  if (!list) return false;
+  for (const c of list) if (c.x !== x || c.y !== y || c.z !== z) { c.x = x; c.y = y; c.z = z; write(c); }
+  return true;
+}
+export function turnCopy(code, ry = 0, rx = 0, rz = 0, n) {
+  const list = find(code, n);
+  if (!list) return false;
+  for (const c of list) if (c.ry !== ry || c.rx !== rx || c.rz !== rz) { c.ry = ry; c.rx = rx; c.rz = rz; write(c); }
+  return true;
+}
+export function swingCopy(code, angle = 0, n) {
+  const list = find(code, n);
+  if (!list) return false;
+  for (const c of list) {
+    if (!c.home.swing) throw new Error(`"${code}" is no leaf on a hinge line: it is a ${c.kind.id}`);
+    const ry = c.home.rot + c.home.swing * angle;
+    if (c.ry !== ry || c.rx !== 0 || c.rz !== 0) { c.ry = ry; c.rx = 0; c.rz = 0; write(c); }
+  }
+  return true;
+}
+export function homeCopy(code, n) {
+  const list = find(code, n);
+  if (!list) return false;
+  for (const c of list) { const h = c.home; c.x = h.x; c.y = h.y; c.z = h.z; c.ry = h.rot; c.rx = 0; c.rz = 0; write(c); }
+  return true;
+}
+const fact = (c) => ({ kind: c.kind.id, code: c.code, n: c.n, room: c.room, shown: c.shown, at: [c.x, c.y, c.z], turn: [c.ry, c.rx, c.rz], home: { ...c.home } });
+export function copyAt(code, n = 0) { const list = find(code, n); return list ? fact(list[0]) : null; }
+// every copy of this page, and what the kinds cost: [{ kind, surfaces, copies, triangles (one copy) }]
+export function copies() { return [...BY.values()].flat().map(fact); }
+export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k.meshes.map((m) => m.userData.part), copies: k.list.length, shown: k.list.filter((c) => c.shown).length, triangles: k.meshes.reduce((t, m) => t + m.geometry.index.count / 3, 0) })); }
+
+// Tests and tools only: degrees here. The page word ?copies=<list> (tools/still.mjs, tools/measure.mjs and tools/clip.mjs
+// pass --copies on) is read once, when the copies are made, and done in the order written, split by commas:
+//   all            every copy shown where the record has it        all=0      every copy left out
+//   N7=1           shown                                           N7=0       left out
+//   N7=at:x:y:z:turn[:tip:roll]   its foot point there, turned about the upright, tipped and rolled
+//   D2=swing:90    both leaves of the door opened by that angle    D2#1=swing:-45   the second leaf alone
+//   N7=home        back where the record has it
+const rad = THREE.MathUtils.degToRad;
+const TOOLS = {
+  list: copies, kinds: copyKinds, show: showCopy, at: copyAt, home: homeCopy,
+  all(on = true) { for (const code of BY.keys()) showCopy(code, on); return BY.size > 0; },
+  pose(code, x, y, z, ry = 0, rx = 0, rz = 0, n) { return placeCopy(code, x, y, z, n) && turnCopy(code, rad(ry), rad(rx), rad(rz), n); },
+  swing(code, deg, n) { return swingCopy(code, rad(deg), n); },
+  say(list) {
+    for (const one of String(list).split(',').filter(Boolean)) {
+      const i = one.indexOf('='), [code, nth] = (i < 0 ? one : one.slice(0, i)).split('#'), what = i < 0 ? '1' : one.slice(i + 1), w = what.split(':');
+      const n = nth === undefined ? undefined : Number(nth);
+      if (code === 'all') TOOLS.all(what !== '0');
+      else if (w[0] === 'at') TOOLS.pose(code, ...w.slice(1, 4).map(Number), ...[4, 5, 6].map((k) => Number(w[k] ?? 0)), n);
+      else if (w[0] === 'swing') TOOLS.swing(code, Number(w[1]), n);
+      else if (w[0] === 'home') homeCopy(code, n);
+      else showCopy(code, what !== '0', n);
+    }
+    return BY.size > 0;
+  },
+};
+(globalThis.__play ??= {}).copies = TOOLS;
+
+// kinds: [{ id, record (its entry of data/props.json), parts: [{ geo, piece, surface }] }], the parts about the model's
+// own foot point (world/props.js reads the files). surface(name): a new material for a surface. air: from loadAir().
+// Gives the group that holds every kind's meshes; it holds nothing shown until a copy is shown.
+export async function makeCopies(kinds, { surface, air = null } = {}) {
+  const group = new THREE.Group();
+  group.name = 'copies';
+  BY.clear(); KINDS.length = 0; AIR = air;
+  for (const { id, record, parts } of kinds) {
+    const count = record.place.length;
+    if (!count) continue;
+    const matrix = new THREE.InstancedBufferAttribute(new Float32Array(count * 16), 16).setUsage(THREE.DynamicDrawUsage);
+    const light = FACES.map(() => new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    const [lo, hi] = record.box;
+    const kind = { id, meshes: [], matrix, light, mid: new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), list: [] };
+    for (const name of [...new Set(parts.map((p) => p.surface))].sort()) {
+      // one mesh a surface: its parts joined, with the points, the facing and the scan's place of each and nothing else
+      const geo = mergeGeometries(parts.filter((p) => p.surface === name).map((p) => {
+        const g = new THREE.BufferGeometry();
+        for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, p.geo.getAttribute(a));
+        g.setIndex(p.geo.getIndex());
+        return g;
+      }));
+      FACES.forEach((f, i) => geo.setAttribute('copyAir' + f, light[i]));
+      const mesh = new THREE.InstancedMesh(geo, copyLit(await surface(name)), count);
+      mesh.instanceMatrix = matrix;
+      mesh.name = `copies: ${id} ${name}`;
+      mesh.userData = { prop: id, part: name, copies: true };
+      mesh.castShadow = mesh.receiveShadow = !CLEAR.has(name);
+      mesh.renderOrder = CLEAR.has(name) ? 2 : 0;      // glass after the solid things, as a room's glass is
+      mesh.frustumCulled = false;                      // its copies stand all over the building
+      mesh.visible = false;
+      kind.meshes.push(mesh);
+      group.add(mesh);
+    }
+    const under = new Map();
+    record.place.forEach((at, k) => {
+      const n = under.get(at.code) ?? 0;
+      under.set(at.code, n + 1);
+      const home = { x: at.x, y: at.y ?? 0, z: at.z, rot: rad(at.rot ?? 0), swing: at.swing ?? 0 };
+      const c = { kind, k, code: at.code, n, home, x: home.x, y: home.y, z: home.z, ry: home.rot, rx: 0, rz: 0, shown: false, room: at.room };
+      kind.list.push(c);
+      if (!BY.has(at.code)) BY.set(at.code, []);
+      BY.get(at.code).push(c);
+      write(c);
+    });
+    KINDS.push(kind);
+  }
+  const said = new URLSearchParams(globalThis.location?.search ?? '').get('copies');
+  if (said) TOOLS.say(said);
+  return group;
+}
