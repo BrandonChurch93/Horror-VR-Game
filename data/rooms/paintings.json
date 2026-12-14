@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 43849,
+  "bytes": 44156,
   "cells": [
    20,
    7,
@@ -12,8 +12,8 @@
    30
   ],
   "one": "rooms/paintings_air.exr",
-  "room_sha256": "e1668934cb9c29827ec337fdac2ba7590530db0cfb41f157df464230f0c64b75",
-  "sha256": "81ada830221a1eec9c09193a82101d0848d40ace4f593842121eaa22a38f4171",
+  "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
+  "sha256": "0d31f36f62b5810ddb62a96590d1a5f9f36b02cb5a01c2475893079e125b4122",
   "size": [
    20,
    6.41667,
@@ -31,7 +31,7 @@
   "part3",
   "ropes"
  ],
- "bytes": 315068,
+ "bytes": 315756,
  "cover": 0.3,
  "file": "rooms/paintings.glb",
  "lamps": [
@@ -67,11 +67,11 @@
   }
  ],
  "light": {
-  "bytes": 938922,
+  "bytes": 944262,
   "one": "rooms/paintings_light.exr",
-  "room_sha256": "e1668934cb9c29827ec337fdac2ba7590530db0cfb41f157df464230f0c64b75",
+  "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
   "samples": 64,
-  "sha256": "3c6cf772e29f0e3a2077858852d38345b69e684cbe9e4edd248ca8989bf43dd2",
+  "sha256": "f50d228e3d88808c63ba99bbf24e2cb0bbbe90f1a54a59b7bec1df6f63596c82",
   "size": 512
  },
  "outside_windows": 1,
@@ -112,7 +112,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "e1668934cb9c29827ec337fdac2ba7590530db0cfb41f157df464230f0c64b75",
+ "sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
  "shape": {
   "box": [
    40.15,
