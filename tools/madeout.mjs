@@ -2,7 +2,8 @@
 // node tools/madeout.mjs --hides H19,H22|all [--tier ...] [--who ...] [--at 6,3] [--tag name]      from inside hiding spots instead
 // node tools/madeout.mjs ... --set stage.hide.dim=0,stage.hide.band.2=76      with numbers of config/rules.json set for the measure (test only)
 // node tools/madeout.mjs ... --hold      every picture of a place is taken with the night held at a rules step (R199), so a row is
-//   the same from run to run; the steps are 40, 48, 56, ... in the order the places are measured (rooms only, not --hides)
+//   the same from run to run; the steps are 40, 48, 56, ... in the order the places are measured. With --hides the night is held
+//   once the player is in a spot with the flashlight off, at the first step of 40, 80, 120, ... still ahead, and let go to get out
 // R135: can a creature's stand-in of the night be made out with the flashlight off, room by room? In a night, each creature
 // is stood (window.__game.stand, for tests only) on the floor of a room, the player is stood `far` metres from it, facing it,
 // with the flashlight off, and the picture with it is held against the picture with it left out.
@@ -138,7 +139,16 @@ try {
       for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
       for (const id of ids) { await G((id) => window.__game.stand(id, 0, 0), id); await G((id) => window.__game.stand(id), id); }
       const things = await G(() => window.__game.things());
-      const shot = async (file) => { await P.pass(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
+      // --hold: once the player is in a spot with the flashlight off, the night stands still at a rules step while the pictures of
+      // that spot are taken (R199), and is let go to get out and into the next. The steps are a list, 40 apart (ten seconds of the
+      // night), and a spot takes the first of them still ahead: getting out of one spot and into the next takes less than that, so
+      // a spot is held at the same step in every run and a cell at the bar reads the same. Each row says the step (`heldAt`).
+      const drawn = (n) => page.evaluate((n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); }), n);
+      const hold = async () => { if (!a.hold) return null; const at = await G(() => window.__game.night().step), n = Math.ceil((at + 3) / 40) * 40;
+        await G((n) => window.__game.holdAt(n), n); await page.waitForFunction((n) => window.__game.night().step >= n, n, { timeout: 180000 }); return G(() => window.__game.night().step); };
+      const letGo = async () => { if (a.hold) await G(() => window.__game.holdAt()); };
+      const wait = (seconds) => (a.hold ? drawn(3) : P.pass(seconds));
+      const shot = async (file) => { await wait(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
       for (const code of spots) {
         const h = things.hides.find((q) => q.code === code), m = map.hides.find((q) => q.code === code);
         const around = [h.node, ...[0.7, 1.0, 0.45].flatMap((r) => Array.from({ length: 12 }, (_, k) => [h.x + Math.cos(k * Math.PI / 6) * r, h.z + Math.sin(k * Math.PI / 6) * r]))];
@@ -149,7 +159,7 @@ try {
         }
         if (at) { if (await G(() => window.__game.night().player.flashlight)) await P.tap('KeyF'); await P.tap('KeyE'); at = await until((c) => window.__game.night().player.hidden === c, code, 15); await P.pass(0.5); }
         if (!at || (await G(() => window.__game.night().player.flashlight))) { for (const id of who) { rows.push({ hide: code, name: h.name, who: id, error: 'not hidden with the flashlight off' }); console.log(JSON.stringify(rows.at(-1))); } continue; }
-        const a0 = Math.atan2(h.look[1] - h.spot[1], h.look[0] - h.spot[0]);
+        const a0 = Math.atan2(h.look[1] - h.spot[1], h.look[0] - h.spot[0]), heldAt = await hold();
         for (const d of dists) {
           let place = null;
           for (let k = 0; k < 17 && !place; k++) {
@@ -163,22 +173,25 @@ try {
             const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${code}-${d}m-${id}`;
             if (!place) { rows.push({ hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, error: 'no free place with a clear line from the way in within 40 degrees of the view' }); console.log(JSON.stringify(rows.at(-1))); continue; }
             const stood = await G(([id, c, e]) => window.__game.stand(id, c[0], c[1], e[0], e[1]), [id, place.at, h.spot]);
-            await P.pass(0.3);
+            await wait(0.3);
             const pics = [null, null]; pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
             pics[0] = pics[2]; pics[1] = pics[3];
-            const { itsSquares, figure, behind, meanDifference, ...ms } = await measure(page, pics, true), row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, stood, ...ms, there: itsSquares };
+            const { itsSquares, figure, behind, meanDifference, ...ms } = await measure(page, pics, true), row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, stood, ...(a.hold ? { heldAt } : {}), ...ms, there: itsSquares };
+            // held, the two pictures are of one instant: if no square differs by more than 2 of 255, nothing of it is in the picture
+            if (a.hold && itsSquares === 0) row.nothingOfItInThePicture = true;
             rows.push(row); console.log(JSON.stringify(row));
             await G((id) => window.__game.stand(id), id);
           }
         }
-        await P.tap('KeyE');
+        await letGo(); await P.tap('KeyE');
         await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 15);
       }
       if (errors.length) console.log(JSON.stringify({ pageErrors: errors.slice(0, 5) }));
       await page.close();
     }
-    console.log(`MADE OUT from inside the hiding spots, flashlight off, ${a.tier}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, checkersLine: 'squares >= 12 and by >= 16', plan, rows }, null, 1) + '\n');
+    console.log(`MADE OUT from inside the hiding spots, flashlight off, ${a.tier}${a.hold ? ', the night held' : ''}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : '')
+      + (rows.some((r) => r.nothingOfItInThePicture) ? `; nothing of it in the picture: ${rows.filter((r) => r.nothingOfItInThePicture).map((r) => `${r.hide} ${r.who} ${r.metres} m`).join(', ')}` : ''));
+    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', plan, rows }, null, 1) + '\n');
   }
 } finally { await browser.close(); await site.close(); }
 process.exit(0);

@@ -9,10 +9,11 @@
 #   space under it kept). Its nose is east. From the sill (0.5 m) up it is closed to its outline: a box body 2.3 m
 #   high, a cab 2.0 m high, the windscreen and the cab's side windows sunk 3 cm into the faces (painted metal, no
 #   glass). Under the sill it stands on four wheels, each in its arch. The space under it is real and is open at the
-#   east end only, the way the hiding spot looks (the map: "feet, between the wheels"). Along both sides and across
-#   the tail the space is closed 0.3 m in from the outline, behind the wheels, so the van shows a dark gap under its
-#   sill all round; at the four corners a block of the body reaches the floor, or a line could cut a corner under it.
-#   Painted metal.
+#   nose and, on both long sides, between the wheels (the lead's ruling R266 a of Dec 13, 3:27 PM MT; the map's word
+#   for the hiding spot's view is "feet, between the wheels"). A wall 0.3 m in from the outline is kept only behind
+#   each wheel and under the tail; at the four corners a block of the body reaches the floor. So sight passes under
+#   the van below its sill: those lines are the van's own by that ruling, and no line may pass at the sill's height
+#   or higher. Nothing stands on stilts. Painted metal.
 # - The tallest crate (the lead's ruling 3 of Dec 13, 7:25 AM MT): walls of boards 7 cm thick with corner posts and
 #   rails, a lid, open on its south side (the Lamplighter wakes south of it) and empty.
 # - The crate with a loose side (hiding spot H1) and the 2.0 m crate: closed to their outlines, with corner posts,
@@ -26,8 +27,16 @@
 ROUGH = True
 MOULDINGS = ('skirting',)
 SURFACES = {'wood': 'boards'}
-# One small night light over the door a creature comes in by (README, Lamps).
-LAMPS = [{'kind': 'night', 'door': 'D1'}]
+# One small night light over the door a creature comes in by (README, Lamps), and a second over the door to the
+# storage room, D6 (the lead's ruling R263 of Dec 13, 3:27 PM MT; README, Lamps: a second only by the lead's ruling):
+# the room has no window, and the crate with a loose side (hiding spot H1) looks south along the east wall with the
+# first light 10 m off, so its view with the flashlight off was all but black. The second light's pool lies on the
+# floor at D6, 4 m in front of the crate and behind what stands east of the van's nose. It hangs where the builder
+# hangs a night light over that door (11.69, 5.0), but 0.5 m higher, at 3.5 m: the same ruling asks that 6 in 100 of
+# that view be brighter than 16 of 255 on both Play settings, and over the door's head (3.0 m) it gave 5.6 on the
+# Quest setting. A lamp's strength is set by what it gives the floor straight under it (the config's, not this
+# file's), so a higher one throws a wider pool: 6.6 and 8.1 in 100 at 3.5 m (MEASURED Dec 13 on the build machine).
+LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}]
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
 OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough'}
 
@@ -332,7 +341,7 @@ def van(R, f):
         if side:
             return x < ra or x > fb                        # under the sill: the four corners reach the floor
         if z < z0 + deep + wall or z > z1 - deep - wall:
-            return x > tail                                # the walls behind the wheels, along both sides
+            return x > tail and not (rb < x < fa)          # the walls behind the wheels only: open between the wheels (R266 a)
         return tail < x < tail + wall                      # the wall under the tail; east of it the space under the van
 
     cells(R, 'metal', xs, ys, zs, full, keep)

@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 43785,
+  "bytes": 43819,
   "cells": [
    20,
    7,
@@ -12,8 +12,8 @@
    30
   ],
   "one": "rooms/lobby_air.exr",
-  "room_sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
-  "sha256": "ab189125f00f715ecd78ca9eef4dc0b70e63f287ffe1038f18427bd9b8e69fe7",
+  "room_sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
+  "sha256": "848cb9ca36dc7752df98771df5472a07847d27af9a5900020c3a52c9e0de0dd7",
   "size": [
    20,
    6.41667,
@@ -27,20 +27,21 @@
   "settee_post",
   "ticket_desk"
  ],
- "bytes": 508920,
+ "bytes": 522680,
  "cover": 0.3,
  "file": "rooms/lobby.glb",
  "light": {
-  "bytes": 906659,
+  "bytes": 934623,
   "one": "rooms/lobby_light.exr",
-  "room_sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
+  "room_sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
   "samples": 64,
-  "sha256": "9a2cf335c4667542b89e5328db190ca41b6ff0d433259f4b1e1d705bb2d4ef20",
+  "sha256": "d64ac9632f978c462b2ad5cfb62071633a45712d36262e37dcc7131f96c48a5b",
   "size": 512
  },
  "own": {
   "bench": "rough",
   "camera_bracket": "rough",
+  "coat_ends": "rough",
   "coat_rail": "rough",
   "fire_panel": "rough",
   "settee": "rough",
@@ -72,7 +73,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "83d6e264284b5788c7587a833bc5ca1f8c88d3252a357e8f20daf2b2fe352b1c",
+ "sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
  "shape": {
   "box": [
    20.15,

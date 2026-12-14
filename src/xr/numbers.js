@@ -3,7 +3,7 @@
 // and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
-// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0
+// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0
 // In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
 // "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
 export const XR = {
@@ -80,6 +80,29 @@ export const XR = {
     dim: 0.25,         // only where config/rules.json has no `stage.hide.dim` (it comes with night-07): how black the pane in the opening is (0 clear, 1 black)
     leanFrom: 0.2,     // m from the body to the head in there: the picture starts to darken (there is no room to lean)
     leanTo: 0.35,      // m: black, before the head could reach the shell
+    eye: true,         // (R250, the lead, Dec 13, 12:31 PM MT) the eye in a hiding spot is at the spot's own height, whatever the player's:
+                       // at getting in, under the black that is there already, the rig is raised or lowered once by the spot's eye height
+                       // less the head's height (the head's at the last step of getting in, not the standing height the rig keeps: it holds
+                       // for a seated player, and what is seen when the black lifts is what the page measures). Inside, the head moves the
+                       // eye one to one: never pinned, never slowed. At getting out, under that black, the rig goes back.
+                       // The spot's eye height: what the game's own hide carries (`eye` at `gb.hides[i]`, R251, night-23: the map's own
+                       // where it has one, as H2 lying at 0.3 m, else the rules' standing or crouching eye). The map's word for the
+                       // posture is not asked here (R256). A game whose hides carry no height gets the rules' standing eye (`hand.eye`).
+                       // false (or ?xrhideeye=0 in the address) turns it off: the eye in a standing spot is then the player's own, and a
+                       // low spot (its eye at the rules' crouching eye or under) lowers the rig by the rules' share of the player's standing height, as before xr-28.
+                       // How the jump in height under black and a floor that is not the real one feel is UNKNOWN: nobody on the build has a headset
+    riseFrom: 0.2,     // m the head has risen over, or sunk under, the spot's eye height: the picture starts to darken (as far as the lean)
+    riseTo: 0.35,      // m: black. Nearer where the spot has less room: the picture is black `clear` before the eye reaches what is
+                       // over it or the floor, and starts to darken at the same share of that (riseFrom / riseTo). What is over the
+                       // eye in a spot is the game's own number (`roof` of its hide, from data/map.json: R264, night-24; H2: 0.5 m,
+                       // the sill of the delivery van). A roof that is not over the spot's eye by more than `clear` is not used
+    clear: 0.07,       // m: the eye draws from 0.05 m into the picture; black comes this far before a roof or the floor
+    handFloor: 0.05,   // m over the game's floor (the lead's ruling of Dec 13, 2:37 PM MT): while a hiding spot has lowered the rig, a hand,
+                       // what it holds and the flashlight's light are drawn no lower than this. A player who stands while the game has
+                       // the eye low (lying under the van at 0.3 m, the rig 1.4 m down) holds the hands under the game's floor: there a
+                       // hand is lost, and so is the light. So the hand rests on the ground, as a lying person's does. Only the height is
+                       // held: nothing sideways, and over this height the hand follows the player one to one. It is the lowest corner
+                       // of the hand's shape that is held to it (hands.js). Out of a spot, and in one that raises the rig, nothing is done
     turn: true,        // on getting in, under the black, the head is turned to look out of the opening (the page turns its view the same way).
                        // The switch for it is the game's: `stage.hide.turn` in config/rules.json, the row "Turn to the way out on hiding" of
                        // the tuning panel and of the board in the headset (R66, R73); the page reads the same field. This one is only the
@@ -139,6 +162,7 @@ export function readOptions(search = (typeof location !== 'undefined' ? location
   if (p.get('xredge') === '1') XR.edge.on = true;
   if (p.get('xrbuzz') === '0') XR.buzz.on = false;
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
+  if (p.get('xrhideeye') === '0') XR.hide.eye = false;
   if (p.get('xrprobeglide') === '1') XR.probe.glide = true;
   // the check's short walk only: a walk of a few pictures cannot hold a place for 200
   for (const k of ['hold', 'black', 'rise']) { const v = p.get('xrprobe' + k); if (v !== null && v !== '' && Number.isInteger(+v) && +v >= (k === 'hold' ? 1 : 0)) XR.probe[k] = +v; }

@@ -30,6 +30,11 @@ ROUGH = True
 # 1.77 m up, 1.2 m long, between two posts 5 cm inside the outline's ends (z 35.25 and 36.45), each on a foot bar that
 # lies east to west on the floor. The hidden player stands 30 cm east of the rail's line (33.4, 35.85), between the
 # posts; nothing of the piece is nearer than 0.33 m to an eye 1.62 m up there. It joins `wood`.
+# The cloakroom's two ends (the lead's ruling R255, Dec 13, 1:30 PM MT: the ends never change with the night, so they
+# are the room's): a plain board of `wood` at the north end and at the south end of the map's outline, each from the
+# east wall (the outline's east side) to x 32.96, from the floor to 1.75 m, 2 cm thick, inside the outline. They stop
+# the lines that passed through the ends of the piece; the west side stays open (the way in, and the look-out of H21).
+# Each board stands 0.5 cm clear of the nearer post's foot bar and 0.8 cm clear of the post.
 # The round settee (the map's `settee`: a circle 1.1 m across the half, 1.0 m high; row 17 of the table), shaped so
 # that it reads as a seat (the lead's word of Dec 13, 12:38 AM MT: as one turned shape it read as a plinth under the
 # urn). A frame in `wood`: eight turned feet 15 cm tall, a rail round the seat's foot, a cap round the top of the
@@ -37,9 +42,13 @@ ROUGH = True
 # deep with a rounded front and its two ends drawn in, so that a seam shows between two cushions; eight back cushions
 # over them that lean in to the cap; and four low padded arms, 20 cm wide, that lie on every second seam, so that the
 # ring is four seats for two. The floor shows under the rail between the feet. Its top ends where the pedestal begins.
-# The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16): one turned shape in
-# `plaster`, for stone, from the settee's top up: a round pedestal with a foot and a cap, and on it an urn with a
-# foot, a body, a neck, a lip and a lid, 2.40 m at its tip. Nothing of it is wider than the map's circle.
+# The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16), in `plaster`, for
+# stone (the lead's ruling of Dec 13, 11:53 AM MT): the pedestal is a twelve-sided plinth closed to the map's circle
+# from the floor to 1.75 m (its corners on the circle, its flats 1.2 cm inside it at their middle), so that it stops
+# sight as the map says. Its lower metre stands inside the settee. Above the settee each flat has a panel sunk
+# 1.5 cm (0.12 m wide, 1.14 to 1.61 m up); the bands left standing under and over the panels are its foot and its
+# cap: nothing may stand prouder than the circle, and nothing may lie deeper than 3 cm inside it. On the plinth's
+# top, the urn as before but lower (a foot, a body, a neck, a lip and a lid), 2.40 m at its tip.
 # The ticket desk (the map's `ticket_desk`: 3.8 by 0.8 m, 1.1 m high; row 18), in `wood`: a carcass on a plinth, a
 # top 6 cm thick over the whole outline at the map's height (the game stands its bell N27 on it), five raised panels
 # and a skirting board on the south face, where a visitor stands. The staff's side, to the north, is a plain face
@@ -47,7 +56,7 @@ ROUGH = True
 # The bench (the map's `bench_l`: 2.8 by 0.55 m, 0.5 m high; row 22), in `wood`: a seat board at the map's height on
 # three board legs with a rail between them.
 OWN_FURNITURE = ('coats', 'settee', 'settee_post', 'ticket_desk', 'bench_l')
-OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'settee': 'rough', 'urn': 'rough',
+OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'coat_ends': 'rough', 'settee': 'rough', 'urn': 'rough',
        'ticket_desk': 'rough', 'bench': 'rough'}
 
 
@@ -104,6 +113,42 @@ def pad(R, mat, name, grid, inside, keep):
             want = tuple(sum(ns[a][b][q] for a, b in idx) for q in range(3))
             R['S'].quad(mat, [grid[a][b] for a, b in idx], [(u + off[0], v + off[1]) for u, v in lay], want,
                         ns=[ns[a][b] for a, b in idx], lay=lay, patch=name)
+
+
+def plinth(R, g, seat):
+    """The urn's pedestal as a twelve-sided plinth closed to the map's circle up to LINE, and the urn on it (the head
+    of this file). g: the map's circle and height; seat: the settee's top, under which the plinth is plain."""
+    cx, cz, q, top = g['cx'], g['cy'], g['r'], g['h']
+    assert q >= 0.35 and top >= 2.4 and seat < LINE - 0.5, 'the plinth is made for the map\'s circle of 0.35 m and height of 2.4 m'
+    P, sides, sunk, half, lo, hi = 'plaster', 12, 0.015, 0.06, seat + 0.14, LINE - 0.14
+    keep = lambda p: math.hypot(p[0] - cx, p[2] - cz) <= q + 1e-9 and -1e-9 <= p[1] <= top + 1e-9      # inside the map's circle and height
+    for i in range(sides):
+        t0, t1 = 2 * math.pi * i / sides, 2 * math.pi * (i + 1) / sides
+        tm = (t0 + t1) / 2
+        n = (math.cos(tm), 0.0, math.sin(tm))                # out of this flat
+        a, b = (cx + q * math.cos(t0), cz + q * math.sin(t0)), (cx + q * math.cos(t1), cz + q * math.sin(t1))
+        wide = math.hypot(b[0] - a[0], b[1] - a[1])
+        fr = [0.0, 0.5 - half / wide, 0.5 + half / wide, 1.0]
+        ys = [0.0, lo, hi, LINE]
+        pt = lambda f, y, d=0.0: (a[0] + (b[0] - a[0]) * f - n[0] * d, y, a[1] + (b[1] - a[1]) * f - n[2] * d)
+        # seen from outside with the height up, a runs to b from right to left or left to right; the face() below
+        # takes its facing from `want`, so the order round the face does not matter
+        for c in range(3):
+            for r in range(3):
+                if (c, r) != (1, 1):
+                    face(R, P, 'plinth', [pt(fr[c], ys[r]), pt(fr[c + 1], ys[r]), pt(fr[c + 1], ys[r + 1]), pt(fr[c], ys[r + 1])], n, keep)
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[2], lo, sunk), pt(fr[2], hi, sunk), pt(fr[1], hi, sunk)], n, keep)        # the panel
+        s = ((b[0] - a[0]) / wide, 0.0, (b[1] - a[1]) / wide)   # along the flat, from a to b
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[1], lo), pt(fr[1], hi), pt(fr[1], hi, sunk)], s, keep)                    # its four sides
+        face(R, P, 'plinth', [pt(fr[2], lo, sunk), pt(fr[2], lo), pt(fr[2], hi), pt(fr[2], hi, sunk)], (-s[0], 0.0, -s[2]), keep)
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[2], lo, sunk), pt(fr[2], lo), pt(fr[1], lo)], (0.0, 1.0, 0.0), keep)
+        face(R, P, 'plinth', [pt(fr[1], hi, sunk), pt(fr[2], hi, sunk), pt(fr[2], hi), pt(fr[1], hi)], (0.0, -1.0, 0.0), keep)
+    # the plinth's top: twelve-sided as the plinth is (the builder's lathe starts its ring where this one does)
+    R['lathe'](P, (cx, LINE, cz), R['AY'], [(q, 0.0), (0.13, 0.0)], sides, False)
+    k = (top - LINE) / 0.80                                   # the urn as it was (0.80 m tall), now this much lower
+    urn = [(0.13, 0.60), (0.13, 0.63), (0.07, 0.68), (0.07, 0.72), (0.20, 0.80), (0.30, 0.94), (q - 0.02, 1.08),                   # its foot and body
+           (0.27, 1.19), (0.15, 1.25), (0.14, 1.29), (0.21, 1.33), (0.21, 1.35), (0.07, 1.38), (0.0, 1.40)]                         # shoulder, neck, lip, lid
+    R['lathe'](P, (cx, LINE, cz), R['AY'], [(r, (y - 0.60) * k) for r, y in urn], 16)
 
 
 def settee(R, f, q):
@@ -171,6 +216,42 @@ def flat(R, mat, name, grid, want, keep):
         run += g
 
 
+THIN, WIDE = 0.12, 0.16    # a face narrower than THIN is laid out WIDE in the light sheet, so that it has texels of its own (metres)
+LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
+
+
+def face(R, mat, name, pts, want, ok):
+    """A flat four-cornered face (pts: round it, the first side along its foot) in the patch `name`. A side shorter
+    than THIN is laid out WIDE in the light sheet. ok(p) says whether a corner lies inside its piece's outline and
+    height."""
+    dist = lambda a, b: math.sqrt(sum((a[q] - b[q]) ** 2 for q in range(3)))
+    for p in pts:
+        assert ok(p), '%s leaves its outline at %r' % (name, (p,))
+    w, hgt = dist(pts[0], pts[1]), dist(pts[0], pts[3])
+    lw, lh = (WIDE if w < THIN else w), (WIDE if hgt < THIN else hgt)
+    cu, cv, off = place(name, mat, lw, lh)
+    lay = [(cu, cv), (cu + lw, cv), (cu + lw, cv + lh), (cu, cv + lh)]
+    tex = [(off[0], off[1]), (w + off[0], off[1]), (w + off[0], hgt + off[1]), (off[0], hgt + off[1])]
+    R['S'].quad(mat, pts, tex, want, lay=lay, patch=name)
+
+
+def ends(R, f, rx, za, zb):
+    """The cloakroom's two ends (R255; the head of this file). f: the map's piece `coats`; rx: the rail's line;
+    za, zb: where its two posts stand."""
+    x0, x1, z0, z1 = f['x0'] + 0.06, f['x1'], f['y0'], f['y1']
+    t, top, post, bar = 0.02, LINE, 0.022, 0.025
+    assert abs(x1 - (max(r[2] for r in R['ROOM']['rects'] if r[1] <= z0 and z1 <= r[3]) - R['T'])) < 1e-6, 'the east wall stands at the outline\'s east side'
+    assert abs(x0 - 32.96) < 1e-6 and top <= f['h'] and x0 < rx - post
+    assert za - bar - (z0 + t) > 0.004 and (z1 - t) - (zb + bar) > 0.004, 'a board stands clear of the post\'s foot bar'
+    ok = lambda p: f['x0'] - 1e-9 <= p[0] <= f['x1'] + 1e-9 and z0 - 1e-9 <= p[2] <= z1 + 1e-9 and -1e-9 <= p[1] <= f['h'] + 1e-9
+    for k, (a, b) in enumerate(((z0, z0 + t), (z1 - t, z1))):            # the board between z = a and z = b
+        name = 'coat end %d' % k
+        face(R, 'wood', name, [(x1, 0.0, a), (x0, 0.0, a), (x0, top, a), (x1, top, a)], (0.0, 0.0, -1.0), ok)      # its north face
+        face(R, 'wood', name, [(x0, 0.0, b), (x1, 0.0, b), (x1, top, b), (x0, top, b)], (0.0, 0.0, 1.0), ok)       # its south face
+        face(R, 'wood', name, [(x0, 0.0, a), (x0, 0.0, b), (x0, top, b), (x0, top, a)], (-1.0, 0.0, 0.0), ok)      # its west edge
+        face(R, 'wood', name, [(x0, top, a), (x0, top, b), (x1, top, b), (x1, top, a)], (0.0, 1.0, 0.0), ok)       # its top
+
+
 def pieces(R):
     tube, T = R['tube'], R['T']
     W = 'wood'
@@ -200,17 +281,14 @@ def pieces(R):
         R['lathe'](W, (rx, 0.0, pz), R['AY'], [(0.022, 0.0), (0.022, h - 0.012), (0.0, h)], 8)        # a post
         blk(rx - 0.18, 0.0, pz - 0.025, rx + 0.18, 0.04, pz + 0.025, 'y')                               # its foot
     tube(W, (rx, 1.77, za), (rx, 1.77, zb), 0.016, 8, '')                                              # the rail
+    ends(R, f, rx, za, zb)                                                                             # its two ends (R255)
     # the round settee (row 17) and the urn on its pedestal (row 16)
     P = 'plaster'
     f, g = R['furn']('settee'), R['furn']('settee_post')
     assert abs(f['cx'] - g['cx']) < 1e-6 and abs(f['cy'] - g['cy']) < 1e-6, 'the urn stands at the settee\'s middle'
     r, h, q = f['r'], f['h'], g['r']
     settee(R, f, q)
-    top = g['h']
-    R['lathe'](P, (g['cx'], h, g['cy']), R['AY'],
-               [(q - 0.02, 0.0), (q - 0.02, 0.07), (q - 0.09, 0.11), (q - 0.09, 0.50), (q - 0.04, 0.54), (q - 0.04, 0.60),      # the pedestal
-                (0.13, 0.60), (0.13, 0.63), (0.07, 0.68), (0.07, 0.72), (0.20, 0.80), (0.30, 0.94), (q - 0.02, 1.08),             # the urn's foot and body
-                (0.27, 1.19), (0.15, 1.25), (0.14, 1.29), (0.21, 1.33), (0.21, 1.35), (0.07, top - h - 0.02), (0.0, top - h)], 16)   # shoulder, neck, lip, lid
+    plinth(R, g, h)
     # the ticket desk (row 18): the visitor's side is the south face
     f = R['furn']('ticket_desk')
     x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
