@@ -507,7 +507,16 @@ say(errors.length === 0 && !stoppedAt, 'no page error', `${errors.length} errors
 
 // ---- measures: how far the hand was held out, read from the page (no bar) ----
 if (HIDES_ONLY && BREAK_ALL) { const L = done.nights.find((q) => q.last);
-  measure(`(--breakall) the last night was told to break all ${nav.jobs.length} faults, one a second from 2 s on, as this check did before 5257a9e: ${L?.broke ? `${L.broke.length} of ${nav.jobs.length} were broken when its hiding spots were done (${L.broke.join(', ') || 'none'})` : 'the night did not get that far'}; page errors in the whole run: ${errors.length}`); }
+  // the rules' way of picking, played again on the order in which the faults broke: at which pick was their list empty (the case of R274)?
+  const wingOf = Object.fromEntries(nav.jobs.map((j) => [j.code, j.wing])), empty = []; let picked = new Set(), used = new Set(), lastWing = null, fits = true;
+  for (const [k, c] of (L?.broke ?? []).entries()) {
+    let cand = nav.jobs.filter((j) => !picked.has(j.code) && !used.has(j.wing));
+    if (!cand.length) { used = new Set([lastWing]); cand = nav.jobs.filter((j) => !picked.has(j.code) && !used.has(j.wing)); }
+    if (!cand.length) { used = new Set(); cand = nav.jobs.filter((j) => !picked.has(j.code)); empty.push(`${k + 1} (${c}, in the wing of the one before: ${wingOf[c]})`); }
+    if (!cand.some((j) => j.code === c)) fits = false;
+    picked.add(c); used.add(wingOf[c]); lastWing = wingOf[c];
+  }
+  measure(`(--breakall) the last night was told to break all ${nav.jobs.length} faults, one a second from 2 s on, as this check did before 5257a9e: ${L?.broke ? `${L.broke.length} of ${nav.jobs.length} were broken when its hiding spots were done (${L.broke.join(', ') || 'none'})` : 'the night did not get that far'}; the rules' list of faults to pick from was empty at ${L?.broke ? (empty.length ? `pick ${empty.join(', ')}` : 'no pick') : 'an unknown pick'}${fits ? '' : ' (the order read does not fit the rules\' way of picking: not to be relied on)'} (worked out by playing the wings rule of src/sim/night.js again on the order in which the faults broke; that is the case that once threw); page errors in the whole run: ${errors.length}`); }
 if (HIDES_ONLY) measure(`the hiding spots alone (${ONLY ? `--only ${ONLY.join(',')}` : '--hides'}): the lines of the faults, the light switches, the lures, the things to throw and the knock were not run and are not said`);
 const kinds = [['faults', done.job], ['hiding spots', done.hide], ['light switches', done.switch], ['lures', done.lure], ['things to throw', done.throw]];
 for (const [word, L] of kinds) { const g = outOf(L); if (g.length) measure(`${word}: the hand was held out ${Math.min(...g.map((q) => q.out)).toFixed(2)} to ${Math.max(...g.map((q) => q.out)).toFixed(2)} m from the middle of the body (the most: ${most(L)}), over ${g.length} used`); }
