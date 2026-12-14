@@ -1,0 +1,343 @@
+{
+ "tier": "quest",
+ "camera": "C9",
+ "picture": {
+  "width": 1280,
+  "height": 720
+ },
+ "places": [
+  {
+   "place": "in front",
+   "at": [
+    8.67,
+    6.67
+   ],
+   "metres": 4,
+   "degreesOffItsDir": 0,
+   "on": {
+    "step": 15,
+    "red": 87,
+    "patches": [
+     87
+    ],
+    "box": [
+     634,
+     389,
+     645,
+     398
+    ]
+   },
+   "dark": {
+    "step": 16,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  },
+  {
+   "place": "from one side",
+   "at": [
+    11.5,
+    6
+   ],
+   "metres": 3.5,
+   "degreesOffItsDir": 45,
+   "on": {
+    "step": 17,
+    "red": 98,
+    "patches": [
+     98
+    ],
+    "box": [
+     635,
+     390,
+     644,
+     399
+    ]
+   },
+   "dark": {
+    "step": 24,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  },
+  {
+   "place": "from the other side",
+   "at": [
+    6.5,
+    9.5
+   ],
+   "metres": 5,
+   "degreesOffItsDir": 45,
+   "on": {
+    "step": 25,
+    "red": 54,
+    "patches": [
+     54
+    ],
+    "box": [
+     636,
+     386,
+     643,
+     392
+    ]
+   },
+   "dark": {
+    "step": 32,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  },
+  {
+   "place": "from under it",
+   "at": [
+    10.65,
+    8.65
+   ],
+   "metres": 1.2,
+   "degreesOffItsDir": 0,
+   "on": {
+    "step": 33,
+    "red": 275,
+    "patches": [
+     275
+    ],
+    "box": [
+     630,
+     379,
+     649,
+     400
+    ]
+   },
+   "dark": {
+    "step": 40,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  },
+  {
+   "place": "place 1 of the sheet",
+   "at": [
+    8.13,
+    2.54
+   ],
+   "metres": 7.73,
+   "degreesOffItsDir": 19,
+   "on": {
+    "step": 41,
+    "red": 24,
+    "patches": [
+     24
+    ],
+    "box": [
+     637,
+     379,
+     642,
+     383
+    ]
+   },
+   "dark": {
+    "step": 48,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  },
+  {
+   "place": "place 2 of the sheet",
+   "at": [
+    5.27,
+    8.98
+   ],
+   "metres": 6.25,
+   "degreesOffItsDir": 40,
+   "on": {
+    "step": 49,
+    "red": 30,
+    "patches": [
+     30
+    ],
+    "box": [
+     637,
+     383,
+     642,
+     387
+    ]
+   },
+   "dark": {
+    "step": 56,
+    "red": 0,
+    "patches": [],
+    "box": null
+   }
+  }
+ ],
+ "lights": [
+  {
+   "code": "C1",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    25.5,
+    4.905,
+    30.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C2",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    40.5,
+    7.905,
+    29.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C3",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    0.5,
+    4.905,
+    27.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C4",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    19.5,
+    4.905,
+    30.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C5",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    43.5,
+    4.905,
+    28.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C6",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    59.5,
+    4.905,
+    39.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C7",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    59.5,
+    2.605,
+    11.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C8",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    13.5,
+    3.205,
+    9.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  },
+  {
+   "code": "C9",
+   "on": true,
+   "as": "the night's light under its box",
+   "at": [
+    11.5,
+    3.905,
+    9.5
+   ],
+   "size": [
+    0.08,
+    0.05,
+    0.08
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "the player could stand in front of the camera, on both sides of it and under it",
+   "ok": true,
+   "notTaken": []
+  },
+  {
+   "check": "with the light on, every place shows red",
+   "ok": true,
+   "redPixels": "in front 87; from one side 98; from the other side 54; from under it 275; place 1 of the sheet 24; place 2 of the sheet 30"
+  },
+  {
+   "check": "with the light on, the red of every place is ONE patch: no two red marks side by side",
+   "ok": true,
+   "patches": "in front 87; from one side 98; from the other side 54; from under it 275; place 1 of the sheet 24; place 2 of the sheet 30"
+  },
+  {
+   "check": "in its dark part no place shows any red",
+   "ok": true,
+   "redPixels": "in front 0; from one side 0; from the other side 0; from under it 0; place 1 of the sheet 0; place 2 of the sheet 0"
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

@@ -9,7 +9,7 @@
    180
   ],
   "D2": [
-   90,
+   170,
    180
   ],
   "D3": [
@@ -44,14 +44,14 @@
     20.325,
     10.265
    ],
-   "standsAt": 90,
+   "standsAt": 170,
    "angles": [
     {
      "degrees": 90,
      "freeCellsInside": 6,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.263,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -59,7 +59,7 @@
      "freeCellsInside": 10,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.262,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -67,7 +67,7 @@
      "freeCellsInside": 7,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.262,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -75,7 +75,7 @@
      "freeCellsInside": 7,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.26,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -83,7 +83,7 @@
      "freeCellsInside": 9,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.256,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -91,7 +91,7 @@
      "freeCellsInside": 8,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.25,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -99,7 +99,7 @@
      "freeCellsInside": 8,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.241,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -107,7 +107,7 @@
      "freeCellsInside": 7,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.23,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -115,7 +115,7 @@
      "freeCellsInside": 7,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.216,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -123,7 +123,7 @@
      "freeCellsInside": 6,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.201,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -131,7 +131,7 @@
      "freeCellsInside": 6,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.183,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -139,7 +139,7 @@
      "freeCellsInside": 6,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.163,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -147,7 +147,7 @@
      "freeCellsInside": 5,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.142,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -155,7 +155,7 @@
      "freeCellsInside": 5,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.119,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -163,7 +163,7 @@
      "freeCellsInside": 3,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.095,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -171,7 +171,7 @@
      "freeCellsInside": 2,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.069,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -179,39 +179,56 @@
      "freeCellsInside": 0,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.043,
-     "over": true,
-     "clear": false
+     "inFrontOfIt": true,
+     "clear": true
     },
     {
      "degrees": 175,
      "freeCellsInside": 0,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0.016,
-     "over": true,
-     "clear": false
+     "inFrontOfIt": true,
+     "clear": true
     },
     {
      "degrees": 180,
      "freeCellsInside": 0,
      "nearest": "red leaf at x 20, north wall",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     }
    ],
-   "clearAt": [],
+   "clearAt": [
+    170,
+    175
+   ],
    "clearOfTheFloorAt": [
     170,
     175,
     180
    ],
-   "clearOfBuiltThingsAt": [
+   "touchesNothingAt": [
     90,
     95,
     100,
     105,
-    110
-   ]
+    110,
+    115,
+    120,
+    125,
+    130,
+    135,
+    140,
+    145,
+    150,
+    155,
+    160,
+    165,
+    170,
+    175
+   ],
+   "standsClearNow": true
   },
   {
    "leaf": "D12 west",
@@ -226,7 +243,7 @@
      "freeCellsInside": 6,
      "nearest": "jackal_w",
      "metres": 0.357,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -234,7 +251,7 @@
      "freeCellsInside": 10,
      "nearest": "jackal_w",
      "metres": 0.298,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -242,7 +259,7 @@
      "freeCellsInside": 7,
      "nearest": "jackal_w",
      "metres": 0.241,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -250,7 +267,7 @@
      "freeCellsInside": 5,
      "nearest": "jackal_w",
      "metres": 0.185,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -258,7 +275,7 @@
      "freeCellsInside": 4,
      "nearest": "jackal_w",
      "metres": 0.13,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -266,7 +283,7 @@
      "freeCellsInside": 3,
      "nearest": "jackal_w",
      "metres": 0.078,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -274,7 +291,7 @@
      "freeCellsInside": 2,
      "nearest": "jackal_w",
      "metres": 0.029,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -282,7 +299,7 @@
      "freeCellsInside": 1,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -290,7 +307,7 @@
      "freeCellsInside": 1,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -298,7 +315,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -306,7 +323,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -314,7 +331,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -322,7 +339,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -330,7 +347,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -338,7 +355,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -346,7 +363,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -354,7 +371,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -362,7 +379,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -370,7 +387,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_w",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     }
    ],
@@ -387,7 +404,7 @@
     175,
     180
    ],
-   "clearOfBuiltThingsAt": [
+   "touchesNothingAt": [
     90,
     95,
     100,
@@ -395,7 +412,8 @@
     110,
     115,
     120
-   ]
+   ],
+   "standsClearNow": false
   },
   {
    "leaf": "D12 east",
@@ -410,7 +428,7 @@
      "freeCellsInside": 6,
      "nearest": "jackal_e",
      "metres": 0.357,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -418,7 +436,7 @@
      "freeCellsInside": 10,
      "nearest": "jackal_e",
      "metres": 0.298,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -426,7 +444,7 @@
      "freeCellsInside": 7,
      "nearest": "jackal_e",
      "metres": 0.241,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -434,7 +452,7 @@
      "freeCellsInside": 5,
      "nearest": "jackal_e",
      "metres": 0.185,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -442,7 +460,7 @@
      "freeCellsInside": 4,
      "nearest": "jackal_e",
      "metres": 0.13,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -450,7 +468,7 @@
      "freeCellsInside": 3,
      "nearest": "jackal_e",
      "metres": 0.078,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -458,7 +476,7 @@
      "freeCellsInside": 2,
      "nearest": "jackal_e",
      "metres": 0.029,
-     "over": false,
+     "inFrontOfIt": false,
      "clear": false
     },
     {
@@ -466,7 +484,7 @@
      "freeCellsInside": 1,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -474,7 +492,7 @@
      "freeCellsInside": 1,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -482,7 +500,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -490,7 +508,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -498,7 +516,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -506,7 +524,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -514,7 +532,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -522,7 +540,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -530,7 +548,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -538,7 +556,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -546,7 +564,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     },
     {
@@ -554,7 +572,7 @@
      "freeCellsInside": 0,
      "nearest": "jackal_e",
      "metres": 0,
-     "over": true,
+     "inFrontOfIt": true,
      "clear": false
     }
    ],
@@ -571,7 +589,7 @@
     175,
     180
    ],
-   "clearOfBuiltThingsAt": [
+   "touchesNothingAt": [
     90,
     95,
     100,
@@ -579,7 +597,8 @@
     110,
     115,
     120
-   ]
+   ],
+   "standsClearNow": false
   }
  ]
 }

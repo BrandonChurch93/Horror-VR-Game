@@ -108,7 +108,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // ---- the boxes: how many there are is known before any is made
   const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 3 + LINKS + 1, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -262,11 +262,13 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   held.updateMatrixWorld = function (force) { if (carried && held.visible) placeCopy(carried.code, held.position.x, held.position.y - carried.copy.half, held.position.z); world.call(this, force); };
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
-  // The light is two bars crossed through the box, so that a small red square shows on each of its four sides, whichever way
-  // the camera looks (R202; it was one bar from north to south, and nothing of it showed from the east or the west).
+  // The light is ONE small box under the middle of the camera's box (R202, mail 239): it shows from in front, from each side and
+  // from under it, and from no place as two red marks side by side. (It was two bars crossed through the box, which showed one
+  // red square on each of the four sides, and so two side by side from any place that sees two sides.)
+  const LIGHT = [0.08, 0.05, 0.08], CAMBOX = [0.2, 0.14, 0.2];        // a stand-in's sizes, not numbers of the kit
   const cams = map.cams.map((c) => {
-    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), leds = [B.add([0.05, 0.05, 0.22], '#ff2020', 1), B.add([0.22, 0.05, 0.05], '#ff2020', 1)];
-    return { code: c.code, b, leds, x: c.x, y: c.h, z: c.y, on: true, put: null };
+    const b = B.add(CAMBOX, '#2c2c30', 0.03), led = B.add(LIGHT, '#ff2020', 1);
+    return { code: c.code, b, led, x: c.x, y: c.h, z: c.y, on: true, put: null, flat: null };
   });
 
   // ---- what the rooms draw themselves (own.js): the box is left out and the tell-tale is a flat mark on the wall, or the box
@@ -293,9 +295,10 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     }
     for (const c of cams) {
       const l = left.by.get(c.code);
-      // the light: with a body of the room's, one flat mark where the record says; else the two bars crossed through the night's box
-      c.put = l ? (on) => { flat(c.leds[0], MARK.camera, l, on); B.place(c.leds[1], 0, 0, 0, { shown: false }); }
-        : (on) => { B.size[c.leds[0]] = [0.05, 0.05, 0.22]; for (const k of c.leds) B.place(k, c.x, c.y - 0.03, c.z, { shown: on }); };
+      // the light: with a body of the room's, one flat mark where the record says; else the one box under the night's box
+      c.flat = l?.tell ? l : null;
+      c.put = l ? (on) => flat(c.led, MARK.camera, l, on)
+        : (on) => { B.size[c.led] = LIGHT; B.place(c.led, c.x, c.y - (CAMBOX[1] + LIGHT[1]) / 2, c.z, { shown: on }); };
       B.place(c.b, c.x, c.y, c.z, { shown: !l }); c.put(c.on);
     }
     // a noise maker the room shapes itself: the night draws nothing of its own for it at home, unless the hand can take from it (then
@@ -480,5 +483,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
   return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+    cameras: () => cams.map((c) => (left.by.has(c.code)
+      ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
+      : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
     leaveTo, owned: () => ({ things: [...left.by.keys()], fittings: { ...left.fittings } }) };
 }

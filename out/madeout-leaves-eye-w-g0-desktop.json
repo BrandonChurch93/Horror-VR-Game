@@ -1,0 +1,235 @@
+{
+ "tier": "desktop",
+ "sets": [
+  [
+   "stage.leaf.glass",
+   0
+  ]
+ ],
+ "held": true,
+ "leaves": "D3,D12",
+ "standing": "",
+ "madeOn": "bd140ef",
+ "command": "node tools/madeout.mjs --leaves D3,D12 --who listener --at 3,6 --hold --eyeoff -0.3 --tag eye-w-g0 --set stage.leaf.glass=0 --tier desktop",
+ "leaf": {
+  "stands": {
+   "D1": [
+    180,
+    180
+   ],
+   "D2": [
+    170,
+    180
+   ],
+   "D3": [
+    180,
+    180
+   ],
+   "D4": [
+    180,
+    180
+   ],
+   "D5": [
+    180,
+    180
+   ],
+   "D10": [
+    180,
+    180
+   ],
+   "D11": [
+    180,
+    180
+   ],
+   "D12": [
+    90,
+    90
+   ]
+  },
+  "pushed": 90,
+  "near": 1,
+  "watch": 3,
+  "beside": 0.1,
+  "open": 0.25,
+  "shut": 0.6,
+  "glass": 0.08
+ },
+ "checkersLine": "squares >= 12 and by >= 16",
+ "secondReading": "squares >= 12 and strongest12 >= 16",
+ "forStep8": "(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)",
+ "rows": [
+  {
+   "place": "D3 shut, from corridor, 3 m behind, the eye 0.3 m west of the middle line",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "eyeMetresEastOfTheMiddleLine": -0.3,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    35.7,
+    12.46
+   ],
+   "metres": 5.2,
+   "heldAt": [
+    40,
+    48
+   ],
+   "squares": 51,
+   "by": 36.7,
+   "darker": 0,
+   "strongest12": 87.3,
+   "twelfth": 66.5,
+   "sixteenOrMore": 30,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 93,
+   "figure": 30.59,
+   "behind": 8.11,
+   "meanDifference": 22.48
+  },
+  {
+   "place": "D3 shut, from corridor, 6 m behind, the eye 0.3 m west of the middle line",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "eyeMetresEastOfTheMiddleLine": -0.3,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    35.7,
+    12.46
+   ],
+   "metres": 5.9,
+   "heldAt": [
+    56,
+    64
+   ],
+   "squares": 46,
+   "by": 32.5,
+   "darker": 0,
+   "strongest12": 73.9,
+   "twelfth": 38.5,
+   "sixteenOrMore": 28,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 67,
+   "figure": 29.14,
+   "behind": 8.13,
+   "meanDifference": 21.01
+  },
+  {
+   "place": "D12 shut, from corridor, 3 m behind, the eye 0.3 m west of the middle line",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "eyeMetresEastOfTheMiddleLine": -0.3,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.2,
+    10.46
+   ],
+   "metres": 5.82,
+   "heldAt": [
+    80,
+    88
+   ],
+   "squares": 40,
+   "by": 26.3,
+   "darker": 0,
+   "strongest12": 45,
+   "twelfth": 22.8,
+   "sixteenOrMore": 32,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 71,
+   "figure": 25.86,
+   "behind": 9.39,
+   "meanDifference": 16.5
+  },
+  {
+   "place": "D12 shut, from corridor, 6 m behind, the eye 0.3 m west of the middle line",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "eyeMetresEastOfTheMiddleLine": -0.3,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.2,
+    10.46
+   ],
+   "metres": 8.82,
+   "heldAt": [
+    96,
+    104
+   ],
+   "squares": 20,
+   "by": 24.2,
+   "darker": 0,
+   "strongest12": 31.4,
+   "twelfth": 15.5,
+   "sixteenOrMore": 9,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 25,
+   "figure": 29.65,
+   "behind": 12.56,
+   "meanDifference": 17.09
+  }
+ ]
+}
