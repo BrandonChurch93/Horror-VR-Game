@@ -23,8 +23,11 @@
 // Nothing is taken from what can be shown or left out: before each drawing of the scene the parts of a kind that are
 // shown just then (their room not left out, the part itself not hidden by anyone, standing where it was built) are
 // drawn as ONE mesh, in the order they were drawn in before (room after room by name), and the others not at all. The
-// mesh is the same for every set of parts; only its list of corners differs, and each list is made the first time
-// that set is shown (a few hundred numbers; no program is built for it: the loading step has drawn the mesh).
+// mesh is the same for every set of parts and so is its geometry, made once with room for the corners of every part:
+// for a set, the corners of its parts are written at the front of that one list and the drawing stops after them (a
+// few hundred numbers, sent again only when the set changes). Nothing is made on the graphics card after the loading
+// step: no program (the loading step has drawn the mesh) and no geometry (request R296, Dec 14: each set had a geometry
+// of its own, made at first sight, and a night ended with 20 more geometries than it began with).
 // A part that does not fit (a material of another make, a part that casts a shadow) is left as it is and draws itself.
 // The panes are drawn just before every other glass (a room's roof glass, a fire door's): that is where they were
 // drawn while each was a mesh of its own, because every room with a case comes before the court by name.
@@ -34,12 +37,13 @@ import { ownStandIns } from '../core/play.js';
 
 const GROUPS = ['rooms', 'props'];
 const NAME = 'joined';
-const state = { on: false, across: false, test: true, last: null };
+const state = { on: false, across: false, test: true, last: null, written: 0 };
 // the setting says whether (pipeline.configure)
 export function setJoined(draw) { state.on = !!draw?.join; state.across = !!draw?.join && !!draw?.joinAcross; }
 // tests only: draw every part by itself again without changing the setting, to show the picture is the same (tools/measure.mjs --same)
 // last(): how many joined meshes stood in, in the last drawing of a scene: in its picture, and in its shadow maps
-export const joinedFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last && { ...state.last } };
+// written(): how often a set of corners has been written into a mesh across the rooms since the page began (acrossSet)
+export const joinedFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last && { ...state.last }, written: () => state.written };
 
 const ONE = new THREE.Matrix4();
 const same = (a, b) => { const x = a.elements, y = b.elements; for (let i = 0; i < 16; i++) if (x[i] !== y[i]) return false; return true; };
@@ -229,28 +233,38 @@ function acrossKind(name, group, holder, kept) {
   }
   // the material is made once for a scene and kept when the joins are made again: its programs were built under the loading screen
   const material = kept?.[name] ?? kind.material(list[0].material);
-  const mesh = stand(new THREE.Mesh(new THREE.BufferGeometry(), material), group, `${group.name} ${name}: one mesh`);
+  // the one geometry: every part's points, and a list of corners long enough for all of them (acrossSet fills it)
+  const geometry = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(lists)) geometry.setAttribute(k, a);
+  let ni = 0;
+  for (const c of corners) ni += c.length;
+  geometry.setIndex(new THREE.BufferAttribute(new (nv > 65535 ? Uint32Array : Uint16Array)(ni), 1).setUsage(THREE.DynamicDrawUsage));
+  geometry.setDrawRange(0, 0);
+  const mesh = stand(new THREE.Mesh(geometry, material), group, `${group.name} ${name}: one mesh`);
   mesh.renderOrder = list[0].renderOrder - (kind.before ? 0.001 : 0); mesh.receiveShadow = list[0].receiveShadow; mesh.castShadow = false;
   mesh.layers.mask = list[0].layers.mask;
   mesh.userData.part = name;
   holder.add(mesh);
-  return { name, list, lists, corners, material, mesh, sets: new Map(), wide: nv > 65535 };
+  return { name, list, corners, material, mesh, sets: new Map(), bits: 0 };
 }
-// the mesh of one set of a kind's parts (a bit for each part), made the first time that set is shown
+// The kind's mesh made to show one set of its parts (a bit for each part): the corners of those parts, in the order of
+// the parts, at the front of the one list, and the drawing stopped after them. What is behind them in the list is not
+// drawn. The box round a set (for leaving the mesh out when it is out of view) is worked out the first time and kept.
 function acrossSet(k, bits) {
-  let g = k.sets.get(bits);
-  if (g) return g;
-  g = new THREE.BufferGeometry();
-  for (const [name, a] of Object.entries(k.lists)) g.setAttribute(name, a);
-  let n = 0;
-  k.list.forEach((p, i) => { if (bits & (1 << i)) n += k.corners[i].length; });
-  const idx = new (k.wide ? Uint32Array : Uint16Array)(n), box = new THREE.Box3();
+  if (k.bits === bits) return;
+  const g = k.mesh.geometry, idx = g.index;
   let at = 0;
-  k.list.forEach((p, i) => { if (bits & (1 << i)) { idx.set(k.corners[i], at); at += k.corners[i].length; box.union(p.geometry.boundingBox); } });
-  g.setIndex(new THREE.BufferAttribute(idx, 1));
-  g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-  k.sets.set(bits, g);
-  return g;
+  k.list.forEach((p, i) => { if (bits & (1 << i)) { idx.array.set(k.corners[i], at); at += k.corners[i].length; } });
+  idx.clearUpdateRanges(); idx.addUpdateRange(0, at); idx.needsUpdate = true;
+  g.setDrawRange(0, at);
+  let round = k.sets.get(bits);
+  if (!round) {
+    const box = new THREE.Box3();
+    k.list.forEach((p, i) => { if (bits & (1 << i)) box.union(p.geometry.boundingBox); });
+    k.sets.set(bits, round = { box, sphere: box.getBoundingSphere(new THREE.Sphere()) });
+  }
+  g.boundingBox = round.box; g.boundingSphere = round.sphere;
+  k.bits = bits; state.written++;
 }
 function acrossOf(scene, holder, had) {
   const group = scene.children.find((g) => g.name === ACROSS_GROUP);
@@ -271,7 +285,6 @@ function joinsOf(scene) {
   if (had && had.sum === sum) return had;
   if (had) {
     for (const m of [...had.holder.children]) m.geometry.dispose();
-    for (const k of had.across) for (const g of k.sets.values()) g.dispose();
     had.holder.clear();
   }
   const holder = had?.holder ?? new THREE.Group();
@@ -334,7 +347,7 @@ export function watchJoined(scene) {
       // it is left out for being out of view only if every part of it would be (the loading step draws all, in view or not)
       let culled = true;
       k.list.forEach((p, i) => { if (bits & (1 << i)) { p.visible = false; frame.off.push(p); culled &&= p.frustumCulled; } });
-      k.mesh.geometry = acrossSet(k, bits);
+      acrossSet(k, bits);
       k.mesh.frustumCulled = culled;
       k.mesh.visible = true; frame.on.push(k.mesh);
       state.last.across++;
