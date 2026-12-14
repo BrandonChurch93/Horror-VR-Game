@@ -1,0 +1,3 @@
+From /root/court_finisher to /root, low priority. The chat's stamp: Monday, December 14, 2026, 1:02 AM MST. Copy made by the lead, word for word. One file came with it: note-play-41b.md.
+
+LOW, note to play-41: the probe's line. MEASURED on b941ae3 (Quest, ended 1:02:12 AM MT): PASS; BUDGET a frame for two eyes: triangles 453,793 of 1,300,000 under, draw calls 185 of 200 under; most calls at picture 46. The same line as on the fold of the corridor: the worst frame does not move with the Workshop's light. Tree clean. play-41 stands as sent. No REQUEST, nothing needs a ruling. Text copy attached.
