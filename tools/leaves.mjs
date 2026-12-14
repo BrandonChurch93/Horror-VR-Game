@@ -107,6 +107,8 @@ try {
   await put(HERE[0], HERE[1], door.x, door.y); await pictures(3);
   const l0 = await leaves();
   say('at the title the leaves stand open as config/rules.json has them', all(title, stands), { title: title.map((d) => d.code + ' ' + d.degrees.join('/')).join(', ') });
+  { const g = (await G(() => window.__game.things())).glass;
+    say('the glass of the leaves shows as much as config/rules.json says (stage.leaf.glass), set on the leaves\' own material object, which nothing else wears', g.found && Math.abs(g.shows - (LF.glass ?? g.built)) < 1e-6 && g.wornBy.length === 1, { shows: g.shows, asBuilt: g.built, rules: LF.glass ?? null, wornBy: g.wornBy }); }
   say('with no fire panel fault all eight pairs are shown and stand open as config/rules.json has them (D2 west and both of D12 at 90, the rest flat)', all(l0, stands) && (await state()).effects.fireDoors === false,
     { leaves: l0.map((d) => d.code + ' ' + d.degrees.join('/')).join(', '), planes: l0.map((d) => d.code + ' ' + d.z).join(', ') });
   await shot(`1 ${door.code} from the corridor, standing open`);

@@ -91,6 +91,17 @@
   "cupboard_w",
   "trolley"
  ],
+ "own_things": [
+  {
+   "code": "H9"
+  },
+  {
+   "code": "N12"
+  },
+  {
+   "code": "N13"
+  }
+ ],
  "parts": [
   "cart__metal",
   "case",

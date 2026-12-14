@@ -43,11 +43,11 @@ OWN_FURNITURE = ('corr_crates', 'cupboard_w', 'cupboard_e', 'trolley', 'cart', '
 # corridor_cart__metal, corridor_chairs__wood), not on the light sheet and not in the bake: it is neither lit by the
 # baked light nor in its way, the game lights it from the room's air, and shown it is a draw call of its own.
 SHAPES = ('trolley', 'cart', 'chairs')
-# The night's things this file shapes itself (request R286; ruled YES by the lead's mail 214 of Dec 14, 2026) are
-# the cleaning cart (the noise maker N12), the stacked chairs (N13) and the trolley (the hiding spot H9). The list
-# OWN_THINGS = ('N12', 'N13', 'H9') is NOT set yet (ruled by the lead's mail 232 of Dec 14, 2026): the builder
-# writes each code bare into the room's record and the night's rules read a record with a code, so the three lines
-# would be refused. It is set when the builder writes them as the night reads them (request R297).
+# The night's things this file shapes itself (request R286; ruled YES by the lead's mail 214 of Dec 14, 2026): the
+# cleaning cart is the noise maker N12, the stacked chairs are N13 and the trolley is the hiding spot H9. It goes
+# into the room's record (`own_things`) for the night's rules to read, each code as a record with that code (the
+# builder writes it so since request R297; back in by the lead's mails 232 and 236); it changes no built file.
+OWN_THINGS = ('N12', 'N13', 'H9')
 
 
 def pieces(R):
@@ -250,3 +250,29 @@ def plain_block(R, shape, fid):
     part = R['KIND_PART'].get(f['kind'], 'plaster')
     R['obox']('%s__%s' % (shape, part), ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'],
               (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')
+
+
+# The second shapes of the cleaning cart and of the stacked chairs (request R293, the lead's mails 219 and 220 of
+# Dec 14, 2026: way (ii), loose shapes). Each is a loose shape of its own, built about its own foot point, which is
+# the map's point of its noise maker (the middle of the piece's rectangle), and starts left out: the night leaves the
+# standing piece out with showShape('corridor', 'cart' or 'chairs', false) and shows the fallen one by its name,
+# cart_fallen@N12 or chairs_fallen@N13, in the same step. A picture only: the map's piece stays as it stands for the
+# rules. Each is the standing piece's own plain block, lying, one part in the standing piece's surface, no face
+# under it; no taller than the standing one. The cart carries no spray bottles, standing or fallen.
+def cart_fallen(R):
+    """The cleaning cart N12, fallen: its block (1.2 by 0.7 m, 1.0 m high) lying on its long side, 1.2 m along the
+    wall and 0.7 m high, from the north edge of its rectangle 1.0 m out into the corridor: 0.3 m past the
+    rectangle's south edge. Painted metal."""
+    R['obox']('cart__metal', (0.0, 0.35, 0.15), R['AX'], R['AY'], R['AZ'], 0.6, 0.35, 0.5, 'y')
+
+
+def chairs_fallen(R):
+    """The stacked chairs N13, fallen: the stack's block (0.8 by 0.7 m, 1.2 m high) lying along the wall, 1.2 m long
+    and 0.8 m high, as deep as its rectangle (0.7 m) and 0.2 m past each end of it. Oak, the wood of the room."""
+    R['obox']('chairs__wood', (0.0, 0.4, 0.0), R['AX'], R['AY'], R['AZ'], 0.6, 0.4, 0.35, 'y')
+
+
+LOOSE = [
+    {'name': 'cart_fallen', 'make': cart_fallen, 'place': [{'code': 'N12', 'x': 15.6, 'z': 10.55, 'rot': 0.0}]},
+    {'name': 'chairs_fallen', 'make': chairs_fallen, 'place': [{'code': 'N13', 'x': 25.8, 'z': 10.55, 'rot': 0.0}]},
+]

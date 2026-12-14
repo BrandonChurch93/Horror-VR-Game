@@ -250,6 +250,10 @@ export async function makeGame(o) {
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
+      // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
+      glass: things.glass(),
+      // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
+      dome: things.dome(),
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.

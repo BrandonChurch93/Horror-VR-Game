@@ -320,3 +320,22 @@ def plain_block(R, shape, fid):
     part = R['KIND_PART'].get(f['kind'], 'plaster')
     R['obox']('%s__%s' % (shape, part), ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'],
               (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')
+
+
+# The second shape of the Listener's crate (request R293 (d), the lead's mails 219 and 220 of Dec 14, 2026: way (ii),
+# a loose shape): the crate shut, lid on, whole. A loose shape of its own, built about its own foot point, the
+# middle of the piece's rectangle on the map (23.8, 2.0), and it starts left out: the night leaves the standing
+# piece out with showShape('storage', 'crate_listener', false) and shows this one by its name,
+# crate_listener_shut@crate_listener, until the Listener wakes. The map has no code for the crate (it is a piece of
+# furniture, not a thing of the night), so the place is named by the piece's id on the map.
+def crate_listener_shut(R):
+    """The Listener's crate, shut: a box 0.76 m square and 0.75 m high with its lid on it, 0.80 m square and 5 cm
+    thick, so 2 cm proud of the box all round; 0.80 m high in all, as the standing piece, and inside its rectangle.
+    One part, the wood of the room. No face under the box or under the lid's middle (the box's top is left out)."""
+    R['obox']('crate__wood', (0.0, 0.375, 0.0), R['AX'], R['AY'], R['AZ'], 0.38, 0.375, 0.38, 'yY')
+    R['obox']('crate__wood', (0.0, 0.775, 0.0), R['AX'], R['AY'], R['AZ'], 0.40, 0.025, 0.40)
+
+
+LOOSE = [
+    {'name': 'crate_listener_shut', 'make': crate_listener_shut, 'place': [{'code': 'crate_listener', 'x': 23.8, 'z': 2.0, 'rot': 0.0}]},
+]
