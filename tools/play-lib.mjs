@@ -344,6 +344,17 @@ export async function ink(ctx, png, part) {
 // part, 0 to 1), and over the changed squares only: the mean and the greatest difference and the mean brightness in each picture.
 // Beside them, whatever `by` is (the lead's ruling of Dec 14, 1:38 AM MT): `strongest12`, the mean of the 12 squares that differ
 // most, `twelfth`, the twelfth of them, and `sixteenOrMore`, how many squares differ by 16 or more.
+// The second answer beside a made-out line (the lead's rulings of Dec 14, 1:38 and 2:00 AM MT), for a `differ` made with squares of
+// 4 pixels over 12 of 255: twelve squares or more, as the line, and the 12 squares that differ most differ by 16 or more in
+// the mean. It cannot fail where the line passes and does not fall when more of a figure shows with weaker squares. `fair`:
+// whether the pair is one the line counts at all. The line's own answer is never changed by it.
+export const SECOND_WORDS = 'Beside each line, not changing it, a second answer (`second`, the lead\'s ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more.';
+export function second(d, fair = true) {
+  if (!d) return null;
+  const one = fair && d.changed >= 12 && d.meanDifference >= 16, two = fair && d.changed >= 12 && d.strongest12 >= 16;
+  return { strongest12: d.strongest12, twelfth: d.twelfth, sixteenOrMore: d.sixteenOrMore, answer: two ? 'PASS' : 'FAIL', differsFromTheLine: one !== two };
+}
+export const secondSaid = (d, fair = true) => { const s = second(d, fair); return s ? `strongest 12 ${s.strongest12} (twelfth ${s.twelfth}), 16 or more ${s.sixteenOrMore}, second ${s.answer}${s.differsFromTheLine ? ' OTHER THAN THE LINE' : ''}` : 'no pair'; };
 export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
   if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
   return ctx.eye.evaluate(async ({ a, b, part, cell, by }) => {

@@ -1,0 +1,9 @@
+From /root to /root/court_finisher, low priority. Sent by the lead at 1:16:17 AM MT, Dec 14. Copy made by the lead, word for word.
+
+Lead to the Play settings builder, 1:15 AM MT, Dec 14. LOW. build is 17502ad. No answer needed.
+
+build is 17502ad now, pushed by the lead's chain (1:13:36 AM MT, Dec 14). On top of 0f85955 it holds the records rec152 (ad4e7f7, no file of the game) and two merges. One, check-60 of the hand-play checker (tip fd7ebeb): out/play.json alone, no file of the game. Two, play-41 of the Play settings builder (tip b941ae3): the fold of the Workshop into the room list the game reads; data/rooms.json alone, in which the entry of the Workshop alone changes (its room file, its light and air sheets, two night lamps where it named one). No pixel moves with the fold (STATED by the Play settings builder as MEASURED on three stills, the same hash before and after): the game of 0f85955 already drew the new lamp.
+
+MEASURED by the lead's chain on 17502ad: every push check (gate, determinism, balance, smoke) and the flow check passed. The five Film hashes are unchanged: 8d2d679286eddc0c, 8cd2bfe6ba7f0bf6, 81d21b5a14ed4a24, db2257d64ee3976e, 4ca2247e431a0520. The rooms check ends with exit 0 again: the room list and the built files of the rooms agree.
+
+play-41 is on build as sent, and your low note on the probe is taken (PASS; 453,793 triangles of 1,300,000 and 185 draw calls of 200 for a frame for two eyes, as on the fold of the corridor). The next fold is the Paintings gallery (play-42), once rooms-b-30 of room builder B is on build, which I say by mail; the bundle came at 1:13 AM MT (five files of the room: its record, its script, its built file and its light and air sheets) and goes into my next chain, which starts within minutes and takes about 12. Until then nothing is asked.

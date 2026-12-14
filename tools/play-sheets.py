@@ -63,6 +63,12 @@ def tablet():
           "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. The whole view of the player. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-tablet")
 
+def second_words(l):
+    """The second answer beside a made-out line (the lead's rulings of Dec 14, 1:38 and 2:00 AM MT), in the words the hiding
+    spots' sheets use; nothing where the run did not give it."""
+    s = (l.get("measured") or {}).get("second")
+    if not s or s.get("strongest12") is None: return ""
+    return f" The 12 squares that differ most: {s['strongest12']} in the mean (the twelfth {s['twelfth']}); {s['sixteenOrMore']} square{'' if s['sixteenOrMore'] == 1 else 's'} by 16 or more; second answer {s['answer']}" + (", OTHER THAN THE LINE." if s.get("differsFromTheLine") else ".")
 def standins(setting="desktop"):
     """The three creatures with the flashlight off, from six metres: room dark as the player gets it, the same brightened four
     times, and the room lit. One sheet a Play setting."""
@@ -79,10 +85,10 @@ def standins(setting="desktop"):
             return f"{w['changed']} squares of 4 pixels out of {w['squares']} differ from the same view without it, by {w['meanDifference']} of 255 on average" if w else "no pair of pictures: " + str(x["measured"].get("note", "the creature was not in the room for the picture"))
         how = "a seed in which it wakes first, nothing set" if c == "statue" else "its speeds set to a centimetre a second by the test-only setting so that it stands where it woke"
         if os.path.exists(fd):
-            cells.append({"file": fd, "crop": MID, "words": f"{d['result']}. {names[c]}, room dark, flashlight off, from {d['measured'].get('metresOff')} m, as the player gets it (seed {d['measured'].get('seed')}; {how}). {num(d)}. My measure wants twelve squares, by 16 or more."})
+            cells.append({"file": fd, "crop": MID, "words": f"{d['result']}. {names[c]}, room dark, flashlight off, from {d['measured'].get('metresOff')} m, as the player gets it (seed {d['measured'].get('seed')}; {how}). {num(d)}. My measure wants twelve squares, by 16 or more.{second_words(d)}"})
             cells.append({"file": fd, "crop": MID, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
         if os.path.exists(fl):
-            cells.append({"file": fl, "crop": MID, "words": f"{l['result']}. {names[c]}, the room's light switched on with E, flashlight off. {num(l)}."})
+            cells.append({"file": fl, "crop": MID, "words": f"{l['result']}. {names[c]}, the room's light switched on with E, flashlight off. {num(l)}.{second_words(l)}"})
     make({"cols": 3, "title": f"Horror VR Game: the three creatures with the flashlight off ({setting} setting)",
           "note": f"Hand-play check, 960 by 540, commit {run['commit']}. Each picture is the middle half of the player's own view, the creature about six metres off. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-standins" + tag)
@@ -216,7 +222,7 @@ def dock(setting="desktop", where="dock"):
         l = over.get(c) or BY.get((where, c, setting))
         if not l or not os.path.exists(pic(f"{where}-{c}{tag}")): continue
         m = l["measured"]; o = m.get("off") or {}; d = o.get("differs") or {}; f2 = (o.get("fainter") or {}).get("moreThan2") or {}; on = m.get("on") or {}; dn = on.get("differs") or {}
-        rows[0].append({"file": pic(f"{where}-{c}{tag}"), "words": f"{l['result']}. {names[c]} in {room}, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}){', seen from in front' if (m.get('lookedFrom') or {}).get('degreesOffTheLineToWhereThePlayerStood') is not None else ''}. {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more."})
+        rows[0].append({"file": pic(f"{where}-{c}{tag}"), "words": f"{l['result']}. {names[c]} in {room}, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}){', seen from in front' if (m.get('lookedFrom') or {}).get('degreesOffTheLineToWhereThePlayerStood') is not None else ''}. {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more.{second_words(l)}"})
         rows[1].append({"file": pic(f"{where}-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
         if os.path.exists(pic(f"{where}-{c}-flashlight{tag}")):
             rows[2].append({"file": pic(f"{where}-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})

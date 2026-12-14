@@ -16,7 +16,7 @@
 // My measure, not the kit's: seen = twelve squares or more differ (about 190 pixels of a 960 by 540 frame: less is a dot, not a
 // figure), by 16 of 255 or more on average. The numbers are given whatever the answer; the pictures are kept in out/play/.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, differ, isFree, clearWalk, roomAt, stepsFor, say, SETTING } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, differ, isFree, clearWalk, roomAt, stepsFor, say, SETTING, second, secondSaid, SECOND_WORDS } from './play-lib.mjs';
 
 export const kind = 'standins';
 const NAMES = { statue: 'the Statue', lamp: 'the Lamplighter', listener: 'the Listener' };
@@ -114,10 +114,11 @@ export async function run(ctx, opt = {}) {
       const fair = !!o.differs && o.flashlightOff && (c.id === 'statue' ? o.there?.room === c.wake.room && o.gone?.room !== c.wake.room && o.there?.roomLit === want && o.gone?.roomLit === want && !o.gone?.over
         : o.before?.awake === false && o.there?.awake === true && o.there?.room === c.wake.room && o.set?.every((q) => q[1] === true) && o.before?.roomLit === want && o.there?.roomLit === want && !o.there?.over && JSON.stringify(o.before.effects) === JSON.stringify(o.there.effects));
       const best = o.differs;
-      line(`${c.id}-${key}`, `extra, asked by the lead: ${NAMES[c.id]}, from ${o.metresOff ?? '?'} m, flashlight off, the room ${key}: it can be told from the room`, fair && seen(best), { ...o, fairPair: fair,
+      say(SETTING, c.id, key, secondSaid(best, fair));
+      line(`${c.id}-${key}`, `extra, asked by the lead: ${NAMES[c.id]}, from ${o.metresOff ?? '?'} m, flashlight off, the room ${key}: it can be told from the room`, fair && seen(best), { ...o, fairPair: fair, ...(best ? { second: second(best, fair) } : {}),
         pictures: (c.id === 'statue' ? [`there${key === 'lit' ? '-lit' : ''}`, `gone${key === 'lit' ? '-lit' : ''}`].map((w) => `standin-statue-dark-${w}`) : ['before', 'there'].map((w) => `standin-${c.id}-${key}-${w}`)).map((f) => `out/play/${f}${SETTING === 'desktop' ? '' : '-' + SETTING}.png`) });
     }
   }
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s: the two pictures of a pair are compared in squares of 4 pixels; a square counts when it differs by more than 12 of 255; seen means twelve squares or more, by 16 of 255 or more on average' } };
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s: the two pictures of a pair are compared in squares of 4 pixels; a square counts when it differs by more than 12 of 255; seen means twelve squares or more, by 16 of 255 or more on average. ' + SECOND_WORDS } };
 }
