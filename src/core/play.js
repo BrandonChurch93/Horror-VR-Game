@@ -91,12 +91,19 @@ export function floorLit(material, { under = false } = {}) {
 //   east, flashlight off: mean luma 54.4 of 255 and 92.9 % of the picture over 16 with the stand-in light of the
 //   window 0.3 m from the eye, 13.6 and 14.6 % without (the lead's finding on the corridor's status picture).
 export const STAND_IN_DECAY = 1.9, STAND_IN_WINDOW = 1.7;
-export function ownStandIns(material, rects, { windows = true } = {}) {
-  if (rects.length > 2) throw new Error('a room of more than two rectangles: core/play.js reads two');
-  const own = { value: [0, 1].map((k) => new THREE.Vector4(...(rects[k] ?? [0, 0, 0, 0]))) };
-  const takes = windows ? 'playOwn( pointLights[ k ].position )' : `( pointLights[ k ].decay >= ${STAND_IN_WINDOW.toFixed(2)} && playOwn( pointLights[ k ].position ) )`;
-  return add(material, windows ? 'playOwnStandIns' : 'playOwnStandInsNoWindows', (shader) => {
-    shader.uniforms.uPlayOwn = own;
+//   each: the room is not one for the whole material but written at every corner of the mesh (world/joined.js: the
+//   small panes of several rooms drawn as one mesh). The mesh then carries `playOwn0` and `playOwn1` (the room's two
+//   rectangles) and `playOwnWindows` (1 or 0) at each corner, and `rects` and `windows` are not read. The test and
+//   everything after it are the same lines, so a pane is lit as it was on its room's own material.
+export function ownStandIns(material, rects, { windows = true, each = false } = {}) {
+  if (!each && rects.length > 2) throw new Error('a room of more than two rectangles: core/play.js reads two');
+  const own = each ? null : { value: [0, 1].map((k) => new THREE.Vector4(...(rects[k] ?? [0, 0, 0, 0]))) };
+  const takes = each ? `( ( playOwnWindows > 0.5 || pointLights[ k ].decay >= ${STAND_IN_WINDOW.toFixed(2)} ) && playOwn( pointLights[ k ].position ) )`
+    : windows ? 'playOwn( pointLights[ k ].position )' : `( pointLights[ k ].decay >= ${STAND_IN_WINDOW.toFixed(2)} && playOwn( pointLights[ k ].position ) )`;
+  // what a mesh of several rooms' panes reads to write the same at each corner (world/joined.js)
+  if (!each) material.userData.playOwn = { rects: [0, 1].map((k) => [...(rects[k] ?? [0, 0, 0, 0])]), windows: !!windows };
+  return add(material, each ? 'playOwnStandInsEach' : windows ? 'playOwnStandIns' : 'playOwnStandInsNoWindows', (shader) => {
+    if (!each) shader.uniforms.uPlayOwn = own;
     // Which point lights this room takes does not depend on the pixel, so it is worked out once for each corner of a
     // triangle and handed on whole (flat), a bit for each light. Before, every pixel of a rough room worked it out
     // again for every light (14 point lights in a night's scene): MEASURED Dec 12 on this machine's software drawing,
@@ -105,7 +112,7 @@ export function ownStandIns(material, rects, { windows = true } = {}) {
     // the corridor, 470 and 459 and 337 in Storage; the same pictures byte for byte at 24 views.
     // One bit a light: more than 31 point lights in a scene stops the program with these words, not with a wrong picture.
     const pars = [
-      'uniform vec4 uPlayOwn[ 2 ];',
+      ...(each ? ['attribute vec4 playOwn0;', 'attribute vec4 playOwn1;', 'attribute float playOwnWindows;', 'vec4 uPlayOwn[ 2 ];'] : ['uniform vec4 uPlayOwn[ 2 ];']),
       '// at: a light\'s place as the eye sees it; is that place inside this room?',
       'bool playOwn( vec3 at ) {',
       '\tvec3 w = ( vec4( at, 0.0 ) * viewMatrix ).xyz + cameraPosition;',
@@ -128,6 +135,7 @@ export function ownStandIns(material, rects, { windows = true } = {}) {
       '#include <project_vertex>',
       'vPlayOwn = 0;',
       '#if NUM_POINT_LIGHTS > 0',
+      ...(each ? ['uPlayOwn[ 0 ] = playOwn0; uPlayOwn[ 1 ] = playOwn1;'] : []),
       `for ( int k = 0; k < NUM_POINT_LIGHTS; k ++ ) if ( pointLights[ k ].decay >= ${STAND_IN_DECAY.toFixed(2)} || ${takes} ) vPlayOwn |= ( 1 << k );`,
       '#endif',
     ].join('\n'));
