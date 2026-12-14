@@ -12,7 +12,7 @@ import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAY = json.load(open(os.path.join(ROOT, "out/play.json")))
 # the check's own commit at which a game was built -> the commit of `build` whose game files it has
-GAME = {'2ac490a': '5d5c694', '905c656': '05cdc40', 'a0154ac': 'd967d0d', '3fb8fba': '8992768', '65d4b3b': '13c5506', '25e0a0a': '8d5ef64', '45f8a0b': '37055d7', '184041d': '2cbb1f1', 'ba9cc62': '17ef3d5', 'fc994ca': '9bf7b37', '34b0fa0': 'a823942', 'c5498f2': 'a0e6cb4',
+GAME = {'d76849b': '88e4839', '2ac490a': '5d5c694', '905c656': '05cdc40', 'a0154ac': 'd967d0d', '3fb8fba': '8992768', '65d4b3b': '13c5506', '25e0a0a': '8d5ef64', '45f8a0b': '37055d7', '184041d': '2cbb1f1', 'ba9cc62': '17ef3d5', 'fc994ca': '9bf7b37', '34b0fa0': 'a823942', 'c5498f2': 'a0e6cb4',
         '75c29f2': '32afd8d', '5d65f25': '0f85955', '6ddf78d': '17502ad', '8956b3a': '394bc3a', '327e68a': 'a5a9fa5', '3dbdd21': 'a7436de',
         '7c191de': '557bf1e', '3858dbf': 'dd7fb4c', '1e219f6': '9b43fd6', '14353d0': '3ff8be3', '5ecb4ee': 'c1d46ec', '2aef701': '0dc9b7d'}
 ROOMS = {'dock': 'Loading dock', 'storage': 'Storage', 'workshop': 'Workshop', 'staff': 'Staff room', 'plant': 'Plant room', 'corridor': 'Service corridor',
