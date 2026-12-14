@@ -850,7 +850,7 @@
  },
  "paintings": {
   "air": {
-   "bytes": 43471,
+   "bytes": 44156,
    "cells": [
     20,
     7,
@@ -862,8 +862,8 @@
     30
    ],
    "one": "rooms/paintings_air.exr",
-   "room_sha256": "5ef65632e04b9844371bb2f74bde9b3106d18a906cf53311451ba80734552954",
-   "sha256": "23e256304645e2917972da4cc91b932001b085990a4ddadf1106d9200a239f63",
+   "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
+   "sha256": "0d31f36f62b5810ddb62a96590d1a5f9f36b02cb5a01c2475893079e125b4122",
    "size": [
     20,
     6.41667,
@@ -881,7 +881,7 @@
    "part3",
    "ropes"
   ],
-  "bytes": 308372,
+  "bytes": 315756,
   "cover": 0.3,
   "file": "rooms/paintings.glb",
   "lamps": [
@@ -894,14 +894,34 @@
     "fitting": true,
     "kind": "yard",
     "outside": true
+   },
+   {
+    "at": [
+     47.2,
+     3.4,
+     36.8
+    ],
+    "fitting": false,
+    "kind": "night",
+    "outside": false
+   },
+   {
+    "at": [
+     59.69,
+     3.6,
+     32.2
+    ],
+    "fitting": true,
+    "kind": "night",
+    "outside": false
    }
   ],
   "light": {
-   "bytes": 955373,
+   "bytes": 944262,
    "one": "rooms/paintings_light.exr",
-   "room_sha256": "5ef65632e04b9844371bb2f74bde9b3106d18a906cf53311451ba80734552954",
+   "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
    "samples": 64,
-   "sha256": "f936257670e71d012487651d099b3fca9245a07a3951d800d5d9fccd2a8c3554",
+   "sha256": "f50d228e3d88808c63ba99bbf24e2cb0bbbe90f1a54a59b7bec1df6f63596c82",
    "size": 512
   },
   "outside_windows": 1,
@@ -909,6 +929,7 @@
    "alcove": "rough",
    "benches": "rough",
    "camera_bracket": "rough",
+   "hung_light_shade": "rough",
    "partitions": "rough",
    "pictures": "stand-in",
    "rope": "rough",
@@ -941,7 +962,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "5ef65632e04b9844371bb2f74bde9b3106d18a906cf53311451ba80734552954",
+  "sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
   "shape": {
    "box": [
     40.15,
@@ -1527,7 +1548,7 @@
  },
  "workshop": {
   "air": {
-   "bytes": 15587,
+   "bytes": 15981,
    "cells": [
     12,
     4,
@@ -1539,8 +1560,8 @@
     0
    ],
    "one": "rooms/workshop_air.exr",
-   "room_sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
-   "sha256": "5b0cfac10207306977ecf3ddd2b82595ab4d52df7ef6a805da4911464cd11ea5",
+   "room_sha256": "e8e9c5bfb9df23d349aa69ec491e0841ce78810162918258bfa53b2bda9f62c5",
+   "sha256": "d6f847df0e8fb1bc9eeb438ac1f7f95c9de22c21b1858b09f192467f9529f3fa",
    "size": [
     12,
     4.13333,
@@ -1556,7 +1577,7 @@
    "work_sheeted",
    "work_table"
   ],
-  "bytes": 161240,
+  "bytes": 164508,
   "cover": 0.3,
   "file": "rooms/workshop.glb",
   "lamps": [
@@ -1570,14 +1591,24 @@
     "fitting": true,
     "kind": "night",
     "outside": false
+   },
+   {
+    "at": [
+     30.31,
+     3,
+     7
+    ],
+    "fitting": true,
+    "kind": "night",
+    "outside": false
    }
   ],
   "light": {
-   "bytes": 805265,
+   "bytes": 852068,
    "one": "rooms/workshop_light.exr",
-   "room_sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
+   "room_sha256": "e8e9c5bfb9df23d349aa69ec491e0841ce78810162918258bfa53b2bda9f62c5",
    "samples": 64,
-   "sha256": "b8065785bad544931cf42d10863cb58cd6d508379a19b2229a353c3e7a78ff10",
+   "sha256": "318f0d8005d66f461a3fab48e489b29297b26041143cd12aa0289decb9e1fa09",
    "size": 512
   },
   "own": {
@@ -1610,7 +1641,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
+  "sha256": "e8e9c5bfb9df23d349aa69ec491e0841ce78810162918258bfa53b2bda9f62c5",
   "shape": {
    "box": [
     30.15,

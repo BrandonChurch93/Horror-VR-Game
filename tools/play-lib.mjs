@@ -261,7 +261,30 @@ export async function roomShare(ctx, png, band = [rules.stage?.hide?.band?.[0] ?
       }
     }
     const f = (v) => +(v / n).toFixed(4);
-    return { brighterThan16: f(over), theGreenBars: f(green), theWordsOutsideTheBand: f(outside), withoutTheBarsAndTheWords: f(over - green - outside), bandInHundredths: band };
+    // The same count with the grain averaged away (the lead's ruling of Dec 13, 9:57 PM MT: the line counts the room, not the
+    // grain). On the desktop setting a fine grain lies over the dark (about 4.5 of 255, other in each picture) and lifts single
+    // pixels of a flat dark wall over 16. The room's pixels are those the count above takes for the room: inside the band and not
+    // green (as drawn). Each of them gets the mean brightness of the room's pixels in the 7 by 7 round it (pixels outside the
+    // band, green ones and those beyond the picture's edge are left out of the mean, so neither the words nor a bar leaks in),
+    // and is counted when that mean is over 16.
+    const l = new Float32Array(n), m = new Float32Array(n);
+    for (let y = 0; y < h; y++) {
+      const inBand = y >= band[0] / 100 * h && y < band[1] / 100 * h;
+      for (let x = 0; x < w; x++) {
+        const k = y * w + x, i = k * 4, r = d[i], gr = d[i + 1], b = d[i + 2], v = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+        if (inBand && !(v > 16 && gr > 1.25 * r && gr > 1.25 * b && gr - r >= 8 && gr - b >= 8)) { m[k] = 1; l[k] = v; }
+      }
+    }
+    const box = (src) => {   // the sum over the 7 by 7, nothing beyond the edge
+      const t = new Float64Array(n), o = new Float64Array(n);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = Math.max(0, x - 3); k <= Math.min(w - 1, x + 3); k++) s += src[y * w + k]; t[y * w + x] = s; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = Math.max(0, y - 3); k <= Math.min(h - 1, y + 3); k++) s += t[k * w + x]; o[y * w + x] = s; }
+      return o;
+    };
+    const sumL = box(l), sumM = box(m);
+    let room = 0; for (let k = 0; k < n; k++) if (m[k] && sumL[k] / sumM[k] > 16) room++;
+    return { brighterThan16: f(over), theGreenBars: f(green), theWordsOutsideTheBand: f(outside), withoutTheBarsAndTheWords: f(over - green - outside), bandInHundredths: band,
+      withTheGrainAveragedAway: { how: 'of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view', withoutTheBarsAndTheWords: f(room) } };
   }, { b64: png.toString('base64'), band });
 }
 // The view through a gap (a hiding spot's view is a band across the frame, the rest masked black). rows: [first, last + 1] of
@@ -319,6 +342,8 @@ export async function ink(ctx, png, part) {
 // (the tablet's picture has grain, which a square's mean smooths away) and a square counts as changed when its brightness
 // differs by more than `by` of 255. Gives the share of the part that changed, the box round the changed squares (parts of the
 // part, 0 to 1), and over the changed squares only: the mean and the greatest difference and the mean brightness in each picture.
+// Beside them, whatever `by` is (the lead's ruling of Dec 14, 1:38 AM MT): `strongest12`, the mean of the 12 squares that differ
+// most, `twelfth`, the twelfth of them, and `sixteenOrMore`, how many squares differ by 16 or more.
 export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
   if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
   return ctx.eye.evaluate(async ({ a, b, part, cell, by }) => {
@@ -332,13 +357,16 @@ export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
       return { W, H, v: out };
     };
     const A = await grid(a), B = await grid(b);
-    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0;
+    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0, n16 = 0;
+    const difs = new Float64Array(A.v.length);
     for (let k = 0; k < A.v.length; k++) {
-      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif;
+      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif; difs[k] = dif; if (dif >= 16) n16++;
       if (dif > by) { n++; sum += dif; most = Math.max(most, dif); la += A.v[k]; lb += B.v[k]; const x = k % A.W, y = Math.floor(k / A.W); bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
     }
     const r = (v) => +v.toFixed(1);
+    difs.sort(); const top = Array.from(difs.subarray(Math.max(0, difs.length - 12))).reverse();   // the 12 that differ most, the greatest first
     return { squares: A.v.length, squarePixels: cell, changed: n, share: +(n / A.v.length).toFixed(4), meanDifferenceOfAll: r(noise / A.v.length),
+      strongest12: top.length === 12 ? r(top.reduce((x, y) => x + y, 0) / 12) : null, twelfth: top.length === 12 ? r(top[11]) : null, sixteenOrMore: n16,
       box: n ? [bx0 / A.W, by0 / A.H, (bx1 + 1) / A.W, (by1 + 1) / A.H].map((v) => +v.toFixed(3)) : null,
       meanDifference: n ? r(sum / n) : 0, greatestDifference: r(most), brightnessInFirst: n ? r(la / n) : null, brightnessInSecond: n ? r(lb / n) : null };
   }, { a: pngA.toString('base64'), b: pngB.toString('base64'), part, cell, by });

@@ -254,6 +254,11 @@ def both(l, a, b):
     lead's ruling of Dec 12, 8:17 AM MT). Lines measured before the ruling have the one count."""
     bc = l["measured"].get("notBlackBothCounts"); sa = a["wholeView"].get("split"); sb = b["wholeView"].get("split")
     if not bc or not sa or not sb: return "; my measure wants 5 in 100 in one of the two."
+    if bc.get("holdsTheLine") == "withTheGrainAveragedAway":   # since the lead's ruling of Dec 13, 9:57 PM MT
+        g = bc["withTheGrainAveragedAway"]
+        return (f". The line's number, with the grain averaged away (the mean of the 7 by 7), without the spot's own two green bars and the words: {round(g['asLeft'] * 100, 2)} in 100 ({round(g['turnedRound'] * 100, 2)} turned half round); the bar is 5 in 100 in one of the two"
+                + ("; this is ON THE BAR (within 0.1 of it), which is not a pass" if g.get("onTheBar") else "")
+                + f". Beside it, not the line's number: the picture as drawn, grain and all, gives {round(sa['withoutTheBarsAndTheWords'] * 100, 2)} ({round(sb['withoutTheBarsAndTheWords'] * 100, 2)}).")
     held = "without them" if bc["holdsTheLine"] == "withoutTheBarsAndTheWords" else "with them"
     return f". Without the spot's own two green bars and the words: {round(sa['withoutTheBarsAndTheWords'] * 100, 1)} in 100 ({round(sb['withoutTheBarsAndTheWords'] * 100, 1)} turned half round). My measure wants 5 in 100 in one of the two; this line is held to the count {held}."
 
@@ -274,13 +279,14 @@ def rough(setting="desktop"):
         v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
         a = d["asLeft"]; b = d["turnedRound"]
         rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once hidden)'}, the view as the game leaves it on getting in. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round){both(l, a, b)} Of the first, {bars(pic(f"hide-{c}-dark{tag}"))} in 100 is the spot's own two green bars (my rule for green)."})
-        rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+        rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": f"{c}: the same picture brightened four times, to see what is in the dark."})
         rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
     if "--six" in sys.argv:   # six spots of three rough rooms: three across, as the player gets it and brightened four times; no row with the light on
+        across = 3 if len(rows[0]) >= 3 else max(1, len(rows[0]))   # one or two spots: that many across, so that each brightened picture lies under its own
         cells = rows[0][:3] + rows[1][:3] + rows[0][3:] + rows[1][3:]
         # --of="..." and --called=...: the same sheet for other rough rooms (Dec 12, 7:40 AM MT: Storage, the Paintings gallery, the Staff room, the Security office)
         of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), "the three rough rooms"); called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "six")
-        make({"cols": 3, "title": f"Horror VR Game: the view from inside the hiding spots of {of}, room dark ({setting} setting)",
+        make({"cols": across, "title": f"Horror VR Game: the view from inside the hiding spots of {of}, room dark ({setting} setting)",
               "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. Under each picture is the same picture brightened four times. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
               "cells": cells}, "sheet-rough-hides-" + called + tag)
         return
@@ -290,10 +296,12 @@ def rough(setting="desktop"):
         for c in codes:
             l = by.get(c)
             if not l or not isinstance(l["measured"].get("view"), dict): continue
-            v = l["measured"]["view"]; h = names[c]; nb = l["measured"].get("notBlackBothCounts", {}).get("withoutTheBarsAndTheWords", {})
+            v = l["measured"]["view"]; h = names[c]; bc = l["measured"].get("notBlackBothCounts", {}); grain = bc.get("holdsTheLine") == "withTheGrainAveragedAway"
+            nb = bc.get("withTheGrainAveragedAway", {}) if grain else bc.get("withoutTheBarsAndTheWords", {})
+            drawn = bc.get("sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine", {}).get("withoutTheBarsAndTheWords", {})
             for way, suffix, said in (("asLeft", "", "as the game leaves it on getting in"), ("turnedRound", "-out", "turned half round")):
                 share = nb.get(way); d = v["dark"][way]; t = v["lit"][way]
-                cells[0].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "words": f"{l['result'] + '. ' if way == 'asLeft' else ''}{c}, {h['name']} ({h['kindName']}, {h['room']}), {said}. Room dark, flashlight off. {round(share * 100, 1) if share is not None else '?'} in 100 of the view is brighter than 16 of 255 (my bar for not black: 5 in 100, in one of the two)."})
+                cells[0].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "words": f"{l['result'] + '. ' if way == 'asLeft' else ''}{c}, {h['name']} ({h['kindName']}, {h['room']}), {said}. Room dark, flashlight off. {round(share * 100, 2 if grain else 1) if share is not None else '?'} in 100 of the view is brighter than 16 of 255{' with the grain averaged away (the mean of the 7 by 7): the number of the line' if grain else ''} (my bar for not black: 5 in 100, in one of the two{'; within 0.1 of it is ON THE BAR, not a pass' if grain else ''}).{' Beside it, not the number of the line: ' + str(round(drawn[way] * 100, 2)) + ' in the picture as drawn, grain and all.' if grain and drawn.get(way) is not None else ''}"})
                 cells[1].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
                 cells[2].append({"file": pic(f"hide-{c}-lit{suffix}{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['inTheBand']['mean']} of 255."})
         make({"cols": len(cells[0]) or 1, "title": f"Horror VR Game: the view from inside {of}, as left and turned half round ({setting} setting)",
@@ -388,7 +396,7 @@ def hidestood(setting="desktop"):
     called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "all"); of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), None)
     want = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--at=")), None)
     who = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}
-    cells = []; commits = set(); posts = False; held = set(); bands = set()
+    cells = []; commits = set(); posts = False; held = set(); bands = set(); seconds = set()
     two = any(c.partition("@")[0].endswith(("-3m", "-6m")) or "-at-" in c for c in codes)   # the lines since Dec 12, 10:54 PM MT: a line a place
     pics = next((os.path.join(ROOT, a.split("=", 1)[1]) for a in sys.argv if a.startswith("--pics=")), None)   # --pics=folder: copies of the record's pictures kept there
     for c in codes:
@@ -407,11 +415,17 @@ def hidestood(setting="desktop"):
         im = Image.open(f).convert("RGB"); w, hh = im.size; cut = im.crop((0, round(band[0] / 100 * hh), w, round(band[1] / 100 * hh)))
         st = Image.new("RGB", (w, cut.height * 2 + 6), (255, 255, 255)); st.paste(cut, (0, 0)); st.paste(cut.point(lambda v: min(255, v * 4)), (0, cut.height + 6))
         sf = os.path.join(ROOT, "out/play", f"stack-{c}-{k}{tag}.png"); st.save(sf)
+        def second(d):
+            # the second answer beside the line (the lead's ruling of Dec 14, 1:38 AM MT); only where the run gave the numbers
+            if d.get("strongest12") is None: return ""
+            ok2 = d["changed"] >= 12 and d["strongest12"] >= 16; ok1 = d["changed"] >= 12 and d["meanDifference"] >= 16
+            seconds.add(True)
+            return f"; the 12 squares that differ most: {d['strongest12']} in the mean (the twelfth {d['twelfth']}); {d['sixteenOrMore']} square{'' if d['sixteenOrMore'] == 1 else 's'} by 16 or more; second answer {'PASS' if ok2 else 'FAIL'}" + ("" if ok1 == ok2 else ", OTHER THAN THE LINE")
         def said(q, B):
             d = B["differs"]; deg = B.get("degreesFromTheMiddle") or 0
             side = "" if not deg else f", {abs(deg)} degrees to the {'right' if deg > 0 else 'left'} of the middle"
             if B.get("nothingOfItInThePicture"): what = "no square differs, not even by over 2 of 255 (it is out of the picture, or as dark as what is behind it)"
-            elif d["changed"]: what = f"{d['changed']} square{'' if d['changed'] == 1 else 's'} by {d['meanDifference']} (it {B['itsBrightness']}, behind it {B['behindIt']} of 255)"
+            elif d["changed"]: what = f"{d['changed']} square{'' if d['changed'] == 1 else 's'} by {d['meanDifference']} (it {B['itsBrightness']}, behind it {B['behindIt']} of 255)" + second(d)
             else: what = f"0 squares (over 2 of 255: {B['fainter']['moreThan2']['squares']} by {B['fainter']['moreThan2']['meanDifference']})"
             return f"at {B['metresFromThePlayer']} m{side}: {what}" + ("" if B.get("fair") else ", not counted" + (" (behind a post of the green frame)" if B.get("behindAPost") else ""))
         rest = [said(q, at[q]) for q in reversed(keys) if q != k]
@@ -423,7 +437,7 @@ def hidestood(setting="desktop"):
     frame = "The green bars are the game's own frame." if posts else "The check found no post of the hiding spot's own green frame in these views; other green marks of the game may show."
     when = f" at {next(iter(held))} s of the night" if len(held) == 1 and None not in held else ""
     make({"cols": 2, "title": f"Horror VR Game: a creature stood in the view of a hiding spot, flashlight off{' (' + of + ')' if of else ''} ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is {'the middle third' if bands == {(33, 67)} else 'the part from ' + ' and '.join(f'{x[0]} to {x[1]} in 100' for x in sorted(bands)) + ' of the height'} of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped{when}. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, {'at the place shown (a line a place: the nearest place, 3 m or the one place the view holds, and the place at 6 m)' if two else 'at every place tried'}. {frame}",
+          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. In each cell the upper picture is {'the middle third' if bands == {(33, 67)} else 'the part from ' + ' and '.join(f'{x[0]} to {x[1]} in 100' for x in sorted(bands)) + ' of the height'} of the hidden player's view as the player gets it (the rest is the black of the hiding spot); the lower one is the same brightened four times. The creature is stood by the check (the game's test-only stand), facing the spot, clock stopped{when}. Measure (the checker's, not the kit's): the picture with it and the same instant without it, in squares of 4 pixels that differ by more than 12 of 255. PASS: 12 squares or more, by 16 or more on average, {'at the place shown (a line a place: the nearest place, 3 m or the one place the view holds, and the place at 6 m)' if two else 'at every place tried'}. {'The second answer, beside the line and not changing it: 12 squares or more, and the 12 squares that differ most differ by 16 or more in the mean. ' if seconds else ''}{frame}",
           "cells": cells}, "sheet-hidestood-" + called + tag)
 
 def lean(setting="desktop"):
@@ -532,6 +546,28 @@ def title(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))} (the pictures of the title after a catch and after dawn are those of the catch and dawn sheets, taken on the commits of their lines). The whole view of the player. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-title" + tag)
 
+def lamp(setting="desktop"):
+    """A look, not a line (asked by the lead, Dec 13, 10:30 PM MT): the lamp inside the sheeted scaffold of the Sculpture court
+    (H13) from the court, flashlight off, from 5 m and from the far side. Read from out/work/lamp-<setting>.json, which
+    tools/play-lamp.mjs writes. Each picture as the player gets it, and the same brightened four times."""
+    tag = "" if setting == "desktop" else "-" + setting
+    aside = "-aside" if "--aside" in sys.argv else ""
+    path = os.path.join(ROOT, "out/work", f"lamp-{setting}{aside}.json")
+    if not os.path.exists(path): print("no look at the lamp on this setting yet"); return
+    d = json.load(open(path)); top = []; low = []
+    com = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--commit=")), "?")
+    for p in d["pictures"]:
+        if not p.get("file") or not os.path.exists(os.path.join(ROOT, p["file"])): continue
+        m = p["measured"]; b = m["brighterThan200"]; c = m["brighterThan128"]
+        dot = lambda m: (f" (without the game's own dot in the middle: {m['withoutTheGamesOwnDotInTheMiddle']['brightest']}, at {m['withoutTheGamesOwnDotInTheMiddle']['brightestAt'][0]} across and {m['withoutTheGamesOwnDotInTheMiddle']['brightestAt'][1]} down)" if m.get('withoutTheGamesOwnDotInTheMiddle') else '')
+        box = lambda q: f"{q['points']} point{'' if q['points'] == 1 else 's'}" + (f" (a box {q['box'][2] - q['box'][0] + 1} wide and {q['box'][3] - q['box'][1] + 1} high, its middle {round((q['box'][0] + q['box'][2]) / 2)} across and {round((q['box'][1] + q['box'][3]) / 2)} down)" if q["points"] else "")
+        top.append({"file": os.path.join(ROOT, p["file"]), "words": f"Stood at {p['stoodAt'][0]}, {p['stoodAt'][1]}: {p['said']}, {p['metresFromTheSpot']} m from it, facing {p.get('facing', 'the spot')}. Flashlight {'on' if p['flashlight'] else 'off'}, the court's light {'on' if p['roomLit'] else 'off'}, the night at {p['t']} s. Brightest point {m['brightest']} of 255{dot(m)}. Brighter than 200: {box(b)}. Brighter than 128: {box(c)}. Of the whole picture {round(m['shareBrighterThan16'] * 100, 1)} in 100 is brighter than 16."})
+        low.append({"file": os.path.join(ROOT, p["file"]), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+    if not top: print("no pictures of the lamp"); return
+    make({"cols": len(top), "title": f"Horror VR Game: the lamp in the sheeted scaffold (H13) seen from the Sculpture court, flashlight off ({setting} setting)",
+          "note": f"Hand-play check, a look and not a line of the record. 960 by 540, commit {com}, night {d['seed']}. The whole view of the player, stood with the tests' own put; no creature awake. The picture is {d['pictures'][0]['measured']['size'][0]} points across and {d['pictures'][0]['measured']['size'][1]} down. Nothing is drawn over a picture.",
+          "cells": top + low}, "sheet-lamp" + aside + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"lamp": lamp, "lamp-quest": lambda: lamp("quest"), "title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
