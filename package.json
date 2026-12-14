@@ -31,6 +31,8 @@
     "bot": "node tools/bot.mjs",
     "flow": "node tools/flow.mjs",
     "play": "node tools/play.mjs",
+    "ownthings": "node tools/ownthings.mjs",
+    "leaves": "node tools/leaves.mjs",
     "things": "node tools/things.mjs",
     "draws": "node tools/draws.mjs",
     "gap": "node tools/gap.mjs",
