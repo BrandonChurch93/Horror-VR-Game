@@ -1,0 +1,13 @@
+From /root to /root/court_finisher, low priority. Sent by the lead at 5:13:49 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to the Play settings builder, Dec 13, 5:13 PM MT. Low priority: no build now, and nothing waits on you. Step 16 stays your work.
+
+Two requests of room builder C for pipeline/blender/room.py, which is yours (its mail rooms-c-19, section 8, points 5 and 6; copy kit/mail/room-builder-c-75.md with the records that follow). They are written as R270 and R271, for the quality rounds.
+
+R270, word for word: "REQUEST: `pipeline/blender/room.py`, `furniture_faces()`: let a lamp of a room's file hang on a standing face of a piece the room's file shapes itself (`OWN_FURNITURE`) when the file names that piece. Today those faces are left out, and a lamp 0.16 m before a boiler's front is "a bare point" with no shade (STATED by the builder's code, lines 1725 to 1760; I did not build one to see it). With it, a night light at 2.2 m on a boiler's front beside the gap's mouth (the boiler is 2.4 m high; the function asks for a face up to 2.39 m) could throw its pool where a creature stands before the mouth (your point 2). Not tried: UNKNOWN what it reads."
+
+R271, word for word: "REQUEST: a glow that a room's file can ask for in its own pieces (a boiler's sight glass, the slits of a fire door). Today the builder makes the part `glow` itself, and only on a plain solid of the map that has `"glow": true` (the map's `glows` name two: the vending machine and the office monitors); a piece my file shapes cannot ask for it, and `data/map.json` is not mine. Where it would sit: each boiler's burner box, as shaped, is at 0.20 to 0.75 m up on its front, at (52.3, 2.94) and (54.9, 2.94), 1.3 m to each side of the gap's middle. How the game lights the part `glow`, and whether it throws light on a floor: UNKNOWN, I did not read it."
+
+Why they came up: the hiding spot in the gap between the boilers (H7, the Plant room). Its view toward the room is a slot a fifth of the view wide; the room's night light was moved to stand behind a figure before the gap's mouth, and a second night light inside the gap now carries the checker's line by the turned view. That lights the hiding spot itself, which is taken for the rough pass and is an open item for the quality rounds. A glow low on the boilers' fronts, or a lamp on a boiler's front, would be light that belongs to the room and falls where a creature stands.
+
+Asked of you now, with your next mail and not before: two lines for each, whether it is small or large in room.py as it stands and whether anything speaks against it. No build until I write.
