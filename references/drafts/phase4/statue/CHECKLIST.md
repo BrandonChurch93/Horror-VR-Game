@@ -27,6 +27,8 @@ The Statue's line in `kit/02-SUBJECT.md`, "Fixed features, read from the approve
 | S15 | with very long fingers |
 | S16 | and hang to the knees |
 
+**S3, line of Dec 14, 1:46 PM MT (ruled by the lead, mail 246):** the chair is a prop, not a part of the creature. It is left out of the model views on purpose, by the brief of mail 218 ("no props"), and is to be made as its own piece at the 3D step. The approved picture that shows it is S22-A, and S22-A alone: S22-B to S22-E and the catches C1 to C9 show no chair (all 14 looked at today on one sheet). A reviewer of the model views answers S3 as **not asked**, not as NO.
+
 The mouth at rest: the kit gives no line for the Statue under "What every creature needs built". The approved set shows it at rest in S22-A, S22-B, S22-D and S22-E (the grin, held open) and at the catch in S22-C (the scream). S12 is judged against the four at rest.
 
 ## The kept views
@@ -37,7 +39,7 @@ Each was looked at whole, and then in parts at full size or larger (the head, th
 | --- | --- | --- | --- |
 | S1 | not visible | not visible | not visible |
 | S2 | matches | matches | matches |
-| S3 | not visible | not visible | not visible |
+| S3 | not visible (not asked: see the S3 line under the items) | not visible (not asked) | not visible (not asked) |
 | S4 | matches | matches | matches |
 | S5 | matches | matches | matches |
 | S6 | matches | matches | not visible |
@@ -129,3 +131,8 @@ What S3 is there to fix, and how the views stand to it: the height of the knee a
 - S8, back: STATED by the reviewer, a little more pitted than the approved pictures.
 
 No view of the Statue was retaken today, so its sheet is unchanged: `Horror VR Game - Phase 4 Statue picture set v2 - 1600x1200.jpg`.
+
+### Added 1:46 PM MT: the lead's rulings on this section (mail 246)
+
+- S3: no retake; the brief of mail 218 stands. The line asked for is written beside S3, under the table of the items at the top of this file.
+- S1: taken as said above.

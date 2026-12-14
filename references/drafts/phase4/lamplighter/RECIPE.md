@@ -42,6 +42,12 @@ The front was made first; the kept front then went in as image 1 for the side, a
 
 - `Horror VR Game - Phase 4 Lamplighter picture set v2 - 1600x1200.jpg`: the sheet made again with the kept views of Dec 14, 1:38 PM MT (`python3 references/drafts/phase4/sheet.py lamplighter M47-front-t2.png M47-side-t1.png M47-back-t2.png v2`). The first sheet stays.
 
+## For the 3D step
+
+Written Dec 14, 1:46 PM MT (ruled by the lead, mail 246).
+
+- M18: the 3D step takes it from the front view, `M47-front-t2.png`. The side view, `M47-side-t1.png`, sees the mouth edge-on and does not show the item; the back view does not show the head.
+
 ## To make a view again
 
 Pass the references of the row above in that order with the prompt file of that take to the same model, portrait 3:4. The model is not deterministic: the same call gives another picture.

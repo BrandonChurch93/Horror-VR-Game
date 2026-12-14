@@ -211,3 +211,8 @@ MEASURED today with one mask for all five files (`out/work/bbox.py` for the box;
 - M20: the kit says the stalk "curves forward and down". STATED by the reviewer: M47-A and M47-B agree with forward; M47-C and M47-D show it bending to the figure's left, M47-E to the figure's right. Seen by me on the sheet: in M47-C and M47-D the bulb hangs at the right of the picture; in the kept front it hangs at the right of the picture and in the kept back at the left, which is the same side of the figure; the kept side shows it forward. Dated note on the words: by the approved pictures the stalk curves forward and to one side, and the side is not the same in all of them.
 - M1: STATED by the reviewer, the new views are slightly pinker than M47-A and M47-E and about as M47-C and M47-D.
 - The arms: held out to the sides in front and back, hanging forward in the side. That is open point 1 above and stays open.
+
+### Added 1:46 PM MT: the lead's rulings on this section (mail 246)
+
+- M11: taken as sent.
+- M18: taken as said above. The line for the 3D step is in `RECIPE.md`, under "For the 3D step": the item is taken from the front view.
