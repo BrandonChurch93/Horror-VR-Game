@@ -52,6 +52,8 @@ Each was looked at whole, and then in parts enlarged to three times their size o
 | L14 | matches | matches | differs |
 | L15 | matches | matches | matches |
 
+**The back view is not to be trusted for L14.** Ruled by the lead (mail 224, Dec 14): `L7-back-t2.png` stays as it is; L14 is read from `L7-side-t2.png` and from the approved L7-D, and is checked on the mesh when there is one. No more tries.
+
 Differs:
 
 - L14, back: the claws of the two hands curve out to the two sides of each hand and are shorter than in the side view of this set, where they are long and lie forward along the floor. Three tries were made; none matches (see below). The view on the sheet is the second try.
@@ -107,6 +109,8 @@ These are the brief's rules for every picture. They are not items of the kit's l
 - No prop, no text, no frame in any view. A soft contact shadow lies under the creature.
 
 ## Open
+
+State 8:05 AM MT, after the lead's mail 224: line 1 is with Brandon, and L7-C stands unless he says otherwise. Line 2 is ruled: no more tries (see the bold line under the table). Line 4 is ruled: portrait 3:4 stays for all three sets, since each take is cut to the creature before a mesh is made. The lines themselves are left as they were sent.
 
 1. Which approved picture is the mouth at rest. This set takes L7-C. With it, L10 and L12 are not visible in any view. L7-A, the approved whole body, shows the mouth open. A word is needed if the set should show the mouth as in L7-A.
 2. L14 in the back view: three tries, none matches. From straight behind, claws that lie forward along the floor are hidden by the hands or seen end-on.
