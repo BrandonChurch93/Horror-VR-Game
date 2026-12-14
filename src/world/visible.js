@@ -35,7 +35,7 @@ const GROUPS = ['rooms', 'props', 'greybox'];
 // each child is left out when none of the rooms its box stands on or beside is seen
 const LOOSE = ['night things'];
 
-const state = { on: false, test: true, last: null, keep: -1, list: null };
+const state = { on: false, test: true, last: null, keep: -1, list: null, scene: null, camera: null, unlit: null };
 // the setting says whether (pipeline.configure)
 export function setUnseen(draw) { state.on = !!draw?.hideUnseen; }
 // tests only: draw everything again without changing the setting, to show the picture is the same (tools/measure.mjs --same)
@@ -43,7 +43,42 @@ export function setUnseen(draw) { state.on = !!draw?.hideUnseen; }
 // names(): what was left out in the last drawing of a scene, in the order keep() counts in
 export const unseenFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last, units: TABLE.units.length, cell: CELL,
   keep(i) { state.keep = i | 0; return state.keep; },
-  names: () => (state.list ?? []).map((o) => `${o.parent?.parent?.isScene ? '' : (o.parent?.parent?.name ?? '') + ' / '}${o.parent?.name ?? ''} / ${o.name}`) };
+  names: () => (state.list ?? []).map(nameOf),
+  // sight(points, size, eye): the lines of sight of the last picture through the window points [x, y] (pixels, y down;
+  // size: the picture's [w, h]), against every solid thing that stands in the scene with nothing left out. For each
+  // point: the thing met first, whether it is one that was left out, and the first left-out thing met behind it, with
+  // their distances. null if the last drawing was not from `eye`. It tells a thing that is left out though it is seen
+  // (it is met first) from one that the drawing let through a wall (it is met behind). Glass and air are passed through.
+  sight(points, size, eye) {
+    const s = state.scene, cam = state.camera, e = cam?.matrixWorld.elements;
+    if (!s || !cam || (eye && Math.hypot(e[12] - eye[0], e[13] - eye[1], e[14] - eye[2]) > 1e-3)) return null;
+    const out = new Set(), solid = [];
+    for (const o of state.list ?? []) o.traverse((c) => out.add(c));
+    const walk = (o) => {
+      if (!o.visible) return;
+      if (o.isMesh && !o.userData.joined && [].concat(o.material).every((m) => m && m.visible && !m.transparent && m.colorWrite)) solid.push(o);
+      for (const c of o.children) walk(c);
+    };
+    walk(s);
+    const ray = new THREE.Raycaster(), at = new THREE.Vector2();
+    ray.layers.mask = cam.layers.mask;
+    return points.map(([x, y]) => {
+      ray.setFromCamera(at.set(x / size[0] * 2 - 1, 1 - y / size[1] * 2), cam);
+      const hits = ray.intersectObjects(solid, false), first = hits[0], behind = hits.find((h) => out.has(h.object));
+      // a picture inside the picture (a mirror, a screen) is drawn from another eye: what differs in it is not judged here
+      const inner = first && [].concat(first.object.material).some((m) => m.map?.isRenderTargetTexture);
+      return first ? { first: nameOf(first.object), firstAt: first.distance, firstOut: out.has(first.object), inner, behind: behind ? nameOf(behind.object) : null, behindAt: behind ? behind.distance : null } : null;
+    });
+  },
+  // shade(false): what was left out in the last drawing casts no shadow until shade(true); to show that a difference
+  // between the two pictures is not a shadow of something left out
+  shade(on) {
+    if (on) { for (const o of state.unlit ?? []) o.castShadow = true; state.unlit = null; return 0; }
+    state.unlit ??= [];
+    for (const o of state.list ?? []) o.traverse((c) => { if (c.castShadow) { c.castShadow = false; state.unlit.push(c); } });
+    return state.unlit.length;
+  } };
+const nameOf = (o) => `${o.parent?.parent?.isScene ? '' : (o.parent?.parent?.name ?? '') + ' / '}${o.parent?.name ?? ''} / ${o.name}`;
 
 const box = new THREE.Box3();
 // The parts of one group that may be left out, each with its unit's bit. Made once for each group and again if the
@@ -109,6 +144,7 @@ export function watchUnseen(scene) {
     before.call(this, renderer, s, camera, target);
     const hidden = [];
     stack.push(hidden);
+    if (!target?.isWebGLCubeRenderTarget) { state.scene = s; state.camera = camera; }   // tests only (sight)
     if (!state.on || !state.test || target?.isWebGLCubeRenderTarget) return;
     const e = camera.matrixWorld.elements, cx = Math.floor(e[12] / CELL), cz = Math.floor(e[14] / CELL);
     if (!(cx >= 0 && cz >= 0 && cx < NX && cz < NZ)) return;
