@@ -23,6 +23,7 @@
 # - The pallet stack: six pallets, each a deck on three bearers on three foot boards; the top one's deck is seven
 #   boards with gaps.
 # - The packing bench: a top, four legs, a low shelf.
+# Not on the map: the shade and stem of the hung night light (LAMPS below), in the room's metal.
 # All of them are rough.
 ROUGH = True
 MOULDINGS = ('skirting',)
@@ -36,9 +37,24 @@ SURFACES = {'wood': 'boards'}
 # that view be brighter than 16 of 255 on both Play settings, and over the door's head (3.0 m) it gave 5.6 on the
 # Quest setting. A lamp's strength is set by what it gives the floor straight under it (the config's, not this
 # file's), so a higher one throws a wider pool: 6.6 and 8.1 in 100 at 3.5 m (MEASURED Dec 13 on the build machine).
-LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}]
+# A third, hung over the lane south of the van (the lead's request of Dec 13, 7:38 PM MT, the third and last try for
+# the view from under the van, hiding spot H2: with the flashlight off 5 in 100 of that view brighter than 16 of 255
+# on both Play settings; the source the room's, cold, a pool and never an even light). MEASURED Dec 13 on the build
+# machine, Quest and desktop, of that view in 100: as it was 1.50 and 1.08. No light on a wall reaches it: the walls
+# are 3.7 m or more from the van's flanks, 23 in 100 of the picture is the floor under the van, where a light of the
+# config's strength reaches a rim only, and under 8 is floor outside it; the light over D1 raised to 3.5 m gave 2.35
+# and 1.45, at 4.0 m 3.42 and 1.96. So the light hangs where that view looks, 1.3 m south of the van's flank and
+# 3.4 m up. The builder gives a light this far from a wall no fitting and it is then a bare point: bare, it gave 9.21
+# and 8.08 but lit the walls and the ceiling, and the view from the crate (H1) rose from 6.6 and 8.0 to 54 and 42 in
+# 100. So this file makes its fitting (hung_light below): a square shade open downward, whose mouth hangs 0.12 m
+# under the light and cuts it off 60 degrees from straight down at the sides, on a stem from the ceiling. With it:
+# 8.06 and 6.55 from under the van, 12.1 and 13.1 from the crate. A mouth 0.17 m under the light gave 7.58 and 5.91.
+HUNG = (5.2, 3.4, 7.3)             # the hung light itself (x, height, z)
+SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how far its top stands over the light, half its width at the mouth, how far the mouth hangs under the light (metres)
+CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
+LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
-OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough'}
+OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough'}
 
 import math
 UP = (0.0, 1.0, 0.0)
@@ -355,7 +371,47 @@ def van(R, f):
             R['lathe']('metal', (xc, rw, zc), out, tyre, 16)
 
 
+def hung_light(R):
+    """The shade and the stem of the hung night light (LAMPS, the third): a square shade that widens downward, open
+    below, on a stem from the ceiling. The builder gives a light this far from a wall no fitting. Painted metal. The
+    inside is a skin of its own 8 mm inside the outer one, so that it takes the lamp's light and the outside does
+    not; the rim takes the light of the outside. The inside lies in a patch of the light sheet of its own
+    (`hung_lit`): in one patch with the outside, a face's width apart, its light stood on the outside's edges, on
+    the top and on the stem as pale lines (MEASURED Dec 13, 9:15 PM MT, seen from above)."""
+    x, y, z = HUNG
+    a, up, b, down = SHADE
+    keep = (x - b - 0.01, x + b + 0.01, CEIL, z - b - 0.01, z + b + 0.01)
+    top, foot, t = y + up, y - down, 0.008
+    slant = math.sqrt((b - a) ** 2 + (up + down) ** 2)
+    def face(pts, w, h, want, line=None, patch='hung'):
+        held(pts, keep, 'hung')
+        if line is None:
+            u, v, off = place(patch, 'metal', w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+        else:
+            u, v, off = line
+            lay = [(u, v + 0.03), (u + w, v + 0.03), (u + w, v + 0.03), (u, v + 0.03)]
+        R['S'].quad('metal', pts, [(p + off[0], q + off[1]) for p, q in lay], want, lay=lay, patch=patch)
+        return lay[0][0], lay[0][1], off
+    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        px, pz = -sz, sx                                           # along the side
+        def ring(r, h):
+            return ((x + sx * r - px * r, h, z + sz * r - pz * r), (x + sx * r + px * r, h, z + sz * r + pz * r))
+        o0, o1 = ring(b, foot)
+        o3, o2 = ring(a, top)
+        i0, i1 = ring(b - t, foot)
+        i3, i2 = ring(a - t, top - t)
+        at = face([o0, o1, o2, o3], 2 * b, slant, (sx, 0.3, sz))                   # the outside
+        face([i0, i1, i2, i3], 2 * (b - t), slant, (-sx, -0.3, -sz), patch='hung_lit')   # the inside, lit
+        face([o0, o1, i1, i0], 2 * b, t, (0.0, -1.0, 0.0), line=at)                # the rim
+    q = [(x - a, top, z - a), (x + a, top, z - a), (x + a, top, z + a), (x - a, top, z + a)]
+    face(q, 2 * a, 2 * a, UP)                                                      # the top, from above
+    face([(p[0] + (t if p[0] < x else -t), top - t, p[2] + (t if p[2] < z else -t)) for p in q], 2 * (a - t), 2 * (a - t), (0.0, -1.0, 0.0), patch='hung_lit')   # and from inside
+    rod(R, 'metal', 'hung', (x, top, z), (x, CEIL, z), 0.012, sides=6, keep=keep)
+
+
 def pieces(R):
+    hung_light(R)
     van(R, R['furn']('van'))
     open_crate(R, R['furn']('crate_tall'))
     crate(R, R['furn']('crate_b'), mids=(1.0,))
