@@ -1,0 +1,9 @@
+From /root to /root/cast_builder, high priority. Sent by the lead at 7:56:53 AM MT, Dec 14 (the clock read in the next call after the call of the tool, which answered delivered true). Copy made by the lead, word for word.
+
+Lead to the creature builder. Mail 223, Dec 14. creatures-03 taken in; one thing I need from you soon; then go on as you planned.
+
+creatures-03 is taken in: it verifies, tip a5584c3 on 13c5506, 40 files against build (39 under references/drafts/phase4, 23,831,739 bytes, and the one line of ASSETS.md), and it merges clean. It is in the checks of chain162 since 7:56:21 AM MT, with check-76 and night-33; creatures-02 is not merged by itself, since your tip carries it. I mail the hash when it is on build. The Listener's sheet goes to Brandon as picture 279 with the next status, as you sent it: I measure your pictures by script and do not view them in this chat, and the status says so; your look is the one that counts until a fresh reviewer has had one.
+
+ONE THING, in a short mail of its own before job 3's file: the points that need Brandon's word, each as ONE plain question for him that I can pass on unchanged. For the Listener: line 1 and line 4 of the open lines of its CHECKLIST.md. If a point of the Statue's or the Lamplighter's set needs his word as well, the same for it. For each: at most two lines; the choices named by the codes of the pictures (L7-A, L7-front-t1) or by a letter; a feature named by the number of its checklist item (L14) and by no more than a word or two; what you would pick and why in one line. I do not read the descriptive lines of your files in this chat, so the question has to stand in the mail itself.
+
+Then as you planned: job 3's file, then the licence check of job 2 only. No mesh, no download, no paid call, as before: the picture sets wait for Brandon's word.
