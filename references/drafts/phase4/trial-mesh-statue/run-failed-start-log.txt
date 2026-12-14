@@ -1,0 +1,37 @@
+RUN_START 1797261710
+2026-12-14 15:21:52,858 - INFO - Initializing model ...
+Traceback (most recent call last):
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1232, in hf_hub_download
+    metadata = get_hf_file_metadata(
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", line 118, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1599, in get_hf_file_metadata
+    r = _request_wrapper(
+        ^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 413, in _request_wrapper
+    _raise_if_offline_mode_is_enabled(f"Tried to reach {url}")
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 363, in _raise_if_offline_mode_is_enabled
+    raise OfflineModeIsEnabled(
+huggingface_hub.file_download.OfflineModeIsEnabled: Offline mode is enabled. Tried to reach https://huggingface.co/stabilityai/TripoSR/resolve/main/config.yaml
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/TripoSR/run.py", line 122, in <module>
+    model = TSR.from_pretrained(
+            ^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/TripoSR/tsr/system.py", line 59, in from_pretrained
+    config_path = hf_hub_download(
+                  ^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/utils/_validators.py", line 118, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/huggingface_hub/file_download.py", line 1349, in hf_hub_download
+    raise LocalEntryNotFoundError(
+huggingface_hub.utils._errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet connection is on.
+WALL_SECONDS 3.1
+PEAK_RSS_KB 429072
+RUN_EXIT 1
+RUN_END 1797261713
