@@ -15,7 +15,7 @@
    "metres": 4,
    "degreesOffItsDir": 0,
    "on": {
-    "step": 17,
+    "step": 14,
     "red": 96,
     "patches": [
      96
@@ -28,7 +28,7 @@
     ]
    },
    "dark": {
-    "step": 24,
+    "step": 16,
     "red": 0,
     "patches": [],
     "box": null
@@ -43,7 +43,7 @@
    "metres": 3.5,
    "degreesOffItsDir": 45,
    "on": {
-    "step": 25,
+    "step": 17,
     "red": 109,
     "patches": [
      109
@@ -56,7 +56,7 @@
     ]
    },
    "dark": {
-    "step": 32,
+    "step": 24,
     "red": 0,
     "patches": [],
     "box": null
@@ -71,7 +71,7 @@
    "metres": 5,
    "degreesOffItsDir": 45,
    "on": {
-    "step": 33,
+    "step": 25,
     "red": 63,
     "patches": [
      63
@@ -84,7 +84,7 @@
     ]
    },
    "dark": {
-    "step": 40,
+    "step": 32,
     "red": 0,
     "patches": [],
     "box": null
@@ -99,7 +99,7 @@
    "metres": 1.2,
    "degreesOffItsDir": 0,
    "on": {
-    "step": 45,
+    "step": 33,
     "red": 296,
     "patches": [
      296
@@ -112,7 +112,7 @@
     ]
    },
    "dark": {
-    "step": 48,
+    "step": 40,
     "red": 0,
     "patches": [],
     "box": null
@@ -127,7 +127,7 @@
    "metres": 7.73,
    "degreesOffItsDir": 19,
    "on": {
-    "step": 49,
+    "step": 41,
     "red": 31,
     "patches": [
      31
@@ -140,7 +140,7 @@
     ]
    },
    "dark": {
-    "step": 56,
+    "step": 48,
     "red": 0,
     "patches": [],
     "box": null
@@ -155,7 +155,7 @@
    "metres": 6.25,
    "degreesOffItsDir": 40,
    "on": {
-    "step": 57,
+    "step": 49,
     "red": 35,
     "patches": [
      35
@@ -168,7 +168,7 @@
     ]
    },
    "dark": {
-    "step": 64,
+    "step": 56,
     "red": 0,
     "patches": [],
     "box": null
