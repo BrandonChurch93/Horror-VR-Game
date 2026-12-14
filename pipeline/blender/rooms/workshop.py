@@ -15,7 +15,16 @@ MOULDINGS = ('skirting', 'surround')
 # the room stays dark first). The room's picture shows no small lamp of its own. It stands over D7, the door to
 # Storage: the door in front of the spray booth's opening (seen from the hiding spot H5 a little left of straight
 # ahead; the booth's own wall hides D8 from there), and the doorway one looks into from Storage.
-LAMPS = [{'kind': 'night', 'door': 'D7'}]
+# One more of the same kind, the spray booth's own (request R278, ruled by the lead Dec 13, 2026, 10:39 PM MT: "A
+# lamp by its place and not by a door is allowed here because it belongs to a thing"): on the west wall, 0.9 m
+# north of the booth's front and 2 m south of the one over D7, at the same height; the lamp is 2.55 m from the eyes
+# inside the booth (the hiding spot H5; from the two places). From inside, the view as the game leaves it looks
+# north, and the room read too dark in it; no shape of the booth could change that (nothing of the booth is drawn
+# from inside, and with no booth in the bake at all the view read the same, MEASURED Dec 13). Its light falls on
+# the west wall under it and on the floor before the booth; in that view most of what it adds is the wall
+# (MEASURED Dec 13). No door's place lies in that view (D8 is far to its right, D3 behind it). Its colour and
+# strength are the kind's own (config/showcase.json, look.lamps.night); nothing is set here.
+LAMPS = [{'kind': 'night', 'door': 'D7'}, {'kind': 'night', 'at': (30.31, 3.0, 7.0)}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'climate_panel': 'rough'}
