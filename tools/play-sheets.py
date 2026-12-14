@@ -279,13 +279,14 @@ def rough(setting="desktop"):
         v = l["measured"]["view"]; d = v["dark"]; t = v["lit"]; h = names[c]; commits.add(l.get("commit") or data.get("commit", "?"))
         a = d["asLeft"]; b = d["turnedRound"]
         rows[0].append({"file": pic(f"hide-{c}-dark{tag}"), "words": f"{l['result']}. {c}, {h['name']} ({h['kindName']}, {h['room']}). Room dark, {'flashlight on' if d.get('flashlight', True) else 'flashlight off (the game puts it out once hidden)'}, the view as the game leaves it on getting in. {round(a['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 of the whole view is brighter than 16 of 255 ({round(b['wholeView']['shareBrighterThan16'] * 100, 1)} in 100 turned half round){both(l, a, b)} Of the first, {bars(pic(f"hide-{c}-dark{tag}"))} in 100 is the spot's own two green bars (my rule for green)."})
-        rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+        rows[1].append({"file": pic(f"hide-{c}-dark{tag}"), "gain": 4, "words": f"{c}: the same picture brightened four times, to see what is in the dark."})
         rows[2].append({"file": pic(f"hide-{c}-lit{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['asLeft']['inTheBand']['mean']} of 255."})
     if "--six" in sys.argv:   # six spots of three rough rooms: three across, as the player gets it and brightened four times; no row with the light on
+        across = 3 if len(rows[0]) >= 3 else max(1, len(rows[0]))   # one or two spots: that many across, so that each brightened picture lies under its own
         cells = rows[0][:3] + rows[1][:3] + rows[0][3:] + rows[1][3:]
         # --of="..." and --called=...: the same sheet for other rough rooms (Dec 12, 7:40 AM MT: Storage, the Paintings gallery, the Staff room, the Security office)
         of = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--of=")), "the three rough rooms"); called = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--called=")), "six")
-        make({"cols": 3, "title": f"Horror VR Game: the view from inside the hiding spots of {of}, room dark ({setting} setting)",
+        make({"cols": across, "title": f"Horror VR Game: the view from inside the hiding spots of {of}, room dark ({setting} setting)",
               "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}. The whole view of the player; a night of its own for each spot, no creature awake. Under each picture is the same picture brightened four times. The words 'E: get out' are the game's. Nothing is drawn over a picture.",
               "cells": cells}, "sheet-rough-hides-" + called + tag)
         return
