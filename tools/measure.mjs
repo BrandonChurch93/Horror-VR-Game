@@ -39,7 +39,18 @@
 //                                         every body of the night)
 //   --copies all                          the counts with the copies shown (request R286; src/world/copies.js): all, or a
 //                                         list by code as written there (N7=1,D2=swing:90). With --probe too.
-//   --jobs 3                              pages open at once
+//   --through                             things drawn through what stands in front of them, in the rooms that are seen
+//                                         (ruled in mail 231: a recorded figure and no gate; exit 0 always). For each unit
+//                                         seen from a standing point (a room, a placed prop or cast): the pixels where it
+//                                         is drawn although every line of sight through the pixel meets it only behind
+//                                         another thing. Both settings, flashlight on, the air, the glow and the fringe
+//                                         off. Written to out/measure-through.json. --cap 300: at most so many pixels of
+//                                         one unit are asked at a point (the rest are said as not asked). --force room:x:
+//                                         the control, a unit the table leaves out made one of the seen (written to
+//                                         out/work/measure-through-control.json instead). One page at a time: with three
+//                                         at once the opening of a page ran out of its 30 s in two runs of two (why is
+//                                         not measured; a page of this check works for minutes without a pause).
+//   --jobs 3                              pages open at once (--through: 1 when not given)
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
 //                                         the page says ready and how many by dawn (the same number: nothing was built in
@@ -672,7 +683,7 @@ try {
       console.log(JSON.stringify(row));
     };
     // a few pages at a time: counts do not depend on how long a frame took
-    await Promise.all(Array.from({ length: Math.max(1, Number(a.jobs ?? 3)) }, async () => { while (todo.length) await one(todo.shift()); }));
+    await Promise.all(Array.from({ length: Math.max(1, Number(a.jobs ?? (a.through ? 1 : 3))) }, async () => { while (todo.length) await one(todo.shift()); }));
     for (const p of points) out.rows.push(rows.get(p.id));
   }
   if (a.search) out.rows.sort((x, y) => y.triangles - x.triangles);
