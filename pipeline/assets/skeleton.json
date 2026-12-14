@@ -1,0 +1,21 @@
+{
+ "about": "The mounted skeleton for the dais of the Great Hall: the Smithsonian's own scan of its mounted woolly mammoth. Fetched from the Smithsonian's own address alone by pipeline/assets/smithsonian.mjs into assets/src/statues/ (not committed). The licence was read at the source on Dec 14, 2026; the record files read are in pipeline/assets/skeleton-source/. The source states the size of each file and no hash, so the SHA-256 is locked here at the first fetch: the fetcher writes it once, and after that refuses a file that differs.",
+ "licence": "CC0 (public domain): \"This media file is in the public domain (free of copyright restrictions)\", \"Media Usage: CC0\"",
+ "items": [
+  {
+   "id": "mammoth",
+   "kind": "skeleton",
+   "name": "Mounted skeleton of a woolly mammoth, Mammuthus primigenius (Blumbach), USNM V23792, National Museum of Natural History",
+   "package": "341c96cd-f967-4540-8ed1-d3fc56d31f12",
+   "page": "https://www.si.edu/object/mammuthus-primigenius-blumbach:nmnhpaleobiology_3447777",
+   "licence_sheet": "https://edan.si.edu/content/si:edan:3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/info.txt",
+   "file": "woolly-mammoth-100k-4096_std.glb",
+   "url": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-100k-4096_std.glb",
+   "what": "low resolution 3D mesh, glb, 100,000 faces, picture 4,096 (as the source words it)",
+   "bytes": 8136248,
+   "sha256": "9633d983babfddbe7379c8e03394e3670ab36c337242709ebbdccea2beb8e530",
+   "licence_read": "CC0",
+   "read": "Dec 14, 2026"
+  }
+ ]
+}

@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import LAMPS from '../../data/lampspots.json';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
 // front doors. Drawn in a night only; never in capture frames.
+//
+// A finished room may draw some of these itself and say so in its record (`own_things`, see own.js). The night then leaves its
+// box out and keeps the tell-tale as a small flat mark where the record says. Until a room lists a thing, the box stays.
 //
 // Every one of them is a box, and all the boxes are drawn together (R22): one mesh of many copies of one box for the things that
 // cast no shadow, and one for the noise makers, which do. Each copy has its own place, size, colour and glow (how much of its
@@ -41,20 +45,16 @@ function boxes(count, name, shadows) {
 }
 const frameAt = (x, y, z, ry = 0, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)), new THREE.Vector3(1, 1, 1));
 
-export function buildThings({ map, nav, rules, body }) {
+export function buildThings({ map, nav, rules, body, own = null }) {
   const group = new THREE.Group(); group.name = 'night things';
   const st = rules.stage, roomOf = Object.fromEntries(map.rooms.map((r) => [r.id, r]));
   const topAt = (x, z) => map.furn.reduce((h, f) => (f.shape === 'rect' ? x >= f.x0 && x <= f.x1 && z >= f.y0 && z <= f.y1 : Math.hypot(x - f.cx, z - f.cy) <= f.r) ? Math.max(h, f.h) : h, 0);
 
   // ---- room lights: a pool of plain lamps, moved to the rooms that are lit (a fixed number, so the picture's shaders never change)
-  const lampSpots = {};
-  for (const r of map.rooms) {
-    lampSpots[r.id] = [];
-    for (const [x0, z0, x1, z1] of r.rects) {
-      const nx = Math.max(1, Math.round((x1 - x0) / st.lamp.span)), nz = Math.max(1, Math.round((z1 - z0) / st.lamp.span));
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) lampSpots[r.id].push([x0 + (x1 - x0) * (i + 0.5) / nx, Math.min(r.ceil - 0.5, 5), z0 + (z1 - z0) * (j + 0.5) / nz]);
-    }
-  }
+  // Where the lamps hang is a table (data/lampspots.json, made by tools/ownthings.mjs from the map and stage.lamp.span and checked
+  // against them), so that a room builder who builds a fitting reads the same spots the night lights.
+  const lampSpots = Object.fromEntries(map.rooms.map((r) => [r.id, []]));
+  for (const s of LAMPS.spots) lampSpots[s.room].push([s.x, s.lamp, s.z, s.fitting]);
   const pool = [];
   for (let i = 0; i < st.lamp.pool; i++) { const p = new THREE.PointLight(st.lamp.color, 0, st.lamp.reach, 2); p.position.set(0, -50, 0); group.add(p); pool.push(p); }
 
@@ -98,23 +98,25 @@ export function buildThings({ map, nav, rules, body }) {
 
   // ---- light switches: a plate on the wall with a small green tell-tale, so it can be found in the dark.
   // The tell-tale is a band round all four sides of the plate, so it shows whichever way the switch's wall runs (R198).
+  // The sizes of the boxes and of the flat marks that stand for them where a room draws the thing: a stand-in's size, not a number of the kit.
+  const BAND = { switch: [0.16, 0.045, 0.16], fault: [0.36, 0.1, 0.36] }, MARK = { switch: [0.05, 0.03, 0.012], fault: [0.12, 0.05, 0.012], camera: [0.05, 0.05, 0.012] }, FIT = [0.9, 0.06, 0.25], STRIP = [0.8, 0.012, 0.18];
+  const nth = {};
   const switches = nav.switches.map((s) => {
-    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add([0.16, 0.045, 0.16], '#3dff7a', 1);
-    B.place(plate, s.x, st.switchAt, s.y); B.place(dot, s.x, st.switchAt + 0.05, s.y);
-    return { dot, room: s.room, was: '#3dff7a' };
+    const plate = B.add([0.14, 0.2, 0.14], '#8d8a82', 0.04), dot = B.add(BAND.switch, '#3dff7a', 1);
+    nth[s.room] = (nth[s.room] ?? 0) + 1;
+    return { plate, dot, room: s.room, code: `${s.room} switch ${nth[s.room]}`, x: s.x, z: s.y, was: '#3dff7a' };
   });
 
   // ---- a fitting under every lamp spot: it glows while its room is lit, so a lit room shows as lit from far off
   const fittings = [];
-  for (const id of Object.keys(lampSpots)) for (const [x, y, z] of lampSpots[id]) { const k = B.add([0.9, 0.06, 0.25], '#3a3835', 0); B.place(k, x, Math.min(roomOf[id].ceil - 0.05, y + 0.45), z); fittings.push({ k, room: id, on: false }); }
+  for (const id of Object.keys(lampSpots)) for (const [x, , z, y] of lampSpots[id]) fittings.push({ k: B.add(FIT, '#3a3835', 0), room: id, x, y, z, on: false });
 
   // ---- faults: a box where the hand works; red and blinking while broken. Two faults are lights of their own.
   // The tell-tale is a band round all four sides of the box, so it shows whichever way the fault's wall runs (R186).
   const faults = nav.jobs.map((j) => {
     const q = map.jobs.find((m) => m.code === j.code), x = q.wx ?? j.x, z = q.wy ?? j.y;
-    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add([0.36, 0.1, 0.36], '#200000', 1);
-    B.place(b, x, 1.25, z); B.place(tell, x, 1.37, z);
-    return { code: j.code, tell, was: '#200000' };
+    const b = B.add([0.34, 0.44, 0.34], '#4a4640', 0.03), tell = B.add(BAND.fault, '#200000', 1);
+    return { code: j.code, b, tell, x, z, was: '#200000' };
   });
   const beacon = new THREE.PointLight('#ff9a1f', 0, 16, 2), strobe = new THREE.PointLight('#e8f0ff', 0, 24, 2);
   { const d = nav.jobs.find((j) => j.code === 'J5'); beacon.position.set(d.x, 2.6, d.y); const a = roomOf.armour.rects[0]; strobe.position.set((a[0] + a[2]) / 2, roomOf.armour.ceil - 0.6, (a[1] + a[3]) / 2); }
@@ -155,8 +157,7 @@ export function buildThings({ map, nav, rules, body }) {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
     const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
-    K.place(k, m.x, base + size[1] / 2, m.z);
-    return { k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing' };
+    return { k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false };
   });
   // the one thing in the hand is a mesh of its own, named 'held thing' (R26): it is drawn where the body holds it, and whoever
   // draws a hand (a headset) can find it by name and move it there after the game's frame. It is shown only while a thing is held.
@@ -170,9 +171,42 @@ export function buildThings({ map, nav, rules, body }) {
   // the camera looks (R202; it was one bar from north to south, and nothing of it showed from the east or the west).
   const cams = map.cams.map((c) => {
     const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), leds = [B.add([0.05, 0.05, 0.22], '#ff2020', 1), B.add([0.22, 0.05, 0.05], '#ff2020', 1)];
-    B.place(b, c.x, c.h, c.y); for (const k of leds) B.place(k, c.x, c.h - 0.03, c.y);
-    return { leds, at: [c.x, c.h - 0.03, c.y], on: true };
+    return { code: c.code, b, leds, x: c.x, y: c.h, z: c.y, on: true, put: null };
   });
+
+  // ---- what the rooms draw themselves (own.js): the box is left out and the tell-tale is a flat mark on the wall, or the box
+  // stands as it always did. `taken` is what ownThings gives: { by: code -> line, fittings: room -> metres under the ceiling }.
+  // It can be called again with another list (tests do); what a thing shows (its colour, lit or not, blinking) is kept.
+  let left = { by: new Map(), fittings: {} };
+  const flat = (k, size, l, shown = true) => { if (!l.tell) { B.place(k, 0, 0, 0, { shown: false }); return; } B.size[k] = size; B.place(k, l.tell[0] + l.face[0] * size[2] / 2, l.tell[1], l.tell[2] + l.face[1] * size[2] / 2, { ry: Math.atan2(l.face[0], l.face[1]), shown }); };   // no place for it in the record: the room shows the thing's state itself, the night draws no tell-tale
+  function leaveTo(taken) {
+    left = { by: taken?.by ?? new Map(), fittings: taken?.fittings ?? {} };
+    for (const w of switches) {
+      const l = left.by.get(w.code);
+      if (l) { B.place(w.plate, 0, 0, 0, { shown: false }); flat(w.dot, MARK.switch, l); }
+      else { B.size[w.dot] = BAND.switch; B.place(w.plate, w.x, st.switchAt, w.z); B.place(w.dot, w.x, st.switchAt + 0.05, w.z); }
+    }
+    for (const f of fittings) {
+      const under = left.fittings[f.room];
+      if (under == null) { B.size[f.k] = FIT; B.place(f.k, f.x, f.y, f.z); }
+      else { B.size[f.k] = STRIP; B.place(f.k, f.x, roomOf[f.room].ceil - under - STRIP[1] / 2, f.z); }
+    }
+    for (const f of faults) {
+      const l = left.by.get(f.code);
+      if (l) { B.place(f.b, 0, 0, 0, { shown: false }); flat(f.tell, MARK.fault, l); }
+      else { B.size[f.tell] = BAND.fault; B.place(f.b, f.x, 1.25, f.z); B.place(f.tell, f.x, 1.37, f.z); }
+    }
+    for (const c of cams) {
+      const l = left.by.get(c.code);
+      // the light: with a body of the room's, one flat mark where the record says; else the two bars crossed through the night's box
+      c.put = l ? (on) => { flat(c.leds[0], MARK.camera, l, on); B.place(c.leds[1], 0, 0, 0, { shown: false }); }
+        : (on) => { B.size[c.leds[0]] = [0.05, 0.05, 0.22]; for (const k of c.leds) B.place(k, c.x, c.y - 0.03, c.z, { shown: on }); };
+      B.place(c.b, c.x, c.y, c.z, { shown: !l }); c.put(c.on);
+    }
+    // a noise maker the room shapes itself: the night draws nothing of its own for it at home, unless the hand can take from it (then
+    // its box stays as the thing to take). `show` writes it again from the state of the night; this is how it stands before a night.
+    for (const v of makers) { v.rooms = left.by.has(v.code); K.place(v.k, v.x, v.base + v.half, v.z, { shown: !(v.rooms && !v.canThrow) }); v.was = ''; }
+  }
 
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
   const chain = new THREE.Group(); chain.name = 'front door chain';
@@ -189,6 +223,8 @@ export function buildThings({ map, nav, rules, body }) {
     for (const l of links) B.place(l.k, ...l.at, { frame, rz: l.rz });
   }
   hang(0);
+  for (const v of makers) K.place(v.k, v.x, v.base + v.half, v.z);
+  leaveTo(own);
 
   // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen.
   // A box is written again only when what it shows has changed.
@@ -200,7 +236,7 @@ export function buildThings({ map, nav, rules, body }) {
     const b = body.state, lit = [];
     for (const r of map.rooms) if (night.roomLitEff(R[r.id])) for (const p of lampSpots[r.id]) lit.push([Math.hypot(p[0] - b.x, p[2] - b.z), p]);
     lit.sort((a, c) => a[0] - c[0]);
-    pool.forEach((p, i) => { if (i < lit.length) { p.position.set(...lit[i][1]); p.intensity = st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
+    pool.forEach((p, i) => { if (i < lit.length) { const q = lit[i][1]; p.position.set(q[0], q[1], q[2]); p.intensity = st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
     for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
@@ -211,21 +247,25 @@ export function buildThings({ map, nav, rules, body }) {
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
-      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, fallen = home && !m.broken && (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0;
+      // Where the room shapes the thing itself (own.js) the night lays no box on its side beside the room's standing piece, and draws
+      // none at home at all for a thing the hand cannot take.
+      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, fallen = !v.rooms && home && !m.broken && (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0;
       const was = `${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${m.x} ${y} ${m.z}`;
       if (inHand) { held.position.set(m.x, y + v.half, m.z); if (heldWas !== i) { heldWas = i; H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       if (v.was === was) return; v.was = was;
       v.drawn = m.broken ? 'broken' : inHand ? 'in the hand' : fallen ? 'fallen' : home ? 'standing' : 'where it landed';
       if (fallen) K.place(v.k, m.x, y + v.size[0] / 2, m.z, { rz: Math.PI / 2, ry: 0.5 + i * 0.9 });      // on its side: its width is its height now
-      else K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand });
+      else K.place(v.k, m.x, y + v.half, m.z, { shown: !m.broken && !inHand && !(v.rooms && home && !v.canThrow) });
       B.place(v.shards, m.x, (home ? v.low : 0) + 0.02, m.z, { shown: !!m.broken });
     });
     const led = !F.nocam && (t % 2) < 1.6;
-    for (const c of cams) if (c.on !== led) { c.on = led; for (const k of c.leds) B.place(k, ...c.at, { shown: led }); }
+    for (const c of cams) if (c.on !== led) { c.on = led; c.put(led); }
     held.visible = b.holding >= 0;
     hang(drop);
   }
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
-  return { group, show, doors, drawn: (i) => makers[i].drawn, on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh } };
+  // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
+  return { group, show, doors, drawn: (i) => makers[i].drawn, on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+    leaveTo, owned: () => ({ things: [...left.by.keys()], fittings: { ...left.fittings } }) };
 }
