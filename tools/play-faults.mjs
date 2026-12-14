@@ -88,7 +88,12 @@ export async function run(ctx, opt = {}) {
         o.sheetOpen = { words: s1.words ?? 'UNKNOWN: no tesseract on this machine', namesIt: holds(s1.words, J.what, 3), t: s1.t };
         o.ok.sheetOpen = o.sheetOpen.namesIt !== false;
         // the feet break the hold
+        const bp = await P.last();
         o.putAtTheFault = await P.put(g.node[0], g.node[1], g.x, g.z);
+        // R294 (the lead, Dec 14): the second of the put. The put falls between two steps of the rules: the last step on record
+        // before it and the first after it are given (the first after is read from the record at the end: no wait is added for it), and how
+        // long after the break that is.
+        o.thePut = { lastStepBefore: bp.t, secondsAfterTheBreak: round(bp.t - broke.t), overBeforeThePut: !!bp.over, playerBefore: [round(bp.x), round(bp.z)], flashlightBefore: bp.player.flashlight, stepBefore: bp.step };
         await P.screenIs(() => window.__game.screen().prompt.length > 0, null, 8 * m);
         o.prompt = (await P.screen()).prompt;
         // `--shots`: the fault as the player meets it, for the sheet of step 4 (the player's whole view, the game's own prompt in it)
@@ -127,6 +132,20 @@ export async function run(ctx, opt = {}) {
         } else o.ok.sheetDone = false;
         const fin = await P.last();
         o.creatures = fin.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, mode: c.mode, room: c.room, far: c.far }));
+        // R294: for a fault that pulls a creature, every step of the rules from the break to the last step on record: each pulled
+        // creature's mode, its distance to the player as the state gives it (`far`) and in a straight line from its place to the
+        // player's body, whether it sees the player, and the flashlight. Read from the steps' record, nothing moved for it.
+        if (o.thePut) { const ap = (await P.record(o.thePut.stepBefore + 1))[0] ?? null; Object.assign(o.thePut, { firstStepAfter: ap?.t ?? null, playerAfter: ap ? [round(ap.x), round(ap.z)] : null, flashlightAfter: ap?.player.flashlight ?? null, overAtTheFirstStepAfter: ap ? !!ap.over : null }); }
+        if (PULL[J.code]) {
+          const all = await P.record(broke.step), who = PULL[J.code];
+          o.fromTheBreak = { steps: all.length, from: all[0]?.t ?? null, to: all[all.length - 1]?.t ?? null, columns: ['t', 'flashlight', 'player room', 'player x', 'player z', 'hidden', ...who.flatMap((w) => [`${w} mode`, `${w} room`, `${w} far (state)`, `${w} metres straight`, `${w} sees`])],
+            rows: all.map((e) => [e.t, e.player.flashlight, e.player.room ?? null, round(e.x), round(e.z), e.player.hidden ?? null, ...who.flatMap((w) => { const c = e.creatures.find((q) => q.id === w); return c && c.awake ? [c.mode, c.room, c.far, round(Math.hypot(c.x - e.x, c.z - e.z)), c.sees ?? null] : [null, null, null, null, null]; })]) };
+          o.fromTheBreak.inWords = who.map((w) => {
+            const of = (e) => e.creatures.find((q) => q.id === w), on = all.filter((e) => of(e)?.awake), chase = on.find((e) => of(e).mode === 'chase'), near = on.reduce((a, e) => (a === null || Math.hypot(of(e).x - e.x, of(e).z - e.z) < a.m ? { t: e.t, m: Math.hypot(of(e).x - e.x, of(e).z - e.z), mode: of(e).mode } : a), null);
+            return { who: w, awakeInSteps: on.length, modesInOrder: on.reduce((a, e) => (a.length && a[a.length - 1].mode === of(e).mode ? a : [...a, { mode: of(e).mode, from: e.t }]), []), firstChaseAt: chase?.t ?? null, chaseBeforeThePut: chase && o.thePut ? chase.t <= o.thePut.lastStepBefore : null, nearest: near ? { t: near.t, metresStraight: round(near.m), mode: near.mode } : null };
+          });
+          o.fromTheBreak.flashlight = { onInSteps: all.filter((e) => e.player.flashlight === true).length, offInSteps: all.filter((e) => e.player.flashlight === false).length, changes: all.reduce((a, e) => (a.length && a[a.length - 1].flashlight === e.player.flashlight ? a : [...a, { flashlight: e.player.flashlight, from: e.t }]), []) };
+        }
         return { ...o, ok: Object.values(o.ok).every(Boolean), parts: o.ok };
       } finally { errors.push(...P.errors); await P.close(); }
     });
