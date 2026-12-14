@@ -49,8 +49,11 @@ LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}]
 # point, flashlight off; plaster: 6.84), so the panel is the wall's plaster. One word in picture() below makes it
 # metal again. No part more and no draw call more. On the room's four walls a frame stands
 # 5 cm proud of the wall's face, as the door frames do. On the three partitions (the map's `part1`, `part2`,
-# `part3`, now this file's own pieces) the slab is made 4 cm thinner on each of its two long faces and the frames
-# fill those 4 cm, so that slab and frames together stay inside the map's outline and height of the partition.
+# `part3`, this file's own pieces) the slab's faces stand in the map's outline (the lead's ruling of Dec 13, 11:53 AM
+# MT), and each picture stands in a field of its own sunk 4 cm into the slab, 3 cm larger than the frame all round:
+# the frame fills the field's depth, so its front lies in the plane of the outline, and slab and frames together stay
+# inside the map's outline and height of the partition. A straight line through the outline meets the slab, a
+# field's back or a field's side.
 # Nothing hangs within half a metre of an arch, a door, the window that bangs, the light switch or the alcove, and
 # nothing in front of a thing the game draws.
 OWN_FURNITURE = ('alcove', 'bench_p1', 'bench_p2', 'part1', 'part2', 'part3')
@@ -73,7 +76,9 @@ PICTURES = (
     ('part3 west', 32.7, 1.2, 1.15, 2.45), ('part3 west', 34.8, 1.4, 1.20, 2.30),
     ('part3 east', 32.6, 1.0, 1.20, 2.40), ('part3 east', 34.7, 1.3, 1.10, 2.40),
 )
-THIN = 0.04            # how much thinner a partition's slab is on each long face: the depth of a frame on it
+THIN = 0.04            # how deep a picture's field is sunk into a partition's long face: the depth of a frame on it
+ROUND = 0.03           # how much larger than the frame the field is, all round
+NARROW, WIDE = 0.12, 0.16   # a step of a grid narrower than NARROW is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
 
 
 def pieces(R):
@@ -109,13 +114,12 @@ def pieces(R):
     for fid in ('part1', 'part2', 'part3'):
         f = R['furn'](fid)
         if f['x1'] - f['x0'] > f['y1'] - f['y0']:              # it runs east to west: its long faces look north and south
-            slab(f['x0'], 0.0, f['y0'] + THIN, f['x1'], f['h'], f['y1'] - THIN, 'y')
             faces[fid + ' north'] = ('h', f['y0'] + THIN, -1, THIN, f)
             faces[fid + ' south'] = ('h', f['y1'] - THIN, 1, THIN, f)
         else:
-            slab(f['x0'] + THIN, 0.0, f['y0'], f['x1'] - THIN, f['h'], f['y1'], 'y')
             faces[fid + ' west'] = ('v', f['x0'] + THIN, -1, THIN, f)
             faces[fid + ' east'] = ('v', f['x1'] - THIN, 1, THIN, f)
+        partition(R, f, fid)
     for i, (where, mid, wide, lo, hi) in enumerate(PICTURES):
         o, at, side, deep = faces[where][:4]
         if len(faces[where]) > 4:                               # on a partition: inside its outline and under its top
@@ -128,6 +132,90 @@ def pieces(R):
     wall = max(r[2] for r in R['ROOM']['rects']) - R['T']   # the east wall's face
     R['S'].box('iron', wall - 0.015, c['h'] - 0.08, c['y'] - 0.08, wall, c['h'] + 0.08, c['y'] + 0.08, 'X')
     R['tube']('iron', (wall - 0.015, c['h'] + 0.03, c['y']), (c['x'] + 0.10, c['h'] + 0.03, c['y']), 0.02, 8, '')
+
+
+def laid(cuts):
+    """Where a grid's cuts lie in the light sheet (metres from the first). A step narrower than THIN is laid out WIDE
+    wide, so that a face on it (the edge of a sunk board) has texels of its own."""
+    out = [0.0]
+    for i in range(len(cuts) - 1):
+        w = cuts[i + 1] - cuts[i]
+        out.append(out[-1] + (WIDE if w < NARROW else w))
+    return out
+
+
+def cells(R, mat, xs, ys, zs, full, keep):
+    """A solid made of the cells of a grid (cuts xs, ys, zs; full(i, j, k) says whether a cell is filled): one face
+    wherever a filled cell meets an empty one or the outside, none on the floor. Every face ends on the grid's lines,
+    so no edge has another face's corner inside it. The faces of one plane lie together in one patch of the light
+    sheet, as they lie in the plane, but for thin steps, which are laid out wider (laid). As in office.py and hall.py."""
+    cuts = (xs, ys, zs)
+    wide = tuple(laid(c) for c in cuts)
+    n = [len(c) - 1 for c in cuts]
+    held([(xs[0], 0.0, zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
+    is_full = lambda c: all(0 <= c[q] < n[q] for q in range(3)) and full(*c)
+    flat = ((2, 1), (0, 2), (0, 1))       # the two axes a face is laid out along
+    for a in range(3):
+        b, d = flat[a]
+        for sign in (-1, 1):
+            for layer in range(n[a] + 1):
+                if a == 1 and sign < 0 and layer == 0:
+                    continue
+                faces = []
+                for p in range(n[b]):
+                    for q in range(n[d]):
+                        inn, out = [0, 0, 0], [0, 0, 0]
+                        inn[b] = out[b] = p
+                        inn[d] = out[d] = q
+                        inn[a], out[a] = (layer - 1, layer) if sign > 0 else (layer, layer - 1)
+                        if is_full(inn) and not is_full(out):
+                            faces.append((p, q))
+                if not faces:
+                    continue
+                R['S'].patch()
+                for p, q in faces:
+                    pts, lay, sheet = [], [], []
+                    for pp, qq in ((p, q), (p + 1, q), (p + 1, q + 1), (p, q + 1)):
+                        c = [0.0, 0.0, 0.0]
+                        c[a], c[b], c[d] = cuts[a][layer], cuts[b][pp], cuts[d][qq]
+                        pts.append(tuple(c))
+                        lay.append((cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
+                        sheet.append((wide[b][pp], wide[d][qq]))
+                    want = [0.0, 0.0, 0.0]
+                    want[a] = float(sign)
+                    R['S'].quad(mat, pts, lay, tuple(want), lay=sheet)
+                R['S'].done()
+
+
+def held(pts, keep, what):
+    """Every corner lies inside keep = (x0, x1, top, z0, z1): the map's outline and height of the piece it belongs to."""
+    for p in pts:
+        assert keep[0] - 1e-9 <= p[0] <= keep[1] + 1e-9 and p[1] <= keep[2] + 1e-9 and keep[3] - 1e-9 <= p[2] <= keep[4] + 1e-9, '%s leaves its outline at %r' % (what, (p,))
+
+
+def partition(R, f, fid):
+    """A partition: a slab on the map's outline, and in each long face a field sunk THIN for each picture that hangs
+    there, ROUND larger than the picture all round (the head of this file)."""
+    ew = f['x1'] - f['x0'] > f['y1'] - f['y0']                 # it runs east to west
+    a0, a1, t0, t1 = (f['x0'], f['x1'], f['y0'], f['y1']) if ew else (f['y0'], f['y1'], f['x0'], f['x1'])     # along it; through it
+    low, high = (' north', ' south') if ew else (' west', ' east')
+    fields = {side: [(mid - wide / 2 - ROUND, mid + wide / 2 + ROUND, lo - ROUND, hi + ROUND) for where, mid, wide, lo, hi in PICTURES if where == fid + side] for side in (low, high)}
+    al = sorted({a0, a1} | {v for side in fields for q in fields[side] for v in q[:2]})
+    ys = sorted({0.0, f['h']} | {v for side in fields for q in fields[side] for v in q[2:]})
+    th = [t0, t0 + THIN, t1 - THIN, t1]
+    assert al[0] == a0 and al[-1] == a1 and ys[0] == 0.0 and ys[-1] == f['h'] and t1 - t0 > 4 * THIN
+
+    def full(i, j, k):
+        ia, it = (i, k) if ew else (k, i)
+        s, y = (al[ia] + al[ia + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+        side = low if it == 0 else high if it == 2 else None
+        return not (side and any(q[0] < s < q[1] and q[2] < y < q[3] for q in fields[side]))
+
+    keep = (f['x0'], f['x1'], f['h'], f['y0'], f['y1'])
+    if ew:
+        cells(R, 'plaster', al, ys, th, full, keep)
+    else:
+        cells(R, 'plaster', th, ys, al, full, keep)
 
 
 def picture(R, i, o, at, side, deep, mid, wide, lo, hi):

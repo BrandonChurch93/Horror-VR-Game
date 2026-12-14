@@ -462,6 +462,47 @@ def lean(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, commit {l.get('commit') or data.get('commit')}. {said} The flat game never leans: the check moves the spot's place in the running page towards its way out ({m['wayOutAt'][0]}, {m['wayOutAt'][1]}), {(m["turned"].get("stepMetres", 0.1) if T else m.get("stepMetres"))} m a step, and puts it back; no file is touched. The room's light is on, the flashlight off. Each cell is the part from 12 to 90 in 100 of the picture's height{(' and from ' + part.replace(',', ' to ') + ' in 100 of its width from the left, shown larger') if part else ''}. Nothing is drawn over a picture.",
           "cells": cells}, f"sheet-lean-{called}{'-' + turn if T else ''}{'-part' if part else ''}{tag}")
 
+def turned(setting="desktop"):
+    """The inside of a hiding spot with the head turned (R269, Dec 13): the pictures the kind `lean` takes with --turn at
+    one lean (a look kept in a file with --to), one cell a turn: straight on, then each side by its degrees, then, if it is
+    there, the half turn of the kind hides. --codes=H16 picks the spot, --from=file the look, --pics=folder copies of the
+    pictures, --called=name names the sheet, --half=folder where hide-<code>-lit-out is kept; --dark for a look made with
+    the lean tool's --dark; --before=file,folder puts an earlier look of the same spot first on the same sheet."""
+    tag = "" if setting == "desktop" else "-" + setting
+    arg = lambda k: next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{k}=")), None)
+    code = arg("codes") or "H16"; called = arg("called") or code.lower(); dark = "--dark" in sys.argv
+    h = {x["code"]: x for x in PLAY["things"]["hides"]["things"]}[code]
+    def cellsOf(src, pics, half, lead):
+        data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
+        pics = os.path.join(ROOT, pics) if pics else None; half = os.path.join(ROOT, half) if half else pics
+        l = next((x for x in data["lines"] if x["kind"] == "lean" and x["id"] == code and x.get("setting", "desktop") == setting), None)
+        m = (l or {}).get("measured") or {}; T = m.get("turned") or {}; cells = []
+        if not l or not T.get("sides"): print("no turned look for", code, setting, src); return [], None
+        def where(A): f = A["picture"] + tag + ".png"; return os.path.join(pics, os.path.basename(f)) if pics else os.path.join(ROOT, f)
+        A = m["leans"][0]
+        if os.path.exists(where(A)): cells.append({"file": where(A), "crop": [0, 0.12, 1, 0.90], "words": f"{lead}Straight on, as the game leaves the view on getting in. Light {'on' if A.get('roomLit') else 'OFF'}."})
+        for S in sorted(T["sides"], key=lambda S: (S["side"].endswith("left"), S["degrees"])):
+            A = S["leans"][0]
+            if not os.path.exists(where(A)): continue
+            cells.append({"file": where(A), "crop": [0, 0.12, 1, 0.90], "words": f"{lead}Turned {S['degrees']} degrees to the {S['side'].split()[-1]} (the game's yaw moved by {S['yawMovedDegrees']}). Light {'on' if A.get('roomLit') else 'OFF'}. Brighter than 16 of 255: {round((A.get('brighterThan16OfTheView') or 0) * 100, 1)} in 100 of the view."})
+        hf = os.path.join(half or os.path.join(ROOT, "out/play"), f"hide-{code}-{'dark' if dark else 'lit'}-out{tag}.png")
+        if os.path.exists(hf): cells.append({"file": hf, "crop": [0, 0.12, 1, 0.90], "words": f"{lead}Turned half round (the picture of the kind hides, the room's light {'off' if dark else 'on'})."})
+        return cells, (l.get("commit") or data.get("commit"))
+    bf = arg("before"); cells = []; was = None
+    if bf:
+        f, _, d = bf.partition(","); cells, was = cellsOf(f, d or None, None, "BEFORE. ")
+    now, commit = cellsOf(arg("from"), arg("pics"), arg("half"), "AFTER. " if bf else ""); cells += now
+    if not cells: print("no pictures for", code); return
+    if dark:   # under each dark picture the same brightened four times, in the same file: nothing drawn over either
+        from PIL import Image
+        for n, c in enumerate(cells):
+            im = Image.open(c["file"]).convert("RGB"); W, H = im.size; im = im.crop((0, int(H * 0.12), W, int(H * 0.90)))
+            two = Image.new("RGB", (W, im.size[1] * 2 + 6), (255, 255, 255)); two.paste(im, (0, 0)); two.paste(im.point(lambda v: min(255, v * 4)), (0, im.size[1] + 6))
+            f = os.path.join(ROOT, "out/work", f"two-{n}-" + os.path.basename(c["file"])); two.save(f); c["file"] = f; c.pop("crop", None)
+    make({"cols": 4, "size": 18, "title": f"Horror VR Game: {code}, {h['name']} ({h['room']}), from inside with the head turned ({setting} setting)",
+          "note": f"Hand-play check, 960 by 540, {f'BEFORE on commit {was}, AFTER on commit {commit}' if bf else f'commit {commit}'}. The head is turned with the real mouse; these pictures are a look, not a line: no PASS or FAIL is given to them. The room's light is {'OFF (the night as the player mostly has it)' if dark else 'on'}, the flashlight off. Each cell is the part from 12 to 90 in 100 of the picture's height{', and under it the same brightened four times' if dark else ''}. Nothing is drawn over a picture.",
+          "cells": cells}, f"sheet-turned-{called}{'-dark' if dark else ''}{tag}")
+
 def title(setting="desktop"):
     """The title: before anything is pressed, the first view of the night after the click, and the title as it comes back
     after a catch and after dawn (those two pictures are the ones of the catch and dawn sheets). The flow's lines are read
@@ -493,4 +534,4 @@ def title(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"title": title, "title-quest": lambda: title("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
