@@ -33,6 +33,8 @@
     "play": "node tools/play.mjs",
     "ownthings": "node tools/ownthings.mjs",
     "leaves": "node tools/leaves.mjs",
+    "dome": "node tools/dome.mjs",
+    "leafangle": "node tools/leafangle.mjs",
     "things": "node tools/things.mjs",
     "draws": "node tools/draws.mjs",
     "gap": "node tools/gap.mjs",
