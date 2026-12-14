@@ -15,6 +15,13 @@
 # - The carved relief wall: a foot, a cap and three sunk panels on each face. The carving is not made. Plaster.
 # - The wall cases (the lead's ruling 4 of Dec 13, 7:25 AM MT): an oak carcass with a closed base, back, ends and
 #   top, two uprights and a shelf, and glass at the front only (the part `case`).
+#   The case that stands open, fault J7 (the lead's order of Dec 13, 11:39 AM MT, by R191: the room draws what never
+#   changes; what moves stays the game's): where the map has the fault (`jobs`, J7: wx 59.2, wy 23.2, in the north
+#   bay) the front has a doorway 0.60 m wide with no glass in it, from the base to the top rail, between a stile 4 cm
+#   wide on its north side and a post on its south side (the bay's upright, made wider). The game stands its box in
+#   that doorway (0.34 by 0.44 by 0.34 m, its middle on the case's front 1.25 m up, under the shelf) with its
+#   tell-tale band. The door's leaf, which is swung shut, and its key are the game's: nothing is made for them here.
+#   No part more: the stile and the post are the carcass's oak, the glass beside the doorway is the bay's glass.
 # - The upright sarcophagus (hiding spot H17) and the gilded shrine (H18): plain faces closed to the outline to
 #   1.75 m; above it the sarcophagus has shoulders and a head, the shrine a sunk band, a cornice and a roof slab.
 #   Painted metal, as before.
@@ -36,7 +43,7 @@ LAMPS = [{'kind': 'night', 'door': 'D14'}, {'kind': 'night', 'at': (43.31, 4.4, 
 # shared builder's: the chamber's night light hangs on one of them.)
 OWN_FURNITURE = ('tomb1', 'tomb4', 'tomb5', 'colossus', 'lamassu', 'relief', 'wall_cases', 'sarcophagus', 'shrine', 'jackal_w', 'jackal_e')
 OWN = {'colossal_head': 'stand-in', 'winged_bull': 'stand-in', 'jackals': 'stand-in', 'mummy': 'stand-in', 'relief_wall': 'rough',
-       'wall_cases': 'rough', 'sarcophagus': 'rough', 'shrine': 'rough', 'stand_under_N22': 'rough', 'table_under_N23': 'rough'}
+       'wall_cases': 'rough', 'open_case_doorway_J7': 'rough', 'sarcophagus': 'rough', 'shrine': 'rough', 'stand_under_N22': 'rough', 'table_under_N23': 'rough'}
 STAND = (44.2, 19.3, 0.9)          # the stand under N22: its middle (x, z) and its top
 TABLE = (49.0, 28.9, 0.75)         # the table under N23: its middle (x, z) and its top; 1.0 m east to west, 0.6 m north to south
 
@@ -242,15 +249,23 @@ def relief(R, f):
 
 
 def wall_cases(R, f):
-    """The wall cases: the oak carcass, and glass at the front (west) only."""
+    """The wall cases: the oak carcass, and glass at the front (west) only. In the north bay the doorway of the case
+    that stands open (fault J7): no glass there, a stile on one side and a post on the other."""
     x0, x1, top, z0, z1 = keep = box_of(f)
     base, board, shelf = 0.88, 0.04, 1.50
     bay = (z1 - z0 - 4 * board) / 3
-    zs = [z0, z0 + board, z0 + board + bay, z0 + 2 * board + bay, z1 - 2 * board - bay, z1 - board - bay, z1 - board, z1]
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J7')
+    assert abs(j['wx'] - x0) < 1e-6, 'fault J7 is on the wall cases\' front'
+    da, db = j['wy'] - 0.30, j['wy'] + 0.30                    # the doorway, 13 cm clear of the game's box at each side
+    assert z0 + board + 0.3 < da - board and db < z0 + board + bay, 'the doorway lies in the north bay'
+    # along z: B a board or upright (full), G a glazed bay, S a stile (the front 3 cm only), D the doorway (a bay with no glass)
+    zs = [z0, z0 + board, da - board, da, db, z0 + board + bay, z0 + 2 * board + bay, z1 - 2 * board - bay, z1 - board - bay, z1 - board, z1]
+    kind = 'BGSDSBGBGB'
     cells(R, 'wood', [x0, x0 + 0.03, x1 - board, x1], [0.0, base, shelf, shelf + board, top - 0.06, top], zs,
-          lambda i, j, k: j in (0, 4) or i == 2 or k % 2 == 0 or (j == 2 and i == 1), keep, at=(x0, z0))
-    for k in (1, 3, 5):
-        R['S'].box('case', x0 + 0.02, base, zs[k], x1 - board, top - 0.06, zs[k + 1], 'XyYzZ')
+          lambda i, j, k: j in (0, 4) or i == 2 or kind[k] == 'B' or (j == 2 and i == 1) or (kind[k] == 'S' and i == 0), keep, at=(x0, z0))
+    for k in range(len(kind)):
+        if kind[k] == 'G':
+            R['S'].box('case', x0 + 0.02, base, zs[k], x1 - board, top - 0.06, zs[k + 1], 'XyYzZ')
 
 
 def sarcophagus(R, f):
