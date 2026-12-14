@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 169616,
+  "bytes": 169596,
   "cells": [
    26,
    14,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/hall_air.exr",
-  "room_sha256": "b4723440a3524461651e2a8d58a62e0217af007d3aff5b1066c7954507623c34",
-  "sha256": "ed911656b80c240e768461cdc0f0b2097ab4aa3678c03b0cd6b672b4f613e805",
+  "room_sha256": "a668dc0a718a094e9972c9d2a8da58d8109509d82d80cca2599df71314f5af0e",
+  "sha256": "67568c908821fa076a0bcc4f0ad6749d69819720e0ee0f1796236fa0deeba834",
   "size": [
    26,
    12.38462,
@@ -40,7 +40,7 @@
   "pier7",
   "trunk"
  ],
- "bytes": 945688,
+ "bytes": 1010016,
  "cover": 0.3,
  "file": "rooms/hall.glb",
  "joined": {
@@ -48,11 +48,11 @@
   "metal": "wood"
  },
  "light": {
-  "bytes": 973630,
+  "bytes": 973538,
   "one": "rooms/hall_light.exr",
-  "room_sha256": "b4723440a3524461651e2a8d58a62e0217af007d3aff5b1066c7954507623c34",
+  "room_sha256": "a668dc0a718a094e9972c9d2a8da58d8109509d82d80cca2599df71314f5af0e",
   "samples": 64,
-  "sha256": "2f8f0feae9d2c1621452671d5254007bbaf55febdfbe4cace4ef022b0a727ffe",
+  "sha256": "e4d4d6b2da6f377afb3565f40aae94d8b2db6813d88e9755283279414a20571a",
   "size": 512
  },
  "own": {
@@ -64,12 +64,14 @@
   "skeleton": "stand-in",
   "specimens": "stand-in",
   "stags": "stand-in",
+  "trunk": "rough",
   "wolves": "stand-in"
  },
  "own_furniture": [
   "diorama_e",
   "diorama_w",
-  "globe"
+  "globe",
+  "trunk"
  ],
  "parts": [
   "case",
@@ -90,7 +92,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "b4723440a3524461651e2a8d58a62e0217af007d3aff5b1066c7954507623c34",
+ "sha256": "a668dc0a718a094e9972c9d2a8da58d8109509d82d80cca2599df71314f5af0e",
  "shape": {
   "box": [
    17.15,
