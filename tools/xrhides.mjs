@@ -39,6 +39,10 @@
 // The emulated right hand rests low and straight ahead (0.2, 1.3, -0.25 m, where a whole night of the headset check leaves
 // it): as the emulator comes it is held up in front of the face and hid a stand-in from one eye. What a real player's own
 // hand hides is UNKNOWN and is no fault of a hide.
+// (xr-29) In a spot that lowered the rig a hand rests on the game's floor and does not go under it (hide.handFloor), so a hand
+// held at rest can be in the picture there: the first line says in how many looks no square of the picture is a hand, and
+// where one is (the picture against the same instant with the hands' shapes left out; a square counts from a difference of
+// more than 1 of 255, since a hand in the dark of a spot is faint, and the count by more than 12 is given beside it).
 // The night's time is held at 12 s at every measure, as the hand-play checker holds it (HELD in tools/play-hidestood.mjs), so
 // that its runs and these can be set side by side: after getting in the night goes on a step at a time to the edge of a
 // step of the rules, then in whole steps of the rules to 12 s (the next four seconds, if the night is already past it), and
@@ -240,6 +244,12 @@ try {
         return { wanted: want, t: t(), insideAt: t0, stepsToTheEdge: singles, stepsMore: more, phase: st.phase, game: st.game.phase, nightSteps: st.counts.nightSteps };
       },
       press: async (hand, id) => { const c = H.controllers[hand]; c.setButtonValueImmediate(id, 1); await X.after(1); c.setButtonValueImmediate(id, 0); return X.after(1); },
+      // what of the picture is the hands, as the tool leaves them: the picture against the same instant with the hands' shapes left out;
+      // squares that differ by more than 1 of 255 (a hand in the dark of a spot is faint), and by more than 12 as a stand-in is counted
+      handsIn: async () => {
+        const A = await grid(), parts = X.handsOut ? X.handsOut(true) : 0, B = await grid(); if (X.handsOut) X.handsOut(false);
+        return { partsLeftOut: parts, steps: [A.state.step, B.state.step], eyes: differ(A, B, 1), asAStandInIsCounted: differ(A, B, 12), drawnOverTheController: A.state.hands.rest ?? null, lowest: A.state.hands.lowest ?? null };
+      },
       // (--hands) the two hands held somewhere, in the play space: the picture, and the same instant with the hands' shapes left out
       // holds: [name, left [x, y, z], right [x, y, z], with the flashlight on]
       hands: async (holds) => {
@@ -394,6 +404,8 @@ try {
         }
         await xr(() => window.__t.turn(0));
       }
+      // what of the look's picture is the tool's own hands (a hand that rests on the floor of a spot that lowered the rig can be in it)
+      if (rec.gotIn) rec.theHandsInThePicture = await xr(() => window.__t.handsIn());
       // (--hands) the hands in there: at the sides, reached down in front, in front of the face, and there with the flashlight on
       if (a.hands && rec.gotIn) {
         const holds = [['sides', [-0.25, head - 0.75, -0.05], [0.25, head - 0.75, -0.05], false], ['down', [-0.15, head - 0.9, -0.35], [0.15, head - 0.9, -0.35], false],
@@ -464,8 +476,11 @@ const missing = JOBS.filter((j) => !spots.some((q) => q.code === j.code && q.hea
   const kinds = [...new Set(looked.map((q) => `${r(q.in.opening.wide, 2)} m wide and ${r(q.in.opening.tall, 2)} m tall (${r(q.in.opening.over, 2)} m over the eyes and ${r(q.in.opening.under, 2)} m under them${q.in.opening.byTheGamesBand ? ', the band the page shows' : ''})`))], aimed = [...new Set(looked.filter((q) => q.in.opening.towardsItsLookPoint).map((q) => q.code))];
   const eyes = [...new Set(looked.map((q) => `${q.in.head.y} m`))], low = [...new Set(looked.filter((q) => q.posture !== 'stand').map((q) => `${q.code} (the map's word for it: ${q.posture}; the game's eye there: ${q.in.gamesEye} m)`))];
   const hand = [...new Set(inn.filter((q) => q.theRightHand).map((q) => q.theRightHand.map((v) => r(v)).join(', ')))];
+  // the tool's own hands in the look: in how many looks no square of the picture is a hand, and where one is
+  const hin = inn.filter((q) => q.theHandsInThePicture?.partsLeftOut > 0), hno = hin.filter((q) => q.theHandsInThePicture.eyes.every((e) => e.changed === 0)), hyes = hin.filter((q) => !hno.includes(q));
+  const handsSeen = !hin.length ? 'whether a hand is in the picture was not measured' : `no square of the picture is a hand in ${hno.length} of ${hin.length} looks${hyes.length ? `; a hand is in the picture in ${hyes.length} (${hyes.map((q) => { const g = q.theHandsInThePicture, d = g.drawnOverTheController, bx = g.eyes.filter((e) => e.box); return `${q.code} at ${q.headOverTheFloor} m: ${g.eyes.map((e) => e.changed).join(' | ')} squares differ by more than 1 of 255, by ${g.eyes.map((e) => e.greatestDifference).join(' | ')} at the most; by more than 12, as a stand-in is counted, ${g.asAStandInIsCounted.map((e) => e.changed).join(' | ')}${bx.length ? `; they lie from ${bx.map((e) => `${Math.round(e.box[0] * 100)} to ${Math.round(e.box[2] * 100)} % across and ${Math.round(e.box[1] * 100)} to ${Math.round(e.box[3] * 100)} % down`).join(' | ')} of the eye's picture` : ''}${d && (d.left > 0 || d.right > 0) ? `, where the hands rest on the floor of the spot (drawn ${r(d.left, 3)} and ${r(d.right, 3)} m over the controllers)` : ''}`; }).join('; ')}; it is in the picture with a stand-in and in the one without it alike)` : ''}`;
   say(whole.length === WANT && !stoppedAt, 'every hiding spot is got into by the left hand and looked out of in the headset', `${whole.length} of ${WANT}, each with the head at ${HS} over the floor (${inn.length} of ${JOBS.length} times got into)${not.length ? `; not: ${not.join(', ')}` : ''}${missing.length ? `; not reached: ${missing.join(', ')}` : ''}${why}${looked.length ? `; inside each: the flashlight off by itself, the dark shell up, the head level and looking out of the middle of the opening; the openings: ${kinds.join('; ')}, 0.5 m from the eyes; towards the spot's own look point in ${aimed.length} (${aimed.join(' ') || 'none'}), towards the way out in the others; the eyes ${eyes.join(', ')} up${low.length ? `; ${low.join(', ')}` : ''}` : ''}`,
-    `one night for each spot at each height (${NIGHTS} nights), the measures taken with the night's time held at ${HELD} s as the hand-play checker holds it; the head is the emulator's, level, at ${HS} over the play space's floor: how high the eyes are in a spot is read from the page; the emulated right hand rests low at ${hand.join('; ') || RIGHT_REST.join(', ')} m, out of the opening: what a real player's own hand hides is UNKNOWN and is no fault of a hide`); }
+    `one night for each spot at each height (${NIGHTS} nights), the measures taken with the night's time held at ${HELD} s as the hand-play checker holds it; the head is the emulator's, level, at ${HS} over the play space's floor: how high the eyes are in a spot is read from the page; the emulated right hand rests low at ${hand.join('; ') || RIGHT_REST.join(', ')} m: ${handsSeen} (the picture against the same instant with the hands' shapes left out, in squares of ${SQUARE} pixels); what a real player's own hand hides is UNKNOWN and is no fault of a hide`); }
 for (const c of THEM) {
   const L = spots.map((q) => ({ q, e: q.creatures[c.id] })), got = L.filter((x) => x.e?.eyes), fair = got.filter((x) => x.e.fair);
   const made = ALL_HIDES.filter((code) => every(code, (q) => q.creatures[c.id]?.eyes && q.creatures[c.id].fair && q.creatures[c.id].madeOutInBothEyes));
