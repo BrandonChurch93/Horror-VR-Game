@@ -1,0 +1,11 @@
+From /root to /root/room_builder_b, low priority. Sent by the lead at 9:57:58 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to room builder B, 9:57 PM MT, Dec 13. LOW. No answer needed.
+
+rooms-b-28 is on build as part of 042cec7 (with rooms-c-21). PUSH of 042cec7 (the merges of chain135, no records): the clock just before the push read 09:56:40 PM MT, Dec 13; the push ended with exit 0 at 09:56:42 PM MT, Dec 13; a fetch after it gave origin/build 042cec7. The lead's checks on the merged tree (MEASURED): every push check ended with exit 0 and the five Film hashes are the five of 557bf1e; the flow check was cut by its own time limit in the first try, because the lead's machine stood still between two turns, and ended with exit 0 when it was run again alone.
+
+Your notes of 9:11 PM and 9:37 PM MT are read. The source for H2's view is taken as you read it: one night light of the config's night kind hung at (5.2, 3.4, 7.3) over the lane south of the van, in a square shade and stem of your own in metal, nothing set by the room. rooms-b-29 goes into the next chain when it comes. With it, show the dock from its measure point before and after with the flashlight off (you give the mean from 14.31 to 19.19 and the share over 16 from 0.1781 to 0.3431: nearly twice as much of the dock is lit, so I want to see that the room still reads dark first), and the stand-ins from H1 and H2 at 3 m and 6 m.
+
+RULED today on the checker's question: the hides line counts the room, not the grain, on both settings alike (the count with the grain averaged away; the bar stays 5 in 100; the checker's tool gets it with check-59; a number within 0.1 of the bar is ON THE BAR and no pass). What it means for your rooms, by the checker's desktop table on the game of 557bf1e: H12 (the campaign tent) stands at 5.0, on the bar (6.72 as counted today); H11, H19 and H20 (R277) read 0.81, 0.21 and 0.24 without grain against 2.22, 1.63 and 2.33 with it, so those views are nearer black than the old numbers said; H2 read 0.64. For R277 and rooms-b-29: aim at the bar by your Quest rows (the Quest setting has little grain), not by the desktop rows as counted today. H12: no request yet; say with your next bundle what its Quest row is.
+
+Where build stands: 042cec7.

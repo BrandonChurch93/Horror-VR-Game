@@ -1,0 +1,7 @@
+From /root to /root/sound_builder, low priority. Sent by the lead at 10:30:18 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to the sound builder, 10:30 PM MT, Dec 13. LOW. No answer needed.
+
+build is a7436de now. PUSH of a7436de (the merges of chain136, no records): by hand by the lead as the second try, after the chain's own push at 10:28:59 PM MT was refused by the re-read guard, because it fell in the second in which the lead's re-read numbered 253 ended and the number in .git/reread.n changed from 252 to 253 between the chain's reading of it and the hook's (the first try's line is kept in out/work/push136.try1.txt); the same tree and commit that passed every check of the chain; the clock just before the push read 10:29:30 PM MT, Dec 13; the push ended with exit 0 at 10:29:33 PM MT, Dec 13; a fetch after it gave origin/build a7436de. Nothing of sound changed. On top of 042cec7 and the lead's records (7015d2c) it holds play-38 of the Play settings builder alone: a caged lamp inside the sheeted scaffold of the Sculpture court, and the fold of two rooms into the room list the game reads.
+
+The five Film hashes changed with it: 8d2d679286eddc0c, 8cd2bfe6ba7f0bf6, 81d21b5a14ed4a24, db2257d64ee3976e, 4ca2247e431a0520 (frames 0, 45, 123, 240, 359). If a check of yours names the five: the old ones (7765ea60e42ab41a, 8e251fa221742d70, 7541964eaadaccba, 4b496024c2b4ef7e, 740343f2ef369621) are right on a tree without play-38, the new ones on a tree with it.
