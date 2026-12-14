@@ -320,6 +320,7 @@ async function boot() {
   const bot = mode === 'bot' ? (params.get('bot') ?? 'average') : null;
   const game = await makeGame({
     scene, camera, renderer, canvas, map: MAP, rules: RULES, free, navUrl, sightUrl, seed, project: SHOW.project.name, commit: app.info().commit,
+    rooms: ROOMS, finished: Object.keys(finished),              // what the finished rooms draw of the night's things themselves (src/game/own.js)
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,
     // What a camera's picture on the tablet leaves out (kit/REQUESTS.md R15): the dust, the rooms the camera cannot see into,
     // and the loose things and casts in the other rooms that no straight line from the camera reaches (src/game/tablet.js: sees).
