@@ -7,6 +7,7 @@ import { loadWear, loadWearSheet, worn } from './wear.js';
 // Room UVs are in metres, so one repeat of a texture covers its real size.
 
 const cache = new Map();
+const come = new Map();    // the same files, once they have come: for a material that is made at once (propSurfaceNow)
 
 function load(base, id, map, res, aniso) {
   const key = `${id}/${map}_${res}`;
@@ -18,6 +19,7 @@ function load(base, id, map, res, aniso) {
       t.colorSpace = map === 'diff' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.anisotropy = aniso;
       t.name = key;
+      come.set(key, t);
       return t;
     }));
   }
@@ -107,14 +109,31 @@ export async function shapeSurfaces(roomId, parts, { base = './', res = '1k', an
 // One surface of a loose prop (data/materials.json, "props"). A surface with no `tex` is a plain colour.
 // solid: the metal number stands alone (the scan's own metal channel is left out: it is zero for stone and wood).
 // Each call gives a new material, because a prop's material is pointed at the air of the room it stands in.
-export async function propSurface(name, { base = './', res = '1k', aniso = 4 } = {}) {
-  const s = MATS.props?.[name];
+// A plain thing of the rough pass (request R286) may wear one of the rough rooms' surfaces instead ("rough": wood,
+// metal, plaster, boards): a name that "props" does not have is looked for there.
+const propSpec = (name) => {
+  const s = MATS.props?.[name] ?? MATS.rough?.[name];
   if (!s) throw new Error(`data/materials.json has no surface for the prop part "${name}"`);
+  return s;
+};
+export async function propSurface(name, { base = './', res = '1k', aniso = 4 } = {}) {
+  const s = propSpec(name);
+  return propMaterial(name, s, s.tex ? await Promise.all(['diff', 'nor', 'arm'].map((k) => load(base, s.tex, k, res, aniso))) : null);
+}
+// The same surface made at once, from files that have already come: for a prop that changes room in a night
+// (world/props.js, propRoom), whose surface in the new room may not have been made yet. A file that has not come stops it.
+export function propSurfaceNow(name, { res = '1k' } = {}) {
+  const s = propSpec(name);
+  const maps = s.tex ? ['diff', 'nor', 'arm'].map((k) => come.get(`${s.tex}/${k}_${res}`)) : null;
+  if (maps && maps.some((t) => !t)) throw new Error(`the files of the prop surface "${name}" (${s.tex}, ${res}) have not come yet`);
+  return propMaterial(name, s, maps);
+}
+function propMaterial(name, s, maps) {
   const m = new THREE.MeshStandardMaterial({
     color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), roughness: s.rough ?? 1, metalness: s.metal ?? 0,
   });
   if (s.tex) {
-    const [diff, nor, arm] = await Promise.all(['diff', 'nor', 'arm'].map((k) => load(base, s.tex, k, res, aniso)));
+    const [diff, nor, arm] = maps;
     if (!s.plain) m.map = diff;
     m.normalMap = nor;
     m.normalScale.set(s.normal ?? 1, s.normal ?? 1);
@@ -138,6 +157,8 @@ export async function propSurface(name, { base = './', res = '1k', aniso = 4 } =
     };
     m.customProgramCacheKey = () => 'prop-wear';
   }
+  // clear: a sheet of glass, of which this much shows (0 to 1); it writes no depth, so what stands behind it is drawn
+  if (s.clear !== undefined) { m.transparent = true; m.opacity = s.clear; m.depthWrite = false; }
   // vcol: the model carries its own wear in its vertex colours (the scanned sculptures: grime, dust and stains)
   if (s.vcol) m.vertexColors = true;
   m.name = `prop_${name}`;

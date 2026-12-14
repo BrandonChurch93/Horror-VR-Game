@@ -1,0 +1,158 @@
+# The loose shapes that belong to no room (request R286, ruled Dec 14; pipeline/blender/room.py reads this file with
+#   blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1
+# and what one entry of LOOSE may hold is written there, at the loose props).
+# What belongs here: a shape that stands in more than one room, one model a kind: the kinds of noise maker (one each
+# for a clatter, a shatter and a clang) and the leaf of a fire door. Each is built about its own foot point: a thing
+# about the middle of its foot on the floor, a door leaf about its hinge line at the floor ('foot': 'hinge'), the same
+# on both faces, so one shape serves either hand. The record names a shape for each thing by the map's code (`place`),
+# so that more kinds, or a thing's own shape, can come in the quality rounds with no change of format.
+# What does not belong here: a thing of one room. That is built in its room's file (LOOSE there), by its room builder.
+# The file is not the map: it places a shape at a code, it does not move the thing. Where the map moves a thing, its
+# place here is brought after it.
+# A shape is made with the builder's own names, handed to it as R (R['S'], R['obox'], R['tube'], R['lathe'], ...), and
+# each part is named <piece>__<surface>.
+
+#
+# The rough pass (request R286, rulings of Dec 14, mails 207 and 208): three kinds of noise maker, one for each kind of
+# noise, and the one leaf of the fire doors. All four are drawn as copies ('copies': True; src/world/copies.js).
+import math
+
+AX, AY, AZ = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+
+
+def clatter(R):
+    """What clatters when it is knocked: an open wooden tray box, 0.30 by 0.20 m and 0.13 m high, with five loose wooden
+    rods standing and lying in it, the tallest to 0.33 m. One surface, the pale wood of the court's mop handle."""
+    S, obox, tube = R['S'], R['obox'], R['tube']
+    w = 'tray__mopwood'
+    obox(w, (0.0, 0.006, 0.0), AX, AY, AZ, 0.150, 0.006, 0.100)                       # the bottom board
+    for sz in (-1, 1):
+        obox(w, (0.0, 0.071, sz * 0.094), AX, AY, AZ, 0.150, 0.059, 0.006)            # the long sides
+    for sx in (-1, 1):
+        obox(w, (sx * 0.144, 0.071, 0.0), AX, AY, AZ, 0.006, 0.059, 0.088)            # the ends
+    r = 'rods__mopwood'
+    for a, b, rad in (((-0.115, 0.024, -0.060), (0.128, 0.150, -0.070), 0.011),      # leaning on the east end
+                      ((-0.120, 0.026, 0.020), (0.132, 0.330, 0.060), 0.012),        # the tall one, out over the end
+                      ((0.110, 0.025, 0.050), (-0.134, 0.215, 0.030), 0.010),        # leaning on the west end
+                      ((-0.105, 0.023, -0.020), (0.110, 0.023, 0.010), 0.011),       # lying on the bottom
+                      ((-0.020, 0.024, 0.070), (0.050, 0.280, -0.082), 0.009)):      # across, on the north side
+        tube(r, a, b, rad, 8, 'ab')
+
+
+def shatter(R):
+    """What shatters when it is knocked: a stoneware jar, 0.22 m across the belly and 0.30 m high, with a rolled lip;
+    the mouth is closed a little below the lip. One surface, a plain glazed cream."""
+    R['lathe']('jar__crock', (0.0, 0.0, 0.0), AY,
+               [(0.0, 0.0), (0.068, 0.0), (0.074, 0.008), (0.094, 0.060), (0.108, 0.120), (0.110, 0.160), (0.100, 0.205), (0.078, 0.238),
+                (0.062, 0.252), (0.060, 0.276), (0.070, 0.288), (0.072, 0.296), (0.066, 0.300), (0.054, 0.298), (0.050, 0.270), (0.0, 0.270)], 16)
+
+
+def clang(R):
+    """What clangs when it is knocked: a galvanised pail, 0.26 m across the rim and 0.26 m high, with one pressed rib
+    and its wire handle standing. One surface, the rough rooms' painted metal (the mop bucket's galvanised steel is
+    bare metal, which shows what stands round it and little else: a copy has no room's mirror light, and came out black)."""
+    lathe, tube, obox = R['lathe'], R['tube'], R['obox']
+    g = 'pail__metal'
+    rb, rt, h = 0.095, 0.126, 0.260
+    rad = lambda y: rb + (rt - rb) * y / h
+    wall = [(0.0, 0.010), (rb - 0.014, 0.010), (rb - 0.007, 0.0), (rb, 0.0), (rb + 0.002, 0.006),
+            (rad(0.151), 0.151), (rad(0.160) + 0.0035, 0.157), (rad(0.160) + 0.0035, 0.163), (rad(0.169), 0.169),
+            (rad(0.252), 0.252), (rt + 0.005, 0.256), (rt + 0.006, 0.262), (rt - 0.001, 0.266), (rt - 0.0035, 0.260), (rb + 0.0005, 0.014), (0.0, 0.014)]
+    lathe(g, (0.0, 0.0, 0.0), AY, wall, 16)
+    ye, Rh = 0.236, 0.136
+    for sx in (-1, 1):
+        obox(g, (sx * (rad(ye) + 0.004), ye - 0.004, 0.0), AX, AY, AZ, 0.004, 0.020, 0.012)   # the ears
+    tilt = math.radians(24)                                                                  # the handle leans a little toward -z
+    arc = lambda phi: (Rh * math.cos(phi), ye + Rh * math.sin(phi) * math.cos(tilt), -Rh * math.sin(phi) * math.sin(tilt))
+    n = 10
+    for i in range(n):
+        tube(g, arc(math.pi * i / n), arc(math.pi * (i + 1) / n), 0.0035, 6, '')
+
+
+def leaf(R):
+    """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
+    of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
+    reaches from 0.14 m above the floor to 2.00 m (the Listener is 1.0 m tall and runs on the floor), and an upright
+    pull bar on each face at the free edge. The hinge line is the upright through (0, 0); the leaf runs along +x.
+    Two surfaces: the frame casts a shadow; the glass does not.
+    Its width is LEAF: 2.5 cm less than half the opening, because the hinge line stands that far inside the jamb
+    (see _hang), so that a leaf standing square in the opening does not lie half in the jamb."""
+    S, tube = R['S'], R['tube']
+    f, t, w = 'frame__metal', 0.022, LEAF
+    S.box(f, 0.00, 0.0, -t, 0.08, 2.10, t)                      # the hinge stile
+    S.box(f, w - 0.08, 0.0, -t, w, 2.10, t)                     # the meeting stile
+    S.box(f, 0.08, 0.00, -t, w - 0.08, 0.14, t, skip='xX')      # the foot rail
+    S.box(f, 0.08, 2.00, -t, w - 0.08, 2.10, t, skip='xX')      # the head rail
+    for s in (1, -1):                                           # a pull bar on each face
+        z = s * (t + 0.035)
+        tube(f, (w - 0.04, 0.86, z), (w - 0.04, 1.26, z), 0.011, 8, 'ab')
+        for y in (0.90, 1.22):
+            tube(f, (w - 0.04, y, s * t), (w - 0.04, y, z), 0.008, 6, '')
+    # the glass: two faces back to back, 6 mm apart, each seen from its own side only
+    S.box('pane__glass', 0.08, 0.14, -0.003, w - 0.08, 2.00, 0.003, skip='xXyY')
+
+
+def _top(x, z):
+    """How high the map's furniture stands at a point (0: the floor), as the night's rules reckon it."""
+    h = 0.0
+    for f in MAP['furn']:
+        on = (f['x0'] <= x <= f['x1'] and f['y0'] <= z <= f['y1']) if f['shape'] == 'rect' else math.hypot(x - f['cx'], z - f['cy']) <= f['r']
+        if on:
+            h = max(h, f['h'])
+    return h
+
+
+# N18 (the mop bucket and the wet-floor sign) and N19 (the plaster bust on its pedestal) have shapes of their own in
+# the court's file; the two lures and the two that go off by themselves have no kind here.
+_OWN = ('N18', 'N19')
+
+
+def _stand(kind):
+    """A kind stands where the map has a noise maker of that kind: on what the map says it stands on (`on`), else on
+    the furniture under it, else on the floor. Its turn is a fixed number from its code, so no two stand alike."""
+    out = []
+    for n in MAP['noise']:
+        if n['kind'] == kind and n['code'] not in _OWN:
+            num = int(n['code'][1:])
+            out.append({'code': n['code'], 'room': n['room'], 'x': n['x'], 'z': n['y'], 'y': round(n.get('on', _top(n['x'], n['y'])), 4), 'rot': float(num * 47 % 360)})
+    return out
+
+
+# The eight fire doors (ruled Dec 14, mail 208, from the night builder's table): a pair of leaves at each, one at each
+# jamb. All eight stand in walls that run east to west and open toward the south: D1 to D5 into the Service corridor,
+# D10 into the Armour hall, D11 into the Great Hall, D12 into Antiquities.
+# Where the hinge line stands (ruled Dec 14, mail 213: no leaf is drawn through the skirting or the casing, open, shut
+# or on its way). The shared builder's skirting stands 8.5 cm out of the wall's face and its door casing 7.4 cm, and
+# the leaf is 2.2 cm thick either side of its hinge line. So the hinge line stands HINGE m out from the face of the
+# wall on the side the leaf opens to (the wall's faces are MAP['wall'] either side of its line): a leaf lying flat at
+# 180 degrees clears the skirting by 8 mm, and a shut leaf stands in front of the casing, not in the opening. And it
+# stands INSET m inside the jamb, so that a leaf standing square to the wall on either side lies 3 mm clear of the
+# jamb and not half inside it; the leaf is narrower by as much (LEAF), and the two of a pair meet in the middle.
+# `rot` is the leaf shut. `swing` is the way round the upright that opens it to the south: the west leaf turns
+# clockwise seen from above (-1), the east leaf anticlockwise (1).
+_FIRE = {'D1': 'corridor', 'D2': 'corridor', 'D3': 'corridor', 'D4': 'corridor', 'D5': 'corridor', 'D10': 'armour', 'D11': 'hall', 'D12': 'antiq'}
+HINGE = 0.115
+INSET = 0.025
+LEAF = round(0.7 - INSET, 4)
+
+
+def _hang():
+    out = []
+    for d in MAP['doors']:
+        if d['code'] in _FIRE:
+            if d['wall'] != 'h' or abs(d['w'] - 1.4) > 1e-9:
+                raise SystemExit('loose.py: the fire door %s is no door of 1.4 m in a wall that runs east to west' % d['code'])
+            z = round(d['y'] + MAP['wall'] + HINGE, 4)
+            out.append({'code': d['code'], 'room': _FIRE[d['code']], 'x': round(d['x'] - d['w'] / 2 + INSET, 4), 'z': z, 'rot': 0.0, 'swing': -1})
+            out.append({'code': d['code'], 'room': _FIRE[d['code']], 'x': round(d['x'] + d['w'] / 2 - INSET, 4), 'z': z, 'rot': 180.0, 'swing': 1})
+    if len(out) != 2 * len(_FIRE):
+        raise SystemExit('loose.py: the map does not have all of the fire doors %s' % ', '.join(_FIRE))
+    return out
+
+
+LOOSE = [
+    {'name': 'clatter', 'make': clatter, 'copies': True, 'place': _stand('clatter')},
+    {'name': 'shatter', 'make': shatter, 'copies': True, 'place': _stand('shatter')},
+    {'name': 'clang', 'make': clang, 'copies': True, 'place': _stand('clang')},
+    {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
+]

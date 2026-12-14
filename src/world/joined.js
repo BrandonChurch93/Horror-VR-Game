@@ -148,6 +148,22 @@ function joinsOf(scene) {
   return (scene.userData.playJoined = { sum, holder, list });
 }
 
+// One body's joins made again, the others left as they stand: for a body whose parts have been given other materials
+// (a prop that changes room in a night, world/props.js). Does nothing before the first join of its scene.
+export function rejoin(body) {
+  let scene = body;
+  while (scene && !scene.isScene) scene = scene.parent;
+  const had = scene?.userData.playJoined;
+  if (!had) return;
+  const at = had.list.findIndex((j) => j.body === body);
+  if (at >= 0) {
+    for (const set of [...had.list[at].picture, ...had.list[at].shadow]) { had.holder.remove(set.mesh); set.mesh.geometry.dispose(); }
+    had.list.splice(at, 1);
+  }
+  const j = joinBody(body, had.holder);
+  if (j) had.list.push(j);
+}
+
 const shown = (o, scene) => { for (let p = o; p && p !== scene; p = p.parent) if (!p.visible) return false; return true; };
 const stack = [];
 

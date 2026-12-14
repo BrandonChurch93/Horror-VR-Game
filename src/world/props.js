@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { propSurface } from './materials.js';
+import { propSurface, propSurfaceNow } from './materials.js';
+import { airLit } from './air.js';
+import { mirrorLit } from './mirror.js';
+import { rejoin } from './joined.js';
+import { makeCopies } from './copies.js';
+import PROPS from '../../data/props.json';
+import STATUES from '../../data/statues.json';
 import LIGHT from '../../data/light.json';
 
 // Loose props: the things that can be knocked over, carried or broken (the noise makers, the throwables).
@@ -10,9 +16,28 @@ import LIGHT from '../../data/light.json';
 // A mesh is named <prop>__<piece>__<surface>: a piece is what will move as one body once things can fall.
 // The scanned sculptures (data/statues.json, built by pipeline/blender/statue.py) come the same way: a statue on
 // its pedestal and the plaster bust are models of their own, with the wear of an old cast in their vertex colours.
+//
+// By name (request R286, ruled Dec 14): what is one of a kind and moves in a night (the moving half of a fault, a thing
+// that falls, a thing in the hand) is a body here, a THREE.Group named <prop>@<code>, where the code is the map's code
+// of the thing it is (data/props.json, `place`). A night's rules, from their own files:
+//   propBody('fuse_lever@plant')    the body, or null: set its position and its turn (quaternion or rotation) as any
+//                                   Group's. Its foot point is the model's own: the middle of its foot on the floor,
+//                                   or for a door leaf (`foot`: "hinge" in its record) its hinge line at the floor, so
+//                                   a turn about the upright swings the leaf.
+//   propBodies('N18')               every body that stands for that code (two things may make one noise maker)
+//   showProp(name, on)              shows it or leaves it out. A thing of the night (`night` in its record: every
+//                                   shape of pipeline/blender/loose.py and of a rough room's LOOSE) starts left out
+//   propRoom(name, 'corridor')      the change of room: from then on it is lit by that room's air and mirror light and
+//                                   is left out with that room when the room is behind walls
+// showProp and propRoom give true when the body is there and now stands as asked, and false on a page that holds no
+// such body (?props=0; a room that is not finished), so that a night may call them on every setting. A name that
+// data/props.json and the scans do not have stops with the names there are.
+// A body costs one draw call for each of its surfaces in each eye's picture and one in each shadow map it casts into,
+// however it is turned (world/joined.js); for the many of one kind there are the copies (world/copies.js): a model
+// whose record says `copies`: true has no body here. It is one mesh a surface there, with a copy for each place.
 
 // surfaces that are too thin or too flat to cast a shadow of their own
-const NO_SHADOW = new Set(['print', 'water']);
+const NO_SHADOW = new Set(['print', 'water', 'glass']);
 
 // The models that stand with their light copy beside them (shadowCopies). On such a model (a child of the group `props`)
 // userData.full is the list of its own parts and userData.light the list of its light copy's parts.
@@ -32,6 +57,61 @@ export function lightCopies(on) {
 // The setting in use (pipeline.configure): one that names lightCopies shows the copies for as long as it is the setting.
 let always = false;
 export function setCopies(draw) { const want = !!draw?.lightCopies; if (want !== always) { always = want; lightCopies(want); } }
+
+// the bodies of this page by name, every name the records hold (data/props.json, data/statues.json), and what a
+// surface made later needs (propRoom)
+const BODIES = new Map();
+const KNOWN = new Set(Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).map((at) => `${id}@${at.code}`)));
+const MADE = { surfaces: null, res: '1k' };
+const find = (name) => {
+  const body = BODIES.get(name);
+  if (!body && !KNOWN.has(name)) throw new Error(`there is no prop "${name}" (there are: ${[...KNOWN].sort().join(', ') || 'none'})`);
+  return body ?? null;
+};
+export function propBody(name) { return find(name); }
+export function propBodies(code) { return [...BODIES.values()].filter((b) => b.userData.code === code); }
+export function showProp(name, on = true) {
+  const body = find(name);
+  if (!body) return false;
+  body.visible = !!on;
+  return true;
+}
+export function propRoom(name, roomId) {
+  const body = find(name);
+  if (!body) return false;
+  if (body.userData.room === roomId) return true;
+  for (const mesh of body.children) {
+    if (!mesh.isMesh) continue;
+    const key = `${mesh.userData.part}@${roomId}`;
+    if (!MADE.surfaces.has(key)) {
+      // made at once from files that have come; the same shader as its fellows in the other rooms, so no new program
+      const m = propSurfaceNow(mesh.userData.part, { res: MADE.res });
+      airLit(m, roomId); mirrorLit(m, roomId);
+      MADE.surfaces.set(key, m);
+    }
+    mesh.material = MADE.surfaces.get(key);
+    mesh.userData.room = roomId;
+  }
+  body.userData.room = roomId;
+  rejoin(body);      // its joined meshes wore the old room's materials
+  return true;
+}
+// every body of this page: [{ name, prop, code, room, shown, at: [x, y, z], night }]
+export function props() {
+  return [...BODIES.values()].map((b) => ({ name: b.name, prop: b.userData.prop, code: b.userData.code, room: b.userData.room, shown: b.visible, at: b.position.toArray(), night: !!b.userData.night }));
+}
+// tests and tools (tools/still.mjs, tools/measure.mjs): pose sets a body at a map point, turned about the upright (ry),
+// then tipped (rx, rz), all in degrees
+(globalThis.__play ??= {}).props = {
+  list: props, show: showProp, room: propRoom,
+  pose(name, x, y, z, ry = 0, rx = 0, rz = 0) {
+    const body = find(name);
+    if (!body) return false;
+    body.position.set(x, y, z);
+    body.rotation.set(THREE.MathUtils.degToRad(rx), THREE.MathUtils.degToRad(ry), THREE.MathUtils.degToRad(rz), 'YXZ');
+    return true;
+  },
+};
 
 // index: the contents of data/props.json. air: the room air from loadAir().
 // draw: the setting's drawing numbers (config/showcase.json, tiers.<setting>.draw), of the setting the page starts on.
@@ -70,15 +150,18 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
     return parts;
   };
   const surfaces = new Map();   // one material for each surface in each room: a material is pointed at one room's air
+  BODIES.clear(); MADE.surfaces = surfaces; MADE.res = res;
   const standIns = [];
+  const kinds = [];             // the models that are drawn as copies (world/copies.js), not as a body for each place
   for (const [i, id] of ids.entries()) {
     const parts = partsOf(files[i], id), light = copies[i] ? partsOf(copies[i], id) : null;
+    if (index[id].copies) { kinds.push({ id, record: index[id], parts }); continue; }
     for (const place of index[id].place) {
       const body = new THREE.Group();
       body.name = `${id}@${place.code}`;
       body.position.set(place.x, place.y ?? 0, place.z);   // y: what it stands on (a statue on its pedestal), 0 for the floor
       body.rotation.y = THREE.MathUtils.degToRad(place.rot ?? 0);
-      body.userData = { prop: id, code: place.code, room: place.room };
+      body.userData = { prop: id, code: place.code, room: place.room, night: !!index[id].night };
       for (const p of parts) {
         const key = `${p.surface}@${place.room}`;
         if (!surfaces.has(key)) {
@@ -108,9 +191,20 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
         body.userData.full = full; body.userData.light = copy;
         COPIES.push(body);
       }
+      // a thing of the night stands left out until the night's rules show it (showProp): what the night draws in its
+      // place today and the body are never both drawn, and the Film setting, which runs no night, never shows one
+      if (body.userData.night) body.visible = false;
       body.updateMatrixWorld(true);
+      // where it was placed: its own unit in the table of what is seen holds only while it stands there (world/visible.js)
+      body.userData.home = [...body.position.toArray(), ...body.quaternion.toArray()];
+      BODIES.set(body.name, body);
       group.add(body);
     }
   }
-  return { group, ids, standIns, lightCopies };
+  // The copies stand beside the props in the scene, not among them: what the page does with every prop (a room's
+  // mirror light, leaving out by room) is not for a mesh that stands in many rooms. They come and go with the props.
+  const many = await makeCopies(kinds, { surface: (name) => propSurface(name, { base, res, aniso }), air });
+  group.addEventListener('added', () => group.parent?.add(many));
+  group.addEventListener('removed', () => many.removeFromParent());
+  return { group, ids, standIns, lightCopies, copies: many };
 }
