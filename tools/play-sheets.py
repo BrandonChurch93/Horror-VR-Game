@@ -17,27 +17,29 @@ def make(spec, name):
     json.dump(spec, open(path, "w"), indent=1)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools/play-sheet.py"), path] + (["--looks"] if "--looks" in sys.argv else []), check=True)
 
-def cameras():
+def cameras(setting="desktop"):
+    tag = "" if setting == "desktop" else "-" + setting; sayset = "" if setting == "desktop" else f" ({setting} setting)"
+    LINES = {(k[0], k[1]): l for k, l in BY.items() if k[2] == setting}
     cams = PLAY["things"]["cameras"]["things"]; cells = []
     for c in cams:
         l = LINES[("cameras", c["code"])]; m = l["measured"]; p = m["picture"]
-        cells.append({"file": pic(f"camera-{c['digit']}-dark"), "crop": TABLET,
+        cells.append({"file": pic(f"camera-{c['digit']}-dark{tag}"), "crop": TABLET,
                       "words": f"{l['result']}. Key {c['digit']}: camera {c['digit']}, {c['name']}. Room dark, as the player gets it. {pct(p['shareBrighterThan16'])} of the picture is brighter than black (16 of 255); mean brightness {p['mean']} of 255."})
-    run = PLAY["run"]["cameras"]
-    make({"cols": 3, "title": "Horror VR Game: the nine cameras on the tablet, rooms dark",
-          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. Each picture is the tablet cut out of the player's view, taken before any creature wakes or any fault breaks. Nothing is drawn over a picture.",
-          "cells": cells}, "sheet-cameras")
+    run = PLAY["run"]["cameras" + ("" if setting == "desktop" else "@" + setting)]; commit = run.get("commit") or LINES[("cameras", "C1")].get("commit")
+    make({"cols": 3, "title": "Horror VR Game: the nine cameras on the tablet, rooms dark" + sayset,
+          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {commit}. Each picture is the tablet cut out of the player's view, taken before any creature wakes or any fault breaks. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-cameras" + tag)
     # camera 4: as the player gets it, the same brightened four times, with the room's light on; then the Statue there and gone
     l = LINES[("cameras", "C4")]; m = l["measured"]
     dim = m['picture']['mean'] < 30
     others = [LINES[("cameras", c["code"])]["measured"]["picture"]["shareBrighterThan16"] for c in PLAY["things"]["cameras"]["things"] if c["code"] != "C4"]
     cells = [
-        {"file": pic("camera-4-dark"), "crop": TABLET, "words": f"{l['result']}. As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: {pct(min(others))} to {pct(max(others))}."},
-    ] + ([{"file": pic("camera-4-dark"), "crop": TABLET, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."}] if dim else []) + [
-        {"file": pic("camera-4-lit"), "crop": TABLET, "words": f"The court's light switched on with E at its switch: mean {m['roomLit']['mean']} of 255."},
+        {"file": pic("camera-4-dark" + tag), "crop": TABLET, "words": f"{l['result']}. As the player gets it, room dark: {pct(m['picture']['shareBrighterThan16'])} of the picture is brighter than black (16 of 255), mean {m['picture']['mean']} of 255. The other eight cameras: {pct(min(others))} to {pct(max(others))}."},
+    ] + ([{"file": pic("camera-4-dark" + tag), "crop": TABLET, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."}] if dim else []) + [
+        {"file": pic("camera-4-lit" + tag), "crop": TABLET, "words": f"The court's light switched on with E at its switch: mean {m['roomLit']['mean']} of 255."},
     ]
     s = LINES.get(("cameras", "C4-statue"))
-    if s and os.path.exists(pic("camera-4-statue-there")):
+    if s and os.path.exists(pic("camera-4-statue-there" + tag)):
         sm = s["measured"]; d = sm["whatDiffers"]; PIC = [0.336, 0.365, 0.664, 0.690]
         gone = sm.get("statueGone") or {}; g = {"gain": 4} if dim else {}; how = ", brightened four times" if dim else ", as the player gets it"
         # the part of the camera's picture round what differs, to look at closely: the measured box with room round it
@@ -45,14 +47,14 @@ def cameras():
         px0 = max(0, min(0.7, cx - 0.15)); py0 = max(0, min(0.5, cy - 0.25))
         NEAR = [PIC[0] + px0 * (PIC[2] - PIC[0]), PIC[1] + py0 * (PIC[3] - PIC[1]), PIC[0] + (px0 + 0.3) * (PIC[2] - PIC[0]), PIC[1] + (py0 + 0.5) * (PIC[3] - PIC[1])]
         cells += [
-            {"file": pic("camera-4-statue-there"), "crop": PIC, **g, "words": f"{s['result']}. The camera's picture alone{how}, {sm['statueThere']['t']} s into the night (seed {sm['seed']}): the Statue is on its plinth in the court, asleep (the night's state says so)."},
-            {"file": pic("camera-4-statue-gone"), "crop": PIC, **g, "words": f"The same, {gone.get('t')} s into the night: the Statue has walked out (the state has it in: {gone.get('room')}). What differs between the two is {d['changed']} squares of 4 pixels out of {d['squares']}, by {d['meanDifference']} of 255 on average. My measure wants twelve squares."},
-            {"file": pic("camera-4-statue-there"), "crop": NEAR, **g, "words": "The part of the first picture where the two differ, made larger: the Statue there."},
-            {"file": pic("camera-4-statue-gone"), "crop": NEAR, **g, "words": "The same part of the second picture: the Statue gone."},
+            {"file": pic("camera-4-statue-there" + tag), "crop": PIC, **g, "words": f"{s['result']}. The camera's picture alone{how}, {sm['statueThere']['t']} s into the night (seed {sm['seed']}): the Statue is on its plinth in the court, asleep (the night's state says so)."},
+            {"file": pic("camera-4-statue-gone" + tag), "crop": PIC, **g, "words": f"The same, {gone.get('t')} s into the night: the Statue has walked out (the state has it in: {gone.get('room')}). What differs between the two is {d['changed']} squares of 4 pixels out of {d['squares']}, by {d['meanDifference']} of 255 on average. My measure wants twelve squares."},
+            {"file": pic("camera-4-statue-there" + tag), "crop": NEAR, **g, "words": "The part of the first picture where the two differ, made larger: the Statue there."},
+            {"file": pic("camera-4-statue-gone" + tag), "crop": NEAR, **g, "words": "The same part of the second picture: the Statue gone."},
         ]
-    make({"cols": 3, "title": "Horror VR Game: camera 4, Sculpture court",
-          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {run['commit']}. First, the tablet cut out of the player's view; then the camera's picture alone, with the Statue there and gone; then the part where the two differ, made larger. Nothing is drawn over a picture.",
-          "cells": cells}, "sheet-camera-4")
+    make({"cols": 3, "title": "Horror VR Game: camera 4, Sculpture court" + sayset,
+          "note": f"Hand-play check, seed {run['seed']}, 960 by 540, commit {commit}. First, the tablet cut out of the player's view; then the camera's picture alone, with the Statue there and gone; then the part where the two differ, made larger. Nothing is drawn over a picture.",
+          "cells": cells}, "sheet-camera-4" + tag)
 
 def tablet():
     l = LINES[("cameras", "tablet-whole")]; m = l["measured"]; run = PLAY["run"]["cameras"]
@@ -576,4 +578,4 @@ def lamp(setting="desktop"):
 
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"lamp": lamp, "lamp-quest": lambda: lamp("quest"), "title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"lamp": lamp, "lamp-quest": lambda: lamp("quest"), "title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "cameras-quest": lambda: cameras("quest"), "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
