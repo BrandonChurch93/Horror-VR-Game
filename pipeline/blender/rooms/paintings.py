@@ -8,7 +8,25 @@
 # partition (thin turned posts of painted metal).
 ROUGH = True
 # One cold yard lantern hung outside over the head of the window that bangs (ruled by the lead, request R112; README, Lamps).
-LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}]
+# Two night lights more, for the views from inside the two hiding spots (the lead's request R277, Dec 13, 8:12 PM MT:
+# with the flashlight off 5 in 100 of each view brighter than 16 of 255 on both Play settings; one small night light
+# a spot, where the view the game leaves looks; cold, never even).
+# The curtained drawings alcove (H19) looks north down the aisle between the west partition and the west end of the
+# middle one. Both are this file's own pieces, on which the builder hangs no fitting, so the light hangs from the
+# ceiling over the aisle in a shade of this file's own (hung_light below), as in the Loading dock. Its mouth stands
+# above what the view shows. A wall light on the room's north or south wall was not built for this view.
+# The confessional (H20) looks west at the east face of the east partition: a wall light of the builder's on the east
+# wall, over the confessional (its roof stands at 2.5 m), lights the lower part of that face and the floor before it.
+# MEASURED, Dec 13, software drawing, the share of the view over 16 of 255 by this builder's reading of the lead's
+# count (each pixel by the mean of the 7 by 7 round it), flashlight off, in 100, desktop / Quest:
+# H19 before 0.02 / 0.02, with the hung light 15.71 / 17.10; H20 before 0.05 / 0.05, with the wall light 12.60 / 19.37.
+# Turned half round inside the alcove (to its back wall) 0.01 / 0.01 before and with the light: the flap on the
+# shade's south side keeps the lamp's straight light out of the alcove (without the flap 65.42 / 68.02).
+HUNG = (47.2, 3.4, 36.8)           # the hung light itself (x, height, z): over the aisle the curtained alcove (H19) looks down
+SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how far its top stands over the light, half its width at the mouth, how far the mouth hangs under the light (metres)
+FLAP = 0.40                        # how far under the light the foot of the flap on the shade's south side hangs (metres): see hung_light
+CEIL = 6.0                         # the room's ceiling, the map's `ceil` (data/map.json)
+LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}, {'kind': 'night', 'at': HUNG}, {'kind': 'night', 'at': (59.69, 3.6, 32.2)}]
 
 
 # The rope of the rope posts (noise maker N25; the lead's order of Dec 12, 1:48 PM MT: what a player must use to play
@@ -57,7 +75,7 @@ LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}]
 # Nothing hangs within half a metre of an arch, a door, the window that bangs, the light switch or the alcove, and
 # nothing in front of a thing the game draws.
 OWN_FURNITURE = ('alcove', 'bench_p1', 'bench_p2', 'part1', 'part2', 'part3')
-OWN = {'rope': 'rough', 'window_leaves': 'rough', 'camera_bracket': 'rough', 'alcove': 'rough', 'benches': 'rough',
+OWN = {'hung_light_shade': 'rough', 'rope': 'rough', 'window_leaves': 'rough', 'camera_bracket': 'rough', 'alcove': 'rough', 'benches': 'rough',
        'partitions': 'rough', 'pictures': 'stand-in'}
 # where: 'north', 'south', 'west', 'east' = that wall of the room; 'part1 west' = that face of that partition.
 # Then the middle along the wall (the map's x on a wall that runs east to west, its y on one that runs north to
@@ -81,7 +99,78 @@ ROUND = 0.03           # how much larger than the frame the field is, all round
 NARROW, WIDE = 0.12, 0.16   # a step of a grid narrower than NARROW is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
 
 
+import math
+UP = (0.0, 1.0, 0.0)
+ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
+LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+def place(name, mat, w, h):
+    """Where the next flat piece (w by h metres) of a named patch lies in that patch."""
+    c = LAID.setdefault((name, mat), [0.0, 0.0, 0.0, len(LAID)])
+    if c[0] > 0.0 and c[0] + w > ROW:
+        c[0], c[1], c[2] = 0.0, c[1] + c[2] + GAP, 0.0
+    u, v = c[0], c[1]
+    c[0] += w + GAP
+    c[2] = max(c[2], h)
+    return u, v, (0.37 * c[3], 0.61 * c[3])
+
+
+def hung_light(R):
+    """The shade and the stem of the hung night light (LAMPS, the second): a square shade that widens downward, open
+    below, on a stem from the ceiling, as in the Loading dock. The builder gives a light this far from a wall no
+    fitting, and the partitions are this file's own pieces, on which it hangs none. Painted metal. The inside is a
+    skin of its own 8 mm inside the outer one, so that it takes the lamp's light and the outside does not; the rim
+    takes the light of the outside. The inside lies in a patch of the light sheet of its own (`hung_lit`).
+    On its south side the shade carries a flap that hangs straight down from the mouth: the alcove stands 2.0 m south
+    of the light and its front is open in this room (the curtain is the game's and hangs only on the nights the
+    hiding spot is open), so without the flap the lamp shone into the alcove and lit its back wall behind a drawn
+    curtain. With the foot of the flap FLAP under the light, the lamp's straight light ends on the floor before the
+    alcove's front (3.4 m up, 0.21 m out, 0.40 m down: 1.79 m out on the floor, the front at 2.0 m)."""
+    x, y, z = HUNG
+    a, up, b, down = SHADE
+    keep = (x - b - 0.01, x + b + 0.01, CEIL, z - b - 0.01, z + b + 0.01)
+    top, foot, t = y + up, y - down, 0.008
+    slant = math.sqrt((b - a) ** 2 + (up + down) ** 2)
+    def face(pts, w, h, want, line=None, patch='hung'):
+        held(pts, keep, 'hung')
+        if line is None:
+            u, v, off = place(patch, 'metal', w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+        else:
+            u, v, off = line
+            lay = [(u, v + 0.03), (u + w, v + 0.03), (u + w, v + 0.03), (u, v + 0.03)]
+        R['S'].quad('metal', pts, [(p + off[0], q + off[1]) for p, q in lay], want, lay=lay, patch=patch)
+        return lay[0][0], lay[0][1], off
+    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        px, pz = -sz, sx                                           # along the side
+        def ring(r, h):
+            return ((x + sx * r - px * r, h, z + sz * r - pz * r), (x + sx * r + px * r, h, z + sz * r + pz * r))
+        o0, o1 = ring(b, foot)
+        o3, o2 = ring(a, top)
+        i0, i1 = ring(b - t, foot)
+        i3, i2 = ring(a - t, top - t)
+        at = face([o0, o1, o2, o3], 2 * b, slant, (sx, 0.3, sz))                   # the outside
+        face([i0, i1, i2, i3], 2 * (b - t), slant, (-sx, -0.3, -sz), patch='hung_lit')   # the inside, lit
+        if sz != 1:
+            face([o0, o1, i1, i0], 2 * b, t, (0.0, -1.0, 0.0), line=at)            # the rim
+            continue
+        low = y - FLAP                                                             # the flap on the south side
+        f0, f1, g0, g1 = (o0[0], low, o0[2]), (o1[0], low, o1[2]), (o0[0], low, o0[2] - t), (o1[0], low, o1[2] - t)
+        j0, j1 = (o0[0], foot, o0[2] - t), (o1[0], foot, o1[2] - t)
+        at = face([f0, f1, o1, o0], 2 * b, foot - low, (0.0, 0.0, 1.0))                               # its outside, to the alcove
+        face([g0, g1, j1, j0], 2 * b, foot - low, (0.0, 0.0, -1.0), patch='hung_lit')              # its inside, lit
+        face([f0, f1, g1, g0], 2 * b, t, (0.0, -1.0, 0.0), line=at)                                 # its foot
+        face([f0, g0, j0, o0], t, foot - low, (1.0, 0.0, 0.0), line=at)                             # its two ends
+        face([f1, g1, j1, o1], t, foot - low, (-1.0, 0.0, 0.0), line=at)
+    q = [(x - a, top, z - a), (x + a, top, z - a), (x + a, top, z + a), (x - a, top, z + a)]
+    face(q, 2 * a, 2 * a, UP)                                                      # the top, from above
+    face([(p[0] + (t if p[0] < x else -t), top - t, p[2] + (t if p[2] < z else -t)) for p in q], 2 * (a - t), 2 * (a - t), (0.0, -1.0, 0.0), patch='hung_lit')   # and from inside
+    R['tube']('metal', (x, top, z), (x, CEIL, z), 0.012, 6, '')                     # the stem
+
+
 def pieces(R):
+    hung_light(R)
     f = next(q for q in R['M']['furn'] if q['id'] == 'ropes')
     x0, x1, n, top, sag = f['x0'], f['x1'], 6, f['h'] - 0.08, 0.18
     for z in (f['y0'], f['y1']):
