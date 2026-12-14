@@ -1,4 +1,48 @@
 {
+ "bell": {
+  "box": [
+   [
+    -0.06,
+    0.0,
+    -0.06
+   ],
+   [
+    0.06,
+    0.084,
+    0.06
+   ]
+  ],
+  "bytes": 32608,
+  "file": "props/bell.glb",
+  "night": true,
+  "parts": [
+   "bell__metal"
+  ],
+  "pieces": [
+   "bell"
+  ],
+  "place": [
+   {
+    "code": "N27",
+    "room": "lobby",
+    "rot": 0.0,
+    "x": 24.5,
+    "y": 1.1,
+    "z": 31.4
+   }
+  ],
+  "quads": 224,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "08c329c094af79dacd29ea1198a33835f336200216233a9f0047ad042ff377be",
+  "stand_ins": []
+ },
  "bust_pedestal": {
   "box": [
    [
@@ -518,6 +562,50 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "baa73d3174b23c6350ec97e3f84282dad20312d4d9e85a7736217e657f82df18",
+  "stand_ins": []
+ },
+ "radio": {
+  "box": [
+   [
+    -0.2539,
+    0.0,
+    -0.07
+   ],
+   [
+    0.16,
+    0.6211,
+    0.09
+   ]
+  ],
+  "bytes": 20844,
+  "file": "props/radio.glb",
+  "night": true,
+  "parts": [
+   "case__metal"
+  ],
+  "pieces": [
+   "case"
+  ],
+  "place": [
+   {
+    "code": "N8",
+    "room": "workshop",
+    "rot": 0.0,
+    "x": 32.0,
+    "y": 0.9,
+    "z": 0.55
+   }
+  ],
+  "quads": 140,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "03d3a12ea05b8ab1c6a534eec2cbc1f526938dbfb65c5880154c1b57e8cda29a",
   "stand_ins": []
  },
  "shatter": {

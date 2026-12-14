@@ -7,6 +7,8 @@
 # on both faces, so one shape serves either hand. The record names a shape for each thing by the map's code (`place`),
 # so that more kinds, or a thing's own shape, can come in the quality rounds with no change of format.
 # What does not belong here: a thing of one room. That is built in its room's file (LOOSE there), by its room builder.
+# (The two lures are here all the same, by the lead's word of Dec 14, mail 215; they move to their rooms' files when
+# their room builders shape them in a quality round.)
 # The file is not the map: it places a shape at a code, it does not move the thing. Where the map moves a thing, its
 # place here is brought after it.
 # A shape is made with the builder's own names, handed to it as R (R['S'], R['obox'], R['tube'], R['lathe'], ...), and
@@ -15,6 +17,12 @@
 #
 # The rough pass (request R286, rulings of Dec 14, mails 207 and 208): three kinds of noise maker, one for each kind of
 # noise, and the one leaf of the fire doors. All four are drawn as copies ('copies': True; src/world/copies.js).
+# And the two lures (ruled Dec 14, mail 215: the noise makers without a shape get rough ones, so that the night's own
+# mesh of boxes can go whole): the radio on the Workshop's bench and the bell on the Lobby's ticket desk. Each is one
+# of a kind, so it is a body by name (src/world/props.js: `radio@N8`, `bell@N27`), not a copy: it is left out with its
+# room when the room is behind walls. One surface each, the rough rooms' painted metal: one call in an eye's picture.
+# The two that go off by themselves need none from here: the loose floor grating N11 is shaped in the Plant room's
+# file and the hand dryer N32 in the Restrooms' file.
 import math
 
 AX, AY, AZ = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
@@ -69,6 +77,36 @@ def clang(R):
         tube(g, arc(math.pi * i / n), arc(math.pi * (i + 1) / n), 0.0035, 6, '')
 
 
+def radio(R):
+    """The lure N8: a workshop radio in a painted metal case, 0.32 m wide, 0.20 m high and 0.14 m deep on four feet,
+    its front toward +z: five raised slats over the speaker on the left, a round dial and two knobs on the right, a
+    carrying handle over the top and a thin aerial pulled out, leaning west and a little back, to 0.62 m."""
+    obox, tube = R['obox'], R['tube']
+    m = 'case__metal'
+    obox(m, (0.0, 0.105, 0.0), AX, AY, AZ, 0.160, 0.095, 0.070)                              # the case
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            obox(m, (sx * 0.125, 0.005, sz * 0.045), AX, AY, AZ, 0.018, 0.005, 0.014)        # the feet
+    for i in range(5):
+        obox(m, (-0.060, 0.057 + i * 0.024, 0.073), AX, AY, AZ, 0.078, 0.006, 0.003)         # the slats over the speaker
+    tube(m, (0.095, 0.138, 0.070), (0.095, 0.138, 0.078), 0.036, 8, 'b')                     # the dial
+    for x in (0.068, 0.122):
+        tube(m, (x, 0.056, 0.070), (x, 0.056, 0.090), 0.013, 8, 'b')                         # the knobs
+    n, half, rise = 6, 0.105, 0.045                                                          # the handle, an arc over the top
+    arc = lambda k: (-half + 2 * half * k / n, 0.200 + rise * math.sin(math.pi * k / n), 0.0)
+    for k in range(n):
+        tube(m, arc(k), arc(k + 1), 0.006, 6, '')
+    tube(m, (-0.135, 0.200, -0.045), (-0.250, 0.620, -0.060), 0.004, 8, 'b')                 # the aerial
+
+
+def bell(R):
+    """The lure N27: a desk bell, 0.12 m across its foot and 0.084 m high: a flat foot, a low dome and the button on
+    its stem at the top."""
+    R['lathe']('bell__metal', (0.0, 0.0, 0.0), AY,
+               [(0.0, 0.0), (0.058, 0.0), (0.060, 0.004), (0.060, 0.010), (0.053, 0.014), (0.051, 0.019), (0.050, 0.030), (0.045, 0.045),
+                (0.035, 0.056), (0.019, 0.063), (0.008, 0.065), (0.007, 0.074), (0.012, 0.076), (0.012, 0.082), (0.0, 0.084)], 16)
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -103,7 +141,8 @@ def _top(x, z):
 
 
 # N18 (the mop bucket and the wet-floor sign) and N19 (the plaster bust on its pedestal) have shapes of their own in
-# the court's file; the two lures and the two that go off by themselves have no kind here.
+# the court's file; the two lures have a shape of their own below (_one), and the two that go off by themselves are
+# shaped in their rooms' files. None of them has a kind here.
 _OWN = ('N18', 'N19')
 
 
@@ -116,6 +155,12 @@ def _stand(kind):
             num = int(n['code'][1:])
             out.append({'code': n['code'], 'room': n['room'], 'x': n['x'], 'z': n['y'], 'y': round(n.get('on', _top(n['x'], n['y'])), 4), 'rot': float(num * 47 % 360)})
     return out
+
+
+def _one(code, rot):
+    """The one place of a thing that is one of a kind: where the map has that noise maker, on what it stands on."""
+    n = next(q for q in MAP['noise'] if q['code'] == code)
+    return [{'code': code, 'room': n['room'], 'x': n['x'], 'z': n['y'], 'y': round(n.get('on', _top(n['x'], n['y'])), 4), 'rot': float(rot)}]
 
 
 # The eight fire doors (ruled Dec 14, mail 208, from the night builder's table): a pair of leaves at each, one at each
@@ -155,4 +200,7 @@ LOOSE = [
     {'name': 'shatter', 'make': shatter, 'copies': True, 'place': _stand('shatter')},
     {'name': 'clang', 'make': clang, 'copies': True, 'place': _stand('clang')},
     {'name': 'leaf', 'make': leaf, 'copies': True, 'foot': 'hinge', 'place': _hang()},
+    # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
+    {'name': 'radio', 'make': radio, 'place': _one('N8', 0.0)},
+    {'name': 'bell', 'make': bell, 'place': _one('N27', 0.0)},
 ]
