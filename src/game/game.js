@@ -164,8 +164,10 @@ export async function makeGame(o) {
       return v;
     }
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
-    creatures.place(phase === 'night' ? [0, 1, 2].map((i) => standing(session.creature(i, alpha), i)) : at);
-    things.show(session, nt, drop);
+    const drawn = phase === 'night' ? [0, 1, 2].map((i) => standing(session.creature(i, alpha), i)) : at;
+    creatures.place(drawn);
+    // who walks now, for the leaves of the fire doors: the player where the eye is, and each creature that is awake where it is drawn
+    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t);
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
@@ -246,6 +248,12 @@ export async function makeGame(o) {
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // as: what stands for it on this page ('copy', 'body', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
+      // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
+      leaves: things.leaves(),
+      // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
+      glass: things.glass(),
+      // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
+      dome: things.dome(),
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.

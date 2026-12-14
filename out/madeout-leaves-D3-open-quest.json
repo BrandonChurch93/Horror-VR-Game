@@ -1,0 +1,482 @@
+{
+ "tier": "quest",
+ "sets": [],
+ "held": true,
+ "leaves": "",
+ "standing": "D3",
+ "madeOn": "047f79f, with changes not yet committed: the tree of the commit that turns the leaves, before it was committed; 047f79f is merged with build 5d5c694 (these two lines were written into the record after the run, by hand)",
+ "command": "node tools/madeout.mjs --standing D3 --at 3,6 --hold --tag D3-open --tier quest",
+ "leaf": {
+  "stands": {
+   "D1": [
+    180,
+    180
+   ],
+   "D2": [
+    90,
+    180
+   ],
+   "D3": [
+    180,
+    180
+   ],
+   "D4": [
+    180,
+    180
+   ],
+   "D5": [
+    180,
+    180
+   ],
+   "D10": [
+    180,
+    180
+   ],
+   "D11": [
+    180,
+    180
+   ],
+   "D12": [
+    90,
+    90
+   ]
+  },
+  "pushed": 90,
+  "near": 1,
+  "watch": 3,
+  "beside": 0.1,
+  "open": 0.25,
+  "shut": 0.6
+ },
+ "checkersLine": "squares >= 12 and by >= 16",
+ "secondReading": "squares >= 12 and strongest12 >= 16",
+ "forStep8": "(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)",
+ "rows": [
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    40,
+    48
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 11.3,
+   "twelfth": 11.1,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 316,
+   "figure": 8.5,
+   "behind": 12.85,
+   "meanDifference": 5.75
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    56,
+    64
+   ],
+   "squares": 2389,
+   "by": 48.1,
+   "darker": 0,
+   "strongest12": 162.9,
+   "twelfth": 150.7,
+   "sixteenOrMore": 2226,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2369,
+   "figure": 56.9,
+   "behind": 9.3,
+   "meanDifference": 47.6
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    72,
+    80
+   ],
+   "squares": 75,
+   "by": 32.4,
+   "darker": 0,
+   "strongest12": 92.8,
+   "twelfth": 68,
+   "sixteenOrMore": 51,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 139,
+   "figure": 26.66,
+   "behind": 7.71,
+   "meanDifference": 19.04
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    88,
+    96
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 11.2,
+   "twelfth": 11,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 254,
+   "figure": 8.5,
+   "behind": 13.24,
+   "meanDifference": 5.64
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    104,
+    112
+   ],
+   "squares": 2037,
+   "by": 39.6,
+   "darker": 0,
+   "strongest12": 126.6,
+   "twelfth": 113.3,
+   "sixteenOrMore": 1786,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1983,
+   "figure": 48.5,
+   "behind": 8.95,
+   "meanDifference": 39.55
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    120,
+    128
+   ],
+   "squares": 56,
+   "by": 32.9,
+   "darker": 0,
+   "strongest12": 84,
+   "twelfth": 53,
+   "sixteenOrMore": 40,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 122,
+   "figure": 24.7,
+   "behind": 7.96,
+   "meanDifference": 16.79
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    136,
+    144
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 10.6,
+   "twelfth": 9.8,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 340,
+   "figure": 7.63,
+   "behind": 13.82,
+   "meanDifference": 6.39
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    152,
+    160
+   ],
+   "squares": 2503,
+   "by": 44.6,
+   "darker": 0,
+   "strongest12": 147.8,
+   "twelfth": 126.6,
+   "sixteenOrMore": 2276,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2656,
+   "figure": 51.74,
+   "behind": 9.62,
+   "meanDifference": 42.12
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    168,
+    176
+   ],
+   "squares": 48,
+   "by": 34,
+   "darker": 0,
+   "strongest12": 79.6,
+   "twelfth": 48.2,
+   "sixteenOrMore": 32,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 137,
+   "figure": 25.44,
+   "behind": 13.93,
+   "meanDifference": 12.13
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  }
+ ]
+}

@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { args, ROOT } from './lib/harness.mjs';
 import { openSite, saveLines, setSetting } from './play-lib.mjs';
 
-const KINDS = ['flow', 'cameras', 'standins', 'popin', 'seen', 'switches', 'hides', 'hideview', 'lean', 'hidden', 'makers', 'faults', 'catch', 'dawn', 'answers', 'prompts', 'meets', 'dock', 'armour', 'antiq', 'hidesee'];
+const KINDS = ['flow', 'cameras', 'standins', 'popin', 'seen', 'switches', 'hides', 'hideview', 'lean', 'hidden', 'makers', 'faults', 'catch', 'dawn', 'answers', 'prompts', 'meets', 'dock', 'armour', 'antiq', 'hidesee', 'leaves'];
 const a = args({});
 if (typeof a.tier === 'string') setSetting(a.tier);
 const only = typeof a.only === 'string' ? a.only.split(',') : KINDS;
@@ -43,7 +43,7 @@ try {
     for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
     // `--to file`: a look that is not a line of the record (it is written to that file and out/play.json is left as it is)
     if (typeof a.to === 'string') { fs.writeFileSync(path.resolve(ROOT, a.to), JSON.stringify({ kind: k, commit, lines: out.lines, run: out.run }, null, 1) + '\n'); continue; }
-    saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length }, typeof a.who === 'string', k === 'hidesee' && typeof a.who === 'string' ? a.who.split(',') : null);
+    saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length }, typeof a.who === 'string', (k === 'hidesee' || k === 'leaves') && typeof a.who === 'string' ? a.who.split(',') : null);
   }
 } finally { await ctx.close(); }
 console.log(`PLAY ${fail ? 'FAIL' : 'PASS'}: ${pass} pass, ${fail} fail${none ? `, ${none} not tested` : ''}`);

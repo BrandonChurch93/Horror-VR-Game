@@ -1,0 +1,570 @@
+{
+ "door": "D5",
+ "leaf": {
+  "stands": {
+   "D1": [
+    180,
+    180
+   ],
+   "D2": [
+    90,
+    180
+   ],
+   "D3": [
+    180,
+    180
+   ],
+   "D4": [
+    180,
+    180
+   ],
+   "D5": [
+    180,
+    180
+   ],
+   "D10": [
+    180,
+    180
+   ],
+   "D11": [
+    180,
+    180
+   ],
+   "D12": [
+    90,
+    90
+   ]
+  },
+  "pushed": 90,
+  "near": 1,
+  "watch": 3,
+  "beside": 0.1,
+  "open": 0.25,
+  "shut": 0.6,
+  "glass": 0.08
+ },
+ "parts": {
+  "open": [
+   {
+    "code": "D1",
+    "shown": true,
+    "x": 6,
+    "z": 10.265,
+    "hinges": [
+     5.325,
+     6.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D2",
+    "shown": true,
+    "x": 21,
+    "z": 10.265,
+    "hinges": [
+     20.325,
+     21.675
+    ],
+    "push": 0,
+    "degrees": [
+     90,
+     180
+    ]
+   },
+   {
+    "code": "D3",
+    "shown": true,
+    "x": 36,
+    "z": 10.265,
+    "hinges": [
+     35.325,
+     36.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D4",
+    "shown": true,
+    "x": 46,
+    "z": 10.265,
+    "hinges": [
+     45.325,
+     46.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D5",
+    "shown": true,
+    "x": 55,
+    "z": 10.265,
+    "hinges": [
+     54.325,
+     55.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D10",
+    "shown": true,
+    "x": 8.5,
+    "z": 13.265,
+    "hinges": [
+     7.825,
+     9.175
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D11",
+    "shown": true,
+    "x": 30,
+    "z": 13.265,
+    "hinges": [
+     29.325,
+     30.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D12",
+    "shown": true,
+    "x": 51.5,
+    "z": 13.265,
+    "hinges": [
+     50.825,
+     52.175
+    ],
+    "push": 0,
+    "degrees": [
+     90,
+     90
+    ]
+   }
+  ],
+  "planes": [
+   {
+    "door": "D2",
+    "leaf": "west",
+    "planeX": 20.325,
+    "fromZ": 10.265,
+    "toZ": 10.94,
+    "cellsAlongTheLeaf": 6,
+    "cellsWithFloorOnBothSides": 5,
+    "floorBeyondThePlaneMetres": 3.8
+   },
+   {
+    "door": "D12",
+    "leaf": "west",
+    "planeX": 50.825,
+    "fromZ": 13.265,
+    "toZ": 13.94,
+    "cellsAlongTheLeaf": 6,
+    "cellsWithFloorOnBothSides": 5,
+    "floorBeyondThePlaneMetres": 0.1
+   },
+   {
+    "door": "D12",
+    "leaf": "east",
+    "planeX": 52.175,
+    "fromZ": 13.265,
+    "toZ": 13.94,
+    "cellsAlongTheLeaf": 6,
+    "cellsWithFloorOnBothSides": 5,
+    "floorBeyondThePlaneMetres": 0.1
+   }
+  ],
+  "pushed": {
+   "north": {
+    "from": [
+     55,
+     12.2
+    ],
+    "to": [
+     55,
+     7
+    ],
+    "before": [
+     0,
+     0
+    ],
+    "inTheDoorway": [
+     -90,
+     -90
+    ],
+    "pushed": [
+     -1
+    ],
+    "least": [
+     -90,
+     -90
+    ],
+    "most": [
+     0,
+     0
+    ],
+    "pictures": 6,
+    "reachedTheDoorway": true,
+    "through": true,
+    "playerAt": [
+     55,
+     4.33
+    ],
+    "shutAgain": true,
+    "bangs": 1
+   },
+   "south": {
+    "from": [
+     55,
+     7.8
+    ],
+    "to": [
+     55,
+     12.6
+    ],
+    "before": [
+     0,
+     0
+    ],
+    "inTheDoorway": [
+     0,
+     0
+    ],
+    "pushed": [
+     1
+    ],
+    "least": [
+     0,
+     0
+    ],
+    "most": [
+     90,
+     90
+    ],
+    "pictures": 7,
+    "reachedTheDoorway": true,
+    "through": true,
+    "playerAt": [
+     55,
+     12.53
+    ],
+    "shutAgain": true,
+    "bangs": 1
+   }
+  },
+  "creature": {
+   "stoodAt": [
+    55,
+    10.865
+   ],
+   "degrees": [
+    -90,
+    -90
+   ],
+   "shutAgain": true,
+   "heard": []
+  },
+  "fixed": [
+   {
+    "code": "D1",
+    "shown": true,
+    "x": 6,
+    "z": 10.265,
+    "hinges": [
+     5.325,
+     6.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D2",
+    "shown": true,
+    "x": 21,
+    "z": 10.265,
+    "hinges": [
+     20.325,
+     21.675
+    ],
+    "push": 0,
+    "degrees": [
+     90,
+     180
+    ]
+   },
+   {
+    "code": "D3",
+    "shown": true,
+    "x": 36,
+    "z": 10.265,
+    "hinges": [
+     35.325,
+     36.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D4",
+    "shown": true,
+    "x": 46,
+    "z": 10.265,
+    "hinges": [
+     45.325,
+     46.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D5",
+    "shown": true,
+    "x": 55,
+    "z": 10.265,
+    "hinges": [
+     54.325,
+     55.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D10",
+    "shown": true,
+    "x": 8.5,
+    "z": 13.265,
+    "hinges": [
+     7.825,
+     9.175
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D11",
+    "shown": true,
+    "x": 30,
+    "z": 13.265,
+    "hinges": [
+     29.325,
+     30.675
+    ],
+    "push": 0,
+    "degrees": [
+     180,
+     180
+    ]
+   },
+   {
+    "code": "D12",
+    "shown": true,
+    "x": 51.5,
+    "z": 13.265,
+    "hinges": [
+     50.825,
+     52.175
+    ],
+    "push": 0,
+    "degrees": [
+     90,
+     90
+    ]
+   }
+  ]
+ },
+ "seed": 11,
+ "checks": [
+  {
+   "check": "at the title the leaves stand open as config/rules.json has them",
+   "ok": true,
+   "title": "D1 180/180, D2 90/180, D3 180/180, D4 180/180, D5 180/180, D10 180/180, D11 180/180, D12 90/90"
+  },
+  {
+   "check": "the glass of the leaves shows as much as config/rules.json says (stage.leaf.glass), set on the leaves' own material object, which nothing else wears",
+   "ok": true,
+   "shows": 0.08,
+   "asBuilt": 0.12,
+   "rules": 0.08,
+   "wornBy": [
+    "copies: leaf glass"
+   ]
+  },
+  {
+   "check": "with no fire panel fault all eight pairs are shown and stand open as config/rules.json has them (D2 west and both of D12 at 90, the rest flat)",
+   "ok": true,
+   "leaves": "D1 180/180, D2 90/180, D3 180/180, D4 180/180, D5 180/180, D10 180/180, D11 180/180, D12 90/90",
+   "planes": "D1 10.265, D2 10.265, D3 10.265, D4 10.265, D5 10.265, D10 13.265, D11 13.265, D12 13.265"
+  },
+  {
+   "check": "for each leaf that stands square to the wall it is written down whether the walker can cross its plane (a measure: the rules have no leaf)",
+   "ok": true,
+   "leaves": "D2 west: floor on both sides in 5 of 6 cells, 3.8 m beyond; D12 west: floor on both sides in 5 of 6 cells, 0.1 m beyond; D12 east: floor on both sides in 5 of 6 cells, 0.1 m beyond"
+  },
+  {
+   "check": "the one fault of this night is the fire panel (J10), and the fire doors are shut in the rules",
+   "ok": true,
+   "faults": "J10",
+   "at": "12:03 AM",
+   "seed": 11
+  },
+  {
+   "check": "when J10 starts every leaf shuts",
+   "ok": true,
+   "secondsAfterTheFlagWasSeen": 1,
+   "longestSwingSeconds": 1.2,
+   "leaves": "D1 0/0, D2 0/0, D3 0/0, D4 0/0, D5 0/0, D10 0/0, D11 0/0, D12 0/0"
+  },
+  {
+   "check": "a shut pair swings away from the player who walks through from the corridor, to the far side and no further, never toward the walker, and shuts again behind",
+   "ok": true,
+   "from": [
+    55,
+    12.2
+   ],
+   "to": [
+    55,
+    7
+   ],
+   "before": [
+    0,
+    0
+   ],
+   "inTheDoorway": [
+    -90,
+    -90
+   ],
+   "pushed": [
+    -1
+   ],
+   "least": [
+    -90,
+    -90
+   ],
+   "most": [
+    0,
+    0
+   ],
+   "pictures": 6,
+   "reachedTheDoorway": true,
+   "through": true,
+   "playerAt": [
+    55,
+    4.33
+   ],
+   "shutAgain": true,
+   "bangs": 1
+  },
+  {
+   "check": "the bang the rules have is heard once for it",
+   "ok": true,
+   "bangs": 1
+  },
+  {
+   "check": "from the room the same pair swings the other way, into the corridor, and shuts again behind",
+   "ok": true,
+   "from": [
+    55,
+    7.8
+   ],
+   "to": [
+    55,
+    12.6
+   ],
+   "before": [
+    0,
+    0
+   ],
+   "inTheDoorway": [
+    0,
+    0
+   ],
+   "pushed": [
+    1
+   ],
+   "least": [
+    0,
+    0
+   ],
+   "most": [
+    90,
+    90
+   ],
+   "pictures": 7,
+   "reachedTheDoorway": true,
+   "through": true,
+   "playerAt": [
+    55,
+    12.53
+   ],
+   "shutAgain": true,
+   "bangs": 1
+  },
+  {
+   "check": "a creature that comes to a shut pair swings it the same way, and it shuts again when the creature is gone",
+   "ok": true,
+   "stood": true,
+   "degreesWithTheCreatureThere": [
+    -90,
+    -90
+   ],
+   "shutAgain": true
+  },
+  {
+   "check": "no sound is made for it",
+   "ok": true,
+   "heard": []
+  },
+  {
+   "check": "once J10 is fixed every leaf stands open again as before",
+   "ok": true,
+   "words": "E, held: Hold silence, then reset (5.0 s)",
+   "fixed": true,
+   "leaves": "D1 180/180, D2 90/180, D3 180/180, D4 180/180, D5 180/180, D10 180/180, D11 180/180, D12 90/90"
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

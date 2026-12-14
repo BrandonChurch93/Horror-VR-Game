@@ -15,7 +15,7 @@
   "seconds": 34,
   "ok": true,
   "error": null,
-  "verdict": "KEPT. One take. Checklist: M1 to M21 in CHECKLIST.md",
+  "verdict": "KEPT. One take. Checklist: M1 to M21 in CHECKLIST.md Dec 14, 1:38 PM MT: no longer the kept view. M11 differs in it (extra knobs on the flanks of the neck); t2 is kept in its place. The file stays.",
   "size": [
    1086,
    1448
@@ -63,7 +63,7 @@
   "seconds": 42,
   "ok": true,
   "error": null,
-  "verdict": "KEPT. One take. Checklist: M1 to M21 in CHECKLIST.md",
+  "verdict": "KEPT. One take. Checklist: M1 to M21 in CHECKLIST.md Dec 14, 1:38 PM MT: no longer the kept view. M11 differs in it (extra knobs on the flanks of the neck); t2 is kept in its place. The file stays.",
   "size": [
    1086,
    1448
@@ -114,5 +114,53 @@
    1448
   ],
   "bytes": 1831901
+ },
+ {
+  "view": "front",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/M47-front-t2.txt",
+  "references": [
+   "references/drafts/phase4/lamplighter/M47-front-t1.png",
+   "references/drafts/phase4/lamplighter/M47-side-t1.png",
+   "references/approved/creatures/M47-E.png",
+   "references/approved/creatures/M47-A.png",
+   "references/approved/creatures/M47-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "M47-front-t2.png",
+  "seconds": 32,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT in place of t1. Retake for M11 (mail 244, creatures-07), try 2 of 3 for this view. Checklist M1 to M21 run whole: 20 match, M8 not visible, none differs. See CHECKLIST.md, section of Dec 14, 1:38 PM MT.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1816144
+ },
+ {
+  "view": "back",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/M47-back-t2.txt",
+  "references": [
+   "references/drafts/phase4/lamplighter/M47-front-t2.png",
+   "references/drafts/phase4/lamplighter/M47-side-t1.png",
+   "references/drafts/phase4/lamplighter/M47-back-t1.png",
+   "references/approved/creatures/M47-E.png",
+   "references/approved/creatures/M47-A.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "M47-back-t2.png",
+  "seconds": 38,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT in place of t1. Retake for M11 (mail 244, creatures-07), try 2 of 3 for this view. Checklist M1 to M21 run whole: 10 match, 11 not visible (the same 11 as in t1), none differs. See CHECKLIST.md, section of Dec 14, 1:38 PM MT.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1799645
  }
 ]

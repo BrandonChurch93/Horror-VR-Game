@@ -40,13 +40,27 @@
 //   creature of a kept row of the same seed and step (every measured row gives the same hash of its own). The same file byte
 //   for byte is the same picture pixel for pixel: the room and its light did not change what is seen from the spot.
 // Record: out/madeout-hides-<tier>.json.
+// node tools/madeout.mjs --leaves all|D3,D12 [--standing D12] [--tier ...] [--who ...] [--at 3,6] [--hold] [--tag name]
+//   behind the leaves of the fire doors of the Service corridor (ruled Dec 14, mail 208): can a stand-in be made out through a
+//   shut glazed leaf? For each door named the pair is shut for the measure (config/rules.json's stage.leaf.stands set to 0 for
+//   that door, as --set does: a test's number; the fire panel fault is not on, and its only other effect is on the rules), the
+//   eye is stood in the corridor on the door's middle line, 3 m in front of the plane the shut leaves lie in or, where the floor
+//   ends sooner (the corridor is 2.7 m wide), as far in front as the floor is free (`eyeMetresInFront`), and each stand-in is
+//   stood 3 m and then 6 m behind the leaves in the room: on the middle line, or on the nearest line to it in steps of 5 degrees
+//   to either side up to 40 where the floor is free with room to stand and the line from the eye is clear over free floor, then
+//   by the rules' sight (`placedBy`); failing both, on the middle line as far behind as the floor is free if that is at least
+//   half of what was asked (`metresBehind` says how far); failing that the cell is kept as not taken, with the reason.
+//   --standing: the doors named are measured once more with their leaves standing as config/rules.json has them (D12: both
+//   square to the wall), from the corridor and from the room, each with the same rule.
+//   Record: out/madeout-leaves-<tier>.json. Each row says the angle the leaves were drawn at (`degrees`).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '' });
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
@@ -85,6 +99,48 @@ const places = [
   { name: 'storage, in the pool (room builder C)', room: 'storage', at: [14.3, 5.0], eye: [19.3, 5.0] },
 ].filter((p) => !a.only || String(a.only).split(',').some((o) => p.name.startsWith(o)));
 const noPlace = map.rooms.filter((r) => !places.some((p) => p.room === r.id) && (!a.only || String(a.only).split(',').includes(r.id))).map((r) => r.id);
+
+// the tip a record was made on, and whether the tree held changes not yet committed (the held-table ruling: each record names its build)
+function madeOn() {
+  try {
+    const git = (c) => execSync('git ' + c, { cwd: ROOT, encoding: 'utf8' }).trim();
+    return git('rev-parse --short HEAD') + (git('status --porcelain -- src config tools data public') ? ', with changes not yet committed' : '');
+  } catch { return 'UNKNOWN: no git here'; }
+}
+// --leaves: the places behind the leaves of the fire doors. hung: the leaves as the page has them ([{ code, x, z }], z the plane the
+// shut leaves lie in); stands: config/rules.json's stage.leaf.stands
+function leafPlaces(hung, stands) {
+  const list = (v) => (v === true || v === 'all' ? hung.map((d) => d.code) : String(v || '').split(',').filter(Boolean));
+  const dists = String(a.at).split(',').map(Number).sort((p, q) => p - q), room = (x, z) => isFree(x, z) && isFree(x + 0.3, z) && isFree(x - 0.3, z) && isFree(x, z + 0.3) && isFree(x, z - 0.3);
+  const out = [];
+  const one = (d, how, from) => {
+    // from: 1 or -1, the side of the plane the eye stands on (along z); the stand-in is stood on the other side
+    let front = null;
+    const stand = (x, z) => [-0.06, 0.06].every((p) => [-0.06, 0.06].every((q) => isFree(x + p, z + q)));      // the body's own width on the grid, and the rounding of the place
+    for (let k = 30; k >= 12 && front === null; k--) if (stand(d.x, r2(d.z + from * k / 10))) front = k / 10;
+    const eye = front === null ? null : [r2(d.x), r2(d.z + from * front)], eyeIn = eye && roomAt(eye[0], eye[1]), a0 = Math.atan2(-from, 0);
+    for (const D of dists) {
+      const base = { door: d.code, leaves: how, asked: D, eyeIn, eye, eyeMetresInFront: front };
+      const name = `${d.code} ${how}, from ${eyeIn ?? 'no place'}, ${D} m behind`;
+      if (!eye) { out.push({ name, ...base, notTaken: 'no free floor for the eye on the middle line of the door between 1.2 m and 3 m in front of the leaves' }); continue; }
+      const scan = (line) => { for (let k = 0; k < 17; k++) {
+        const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 36, x = d.x + Math.cos(a0 + off) * D, z = d.z + Math.sin(a0 + off) * D;
+        if (room(x, z) && line(eye[0], eye[1], x, z)) return { at: [r2(x), r2(z)], metresBehind: D, degreesOff: Math.round(off * 180 / Math.PI) };
+      } return null; };
+      let place = scan(clear);
+      if (!place) { place = scan(seen); if (place) place.placedBy = 'the rules\' sight from the eye: no place has a clear line over free floor'; }
+      if (!place) for (let k = Math.round(D * 10) - 1; k >= D * 5 && !place; k--) { const z = d.z - from * k / 10; if (room(d.x, z) && seen(eye[0], eye[1], d.x, z) && !out.some((q) => q.door === d.code && q.leaves === how && q.eyeIn === eyeIn && q.metresBehind >= k / 10)) place = { at: [r2(d.x), r2(z)], metresBehind: k / 10, degreesOff: 0, placedBy: 'the middle line, as far behind as the floor is free: no place at the distance asked' }; }
+      if (!place) { out.push({ name, ...base, notTaken: `no free floor with room to stand and a line from the eye ${D} m behind the leaves within 40 degrees of the middle line, nor on the middle line from ${D / 2} m` }); continue; }
+      out.push({ name, room: roomAt(place.at[0], place.at[1]), ...base, ...place });
+    }
+  };
+  for (const d of hung) {
+    const corridor = roomAt(d.x, d.z + 1) === 'corridor' ? 1 : -1;
+    if (list(a.leaves).includes(d.code)) one(d, 'shut', corridor);
+    if (list(a.standing).includes(d.code)) { const how = 'standing at ' + stands[d.code].join(' and '); one(d, how, corridor); one(d, how, -corridor); }
+  }
+  return out;
+}
 
 // in the page: the three pairs of pictures of one place (PNG, base64) -> the measures
 const measure = (page, pics, own = false) => page.evaluate(async ([pics, own]) => {
@@ -130,8 +186,20 @@ try {
     const wait = (seconds) => (a.hold ? drawn(3) : P.pass(seconds));
     const shot = async (file) => { await wait(0.1); return page.screenshot({ path: file ? path.join(dir, file) : undefined, type: 'png', timeout: 180000 }); };
     const flashlight = async (want) => { if ((await G(() => window.__game.night().player.flashlight)) !== want) { await P.tap('KeyF'); await P.within((w) => window.__game.night().player.flashlight === w, want, 5); } };
-    for (const p of places) for (const id of who) {
+    // --leaves: the places are asked of the page (where the leaves hang), and a pair is shut, or stood as the table has it, before its places
+    const stands = a.leaves || a.standing ? JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8')).stage.leaf : null;
+    const list = stands ? leafPlaces(await G(() => window.__game.things().leaves), stands.stands) : places;
+    let hungAs = null;
+    const hang = async (p) => {
+      if (!p.door || hungAs === p.door + p.leaves) return;
+      await letGo();
+      for (const d of Object.keys(stands.stands)) for (const n of [0, 1]) { const v = d === p.door && p.leaves === 'shut' ? 0 : stands.stands[d][n]; if (!(await G(([q, v]) => window.__game.set(q, v), [`stage.leaf.stands.${d}.${n}`, v]))) throw new Error('could not set the leaves of ' + d); }
+      await P.pass(stands.shut * 2 + 0.5); hungAs = p.door + p.leaves;
+    };
+    for (const p of list) for (const id of who) {
       const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${p.name.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}-${id}`;
+      if (p.notTaken) { const { name, ...q } = p; rows.push({ place: name, who: id, ...q }); console.log(JSON.stringify(rows.at(-1))); continue; }
+      await hang(p);
       await letGo(); await flashlight(true); const heldOn = await hold();
       const put = await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       const stood = await G(([id, c, e]) => window.__game.stand(id, c[0], c[1], e[0], e[1]), [id, p.at, p.eye]);
@@ -140,14 +208,21 @@ try {
       await wait(0.3); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
       await letGo(); await flashlight(false); const heldOff = await hold(); if (a.hold) await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       await wait(0.3); pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
-      const m = await measure(page, pics), row = { place: p.name, who: id, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...m };
+      const leaf = p.door ? { door: p.door, leaves: p.leaves, degrees: (await G((c) => window.__game.things().leaves.find((d) => d.code === c), p.door)).degrees, eyeIn: p.eyeIn, eyeMetresInFront: p.eyeMetresInFront, asked: p.asked, metresBehind: p.metresBehind, degreesOff: p.degreesOff, ...(p.placedBy ? { placedBy: p.placedBy } : {}) } : {};
+      const m = await measure(page, pics), row = { place: p.name, who: id, ...leaf, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...m };
       rows.push(row); console.log(JSON.stringify(row));
       await G((id) => window.__game.stand(id), id);
     }
     await letGo();
     if (errors.length) console.log(JSON.stringify({ pageErrors: errors.slice(0, 5) }));
+    if (stands) {
+      const nt = rows.filter((r) => r.notTaken).length, for8 = (id) => rows.filter((r) => r.who === id && r.countsForStep8 === true).length + ' of ' + rows.filter((r) => r.who === id && typeof r.countsForStep8 === 'boolean').length;
+      console.log(`MADE OUT behind the leaves of the fire doors, flashlight off, ${a.tier}${a.hold ? ', the night held' : ''}: ` + who.map((id) => `${id} ${made(rows, id)} by the line, ${for8(id)} for step 8`).join(', ') + `; not taken: ${nt} of ${rows.length} cells`);
+      fs.writeFileSync(path.join(ROOT, `out/madeout-leaves-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, leaves: String(a.leaves), standing: String(a.standing), madeOn: madeOn(), command: 'node tools/madeout.mjs ' + process.argv.slice(2).join(' '), leaf: Object.fromEntries(Object.entries(stands).filter(([k]) => k !== '_note')), checkersLine: 'squares >= 12 and by >= 16', secondReading: 'squares >= 12 and strongest12 >= 16', forStep8: '(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)', rows }, null, 1) + '\n');
+    } else {
     console.log(`MADE OUT with the flashlight off, ${a.tier}, ${far} m${a.hold ? ', the night held' : ''}: ` + who.map((id) => `${id} ${made(rows, id)}`).join(', ') + (noPlace.length ? `; no place found in: ${noPlace.join(', ')}` : ''));
     fs.writeFileSync(path.join(ROOT, `out/madeout-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, far, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', secondReading: 'squares >= 12 and strongest12 >= 16', noPlace, rows }, null, 1) + '\n');
+    }
   } else {
     const codes = map.hides.map((h) => h.code), want = a.hides === 'all' || a.hides === true ? codes : String(a.hides).split(','), dists = String(a.at).split(',').map(Number);
     // nights that between them have every wanted spot open (which spots are shut is the first thing a seed decides)
