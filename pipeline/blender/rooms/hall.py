@@ -5,8 +5,8 @@
 # iron bars: the builder makes its well, bars, glass and night sky (`glass`, `sky`: two draw calls more than the four).
 # Its solids stand for: the piers (plaster, for stone); the dais of the mammoth skeleton (a low block of plaster);
 # the stag and the wolf diorama against the north wall and the four specimen cases (bases of wood under glass,
-# `case`, one call more; the wolf diorama is a hiding spot); the hollow tree trunk (a drum of wood; a hiding spot);
-# the globe (a smaller drum of wood); the table of specimen jars (a block of wood).
+# `case`, one call more; the wolf diorama is a hiding spot); the hollow tree trunk (a hiding spot; this file's own
+# piece now, see below); the globe (this file's own piece); the table of specimen jars (a block of wood).
 # The mammoth skeleton on the dais is this file's own piece (the lead's ruling of Dec 12, 7:37 AM MT): a rough
 # stand-in of plain round bars in the wall's plaster, 3.6 m high as the map says (`tall`), its head to the east as in
 # the room's picture (references/rooms/room_hall.jpg):
@@ -56,17 +56,33 @@
 # from the floor to 2.0 m, 0.7 m wide, about the line the map gives the player into H16 (z 14.0), with a pull:
 # nothing of it opens. The eye of H16 stands inside the box and sees its back, ends and lid from inside, as it
 # should; the sunk door lies behind the end's inner face from there. The painted backs are not made.
+# The hollow tree trunk (hide H15; the lead's ruling of Dec 14, 3:52 AM MT; now this file's own piece): a CLOSED
+# body of wood on the map's circle (radius 1.15 m, 3.0 m high), since the game's rule for a hide that is open to
+# look through is not ruled yet (R169): no hollow, nothing opens. Up to 1.75 m it keeps to the outline: 46 sides,
+# the bark as uneven upright plates, ridge and furrow, no corner further in than 1.8 cm, so that no straight line
+# below 1.75 m runs more than 3 cm inside the circle (the lead's measure of Dec 13). The opening, on the side where
+# the map sends the player in (east), is a sunk face 0.53 m wide, 2.4 cm behind the outline, with a step at each
+# side. Above 1.75 m, where the measure leaves the shape free, the trunk draws in a little and is split over the
+# opening: a cleft that starts as a point at 1.75 m and widens and deepens (to 30 cm) up to the top, which is a
+# broken rim, low over the opening and tallest at the back, round a shallow dip. The bark is shaded as one uneven
+# round (as flat plates it caught the flashlight like panes: the first try; the second try's cleft was a square
+# slot). Every face looks outward or upward, none toward the hidden player's eye (19.2, 1.62, 28.4), so the view
+# from inside H15 is drawn as before. One patch of the baked light, laid out by angle and joined where its ends
+# meet at the back, as the builder's turned pieces are (R227), and as large as the plain drum's patch was, so every
+# other patch of the room keeps its place in the light sheet.
 # The blocks and bars of each stag, of each case and of each diorama's ground lie in ONE patch of the baked light
 # sheet for each (`solid` and `rod` below), not one patch a face: the hall's sheet is the thinnest of the rooms.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
-OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e')
+OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk')
 OWN = {'skeleton': 'stand-in', 'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
-       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough'}
+       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough', 'trunk': 'rough'}
 
 
 def pieces(R):
     tube, ball, obox = R['tube'], R['ball'], R['obox']
+    R['lathes'] += 1                                       # the builder's plain drum of the trunk took a number as a turned piece: the
+    trunk_at = R['lathes']                                 # count goes on as it did, so every other turned piece keeps its place on its scan
     dais = next(f for f in R['M']['furn'] if f['id'] == 'dais')
     top, tall = dais['h'], dais['tall']                    # 0.5 m and 3.6 m
     zc = (dais['y0'] + dais['y1']) / 2                     # the skeleton stands along the dais, on its middle line
@@ -133,6 +149,7 @@ def pieces(R):
     wolves(R)
     LAID.clear()
     dais_ropes(R, dais)
+    trunk(R, trunk_at)
     globe(R)
     dioramas(R)
     specimens(R)
@@ -297,6 +314,129 @@ def globe(R):
 
 
 THIN, WIDE = 0.12, 0.16    # a step of a grid narrower than THIN is laid out WIDE in the light sheet, so that a face on it has texels of its own (metres)
+
+
+FULL = 1.75                # below this height a piece that stops sight keeps to the map's outline (the lead's measure of Dec 13)
+
+
+def trunk(R, n):
+    """The hollow tree trunk (hide H15), closed: bark plates, a sunk face for the opening, a cleft and a broken rim
+    above 1.75 m (the head of this file). n: the number the builder's plain drum had among the turned pieces."""
+    S, mix = R['S'], R['mix']
+    f = R['furn']('trunk')
+    cx, cz, r, h = f['cx'], f['cy'], f['r'], f['h']
+    assert r >= 1.15 and h >= 3.0, 'the trunk is made for the map\'s circle of 1.15 m and height of 3.0 m'
+    hide = next(q for q in R['M']['hides'] if q.get('obj') == 'trunk')
+    way = math.atan2(hide['ey'] - cz, hide['ex'] - cx)     # the side where the map sends the player in
+    W = 'wood'
+    # the angles of the corners, from the back round to the back: 9 degrees apart, 4.5 across the opening
+    # (and a corner 0.9 degrees outside each edge of the opening: the step down to its sunk face)
+    js = [-180.0 + 9.0 * i for i in range(18)] + [-18.0, -14.4] + [-13.5 + 4.5 * i for i in range(7)] + [14.4, 18.0] + [27.0 + 9.0 * i for i in range(18)]
+    sides = len(js) - 1                                    # 46; the last corner is the first again
+    ys = [0.0, 0.45, 0.9, 1.35, FULL, 1.95, 2.15, 2.35]    # the rings; the rim comes on top, a height for each corner
+    draw = {FULL: 1.0, 1.95: 0.99, 2.15: 0.975, 2.35: 0.955}
+    # how deep the cleft is behind the sunk face at 0, 4.5, 9 and 13.5 degrees from the opening's middle; 'rim': at the top
+    cleft = {1.95: (0.10, 0.06, 0.0, 0.0), 2.15: (0.20, 0.15, 0.07, 0.0), 2.35: (0.27, 0.23, 0.14, 0.04), 'rim': (0.30, 0.27, 0.18, 0.07)}
+    inside = lambda d: abs(d) < 13.5 + 1e-6                # a corner of the opening's sunk face
+    edge = lambda d: abs(abs(d) - 14.4) < 1e-6             # the bark's corner at the step: a ridge, so the step is its full depth
+
+    def plate(i, k):
+        """How far a corner of the bark stands behind the outline: a ridge (even) or a furrow (odd), uneven up the trunk."""
+        i %= sides
+        if edge(js[i]):
+            return 0.0005
+        return (0.0005 + 0.003 * mix(i, k, 31)) if i % 2 == 0 else (0.012 + 0.006 * mix(i, k, 32))
+
+    def radius(i, k):
+        d, y = js[i % sides], ys[k]
+        if inside(d):                                      # the opening
+            if y <= FULL:
+                return r - 0.024
+            return r * draw[y] - 0.012 - cleft[y][int(round(abs(d) / 4.5))]
+        return r * draw.get(y, 1.0) - plate(i, k)
+
+    def rim(i):
+        d = js[i % sides]
+        back = 0.5 - 0.5 * math.cos(math.radians(d))       # 0 over the opening, 1 at the back
+        top = 2.50 + 0.36 * back + 0.07 * mix(i % sides, 33) + (0.06 if (i % sides) % 3 == 0 else 0.0)
+        return min(top, h), r * 0.93 - plate(i, 9) - (cleft['rim'][int(round(abs(d) / 4.5))] if inside(d) else 0.0)
+
+    def corner(i, k):
+        t = way + math.radians(js[i % sides])
+        if k < len(ys):
+            q, y = radius(i, k), ys[k]
+        else:
+            y, q = rim(i)
+        p = (cx + q * math.cos(t), y, cz + q * math.sin(t))
+        assert math.hypot(p[0] - cx, p[2] - cz) <= r + 1e-9 and 0.0 <= y <= h, 'the trunk leaves its outline at %r' % (p,)
+        return p
+
+    # below 1.75 m no edge of a ring lies more than 3 cm inside the circle (its middle is the deepest place of a flat face)
+    for k, y in enumerate(ys):
+        if y <= FULL:
+            for i in range(sides):
+                a, b = corner(i, k), corner(i + 1, k)
+                assert r - math.hypot((a[0] + b[0]) / 2 - cx, (a[2] + b[2]) / 2 - cz) <= 0.0295, 'the trunk stands more than 3 cm inside its outline at %.2f m' % y
+
+    girth = 2 * math.pi * r                                # the patch is laid out by angle, as wide as the outline's girth all the way up
+    size = R['scan_size'](W)
+    times = max(1, round(girth / size)) * size / girth if size else 1.0
+    at = (3.0 * mix(n, 21), 3.0 * mix(n, 22))
+    across = lambda i: girth * (js[i] + 180.0) / 360.0
+    low = (cx, 2.44, cz)                                   # the dip in the top
+    rings = [[(corner(i, k), corner(i, k + 1)) for i in range(sides + 1)] for k in range(len(ys))]
+    top = [corner(i, len(ys)) for i in range(sides + 1)]
+    lens = [max(math.dist(a, b) for a, b in ring) for ring in rings] + [max(math.dist(p, low) for p in top)]
+    # the patch is as long as the plain drum's was (its side and its top, h + r), so every other patch of the room
+    # keeps its place in the light sheet
+    lens = [ln * (h + r) / sum(lens) for ln in lens]
+
+    def facing(i, k):
+        """The way the face between corners i, i + 1 of ring k and the ring above looks (out of the trunk)."""
+        a, b, c = rings[k][i][0], rings[k][i + 1][0], rings[k][i][1]
+        u, v = [b[q] - a[q] for q in range(3)], [c[q] - a[q] for q in range(3)]
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        t = way + math.radians((js[i] + js[i + 1]) / 2)
+        sg = 1.0 if n[0] * math.cos(t) + n[1] * 0.15 + n[2] * math.sin(t) >= 0 else -1.0
+        ln = math.sqrt(sum(q * q for q in n))
+        return tuple(sg * q / ln for q in n)
+
+    face = [[facing(i, k) for i in range(sides)] for k in range(len(ys))]
+
+    def shade(i, k, own):
+        """The normal at corner i of ring k for the face `own`: the mean of the faces round the corner that bend less than
+        about 40 degrees from it (the lathe's rule), so the bark is shaded as one uneven round and an edge stays an edge."""
+        n = [0.0, 0.0, 0.0]
+        for kk in (k - 1, k):
+            for ii in (i - 1, i):
+                if 0 <= kk < len(ys):
+                    f = face[kk][ii % sides]
+                    if f[0] * own[0] + f[1] * own[1] + f[2] * own[2] > 0.766:
+                        n = [n[q] + f[q] for q in range(3)]
+        ln = math.sqrt(sum(q * q for q in n))
+        return tuple(q / ln for q in n)
+
+    S.patch()
+    run = 0.0
+    for k in range(len(ys)):
+        ring, ln = rings[k], lens[k]
+        for i in range(sides):
+            pts = [ring[i][0], ring[i + 1][0], ring[i + 1][1], ring[i][1]]
+            lay = [(across(i), run), (across(i + 1), run), (across(i + 1), run + ln), (across(i), run + ln)]
+            uvs = [(b + at[0], a * times + at[1]) for a, b in lay]      # the grain runs up the trunk
+            own = face[k][i]
+            ns = [shade(i, k, own), shade(i + 1, k, own), shade(i + 1, k + 1, own), shade(i, k + 1, own)]
+            S.quad(W, pts, uvs, own, ns=ns, lay=lay)
+        run += ln
+    # the top: from the broken rim in to a shallow dip
+    ln = lens[-1]
+    for i in range(sides):
+        mid = (across(i) + across(i + 1)) / 2
+        lay = [(across(i), run), (across(i + 1), run), (mid, run + ln), (mid, run + ln)]
+        flat = [(top[i][0] - cx + at[0], top[i][2] - cz + at[1]), (top[i + 1][0] - cx + at[0], top[i + 1][2] - cz + at[1]), at, at]
+        S.quad(W, [top[i], top[i + 1], low, low], flat, UP, lay=lay)
+    S.rounds += list(S.open.values())
+    S.done()
 
 
 def laid(cuts):
