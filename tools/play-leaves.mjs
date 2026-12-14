@@ -12,7 +12,10 @@
 //   1. A night whose first fault is J10 for a player who waits at the Plant room's breaker (found in Node, tools/play-seeds.mjs):
 //      of the seeds under 400 the one in which it breaks soonest, so that everything below is over before the first creature
 //      wakes (config/rules.json wakes[0]). Flashlight off with F. The check's clock: a step of the rules a picture to the break,
-//      then on to a set instant 1.5 s after it (on by 0.25 s more, at most 8 times, until every leaf is shut).
+//      then on to a set instant 0.75 s after it (on by 0.25 s more, at most 8 times, until every leaf is shut). Every door has
+//      an instant of its own, the same whichever doors are asked for with --who: the held instant and a quarter second (one
+//      step of the rules) for each door before it on the map's list, 0.05 s into that step; the small steps in which the game
+//      takes the player's and the creature's places (0.02 s and a sixtieth a pair) stay inside the same step of the rules.
 //   2. Two nights. `corridor`: the player is put in the Service corridor 1.5 m in front of the door's line, on the door's middle,
 //      facing it; the creature is stood in the room behind, 3 m and 6 m from the player, facing the player. `room`: the player
 //      is put in the room 1.5 m from the line and the creature in the corridor 3 m from the player (the corridor is 3 m wide: it
@@ -26,7 +29,7 @@
 // The measure is mine, not the kit's, the one of the kind hidesee: the two pictures are compared in squares of 4 pixels by
 // brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out = twelve squares or more, by
 // 16 of 255 or more on average. Beside it the second answer (the lead's ruling of Dec 14, 1:38 AM MT).
-// A pair is fair when: the night is on, the player is not hidden and stands where it was put (within 0.05 m), the flashlight is
+// A pair is fair when: the night is on and its time is the door's own instant, the player is not hidden and stands where it was put (within 0.05 m), the flashlight is
 // off, the player's room and the creature's room are dark, the only fault broken is J10 and the state says the fire doors are
 // shut, no fault's dark, haze or strobe is on, both leaves of this door are shown and stand at 0 degrees and are not pushed, the
 // line from the player to the creature crosses the plane of the leaves 0.1 m or more from the door's middle and from a jamb, the
@@ -40,7 +43,7 @@ import { openPage, makeLines, round, map, rules, differ, clearWalk, isFree, room
 import { nightOf } from './play-seeds.mjs';
 
 export const kind = 'leaves';
-const WHOLE = [0, 0, 1, 1], BODY = 1 / 60, FRONT = 1.5, AFTER = 1.5;
+const WHOLE = [0, 0, 1, 1], BODY = 1 / 60, FRONT = 1.5, AFTER = 0.75, SLOT = 0.25, INTO = 0.05;
 // where the line from the player to the creature crosses the door's line, as parts of a leaf's width from the door's middle (a leaf is half the opening): the middle of the east leaf first
 const THROUGH = [0.43, -0.43, 0.36, -0.36, 0.5, -0.5];
 const THEM = [
@@ -95,7 +98,7 @@ export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line, skip } = L, errors = [], nights = [];
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
   const WHO = opt.who ? opt.who.split(',') : null;
-  const DOORS = map.doors.filter((d) => LF?.stands?.[d.code] && (!WHO || WHO.includes(d.code)));
+  const ALL = map.doors.filter((d) => LF?.stands?.[d.code]), DOORS = ALL.filter((d) => !WHO || WHO.includes(d.code));
   const FC = framesCtx(ctx), TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
   const seen = (d) => !!d && d.changed >= 12 && d.meanDifference >= 16;
   const whatOf = (d, V, C, metres) => `${d.code}, the fire door between the Service corridor and the ${roomName(V.leadsTo)}, shut by the fire panel fault (J10): the player in the ${roomName(V.playerIn)} ${FRONT} m in front of the shut glazed leaves, flashlight off, both rooms dark, ${C.name} stood ${metres} m from the player behind the leaves, facing the player: it can be made out${metres > 3 ? ' (recorded, not cured in the rough pass)' : ''}`;
@@ -129,10 +132,18 @@ export async function run(ctx, opt = {}) {
       if (!stop && !Array.isArray(lv)) stop = 'the game names no leaves (window.__game.things().leaves)';
       else if (!stop && !(n.faults ?? []).some((f) => f.code === 'J10' && f.brokeAt >= 0)) stop = `J10 had not broken at ${n.t} s (broken: ${held.faultsBroken.join(', ') || 'none'})`;
       else if (!stop && !shutAll(lv)) stop = `not every leaf was shut ${round(n.t - N.breaksAt)} s after J10 broke: ${held.leaves.join(', ')}`;
+      // every door has an instant of its own, the same whichever doors are asked for: the held instant and a quarter second (one step
+      // of the rules) for each door before it on the map's list, 0.05 s inside that step; the small steps of a door's own pairs stay inside it
+      const v0 = await P.G(() => window.__frames.v), t0 = n.t;
+      if (!stop && N.firstWakeAt !== null && t0 + SLOT * (ALL.length - 1) + SLOT >= N.firstWakeAt) stop = `the last door's instant (${t0 + SLOT * (ALL.length - 1)} s) is not a step before the first creature wakes (${N.firstWakeAt} s)`;
       for (const d of DOORS) {
         if (stop) break;
         const V = placesFor(d, side); got[d.code] = { V, at: {} };
         if (!V.eye || !V.places.length) continue;
+        const K = ALL.findIndex((q) => q.code === d.code), on = await P.G(([v0, to]) => (v0 + to * 1000 - window.__frames.v) / 1000, [v0, SLOT * K + INTO]);
+        got[d.code].instant = { doorOnTheList: K + 1, theNightsTime: t0 + SLOT * K, secondsIntoThatStep: INTO, clockBroughtOnBy: round(on, 3) };
+        if (!(on > 0)) { got[d.code].why = `the check's clock stood ${round(-on, 3)} s past this door's instant`; continue; }
+        for (let left = on; left > 1e-6;) { const by = Math.min(0.25, left); await F.on(by); left -= by; }   // in pictures of a step of the rules at most, as the night was brought here
         await P.put(V.eye[0], V.eye[1], V.faces[0], V.faces[1]);
         await F.on(0.02);                                                        // the body takes the put
         for (const C of THEM) {
@@ -165,7 +176,7 @@ export async function run(ctx, opt = {}) {
               nothingOfItInThePicture: fainter.moreThan2.squares === 0, madeOut: seen(df), pictures: [name, name + '-without'].map((w) => `out/play/${w}${TAG}.png`) });
             A.fair = A.phase === 'night' && !A.over && A.hiddenIn === null && A.flashlight === false && A.playersRoomLit === false && A.itsRoomLit === false && !A.effects.dark && !A.effects.haze && !A.effects.strobe && A.effects.fireDoors === true
               && A.faultsBroken.length === 1 && A.faultsBroken[0] === 'J10' && !!lf && lf.shown === true && lf.degrees[0] === 0 && lf.degrees[1] === 0 && lf.push === 0
-              && A.metresFromWhereThePlayerWasPut <= 0.05 && A.drawn === true && A.theRulesHaveItAwake === false && A.metresFromWhereItWasStood <= 0.05 && A.partsLeftOut > 0;
+              && A.metresFromWhereThePlayerWasPut <= 0.05 && A.drawn === true && A.theRulesHaveItAwake === false && A.metresFromWhereItWasStood <= 0.05 && A.partsLeftOut > 0 && A.t === got[d.code].instant.theNightsTime;
             // where the line from the player to the creature as drawn crosses the plane of the shut leaves as the game has it, in metres from the door's middle
             if (lf) { const k = (lf.z - b.z) / ((q.z - b.z) || 1e-9); A.theLeaves.theLineToItCrossesTheirPlane = round(b.x + (q.x - b.x) * k - d.x); A.theLeaves.halfTheOpening = d.w / 2; }
             A.fair = A.fair && !!lf && Math.abs(A.theLeaves.theLineToItCrossesTheirPlane) >= 0.1 && Math.abs(A.theLeaves.theLineToItCrossesTheirPlane) <= d.w / 2 - 0.1;
@@ -190,16 +201,16 @@ export async function run(ctx, opt = {}) {
     finally { errors.push(...P.errors); await P.close(); nights.push({ seed: N.seed, side }); }
     for (const d of DOORS) {
       const V = got[d.code]?.V ?? placesFor(d, side), base = { door: d.code, between: ['Service corridor', roomName(V.leadsTo)], side, playerIn: V.playerIn, creatureIn: V.creatureIn, playerPutAt: V.eye, facing: V.faces,
-        seed: N.seed, theNight: { firstFault: 'J10', breaksAt: N.breaksAt, forAPlayerAt: N.stand, theFirstCreatureWakesAt: N.firstWakeAt, itIs: N.wakesFirst }, theNightsTimeIsHeldAt: held, stoodBy: 'window.__game.stand' };
+        seed: N.seed, theNight: { firstFault: 'J10', breaksAt: N.breaksAt, forAPlayerAt: N.stand, theFirstCreatureWakesAt: N.firstWakeAt, itIs: N.wakesFirst }, theNightsTimeIsHeldAt: held, thisDoorsInstant: got[d.code]?.instant ?? null, stoodBy: 'window.__game.stand' };
       for (const C of THEM) for (const m of side === 'corridor' ? [3, 6] : [3]) {
         const id = idOf(d, side, C, m), what = whatOf(d, V, C, m), A = got[d.code]?.at[`${C.id}-${m}`];
         if (!A || !A.differs) {
-          skip(id, what, stop ?? A?.why ?? (!V.eye ? `by the map there is no free floor for the player ${FRONT} m from the door's line (its middle and 0.2, 0.4 m to each side tried)` : `by the map there is no place ${m} m from the player behind the leaves that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door's middle, tried)`));
+          skip(id, what, stop ?? got[d.code]?.why ?? A?.why ?? (!V.eye ? `by the map there is no free floor for the player ${FRONT} m from the door's line (its middle and 0.2, 0.4 m to each side tried)` : `by the map there is no place ${m} m from the player behind the leaves that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door's middle, tried)`));
           L.lines[L.lines.length - 1].measured = base; continue;
         }
         const o = { ...base, at: { [m + 'm']: A }, second: A.second };
         if (A.fair) { line(id, what, A.madeOut === true, o); continue; }
-        skip(id, what, `not a fair pair: ${JSON.stringify({ t: A.t, over: A.over, hiddenIn: A.hiddenIn, flashlight: A.flashlight, playersRoomLit: A.playersRoomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, theLeaves: A.theLeaves, playerOff: A.metresFromWhereThePlayerWasPut, drawn: A.drawn, awake: A.theRulesHaveItAwake, fromWhereItWasStood: A.metresFromWhereItWasStood, partsLeftOut: A.partsLeftOut })}`);
+        skip(id, what, `not a fair pair: ${JSON.stringify({ t: A.t, theDoorsInstant: got[d.code]?.instant?.theNightsTime, over: A.over, hiddenIn: A.hiddenIn, flashlight: A.flashlight, playersRoomLit: A.playersRoomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, theLeaves: A.theLeaves, playerOff: A.metresFromWhereThePlayerWasPut, drawn: A.drawn, awake: A.theRulesHaveItAwake, fromWhereItWasStood: A.metresFromWhereItWasStood, partsLeftOut: A.partsLeftOut })}`);
         L.lines[L.lines.length - 1].measured = o;
       }
     }
