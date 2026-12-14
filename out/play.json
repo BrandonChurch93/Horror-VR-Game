@@ -55911,338 +55911,6 @@
    "commit": "fc994ca"
   },
   {
-   "kind": "flow",
-   "id": "title",
-   "setting": "quest",
-   "what": "the title is up, with the name",
-   "result": "PASS",
-   "measured": {
-    "phase": "title",
-    "name": true,
-    "startLine": true,
-    "keysListed": "8 of 8"
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "start",
-   "setting": "quest",
-   "what": "a click starts the night, at the desk in the Security office, flashlight on, tablet down",
-   "result": "PASS",
-   "measured": {
-    "phase": "night",
-    "at": [
-     23,
-     37.4
-    ],
-    "desk": [
-     23,
-     37.4
-    ],
-    "room": "office",
-    "flashlightAtStep1": true,
-    "flashlightNow": true,
-    "tablet": false,
-    "clock": "12:02 AM",
-    "pointerLock": true
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "key-W",
-   "setting": "quest",
-   "what": "W moves forward",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.03,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     31.08,
-     26.85
-    ],
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "key-S",
-   "setting": "quest",
-   "what": "S moves back",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.37,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     28.68,
-     26.85
-    ],
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "key-A",
-   "setting": "quest",
-   "what": "A moves left",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 1.93,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     30.05,
-     24.92
-    ],
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "key-D",
-   "setting": "quest",
-   "what": "D moves right",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "metres": 0.87,
-    "alongWanted": 1,
-    "from": [
-     30.05,
-     26.85
-    ],
-    "to": [
-     30.05,
-     27.72
-    ],
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "mouse",
-   "setting": "quest",
-   "what": "the mouse turns: right turns right, up looks up",
-   "result": "PASS",
-   "measured": {
-    "right200px": {
-     "yaw": -0.44,
-     "degrees": -25.2
-    },
-    "up100px": {
-     "pitch": 0.22,
-     "degrees": 12.6
-    },
-    "pointerLock": true,
-    "before": -1.571
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-walk",
-   "setting": "quest",
-   "what": "W walks at 2 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 2,
-    "metresASecond": {
-     "mean": 2,
-     "lowest": 2,
-     "highest": 2
-    },
-    "wholeSteps": 11,
-    "paceInState": [
-     "walk"
-    ],
-    "stepsNamingThePaceInSounds": 13,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-run",
-   "setting": "quest",
-   "what": "Shift runs at 4 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 4,
-    "metresASecond": {
-     "mean": 4,
-     "lowest": 4,
-     "highest": 4
-    },
-    "wholeSteps": 11,
-    "paceInState": [
-     "run"
-    ],
-    "stepsNamingThePaceInSounds": 13,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "speed-sneak",
-   "setting": "quest",
-   "what": "Ctrl sneaks at 1 m/s",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "wanted": 1,
-    "metresASecond": {
-     "mean": 1,
-     "lowest": 1,
-     "highest": 1
-    },
-    "wholeSteps": 10,
-    "paceInState": [
-     "sneak"
-    ],
-    "stepsNamingThePaceInSounds": 12,
-    "run": "corridor",
-    "z": 11.75,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "crouch",
-   "setting": "quest",
-   "what": "C crouches and stands",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "eyeStanding": 1.62,
-    "eyeCrouched": 1.003,
-    "eyeStandingAgain": 1.62,
-    "wanted": {
-     "standing": 1.62,
-     "crouched": 1
-    },
-    "crouchedWalkMetresASecond": 1,
-    "stepsToCrouch": 2,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "flashlight",
-   "setting": "quest",
-   "what": "F turns the flashlight off and on",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "before": true,
-    "stepsToOff": 1,
-    "stepsToOn": 3,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "tablet",
-   "setting": "quest",
-   "what": "Tab lifts the tablet and lowers it",
-   "result": "PASS",
-   "measured": {
-    "ok": true,
-    "stepsToLift": 1,
-    "onScreenWhenUp": true,
-    "stepsToLower": 1,
-    "onScreenWhenDown": false,
-    "tries": 1
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "sound-cloth",
-   "setting": "quest",
-   "what": "crouching and standing each put `cloth` in the step's list of sounds",
-   "result": "PASS",
-   "measured": {
-    "clothInTheNight": [
-     "crouch",
-     "stand"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "sound-hiding",
-   "setting": "quest",
-   "what": "in a hiding spot every step's list has `heartbeat` (hiding) and `breath` (held), `cloth` on the way in and out; out again with nothing awake, neither is in the list",
-   "result": "PASS",
-   "measured": {
-    "spot": "H2",
-    "hidden": true,
-    "stepsInside": 8,
-    "withHeartbeatHiding": 8,
-    "withBreathHeld": 8,
-    "heartbeat": {
-     "what": "heartbeat",
-     "near": 0,
-     "hunted": false,
-     "hunter": null,
-     "hiding": true
-    },
-    "breath": {
-     "what": "breath",
-     "how": "held"
-    },
-    "clothOnTheWayIn": true,
-    "clothOnTheWayOut": true,
-    "out": true,
-    "stepsAfter": 3,
-    "afterWithHeartbeat": 0,
-    "afterWithBreath": 0,
-    "creaturesAwake": 0
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "flow",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the two nights of the flow",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "fc994ca"
-  },
-  {
    "kind": "switches",
    "id": "S1",
    "setting": "quest",
@@ -103894,6 +103562,338 @@
     "errors": []
    },
    "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "title",
+   "setting": "quest",
+   "what": "the title is up, with the name",
+   "result": "PASS",
+   "measured": {
+    "phase": "title",
+    "name": true,
+    "startLine": true,
+    "keysListed": "8 of 8"
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "start",
+   "setting": "quest",
+   "what": "a click starts the night, at the desk in the Security office, flashlight on, tablet down",
+   "result": "PASS",
+   "measured": {
+    "phase": "night",
+    "at": [
+     23,
+     37.4
+    ],
+    "desk": [
+     23,
+     37.4
+    ],
+    "room": "office",
+    "flashlightAtStep1": true,
+    "flashlightNow": true,
+    "tablet": false,
+    "clock": "12:02 AM",
+    "pointerLock": true
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "key-W",
+   "setting": "quest",
+   "what": "W moves forward",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.1,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     31.15,
+     26.85
+    ],
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "key-S",
+   "setting": "quest",
+   "what": "S moves back",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.03,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     29.02,
+     26.85
+    ],
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "key-A",
+   "setting": "quest",
+   "what": "A moves left",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 1.03,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     25.82
+    ],
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "key-D",
+   "setting": "quest",
+   "what": "D moves right",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "metres": 0.87,
+    "alongWanted": 1,
+    "from": [
+     30.05,
+     26.85
+    ],
+    "to": [
+     30.05,
+     27.72
+    ],
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "mouse",
+   "setting": "quest",
+   "what": "the mouse turns: right turns right, up looks up",
+   "result": "PASS",
+   "measured": {
+    "right200px": {
+     "yaw": -0.44,
+     "degrees": -25.2
+    },
+    "up100px": {
+     "pitch": 0.22,
+     "degrees": 12.6
+    },
+    "pointerLock": true,
+    "before": -1.571
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-walk",
+   "setting": "quest",
+   "what": "W walks at 2 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 2,
+    "metresASecond": {
+     "mean": 2,
+     "lowest": 2,
+     "highest": 2
+    },
+    "wholeSteps": 10,
+    "paceInState": [
+     "walk"
+    ],
+    "stepsNamingThePaceInSounds": 12,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-run",
+   "setting": "quest",
+   "what": "Shift runs at 4 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 4,
+    "metresASecond": {
+     "mean": 4,
+     "lowest": 4,
+     "highest": 4
+    },
+    "wholeSteps": 10,
+    "paceInState": [
+     "run"
+    ],
+    "stepsNamingThePaceInSounds": 12,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "speed-sneak",
+   "setting": "quest",
+   "what": "Ctrl sneaks at 1 m/s",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "wanted": 1,
+    "metresASecond": {
+     "mean": 1,
+     "lowest": 1,
+     "highest": 1
+    },
+    "wholeSteps": 10,
+    "paceInState": [
+     "sneak"
+    ],
+    "stepsNamingThePaceInSounds": 12,
+    "run": "corridor",
+    "z": 11.75,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "crouch",
+   "setting": "quest",
+   "what": "C crouches and stands",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "eyeStanding": 1.62,
+    "eyeCrouched": 1,
+    "eyeStandingAgain": 1.62,
+    "wanted": {
+     "standing": 1.62,
+     "crouched": 1
+    },
+    "crouchedWalkMetresASecond": 1,
+    "stepsToCrouch": 6,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "flashlight",
+   "setting": "quest",
+   "what": "F turns the flashlight off and on",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "before": true,
+    "stepsToOff": 2,
+    "stepsToOn": 1,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "tablet",
+   "setting": "quest",
+   "what": "Tab lifts the tablet and lowers it",
+   "result": "PASS",
+   "measured": {
+    "ok": true,
+    "stepsToLift": 1,
+    "onScreenWhenUp": true,
+    "stepsToLower": 1,
+    "onScreenWhenDown": false,
+    "tries": 1
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "sound-cloth",
+   "setting": "quest",
+   "what": "crouching and standing each put `cloth` in the step's list of sounds",
+   "result": "PASS",
+   "measured": {
+    "clothInTheNight": [
+     "crouch",
+     "stand"
+    ]
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "sound-hiding",
+   "setting": "quest",
+   "what": "in a hiding spot every step's list has `heartbeat` (hiding) and `breath` (held), `cloth` on the way in and out; out again with nothing awake, neither is in the list",
+   "result": "PASS",
+   "measured": {
+    "spot": "H2",
+    "hidden": true,
+    "stepsInside": 8,
+    "withHeartbeatHiding": 8,
+    "withBreathHeld": 8,
+    "heartbeat": {
+     "what": "heartbeat",
+     "near": 0,
+     "hunted": false,
+     "hunter": null,
+     "hiding": true
+    },
+    "breath": {
+     "what": "breath",
+     "how": "held"
+    },
+    "clothOnTheWayIn": true,
+    "clothOnTheWayOut": true,
+    "out": true,
+    "stepsAfter": 3,
+    "afterWithHeartbeat": 0,
+    "afterWithBreath": 0,
+    "creaturesAwake": 0
+   },
+   "commit": "2ac490a"
+  },
+  {
+   "kind": "flow",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the two nights of the flow",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "2ac490a"
   }
  ],
  "run": {
@@ -103955,7 +103955,7 @@
      "room": "corridor"
     }
    },
-   "commit": "fc994ca",
+   "commit": "2ac490a",
    "pass": 16,
    "fail": 0,
    "notTested": 0
