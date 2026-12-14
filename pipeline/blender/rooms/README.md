@@ -206,9 +206,10 @@ over the ceiling). Where the door has a surround it then stands BESIDE the door,
 the surround, on the side with more wall: lowered over the door its shade would stand in the surround's cap. A room's
 file may name the side: `{'kind': 'night', 'door': 'D9', 'side': 'lo'}` (`lo` or `hi` along the wall, by the map's x
 or y). The shade is open downward and to the room, so the light is a pool in front of the door and a patch on the
-door's head, and the far walls and the ceiling get next to nothing. One a room; choose the door by where a creature
-comes in and by what the hides look at. The pool ends at the middle of the wall under the door: the neighbour's half
-of the threshold is the neighbour's sheet and has none of it.
+door's head, and the far walls and the ceiling get next to nothing. One night light a room; a second only by the
+lead's ruling, where a room without a window leaves a hiding spot's view black; the Loading dock has one over D6 by
+the ruling of Dec 13. Choose the door by where a creature comes in and by what the hides look at. The pool ends at the
+middle of the wall under the door: the neighbour's half of the threshold is the neighbour's sheet and has none of it.
 
 A night light may also be given a place instead of a door: `{'kind': 'night', 'at': (x, y, z)}`, the light itself at
 (x, y, z), 0.14 to 0.5 m in front of a wall of the room; the builder hangs the shade on the nearest wall. Where no

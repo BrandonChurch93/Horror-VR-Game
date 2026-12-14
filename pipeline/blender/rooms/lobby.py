@@ -42,9 +42,13 @@ ROUGH = True
 # deep with a rounded front and its two ends drawn in, so that a seam shows between two cushions; eight back cushions
 # over them that lean in to the cap; and four low padded arms, 20 cm wide, that lie on every second seam, so that the
 # ring is four seats for two. The floor shows under the rail between the feet. Its top ends where the pedestal begins.
-# The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16): one turned shape in
-# `plaster`, for stone, from the settee's top up: a round pedestal with a foot and a cap, and on it an urn with a
-# foot, a body, a neck, a lip and a lid, 2.40 m at its tip. Nothing of it is wider than the map's circle.
+# The urn on its pedestal (the map's `settee_post`: 0.35 m across the half, 2.4 m high; row 16), in `plaster`, for
+# stone (the lead's ruling of Dec 13, 11:53 AM MT): the pedestal is a twelve-sided plinth closed to the map's circle
+# from the floor to 1.75 m (its corners on the circle, its flats 1.2 cm inside it at their middle), so that it stops
+# sight as the map says. Its lower metre stands inside the settee. Above the settee each flat has a panel sunk
+# 1.5 cm (0.12 m wide, 1.14 to 1.61 m up); the bands left standing under and over the panels are its foot and its
+# cap: nothing may stand prouder than the circle, and nothing may lie deeper than 3 cm inside it. On the plinth's
+# top, the urn as before but lower (a foot, a body, a neck, a lip and a lid), 2.40 m at its tip.
 # The ticket desk (the map's `ticket_desk`: 3.8 by 0.8 m, 1.1 m high; row 18), in `wood`: a carcass on a plinth, a
 # top 6 cm thick over the whole outline at the map's height (the game stands its bell N27 on it), five raised panels
 # and a skirting board on the south face, where a visitor stands. The staff's side, to the north, is a plain face
@@ -109,6 +113,42 @@ def pad(R, mat, name, grid, inside, keep):
             want = tuple(sum(ns[a][b][q] for a, b in idx) for q in range(3))
             R['S'].quad(mat, [grid[a][b] for a, b in idx], [(u + off[0], v + off[1]) for u, v in lay], want,
                         ns=[ns[a][b] for a, b in idx], lay=lay, patch=name)
+
+
+def plinth(R, g, seat):
+    """The urn's pedestal as a twelve-sided plinth closed to the map's circle up to LINE, and the urn on it (the head
+    of this file). g: the map's circle and height; seat: the settee's top, under which the plinth is plain."""
+    cx, cz, q, top = g['cx'], g['cy'], g['r'], g['h']
+    assert q >= 0.35 and top >= 2.4 and seat < LINE - 0.5, 'the plinth is made for the map\'s circle of 0.35 m and height of 2.4 m'
+    P, sides, sunk, half, lo, hi = 'plaster', 12, 0.015, 0.06, seat + 0.14, LINE - 0.14
+    keep = lambda p: math.hypot(p[0] - cx, p[2] - cz) <= q + 1e-9 and -1e-9 <= p[1] <= top + 1e-9      # inside the map's circle and height
+    for i in range(sides):
+        t0, t1 = 2 * math.pi * i / sides, 2 * math.pi * (i + 1) / sides
+        tm = (t0 + t1) / 2
+        n = (math.cos(tm), 0.0, math.sin(tm))                # out of this flat
+        a, b = (cx + q * math.cos(t0), cz + q * math.sin(t0)), (cx + q * math.cos(t1), cz + q * math.sin(t1))
+        wide = math.hypot(b[0] - a[0], b[1] - a[1])
+        fr = [0.0, 0.5 - half / wide, 0.5 + half / wide, 1.0]
+        ys = [0.0, lo, hi, LINE]
+        pt = lambda f, y, d=0.0: (a[0] + (b[0] - a[0]) * f - n[0] * d, y, a[1] + (b[1] - a[1]) * f - n[2] * d)
+        # seen from outside with the height up, a runs to b from right to left or left to right; the face() below
+        # takes its facing from `want`, so the order round the face does not matter
+        for c in range(3):
+            for r in range(3):
+                if (c, r) != (1, 1):
+                    face(R, P, 'plinth', [pt(fr[c], ys[r]), pt(fr[c + 1], ys[r]), pt(fr[c + 1], ys[r + 1]), pt(fr[c], ys[r + 1])], n, keep)
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[2], lo, sunk), pt(fr[2], hi, sunk), pt(fr[1], hi, sunk)], n, keep)        # the panel
+        s = ((b[0] - a[0]) / wide, 0.0, (b[1] - a[1]) / wide)   # along the flat, from a to b
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[1], lo), pt(fr[1], hi), pt(fr[1], hi, sunk)], s, keep)                    # its four sides
+        face(R, P, 'plinth', [pt(fr[2], lo, sunk), pt(fr[2], lo), pt(fr[2], hi), pt(fr[2], hi, sunk)], (-s[0], 0.0, -s[2]), keep)
+        face(R, P, 'plinth', [pt(fr[1], lo, sunk), pt(fr[2], lo, sunk), pt(fr[2], lo), pt(fr[1], lo)], (0.0, 1.0, 0.0), keep)
+        face(R, P, 'plinth', [pt(fr[1], hi, sunk), pt(fr[2], hi, sunk), pt(fr[2], hi), pt(fr[1], hi)], (0.0, -1.0, 0.0), keep)
+    # the plinth's top: twelve-sided as the plinth is (the builder's lathe starts its ring where this one does)
+    R['lathe'](P, (cx, LINE, cz), R['AY'], [(q, 0.0), (0.13, 0.0)], sides, False)
+    k = (top - LINE) / 0.80                                   # the urn as it was (0.80 m tall), now this much lower
+    urn = [(0.13, 0.60), (0.13, 0.63), (0.07, 0.68), (0.07, 0.72), (0.20, 0.80), (0.30, 0.94), (q - 0.02, 1.08),                   # its foot and body
+           (0.27, 1.19), (0.15, 1.25), (0.14, 1.29), (0.21, 1.33), (0.21, 1.35), (0.07, 1.38), (0.0, 1.40)]                         # shoulder, neck, lip, lid
+    R['lathe'](P, (cx, LINE, cz), R['AY'], [(r, (y - 0.60) * k) for r, y in urn], 16)
 
 
 def settee(R, f, q):
@@ -248,11 +288,7 @@ def pieces(R):
     assert abs(f['cx'] - g['cx']) < 1e-6 and abs(f['cy'] - g['cy']) < 1e-6, 'the urn stands at the settee\'s middle'
     r, h, q = f['r'], f['h'], g['r']
     settee(R, f, q)
-    top = g['h']
-    R['lathe'](P, (g['cx'], h, g['cy']), R['AY'],
-               [(q - 0.02, 0.0), (q - 0.02, 0.07), (q - 0.09, 0.11), (q - 0.09, 0.50), (q - 0.04, 0.54), (q - 0.04, 0.60),      # the pedestal
-                (0.13, 0.60), (0.13, 0.63), (0.07, 0.68), (0.07, 0.72), (0.20, 0.80), (0.30, 0.94), (q - 0.02, 1.08),             # the urn's foot and body
-                (0.27, 1.19), (0.15, 1.25), (0.14, 1.29), (0.21, 1.33), (0.21, 1.35), (0.07, top - h - 0.02), (0.0, top - h)], 16)   # shoulder, neck, lip, lid
+    plinth(R, g, h)
     # the ticket desk (row 18): the visitor's side is the south face
     f = R['furn']('ticket_desk')
     x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
