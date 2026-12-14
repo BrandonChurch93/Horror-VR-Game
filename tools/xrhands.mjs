@@ -40,6 +40,9 @@
 //   --head 1.7                 the height of the emulated head over the play space's floor, m (the player's own height)
 //   --hides                    the hiding spots alone: the lines of the other kinds are not run and not said
 //   --only H2,H14              those hiding spots alone (and, as --hides, nothing else)
+//   --breakall                 with --hides or --only: the last night is told to break all 12 faults all the same, one a second
+//                              from 2 s on, as this check did before 5257a9e. That night once left the rules without a fault to
+//                              pick (R274, src/sim/night.js); this is the way to try the rules' guard for it. A measure, no line.
 //   --eye H2=0.3,H14=1.5       a trial: those spots are given an eye height of their own for this page (the door `hideEye` of
 //                              src/xr/index.js), as the game's hides will carry one (R251). The game's data is not touched
 //   --name low                 the result goes to out/work/xrhands-low.json
@@ -53,6 +56,7 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 
 const a = args({ width: 640, height: 320, seed: 1, per: 10, head: 1.7 });
 const HEAD = +a.head, ONLY = typeof a.only === 'string' ? a.only.split(',').map((c) => c.trim()).filter(Boolean) : null, HIDES_ONLY = !!a.hides || !!ONLY;
+const BREAK_ALL = !!a.breakall;      // with --hides or --only: the last night breaks all 12 faults all the same (see the notes above)
 const EYES = typeof a.eye === 'string' ? Object.fromEntries(a.eye.split(',').map((q) => { const [c, v] = q.split('='); return [c.trim(), +v]; })) : {};
 if (!(HEAD > 0.2 && HEAD < 2.5) || Object.values(EYES).some((v) => !(v > 0 && v < 2.5))) throw new Error('--head and --eye want metres, as --head 1.7 --eye H2=0.3');
 const NAME = a.name ? '-' + String(a.name).replace(/[^a-z0-9-]/gi, '') : '';
@@ -290,7 +294,7 @@ try {
     const length = last ? LONG : 30 + 7 * todo + 2 * PLAN[nightNo - 1].shut.length;
     // with the hiding spots alone (--hides, --only) no fault breaks in the last night either: the check does not use them, and a night
     // that breaks all 12 can leave the rules without a fault to pick (src/sim/night.js: the ones left are all in the wing of the last)
-    const began = await startNight(length, last && !HIDES_ONLY ? JOB_TIMES : JOB_TIMES.map(() => 100000));
+    const began = await startNight(length, last && (!HIDES_ONLY || BREAK_ALL) ? JOB_TIMES : JOB_TIMES.map(() => 100000));
     if (!began) { done.nights.push({ night: nightNo, began: false }); stoppedAt = `night ${nightNo} did not start on the trigger`; break; }
     T ??= await things();
     // a trial's eye heights (--eye), given to the game's hides of this page once
@@ -419,6 +423,7 @@ try {
 
     // ---- the hiding spots of this night ----
     info.hides = await hidesOfNight(nightNo, T);
+    if (last && HIDES_ONLY && BREAK_ALL) { info.broke = (await night()).faults.map((f) => f.code); tell(`night ${nightNo}: told to break all ${T.faults.length} faults (--breakall): ${info.broke.length} are broken after the hiding spots`); }
 
     if (!last) {
       // the short night runs out to 6 AM by itself; the title comes back, and the next night starts on the trigger
@@ -501,6 +506,17 @@ if (!HIDES_ONLY) { const k = done.knock;
 say(errors.length === 0 && !stoppedAt, 'no page error', `${errors.length} errors${errors.length ? `: ${errors.slice(0, 3).join(' | ').slice(0, 300)}` : ''}${why}`);
 
 // ---- measures: how far the hand was held out, read from the page (no bar) ----
+if (HIDES_ONLY && BREAK_ALL) { const L = done.nights.find((q) => q.last);
+  // the rules' way of picking, played again on the order in which the faults broke: at which pick was their list empty (the case of R274)?
+  const wingOf = Object.fromEntries(nav.jobs.map((j) => [j.code, j.wing])), empty = []; let picked = new Set(), used = new Set(), lastWing = null, fits = true;
+  for (const [k, c] of (L?.broke ?? []).entries()) {
+    let cand = nav.jobs.filter((j) => !picked.has(j.code) && !used.has(j.wing));
+    if (!cand.length) { used = new Set([lastWing]); cand = nav.jobs.filter((j) => !picked.has(j.code) && !used.has(j.wing)); }
+    if (!cand.length) { used = new Set(); cand = nav.jobs.filter((j) => !picked.has(j.code)); empty.push(`${k + 1} (${c}, in the wing of the one before: ${wingOf[c]})`); }
+    if (!cand.some((j) => j.code === c)) fits = false;
+    picked.add(c); used.add(wingOf[c]); lastWing = wingOf[c];
+  }
+  measure(`(--breakall) the last night was told to break all ${nav.jobs.length} faults, one a second from 2 s on, as this check did before 5257a9e: ${L?.broke ? `${L.broke.length} of ${nav.jobs.length} were broken when its hiding spots were done (${L.broke.join(', ') || 'none'})` : 'the night did not get that far'}; the rules' list of faults to pick from was empty at ${L?.broke ? (empty.length ? `pick ${empty.join(', ')}` : 'no pick') : 'an unknown pick'}${fits ? '' : ' (the order read does not fit the rules\' way of picking: not to be relied on)'} (worked out by playing the wings rule of src/sim/night.js again on the order in which the faults broke; that is the case that once threw); page errors in the whole run: ${errors.length}`); }
 if (HIDES_ONLY) measure(`the hiding spots alone (${ONLY ? `--only ${ONLY.join(',')}` : '--hides'}): the lines of the faults, the light switches, the lures, the things to throw and the knock were not run and are not said`);
 const kinds = [['faults', done.job], ['hiding spots', done.hide], ['light switches', done.switch], ['lures', done.lure], ['things to throw', done.throw]];
 for (const [word, L] of kinds) { const g = outOf(L); if (g.length) measure(`${word}: the hand was held out ${Math.min(...g.map((q) => q.out)).toFixed(2)} to ${Math.max(...g.map((q) => q.out)).toFixed(2)} m from the middle of the body (the most: ${most(L)}), over ${g.length} used`); }
