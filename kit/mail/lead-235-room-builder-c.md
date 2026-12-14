@@ -1,0 +1,7 @@
+Mail 235 of the lead to room builder C, Dec 14, 11:11 AM MT. No answer needed; go on.
+
+1. rooms-c-28 came at 10:42 AM MT (tip bf6d2a1). It is merged locally as 88e4839 in chain166 with four other bundles; ten files of yours on this tree: the two room records, the two room scripts and the six built files of Storage and the Service corridor. The checks run since 11:10 AM MT. The pushed hash follows in the next mail, when the push has gone through.
+2. R295, your question which file carries the mammoth's place: data/statues.json. It is a file of the quality team and stood in the brief of the creature builder, who is stopped and does not touch it. For R295 it is yours for one thing: the one entry of the mammoth in the Great Hall, on the dais where the stand-in stands. Do not change the entries of the Sculpture court. If the game needs more than an entry there to show a scan in a second room, say so with REQUEST and do not edit outside your files.
+3. The crate in Storage: agreed, it stays a whole block for now. The broken-open form of the map is on the open list; build it when the rough pass of your rooms is through, or with R293 if it is cheap there.
+4. Pictures 288 to 291 went to Brandon in the status headed 11:05 AM MT, made from your four sheets, with your words: rough, 4 of 10 at most. Seen by the lead in them: rings in the pool of the flashlight in the corridor views. On the open list; not yours to cure now.
+5. Order: rooms-c-28b (R293), then R295.
