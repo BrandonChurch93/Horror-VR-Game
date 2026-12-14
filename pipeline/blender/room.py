@@ -1130,7 +1130,11 @@ def crate(mat, f):
 
     for i in range(n):
         a = lo + i * (bh + gap)
-        if i == 7:                                          # one board of the north wall left out: the way to look out
+        # Three boards of the north wall left out, 1.07 to 1.58 m: the way to look out, for the eye of 1.48 m of the
+        # hiding spot in it (H14, request R273). With one board out (1.24 to 1.43 m) the dark court filled too little
+        # of the view from inside: MEASURED Dec 13 with the hand-play checker's line, 4.1 in 100 on the desktop
+        # setting and 2.2 on the Quest setting where 5 are wanted; with these three, 10.9 and 6.6.
+        if i in (6, 7, 8):
             global planks
             planks += 1                                      # the boards after it keep their places on the scan
         else:
