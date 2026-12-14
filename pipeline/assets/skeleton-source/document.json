@@ -1,0 +1,859 @@
+{
+  "asset": {
+    "type": "application/si-dpo-3d.document+json",
+    "version": "1.0",
+    "generator": "Voyager",
+    "copyright": "(c) Smithsonian Institution. All rights reserved."
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "units": "cm",
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        6
+      ],
+      "meta": 0,
+      "setup": 0
+    }
+  ],
+  "nodes": [
+    {
+      "translation": [
+        -377.7967305,
+        155.8828369,
+        468.2509712
+      ],
+      "rotation": [
+        -0.119165,
+        -0.3303015,
+        -0.0420797,
+        0.9353769
+      ],
+      "name": "Camera",
+      "camera": 0
+    },
+    {
+      "scale": [
+        16.0893051,
+        16.0893051,
+        16.0893051
+      ],
+      "name": "Lights",
+      "children": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "translation": [
+        0,
+        0,
+        2
+      ],
+      "rotation": [
+        0.4829741,
+        -0.1070728,
+        0.1880998,
+        0.8484633
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "name": "Key",
+      "light": 0
+    },
+    {
+      "rotation": [
+        0.3546969,
+        0.163893,
+        -0.3861077,
+        0.8356136
+      ],
+      "name": "Fill #1",
+      "light": 1
+    },
+    {
+      "translation": [
+        0,
+        0,
+        1
+      ],
+      "rotation": [
+        0.9374013,
+        -0.3018693,
+        0.0532277,
+        0.1652891
+      ],
+      "name": "Fill #2",
+      "light": 2
+    },
+    {
+      "translation": [
+        1,
+        0,
+        -1
+      ],
+      "rotation": [
+        0.373256,
+        0.6426073,
+        -0.5786063,
+        0.3360813
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "name": "Rim",
+      "light": 3
+    },
+    {
+      "name": "woolly-mammoth",
+      "model": 0
+    }
+  ],
+  "cameras": [
+    {
+      "type": "perspective",
+      "perspective": {
+        "yfov": 52,
+        "znear": 2.4860854,
+        "zfar": 2486.0854383
+      }
+    }
+  ],
+  "lights": [
+    {
+      "color": [
+        1,
+        0.95,
+        0.9
+      ],
+      "intensity": 1,
+      "type": "directional",
+      "shadowEnabled": true
+    },
+    {
+      "color": [
+        0.9,
+        0.95,
+        1
+      ],
+      "intensity": 0.7,
+      "type": "directional",
+      "shadowEnabled": true
+    },
+    {
+      "color": [
+        0.8,
+        0.85,
+        1
+      ],
+      "intensity": 0.5,
+      "type": "directional"
+    },
+    {
+      "color": [
+        0.85,
+        0.9078313,
+        1
+      ],
+      "intensity": 0.6,
+      "type": "directional"
+    }
+  ],
+  "models": [
+    {
+      "units": "mm",
+      "translation": [
+        -73.6072083,
+        0.6149955,
+        315.0456315
+      ],
+      "rotation": [
+        -0.7068252,
+        0,
+        0,
+        0.7073883
+      ],
+      "boundingBox": {
+        "min": [
+          -886.8422241,
+          -2225.072998,
+          -1722.7409668
+        ],
+        "max": [
+          1034.0566406,
+          2854.8439941,
+          1722.1640625
+        ]
+      },
+      "derivatives": [
+        {
+          "usage": "Web3D",
+          "quality": "Thumb",
+          "assets": [
+            {
+              "uri": "woolly-mammoth-20k-512-thumb.glb",
+              "type": "Model",
+              "byteSize": 214776,
+              "numFaces": 20000,
+              "imageSize": 512
+            }
+          ]
+        },
+        {
+          "usage": "Web3D",
+          "quality": "Low",
+          "assets": [
+            {
+              "uri": "woolly-mammoth-150k-1024-low.glb",
+              "type": "Model",
+              "byteSize": 986452,
+              "numFaces": 150000,
+              "imageSize": 1024
+            }
+          ]
+        },
+        {
+          "usage": "Web3D",
+          "quality": "Medium",
+          "assets": [
+            {
+              "uri": "woolly-mammoth-150k-2048-medium.glb",
+              "type": "Model",
+              "byteSize": 1953824,
+              "numFaces": 150000,
+              "imageSize": 2048
+            }
+          ]
+        },
+        {
+          "usage": "Web3D",
+          "quality": "High",
+          "assets": [
+            {
+              "uri": "woolly-mammoth-150k-4096-high.glb",
+              "type": "Model",
+              "byteSize": 4968208,
+              "numFaces": 150000,
+              "imageSize": 4096
+            }
+          ]
+        },
+        {
+          "usage": "Web3D",
+          "quality": "AR",
+          "assets": [
+            {
+              "uri": "mammoth-100k-2048-high.glb",
+              "type": "Model",
+              "byteSize": 1939000,
+              "numFaces": 100000,
+              "imageSize": 2048
+            }
+          ]
+        },
+        {
+          "usage": "App3D",
+          "quality": "AR",
+          "assets": [
+            {
+              "uri": "mammoth-100k-2048_std_draco.glb",
+              "type": "Model",
+              "byteSize": 1927000,
+              "numFaces": 100000,
+              "imageSize": 2048
+            }
+          ]
+        },
+        {
+          "usage": "iOSApp3D",
+          "quality": "AR",
+          "assets": [
+            {
+              "uri": "mammoth-150k.usdz",
+              "type": "Model",
+              "byteSize": 3727000,
+              "numFaces": 100000,
+              "imageSize": 2048
+            }
+          ]
+        },
+        {
+          "usage": "Image2D",
+          "quality": "Thumb",
+          "assets": [
+            {
+              "uri": "scene-image-thumb.jpg",
+              "type": "Image",
+              "mimeType": "image/jpeg",
+              "byteSize": 16128,
+              "imageSize": 320
+            }
+          ]
+        },
+        {
+          "usage": "Image2D",
+          "quality": "Low",
+          "assets": [
+            {
+              "uri": "scene-image-low.jpg",
+              "type": "Image",
+              "mimeType": "image/jpeg",
+              "byteSize": 47562,
+              "imageSize": 640
+            }
+          ]
+        },
+        {
+          "usage": "Image2D",
+          "quality": "Medium",
+          "assets": [
+            {
+              "uri": "scene-image-medium.jpg",
+              "type": "Image",
+              "mimeType": "image/jpeg",
+              "byteSize": 142419,
+              "imageSize": 1280
+            }
+          ]
+        },
+        {
+          "usage": "Image2D",
+          "quality": "High",
+          "assets": [
+            {
+              "uri": "scene-image-high.jpg",
+              "type": "Image",
+              "mimeType": "image/jpeg",
+              "byteSize": 445527,
+              "imageSize": 2560
+            }
+          ]
+        }
+      ],
+      "annotations": [
+        {
+          "id": "265zqtIITelb",
+          "title": "Tusks",
+          "lead": "Mammoth tusks are one of the most prominent features of the skull. They are actually the incisor teeth, and they grow continuously throughout the lifetime.",
+          "marker": "1",
+          "style": "Circle",
+          "position": [
+            918.8351162,
+            643.4094156,
+            2351.8850559
+          ],
+          "direction": [
+            0.9123655,
+            0.1057248,
+            0.3954889
+          ],
+          "scale": 10,
+          "color": [
+            0,
+            0.61,
+            0.87
+          ]
+        }
+      ]
+    }
+  ],
+  "metas": [
+    {
+      "collection": {
+        "edanRecordId": "edanmdm:nmnhpaleobiology_3447777",
+        "edanEntry": "{\"id\":\"edanmdm-nmnhpaleobiology_3447777\",\"title\":\"Mammuthus primigenius (Blumbach)\",\"unitCode\":\"NMNHPALEO\",\"linkedId\":\"0\",\"type\":\"edanmdm\",\"url\":\"edanmdm:nmnhpaleobiology_3447777\",\"content\":{\"descriptiveNonRepeating\":{\"record_ID\":\"nmnhpaleobiology_3447777\",\"online_media\":{\"mediaCount\":\"3\",\"media\":[{\"thumbnail\":\"https://collections.nmnh.si.edu/media/?irn=11032314&thumb=yes\",\"idsId\":\"https://collections.nmnh.si.edu/media/?irn=11032314\",\"usage\":{\"access\":\"Usage conditions apply\",\"text\":\"\"},\"usage_flag\":\"Specimen/Object\",\"type\":\"Images\",\"content\":\"https://collections.nmnh.si.edu/media/?irn=11032314\"},{\"thumbnail\":\"https://collections.nmnh.si.edu/media/?irn=3000827&thumb=yes\",\"idsId\":\"https://collections.nmnh.si.edu/media/?irn=3000827\",\"usage\":{\"access\":\"Usage conditions apply\",\"text\":\"\"},\"usage_flag\":\"Specimen/Object\",\"type\":\"Images\",\"content\":\"https://collections.nmnh.si.edu/media/?irn=3000827\"},{\"thumbnail\":\"https://collections.nmnh.si.edu/media/?irn=10693051&thumb=yes\",\"idsId\":\"https://collections.nmnh.si.edu/media/?irn=10693051\",\"usage\":{\"access\":\"Usage conditions apply\",\"text\":\"\"},\"usage_flag\":\"Specimen/Object\",\"type\":\"Images\",\"content\":\"https://collections.nmnh.si.edu/media/?irn=10693051\"}]},\"unit_code\":\"NMNHPALEO\",\"title_sort\":\"MAMMUTHUS PRIMIGENIUS BLUMBACH\",\"record_link\":\"http://n2t.net/ark:/65665/3a0f8f423-9320-45fc-93c0-6f5cabd957bf\",\"title\":{\"label\":\"title\",\"content\":\"Mammuthus primigenius (Blumbach)\"},\"metadata_usage\":{\"access\":\"Usage conditions apply\",\"text\":\"\"},\"data_source\":\"NMNH - Paleobiology Dept.\"},\"indexedStructured\":{\"date\":[\"1950s\"],\"tax_class\":[\"Mammalia\"],\"geo_age-era\":[\"Cenozoic\"],\"tax_kingdom\":[\"Animalia\"],\"scientific_name\":[\"Mammuthus primigenius (Blumbach)\"],\"geo_age-system\":[\"Quaternary\"],\"tax_family\":[\"Elephantidae\"],\"tax_phylum\":[\"Chordata\"],\"geoLocation\":[],\"tax_order\":[\"Proboscidea\"],\"name\":[\"Geist, Otto (?)\"],\"topic\":[\"Paleogeneral\",\"Animals\",\"Mammals\"],\"place\":[\"United States\",\"Alaska\"],\"common_name\":[\"mammoth\"],\"online_media_type\":[\"Images\"]},\"freetext\":{\"setName\":[{\"label\":\"See more items in\",\"content\":\"Paleogeneral\"},{\"label\":\"See more items in\",\"content\":\"Mammals Terrestrial - Quaternary\"},{\"label\":\"See more items in\",\"content\":\"Mammalia Pleistocene Geographic\"},{\"label\":\"See more items in\",\"content\":\"Deep Time Exhibit\"},{\"label\":\"See more items in\",\"content\":\"Paleobiology\"}],\"date\":[{\"label\":\"Collection Date\",\"content\":\"1952\"}],\"identifier\":[{\"label\":\"USNM Number\",\"content\":\"V23792\"}],\"notes\":[{\"label\":\"Specimen Count\",\"content\":\"2\"},{\"label\":\"Record Last Modified\",\"content\":\"20 Dec 2018\"},{\"label\":\"Skeletal Morphology\",\"content\":\"Complete skull and skeleton\"},{\"label\":\"Geological Age\",\"content\":\"Cenozoic - Quaternary\"}],\"name\":[{\"label\":\"Collector\",\"content\":\"Otto (?) Geist\"}],\"publisher\":[{\"label\":\"Published Name\",\"content\":\"Mammuthus primigenius (Blumbach)\"}],\"place\":[{\"label\":\"Place\",\"content\":\"Alaska, United States\"}],\"taxonomicName\":[{\"label\":\"Common name\",\"content\":\"mammoth\"},{\"label\":\"Taxonomy\",\"content\":\"Animalia Chordata Mammalia Proboscidea Elephantidae\"}],\"dataSource\":[{\"label\":\"Data Source\",\"content\":\"NMNH - Paleobiology Dept.\"}]}},\"hash\":\"af644b8b9c6aaf154dd326bff88f5f5ffe560eab\",\"docSignature\":\"046aa8e8bb0299de3726505463b00d06b41ac40f_b126d3d97654e2dd8b0d0c603558d699\",\"timestamp\":\"1578581488\",\"lastTimeUpdated\":\"1578581422\",\"status\":0,\"version\":\"\",\"publicSearch\":true,\"linkedContent\":{}}",
+        "title": "Mammuthus primigenius (Blumbach)",
+        "titles": {
+          "EN": "Mammuthus primigenius (Blumbach)"
+        }
+      },
+      "articles": [
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uri": "articles/article-00.html",
+          "title": "Woolly Mammoth"
+        },
+        {
+          "id": "cn8ODjIHdlEg",
+          "uris": {
+            "EN": "articles/article-00.html"
+          },
+          "titles": {
+            "EN": "Woolly Mammoth"
+          }
+        }
+      ]
+    }
+  ],
+  "setups": [
+    {
+      "interface": {
+        "visible": true,
+        "logo": true,
+        "menu": true,
+        "tools": true
+      },
+      "reader": {
+        "enabled": false,
+        "position": "Overlay",
+        "articleId": "cn8ODjIHdlEg"
+      },
+      "viewer": {
+        "shader": "Default",
+        "exposure": 1,
+        "gamma": 2
+      },
+      "navigation": {
+        "enabled": true,
+        "autoZoom": true,
+        "autoRotation": false,
+        "lightsFollowCamera": false,
+        "type": "Orbit",
+        "orbit": {
+          "orbit": [
+            -14.520496,
+            -38.8984242,
+            0
+          ],
+          "offset": [
+            7.6930976,
+            1.9232766,
+            521.2073938
+          ],
+          "minOrbit": [
+            -90,
+            null,
+            null
+          ],
+          "maxOrbit": [
+            90,
+            null,
+            null
+          ],
+          "minOffset": [
+            null,
+            null,
+            0.1
+          ],
+          "maxOffset": [
+            null,
+            null,
+            10000
+          ]
+        }
+      },
+      "background": {
+        "style": "RadialGradient",
+        "color0": [
+          0.2,
+          0.25,
+          0.3
+        ],
+        "color1": [
+          0.01,
+          0.03,
+          0.05
+        ]
+      },
+      "floor": {
+        "visible": false,
+        "position": [
+          0,
+          -25,
+          0
+        ],
+        "size": 50,
+        "color": [
+          0.6,
+          0.75,
+          0.8
+        ],
+        "opacity": 0.5,
+        "receiveShadow": false
+      },
+      "grid": {
+        "visible": false,
+        "color": [
+          0.5,
+          0.7,
+          0.8
+        ]
+      },
+      "tape": {
+        "enabled": false,
+        "startPosition": [
+          -29.923342,
+          -156.4567704,
+          -13.1722271
+        ],
+        "startDirection": [
+          0.7729652,
+          0.3487857,
+          0.5299749
+        ],
+        "endPosition": [
+          -31.3031301,
+          112.4353964,
+          1.588521
+        ],
+        "endDirection": [
+          -0.5772078,
+          0.3567343,
+          0.7345555
+        ]
+      },
+      "slicer": {
+        "enabled": false,
+        "axis": "X",
+        "position": 0.5,
+        "inverted": false
+      },
+      "tours": [
+        {
+          "steps": [
+            {
+              "id": "YzfKU7",
+              "titles": {
+                "EN": "Mammoth tusks are one of the most prominent features of the skull"
+              }
+            },
+            {
+              "id": "Ra1BpI",
+              "titles": {
+                "EN": "They are actually the incisor teeth, and they grow continuously throughout the lifetime"
+              }
+            },
+            {
+              "id": "iUYlCu",
+              "titles": {
+                "EN": "Like living elephants, mammoths had right and left tusks of different sizes"
+              }
+            },
+            {
+              "id": "yQcohh",
+              "titles": {
+                "EN": "The inside of mammoth skulls are filled with honeycomb-shaped sinuses"
+              }
+            },
+            {
+              "id": "YfAtaZ",
+              "titles": {
+                "EN": "These sinuses make the skull light, yet strong"
+              }
+            },
+            {
+              "id": "rFUXB1",
+              "titles": {
+                "EN": "Mammoths have graviportal legs, meaning that heir leg bones are built to bear their enormous weight"
+              }
+            },
+            {
+              "id": "xrWRSZ",
+              "titles": {
+                "EN": "Imagine the mammoth in life -- this view might be the same one from which early humans hunted them"
+              }
+            },
+            {
+              "id": "48ge3Z",
+              "titles": {
+                "EN": "Mammoths are entirely extinct, yet new techniques are revealing more about their ancient world"
+              }
+            },
+            {
+              "id": "a7Dcle",
+              "titles": {
+                "EN": "\"Woolly Mammoth\" by Nicholas Pyenson"
+              }
+            }
+          ],
+          "title": "Woolly Mammoth"
+        }
+      ],
+      "snapshots": {
+        "features": [
+          "reader",
+          "viewer",
+          "navigation"
+        ],
+        "targets": [
+          "scenes/0/setup/reader/enabled",
+          "scenes/0/setup/reader/articleId",
+          "scenes/0/setup/navigation/orbit",
+          "scenes/0/setup/navigation/offset",
+          "scenes/0/setup/viewer/annotationsVisible",
+          "scenes/0/setup/viewer/activeAnnotation",
+          "scenes/0/setup/viewer/activeTags",
+          "scenes/0/setup/viewer/shader",
+          "scenes/0/setup/viewer/exposure"
+        ],
+        "states": [
+          {
+            "id": "YzfKU7",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                -5.6218103,
+                -5.9278892,
+                0
+              ],
+              [
+                65.7217943,
+                8.4253299,
+                562.9107551
+              ],
+              false,
+              "265zqtIITelb",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "Ra1BpI",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                5.3853588,
+                -18.9278892,
+                0
+              ],
+              [
+                65.118925,
+                15.5489228,
+                529.1361098
+              ],
+              false,
+              "265zqtIITelb",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "iUYlCu",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                -24.8646412,
+                -2.6641392,
+                0
+              ],
+              [
+                12.5174509,
+                0.6290309,
+                529.1361098
+              ],
+              false,
+              "265zqtIITelb",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "yQcohh",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                4.1602369,
+                56.6356172,
+                0
+              ],
+              [
+                -42.1582134,
+                10.2749403,
+                529.1361098
+              ],
+              false,
+              "265zqtIITelb",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "YfAtaZ",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                4.1602369,
+                56.6356172,
+                0
+              ],
+              [
+                -128.3674394,
+                77.7941275,
+                315.9741372
+              ],
+              false,
+              "265zqtIITelb",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "rFUXB1",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                10.3389047,
+                -51.0388249,
+                0
+              ],
+              [
+                -12.0855522,
+                7.8612843,
+                529.9949868
+              ],
+              false,
+              "",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "xrWRSZ",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                19.0889047,
+                -128.8374837,
+                0
+              ],
+              [
+                -12.0855522,
+                7.8612843,
+                529.9949868
+              ],
+              false,
+              "",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "48ge3Z",
+            "values": [
+              false,
+              "cn8ODjIHdlEg",
+              [
+                7.3389047,
+                137.8954703,
+                0
+              ],
+              [
+                19.3776406,
+                -15.6506199,
+                529.9949868
+              ],
+              false,
+              "",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 1,
+            "threshold": 0
+          },
+          {
+            "id": "a7Dcle",
+            "values": [
+              true,
+              "cn8ODjIHdlEg",
+              [
+                7.3389047,
+                137.8954703,
+                0
+              ],
+              [
+                19.3776406,
+                -15.6506199,
+                529.9949868
+              ],
+              true,
+              "",
+              "",
+              0,
+              1
+            ],
+            "curve": "EaseOutSine",
+            "duration": 0.5,
+            "threshold": 0
+          }
+        ]
+      }
+    }
+  ]
+}

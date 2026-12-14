@@ -1,0 +1,149 @@
+{
+ "about": "The built copies of the mounted skeleton for the dais of the Great Hall, written by pipeline/blender/skeleton.py. All numbers MEASURED by that script. Sizes in metres at the factor. The place of the piece is not here: the Great Hall sets it (pipeline/blender/rooms/hall.py).",
+ "id": "mammoth",
+ "scan": {
+  "file_axes": "the file is in metres with y up: x across (width), y up (HEIGHT), z along (length), the head toward +z",
+  "width": 1.9209,
+  "height": 3.4442,
+  "length": 5.0815,
+  "tris": 100000,
+  "points_in_file": 73588,
+  "points_joined": 49594,
+  "pieces": 3,
+  "open_edges": 0,
+  "height_thinned_film": 3.4448,
+  "height_thinned_play": 3.4421,
+  "file": "assets/src/statues/mammoth.glb",
+  "sha256": "9633d983babfddbe7379c8e03394e3670ab36c337242709ebbdccea2beb8e530",
+  "bytes": 8136248
+ },
+ "factor": 0.8999,
+ "factor_limits": {
+  "height": 0.89991,
+  "length": 1.27497,
+  "width": 1.80787
+ },
+ "factor_note": "One factor on all three axes and for both copies: the smallest of the three limits, each taken from the largest box of the scan and of both copies once thinned, cut to four places. The height of 3.1 m over the top of the dais binds.",
+ "frame": "x: length, the head toward +x (east on the map at turn 0). y: up, 0 at the lowest point (the top of the dais). z: width. The foot point is under the middle of the box.",
+ "fit_limits": {
+  "height_max": 3.1,
+  "below": 1.4,
+  "below_box": [
+   6.48,
+   3.48
+  ],
+  "above_box": [
+   6.8,
+   3.8
+  ]
+ },
+ "part": "skeleton__cast",
+ "copies": {
+  "film": {
+   "file": "statues/mammoth.glb",
+   "tris": 75000,
+   "points": 37094,
+   "bytes": 3894224,
+   "sha256": "4f71e5566ea707a105bcede37ce1d3b94748a4859cbadfb8a121e5edc5abf7b0",
+   "box": [
+    [
+     -2.2876,
+     0.0,
+     -0.8637
+    ],
+    [
+     2.2861,
+     3.1,
+     0.8645
+    ]
+   ],
+   "fit": {
+    "height": 3.1,
+    "length": 4.5737,
+    "width": 1.7282,
+    "below_1.40": [
+     4.5752,
+     1.0899
+    ],
+    "above_1.40": [
+     4.5723,
+     1.729
+    ],
+    "ok": true
+   },
+   "pieces": 3,
+   "open_edges": 0,
+   "from_scan_mm": {
+    "mean": 0.22,
+    "p99": 1.31,
+    "max": 15.15
+   },
+   "colour_mean": [
+    0.668,
+    0.561,
+    0.411
+   ],
+   "mended": false
+  },
+  "play": {
+   "file": "statues/mammoth_play.glb",
+   "tris": 12000,
+   "points": 5594,
+   "bytes": 623516,
+   "sha256": "b142f421fad5d4b4fea6b054f5dc6c0a9bc9d99637561d0c154a6b4ee145e7c7",
+   "box": [
+    [
+     -2.2854,
+     0.0,
+     -0.8671
+    ],
+    [
+     2.2811,
+     3.0975,
+     0.8651
+    ]
+   ],
+   "fit": {
+    "height": 3.0975,
+    "length": 4.5665,
+    "width": 1.7322,
+    "below_1.40": [
+     4.5707,
+     1.0978
+    ],
+    "above_1.40": [
+     4.5623,
+     1.7342
+    ],
+    "ok": true
+   },
+   "pieces": 3,
+   "open_edges": 0,
+   "from_scan_mm": {
+    "mean": 3.05,
+    "p99": 11.4,
+    "max": 35.19
+   },
+   "colour_mean": [
+    0.689,
+    0.582,
+    0.429
+   ],
+   "mended": false
+  }
+ },
+ "source": {
+  "what": "Mounted skeleton of a woolly mammoth, Mammuthus primigenius (Blumbach), USNM V23792, National Museum of Natural History",
+  "page": "https://www.si.edu/object/mammuthus-primigenius-blumbach:nmnhpaleobiology_3447777",
+  "licence": "CC0 (public domain), read at the source Dec 14, 2026"
+ },
+ "recipe": {
+  "tool": "Blender 4.5.3 LTS",
+  "command": "blender --background --factory-startup --python pipeline/blender/skeleton.py",
+  "inputs": [
+   "pipeline/blender/skeleton.py",
+   "pipeline/assets/skeleton.json",
+   "assets/src/statues/mammoth.glb (sha256 9633d983babfddbe7379c8e03394e3670ab36c337242709ebbdccea2beb8e530)"
+  ]
+ }
+}

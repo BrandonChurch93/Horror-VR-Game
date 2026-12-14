@@ -1,0 +1,34 @@
+Smithsonian Institution
+Metadata for 3D Scene  si:edan:3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12
+
+______________________________
+Media Properties:
+
+Scene id: 341c96cd-f967-4540-8ed1-d3fc56d31f12
+Media Usage: CC0
+This media file is in the public domain (free of copyright restrictions). You can copy, modify, and distribute this work without contacting the Smithsonian. For more information and to review the 3D disclaimer, visit the Smithsonian’s Terms of Use page. (https://www.si.edu/Termsofuse)
+
+Related to this media object are one or more collection objects:
+
+______________________________
+Object Details:
+
+Title: Mammuthus primigenius (Blumbach)
+Record Identifier: si:edan:edanmdm:nmnhpaleobiology_3447777
+Metadata Usage: CC0
+Data Source: NMNH - Paleobiology Dept.
+Name: Geist, O.
+Collector: Otto (?) Geist
+Geologic Age: Cenozoic / Quaternary / Pleistocene
+Record Last Modified: 3 Sep 2026
+Skeletal Morphology: Skeleton. Complete Skeleton. Mounted; Updated
+Place: United States,Alaska,North America
+Place: Alaska, United States, North America
+USNM Number: V23792
+Date: 1950s
+Collection Date: 1952
+Topic: Animals,Vertebrate Paleontology,Mammals
+Published Name: Mammuthus primigenius (Blumbach)
+Taxonomy: Animalia Chordata Vertebrata Synapsida Mammalia Eutheria Afrotheria Proboscidea Elephantidae
+Metadata Link: https://edan.si.edu/content/edanmdm:nmnhpaleobiology_3447777
+Html Link: https://www.si.edu/edan-record/edanmdm:nmnhpaleobiology_3447777
