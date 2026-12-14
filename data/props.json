@@ -1,4 +1,51 @@
 {
+ "beacon_dome": {
+  "box": [
+   [
+    -0.048,
+    0.0,
+    -0.048
+   ],
+   [
+    0.048,
+    0.15,
+    0.048
+   ]
+  ],
+  "bytes": 16384,
+  "file": "props/beacon_dome.glb",
+  "night": true,
+  "parts": [
+   "dome__signyellow"
+  ],
+  "pieces": [
+   "dome"
+  ],
+  "place": [
+   {
+    "code": "J5",
+    "room": "dock",
+    "rot": 0.0,
+    "x": 0.9,
+    "y": 2.52,
+    "z": 7.7
+   }
+  ],
+  "quads": 108,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room dock --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/dock.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "7d1d477381a2c409a75ea3d9589ab8e28cfee8364a1d8cb9495feb5b9e9243f9",
+  "stand_ins": []
+ },
  "bust_pedestal": {
   "box": [
    [
