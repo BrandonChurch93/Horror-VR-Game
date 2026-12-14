@@ -539,6 +539,26 @@ def title(setting="desktop"):
           "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))} (the pictures of the title after a catch and after dawn are those of the catch and dawn sheets, taken on the commits of their lines). The whole view of the player. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-title" + tag)
 
+def lamp(setting="desktop"):
+    """A look, not a line (asked by the lead, Dec 13, 10:30 PM MT): the lamp inside the sheeted scaffold of the Sculpture court
+    (H13) from the court, flashlight off, from 5 m and from the far side. Read from out/work/lamp-<setting>.json, which
+    tools/play-lamp.mjs writes. Each picture as the player gets it, and the same brightened four times."""
+    tag = "" if setting == "desktop" else "-" + setting
+    path = os.path.join(ROOT, "out/work", f"lamp-{setting}.json")
+    if not os.path.exists(path): print("no look at the lamp on this setting yet"); return
+    d = json.load(open(path)); top = []; low = []
+    com = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--commit=")), "?")
+    for p in d["pictures"]:
+        if not p.get("file") or not os.path.exists(os.path.join(ROOT, p["file"])): continue
+        m = p["measured"]; b = m["brighterThan200"]; c = m["brighterThan128"]
+        box = lambda q: f"{q['points']} points" + (f" (a box {q['box'][2] - q['box'][0] + 1} wide and {q['box'][3] - q['box'][1] + 1} high, its middle {round((q['box'][0] + q['box'][2]) / 2)} across and {round((q['box'][1] + q['box'][3]) / 2)} down)" if q["points"] else "")
+        top.append({"file": os.path.join(ROOT, p["file"]), "words": f"Stood at {p['stoodAt'][0]}, {p['stoodAt'][1]}: {p['said']}, {p['metresFromTheSpot']} m from it, facing it. Flashlight {'on' if p['flashlight'] else 'off'}, the court's light {'on' if p['roomLit'] else 'off'}, the night at {p['t']} s. Brightest point {m['brightest']} of 255. Brighter than 200: {box(b)}. Brighter than 128: {box(c)}. Of the whole picture {round(m['shareBrighterThan16'] * 100, 1)} in 100 is brighter than 16."})
+        low.append({"file": os.path.join(ROOT, p["file"]), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
+    if not top: print("no pictures of the lamp"); return
+    make({"cols": len(top), "title": f"Horror VR Game: the lamp in the sheeted scaffold (H13) seen from the Sculpture court, flashlight off ({setting} setting)",
+          "note": f"Hand-play check, a look and not a line of the record. 960 by 540, commit {com}, night {d['seed']}. The whole view of the player, stood with the tests' own put; no creature awake. The picture is {d['pictures'][0]['measured']['size'][0]} points across and {d['pictures'][0]['measured']['size'][1]} down. Nothing is drawn over a picture.",
+          "cells": top + low}, "sheet-lamp" + tag)
+
 if __name__ == "__main__":
     for k in [a for a in sys.argv[1:] if not a.startswith("--")]:
-        {"title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
+        {"lamp": lamp, "lamp-quest": lambda: lamp("quest"), "title": title, "title-quest": lambda: title("quest"), "turned": turned, "turned-quest": lambda: turned("quest"), "lean": lean, "lean-quest": lambda: lean("quest"), "hidesee": hidesee, "hidesee-quest": lambda: hidesee("quest"), "hidestood": hidestood, "hidestood-quest": lambda: hidestood("quest"), "rough": rough, "rough-quest": lambda: rough("quest"), "dock": dock, "dock-quest": lambda: dock("quest"), "armour": lambda: dock("desktop", "armour"), "armour-quest": lambda: dock("quest", "armour"), "antiq": lambda: dock("desktop", "antiq"), "antiq-quest": lambda: dock("quest", "antiq"), "cameras": cameras, "faults": faults, "faults-quest": lambda: faults("quest"), "tablet": tablet, "standins": standins, "standins-quest": lambda: standins("quest"), "hides": hides, "hides-quest": lambda: hides("quest"), "switches": switches, "switches-quest": lambda: switches("quest"), "catch": catch, "catch-unseen": lambda: catch("desktop", "unseen"), "catch-quest": lambda: catch("quest"), "catch-unseen-quest": lambda: catch("quest", "unseen"), "meets": meets, "meets-quest": lambda: meets("quest"), "dawn": dawn, "dawn-quest": lambda: dawn("quest")}[k]()
