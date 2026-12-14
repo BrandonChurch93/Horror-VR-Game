@@ -101,9 +101,18 @@ export function props() {
   return [...BODIES.values()].map((b) => ({ name: b.name, prop: b.userData.prop, code: b.userData.code, room: b.userData.room, shown: b.visible, at: b.position.toArray(), night: !!b.userData.night }));
 }
 // tests and tools (tools/still.mjs, tools/measure.mjs): pose sets a body at a map point, turned about the upright (ry),
-// then tipped (rx, rz), all in degrees
+// then tipped (rx, rz), all in degrees. say does a list as the tools write it, `radio@N8=1,bell@N27=0`, or the one word
+// `night`, which shows every body of the night; it is also the page's word ?things=, done once the bodies are loaded
+// (the probe page walks by itself, so a tool cannot show a body there by hand). No night's rules call it.
 (globalThis.__play ??= {}).props = {
   list: props, show: showProp, room: propRoom,
+  say(list) {
+    if (list === 'night') return [...BODIES.values()].filter((b) => b.userData.night).map((b) => [b.name, '1', showProp(b.name, true)]);
+    return String(list).split(',').map((s) => {
+      const i = s.indexOf('='), name = s.slice(0, i), what = s.slice(i + 1), w = what.split(':');
+      return [name, what, w[0] === 'at' ? this.pose(name, ...w.slice(1).map(Number)) : w[0] === 'room' ? propRoom(name, w[1]) : showProp(name, what !== '0')];
+    });
+  },
   pose(name, x, y, z, ry = 0, rx = 0, rz = 0) {
     const body = find(name);
     if (!body) return false;
@@ -206,5 +215,7 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
   const many = await makeCopies(kinds, { surface: (name) => propSurface(name, { base, res, aniso }), air });
   group.addEventListener('added', () => group.parent?.add(many));
   group.addEventListener('removed', () => many.removeFromParent());
+  const said = new URLSearchParams(globalThis.location?.search ?? '').get('things');
+  if (said) globalThis.__play.props.say(said);
   return { group, ids, standIns, lightCopies, copies: many };
 }
