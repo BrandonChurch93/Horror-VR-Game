@@ -95,7 +95,9 @@
   "van"
  ],
  "own_things": [
-  "J5"
+  {
+   "code": "J5"
+  }
  ],
  "parts": [
   "floor",
