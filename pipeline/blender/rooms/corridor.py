@@ -250,3 +250,29 @@ def plain_block(R, shape, fid):
     part = R['KIND_PART'].get(f['kind'], 'plaster')
     R['obox']('%s__%s' % (shape, part), ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'],
               (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')
+
+
+# The second shapes of the cleaning cart and of the stacked chairs (request R293, the lead's mails 219 and 220 of
+# Dec 14, 2026: way (ii), loose shapes). Each is a loose shape of its own, built about its own foot point, which is
+# the map's point of its noise maker (the middle of the piece's rectangle), and starts left out: the night leaves the
+# standing piece out with showShape('corridor', 'cart' or 'chairs', false) and shows the fallen one by its name,
+# cart_fallen@N12 or chairs_fallen@N13, in the same step. A picture only: the map's piece stays as it stands for the
+# rules. Each is the standing piece's own plain block, lying, one part in the standing piece's surface, no face
+# under it; no taller than the standing one. The cart carries no spray bottles, standing or fallen.
+def cart_fallen(R):
+    """The cleaning cart N12, fallen: its block (1.2 by 0.7 m, 1.0 m high) lying on its long side, 1.2 m along the
+    wall and 0.7 m high, from the north edge of its rectangle 1.0 m out into the corridor: 0.3 m past the
+    rectangle's south edge. Painted metal."""
+    R['obox']('cart__metal', (0.0, 0.35, 0.15), R['AX'], R['AY'], R['AZ'], 0.6, 0.35, 0.5, 'y')
+
+
+def chairs_fallen(R):
+    """The stacked chairs N13, fallen: the stack's block (0.8 by 0.7 m, 1.2 m high) lying along the wall, 1.2 m long
+    and 0.8 m high, as deep as its rectangle (0.7 m) and 0.2 m past each end of it. Oak, the wood of the room."""
+    R['obox']('chairs__wood', (0.0, 0.4, 0.0), R['AX'], R['AY'], R['AZ'], 0.6, 0.4, 0.35, 'y')
+
+
+LOOSE = [
+    {'name': 'cart_fallen', 'make': cart_fallen, 'place': [{'code': 'N12', 'x': 15.6, 'z': 10.55, 'rot': 0.0}]},
+    {'name': 'chairs_fallen', 'make': chairs_fallen, 'place': [{'code': 'N13', 'x': 25.8, 'z': 10.55, 'rot': 0.0}]},
+]

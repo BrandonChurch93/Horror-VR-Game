@@ -85,6 +85,98 @@
   "sha256": "2a8cf57dd58591fb858265a93cdd7a8f634d55d68b71873ba8dfb9c192163d90",
   "stand_ins": []
  },
+ "cart_fallen": {
+  "box": [
+   [
+    -0.6,
+    0.0,
+    -0.35
+   ],
+   [
+    0.6,
+    0.7,
+    0.65
+   ]
+  ],
+  "bytes": 1944,
+  "file": "props/cart_fallen.glb",
+  "night": true,
+  "parts": [
+   "cart__metal"
+  ],
+  "pieces": [
+   "cart"
+  ],
+  "place": [
+   {
+    "code": "N12",
+    "room": "corridor",
+    "rot": 0.0,
+    "x": 15.6,
+    "z": 10.55
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room corridor --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/corridor.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "901898cdf7d721943f01a94efccf49c5c71d34af44f9177aea52677537af2397",
+  "stand_ins": []
+ },
+ "chairs_fallen": {
+  "box": [
+   [
+    -0.6,
+    0.0,
+    -0.35
+   ],
+   [
+    0.6,
+    0.8,
+    0.35
+   ]
+  ],
+  "bytes": 1952,
+  "file": "props/chairs_fallen.glb",
+  "night": true,
+  "parts": [
+   "chairs__wood"
+  ],
+  "pieces": [
+   "chairs"
+  ],
+  "place": [
+   {
+    "code": "N13",
+    "room": "corridor",
+    "rot": 0.0,
+    "x": 25.8,
+    "z": 10.55
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room corridor --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/corridor.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "56f2ab07079bf022b3cf7ab29106b8d69baf0e5997a4ca50ca03e46a9bea16a3",
+  "stand_ins": []
+ },
  "clang": {
   "box": [
    [
@@ -303,6 +395,52 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "3fe735979d964787932154f2378d68ba985564753ecba5f64ab9176837a1d525",
+  "stand_ins": []
+ },
+ "crate_listener_shut": {
+  "box": [
+   [
+    -0.4,
+    0.0,
+    -0.4
+   ],
+   [
+    0.4,
+    0.8,
+    0.4
+   ]
+  ],
+  "bytes": 2668,
+  "file": "props/crate_listener_shut.glb",
+  "night": true,
+  "parts": [
+   "crate__wood"
+  ],
+  "pieces": [
+   "crate"
+  ],
+  "place": [
+   {
+    "code": "crate_listener",
+    "room": "storage",
+    "rot": 0.0,
+    "x": 23.8,
+    "z": 2.0
+   }
+  ],
+  "quads": 10,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room storage --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/storage.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "29d2732d07def55c5551067abf1307349e38d66c804ba9418c57c4d0de70d732",
   "stand_ins": []
  },
  "floor_sign": {
