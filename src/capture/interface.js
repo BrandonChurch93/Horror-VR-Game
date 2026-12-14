@@ -32,7 +32,7 @@ export function installInterface(app) {
     nights: () => app.game?.nights ?? null,
     tuning: () => app.game?.log() ?? null,
     things: () => app.game?.places() ?? null,          // where every switch, hiding spot, fault and noise maker is
-    put: (x, z, faceX, faceZ) => app.game?.put(x, z, faceX, faceZ) ?? false,   // for tests only: stands the player at a place, facing a point
+    put: (x, z, faceX, faceZ, faceY) => app.game?.put(x, z, faceX, faceZ, faceY) ?? false,   // for tests only: stands the player at a place, facing a point (faceY: the point's height, to look up or down at it)
     leaveOut: (i, out = true) => app.game?.leaveOut(i, out) ?? false,          // for tests only: leaves a creature out of every picture, or puts it back
     feedAgain: () => app.game?.feedAgain() ?? false,   // for tests only: the tablet's camera picture is drawn again with the next picture, in a held night too
     // for tests only (R111): stands a creature's stand-in (0, 1, 2 or 'statue', 'lamp', 'listener') at a place, facing a point, drawn as in the
