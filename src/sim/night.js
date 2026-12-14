@@ -694,6 +694,10 @@ function createSim(W) {
       while (ji < jobTimes.length && st.t >= jobTimes[ji] && !exitPhase) {
         let cand = jobsAll.filter(j => !picked.has(j.code) && !usedWings.has(j.wing));
         if (!cand.length) { usedWings = new Set([lastWing]); cand = jobsAll.filter(j => !picked.has(j.code) && !usedWings.has(j.wing)); }
+        // R274: a night told to break more faults than the wings rule can place (a test's night: the game's own breaks cfg.jobs.count,
+        // and with the map's twelve faults in four wings the list cannot be empty before the tenth). Then any fault not yet broken,
+        // in the last wing too; and when every fault is broken, no more break. Nothing changes where the list is not empty.
+        if (!cand.length) { usedWings = new Set(); cand = jobsAll.filter(j => !picked.has(j.code)); if (!cand.length) { ji = jobTimes.length; break; } }
         let far = cand.filter(j => dist(P.node, j.node) >= cfg.jobs.minWalk); if (!far.length) far = [cand.reduce((a, b) => dist(P.node, a.node) >= dist(P.node, b.node) ? a : b)];
         const j = far[rs() * far.length | 0]; picked.add(j.code); usedWings.add(j.wing); lastWing = j.wing;
         jobs.push({ idx: jobs.length, code: j.code, node: j.node, secs: j.secs, loud: j.loud, brokeAt: st.t, fixedAt: -1, prog: 0, walk: dist(P.node, j.node) }); M.jobsBroken++; refreshFaults(); log('break', { job: j.code, walk: +dist(P.node, j.node).toFixed(1) }); ji++;
