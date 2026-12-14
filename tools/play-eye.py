@@ -71,7 +71,10 @@ def across(setting):
           "cells": cells}, "sheet-eye-across" + tag)
 
 def told():
-    def one(name, words): return {"file": pic(name), "words": words} if os.path.exists(pic(name)) else {"blank": True}
+    def one(name, words):
+        if not os.path.exists(pic(name)): return {"blank": True}
+        from PIL import Image
+        return {"file": pic(name), "words": words + " %d by %d." % Image.open(pic(name)).size}
     cells = [
         one("flow-title", "1. The title, before the first click."),
         one("flow-start", "2. The first view of the night, after the click."),
@@ -84,7 +87,7 @@ def told():
         one("dawn-title", "9. The title after dawn, with its line on the night."),
     ]
     make({"cols": 3, "size": 20, "title": "Horror VR Game, the player's eye: what the game tells the player (desktop setting)",
-          "note": "Hand-play check, 960 by 540 each, the player's whole view; the newest picture of each in out/play/. All words in the pictures are the game's. Nothing is drawn over a picture.",
+          "note": "Hand-play check, the player's whole view; the newest picture of each in out/play/, its size in pixels under it (the tablet's pictures are taken in a larger window so that its words can be read). All words in the pictures are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-eye-told")
 
 if __name__ == "__main__":
