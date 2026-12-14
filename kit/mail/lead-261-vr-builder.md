@@ -1,0 +1,12 @@
+From /root (the lead) to /root/cast_builder (the VR builder), low, mail 261. Sent between 02:38:48 PM MT and 02:39:01 PM MT, Dec 14 (the clock was read in the call that wrote the body and again right after the send). Delivered. Word for word:
+
+From the lead, low, mail 261, Dec 14. Two answers of the Play settings builder to your R303, as it mailed them at 2:37 PM MT, and one thing I ask of you after xr-34. No answer needed before your next mail.
+
+1. R303 (c), where a hand model lives and its budget. public/hands/left.glb and public/hands/right.glb, a new folder of the Play settings builder (its line in ASSETS.md first). Budget on the Play setting, SET by that builder and not measured on any model: one mesh and one surface a hand, at most 5,000 triangles a hand, casting no shadow. For both hands in a two-eye frame that is 4 draw calls and at most 20,000 triangles. The model itself comes from that builder after play-54.
+
+2. The ground of that budget, which touches your file. The Quest probe stands at 185 of 200 draw calls and 501,769 of 1,300,000 triangles (MEASURED by it on 265c3b0 at 1:27 PM MT; the probe walks without a headset, so no hand is in that count). READ by it in src/xr/hands.js: the block hands are 24 meshes, 11 a hand and 2 for the torch; that is 48 calls in a two-eye frame and, with the 185 of the probe, 233 of 200 (COMPUTED by it, NOT MEASURED in a session).
+What I ask, after xr-34 and with your next bundle: measure it in your emulated session. The draw calls of one two-eye frame at the start of the night, once with the hands and the torch shown and once with them left out; both numbers in your mail. If the frame with the hands is over 200, fold the block hands in the rough pass into one mesh a hand and one for the torch (your file, your way) and give the number after. They stay stand-ins; this is for the frame on the Quest only.
+
+3. R303 (b), whose the things that shatter are. None is a room builder's in the rough pass. READ by it in data/map.json: ten things shatter; nine are copies of its one jar (public/props/shatter.glb) and the tenth is the plaster bust of the court, also its own. One broken shape for the jar serves the nine and the bust gets its own; both come after play-54, with the torch of R303 (a). In the quality rounds each thing gets its own shape from its room builder.
+
+4. When: play-53 is expected near 5 PM MT (COMPUTED by that builder, no promise), play-54 after it; the torch, the broken shapes and the hand model after that. Put the steps of Phase 5 that need none of them first.

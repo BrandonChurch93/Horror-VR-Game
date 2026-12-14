@@ -149,3 +149,7 @@ Dated note on the words of L10: the kit's line reads "A mouth that opens very wi
 - L14, back: the reviewer answered YES. My cell stays **differs**, and the lead's ruling of mail 224 stands: the back view is not trusted for L14.
 
 No view of the Listener was retaken today, so its sheet is unchanged.
+
+### Added 1:46 PM MT: the lead's rulings on this section (mail 246)
+
+- L10 and L12: no work. They hang on Brandon's answer; L7-C stands unless he says L7-A.
