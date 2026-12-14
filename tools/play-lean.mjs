@@ -35,6 +35,8 @@ export async function run(ctx, opt = {}) {
   // --turn 60 or --turn 30,60,90: the turned leans (below); --tfrom, --tstep, --tfar: their first lean, step and last lean in metres;
   // --tonly: the straight leans stop at 0.05 m (a look at the turned ones alone: give --to with it, it is no line of the record)
   const TURNS = String(opt.turn ?? '').split(',').map(Number).filter((v) => v > 0), TFROM = Number.isFinite(opt.tfrom) ? opt.tfrom : 0, TSTEPS = Number.isFinite(opt.tstep) ? opt.tstep : TSTEP, TEND = Number.isFinite(opt.tfar) ? opt.tfar : TFAR, END = opt.tonly ? STEP : FAR;
+  // --dark: the room's light is left off (the night as the player mostly has it); the pictures' names end in -dark. A look: give --to.
+  const DARK = opt.dark ? '-dark' : '';
   const band = rules.stage?.hide?.band, PART = band ? [0, band[1] / 100, 1, band[2] / 100] : [0, 0.2, 1, 0.8];
   const FC = framesCtx(ctx);
   for (const code of codes) {
@@ -51,7 +53,7 @@ export async function run(ctx, opt = {}) {
       await P.start();
       const T = await P.things(), g = T.hides.find((q) => q.code === code), sw = T.switches.find((q) => q.room === m.room);
       let s0 = await P.stepNow();
-      if (sw) { await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE'); const lit = await P.until((e, room) => e.lit.includes(room), m.room, 16, s0); o.roomLit = !!lit; o.litAt = lit?.t ?? null; }
+      if (sw && !opt.dark) { await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE'); const lit = await P.until((e, room) => e.lit.includes(room), m.room, 16, s0); o.roomLit = !!lit; o.litAt = lit?.t ?? null; }
       else o.roomLit = false;
       s0 = await P.stepNow();
       await P.put(g.node[0], g.node[1], g.x, g.z); await P.steps(2);
@@ -71,7 +73,7 @@ export async function run(ctx, opt = {}) {
           await P.G(([x, z]) => { const h = window.__leanBody.hides.find((q) => q.i === window.__leanHome.i); h.x = x; h.z = z; }, [x, z]);
           await F.on(BODY); await F.on(BODY); await F.wait(2);                // two steps of the body: the game draws between the last two places of the body, so after two steps at one place the picture is from that place whatever the instant
           const b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch }; }), n = await P.now();
-          const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm`, png = await P.png(name);
+          const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm${DARK}`, png = await P.png(name);
           const A = { lean: d, eyeAt: [round(b.x, 3), round(b.z, 3)], eyeMoved: round(Math.hypot(b.x - at0.x, b.z - at0.z), 3), t: n.t ?? null, roomLit: !!n.lit?.includes(m.room), hidden: n.player?.hidden === code, picture: `out/play/${name}` };
           const sh = await roomShare(ctx, png); A.brighterThan16OfTheView = sh?.withoutTheBarsAndTheWords ?? sh?.brighterThan16 ?? null;
           if (last) { const x12 = await differ(ctx, png, last, PART, 4, 12); A.changedAgainstTheLast = x12.share; A.meanDifference = x12.meanDifference; A.box = x12.box; }
@@ -94,7 +96,7 @@ export async function run(ctx, opt = {}) {
                 await P.G(([x, z]) => { const h = window.__leanBody.hides.find((q) => q.i === window.__leanHome.i); h.x = x; h.z = z; }, [x, z]);
                 await F.on(BODY); await F.on(BODY); await F.wait(2);
                 const b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z }; }), n = await P.now();
-                const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm-${side}${TURN}`, png = await P.png(name);
+                const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm-${side}${TURN}${DARK}`, png = await P.png(name);
                 const A = { lean: d, eyeAt: [round(b.x, 3), round(b.z, 3)], t: n.t ?? null, roomLit: !!n.lit?.includes(m.room), hidden: n.player?.hidden === code, picture: `out/play/${name}` };
                 const sh = await roomShare(ctx, png); A.brighterThan16OfTheView = sh?.withoutTheBarsAndTheWords ?? sh?.brighterThan16 ?? null;
                 if (lastT) { const x12 = await differ(ctx, png, lastT, PART, 4, 12); A.changedAgainstTheLast = x12.share; A.meanDifference = x12.meanDifference; A.box = x12.box; }
