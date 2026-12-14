@@ -8,6 +8,9 @@
 // leaves the others out (several, split by ;  kinds statue, lamplighter, listener). Both are words of src/main.js (kit/REQUESTS.md R2).
 // --shapes storage/crate=0 leaves a room's piece out that the game can show and leave out (request R272; src/world/rooms.js,
 // showShape), =1 shows it; several, split by a comma. A piece is shown until it is left out.
+// --things fuse_lever@J3=1 shows a loose body by its name, <prop>@<code> (request R286; src/world/props.js), =0 leaves it out,
+// =at:x:y:z:turn[:tip:roll] sets its foot point at a map point, turned about the upright, tipped forward and rolled (degrees),
+// =room:lobby changes its room; several, split by a comma, done in the order written. A thing of the night starts left out.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -28,6 +31,13 @@ try {
   if (a.shapes) {
     const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, on, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
     for (const [room, shape, on, there] of set) if (!there) throw new Error(`--shapes: the room ${room} is not loaded on this setting, so its piece ${shape} is neither shown nor left out`);
+  }
+  if (a.things) {
+    const said = await page.evaluate((list) => list.map(([name, what]) => {
+      const p = window.__play.props, w = what.split(':');
+      return [name, what, w[0] === 'at' ? p.pose(name, ...w.slice(1).map(Number)) : w[0] === 'room' ? p.room(name, w[1]) : p.show(name, what !== '0')];
+    }), String(a.things).split(',').map((s) => { const i = s.indexOf('='); return [s.slice(0, i), s.slice(i + 1)]; }));
+    for (const [name, what, there] of said) if (!there) throw new Error(`--things: this setting holds no body ${name}, so ${what} did nothing`);
   }
   const drawn = await page.evaluate((n) => window.__game.renderFrame(n), Number(a.frame));
   const b64 = await page.evaluate(() => window.__game.png());
