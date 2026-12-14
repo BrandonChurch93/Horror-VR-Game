@@ -2804,1927 +2804,6 @@
  },
  "lines": [
   {
-   "kind": "makers",
-   "id": "N1",
-   "setting": "quest",
-   "what": "N1, Pallet jack (clang, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.2,
-       6.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       9.47,
-       6.83
-      ],
-      "metresOffAtTheEnd": 0.24,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N1",
-     "kind": "clang",
-     "name": "Pallet jack",
-     "x": 9.3,
-     "z": 7
-    },
-    "bodyWasMetresOff": 0.24,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     9.3,
-     7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N2",
-   "setting": "quest",
-   "what": "N2, Oil drum (clang, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       2.02,
-       8.61
-      ],
-      "metresOff": 1.31,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       1.1,
-       9.08
-      ],
-      "metresOffAtTheEnd": 0.28,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N2",
-     "kind": "clang",
-     "name": "Oil drum",
-     "x": 0.85,
-     "z": 9.2
-    },
-    "bodyWasMetresOff": 0.28,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     0.85,
-     9.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N3",
-   "setting": "quest",
-   "what": "N3, Crate of empty bottles (shatter, dock): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.4,
-       7.6
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       11.3,
-       8.5
-      ],
-      "metresOffAtTheEnd": 0.01,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N3",
-     "kind": "shatter",
-     "name": "Crate of empty bottles",
-     "x": 11.3,
-     "z": 8.5
-    },
-    "bodyWasMetresOff": 0.01,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     11.3,
-     8.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N4",
-   "setting": "quest",
-   "what": "N4, Tea chest of crockery (shatter, storage): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       21.45,
-       3.85
-      ],
-      "metresOff": 0.65,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       21.98,
-       3.85
-      ],
-      "metresOffAtTheEnd": 0.12,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N4",
-     "kind": "shatter",
-     "name": "Tea chest of crockery",
-     "x": 22.1,
-     "z": 3.85
-    },
-    "bodyWasMetresOff": 0.12,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     22.1,
-     3.85
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N5",
-   "setting": "quest",
-   "what": "N5, Picture frames leaning on a shelf (clatter, storage): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       19.7,
-       7.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       19.06,
-       6.46
-      ],
-      "metresOffAtTheEnd": 0.37,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N5",
-     "kind": "clatter",
-     "name": "Picture frames leaning on a shelf",
-     "x": 18.8,
-     "z": 6.2
-    },
-    "bodyWasMetresOff": 0.37,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     18.8,
-     6.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N6",
-   "setting": "quest",
-   "what": "N6, Tool trolley (clang, workshop): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       33.96,
-       6.34
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       33.09,
-       7.21
-      ],
-      "metresOffAtTheEnd": 0.16,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N6",
-     "kind": "clang",
-     "name": "Tool trolley",
-     "x": 33.2,
-     "z": 7.1
-    },
-    "bodyWasMetresOff": 0.34,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     33.2,
-     7.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N7",
-   "setting": "quest",
-   "what": "N7, Stack of paint tins (clatter, workshop): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       37.8,
-       6.8
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       38.48,
-       7.48
-      ],
-      "metresOffAtTheEnd": 0.31,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N7",
-     "kind": "clatter",
-     "name": "Stack of paint tins",
-     "x": 38.7,
-     "z": 7.7
-    },
-    "bodyWasMetresOff": 0.31,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     38.7,
-     7.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N8",
-   "setting": "quest",
-   "what": "N8, Radio on the bench (lure, workshop): E sets it going and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     32.05,
-     1.25
-    ],
-    "from": 0.7,
-    "how": "E",
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "E: set it going (Radio on the bench)",
-    "promptNamesIt": true,
-    "starts": {
-     "what": "lure starts",
-     "thing": "N8",
-     "name": "Radio on the bench",
-     "seconds": 15,
-     "x": 32,
-     "z": 0.55
-    },
-    "soundedSteps": 60,
-    "soundedSeconds": 15,
-    "wantedSeconds": 15,
-    "at": [
-     32,
-     0.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N9",
-   "setting": "quest",
-   "what": "N9, Chair (clatter, staff): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.3,
-       4.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       44.15,
-       4.95
-      ],
-      "metresOffAtTheEnd": 0.07,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N9",
-     "kind": "clatter",
-     "name": "Chair",
-     "x": 44.2,
-     "z": 5
-    },
-    "bodyWasMetresOff": 0.07,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     44.2,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N10",
-   "setting": "quest",
-   "what": "N10, Mugs on the table (shatter, staff): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       46.1,
-       2.55
-      ],
-      "metresOff": 2.45,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       46.05,
-       3.75
-      ],
-      "metresOffAtTheEnd": 1.25,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N10",
-     "kind": "shatter",
-     "name": "Mugs on the table",
-     "x": 46,
-     "z": 5
-    },
-    "bodyWasMetresOff": 1.25,
-    "stands": "on furniture",
-    "closestABodyCanStand": 1.25,
-    "configLimit": 1.4,
-    "others": [],
-    "at": [
-     46,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N11",
-   "setting": "quest",
-   "what": "N11, Loose floor grating (auto, plant): walking up to it sets it off and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       51.42,
-       6.32
-      ],
-      "metresOff": 1.67,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       52.83,
-       7.73
-      ],
-      "metresOffAtTheEnd": 0.33,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N11",
-     "kind": "auto",
-     "name": "Loose floor grating",
-     "x": 52.6,
-     "z": 7.5
-    },
-    "bodyWasMetresOff": 0.67,
-    "stands": "goes off by itself",
-    "configLimit": 0.9,
-    "others": [],
-    "at": [
-     52.6,
-     7.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N12",
-   "setting": "quest",
-   "what": "N12, Cleaning cart (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       15.46,
-       12.45
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       15.58,
-       11.25
-      ],
-      "metresOffAtTheEnd": 0.7,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N12",
-     "kind": "clatter",
-     "name": "Cleaning cart",
-     "x": 15.6,
-     "z": 10.55
-    },
-    "bodyWasMetresOff": 0.71,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     15.6,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N13",
-   "setting": "quest",
-   "what": "N13, Stacked chairs (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       25.66,
-       12.45
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.75,
-       11.25
-      ],
-      "metresOffAtTheEnd": 0.7,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N13",
-     "kind": "clatter",
-     "name": "Stacked chairs",
-     "x": 25.8,
-     "z": 10.55
-    },
-    "bodyWasMetresOff": 0.7,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     25.8,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N14",
-   "setting": "quest",
-   "what": "N14, Bucket under a drip (clang, corridor): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       56.3,
-       11.5
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       56.89,
-       10.91
-      ],
-      "metresOffAtTheEnd": 0.44,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N14",
-     "kind": "clang",
-     "name": "Bucket under a drip",
-     "x": 57.2,
-     "z": 10.6
-    },
-    "bodyWasMetresOff": 0.44,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     57.2,
-     10.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N15",
-   "setting": "quest",
-   "what": "N15, Rack of halberds (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       9.8,
-       25.2
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.72,
-       24.28
-      ],
-      "metresOffAtTheEnd": 0.03,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N15",
-     "kind": "clang",
-     "name": "Rack of halberds",
-     "x": 10.7,
-     "z": 24.3
-    },
-    "bodyWasMetresOff": 0.03,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.7,
-     24.3
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N16",
-   "setting": "quest",
-   "what": "N16, Table of helmets (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.14,
-       29.46
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.82,
-       28.78
-      ],
-      "metresOffAtTheEnd": 0.11,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N16",
-     "kind": "clang",
-     "name": "Table of helmets",
-     "x": 10.9,
-     "z": 28.7
-    },
-    "bodyWasMetresOff": 0.11,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.9,
-     28.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N17",
-   "setting": "quest",
-   "what": "N17, Shield leaning on the wall (clang, armour): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       6.08,
-       13.48
-      ],
-      "metresOff": 0.87,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       6.5,
-       13.9
-      ],
-      "metresOffAtTheEnd": 0.28,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N17",
-     "kind": "clang",
-     "name": "Shield leaning on the wall",
-     "x": 6.7,
-     "z": 14.1
-    },
-    "bodyWasMetresOff": 0.28,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     6.7,
-     14.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N18",
-   "setting": "quest",
-   "what": "N18, Mop bucket and wet-floor sign (clatter, sculpture): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       10.28,
-       30.48
-      ],
-      "metresOff": 0.87,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       10.82,
-       31.02
-      ],
-      "metresOffAtTheEnd": 0.11,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N18",
-     "kind": "clatter",
-     "name": "Mop bucket and wet-floor sign",
-     "x": 10.9,
-     "z": 31.1
-    },
-    "bodyWasMetresOff": 0.11,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     10.9,
-     31.1
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N19",
-   "setting": "quest",
-   "what": "N19, Plaster bust on a thin pedestal (shatter, sculpture): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       17.5,
-       33.9
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       18.37,
-       34.77
-      ],
-      "metresOffAtTheEnd": 0.04,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N19",
-     "kind": "shatter",
-     "name": "Plaster bust on a thin pedestal",
-     "x": 18.4,
-     "z": 34.8
-    },
-    "bodyWasMetresOff": 0.04,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     18.4,
-     34.8
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N20",
-   "setting": "quest",
-   "what": "N20, Table of specimen jars (shatter, hall): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       33.68,
-       26.85
-      ],
-      "metresOff": 2.05,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       33.76,
-       28.15
-      ],
-      "metresOffAtTheEnd": 0.75,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N20",
-     "kind": "shatter",
-     "name": "Table of specimen jars",
-     "x": 33.8,
-     "z": 28.9
-    },
-    "bodyWasMetresOff": 0.75,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.85,
-    "configLimit": 1,
-    "others": [],
-    "at": [
-     33.8,
-     28.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N21",
-   "setting": "quest",
-   "what": "N21, Drinks trolley from the reception (shatter, hall): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       26,
-       27.7
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       26.85,
-       28.55
-      ],
-      "metresOffAtTheEnd": 0.07,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N21",
-     "kind": "shatter",
-     "name": "Drinks trolley from the reception",
-     "x": 26.9,
-     "z": 28.6
-    },
-    "bodyWasMetresOff": 0.07,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     26.9,
-     28.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N22",
-   "setting": "quest",
-   "what": "N22, Amphora on a stand (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.44,
-       20.06
-      ],
-      "metresOff": 1.07,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       44.12,
-       19.38
-      ],
-      "metresOffAtTheEnd": 0.11,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N22",
-     "kind": "shatter",
-     "name": "Amphora on a stand",
-     "x": 44.2,
-     "z": 19.3
-    },
-    "bodyWasMetresOff": 0.11,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     44.2,
-     19.3
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N23",
-   "setting": "quest",
-   "what": "N23, Table of clay pots (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       49.9,
-       28
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       48.98,
-       28.92
-      ],
-      "metresOffAtTheEnd": 0.03,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N23",
-     "kind": "shatter",
-     "name": "Table of clay pots",
-     "x": 49,
-     "z": 28.9
-    },
-    "bodyWasMetresOff": 0.03,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     49,
-     28.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N24",
-   "setting": "quest",
-   "what": "N24, Painting on an easel (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       42.51,
-       30.47
-      ],
-      "metresOff": 1.36,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       43.71,
-       30.87
-      ],
-      "metresOffAtTheEnd": 0.09,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N24",
-     "kind": "clatter",
-     "name": "Painting on an easel",
-     "x": 43.8,
-     "z": 30.9
-    },
-    "bodyWasMetresOff": 0.09,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     43.8,
-     30.9
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N25",
-   "setting": "quest",
-   "what": "N25, Rope posts (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       51.02,
-       31.96
-      ],
-      "metresOff": 1.65,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       51.17,
-       33.15
-      ],
-      "metresOffAtTheEnd": 0.45,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N25",
-     "kind": "clatter",
-     "name": "Rope posts",
-     "x": 51.2,
-     "z": 33.6
-    },
-    "bodyWasMetresOff": 0.45,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.45,
-    "configLimit": 0.6,
-    "others": [],
-    "at": [
-     51.2,
-     33.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N26",
-   "setting": "quest",
-   "what": "N26, Drinks table from the reception (shatter, paintings): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       43.26,
-       37.35
-      ],
-      "metresOff": 1.9,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       43.34,
-       38.41
-      ],
-      "metresOffAtTheEnd": 0.84,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N26",
-     "kind": "shatter",
-     "name": "Drinks table from the reception",
-     "x": 43.4,
-     "z": 39.25
-    },
-    "bodyWasMetresOff": 0.84,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.7,
-    "configLimit": 0.85,
-    "others": [],
-    "at": [
-     43.4,
-     39.25
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N27",
-   "setting": "quest",
-   "what": "N27, Bell on the ticket desk (lure, lobby): E sets it going and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     24.55,
-     32.15
-    ],
-    "from": 0.75,
-    "how": "E",
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "E: set it going (Bell on the ticket desk)",
-    "promptNamesIt": true,
-    "starts": {
-     "what": "lure starts",
-     "thing": "N27",
-     "name": "Bell on the ticket desk",
-     "seconds": 0.25,
-     "x": 24.5,
-     "z": 31.4
-    },
-    "soundedSteps": 1,
-    "soundedSeconds": 0.25,
-    "wantedSeconds": 0.25,
-    "at": [
-     24.5,
-     31.4
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N28",
-   "setting": "quest",
-   "what": "N28, Brochure stand (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       34.55,
-       33.15
-      ],
-      "metresOff": 1.35,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       34.55,
-       34.45
-      ],
-      "metresOffAtTheEnd": 0.05,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N28",
-     "kind": "clatter",
-     "name": "Brochure stand",
-     "x": 34.55,
-     "z": 34.5
-    },
-    "bodyWasMetresOff": 0.05,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     34.55,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N29",
-   "setting": "quest",
-   "what": "N29, Donation box full of coins (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       25.93,
-       33.21
-      ],
-      "metresOff": 1.36,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.51,
-       34.47
-      ],
-      "metresOffAtTheEnd": 0.03,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N29",
-     "kind": "clatter",
-     "name": "Donation box full of coins",
-     "x": 25.5,
-     "z": 34.5
-    },
-    "bodyWasMetresOff": 0.03,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     25.5,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N30",
-   "setting": "quest",
-   "what": "N30, Office chair on wheels (clatter, office): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       24.25,
-       36.55
-      ],
-      "metresOff": 1.25,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       23.05,
-       36.55
-      ],
-      "metresOffAtTheEnd": 0.05,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N30",
-     "kind": "clatter",
-     "name": "Office chair on wheels",
-     "x": 23,
-     "z": 36.55
-    },
-    "bodyWasMetresOff": 0.05,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     23,
-     36.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N31",
-   "setting": "quest",
-   "what": "N31, Mugs on the shelf (shatter, office): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       24.96,
-       37.65
-      ],
-      "metresOff": 1.85,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       25.05,
-       38.85
-      ],
-      "metresOffAtTheEnd": 0.66,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N31",
-     "kind": "shatter",
-     "name": "Mugs on the shelf",
-     "x": 25.1,
-     "z": 39.5
-    },
-    "bodyWasMetresOff": 0.66,
-    "stands": "on furniture",
-    "closestABodyCanStand": 0.65,
-    "configLimit": 0.8,
-    "others": [],
-    "at": [
-     25.1,
-     39.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N32",
-   "setting": "quest",
-   "what": "N32, Hand dryer (auto, rest): walking up to it sets it off and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       37.98,
-       36.56
-      ],
-      "metresOff": 1.85,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       39.35,
-       36.29
-      ],
-      "metresOffAtTheEnd": 0.46,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N32",
-     "kind": "auto",
-     "name": "Hand dryer",
-     "x": 39.8,
-     "z": 36.2
-    },
-    "bodyWasMetresOff": 0.46,
-    "stands": "goes off by itself",
-    "configLimit": 0.9,
-    "others": [],
-    "at": [
-     39.8,
-     36.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N33",
-   "setting": "quest",
-   "what": "N33, Bin (clang, rest): walking into it knocks it and the step's list of sounds names it",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "how": "W held, a walk",
-    "tried": [
-     {
-      "stoodAt": [
-       35.4,
-       37.1
-      ],
-      "metresOff": 1.27,
-      "put": true,
-      "knocked": true,
-      "stoppedAt": [
-       34.46,
-       35.85
-      ],
-      "metresOffAtTheEnd": 0.35,
-      "pace": "walk"
-     }
-    ],
-    "sound": {
-     "what": "knocked",
-     "thing": "N33",
-     "kind": "clang",
-     "name": "Bin",
-     "x": 34.5,
-     "z": 36.2
-    },
-    "bodyWasMetresOff": 0.01,
-    "stands": "on the floor",
-    "configLimit": 0.45,
-    "others": [],
-    "at": [
-     34.5,
-     36.2
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N3-throw",
-   "setting": "quest",
-   "what": "N3, Crate of empty bottles: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     10.83,
-     8.03
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Crate of empty bottles)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Crate of empty bottles)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N3",
-     "kind": "shatter",
-     "name": "Crate of empty bottles",
-     "x": 11.89,
-     "z": 9.09
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.5,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     11.3,
-     8.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N7-throw",
-   "setting": "quest",
-   "what": "N7, Stack of paint tins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     38.23,
-     7.23
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Stack of paint tins)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Stack of paint tins)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N7",
-     "kind": "clatter",
-     "name": "Stack of paint tins",
-     "x": 40.88,
-     "z": 9.88
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 3.75,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     38.7,
-     7.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N10-throw",
-   "setting": "quest",
-   "what": "N10, Mugs on the table: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     46.05,
-     3.75
-    ],
-    "from": 1.25,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Mugs on the table)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Mugs on the table)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N10",
-     "kind": "shatter",
-     "name": "Mugs on the table",
-     "x": 45.78,
-     "z": 10.49
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 6.75,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     46,
-     5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N12-throw",
-   "setting": "quest",
-   "what": "N12, Cleaning cart: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     15.55,
-     11.25
-    ],
-    "from": 0.7,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Cleaning cart)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Cleaning cart)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N12",
-     "kind": "clatter",
-     "name": "Cleaning cart",
-     "x": 15.62,
-     "z": 10.2
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     15.6,
-     10.55
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N16-throw",
-   "setting": "quest",
-   "what": "N16, Table of helmets: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     10.43,
-     29.17
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Table of helmets)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Table of helmets)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N16",
-     "kind": "clang",
-     "name": "Table of helmets",
-     "x": 12.98,
-     "z": 26.62
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 3.61,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     10.9,
-     28.7
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N21-throw",
-   "setting": "quest",
-   "what": "N21, Drinks trolley from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     26.43,
-     28.13
-    ],
-    "from": 0.67,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Drinks trolley from the reception)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Drinks trolley from the reception)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N21",
-     "kind": "shatter",
-     "name": "Drinks trolley from the reception",
-     "x": 28.13,
-     "z": 29.83
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 2.4,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     26.9,
-     28.6
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N26-throw",
-   "setting": "quest",
-   "what": "N26, Drinks table from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     43.35,
-     38.55
-    ],
-    "from": 0.7,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Drinks table from the reception)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Drinks table from the reception)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N26",
-     "kind": "shatter",
-     "name": "Drinks table from the reception",
-     "x": 43.45,
-     "z": 39.9
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.35,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     43.4,
-     39.25
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N29-throw",
-   "setting": "quest",
-   "what": "N29, Donation box full of coins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     25.74,
-     33.78
-    ],
-    "from": 0.76,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Donation box full of coins)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Donation box full of coins)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N29",
-     "kind": "clatter",
-     "name": "Donation box full of coins",
-     "x": 25.41,
-     "z": 34.78
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     25.5,
-     34.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "N31-throw",
-   "setting": "quest",
-   "what": "N31, Mugs on the shelf: a click picks it up, a click throws it, it lands, and the list names it where it landed",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "wait": 1,
-    "stoodAt": [
-     25.05,
-     38.85
-    ],
-    "from": 0.65,
-    "put": true,
-    "sawPrompt": true,
-    "prompt": "Click: pick up (Mugs on the shelf)",
-    "promptNamesIt": true,
-    "inHand": true,
-    "promptInHand": "Click: throw (Mugs on the shelf)",
-    "promptInHandNamesIt": true,
-    "landed": {
-     "what": "landed",
-     "thing": "N31",
-     "kind": "shatter",
-     "name": "Mugs on the shelf",
-     "x": 25.13,
-     "z": 39.9
-    },
-    "handEmpty": true,
-    "flewSeconds": 1,
-    "metresFromThePlayer": 1.05,
-    "landedOnTheFloorPlan": true,
-    "at": [
-     25.1,
-     39.5
-    ],
-    "tries": 1
-   },
-   "commit": "1f6d7f3"
-  },
-  {
-   "kind": "makers",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of the noise makers",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 2
-   },
-   "commit": "1f6d7f3"
-  },
-  {
    "kind": "prompts",
    "id": "light-off-S1",
    "setting": "quest",
@@ -93902,6 +91981,3839 @@
     "nights": 14
    },
    "commit": "184041d"
+  },
+  {
+   "kind": "dawn",
+   "id": "win",
+   "setting": "quest",
+   "what": "a night that reaches six o'clock ends in the win (three faults fixed, the chain drops), and goes back to the title with one line on the night; the walking by the scripted player (?mode=bot, careful, speed 240)",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "player": "the scripted player, careful",
+    "speed": 240,
+    "night": {
+     "firstStepOnRecord": 4,
+     "lastStep": 719.75,
+     "over": true,
+     "result": {
+      "win": true,
+      "reason": "dawn",
+      "caughtBy": null,
+      "endT": 719.75,
+      "jobs": [
+       "J4",
+       "J9",
+       "J7"
+      ],
+      "faultsAtEnd": [],
+      "jobsFixed": 3,
+      "hides": 4,
+      "lightsOn": 0,
+      "bumps": 0,
+      "chases": [
+       0,
+       0,
+       1
+      ],
+      "closeCalls": 0
+     },
+     "picturesDrawn": 194
+    },
+    "hours": [
+     {
+      "hour": 1,
+      "t": 120
+     },
+     {
+      "hour": 2,
+      "t": 240
+     },
+     {
+      "hour": 3,
+      "t": 360
+     },
+     {
+      "hour": 4,
+      "t": 480
+     },
+     {
+      "hour": 5,
+      "t": 600
+     }
+    ],
+    "dawnSound": [
+     {
+      "chain": true
+     }
+    ],
+    "faults": [
+     {
+      "code": "J4",
+      "brokeAt": 35.75,
+      "fixedAt": 73
+     },
+     {
+      "code": "J9",
+      "brokeAt": 283.75,
+      "fixedAt": 322.5
+     },
+     {
+      "code": "J7",
+      "brokeAt": 522,
+      "fixedAt": 559.25
+     }
+    ],
+    "looksAtTheFault": [
+     {
+      "job": "J4",
+      "stepsFixing": 24,
+      "metresFromTheThing": 1.27,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J9",
+      "stepsFixing": 7,
+      "metresFromTheThing": 1.28,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J7",
+      "stepsFixing": 11,
+      "metresFromTheThing": 1.29,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     }
+    ],
+    "frames": [
+     {
+      "seconds": 0,
+      "brightness": 23.7,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 0.5,
+      "brightness": 23.7,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1,
+      "brightness": 23.7,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1.5,
+      "brightness": 24.1,
+      "shareBrighterThan16": 0.17,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.036,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2,
+      "brightness": 24.3,
+      "shareBrighterThan16": 0.17,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.643,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2.5,
+      "brightness": 24.2,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3,
+      "brightness": 24.2,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3.5,
+      "brightness": 24.2,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4,
+      "brightness": 7.7,
+      "shareBrighterThan16": 0.089,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.71,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4.5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5.5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 6,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     }
+    ],
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.",
+     "readFromThePicture": true,
+     "brightness": 9.7,
+     "nights": [
+      {
+       "night": 1,
+       "seed": 1,
+       "win": true,
+       "reason": "dawn",
+       "caughtBy": null,
+       "endT": 719.75,
+       "clock": "6:00 AM",
+       "jobs": [
+        "J4",
+        "J9",
+        "J7"
+       ],
+       "jobsFixed": 3,
+       "order": [
+        "listener",
+        "statue",
+        "lamp"
+       ],
+       "shut": [
+        "H1",
+        "H4",
+        "H12",
+        "H14",
+        "H18",
+        "H19",
+        "H21"
+       ],
+       "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+      }
+     ]
+    },
+    "chain": {
+     "atTheFirstFrame": {
+      "drawn": true,
+      "y": 1.15
+     },
+     "atTheLastFrame": {
+      "drawn": true,
+      "y": 0.05
+     },
+     "partsMoved": 0
+    },
+    "ok": {
+     "reachesSix": true,
+     "theHours": true,
+     "theChain": true,
+     "theWords": true,
+     "theTitle": true
+    },
+    "end": "dawn",
+    "nightsTriedBefore": []
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "dawn",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the dawn",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "knock",
+   "setting": "quest",
+   "what": "the Listener awake, N1 (Pallet jack) knocked: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "thing": {
+     "code": "N1",
+     "name": "Pallet jack",
+     "kind": "clang",
+     "room": "dock",
+     "at": [
+      9.3,
+      7
+     ],
+     "reach": "next",
+     "reachMetres": 25,
+     "walkFromItsWakingPlace": 17.4,
+     "straightFromItsWakingPlace": 16.1
+    },
+    "how": "W held, a walk, then still",
+    "arrivedAfterSeconds": 2.75,
+    "secondsTheWalkTakesAtItsSpeed": 5.69,
+    "nearestItCameToThePlace": 0.16,
+    "nearestItCameToThePlayer": 0.15,
+    "inTheQuietNightAtThatStep": {
+     "fromThePlace": 12.31,
+     "mode": "patrol"
+    },
+    "nearestInTheQuietNight": 12.24,
+    "speedOnTheWay": 4.93,
+    "speedsOnTheWay": [
+     4.83,
+     4.88,
+     4.9,
+     4.92,
+     4.93,
+     4.99,
+     5
+    ],
+    "modes": [
+     "hunt",
+     "search",
+     "patrol"
+    ],
+    "modesInTheQuietNight": [
+     "patrol"
+    ],
+    "musicStepsOnTheWay": 12,
+    "secondsWatchedAfterItArrived": 6,
+    "caught": false,
+    "result": null,
+    "ok": {
+     "theNoise": true,
+     "inReach": true,
+     "itComes": true,
+     "notInTheQuietNight": true,
+     "atItsSpeed": true,
+     "stingAndHuntStartsInTheStepOfTheKnock": true
+    },
+    "whichSpeed": "charge (5 m/s)",
+    "stingHeldTo": {
+     "metresOnFoot": 14.8,
+     "within": 30,
+     "how": "my own walk over the walking grid from the place of the noise to the Listener, never less than the straight line (the lead, Dec 12, 3:20 AM MT: the kit's 30 m is the distance on foot)"
+    },
+    "still": {
+     "playersLastSoundAtStep": 1,
+     "stepsWithinAMetreLaterThanTheKitsSeconds": 18,
+     "firstStepWithinAMetre": 11
+    },
+    "noise": {
+     "wokeAt": 30,
+     "itWokeAt": [
+      24.38,
+      3.31
+     ],
+     "stoodAt": [
+      9.25,
+      5.75
+     ],
+     "sound": {
+      "what": "knocked",
+      "thing": "N1",
+      "kind": "clang",
+      "name": "Pallet jack",
+      "x": 9.3,
+      "z": 7
+     },
+     "atTheNoise": {
+      "t": 30.5,
+      "listenerAt": [
+       22.88,
+       3.95
+      ],
+      "mode": "hunt",
+      "straightMetres": 13.92,
+      "walkingMetres": 14.8,
+      "reachMetres": 25,
+      "playerPace": "walk"
+     },
+     "place": [
+      9.3,
+      7
+     ],
+     "playerSoundsAfterIt": [
+      "steps"
+     ],
+     "howTheHuntBegan": {
+      "stingAtStep": 0,
+      "huntStartsAtStep": 0,
+      "firstStepInHunt": 0,
+      "firstMusicAtStep": -1,
+      "playersSoundsBeforeTheNoise": [
+       "steps"
+      ],
+      "modesBeforeTheNoise": [
+       "patrol"
+      ]
+     }
+    },
+    "everySecond": {
+     "what": "[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]",
+     "withTheNoise": [
+      [
+       0,
+       22.88,
+       3.95,
+       "hunt",
+       13.92,
+       13.86,
+       null
+      ],
+      [
+       4,
+       18.12,
+       4.07,
+       "hunt",
+       9.29,
+       9.3,
+       4.83
+      ],
+      [
+       8,
+       13.27,
+       4.97,
+       "hunt",
+       4.46,
+       4.47,
+       5
+      ],
+      [
+       12,
+       9.45,
+       7.05,
+       "search",
+       0.16,
+       0.15,
+       2.79
+      ],
+      [
+       16,
+       8.25,
+       7.55,
+       "search",
+       1.19,
+       1.18,
+       0.7
+      ],
+      [
+       20,
+       9.15,
+       6.35,
+       "search",
+       0.67,
+       0.68,
+       1.5
+      ],
+      [
+       24,
+       9.69,
+       5.9,
+       "search",
+       1.17,
+       1.18,
+       1.51
+      ],
+      [
+       28,
+       10.15,
+       7.31,
+       "search",
+       0.9,
+       0.9,
+       1.49
+      ],
+      [
+       32,
+       10.75,
+       8.55,
+       "search",
+       2.12,
+       2.11,
+       1.02
+      ],
+      [
+       36,
+       9.58,
+       7.63,
+       "search",
+       0.69,
+       0.67,
+       1.51
+      ],
+      [
+       40,
+       8.43,
+       6.68,
+       "search",
+       0.93,
+       0.93,
+       1.46
+      ],
+      [
+       44,
+       7.38,
+       5.68,
+       "search",
+       2.33,
+       2.34,
+       1.48
+      ],
+      [
+       48,
+       7.7,
+       5.25,
+       "search",
+       2.37,
+       2.38,
+       1.52
+      ],
+      [
+       52,
+       8.82,
+       5.25,
+       "patrol",
+       1.81,
+       1.83,
+       0
+      ],
+      [
+       56,
+       7.62,
+       7.24,
+       "patrol",
+       1.7,
+       1.7,
+       1.81
+      ],
+      [
+       60,
+       6.58,
+       8.71,
+       "patrol",
+       3.21,
+       3.21,
+       1.81
+      ],
+      [
+       64,
+       6.44,
+       10.25,
+       "patrol",
+       4.33,
+       4.32,
+       1.79
+      ],
+      [
+       68,
+       7.4,
+       11.76,
+       "patrol",
+       5.13,
+       5.11,
+       1.77
+      ],
+      [
+       72,
+       8.41,
+       13.24,
+       "patrol",
+       6.3,
+       6.29,
+       1.79
+      ],
+      [
+       76,
+       9.33,
+       14.78,
+       "patrol",
+       7.78,
+       7.76,
+       1.82
+      ]
+     ],
+     "quietNight": [
+      [
+       0,
+       23.86,
+       4.04,
+       "patrol",
+       14.86,
+       14.71,
+       null
+      ],
+      [
+       4,
+       22.64,
+       5.33,
+       "patrol",
+       13.44,
+       13.4,
+       1.76
+      ],
+      [
+       8,
+       21.93,
+       6.98,
+       "patrol",
+       12.63,
+       12.74,
+       1.77
+      ],
+      [
+       12,
+       21.55,
+       8.69,
+       "patrol",
+       12.37,
+       12.65,
+       1.8
+      ],
+      [
+       16,
+       21.06,
+       10.41,
+       "patrol",
+       12.24,
+       12.7,
+       1.8
+      ],
+      [
+       20,
+       20.95,
+       11.35,
+       "patrol",
+       12.44,
+       12.97,
+       0
+      ],
+      [
+       24,
+       20.95,
+       11.35,
+       "patrol",
+       12.44,
+       12.97,
+       0
+      ],
+      [
+       28,
+       22.29,
+       11.45,
+       "patrol",
+       13.73,
+       14.23,
+       1.8
+      ],
+      [
+       32,
+       24.09,
+       11.53,
+       "patrol",
+       15.47,
+       15.93,
+       1.81
+      ],
+      [
+       36,
+       25.82,
+       11.98,
+       "patrol",
+       17.25,
+       17.7,
+       1.79
+      ],
+      [
+       40,
+       27.61,
+       12.05,
+       "patrol",
+       18.99,
+       19.41,
+       1.8
+      ],
+      [
+       44,
+       29.32,
+       12.5,
+       "patrol",
+       20.76,
+       21.17,
+       1.79
+      ],
+      [
+       48,
+       30.46,
+       13.86,
+       "patrol",
+       22.24,
+       22.71,
+       1.81
+      ],
+      [
+       52,
+       31.94,
+       14.88,
+       "patrol",
+       23.97,
+       24.46,
+       1.8
+      ],
+      [
+       56,
+       33.6,
+       15.57,
+       "patrol",
+       25.77,
+       26.26,
+       1.78
+      ],
+      [
+       60,
+       35.34,
+       16.02,
+       "patrol",
+       27.56,
+       28.04,
+       1.8
+      ],
+      [
+       64,
+       36.83,
+       16.99,
+       "patrol",
+       29.29,
+       29.78,
+       1.79
+      ],
+      [
+       68,
+       38.26,
+       18.06,
+       "patrol",
+       31,
+       31.51,
+       1.81
+      ],
+      [
+       72,
+       39.66,
+       19.19,
+       "patrol",
+       32.72,
+       33.25,
+       1.81
+      ],
+      [
+       76,
+       40.99,
+       20.4,
+       "patrol",
+       34.41,
+       34.96,
+       1.82
+      ]
+     ]
+    },
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "knock-not-taken",
+   "setting": "quest",
+   "what": "the Listener awake, N1 knocked: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "thing": "N1",
+    "itCame": true,
+    "playersLastSoundAtStep": 1,
+    "stepsWithinAMetreLaterThanTheKitsSeconds": 18,
+    "firstStepWithinAMetre": 11,
+    "playerSoundsAfterTheNoise": [
+     "steps"
+    ],
+    "secondsWatchedAfterItArrived": 6,
+    "nearestItCameToThePlayer": 0.15,
+    "caught": false,
+    "result": null
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "throw",
+   "setting": "quest",
+   "what": "the Listener awake, N3 (Crate of empty bottles) thrown: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "thing": {
+     "code": "N3",
+     "name": "Crate of empty bottles",
+     "kind": "shatter",
+     "room": "dock",
+     "at": [
+      11.3,
+      8.5
+     ],
+     "reach": "next",
+     "reachMetres": 25,
+     "walkFromItsWakingPlace": 17.6,
+     "straightFromItsWakingPlace": 14.7
+    },
+    "how": "a click, turned with put, a click, then still",
+    "arrivedAfterSeconds": 3.5,
+    "secondsTheWalkTakesAtItsSpeed": 7.42,
+    "nearestItCameToThePlace": 0.21,
+    "nearestItCameToThePlayer": 2.25,
+    "inTheQuietNightAtThatStep": {
+     "fromThePlace": 16.77,
+     "mode": "patrol"
+    },
+    "nearestInTheQuietNight": 16.77,
+    "speedOnTheWay": 4.96,
+    "speedsOnTheWay": [
+     4.78,
+     4.8,
+     4.82,
+     4.92,
+     4.95,
+     4.96,
+     4.97,
+     4.98,
+     4.99,
+     5.01,
+     5.03
+    ],
+    "modes": [
+     "hunt",
+     "search",
+     "patrol"
+    ],
+    "modesInTheQuietNight": [
+     "patrol"
+    ],
+    "musicStepsOnTheWay": 15,
+    "secondsWatchedAfterItArrived": 6,
+    "caught": false,
+    "result": null,
+    "ok": {
+     "theNoise": true,
+     "inReach": true,
+     "itComes": true,
+     "notInTheQuietNight": true,
+     "atItsSpeed": true,
+     "noStingAndNoHuntOfThePlayer": true,
+     "toThePlaceNotToThePlayer": true
+    },
+    "whichSpeed": "charge (5 m/s)",
+    "atItsNearestToThePlace": {
+     "fromThePlace": 0.21,
+     "fromThePlayer": 6.82
+    },
+    "still": {
+     "playersLastSoundAtStep": -1,
+     "stepsWithinAMetreLaterThanTheKitsSeconds": 0,
+     "firstStepWithinAMetre": null
+    },
+    "noise": {
+     "wokeAt": 30,
+     "itWokeAt": [
+      24.38,
+      3.31
+     ],
+     "stoodAt": [
+      11.25,
+      7.75
+     ],
+     "sound": {
+      "what": "landed",
+      "thing": "N3",
+      "kind": "shatter",
+      "name": "Crate of empty bottles",
+      "x": 4.5,
+      "z": 7.75
+     },
+     "atTheNoise": {
+      "t": 31,
+      "listenerAt": [
+       22.13,
+       4.02
+      ],
+      "mode": "hunt",
+      "straightMetres": 18.02,
+      "walkingMetres": 19.3,
+      "reachMetres": 25,
+      "playerPace": "still"
+     },
+     "place": [
+      4.5,
+      7.75
+     ],
+     "prompt": "Click: pick up bottles (Crate of empty bottles)",
+     "promptInHand": "Click: throw bottles (Crate of empty bottles)",
+     "clearRunMetres": 9,
+     "playerSoundsAfterIt": [],
+     "howTheHuntBegan": {
+      "stingAtStep": null,
+      "huntStartsAtStep": null,
+      "firstStepInHunt": 0,
+      "firstMusicAtStep": -3,
+      "playersSoundsBeforeTheNoise": [],
+      "modesBeforeTheNoise": [
+       "patrol"
+      ]
+     }
+    },
+    "everySecond": {
+     "what": "[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]",
+     "withTheNoise": [
+      [
+       0,
+       22.13,
+       4.02,
+       "hunt",
+       18.02,
+       11.5,
+       null
+      ],
+      [
+       4,
+       17.4,
+       4.32,
+       "hunt",
+       13.35,
+       7.04,
+       4.96
+      ],
+      [
+       8,
+       12.52,
+       5.04,
+       "hunt",
+       8.47,
+       2.99,
+       4.97
+      ],
+      [
+       12,
+       7.97,
+       6.96,
+       "hunt",
+       3.56,
+       3.37,
+       5.01
+      ],
+      [
+       16,
+       4.25,
+       7.95,
+       "search",
+       0.32,
+       7,
+       0.72
+      ],
+      [
+       20,
+       2.75,
+       8.05,
+       "search",
+       1.78,
+       8.51,
+       1.53
+      ],
+      [
+       24,
+       3.56,
+       7.3,
+       "search",
+       1.04,
+       7.7,
+       1.48
+      ],
+      [
+       28,
+       4.52,
+       7.22,
+       "search",
+       0.53,
+       6.75,
+       1.53
+      ],
+      [
+       32,
+       5.56,
+       8.27,
+       "search",
+       1.18,
+       5.71,
+       1.46
+      ],
+      [
+       36,
+       5.68,
+       8.78,
+       "search",
+       1.57,
+       5.66,
+       1.53
+      ],
+      [
+       40,
+       4.37,
+       8.1,
+       "search",
+       0.37,
+       6.89,
+       1.52
+      ],
+      [
+       44,
+       2.98,
+       7.57,
+       "search",
+       1.53,
+       8.27,
+       1.5
+      ],
+      [
+       48,
+       1.64,
+       6.9,
+       "search",
+       2.98,
+       9.65,
+       1.5
+      ],
+      [
+       52,
+       1.12,
+       6.45,
+       "search",
+       3.62,
+       10.21,
+       1.48
+      ],
+      [
+       56,
+       2.25,
+       6.45,
+       "patrol",
+       2.6,
+       9.09,
+       0
+      ],
+      [
+       60,
+       3.52,
+       7.72,
+       "patrol",
+       0.98,
+       7.73,
+       1.81
+      ],
+      [
+       64,
+       4.74,
+       9.04,
+       "patrol",
+       1.31,
+       6.64,
+       1.75
+      ],
+      [
+       68,
+       5.97,
+       10.32,
+       "patrol",
+       2.96,
+       5.87,
+       1.79
+      ],
+      [
+       72,
+       7.26,
+       11.57,
+       "patrol",
+       4.71,
+       5.52,
+       1.81
+      ],
+      [
+       76,
+       8.28,
+       13.05,
+       "patrol",
+       6.51,
+       6.08,
+       1.82
+      ],
+      [
+       80,
+       9.18,
+       14.6,
+       "patrol",
+       8.3,
+       7.16,
+       1.76
+      ],
+      [
+       84,
+       10.02,
+       16.17,
+       "patrol",
+       10.07,
+       8.51,
+       1.78
+      ]
+     ],
+     "quietNight": [
+      [
+       0,
+       23.21,
+       4.66,
+       "patrol",
+       18.96,
+       12.35,
+       null
+      ],
+      [
+       4,
+       22.3,
+       6.16,
+       "patrol",
+       17.87,
+       11.16,
+       1.78
+      ],
+      [
+       8,
+       21.55,
+       7.79,
+       "patrol",
+       17.05,
+       10.3,
+       1.75
+      ],
+      [
+       12,
+       21.37,
+       9.56,
+       "patrol",
+       16.97,
+       10.28,
+       1.78
+      ],
+      [
+       16,
+       20.96,
+       11.3,
+       "patrol",
+       16.84,
+       10.34,
+       1.81
+      ],
+      [
+       20,
+       20.95,
+       11.35,
+       "patrol",
+       16.84,
+       10.35,
+       0
+      ],
+      [
+       24,
+       21.39,
+       11.42,
+       "patrol",
+       17.28,
+       10.78,
+       1.78
+      ],
+      [
+       28,
+       23.19,
+       11.45,
+       "patrol",
+       19.05,
+       12.5,
+       1.8
+      ],
+      [
+       32,
+       24.94,
+       11.81,
+       "patrol",
+       20.84,
+       14.28,
+       1.81
+      ],
+      [
+       36,
+       26.71,
+       12.05,
+       "patrol",
+       22.62,
+       16.05,
+       1.8
+      ],
+      [
+       40,
+       28.49,
+       12.15,
+       "patrol",
+       24.39,
+       17.79,
+       1.77
+      ],
+      [
+       44,
+       29.87,
+       13.19,
+       "patrol",
+       25.95,
+       19.4,
+       1.82
+      ],
+      [
+       48,
+       31.18,
+       14.4,
+       "patrol",
+       27.5,
+       21.01,
+       1.81
+      ],
+      [
+       52,
+       32.76,
+       15.25,
+       "patrol",
+       29.24,
+       22.78,
+       1.79
+      ],
+      [
+       56,
+       34.46,
+       15.82,
+       "patrol",
+       31.03,
+       24.57,
+       1.78
+      ],
+      [
+       60,
+       36.02,
+       16.59,
+       "patrol",
+       32.74,
+       26.3,
+       1.78
+      ],
+      [
+       64,
+       37.6,
+       17.45,
+       "patrol",
+       34.49,
+       28.08,
+       1.78
+      ],
+      [
+       68,
+       38.99,
+       18.59,
+       "patrol",
+       36.15,
+       29.78,
+       1.8
+      ],
+      [
+       72,
+       40.31,
+       19.81,
+       "patrol",
+       37.79,
+       31.46,
+       1.81
+      ],
+      [
+       76,
+       41.62,
+       21.04,
+       "patrol",
+       39.43,
+       33.15,
+       1.81
+      ],
+      [
+       80,
+       42.92,
+       22.26,
+       "patrol",
+       41.07,
+       34.84,
+       1.81
+      ],
+      [
+       84,
+       43.91,
+       23.65,
+       "patrol",
+       42.5,
+       36.32,
+       1.78
+      ]
+     ]
+    },
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "throw-not-taken",
+   "setting": "quest",
+   "what": "the Listener awake, N3 thrown: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)",
+   "result": "NOT TESTED",
+   "measured": {},
+   "why": "the Listener went to the place of the noise and was never within a metre of the player (nearest 2.25 m); not caught",
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "lure",
+   "setting": "quest",
+   "what": "the Listener awake, N8 (Radio on the bench) set going with E: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "thing": {
+     "code": "N8",
+     "name": "Radio on the bench",
+     "kind": "lure",
+     "room": "workshop",
+     "at": [
+      32,
+      0.55
+     ],
+     "soundsForSeconds": 15,
+     "reach": "next",
+     "reachMetres": 25,
+     "walkFromItsWakingPlace": null,
+     "straightFromItsWakingPlace": 7.5
+    },
+    "how": "E, then still",
+    "arrivedAfterSeconds": 3.25,
+    "secondsTheWalkTakesAtItsSpeed": 3.58,
+    "nearestItCameToThePlace": 0.93,
+    "nearestItCameToThePlayer": 0.26,
+    "inTheQuietNightAtThatStep": {
+     "fromThePlace": 13.25,
+     "mode": "patrol"
+    },
+    "nearestInTheQuietNight": 8.47,
+    "speedOnTheWay": 2.58,
+    "speedsOnTheWay": [
+     2.51,
+     2.52,
+     2.54,
+     2.57,
+     2.58,
+     2.59,
+     2.6,
+     2.61,
+     2.62
+    ],
+    "modes": [
+     "hunt",
+     "search"
+    ],
+    "modesInTheQuietNight": [
+     "patrol"
+    ],
+    "musicStepsOnTheWay": 14,
+    "secondsWatchedAfterItArrived": 6,
+    "caught": false,
+    "result": null,
+    "ok": {
+     "theNoise": true,
+     "inReach": true,
+     "itComes": true,
+     "notInTheQuietNight": true,
+     "atItsSpeed": true
+    },
+    "whichSpeed": "to a sound (2.6 m/s)",
+    "still": {
+     "playersLastSoundAtStep": -1,
+     "stepsWithinAMetreLaterThanTheKitsSeconds": 55,
+     "firstStepWithinAMetre": 13
+    },
+    "noise": {
+     "wokeAt": 30,
+     "itWokeAt": [
+      24.38,
+      3.31
+     ],
+     "stoodAt": [
+      31.55,
+      1.25
+     ],
+     "sound": {
+      "what": "lure starts",
+      "thing": "N8",
+      "name": "Radio on the bench",
+      "seconds": 15,
+      "x": 32,
+      "z": 0.55
+     },
+     "atTheNoise": {
+      "t": 30.25,
+      "listenerAt": [
+       25.07,
+       3.96
+      ],
+      "mode": "hunt",
+      "straightMetres": 7.72,
+      "walkingMetres": 9.3,
+      "reachMetres": 25,
+      "playerPace": "still"
+     },
+     "place": [
+      32,
+      0.55
+     ],
+     "prompt": "E: set it going (Radio on the bench)",
+     "playerSoundsAfterIt": [],
+     "howTheHuntBegan": {
+      "stingAtStep": null,
+      "huntStartsAtStep": null,
+      "firstStepInHunt": 0,
+      "firstMusicAtStep": 0,
+      "playersSoundsBeforeTheNoise": [],
+      "modesBeforeTheNoise": [
+       "patrol"
+      ]
+     }
+    },
+    "everySecond": {
+     "what": "[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]",
+     "withTheNoise": [
+      [
+       0,
+       25.07,
+       3.96,
+       "hunt",
+       7.72,
+       7.02,
+       null
+      ],
+      [
+       4,
+       27.58,
+       4.53,
+       "hunt",
+       5.95,
+       5.15,
+       2.58
+      ],
+      [
+       8,
+       30.02,
+       4.69,
+       "hunt",
+       4.59,
+       3.76,
+       2.54
+      ],
+      [
+       12,
+       31.31,
+       2.53,
+       "hunt",
+       2.1,
+       1.3,
+       2.59
+      ],
+      [
+       16,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       20,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       24,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       28,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       32,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       36,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       40,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       44,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       48,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       52,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       56,
+       31.75,
+       1.45,
+       "search",
+       0.93,
+       0.28,
+       0
+      ],
+      [
+       60,
+       31.38,
+       1.45,
+       "search",
+       1.09,
+       0.26,
+       1.48
+      ],
+      [
+       64,
+       30.83,
+       1.75,
+       "search",
+       1.68,
+       0.88,
+       1.52
+      ],
+      [
+       68,
+       32.02,
+       1.72,
+       "search",
+       1.17,
+       0.66,
+       1.53
+      ]
+     ],
+     "quietNight": [
+      [
+       0,
+       24.13,
+       3.68,
+       "patrol",
+       8.47,
+       7.81,
+       null
+      ],
+      [
+       4,
+       22.86,
+       4.95,
+       "patrol",
+       10.14,
+       9.44,
+       1.82
+      ],
+      [
+       8,
+       22.12,
+       6.58,
+       "patrol",
+       11.57,
+       10.83,
+       1.83
+      ],
+      [
+       12,
+       21.55,
+       8.24,
+       "patrol",
+       12.97,
+       12.2,
+       1.8
+      ],
+      [
+       16,
+       21.22,
+       9.99,
+       "patrol",
+       14.33,
+       13.53,
+       1.82
+      ],
+      [
+       20,
+       20.95,
+       11.35,
+       "patrol",
+       15.45,
+       14.64,
+       0.2
+      ],
+      [
+       24,
+       20.95,
+       11.35,
+       "patrol",
+       15.45,
+       14.64,
+       0
+      ],
+      [
+       28,
+       21.84,
+       11.45,
+       "patrol",
+       14.9,
+       14.08,
+       1.8
+      ],
+      [
+       32,
+       23.64,
+       11.49,
+       "patrol",
+       13.77,
+       12.94,
+       1.81
+      ],
+      [
+       36,
+       25.38,
+       11.9,
+       "patrol",
+       13.14,
+       12.31,
+       1.8
+      ],
+      [
+       40,
+       27.16,
+       12.05,
+       "patrol",
+       12.48,
+       11.66,
+       1.8
+      ],
+      [
+       44,
+       28.91,
+       12.32,
+       "patrol",
+       12.17,
+       11.38,
+       1.81
+      ],
+      [
+       48,
+       30.14,
+       13.54,
+       "patrol",
+       13.12,
+       12.37,
+       1.77
+      ],
+      [
+       52,
+       31.56,
+       14.64,
+       "patrol",
+       14.1,
+       13.39,
+       1.8
+      ],
+      [
+       56,
+       33.18,
+       15.42,
+       "patrol",
+       14.92,
+       14.26,
+       1.81
+      ],
+      [
+       60,
+       34.9,
+       15.92,
+       "patrol",
+       15.64,
+       15.05,
+       1.8
+      ],
+      [
+       64,
+       36.43,
+       16.79,
+       "patrol",
+       16.83,
+       16.29,
+       1.82
+      ],
+      [
+       68,
+       37.94,
+       17.74,
+       "patrol",
+       18.19,
+       17.68,
+       1.79
+      ]
+     ]
+    },
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "lure-not-taken",
+   "setting": "quest",
+   "what": "the Listener awake, N8 set going with E: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "thing": "N8",
+    "itCame": true,
+    "playersLastSoundAtStep": -1,
+    "stepsWithinAMetreLaterThanTheKitsSeconds": 55,
+    "firstStepWithinAMetre": 13,
+    "playerSoundsAfterTheNoise": [],
+    "secondsWatchedAfterItArrived": 6,
+    "nearestItCameToThePlayer": 0.26,
+    "caught": false,
+    "result": null
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "answers",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the Listener's answers",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N1",
+   "setting": "quest",
+   "what": "N1, Pallet jack (clang, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.2,
+       6.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       9.28,
+       7.02
+      ],
+      "metresOffAtTheEnd": 0.03,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N1",
+     "kind": "clang",
+     "name": "Pallet jack",
+     "x": 9.3,
+     "z": 7
+    },
+    "bodyWasMetresOff": 0.03,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     9.3,
+     7
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N2",
+   "setting": "quest",
+   "what": "N2, Oil drum (clang, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       2.02,
+       8.61
+      ],
+      "metresOff": 1.31,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       1.19,
+       9.03
+      ],
+      "metresOffAtTheEnd": 0.38,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N2",
+     "kind": "clang",
+     "name": "Oil drum",
+     "x": 0.85,
+     "z": 9.2
+    },
+    "bodyWasMetresOff": 0.38,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     0.85,
+     9.2
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N3",
+   "setting": "quest",
+   "what": "N3, Crate of empty bottles (shatter, dock): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.4,
+       7.6
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       11.55,
+       8.85
+      ],
+      "metresOffAtTheEnd": 0.43,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N3",
+     "kind": "shatter",
+     "name": "Crate of empty bottles",
+     "x": 11.3,
+     "z": 8.5
+    },
+    "bodyWasMetresOff": 0.01,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     11.3,
+     8.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N4",
+   "setting": "quest",
+   "what": "N4, Tea chest of crockery (shatter, storage): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       21.45,
+       3.85
+      ],
+      "metresOff": 0.65,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       21.75,
+       3.85
+      ],
+      "metresOffAtTheEnd": 0.35,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N4",
+     "kind": "shatter",
+     "name": "Tea chest of crockery",
+     "x": 22.1,
+     "z": 3.85
+    },
+    "bodyWasMetresOff": 0.35,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     22.1,
+     3.85
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N5",
+   "setting": "quest",
+   "what": "N5, Picture frames leaning on a shelf (clatter, storage): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       19.7,
+       7.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       18.92,
+       6.32
+      ],
+      "metresOffAtTheEnd": 0.17,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N5",
+     "kind": "clatter",
+     "name": "Picture frames leaning on a shelf",
+     "x": 18.8,
+     "z": 6.2
+    },
+    "bodyWasMetresOff": 0.17,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     18.8,
+     6.2
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N6",
+   "setting": "quest",
+   "what": "N6, Tool trolley (clang, workshop): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       33.96,
+       6.34
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       32.97,
+       7.33
+      ],
+      "metresOffAtTheEnd": 0.33,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N6",
+     "kind": "clang",
+     "name": "Tool trolley",
+     "x": 33.2,
+     "z": 7.1
+    },
+    "bodyWasMetresOff": 0.17,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     33.2,
+     7.1
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N7",
+   "setting": "quest",
+   "what": "N7, Stack of paint tins (clatter, workshop): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       37.8,
+       6.8
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       38.53,
+       7.53
+      ],
+      "metresOffAtTheEnd": 0.24,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N7",
+     "kind": "clatter",
+     "name": "Stack of paint tins",
+     "x": 38.7,
+     "z": 7.7
+    },
+    "bodyWasMetresOff": 0.24,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     38.7,
+     7.7
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N8",
+   "setting": "quest",
+   "what": "N8, Radio on the bench (lure, workshop): E sets it going and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     32.05,
+     1.25
+    ],
+    "from": 0.7,
+    "how": "E",
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "E: set it going (Radio on the bench)",
+    "promptNamesIt": true,
+    "starts": {
+     "what": "lure starts",
+     "thing": "N8",
+     "name": "Radio on the bench",
+     "seconds": 15,
+     "x": 32,
+     "z": 0.55
+    },
+    "soundedSteps": 60,
+    "soundedSeconds": 15,
+    "wantedSeconds": 15,
+    "at": [
+     32,
+     0.55
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N9",
+   "setting": "quest",
+   "what": "N9, Chair (clatter, staff): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.3,
+       4.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       44.15,
+       4.95
+      ],
+      "metresOffAtTheEnd": 0.07,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N9",
+     "kind": "clatter",
+     "name": "Chair",
+     "x": 44.2,
+     "z": 5
+    },
+    "bodyWasMetresOff": 0.07,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     44.2,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N10",
+   "setting": "quest",
+   "what": "N10, Mugs on the table (shatter, staff): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       46.1,
+       2.55
+      ],
+      "metresOff": 2.45,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       46.04,
+       3.75
+      ],
+      "metresOffAtTheEnd": 1.25,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N10",
+     "kind": "shatter",
+     "name": "Mugs on the table",
+     "x": 46,
+     "z": 5
+    },
+    "bodyWasMetresOff": 1.25,
+    "stands": "on furniture",
+    "closestABodyCanStand": 1.25,
+    "configLimit": 1.4,
+    "others": [],
+    "at": [
+     46,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N11",
+   "setting": "quest",
+   "what": "N11, Loose floor grating (auto, plant): walking up to it sets it off and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       51.42,
+       6.32
+      ],
+      "metresOff": 1.67,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       52.43,
+       7.33
+      ],
+      "metresOffAtTheEnd": 0.24,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N11",
+     "kind": "auto",
+     "name": "Loose floor grating",
+     "x": 52.6,
+     "z": 7.5
+    },
+    "bodyWasMetresOff": 0.74,
+    "stands": "goes off by itself",
+    "configLimit": 0.9,
+    "others": [],
+    "at": [
+     52.6,
+     7.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N12",
+   "setting": "quest",
+   "what": "N12, Cleaning cart (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       15.46,
+       12.45
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       15.58,
+       11.25
+      ],
+      "metresOffAtTheEnd": 0.7,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N12",
+     "kind": "clatter",
+     "name": "Cleaning cart",
+     "x": 15.6,
+     "z": 10.55
+    },
+    "bodyWasMetresOff": 0.84,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     15.6,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N13",
+   "setting": "quest",
+   "what": "N13, Stacked chairs (clatter, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       25.66,
+       12.45
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.74,
+       11.35
+      ],
+      "metresOffAtTheEnd": 0.81,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N13",
+     "kind": "clatter",
+     "name": "Stacked chairs",
+     "x": 25.8,
+     "z": 10.55
+    },
+    "bodyWasMetresOff": 0.81,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     25.8,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N14",
+   "setting": "quest",
+   "what": "N14, Bucket under a drip (clang, corridor): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       56.3,
+       11.5
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       56.98,
+       10.82
+      ],
+      "metresOffAtTheEnd": 0.31,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N14",
+     "kind": "clang",
+     "name": "Bucket under a drip",
+     "x": 57.2,
+     "z": 10.6
+    },
+    "bodyWasMetresOff": 0.31,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     57.2,
+     10.6
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N15",
+   "setting": "quest",
+   "what": "N15, Rack of halberds (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       9.8,
+       25.2
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.7,
+       24.3
+      ],
+      "metresOffAtTheEnd": 0.01,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N15",
+     "kind": "clang",
+     "name": "Rack of halberds",
+     "x": 10.7,
+     "z": 24.3
+    },
+    "bodyWasMetresOff": 0.01,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.7,
+     24.3
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N16",
+   "setting": "quest",
+   "what": "N16, Table of helmets (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.14,
+       29.46
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.78,
+       28.82
+      ],
+      "metresOffAtTheEnd": 0.17,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N16",
+     "kind": "clang",
+     "name": "Table of helmets",
+     "x": 10.9,
+     "z": 28.7
+    },
+    "bodyWasMetresOff": 0.17,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.9,
+     28.7
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N17",
+   "setting": "quest",
+   "what": "N17, Shield leaning on the wall (clang, armour): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       6.08,
+       13.48
+      ],
+      "metresOff": 0.87,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       6.53,
+       13.93
+      ],
+      "metresOffAtTheEnd": 0.24,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N17",
+     "kind": "clang",
+     "name": "Shield leaning on the wall",
+     "x": 6.7,
+     "z": 14.1
+    },
+    "bodyWasMetresOff": 0.24,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     6.7,
+     14.1
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N18",
+   "setting": "quest",
+   "what": "N18, Mop bucket and wet-floor sign (clatter, sculpture): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       10.28,
+       30.48
+      ],
+      "metresOff": 0.87,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       10.89,
+       31.09
+      ],
+      "metresOffAtTheEnd": 0.01,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N18",
+     "kind": "clatter",
+     "name": "Mop bucket and wet-floor sign",
+     "x": 10.9,
+     "z": 31.1
+    },
+    "bodyWasMetresOff": 0.01,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     10.9,
+     31.1
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N19",
+   "setting": "quest",
+   "what": "N19, Plaster bust on a thin pedestal (shatter, sculpture): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       17.5,
+       33.9
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       18.14,
+       34.54
+      ],
+      "metresOffAtTheEnd": 0.37,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N19",
+     "kind": "shatter",
+     "name": "Plaster bust on a thin pedestal",
+     "x": 18.4,
+     "z": 34.8
+    },
+    "bodyWasMetresOff": 0.37,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     18.4,
+     34.8
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N20",
+   "setting": "quest",
+   "what": "N20, Table of specimen jars (shatter, hall): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       33.68,
+       26.85
+      ],
+      "metresOff": 2.05,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       33.75,
+       28.05
+      ],
+      "metresOffAtTheEnd": 0.85,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N20",
+     "kind": "shatter",
+     "name": "Table of specimen jars",
+     "x": 33.8,
+     "z": 28.9
+    },
+    "bodyWasMetresOff": 0.85,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.85,
+    "configLimit": 1,
+    "others": [],
+    "at": [
+     33.8,
+     28.9
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N21",
+   "setting": "quest",
+   "what": "N21, Drinks trolley from the reception (shatter, hall): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       26,
+       27.7
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       26.59,
+       28.29
+      ],
+      "metresOffAtTheEnd": 0.44,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N21",
+     "kind": "shatter",
+     "name": "Drinks trolley from the reception",
+     "x": 26.9,
+     "z": 28.6
+    },
+    "bodyWasMetresOff": 0.44,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     26.9,
+     28.6
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N22",
+   "setting": "quest",
+   "what": "N22, Amphora on a stand (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.44,
+       20.06
+      ],
+      "metresOff": 1.07,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       44.03,
+       19.47
+      ],
+      "metresOffAtTheEnd": 0.24,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N22",
+     "kind": "shatter",
+     "name": "Amphora on a stand",
+     "x": 44.2,
+     "z": 19.3
+    },
+    "bodyWasMetresOff": 0.24,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     44.2,
+     19.3
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N23",
+   "setting": "quest",
+   "what": "N23, Table of clay pots (shatter, antiq): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       49.9,
+       28
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       49.05,
+       28.85
+      ],
+      "metresOffAtTheEnd": 0.07,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N23",
+     "kind": "shatter",
+     "name": "Table of clay pots",
+     "x": 49,
+     "z": 28.9
+    },
+    "bodyWasMetresOff": 0.07,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     49,
+     28.9
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N24",
+   "setting": "quest",
+   "what": "N24, Painting on an easel (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       42.51,
+       30.47
+      ],
+      "metresOff": 1.36,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       43.84,
+       30.91
+      ],
+      "metresOffAtTheEnd": 0.04,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N24",
+     "kind": "clatter",
+     "name": "Painting on an easel",
+     "x": 43.8,
+     "z": 30.9
+    },
+    "bodyWasMetresOff": 0.04,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     43.8,
+     30.9
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N25",
+   "setting": "quest",
+   "what": "N25, Rope posts (clatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       51.02,
+       31.96
+      ],
+      "metresOff": 1.65,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       51.18,
+       33.15
+      ],
+      "metresOffAtTheEnd": 0.45,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N25",
+     "kind": "clatter",
+     "name": "Rope posts",
+     "x": 51.2,
+     "z": 33.6
+    },
+    "bodyWasMetresOff": 0.45,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.45,
+    "configLimit": 0.6,
+    "others": [],
+    "at": [
+     51.2,
+     33.6
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N26",
+   "setting": "quest",
+   "what": "N26, Drinks table from the reception (shatter, paintings): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       43.26,
+       37.35
+      ],
+      "metresOff": 1.9,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       43.36,
+       38.55
+      ],
+      "metresOffAtTheEnd": 0.7,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N26",
+     "kind": "shatter",
+     "name": "Drinks table from the reception",
+     "x": 43.4,
+     "z": 39.25
+    },
+    "bodyWasMetresOff": 0.7,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.7,
+    "configLimit": 0.85,
+    "others": [],
+    "at": [
+     43.4,
+     39.25
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N27",
+   "setting": "quest",
+   "what": "N27, Bell on the ticket desk (lure, lobby): E sets it going and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     24.55,
+     32.15
+    ],
+    "from": 0.75,
+    "how": "E",
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "E: set it going (Bell on the ticket desk)",
+    "promptNamesIt": true,
+    "starts": {
+     "what": "lure starts",
+     "thing": "N27",
+     "name": "Bell on the ticket desk",
+     "seconds": 0.25,
+     "x": 24.5,
+     "z": 31.4
+    },
+    "soundedSteps": 1,
+    "soundedSeconds": 0.25,
+    "wantedSeconds": 0.25,
+    "at": [
+     24.5,
+     31.4
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N28",
+   "setting": "quest",
+   "what": "N28, Brochure stand (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       34.55,
+       33.15
+      ],
+      "metresOff": 1.35,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       34.55,
+       34.25
+      ],
+      "metresOffAtTheEnd": 0.25,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N28",
+     "kind": "clatter",
+     "name": "Brochure stand",
+     "x": 34.55,
+     "z": 34.5
+    },
+    "bodyWasMetresOff": 0.25,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     34.55,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N29",
+   "setting": "quest",
+   "what": "N29, Donation box full of coins (clatter, lobby): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       25.93,
+       33.21
+      ],
+      "metresOff": 1.36,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.54,
+       34.38
+      ],
+      "metresOffAtTheEnd": 0.13,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N29",
+     "kind": "clatter",
+     "name": "Donation box full of coins",
+     "x": 25.5,
+     "z": 34.5
+    },
+    "bodyWasMetresOff": 0.13,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     25.5,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N30",
+   "setting": "quest",
+   "what": "N30, Office chair on wheels (clatter, office): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       24.25,
+       36.55
+      ],
+      "metresOff": 1.25,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       23.12,
+       36.55
+      ],
+      "metresOffAtTheEnd": 0.12,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N30",
+     "kind": "clatter",
+     "name": "Office chair on wheels",
+     "x": 23,
+     "z": 36.55
+    },
+    "bodyWasMetresOff": 0.12,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     23,
+     36.55
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N31",
+   "setting": "quest",
+   "what": "N31, Mugs on the shelf (shatter, office): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       24.96,
+       37.65
+      ],
+      "metresOff": 1.85,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       25.07,
+       38.85
+      ],
+      "metresOffAtTheEnd": 0.65,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N31",
+     "kind": "shatter",
+     "name": "Mugs on the shelf",
+     "x": 25.1,
+     "z": 39.5
+    },
+    "bodyWasMetresOff": 0.65,
+    "stands": "on furniture",
+    "closestABodyCanStand": 0.65,
+    "configLimit": 0.8,
+    "others": [],
+    "at": [
+     25.1,
+     39.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N32",
+   "setting": "quest",
+   "what": "N32, Hand dryer (auto, rest): walking up to it sets it off and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       37.98,
+       36.56
+      ],
+      "metresOff": 1.85,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       39.12,
+       36.33
+      ],
+      "metresOffAtTheEnd": 0.69,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N32",
+     "kind": "auto",
+     "name": "Hand dryer",
+     "x": 39.8,
+     "z": 36.2
+    },
+    "bodyWasMetresOff": 0.69,
+    "stands": "goes off by itself",
+    "configLimit": 0.9,
+    "others": [],
+    "at": [
+     39.8,
+     36.2
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N33",
+   "setting": "quest",
+   "what": "N33, Bin (clang, rest): walking into it knocks it and the step's list of sounds names it",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "how": "W held, a walk",
+    "tried": [
+     {
+      "stoodAt": [
+       35.4,
+       37.1
+      ],
+      "metresOff": 1.27,
+      "put": true,
+      "knocked": true,
+      "stoppedAt": [
+       34.48,
+       36.18
+      ],
+      "metresOffAtTheEnd": 0.03,
+      "pace": "walk"
+     }
+    ],
+    "sound": {
+     "what": "knocked",
+     "thing": "N33",
+     "kind": "clang",
+     "name": "Bin",
+     "x": 34.5,
+     "z": 36.2
+    },
+    "bodyWasMetresOff": 0.03,
+    "stands": "on the floor",
+    "configLimit": 0.45,
+    "others": [],
+    "at": [
+     34.5,
+     36.2
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N3-throw",
+   "setting": "quest",
+   "what": "N3, Crate of empty bottles: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     10.83,
+     8.03
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up bottles (Crate of empty bottles)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw bottles (Crate of empty bottles)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N3",
+     "kind": "shatter",
+     "name": "Crate of empty bottles",
+     "x": 11.89,
+     "z": 9.09
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 1.5,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     11.3,
+     8.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N7-throw",
+   "setting": "quest",
+   "what": "N7, Stack of paint tins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     38.23,
+     7.23
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up tins (Stack of paint tins)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw tins (Stack of paint tins)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N7",
+     "kind": "clatter",
+     "name": "Stack of paint tins",
+     "x": 40.88,
+     "z": 9.88
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 3.75,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     38.7,
+     7.7
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N10-throw",
+   "setting": "quest",
+   "what": "N10, Mugs on the table: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     46.05,
+     3.75
+    ],
+    "from": 1.25,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up mugs (Mugs on the table)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw mugs (Mugs on the table)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N10",
+     "kind": "shatter",
+     "name": "Mugs on the table",
+     "x": 45.78,
+     "z": 10.49
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 6.75,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     46,
+     5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N12-throw",
+   "setting": "quest",
+   "what": "N12, Cleaning cart: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     15.55,
+     11.25
+    ],
+    "from": 0.7,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up spray bottles (Cleaning cart)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw spray bottles (Cleaning cart)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N12",
+     "kind": "clatter",
+     "name": "Cleaning cart",
+     "x": 15.62,
+     "z": 10.2
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     15.6,
+     10.55
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N16-throw",
+   "setting": "quest",
+   "what": "N16, Table of helmets: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     10.43,
+     29.17
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up a gauntlet (Table of helmets)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw a gauntlet (Table of helmets)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N16",
+     "kind": "clang",
+     "name": "Table of helmets",
+     "x": 12.98,
+     "z": 26.62
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 3.61,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     10.9,
+     28.7
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N21-throw",
+   "setting": "quest",
+   "what": "N21, Drinks trolley from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     26.43,
+     28.13
+    ],
+    "from": 0.67,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up bottles and glasses (Drinks trolley from the reception)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw bottles and glasses (Drinks trolley from the reception)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N21",
+     "kind": "shatter",
+     "name": "Drinks trolley from the reception",
+     "x": 28.13,
+     "z": 29.83
+    },
+    "handEmpty": true,
+    "flewSeconds": 0.75,
+    "metresFromThePlayer": 2.4,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     26.9,
+     28.6
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N26-throw",
+   "setting": "quest",
+   "what": "N26, Drinks table from the reception: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     43.35,
+     38.55
+    ],
+    "from": 0.7,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up glasses (Drinks table from the reception)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw glasses (Drinks table from the reception)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N26",
+     "kind": "shatter",
+     "name": "Drinks table from the reception",
+     "x": 43.45,
+     "z": 39.9
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.35,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     43.4,
+     39.25
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N29-throw",
+   "setting": "quest",
+   "what": "N29, Donation box full of coins: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     25.74,
+     33.78
+    ],
+    "from": 0.76,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up coins (Donation box full of coins)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw coins (Donation box full of coins)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N29",
+     "kind": "clatter",
+     "name": "Donation box full of coins",
+     "x": 25.41,
+     "z": 34.78
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     25.5,
+     34.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "N31-throw",
+   "setting": "quest",
+   "what": "N31, Mugs on the shelf: a click picks it up, a click throws it, it lands, and the list names it where it landed",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "wait": 1,
+    "stoodAt": [
+     25.05,
+     38.85
+    ],
+    "from": 0.65,
+    "put": true,
+    "sawPrompt": true,
+    "prompt": "Click: pick up mugs (Mugs on the shelf)",
+    "promptNamesIt": true,
+    "inHand": true,
+    "promptInHand": "Click: throw mugs (Mugs on the shelf)",
+    "promptInHandNamesIt": true,
+    "landed": {
+     "what": "landed",
+     "thing": "N31",
+     "kind": "shatter",
+     "name": "Mugs on the shelf",
+     "x": 25.13,
+     "z": 39.9
+    },
+    "handEmpty": true,
+    "flewSeconds": 1,
+    "metresFromThePlayer": 1.05,
+    "landedOnTheFloorPlan": true,
+    "at": [
+     25.1,
+     39.5
+    ],
+    "tries": 1
+   },
+   "commit": "45f8a0b"
+  },
+  {
+   "kind": "makers",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the noise makers",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "45f8a0b"
   }
  ],
  "run": {
@@ -94488,7 +96400,7 @@
      "wait": 1,
      "what": "knocks and lures",
      "restarts": 2,
-     "endedAt": 21,
+     "endedAt": 22.5,
      "over": false
     },
     {
@@ -94497,11 +96409,11 @@
      "wait": 1,
      "what": "throws",
      "restarts": 0,
-     "endedAt": 18.75,
+     "endedAt": 19,
      "over": false
     }
    ],
-   "commit": "1f6d7f3",
+   "commit": "45f8a0b",
    "pass": 43,
    "fail": 0,
    "notTested": 0
@@ -94864,6 +96776,27 @@
    "pass": 13,
    "fail": 0,
    "notTested": 0
+  },
+  "dawn@quest": {
+   "setting": "quest",
+   "seedsTried": [
+    1
+   ],
+   "player": "careful",
+   "speed": 240,
+   "commit": "45f8a0b",
+   "pass": 2,
+   "fail": 0,
+   "notTested": 0
+  },
+  "answers@quest": {
+   "setting": "quest",
+   "seed": 1,
+   "look": "quick",
+   "commit": "45f8a0b",
+   "pass": 6,
+   "fail": 0,
+   "notTested": 1
   }
  }
 }
