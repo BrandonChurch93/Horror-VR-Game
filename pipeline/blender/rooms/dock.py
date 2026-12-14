@@ -54,7 +54,7 @@ SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how f
 CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
 LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
-OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough'}
+OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough'}
 
 import math
 UP = (0.0, 1.0, 0.0)
