@@ -13,6 +13,8 @@
 //   12 squares that differ most, with `twelfth`, how much the twelfth of them differs; `sixteenOrMore`, how many squares
 //   differ by 16 or more. The second answer made of them (`madeOutSecond`): 12 squares or more over 12, as the line, and the
 //   strongest 12 at 16 or more in the mean. `atTheLine`: the mean within 0.2 of 16 or the squares within 1 of 12.
+//   At the line, each answer by its own numbers (ruled Dec 14, 2:58 AM MT): `atTheLineSecond`, the strongest 12 within 0.2 of 16
+//   or the squares within 1 of 12. `countsForStep8`: at least one of the two answers is yes and clear of its own line.
 //   dust: how many squares differ by as much between two pictures without it; 12 or more and the place is not counted.
 //   Its own surface and what is behind it: the squares it covers are found from the same pair with the flashlight on (where it
 //   always shows); over those squares, flashlight off, the mean brightness with it (its figure) and without it (behind it).
@@ -33,13 +35,19 @@
 //   picture, so the spots named are held at the same step as in the whole sequence and the run is short. The file says which
 //   spots were passed so (`passedWithoutPictures`); a row is taken as of the whole sequence's instant only where a run of both
 //   kinds on one build gave the same figures (out/hides-held.md says where that was measured).
+// --empty with --hides and --hold: no stand-in is stood and nothing is measured. One picture is taken from inside each spot at
+//   its step, with no creature in it, and the row gives its SHA-256 (`emptyPicture`), to hold against the picture without the
+//   creature of a kept row of the same seed and step (every measured row gives the same hash of its own). The same file byte
+//   for byte is the same picture pixel for pixel: the room and its light did not change what is seen from the spot.
 // Record: out/madeout-hides-<tier>.json.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '' });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false });
+const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
@@ -94,8 +102,9 @@ const measure = (page, pics, own = false) => page.evaluate(async ([pics, own]) =
   for (let i = 0; i < on.length; i++) if (own ? Math.abs(off[i] - offOut[i]) > 2 : Math.abs(on[i] - onOut[i]) > 12) { n++; fig += off[i]; behind += offOut[i]; diff += Math.abs(off[i] - offOut[i]); }
   const L = line(off, offOut);
   const dust = line(offOut, offOut2).squares;
-  const lost = 'not measured: the picture without it changed by itself', atTheLine = (L.squares > 0 && Math.abs(L.by - 16) <= 0.2) || Math.abs(L.squares - 12) <= 1;
-  return { ...L, madeOut: dust >= 12 ? lost : L.squares >= 12 && L.by >= 16, madeOutSecond: dust >= 12 ? lost : L.squares >= 12 && L.strongest12 >= 16, ...(atTheLine ? { atTheLine } : {}), dust, itsSquares: n, figure: n ? r(fig / n) : null, behind: n ? r(behind / n) : null, meanDifference: n ? r(diff / n) : null };
+  const lost = 'not measured: the picture without it changed by itself', near = Math.abs(L.squares - 12) <= 1, atTheLine = (L.squares > 0 && Math.abs(L.by - 16) <= 0.2) || near, atTheLineSecond = Math.abs(L.strongest12 - 16) <= 0.2 || near;
+  const madeOut = L.squares >= 12 && L.by >= 16, madeOutSecond = L.squares >= 12 && L.strongest12 >= 16;
+  return { ...L, madeOut: dust >= 12 ? lost : madeOut, madeOutSecond: dust >= 12 ? lost : madeOutSecond, ...(atTheLine ? { atTheLine } : {}), ...(atTheLineSecond ? { atTheLineSecond } : {}), ...(dust >= 12 ? {} : { countsForStep8: (madeOut && !atTheLine) || (madeOutSecond && !atTheLineSecond) }), dust, itsSquares: n, figure: n ? r(fig / n) : null, behind: n ? r(behind / n) : null, meanDifference: n ? r(diff / n) : null };
 }, [pics.map((b) => b.toString('base64')), own]);
 
 const ids = ['statue', 'lamp', 'listener'], who = String(a.who).split(',').map((w) => (w === 'lamplighter' ? 'lamp' : w));
@@ -148,6 +157,7 @@ try {
     const given = typeof a.place === 'string' && a.place ? a.place.split(',').map(Number) : null;
     const only = typeof a.only === 'string' && a.only ? new Set(a.only.split(',')) : null, passed = [];
     if (only && !a.hold) throw new Error('--only needs --hold: without it a spot has no step of its own');
+    if (a.empty && !a.hold) throw new Error('--empty needs --hold: without it the picture is of no step');
     for (let s = 1; s < 5000 && left.size; s++) {
       const o = Array.from(sim.openNight(cfg, null, s, {}).hideOpen), got = [...left].filter((c) => o[codes.indexOf(c)]);
       if (got.length >= Math.min(left.size, 4) || (s > 200 && got.length)) { plan.push({ seed: s, spots: got }); for (const c of got) left.delete(c); }
@@ -185,6 +195,11 @@ try {
           passed.push({ hide: code, seed, heldAt }); console.log(JSON.stringify({ hide: code, passedWithoutPictures: true, heldAt }));
           await letGo(); await P.tap('KeyE'); await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 15); continue;
         }
+        if (a.empty) {
+          const slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${code}-empty`; await wait(0.3);
+          rows.push({ hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), seed, heldAt, emptyPicture: sha(await shot(`${slug}.png`)) }); console.log(JSON.stringify(rows.at(-1)));
+          await letGo(); await P.tap('KeyE'); await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 15); continue;
+        }
         for (const d of dists) {
           // the place: on the middle of the view, or the nearest to it within 40 degrees, on free floor with room to stand, with a
           // clear line over free floor from the way in. Where that gives none (ruled Dec 13, 5:55 PM MT): the same places in the
@@ -220,7 +235,7 @@ try {
               const { itsSquares, figure, behind, meanDifference, ...ms } = await measure(page, pics, true);
               await G((id) => window.__game.stand(id), id);
               // held, the two pictures are of one instant: if no square differs by more than 2 of 255, nothing of it is in the picture
-              return { stood, ...(a.hold ? { heldAt } : {}), ...ms, there: itsSquares, ...(a.hold && itsSquares === 0 ? { nothingOfItInThePicture: true } : {}) };
+              return { stood, ...(a.hold ? { heldAt, seed, emptyPicture: sha(pics[3]) } : {}), ...ms, there: itsSquares, ...(a.hold && itsSquares === 0 ? { nothingOfItInThePicture: true } : {}) };
             };
             const row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, ...(await take(place.at, slug)) };
             if (other) row.otherSide = other.notAsked ? other : { ...other, ...(await take(other.at, `${slug}-other-side`)) };
@@ -233,9 +248,9 @@ try {
       if (errors.length) console.log(JSON.stringify({ pageErrors: errors.slice(0, 5) }));
       await page.close();
     }
-    console.log(`MADE OUT from inside the hiding spots, flashlight off, ${a.tier}${a.hold ? ', the night held' : ''}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : '')
+    console.log(a.empty ? `EMPTY PICTURES from inside the hiding spots, flashlight off, ${a.tier}, the night held: ${rows.length} taken` + (left.size ? `; no night found with ${[...left].join(', ')} open` : '') : `MADE OUT from inside the hiding spots, flashlight off, ${a.tier}${a.hold ? ', the night held' : ''}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : '')
       + (rows.some((r) => r.nothingOfItInThePicture) ? `; nothing of it in the picture: ${rows.filter((r) => r.nothingOfItInThePicture).map((r) => `${r.hide} ${r.who} ${r.metres} m`).join(', ')}` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', secondReading: 'squares >= 12 and strongest12 >= 16', plan, ...(only ? { passedWithoutPictures: passed } : {}), rows }, null, 1) + '\n');
+    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, ...(a.empty ? { emptyOnly: true } : {}), checkersLine: 'squares >= 12 and by >= 16', secondReading: 'squares >= 12 and strongest12 >= 16', forStep8: '(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)', plan, ...(only ? { passedWithoutPictures: passed } : {}), rows }, null, 1) + '\n');
   }
 } finally { await browser.close(); await site.close(); }
 process.exit(0);
