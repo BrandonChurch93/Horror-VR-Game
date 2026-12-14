@@ -254,6 +254,11 @@ def both(l, a, b):
     lead's ruling of Dec 12, 8:17 AM MT). Lines measured before the ruling have the one count."""
     bc = l["measured"].get("notBlackBothCounts"); sa = a["wholeView"].get("split"); sb = b["wholeView"].get("split")
     if not bc or not sa or not sb: return "; my measure wants 5 in 100 in one of the two."
+    if bc.get("holdsTheLine") == "withTheGrainAveragedAway":   # since the lead's ruling of Dec 13, 9:57 PM MT
+        g = bc["withTheGrainAveragedAway"]
+        return (f". The line's number, with the grain averaged away (the mean of the 7 by 7), without the spot's own two green bars and the words: {round(g['asLeft'] * 100, 2)} in 100 ({round(g['turnedRound'] * 100, 2)} turned half round); the bar is 5 in 100 in one of the two"
+                + ("; this is ON THE BAR (within 0.1 of it), which is not a pass" if g.get("onTheBar") else "")
+                + f". Beside it, not the line's number: the picture as drawn, grain and all, gives {round(sa['withoutTheBarsAndTheWords'] * 100, 2)} ({round(sb['withoutTheBarsAndTheWords'] * 100, 2)}).")
     held = "without them" if bc["holdsTheLine"] == "withoutTheBarsAndTheWords" else "with them"
     return f". Without the spot's own two green bars and the words: {round(sa['withoutTheBarsAndTheWords'] * 100, 1)} in 100 ({round(sb['withoutTheBarsAndTheWords'] * 100, 1)} turned half round). My measure wants 5 in 100 in one of the two; this line is held to the count {held}."
 
@@ -290,10 +295,12 @@ def rough(setting="desktop"):
         for c in codes:
             l = by.get(c)
             if not l or not isinstance(l["measured"].get("view"), dict): continue
-            v = l["measured"]["view"]; h = names[c]; nb = l["measured"].get("notBlackBothCounts", {}).get("withoutTheBarsAndTheWords", {})
+            v = l["measured"]["view"]; h = names[c]; bc = l["measured"].get("notBlackBothCounts", {}); grain = bc.get("holdsTheLine") == "withTheGrainAveragedAway"
+            nb = bc.get("withTheGrainAveragedAway", {}) if grain else bc.get("withoutTheBarsAndTheWords", {})
+            drawn = bc.get("sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine", {}).get("withoutTheBarsAndTheWords", {})
             for way, suffix, said in (("asLeft", "", "as the game leaves it on getting in"), ("turnedRound", "-out", "turned half round")):
                 share = nb.get(way); d = v["dark"][way]; t = v["lit"][way]
-                cells[0].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "words": f"{l['result'] + '. ' if way == 'asLeft' else ''}{c}, {h['name']} ({h['kindName']}, {h['room']}), {said}. Room dark, flashlight off. {round(share * 100, 1) if share is not None else '?'} in 100 of the view is brighter than 16 of 255 (my bar for not black: 5 in 100, in one of the two)."})
+                cells[0].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "words": f"{l['result'] + '. ' if way == 'asLeft' else ''}{c}, {h['name']} ({h['kindName']}, {h['room']}), {said}. Room dark, flashlight off. {round(share * 100, 2 if grain else 1) if share is not None else '?'} in 100 of the view is brighter than 16 of 255{' with the grain averaged away (the mean of the 7 by 7): the number of the line' if grain else ''} (my bar for not black: 5 in 100, in one of the two{'; within 0.1 of it is ON THE BAR, not a pass' if grain else ''}).{' Beside it, not the number of the line: ' + str(round(drawn[way] * 100, 2)) + ' in the picture as drawn, grain and all.' if grain and drawn.get(way) is not None else ''}"})
                 cells[1].append({"file": pic(f"hide-{c}-dark{suffix}{tag}"), "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
                 cells[2].append({"file": pic(f"hide-{c}-lit{suffix}{tag}"), "words": f"The room's light on, the same direction. Mean brightness in the band {t['inTheBand']['mean']} of 255."})
         make({"cols": len(cells[0]) or 1, "title": f"Horror VR Game: the view from inside {of}, as left and turned half round ({setting} setting)",
