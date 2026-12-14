@@ -29,7 +29,7 @@
 // Given beside it and held to nothing: how many squares differ by more than 2, 4 and 8 (how big the figure is in the frame and
 // how faint), how bright its own squares are against what is behind them, and the same pair again with the flashlight on.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, stepsFor, read, differ, isFree, clearWalk, roomAt, framesCtx, framesOf, NAV, say, SETTING } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, stepsFor, read, differ, isFree, clearWalk, roomAt, framesCtx, framesOf, NAV, say, SETTING, second, secondSaid, SECOND_WORDS } from './play-lib.mjs';
 
 export const kind = 'dock';
 const NAMES = { statue: 'the Statue', lamp: 'the Lamplighter', listener: 'the Listener' };
@@ -305,13 +305,13 @@ export async function runIn(ctx, opt, where) {
     } catch (e) { why = 'the check stopped: ' + String(e.message ?? e).split('\n')[0]; }
     finally { errors.push(...P.errors); await P.close(); nights.push({ seed, creature: c.id }); }
     const d = o.off?.differs, fair = !!d && o.flashlightOff && o.off.flashlight === false && o.off.itsRoom === ROOM && o.off.awake && !o.off.over && o.off.phase === 'night' && o.off.roomLit === false && Math.abs(o.off.metresFromThePlayer - OFF) <= 0.25 && o.off.partsLeftOut > 0 && o.off.sameInstantTwice === 0;
-    say(SETTING, c.id, why ?? `squares that differ ${d?.changed} mean ${d?.meanDifference}; more than 2: ${o.off?.fainter.moreThan2.squares}; flashlight on ${o.on?.differs.changed} mean ${o.on?.differs.meanDifference}`);
+    say(SETTING, c.id, why ?? `squares that differ ${d?.changed} mean ${d?.meanDifference}; ${secondSaid(d, fair)}; more than 2: ${o.off?.fainter.moreThan2.squares}; flashlight on ${o.on?.differs.changed} mean ${o.on?.differs.meanDifference}`);
     const what = `extra, asked by the lead: ${NAMES[c.id]} standing in ${R.name} (${R.which}), the player ${OFF} m from it and facing it, flashlight off: it can be made out`;
     const pictures = ['', '-without', '-flashlight', '-flashlight-without'].map((w) => `out/play/${where}-${c.id}${w}${SETTING === 'desktop' ? '' : '-' + SETTING}.png`);
     if (why || !fair) skip(c.id, what, why ?? `not a fair pair: ${JSON.stringify({ flashlightOff: o.flashlightOff, off: o.off && { flashlight: o.off.flashlight, itsRoom: o.off.itsRoom, awake: o.off.awake, over: o.off.over, phase: o.off.phase, roomLit: o.off.roomLit, metres: o.off.metresFromThePlayer, partsLeftOut: o.off.partsLeftOut, sameInstantTwice: o.off.sameInstantTwice } })}`);
-    else line(c.id, what, seen(d), { ...o, pictures });
+    else line(c.id, what, seen(d), { ...o, pictures, second: second(d, fair) });
     if (why || !fair) L.lines[L.lines.length - 1].measured = { ...o, pictures };
   }
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing.' } };
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights, measure: 'mine, not the kit\'s, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing. ' + SECOND_WORDS } };
 }
