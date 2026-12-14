@@ -1,7 +1,11 @@
 // npm run smoke
 // Builds nothing: opens each mode in the test browser, checks it starts without an error, and walks the player a little in live mode.
-import { serve, launch, openGame, args } from './lib/harness.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
+import { createSim, SKILLS } from '../src/sim/night.js';
+import { loadWorld } from './lib/world-node.mjs';
 const a = args({});
 const site = await serve({ dist: !!a.dist });
 const browser = await launch();
@@ -48,5 +52,16 @@ try {
   const differ = new Set(Object.values(seen)).size === 4; if (!differ) pass = false;
   console.log(JSON.stringify({ check: 'the four pictures differ', ok: differ }));
 } finally { await browser.close(); await site.close(); }
+// R274: a night told to break twelve faults two seconds apart with nothing awake (as the headset's hands check sets one), by the
+// rules alone, no page: every night must end without a throw. The map has twelve faults, so the tenth pick on can find its
+// list empty. Seeds 1 to 10: on the rules before the guard (c57db04) seed 9 was the first that threw, seeds 1 to 8 did not.
+{
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8')); delete cfg._from;
+  cfg.wakes = cfg.wakes.map(() => 100000); cfg.jobs.times = Array.from({ length: 12 }, (_, i) => 2 + 2 * i); cfg.jobs.jitter = 0;
+  const sim = createSim(loadWorld(path.join(ROOT, 'data'), { losTable: false, keep: 300 })), ended = [], threw = [];
+  for (let seed = 1; seed <= 10; seed++) { try { const R = sim.runNight(cfg, SKILLS.average, seed); ended.push(`${seed}:${R.reason}:${R.jobsBroken}`); } catch (e) { threw.push(`${seed}: ${e.message}`); } }
+  if (threw.length) pass = false;
+  console.log(JSON.stringify({ check: 'twelve faults asked two seconds apart, seeds 1 to 10', ok: !threw.length, ended: ended.length, threw }));
+}
 console.log(pass ? 'SMOKE PASS' : 'SMOKE FAIL');
 process.exit(pass ? 0 : 1);

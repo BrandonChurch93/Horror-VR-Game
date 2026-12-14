@@ -19,7 +19,8 @@
 // --hides: each named hiding spot is gone into with the real keys, the flashlight off, in a night in which it is open, and the
 // creature is stood 6 m and then 3 m from the spot along the line the view inside looks down (the way in, or the map's `look`),
 // or the nearest line to it, in steps of 5 degrees to either side up to 40, on which the floor is free there and the line from
-// the way in is clear; facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many);
+// the way in is clear; where no such place is, the same places in the same order with a clear line from the way in by the rules'
+// own sight (data/sight.u8) instead, and the row says so (`placedBy`); facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many);
 // most of those are the picture's own noise, so no brightness of the figure or of what is behind it is given from inside a spot.
 // --place x,z with --hides: the creature is stood at that one place instead (given by hand; the row says so).
 // Record: out/madeout-hides-<tier>.json.
@@ -34,6 +35,10 @@ const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
 const isFree = (x, z) => { const i = Math.floor(x / nav.res), j = Math.floor(z / nav.res); return i >= 0 && j >= 0 && i < nav.NX && j < nav.NY && free[j * nav.NX + i] === 1; };
 const clear = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.05); for (let k = 0; k <= n; k++) if (!isFree(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n)) return false; return true; };
+// the rules' own sight (data/sight.u8), the line as the rules draw it (src/sim/night.js, clearLine): what blocks sight, not what
+// blocks feet. A sheeted figure or a low case stops the old line over free floor and not this one.
+const sight = fs.readFileSync(path.join(ROOT, 'data/sight.u8'));
+const seen = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, n = Math.max(2, Math.ceil(Math.hypot(dx, dz) / 0.1)); for (let i = 1; i < n; i++) { const t = i / n, ix = (x0 + dx * t) / nav.res | 0, iz = (z0 + dz * t) / nav.res | 0; if (sight[iz * nav.NX + ix]) return false; } return true; };
 const roomAt = (x, z) => map.rooms.find((r) => r.rects.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && z >= y0 && z <= y1))?.id ?? null;
 const far = Number(a.far), dir = path.join(ROOT, 'out/work/madeout'); fs.mkdirSync(dir, { recursive: true });
 const r2 = (v) => +v.toFixed(2);
@@ -161,17 +166,22 @@ try {
         if (!at || (await G(() => window.__game.night().player.flashlight))) { for (const id of who) { rows.push({ hide: code, name: h.name, who: id, error: 'not hidden with the flashlight off' }); console.log(JSON.stringify(rows.at(-1))); } continue; }
         const a0 = Math.atan2(h.look[1] - h.spot[1], h.look[0] - h.spot[0]), heldAt = await hold();
         for (const d of dists) {
-          let place = null;
-          for (let k = 0; k < 17 && !place; k++) {
+          // the place: on the middle of the view, or the nearest to it within 40 degrees, on free floor with room to stand, with a
+          // clear line over free floor from the way in. Where that gives none (ruled Dec 13, 5:55 PM MT): the same places in the
+          // same order, with a clear line from the way in by the rules' sight instead; the row says so (`placedBy`). The old rule
+          // is asked first, so no cell it places moves.
+          const scan = (line) => { for (let k = 0; k < 17; k++) {
             const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 36, x = h.spot[0] + Math.cos(a0 + off) * d, z = h.spot[1] + Math.sin(a0 + off) * d;
-            if (isFree(x, z) && isFree(x + 0.3, z) && isFree(x - 0.3, z) && isFree(x, z + 0.3) && isFree(x, z - 0.3) && clear(h.x, h.z, x, z)) place = { at: [r2(x), r2(z)], degreesOff: Math.round(off * 180 / Math.PI) };
-          }
+            if (isFree(x, z) && isFree(x + 0.3, z) && isFree(x - 0.3, z) && isFree(x, z + 0.3) && isFree(x, z - 0.3) && line(h.x, h.z, x, z)) return { at: [r2(x), r2(z)], degreesOff: Math.round(off * 180 / Math.PI) };
+          } return null; };
+          let place = scan(clear);
+          if (!place) { place = scan(seen); if (place) place.placedBy = 'the rules\' sight from the way in: no place has a clear line over free floor'; }
           // --place x,z: one place given by hand instead of the rule's (to measure where another check stands its figure); the row
           // says so, and gives how far from the spot and how many degrees off the view's middle it is (the sign as in the rule)
           if (given) { const dx = given[0] - h.spot[0], dz = given[1] - h.spot[1]; let off = Math.atan2(dz, dx) - a0; off = Math.atan2(Math.sin(off), Math.cos(off)); place = { at: given, degreesOff: Math.round(off * 180 / Math.PI), givenByHand: true, metresFromTheSpot: r2(Math.hypot(dx, dz)), freeFloor: isFree(given[0], given[1]), clearLineFromTheWayIn: clear(h.x, h.z, given[0], given[1]) }; }
           for (const id of who) {
             const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${code}-${d}m-${id}`;
-            if (!place) { rows.push({ hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, error: 'no free place with a clear line from the way in within 40 degrees of the view' }); console.log(JSON.stringify(rows.at(-1))); continue; }
+            if (!place) { rows.push({ hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, error: 'no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules\' sight' }); console.log(JSON.stringify(rows.at(-1))); continue; }
             const stood = await G(([id, c, e]) => window.__game.stand(id, c[0], c[1], e[0], e[1]), [id, place.at, h.spot]);
             await wait(0.3);
             const pics = [null, null]; pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
