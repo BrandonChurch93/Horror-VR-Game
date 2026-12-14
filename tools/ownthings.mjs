@@ -111,10 +111,10 @@ if (a.picture) {
       const none = (m) => m.length === 16 && m[0] === 0 && m[5] === 0 && m[10] === 0;
       const copies = A.length / 16, gone = [], moved = [];
       for (let k = 0; k < copies; k++) { const o = A.slice(k * 16, k * 16 + 16), n = B.slice(k * 16, k * 16 + 16); if (o.join() === n.join()) continue; if (none(n)) gone.push(k); else moved.push({ k, at: [n[12], n[13], n[14]].map((v) => +v.toFixed(3)) }); }
-      // left out: the plate, the fault's box, the camera's box, and the second bar of its light (4). Moved: the three tell-tales and the
-      // fittings of the room. At an instant when the camera's light is off both its bars are left out before and after: 3 and 2 then.
+      // left out: the plate, the fault's box and the camera's box (3). Moved: the three tell-tales and the fittings of the room.
+      // At an instant when the camera's light is in its dark part it is left out before and after: 2 tell-tales moved then.
       const fits = kept.spots.filter((s) => s.room === sw.room).length;
-      say(`${tier}: the boxes of the switch, the fault and the camera are left out and their tell-tales and the fittings of ${sw.room} are flat marks`, (gone.length === 4 && moved.length === 3 + fits) || (gone.length === 3 && moved.length === 2 + fits), { leftOut: gone.length, cameraLight: gone.length === 4 ? 'on' : 'off', moved });
+      say(`${tier}: the boxes of the switch, the fault and the camera are left out and their tell-tales and the fittings of ${sw.room} are flat marks`, gone.length === 3 && (moved.length === 3 + fits || moved.length === 2 + fits), { leftOut: gone.length, cameraLight: moved.length === 3 + fits ? 'on' : 'in its dark part', moved });
       const mk = JSON.parse(before)[1][0], mk2 = JSON.parse(after)[1][0]; let goneMakers = 0;
       for (let k = 0; k < mk.length / 16; k++) if (mk.slice(k * 16, k * 16 + 16).join() !== mk2.slice(k * 16, k * 16 + 16).join()) goneMakers++;
       {
@@ -157,20 +157,23 @@ if (a.picture) {
           d1 === 'standing' && none(m1) && d2 === (loose.kind === 'shatter' ? 'broken' : 'fallen'), { whileTheRoomShapesIt: d1, boxLeftOut: none(m1), takenOff: d2, from: mk?.from ?? null });
       }
       // the camera's light at an instant when it is on (it is off for the last 0.4 s of every 2 s, and it may be off at the held step):
-      // with the record on, the room's body has one flat mark and no box nor second bar of the night's; taken off, all three are back
+      // with the record on, the room's body has one flat mark and no box of the night's; taken off, the box and the one light under it are back
       {
-        const cb = Math.max(...gone), led = async () => { const m = JSON.parse(await boxes())[0][0]; return [0, 1, 2].map((d) => m.slice((cb + d) * 16, (cb + d) * 16 + 16)); };
+        // the camera's box is the last of the three left out (things.js makes the cameras after the switches and the faults); its light is the next copy
+        const cb = Math.max(...gone), led = async () => { const m = JSON.parse(await boxes())[0][0]; return [0, 1].map((d) => m.slice((cb + d) * 16, (cb + d) * 16 + 16)); };
         await G((l) => window.__game.own(l), { by: [...lines.by], fittings: lines.fittings });
         let q = await led(), tries = 0;
         while (none(q[1]) && tries++ < 8) { await P.pass(0.3); q = await led(); }
-        const marked = none(q[0]) && !none(q[1]) && none(q[2]), mark = [q[1][12], q[1][13], q[1][14]].map((v) => +v.toFixed(3));
+        const marked = none(q[0]) && !none(q[1]), mark = [q[1][12], q[1][13], q[1][14]].map((v) => +v.toFixed(3));
+        const told = (await G((c) => window.__game.things().cameras.find((k) => k.code === c), cam.code));
         await shot('camera-mark');
         await G(() => window.__game.own(null));
         let r = await led(), again = 0;
         while (none(r[1]) && again++ < 8) { await P.pass(0.3); r = await led(); }
         await shot('camera-box');
-        say(`${tier}: ${cam.code} with its light on: one flat mark and no box nor second bar of the night's; with the record taken off the box and the two bars are back`,
-          marked && !none(r[0]) && !none(r[1]) && !none(r[2]), { mark, waited: tries, waitedAgain: again });
+        const under = [r[1][12], r[1][13], r[1][14]].map((v) => +v.toFixed(3)), box = [r[0][12], r[0][13], r[0][14]].map((v) => +v.toFixed(3));
+        say(`${tier}: ${cam.code} with its light on: one flat mark and no box of the night's; with the record taken off the box and its ONE light, under the middle of it, are back`,
+          marked && !none(r[0]) && !none(r[1]) && under[0] === box[0] && under[2] === box[2] && under[1] < box[1] && told?.as === 'a flat mark on the room\'s own camera', { mark, toldAs: told?.as ?? null, box, lightUnderIt: under, waited: tries, waitedAgain: again });
       }
       // a fault by its code alone: neither its box nor its tell-tale is drawn; taken off, both are back
       {
