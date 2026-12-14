@@ -5,7 +5,9 @@
 # height of it: the shelving in the painted metal (the builder's part for the map's kind `rack`), each run closed at
 # its two ends and down its middle, with five shelves; the pile six crates with battens, in the oak, closed too. The
 # wardrobe (the hiding spot H3) is shaped here too, in the oak: closed, whole to the map's outline, not hollow (ruled
-# by the lead Dec 13, 2026, 5:52 PM MT). The small crate stays the builder's plain solid in oak; the five figures
+# by the lead Dec 13, 2026, 5:52 PM MT). The small crate (the Listener's, "broken open from inside") is a piece the
+# game can show and leave out (SHAPES below, request R285): the plain block in oak that the builder made of it, as
+# it stood, now a mesh of its own beside the room and out of the bake; the five figures
 # under dust sheets (the hiding spot H4 is among them) are shaped here too, in the wall's plaster: each closed to the
 # map's circle from the floor up to 1.76 m, the cloth closing over a head above that. Four surfaces.
 ROUGH = True
@@ -31,18 +33,26 @@ MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}, {'kind': 'night', 'at': (14.8, 3.0, 9.70)}, {'kind': 'night', 'at': (29.69, 3.0, 3.8)}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
-OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough'}
+OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough', 'crate_listener': 'rough'}
 # The nine runs of shelving and the crate pile are the large furniture of the rough pass (the lead's order of kinds,
 # Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more). The wardrobe (H3) is
 # in this list since the lead's ruling of Dec 13, 2026, 5:52 PM MT (closed, whole to the map's outline, not hollow;
-# request R169 stays open for the night builder). The small crate is not: it is one of the five things the game's
-# state moves (request R157).
+# request R169 stays open for the night builder). The small crate is in this list since Dec 14, 2026 (request R285,
+# the lead's mail 208): it is one of the things the game's state moves (request R157), so it is a piece the game can
+# show and leave out (SHAPES below), and such a piece of the map's furniture is named here as well, so that no plain
+# solid and no stand-in block of the bake stands in its place.
 # The five figures under dust sheets are in the list since Dec 13, 2026 (ruled by the lead that day: a piece whose
 # whole outline stops sight in data/sight.u8 stays closed to its outline up to 1.75 m at the least; the builder's
 # own cone narrows to half its width under the head and lets lines by that the rules stop). They are not made
 # hollow, and nothing is cut into them.
 OWN_FURNITURE = ('rack_n0', 'rack_n1', 'rack_n2', 'rack_n3', 'rack_s0', 'rack_s1', 'rack_s2', 'rack_s3', 'rack_s4',
-                 'crate_pile', 'sheeted0', 'sheeted1', 'sheeted2', 'sheeted3', 'sheeted4', 'wardrobe')
+                 'crate_pile', 'sheeted0', 'sheeted1', 'sheeted2', 'sheeted3', 'sheeted4', 'wardrobe', 'crate_listener')
+# The piece the game can show and leave out (request R285, the lead's mail 208 of Dec 14, 2026; the header of
+# pipeline/blender/room.py, SHAPES): the Listener's small crate, under the map's own id. One shape, standing as the
+# builder built it: no fallen and no broken shape in the rough pass. It is a mesh of its own in the room's file
+# (storage_crate_listener__wood), not on the light sheet and not in the bake: it is neither lit by the baked light nor
+# in its way, the game lights it from the room's air, and shown it is a draw call of its own.
+SHAPES = ('crate_listener',)
 
 
 def pieces(R):
@@ -295,3 +305,18 @@ def pieces(R):
             wq([(ra[k][0], ya, ra[k][1]), (ra[j][0], ya, ra[j][1]), (rb[j][0], yb, rb[j][1]), (rb[k][0], yb, rb[k][1])], w)
     wq([(x0, h, za), (x1, h, za), (x1, h, zb), (x0, h, zb)], (0, 1, 0))                             # the top
 
+    # ---- the Listener's small crate (the map's `crate_listener`: 0.8 by 0.8 m, 0.8 m high, east of the third run of
+    # the north shelving): the piece the game can show and leave out (SHAPES above, request R285). The plain block
+    # the builder made of it, to the map's outline and height, with no face under it, in the wood the map's kind
+    # `crate` wears: nothing shaped, nothing added.
+    plain_block(R, 'crate_listener', 'crate_listener')
+
+
+def plain_block(R, shape, fid):
+    """The map's piece of furniture `fid` as the builder's own plain block (pipeline/blender/room.py, rough_furniture:
+    the map's outline from the floor to the map's height, no face under it, in the surface the map's kind wears),
+    made as the one part of the piece `shape` that the game can show and leave out."""
+    f = R['furn'](fid)
+    part = R['KIND_PART'].get(f['kind'], 'plaster')
+    R['obox']('%s__%s' % (shape, part), ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'],
+              (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')
