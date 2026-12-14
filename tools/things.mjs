@@ -403,7 +403,13 @@ try {
           if (m.drawn !== 'broken' && !(near(m.copy.at[0], m.x) && near(m.copy.at[2], m.z))) wrong.push(`${m.code}: the night has it at (${m.x}, ${m.z}), its copy stands at (${m.copy.at[0]}, ${m.copy.at[2]})`);
         } else {
           if (m.copy?.shown) wrong.push(`${m.code}: drawn as ${m.as} and its copy is shown`);
-          if (m.as === 'body' && (m.box || m.bodies.some((b) => !b.shown))) wrong.push(`${m.code}: ${m.box ? 'a box beside its body' : 'a body left out'}`);
+          if (m.as === 'body') {
+            // every body of it is shown, but for a thing that breaks once it is broken: then the body that stands highest is left out
+            if (m.box) wrong.push(`${m.code}: a box beside its body`);
+            const out = m.bodies.filter((b) => !b.shown).map((b) => b.name), top = [...m.bodies].sort((p, q) => q.at[1] - p.at[1])[0];
+            const want = m.kind === 'shatter' && m.drawn === 'broken' ? [top.name] : [];
+            if (out.join() !== want.join()) wrong.push(`${m.code}: drawn ${m.drawn}, left out ${out.join(', ') || 'no body'}, the night leaves out ${want.join(', ') || 'no body'}`);
+          }
           if (m.as === 'room' && m.box) wrong.push(`${m.code}: a box where the room has the thing`);
           if (m.as === 'box' && m.bodies.some((b) => b.night && b.shown)) wrong.push(`${m.code}: a box and a body of the night's`);
           if (m.as === 'box' && m.box !== (m.drawn !== 'broken')) wrong.push(`${m.code}: drawn ${m.drawn}, its box ${m.box ? 'there' : 'left out'}`);
