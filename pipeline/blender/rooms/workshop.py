@@ -2,12 +2,13 @@
 # The conservation workshop, 12 by 10 m under a 3.6 m ceiling: plain plastered walls with a skirting and door
 # frames, no cornice, a concrete floor, three doors (to the corridor, Storage and the Staff room), no window. Six
 # pieces of its furniture are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and height
-# of it and in a surface the room has: the work table and the tool bench in the oak; the three chemical cabinets
-# and the sink and kiln in the painted metal; the altarpiece under its sheet on the table and the figure under a
-# dust sheet in the wall's plaster. Those two and the cabinets stop sight in the game's rules over their whole
-# outline (data/sight.u8), so each is closed to that outline up to 1.75 m at the least (ruled by the lead Dec 13,
-# 2026) and shaped only above it. The spray booth (the hiding spot H5) stays the builder's plain solid in the
-# painted metal.
+# of it and in a surface the room has: the work table and the tool bench in the oak; the three chemical cabinets,
+# the sink and kiln and the spray booth in the painted metal; the altarpiece under its sheet on the table and the
+# figure under a dust sheet in the wall's plaster. Those two, the cabinets and the booth stop sight in the game's
+# rules over their whole outline (data/sight.u8), so each is closed to that outline up to 1.75 m at the least
+# (ruled by the lead Dec 13, 2026) and shaped only above it. The spray booth is the hiding spot H5: it is closed,
+# not hollow (ruled by the lead Dec 13, 2026, 5:52 PM MT; whether a hide's furniture is made hollow stays request
+# R169).
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (ruled by the lead Dec 12, 2026, request R133: one a room in a room without a window, by a door;
@@ -19,9 +20,9 @@ LAMPS = [{'kind': 'night', 'door': 'D7'}]
 # room's own in rough form, which the quality round finishes.
 OWN = {'climate_panel': 'rough'}
 # The large furniture of the rough pass (the lead's order of kinds, Dec 12, 2026: kind 4, plain shapes joined into
-# the surfaces the room has, no draw call more). The spray booth (H5) is not in this list: a hide's furniture is
-# not shaped until that is ruled (request R169).
-OWN_FURNITURE = ('work_table', 'work_sheeted', 'work_bench', 'chem_cab', 'kiln', 'work_figure')
+# the surfaces the room has, no draw call more). The spray booth (H5) is in this list since the lead's ruling of
+# Dec 13, 2026, 5:52 PM MT: shaped closed, as the cabinets are.
+OWN_FURNITURE = ('work_table', 'work_sheeted', 'work_bench', 'chem_cab', 'kiln', 'work_figure', 'spray_booth')
 
 
 def pieces(R):
@@ -249,3 +250,79 @@ def pieces(R):
     drape('plaster', f['cx'], f['cy'],
           [(0.0, r, r, 0.0), (0.88, r, r, 0.0), (1.76, r, r, 0.0), (1.84, r * 0.62, r * 0.62, 0.0),
            (1.92, r * 0.36, r * 0.36, 0.0), (1.985, r * 0.17, r * 0.17, 0.0), (h, 0.0, 0.0, 0.0)], 16, 4, 1.0)
+
+    # ---- the spray booth (the map's `spray_booth`, 'Spray booth with a strip curtain': 2.2 m wide, 1.95 m deep,
+    # 2.4 m high, its back to the south wall and its west side to the west wall), in the room's painted metal: no
+    # part more. It is the hiding spot H5 and it stops sight in the game's rules over its whole outline, so it is
+    # one closed body on that outline from the floor to 2.12 m, not hollow (ruled by the lead Dec 13, 2026). Its
+    # front, to the north, is the strip curtain between two posts: ten strips 0.2 m wide that hang from a rail at
+    # 2.04 m, each turned a little so that its outer edge stands in the outline's plane and its inner edge 1.4 cm
+    # behind it, lapping from the middle outward; they lie flat at the rail. Its east side has two pressed panels,
+    # 1.2 cm deep. Over the body a low hood is drawn in to 2.28 m, and on it stands the stub of the exhaust duct, a
+    # collar of 8 sides to the map's height. No duct to the ceiling: that would stand above the map's height of the
+    # piece. The strips are the painted metal as all of it is: they read as slats, not as clear plastic.
+    # The player's eyes stand inside this body in the hide (31.3, 1.62, 8.9 m, src/game/things.js), where a face is
+    # drawn only if it looks toward them. So every face of the booth looks away from that place: the step between
+    # two strips looks outward from the middle, the panels' edges are slopes, the hood and the collar stand round
+    # the place. Nothing of the booth is drawn in the view from inside, as with the plain solid before.
+    f = R['furn']('spray_booth')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    body, rail, full = 2.12, 2.04, 1.94                     # the body's top; the rail's foot; where the strips hang free
+    post, lap, n = 0.10, 0.014, 10                          # a post's width; how deep a strip's inner edge lies; strips
+    xm = (x0 + x1) / 2
+    sw = (x1 - x0 - 2 * post) / n                           # a strip's width
+
+    def fq(pts, want, lay):
+        """A face of the booth, textured by its place in the room; lay: where it lies in its patch of the light."""
+        how = 2 if abs(want[0]) > 0.7 else 1 if abs(want[1]) > 0.7 else 0
+        S.quad('metal', pts, [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts], want, lay=lay)
+
+    S.patch()                                               # the front: one patch of the light, flat as it stands
+    front = lambda pts: fq(pts, (0, 0, -1), [(q[0], q[1]) for q in pts])
+    front([(x0, 0.0, za), (x0 + post, 0.0, za), (x0 + post, rail, za), (x0, rail, za)])             # the west post
+    front([(x1 - post, 0.0, za), (x1, 0.0, za), (x1, rail, za), (x1 - post, rail, za)])             # the east post
+    front([(x0, rail, za), (x1, rail, za), (x1, body, za), (x0, body, za)])                         # the rail
+    for i in range(n):
+        a, b = x0 + post + i * sw, x0 + post + (i + 1) * sw
+        west = b <= xm + 1e-6                               # a strip west of the middle: its outer edge is its west one
+        da, db = (0.0, lap) if west else (lap, 0.0)         # how deep its west and its east edge lie
+        front([(a, 0.0, za + da), (b, 0.0, za + db), (b, full, za + db), (a, full, za + da)])       # the strip
+        front([(a, full, za + da), (b, full, za + db), (b, rail, za), (a, rail, za)])               # flat at the rail
+        e = b if west else a                                # its inner edge; the next strip's outer edge stands there
+        if (west and i < n // 2 - 1) or (not west and i > n // 2):
+            out = (-1, 0, 0) if west else (1, 0, 0)         # the step to the next strip looks outward from the middle
+            fq([(e, 0.0, za), (e, 0.0, za + lap), (e, full, za + lap), (e, full, za)], out, [(e, 0.0), (e, 0.0), (e, full), (e, full)])
+            fq([(e, full, za + lap), (e, full, za), (e, rail, za), (e, rail, za)], out, [(e, full), (e, full), (e, rail), (e, rail)])
+    S.done()
+
+    S.patch()                                               # the east side: two pressed panels
+    east = lambda pts: fq(pts, (1, 0, 0), [(q[2], q[1]) for q in pts])
+    deep, slope, rim = 0.012, 0.04, 0.07                    # a panel's depth; its sloped edge's width; the frame round it
+    zm = (za + zb) / 2
+    cuts = []
+    for a, b in ((za + rim, zm - rim / 2), (zm + rim / 2, zb - rim)):
+        lo, hi = rim, rail - rim
+        o = [(x1, lo, a), (x1, lo, b), (x1, hi, b), (x1, hi, a)]                                   # the panel's rim
+        q = [(x1 - deep, lo + slope, a + slope), (x1 - deep, lo + slope, b - slope), (x1 - deep, hi - slope, b - slope), (x1 - deep, hi - slope, a + slope)]
+        east(q)                                                                                     # its field
+        for k in range(4):
+            east([o[k], o[(k + 1) % 4], q[(k + 1) % 4], q[k]])                                      # its sloped edges
+        cuts.append((a, b, lo, hi))
+    (a0, b0, lo, hi), (a1, b1, _, _) = cuts
+    east([(x1, 0.0, za), (x1, 0.0, zb), (x1, lo, zb), (x1, lo, za)])                                # the frame: foot
+    east([(x1, hi, za), (x1, hi, zb), (x1, body, zb), (x1, body, za)])                              # head
+    east([(x1, lo, za), (x1, lo, a0), (x1, hi, a0), (x1, hi, za)])                                  # north stile
+    east([(x1, lo, b0), (x1, lo, a1), (x1, hi, a1), (x1, hi, b0)])                                  # middle stile
+    east([(x1, lo, b1), (x1, lo, zb), (x1, hi, zb), (x1, hi, b1)])                                  # south stile
+    S.done()
+    wb('metal', x0, 0.0, za, x1, body, zb, 'yYzX')                                # the west side and the back, plain
+    ins, top = 0.30, 2.28                                                         # the hood: drawn in by this much, to this height
+    ring0 = [(x0, body, za), (x1, body, za), (x1, body, zb), (x0, body, zb)]
+    ring1 = [(x0 + ins, top, za + ins), (x1 - ins, top, za + ins), (x1 - ins, top, zb - ins), (x0 + ins, top, zb - ins)]
+    for k, want in enumerate(((0, 1, -1), (1, 1, 0), (0, 1, 1), (-1, 1, 0))):
+        j = (k + 1) % 4
+        pts = [ring0[k], ring0[j], ring1[j], ring1[k]]
+        S.quad('metal', pts, [(q[2], q[1]) if k % 2 else (q[0], q[1]) for q in pts], want)
+    S.quad('metal', ring1, [(q[0], q[2]) for q in ring1], (0, 1, 0))                               # the hood's top
+    hide = next(q for q in R['M']['hides'] if q.get('obj') == 'spray_booth')
+    tube('metal', (hide['x'], top, hide['y']), (hide['x'], h, hide['y']), 0.24, 8, 'b')            # the duct's stub, over the hide's place
