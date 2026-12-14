@@ -1,0 +1,24 @@
+RUN_START 1797261747
+2026-12-14 15:22:30,206 - INFO - Initializing model ...
+/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/transformers/utils/generic.py:441: UserWarning: torch.utils._pytree._register_pytree_node is deprecated. Please use torch.utils._pytree.register_pytree_node instead.
+  _torch_pytree._register_pytree_node(
+The cache for model files in Transformers v4.22.0 has been updated. Migrating your old cache. This is a one-time only operation. You can interrupt this and resume the migration later on by calling `transformers.utils.move_cache()`.
+
+0it [00:00, ?it/s]
+0it [00:00, ?it/s]
+/home/user/workspace/Horror-VR-Game/out/work/triposr/venv/lib/python3.11/site-packages/transformers/utils/generic.py:309: UserWarning: torch.utils._pytree._register_pytree_node is deprecated. Please use torch.utils._pytree.register_pytree_node instead.
+  _torch_pytree._register_pytree_node(
+2026-12-14 15:23:25,991 - INFO - Initializing model finished in 55784.48ms.
+2026-12-14 15:23:26,022 - INFO - Processing images ...
+2026-12-14 15:23:27,566 - INFO - Processing images finished in 1544.13ms.
+2026-12-14 15:23:27,566 - INFO - Running image 1/1 ...
+2026-12-14 15:23:27,566 - INFO - Running model ...
+2026-12-14 15:23:39,692 - INFO - Running model finished in 12125.24ms.
+2026-12-14 15:23:39,693 - INFO - Extracting mesh ...
+2026-12-14 15:24:36,735 - INFO - Extracting mesh finished in 57042.24ms.
+2026-12-14 15:24:36,744 - INFO - Exporting mesh ...
+2026-12-14 15:24:36,810 - INFO - Exporting mesh finished in 65.83ms.
+WALL_SECONDS 129.8
+PEAK_RSS_KB 4097104
+RUN_EXIT 0
+RUN_END 1797261877
