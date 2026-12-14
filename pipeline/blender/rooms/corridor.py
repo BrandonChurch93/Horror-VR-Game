@@ -6,9 +6,11 @@
 # The grey-box's flat doors). The corridor has its two windows, 60 m apart, and three night lights (below). The cleaner's cupboard (the
 # hiding spot H8) and the three crates are shaped here (OWN_FURNITURE, pieces(R) below), in the oak; the riser cupboard
 # (the hiding spot H10) is shaped here too, in the painted metal: both cupboards closed, whole to the map's outline,
-# not hollow (ruled by the lead Dec 13, 2026, 5:52 PM MT). The stacked chairs are a plain solid in oak and the
-# cleaning cart one in the painted metal; the trolley under its dust sheet (the hiding spot H9) is a plain block in
-# the wall's plaster.
+# not hollow (ruled by the lead Dec 13, 2026, 5:52 PM MT). The stacked chairs (the noise maker N13), the cleaning
+# cart (the noise maker N12) and the trolley under its dust sheet (the hiding spot H9) are pieces the game can show
+# and leave out (SHAPES below, request R285): each the plain block the builder made of it, as it stood (the chairs
+# in oak, the cart in the painted metal, the trolley in the wall's plaster), now a mesh of its own beside the room
+# and out of the bake.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (request R195, ruled YES by the lead Dec 12, 2026, as built: the kind's own colour and strength,
@@ -26,13 +28,26 @@ MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D2'}, {'kind': 'night', 'door': 'D10', 'side': 'lo'}, {'kind': 'night', 'door': 'D11', 'side': 'lo'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
-OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough'}
+OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough', 'trolley': 'rough', 'cart': 'rough', 'chairs': 'rough'}
 # The crates are the large furniture of the rough pass (the lead's order of kinds, Dec 12, 2026: kind 4, plain
 # shapes joined into the surfaces the room has, no draw call more). The two cupboards (H8, H10) are in this
 # list since the lead's ruling of Dec 13, 2026, 5:52 PM MT (closed, whole to the map's outline, not hollow; request
-# R169 stays open for the night builder). The trolley (H9), the cart and the chairs are not: they are things the
-# game's state moves (request R157).
-OWN_FURNITURE = ('corr_crates', 'cupboard_w', 'cupboard_e')
+# R169 stays open for the night builder). The trolley (H9), the cart and the chairs are in this list since Dec 14,
+# 2026 (request R285, the lead's mail 208): they are things the game's state moves (request R157), so each is a
+# piece the game can show and leave out (SHAPES below), and such a piece of the map's furniture is named here as
+# well, so that no plain solid and no stand-in block of the bake stands in its place.
+OWN_FURNITURE = ('corr_crates', 'cupboard_w', 'cupboard_e', 'trolley', 'cart', 'chairs')
+# The pieces the game can show and leave out (request R285, the lead's mail 208 of Dec 14, 2026; the header of
+# pipeline/blender/room.py, SHAPES), each under the map's own id. One shape each, standing as the builder built it:
+# no fallen shape in the rough pass. Each is a mesh of its own in the room's file (corridor_trolley__plaster,
+# corridor_cart__metal, corridor_chairs__wood), not on the light sheet and not in the bake: it is neither lit by the
+# baked light nor in its way, the game lights it from the room's air, and shown it is a draw call of its own.
+SHAPES = ('trolley', 'cart', 'chairs')
+# The night's things this file shapes itself (request R286; ruled YES by the lead's mail 214 of Dec 14, 2026) are
+# the cleaning cart (the noise maker N12), the stacked chairs (N13) and the trolley (the hiding spot H9). The list
+# OWN_THINGS = ('N12', 'N13', 'H9') is NOT set yet (ruled by the lead's mail 232 of Dec 14, 2026): the builder
+# writes each code bare into the room's record and the night's rules read a record with a code, so the three lines
+# would be refused. It is set when the builder writes them as the night reads them (request R297).
 
 
 def pieces(R):
@@ -215,3 +230,23 @@ def pieces(R):
     side('metal', 'z', za, -1, x0, x1, h, cells, [(xm, crack, 0.008)])
     wb('metal', x0, 0.0, za, x1, h, zb, 'yz')               # the two sides, the top, and the back on the wall
 
+    # ---- the trolley under its dust sheet (the map's `trolley`, the hiding spot H9: 1.4 m long, 0.7 m deep, 1.4 m
+    # high), the cleaning cart (`cart`, the noise maker N12: 1.2 by 0.7 m, 1.0 m high) and the stacked chairs
+    # (`chairs`, the noise maker N13: 0.8 by 0.7 m, 1.2 m high), all against the north wall: the pieces the game can
+    # show and leave out (SHAPES above, request R285). Each is the plain block the builder made of it, to the map's
+    # outline and height, with no face under it, in the surface the map's kind wears (sheet: the wall's plaster;
+    # metal: the painted metal; oak: the wood): nothing shaped, nothing added. They are made in the map's order
+    # (cart, chairs, trolley) and before any other block of this file: the builder gives every block its own place
+    # on the scan by counting the blocks, and so each wears the scan at the place it wore it as the builder's solid.
+    for fid in ('cart', 'chairs', 'trolley'):
+        plain_block(R, fid, fid)
+
+
+def plain_block(R, shape, fid):
+    """The map's piece of furniture `fid` as the builder's own plain block (pipeline/blender/room.py, rough_furniture:
+    the map's outline from the floor to the map's height, no face under it, in the surface the map's kind wears),
+    made as the one part of the piece `shape` that the game can show and leave out."""
+    f = R['furn'](fid)
+    part = R['KIND_PART'].get(f['kind'], 'plaster')
+    R['obox']('%s__%s' % (shape, part), ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'],
+              (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')

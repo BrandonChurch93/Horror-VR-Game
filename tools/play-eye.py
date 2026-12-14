@@ -12,7 +12,7 @@ import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAY = json.load(open(os.path.join(ROOT, "out/play.json")))
 # the check's own commit at which a game was built -> the commit of `build` whose game files it has
-GAME = {'905c656': '05cdc40', 'a0154ac': 'd967d0d', '3fb8fba': '8992768', '65d4b3b': '13c5506', '25e0a0a': '8d5ef64', '45f8a0b': '37055d7', '184041d': '2cbb1f1', 'ba9cc62': '17ef3d5', 'fc994ca': '9bf7b37', '34b0fa0': 'a823942', 'c5498f2': 'a0e6cb4',
+GAME = {'2ac490a': '5d5c694', '905c656': '05cdc40', 'a0154ac': 'd967d0d', '3fb8fba': '8992768', '65d4b3b': '13c5506', '25e0a0a': '8d5ef64', '45f8a0b': '37055d7', '184041d': '2cbb1f1', 'ba9cc62': '17ef3d5', 'fc994ca': '9bf7b37', '34b0fa0': 'a823942', 'c5498f2': 'a0e6cb4',
         '75c29f2': '32afd8d', '5d65f25': '0f85955', '6ddf78d': '17502ad', '8956b3a': '394bc3a', '327e68a': 'a5a9fa5', '3dbdd21': 'a7436de',
         '7c191de': '557bf1e', '3858dbf': 'dd7fb4c', '1e219f6': '9b43fd6', '14353d0': '3ff8be3', '5ecb4ee': 'c1d46ec', '2aef701': '0dc9b7d'}
 ROOMS = {'dock': 'Loading dock', 'storage': 'Storage', 'workshop': 'Workshop', 'staff': 'Staff room', 'plant': 'Plant room', 'corridor': 'Service corridor',
@@ -71,11 +71,14 @@ def across(setting):
           "cells": cells}, "sheet-eye-across" + tag)
 
 def told():
-    def one(name, words): return {"file": pic(name), "words": words} if os.path.exists(pic(name)) else {"blank": True}
+    def one(name, words):
+        if not os.path.exists(pic(name)): return {"blank": True}
+        from PIL import Image
+        return {"file": pic(name), "words": words + " %d by %d." % Image.open(pic(name)).size}
     cells = [
         one("flow-title", "1. The title, before the first click."),
         one("flow-start", "2. The first view of the night, after the click."),
-        one("tablet-at-the-start-desk", "3. Tab: the tablet, held up at the start desk."),
+        one("flow-tablet-up", "3. Tab: the tablet, held up in the night (camera 1, nothing broken yet)."),
         one("fault-J1-sheet-open", "4. The tablet with a fault open: the job sheet's line is the last line on it."),
         one("fault-J1-at", "5. At that fault (J1, the Plant room), before E is held."),
         one("fault-J1-sheet-done", "6. The tablet once the fault is fixed."),
@@ -84,7 +87,7 @@ def told():
         one("dawn-title", "9. The title after dawn, with its line on the night."),
     ]
     make({"cols": 3, "size": 20, "title": "Horror VR Game, the player's eye: what the game tells the player (desktop setting)",
-          "note": "Hand-play check, 960 by 540 each, the player's whole view; the newest picture of each in out/play/. All words in the pictures are the game's. Nothing is drawn over a picture.",
+          "note": "Hand-play check, the player's whole view, each picture drawn as a player gets it (the full look); its size in pixels under it (the tablet's pictures 4 and 6 are taken in a larger window so that its words can be read). All words in the pictures are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-eye-told")
 
 if __name__ == "__main__":

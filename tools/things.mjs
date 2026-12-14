@@ -341,6 +341,12 @@ try {
       if (words) {
         const mk = await N.mark();
         const held = await N.click((c) => window.__game.night().player.holding === c, m.code);
+        // in the hand: a copy rides where 'held thing' is and the box draws nothing; a box is the box (src/game/things.js)
+        if (held) {
+          await N.P.pass(0.1);
+          row.inTheHand = await G((c) => { const t = window.__game.things(), cp = (window.__play?.copies?.list?.() ?? []).find((q) => q.code === c), as = t.makers.find((q) => q.code === c).as;
+            return { as, carries: t.hand?.carries ?? null, copyShown: !!cp?.shown, apart: cp && t.hand ? +Math.hypot(cp.at[0] - t.hand.at[0], cp.at[2] - t.hand.at[2]).toFixed(3) : null }; }, m.code);
+        }
         const throwWords = await N.prompt();
         const let_go = held && await N.click(() => window.__game.night().player.holding === null, null);
         row.words = words; row.ok = let_go && !!m.takes && throwWords === `Click: throw ${m.takes} (${m.name})` && await N.heard('landed', 'thing', m.code, mk, 10);
@@ -379,6 +385,40 @@ try {
       const hit = now.filter((m) => want(m)), wrong = hit.filter((m) => m.drawn !== want(m) && m.drawn !== 'where it landed');      // a thing that was thrown lies where it landed
       say('a knocked thing is drawn fallen where it stood, a shattered one broken (R69)', hit.length > 0 && wrong.length === 0,
         { knocked: hit.length, fallen: now.filter((m) => m.drawn === 'fallen').length, broken: now.filter((m) => m.drawn === 'broken').length, wrong: wrong.map((m) => `${m.code} ${m.kind} drawn ${m.drawn}`) });
+    }
+    // What stands for each of the 33 (src/game/things.js), and that it stands as the night has the thing: never a box beside a shape.
+    {
+      const now = await G(() => {
+        const none = (m, k) => m[k * 16] === 0 && m[k * 16 + 5] === 0 && m[k * 16 + 10] === 0, mk = window.__game.boxes()[1][0];
+        const cp = window.__play?.copies?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? [];
+        return window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, as: m.as, drawn: m.drawn, x: m.x, z: m.z, on: m.on, box: !none(mk, m.i),
+          copy: cp.filter((q) => q.code === m.code).map((q) => ({ shown: q.shown, at: q.at, turn: q.turn, home: q.home }))[0] ?? null, bodies: pr.filter((q) => q.code === m.code).map((q) => ({ name: q.name, shown: q.shown, night: q.night, at: q.at })) }));
+      });
+      const count = (as) => now.filter((m) => m.as === as).map((m) => m.code), near = (a, b) => Math.abs(a - b) < 1e-6, wrong = [];
+      for (const m of now) {
+        if (m.as === 'copy') {
+          if (m.box) wrong.push(`${m.code}: a box beside its copy`);
+          if (m.copy.shown !== (m.drawn !== 'broken')) wrong.push(`${m.code}: drawn ${m.drawn}, its copy ${m.copy.shown ? 'shown' : 'left out'}`);
+          if ((m.drawn === 'fallen') !== near(m.copy.turn[2], Math.PI / 2)) wrong.push(`${m.code}: drawn ${m.drawn}, its copy tipped ${m.copy.turn[2]}`);
+          if (m.drawn !== 'broken' && !(near(m.copy.at[0], m.x) && near(m.copy.at[2], m.z))) wrong.push(`${m.code}: the night has it at (${m.x}, ${m.z}), its copy stands at (${m.copy.at[0]}, ${m.copy.at[2]})`);
+        } else {
+          if (m.copy?.shown) wrong.push(`${m.code}: drawn as ${m.as} and its copy is shown`);
+          if (m.as === 'body') {
+            // every body of it is shown, but for a thing that breaks once it is broken: then the body that stands highest is left out
+            if (m.box) wrong.push(`${m.code}: a box beside its body`);
+            const out = m.bodies.filter((b) => !b.shown).map((b) => b.name), top = [...m.bodies].sort((p, q) => q.at[1] - p.at[1])[0];
+            const want = m.kind === 'shatter' && m.drawn === 'broken' ? [top.name] : [];
+            if (out.join() !== want.join()) wrong.push(`${m.code}: drawn ${m.drawn}, left out ${out.join(', ') || 'no body'}, the night leaves out ${want.join(', ') || 'no body'}`);
+          }
+          if (m.as === 'room' && m.box) wrong.push(`${m.code}: a box where the room has the thing`);
+          if (m.as === 'box' && m.bodies.some((b) => b.night && b.shown)) wrong.push(`${m.code}: a box and a body of the night's`);
+          if (m.as === 'box' && m.box !== (m.drawn !== 'broken')) wrong.push(`${m.code}: drawn ${m.drawn}, its box ${m.box ? 'there' : 'left out'}`);
+        }
+      }
+      const off = now.filter((m) => m.as === 'copy' && !(near(m.copy.home.x, m.x) && near(m.copy.home.z, m.z) && near(m.copy.home.y, m.on)) && m.drawn !== 'where it landed' && m.drawn !== 'broken').map((m) => `${m.code}: the record has (${m.copy.home.x}, ${m.copy.home.y}, ${m.copy.home.z}), the night (${m.x}, ${m.on}, ${m.z})`);
+      const carried = rows.filter((r) => r.how === 'thrown' && r.inTheHand), badHand = carried.filter((r) => (r.inTheHand.as === 'copy') !== (r.inTheHand.carries === r.code) || (r.inTheHand.as === 'copy' && !(r.inTheHand.copyShown && r.inTheHand.apart < 0.01)) || (r.inTheHand.as !== 'copy' && r.inTheHand.copyShown));
+      say('what stands for each noise maker stands as the night has it: a copy, a body, the room\'s own shape or a box, and never two of them', wrong.length === 0 && badHand.length === 0 && carried.length === rows.filter((r) => r.how === 'thrown').length,
+        { copies: count('copy').length, bodies: count('body'), rooms: count('room'), boxes: count('box'), wrong, inTheHand: carried.map((r) => `${r.code} ${r.inTheHand.as}${r.inTheHand.as === 'copy' ? ' ' + r.inTheHand.apart + ' m from the hand\'s place' : ''}`), wrongInTheHand: badHand.map((r) => r.code), homeOfTheRecordIsNotTheNights: off });
     }
     // sneaking past does not knock: the first thing on the floor that has not been touched, at a sneak (Ctrl)
     const end = await state();
