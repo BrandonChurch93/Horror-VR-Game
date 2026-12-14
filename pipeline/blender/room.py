@@ -1217,6 +1217,9 @@ def tube(mat, a, b, r=0.024, sides=8, caps='ab'):
     S.done()
 
 
+HUNG = []      # the lamps a finished room's own furniture hangs (the court's scaffold): each as a line of LAMPS, with 'hung': the height of the tube it hangs from
+
+
 def sheets(mat, x0, z0, x1, z1, top, seam_z, rip_z, rip=(1.26, 1.86, 0.10), R=0.05):
     """Dust sheets wrapped once round a frame whose outer faces are the rectangle x0..x1, z0..z1 of the plan: hung
     from `top`, falling in folds that deepen toward an uneven hem just clear of the floor. The wrap starts and ends
@@ -1371,9 +1374,20 @@ def scaffold(f):
     for i in range(n):
         a = za + i * (bw + gap)
         plank('boards', sx[0] - 0.066, deck, a, sx[1] + 0.066, deck + 0.038, a + bw, 0.003, '', turn=True, show='y')
+    # The scaffold's own lamp (request R276: from inside, the view through the tear was black by the hand-play
+    # checker's line, and no opening in the sheet could cure it on the headset setting: with the whole south half
+    # of the east face off the line read 1.67 in 100 there, MEASURED Dec 13). A caged hand lamp on a long wire hook
+    # over the bearer under the deck, 0.6 m north of where a player stands inside and under the view both as the
+    # game leaves it and turned half round. Its light is the night kind's (look.lamps.night: its colour, its radius,
+    # its clamp, and its strength by that kind's own rule from its height); its body is made in hung_lamp().
+    # It hangs low because that rule makes it weaker the lower it hangs, and the hide is to stay dark, the court
+    # through the tear the brightest thing in the view (the lead, Dec 13). The checker's line in 100, as left /
+    # turned, desktop then headset, MEASURED Dec 13 in a side tree: at 1.78 m 64.80 / 68.79 and 65.83 / 70.18;
+    # at 0.70 m 21.68 / 25.98 and 33.42 / 36.12; at 0.62 m 10.83 / 15.52 and 14.83 / 18.49. The bar is 5.
+    HUNG.append({'kind': 'night', 'at': (mid, 0.62, (z0 + z1) / 2 - 0.6), 'hung': levels[1] + off})
     edge = off + r + 0.006                                   # the sheets lie just outside the outermost tubes
     return sheets('cloth', sx[0] - edge, sz[0] - edge, sx[1] + edge, sz[1] + edge, levels[2] + r + 0.006,
-                  seam_z=(z0 + z1) / 2, rip_z=(z0 + z1) / 2 + 0.58, rip=(0.75, 1.86, 0.10))
+                  seam_z=(z0 + z1) / 2, rip_z=(z0 + z1) / 2 + 0.58, rip=(0.75, 1.86, 0.22))
 
 
 SCAFFOLD = None
@@ -1696,7 +1710,7 @@ def lamp_place(l):
     raise SystemExit(f"lamp: door {l['door']} is not in a wall of this room")
 
 
-LAMPS = [{'kind': l['kind'], 'at': lamp_place(l), **({'door': l['door']} if 'door' in l else {})} for l in OWN.get('LAMPS', [])] if ROUGH else []
+LAMPS = [{'kind': l['kind'], 'at': lamp_place(l), **({'door': l['door']} if 'door' in l else {})} for l in OWN.get('LAMPS', [])] if ROUGH else list(HUNG)
 TRY_LAMPS = [k for k in ('lamp', 'lamp-color', 'lamp-candela', 'lamp-back-samples', 'lamp-clamp', 'lamp-lens') if k in opt]
 if TRY_LAMPS and os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     raise SystemExit('--' + TRY_LAMPS[0] + " is for a try into another folder (--out): a built room's lamps stand in its own file (LAMPS)")
@@ -1717,7 +1731,10 @@ def lamp_lens(l):
     --lamp-lens is for a try into another folder."""
     if 'lamp-lens' in opt:
         return float(opt['lamp-lens'])
-    return float(json.load(open(os.path.join(ROOT, 'config', 'showcase.json')))['look']['lamps'][l['kind']].get('lens', 0.0))
+    kinds = json.load(open(os.path.join(ROOT, 'config', 'showcase.json')))['look']['lamps']
+    if 'hung' in l and 'lens' not in kinds[l['kind']]:
+        return float(kinds['yard']['lens'])      # a hung lamp's glass, where its kind has no lens of its own: the yard lantern's, the one lens number there is (R276)
+    return float(kinds[l['kind']].get('lens', 0.0))
 
 
 # A lamp's fitting (the shade, its plate and stub, a hood and its bracket) is counted under this name whatever it is
@@ -1811,7 +1828,48 @@ def wall_lamp(l):
     return 'inside'
 
 
+CAGE = (0.045, 0.062, 0.068, 0.022)      # a hung lamp's cage: its half width, how far its cap stands over the light, how far its foot ring hangs under it, half the width of its glass
+
+
+def hung_lamp(l):
+    """The body of a lamp that hangs from a tube along z at the height l['hung'] (the court's scaffold, request R276):
+    a caged hand lamp. A hook of rod over the tube, a grip, a round cap, six wires down to a foot ring, and inside
+    them the glass. The foot is a ring and not a plate, so that the floor under the lamp is not in its shadow.
+    The glass is made as a lantern's lens is (request R128): five quads of the room's plaster left out of the bake,
+    whose texels of the light sheet are written with the lamp's own colour, on one square of the sheet LENS[2] m a
+    side. It costs no draw call: steel and plaster are parts the court has."""
+    x, y, z = l['at']
+    w, cap, foot, g = CAGE
+    yb, rod = l['hung'], 0.004
+    top = y + cap + 0.012 + 0.09                              # the grip's head
+    # the hook: up from the grip, out to one side under the tube, up past it, back over its top
+    reach = 0.024 + rod + 0.002
+    way = [(x, top - 0.004, z), (x, yb - reach, z), (x + reach, yb - reach, z), (x + reach, yb + reach, z), (x - 0.014, yb + reach, z)]
+    for a, b in zip(way, way[1:]):
+        tube('steel', a, b, r=rod)
+    tube('steel', (x, y + cap + 0.012, z), (x, top, z), r=0.017)                    # the grip
+    tube('steel', (x, y + cap, z), (x, y + cap + 0.012, z), r=w)                     # the cap
+    ring = [(x + (w - 0.003) * math.cos(math.pi * i / 3), z + (w - 0.003) * math.sin(math.pi * i / 3)) for i in range(6)]
+    for i, (rx, rz) in enumerate(ring):
+        tube('steel', (rx, y - foot, rz), (rx, y + cap, rz), r=0.0025, sides=4, caps='')          # a wire
+        nx_, nz_ = ring[(i + 1) % 6]
+        tube('steel', (rx, y - foot, rz), (nx_, y - foot, nz_), r=0.003, sides=4)                  # the foot ring, piece by piece
+    lay = LENS[2]
+    la = [(0, 0), (lay, 0), (lay, lay), (0, lay)]
+    b0, b1 = y - foot + 0.006, y + cap
+    n_ = LAMPS.index(l)
+    for (xa, za), (xb, zb), want in (((x - g, z - g), (x + g, z - g), (0, 0, -1)), ((x + g, z - g), (x + g, z + g), (1, 0, 0)),
+                                    ((x + g, z + g), (x - g, z + g), (0, 0, 1)), ((x - g, z + g), (x - g, z - g), (-1, 0, 0))):
+        S.quad('wall', [(xa, b0, za), (xb, b0, zb), (xb, b1, zb), (xa, b1, za)], [(0, 0), (2 * g, 0), (2 * g, b1 - b0), (0, b1 - b0)], want,
+               lay=la, patch=f'lens{n_}', kind='lens', write=n_)
+    S.quad('wall', [(x - g, b0, z - g), (x + g, b0, z - g), (x + g, b0, z + g), (x - g, b0, z + g)], [(0, 0), (2 * g, 0), (2 * g, 2 * g), (0, 2 * g)], (0, -1, 0),
+           lay=la, patch=f'lens{n_}', kind='lens', write=n_)
+    return 'inside'
+
+
 def lantern(l):
+    if 'hung' in l:
+        return hung_lamp(l)
     x, y, z = l['at']
     w, rim, top = HOOD
     out = [(-x, 'x', -1), (x - M['W'], 'x', 1), (-z, 'z', -1), (z - M['H'], 'z', 1)]
