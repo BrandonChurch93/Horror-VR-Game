@@ -41,6 +41,226 @@
   "sha256": "2a8cf57dd58591fb858265a93cdd7a8f634d55d68b71873ba8dfb9c192163d90",
   "stand_ins": []
  },
+ "clang": {
+  "box": [
+   [
+    -0.139,
+    0.0,
+    -0.132
+   ],
+   [
+    0.139,
+    0.3632,
+    0.132
+   ]
+  ],
+  "bytes": 44932,
+  "copies": true,
+  "file": "props/clang.glb",
+  "night": true,
+  "parts": [
+   "pail__metal"
+  ],
+  "pieces": [
+   "pail"
+  ],
+  "place": [
+   {
+    "code": "N1",
+    "room": "dock",
+    "rot": 47.0,
+    "x": 9.3,
+    "y": 0.0,
+    "z": 7.0
+   },
+   {
+    "code": "N2",
+    "room": "dock",
+    "rot": 94.0,
+    "x": 0.85,
+    "y": 0.0,
+    "z": 9.2
+   },
+   {
+    "code": "N6",
+    "room": "workshop",
+    "rot": 282.0,
+    "x": 33.2,
+    "y": 0.0,
+    "z": 7.1
+   },
+   {
+    "code": "N14",
+    "room": "corridor",
+    "rot": 298.0,
+    "x": 57.2,
+    "y": 0.0,
+    "z": 10.6
+   },
+   {
+    "code": "N15",
+    "room": "armour",
+    "rot": 345.0,
+    "x": 10.7,
+    "y": 0.0,
+    "z": 24.3
+   },
+   {
+    "code": "N16",
+    "room": "armour",
+    "rot": 32.0,
+    "x": 10.9,
+    "y": 0.0,
+    "z": 28.7
+   },
+   {
+    "code": "N17",
+    "room": "armour",
+    "rot": 79.0,
+    "x": 6.7,
+    "y": 0.0,
+    "z": 14.1
+   },
+   {
+    "code": "N33",
+    "room": "rest",
+    "rot": 111.0,
+    "x": 34.5,
+    "y": 0.0,
+    "z": 36.2
+   }
+  ],
+  "quads": 312,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "9a8c5961cdd24105377262473bf5c4ff7c0fc0216b072619b88afaaace224cae",
+  "stand_ins": []
+ },
+ "clatter": {
+  "box": [
+   [
+    -0.15,
+    0.0,
+    -0.1
+   ],
+   [
+    0.15,
+    0.3377,
+    0.1
+   ]
+  ],
+  "bytes": 16252,
+  "copies": true,
+  "file": "props/clatter.glb",
+  "night": true,
+  "parts": [
+   "rods__mopwood",
+   "tray__mopwood"
+  ],
+  "pieces": [
+   "rods",
+   "tray"
+  ],
+  "place": [
+   {
+    "code": "N5",
+    "room": "storage",
+    "rot": 235.0,
+    "x": 18.8,
+    "y": 0.0,
+    "z": 6.2
+   },
+   {
+    "code": "N7",
+    "room": "workshop",
+    "rot": 329.0,
+    "x": 38.7,
+    "y": 0.0,
+    "z": 7.7
+   },
+   {
+    "code": "N9",
+    "room": "staff",
+    "rot": 63.0,
+    "x": 44.2,
+    "y": 0.0,
+    "z": 5.0
+   },
+   {
+    "code": "N12",
+    "room": "corridor",
+    "rot": 204.0,
+    "x": 15.6,
+    "y": 1.0,
+    "z": 10.55
+   },
+   {
+    "code": "N13",
+    "room": "corridor",
+    "rot": 251.0,
+    "x": 25.8,
+    "y": 1.2,
+    "z": 10.55
+   },
+   {
+    "code": "N24",
+    "room": "paintings",
+    "rot": 48.0,
+    "x": 43.8,
+    "y": 0.0,
+    "z": 30.9
+   },
+   {
+    "code": "N25",
+    "room": "paintings",
+    "rot": 95.0,
+    "x": 51.2,
+    "y": 0.9,
+    "z": 33.6
+   },
+   {
+    "code": "N28",
+    "room": "lobby",
+    "rot": 236.0,
+    "x": 34.55,
+    "y": 0.0,
+    "z": 34.5
+   },
+   {
+    "code": "N29",
+    "room": "lobby",
+    "rot": 283.0,
+    "x": 25.5,
+    "y": 0.0,
+    "z": 34.5
+   },
+   {
+    "code": "N30",
+    "room": "office",
+    "rot": 330.0,
+    "x": 23.0,
+    "y": 0.0,
+    "z": 36.55
+   }
+  ],
+  "quads": 100,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "3fe735979d964787932154f2378d68ba985564753ecba5f64ab9176837a1d525",
+  "stand_ins": []
+ },
  "floor_sign": {
   "box": [
    [
@@ -82,6 +302,174 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "f738136b4c180605a290f9a121691678c66db6e647daf3598c2f963022a66dbb",
+  "stand_ins": []
+ },
+ "leaf": {
+  "box": [
+   [
+    0.0,
+    0.0,
+    -0.068
+   ],
+   [
+    0.675,
+    2.1,
+    0.068
+   ]
+  ],
+  "bytes": 12564,
+  "copies": true,
+  "file": "props/leaf.glb",
+  "foot": "hinge",
+  "night": true,
+  "parts": [
+   "frame__metal",
+   "pane__glass"
+  ],
+  "pieces": [
+   "frame",
+   "pane"
+  ],
+  "place": [
+   {
+    "code": "D1",
+    "room": "corridor",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 5.325,
+    "z": 10.265
+   },
+   {
+    "code": "D1",
+    "room": "corridor",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 6.675,
+    "z": 10.265
+   },
+   {
+    "code": "D2",
+    "room": "corridor",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 20.325,
+    "z": 10.265
+   },
+   {
+    "code": "D2",
+    "room": "corridor",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 21.675,
+    "z": 10.265
+   },
+   {
+    "code": "D3",
+    "room": "corridor",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 35.325,
+    "z": 10.265
+   },
+   {
+    "code": "D3",
+    "room": "corridor",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 36.675,
+    "z": 10.265
+   },
+   {
+    "code": "D4",
+    "room": "corridor",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 45.325,
+    "z": 10.265
+   },
+   {
+    "code": "D4",
+    "room": "corridor",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 46.675,
+    "z": 10.265
+   },
+   {
+    "code": "D5",
+    "room": "corridor",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 54.325,
+    "z": 10.265
+   },
+   {
+    "code": "D5",
+    "room": "corridor",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 55.675,
+    "z": 10.265
+   },
+   {
+    "code": "D10",
+    "room": "armour",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 7.825,
+    "z": 13.265
+   },
+   {
+    "code": "D10",
+    "room": "armour",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 9.175,
+    "z": 13.265
+   },
+   {
+    "code": "D11",
+    "room": "hall",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 29.325,
+    "z": 13.265
+   },
+   {
+    "code": "D11",
+    "room": "hall",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 30.675,
+    "z": 13.265
+   },
+   {
+    "code": "D12",
+    "room": "antiq",
+    "rot": 0.0,
+    "swing": -1,
+    "x": 50.825,
+    "z": 13.265
+   },
+   {
+    "code": "D12",
+    "room": "antiq",
+    "rot": 180.0,
+    "swing": 1,
+    "x": 52.175,
+    "z": 13.265
+   }
+  ],
+  "quads": 74,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "fc314929a5b8013e47ce4fe4d21c1dbcad4043678d0a9ba12ff9b43bbb485479",
   "stand_ins": []
  },
  "mop_bucket": {
@@ -130,6 +518,115 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "baa73d3174b23c6350ec97e3f84282dad20312d4d9e85a7736217e657f82df18",
+  "stand_ins": []
+ },
+ "shatter": {
+  "box": [
+   [
+    -0.11,
+    0.0,
+    -0.11
+   ],
+   [
+    0.11,
+    0.3,
+    0.11
+   ]
+  ],
+  "bytes": 34836,
+  "copies": true,
+  "file": "props/shatter.glb",
+  "night": true,
+  "parts": [
+   "jar__crock"
+  ],
+  "pieces": [
+   "jar"
+  ],
+  "place": [
+   {
+    "code": "N3",
+    "room": "dock",
+    "rot": 141.0,
+    "x": 11.3,
+    "y": 0.0,
+    "z": 8.5
+   },
+   {
+    "code": "N4",
+    "room": "storage",
+    "rot": 188.0,
+    "x": 22.1,
+    "y": 0.0,
+    "z": 3.85
+   },
+   {
+    "code": "N10",
+    "room": "staff",
+    "rot": 110.0,
+    "x": 46.0,
+    "y": 0.75,
+    "z": 5.0
+   },
+   {
+    "code": "N20",
+    "room": "hall",
+    "rot": 220.0,
+    "x": 33.8,
+    "y": 0.9,
+    "z": 28.9
+   },
+   {
+    "code": "N21",
+    "room": "hall",
+    "rot": 267.0,
+    "x": 26.9,
+    "y": 0.0,
+    "z": 28.6
+   },
+   {
+    "code": "N22",
+    "room": "antiq",
+    "rot": 314.0,
+    "x": 44.2,
+    "y": 0.9,
+    "z": 19.3
+   },
+   {
+    "code": "N23",
+    "room": "antiq",
+    "rot": 1.0,
+    "x": 49.0,
+    "y": 0.75,
+    "z": 28.9
+   },
+   {
+    "code": "N26",
+    "room": "paintings",
+    "rot": 142.0,
+    "x": 43.4,
+    "y": 0.9,
+    "z": 39.25
+   },
+   {
+    "code": "N31",
+    "room": "office",
+    "rot": 17.0,
+    "x": 25.1,
+    "y": 0.9,
+    "z": 39.5
+   }
+  ],
+  "quads": 240,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "18c617c745ae2327fe6ffb693afe6ecad4a67fe1851d2a844dda8ca0105daa0d",
   "stand_ins": []
  }
 }

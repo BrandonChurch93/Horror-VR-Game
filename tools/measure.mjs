@@ -27,6 +27,8 @@
 //   --things fuse_lever@J3=1              the counts with a loose body shown by its name (request R286; src/world/props.js),
 //                                         =0 left out, =at:x:y:z:turn[:tip:roll] set at a map point, =room:lobby in another
 //                                         room; several, split by a comma, done in the order written
+//   --copies all                          the counts with the copies shown (request R286; src/world/copies.js): all, or a
+//                                         list by code as written there (N7=1,D2=swing:90). With --probe too.
 //   --jobs 3                              pages open at once
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
@@ -386,7 +388,7 @@ if (a.pace || a.start || a.probe) {
       for (const tier of tiers) { try {
         // the page step 16 names, ?mode=probe; --live: ?mode=live&probe=1, the same walk on the page that also makes the headset's things
         const q = a.live ? { mode: 'live', probe: 1 } : { mode: 'probe' };
-        const { page, errors } = await openPage(browser, site.url, { ...q, tier, warm: 1, frames: a.frames ?? 60 }, { width: W, height: H });
+        const { page, errors } = await openPage(browser, site.url, { ...q, tier, warm: 1, frames: a.frames ?? 60, ...(a.copies ? { copies: a.copies } : {}) }, { width: W, height: H });
         const t0 = Date.now();
         let f = null, said = 1;
         for (;;) { f = await page.evaluate(() => window.__play.probe?.() ?? null); if (f?.done || Date.now() - t0 > LIMIT_S * 1000) break;
@@ -419,7 +421,7 @@ try {
     const budget = SHOW.tiers[tier]?.budget ?? null;
     const todo = [...points], rows = new Map();
     const one = async (p) => {
-      const { page, info, errors } = await openGame(browser, site.url, { mode: a.mode ?? 'live', tier, take: 'spot', ...(a.detail ? { counts: 'detail' } : {}), ...(a.mode === 'capture' ? { w: W, h: H } : {}), eye: p.eye.join(','), aim: p.aim.join(','), fov: p.fov, torch: p.torch }, { width: W, height: H });
+      const { page, info, errors } = await openGame(browser, site.url, { mode: a.mode ?? 'live', tier, take: 'spot', ...(a.detail ? { counts: 'detail' } : {}), ...(a.mode === 'capture' ? { w: W, h: H } : {}), eye: p.eye.join(','), aim: p.aim.join(','), fov: p.fov, torch: p.torch, ...(a.copies ? { copies: a.copies } : {}) }, { width: W, height: H });
       out.card = info.gl.card;
       if (a.shapes) {
         const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
