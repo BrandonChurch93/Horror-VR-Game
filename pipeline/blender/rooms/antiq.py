@@ -1,8 +1,8 @@
 # Antiquities, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
-# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The tomb chamber's walls
-# and roof slab are plain solids in the wall's plaster (the map's stone). The bases of the two table cases and of the
-# mummy's case are oak and their glass is a part of its own (`case`, one draw call more than the four): they stand as
-# the shared builder makes them.
+# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The tomb chamber's two
+# south walls, beside its doorway, are plain solids in the wall's plaster (the map's stone), as the shared builder
+# makes them: the chamber's night light hangs on one of them, and the builder hangs a lamp on no piece a room's file
+# shapes itself; the other is its pair across the doorway and is kept like it.
 # The other pieces of the map's furniture are this file's own (OWN_FURNITURE), each a plain shape in a part the room
 # has, inside the map's outline and height of the piece, so none costs a draw call (the lead's order of Dec 13,
 # 7:13 AM MT). The rule of Dec 13, 7:25 AM MT for a piece that stops sight over its whole outline in data/sight.u8:
@@ -25,9 +25,21 @@
 # - The upright sarcophagus (hiding spot H17) and the gilded shrine (H18): plain faces closed to the outline to
 #   1.75 m; above it the sarcophagus has shoulders and a head, the shrine a sunk band, a cornice and a roof slab.
 #   Painted metal, as before.
+# - The tomb chamber's north wall: flat and closed to its outline, and in its north face, away from the face's edges,
+#   a false door: two sunk frames one inside the other and a niche, on a sill. Plaster. Its south face, inside the
+#   chamber, is flat and whole.
+# - The tomb chamber's roof slab: the map gives its height as 2.6 m, which the game and the shared builder take as
+#   its underside, the slab 0.28 m thick over it. It keeps that box: a lower course 12 cm high set back 5 cm all
+#   round and a cap over it out to the outline. Its underside is flat, as it was. Plaster.
 # These do not stop sight in data/sight.u8 and are shaped freely:
 # - The two stone jackals by door D12: each lies on a block and looks south into the room. Plaster.
-# - A wrapped figure lying in the mummy's case, under its glass: a stand-in in the wall's plaster.
+# - The two table cases and the mummy's case: an oak foot and body up to the deck at 0.40 m (where the shared
+#   builder's base ended), on it an oak frame (corner posts, a post at the middle of each long side, a rail round the
+#   deck and round the top, a bar across at the middle) and the glass in it: four standing panes and a lid, the part
+#   `case` as before (one draw call more than the four). What lies in them are stand-ins in the wall's plaster:
+#   in `case_q1` four jars with lids shaped as heads in one bay and a bowl, a tall jar and a round pot in the other;
+#   in `case_q2` five small standing figures on an oak step in one bay and a stone tablet leaning on an oak rest with
+#   two small bowls in the other; in `case_q3` the wrapped figure, lying on the deck, as before.
 # Two pieces are pictures only: the map has nothing there, so nothing stops steps or sight (the lead's ruling R232 of
 # Dec 13, 7:42 AM MT): a slender turned stand under noise maker N22 (its top at 0.9 m) and a table on four legs under
 # N23 (1.0 by 0.6 m, its top at 0.75 m, nothing under it). Oak. The amphora and the pots are not made here.
@@ -41,9 +53,12 @@ LAMPS = [{'kind': 'night', 'door': 'D14'}, {'kind': 'night', 'at': (43.31, 4.4, 
 # So the east wall and the two halves of the west wall are made here, each cut back to where it meets the north and
 # south walls, with no face at the joint. Inside the map's outline and height of each. (The two south walls stay the
 # shared builder's: the chamber's night light hangs on one of them.)
-OWN_FURNITURE = ('tomb1', 'tomb4', 'tomb5', 'colossus', 'lamassu', 'relief', 'wall_cases', 'sarcophagus', 'shrine', 'jackal_w', 'jackal_e')
+CASES = {'case_q1': 'jars', 'case_q2': 'figures', 'case_q3': 'mummy'}                     # what lies in each case
+OWN_FURNITURE = ('tomb0', 'tomb1', 'tomb4', 'tomb5', 'tomb_roof', 'colossus', 'lamassu', 'relief', 'wall_cases', 'sarcophagus', 'shrine', 'jackal_w', 'jackal_e') + tuple(CASES)
 OWN = {'colossal_head': 'stand-in', 'winged_bull': 'stand-in', 'jackals': 'stand-in', 'mummy': 'stand-in', 'relief_wall': 'rough',
-       'wall_cases': 'rough', 'open_case_doorway_J7': 'rough', 'sarcophagus': 'rough', 'shrine': 'rough', 'stand_under_N22': 'rough', 'table_under_N23': 'rough'}
+       'wall_cases': 'rough', 'open_case_doorway_J7': 'rough', 'sarcophagus': 'rough', 'shrine': 'rough', 'stand_under_N22': 'rough', 'table_under_N23': 'rough',
+       'table_cases': 'rough', 'mummy_case': 'rough', 'jars_pots_figures_and_tablet_in_the_cases': 'stand-in', 'tomb_false_door': 'rough', 'tomb_roof': 'rough'}
+ROOF = 0.28                        # the roof slab's thickness over the map's height, as the game and the shared builder have it
 STAND = (44.2, 19.3, 0.9)          # the stand under N22: its middle (x, z) and its top
 TABLE = (49.0, 28.9, 0.75)         # the table under N23: its middle (x, z) and its top; 1.0 m east to west, 0.6 m north to south
 
@@ -52,6 +67,25 @@ UP = (0.0, 1.0, 0.0)
 LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
 ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
 LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+# The narrow faces of the pieces below (a post or a rail of a case is 3.5 cm wide: a third of a texel of the light
+# sheet) went wrong twice on Dec 14, and both times a lamp's fitting lay next to them in the sheet:
+# 1. A face that holds no texel's middle gets no texel of its own from the builder and takes the light of what lies
+#    next to it: the top rail of a table case stood out pale with the flashlight off, lit by a lamp's fitting four
+#    texels away in the sheet and 11.8 m away in the room (first build).
+# 2. Laid out wide, each plane a patch of its own: two pale dashes of four pixels at the false door's inner frame,
+#    on a face 3 cm deep seen nearly edge on (less than a pixel of the picture), whose patch lay one to three texels
+#    from a lamp's fitting (second build). The sheet under the face itself was dark; that the game reads such a face
+#    beside itself in the sheet is this file's reading of it and is not proven.
+# So these pieces put their faces into a lot (cells(..., lot=), solid(..., lot=)) and put() lays the lot out as one
+# patch for each surface: no run of faces narrower than THIN in the sheet (and a narrow face no longer than LONG
+# there), GAP_IN between two planes, and every plane but two MARGIN in from the patch's two sides, between two plain
+# large faces of the same piece that lie along its foot and its head. What then lies beside a narrow face in the
+# sheet is the piece's own light. Only the layout in the sheet changes; the shape does not.
+THIN = 0.2                 # metres: two texels at ten texels a metre
+LONG = 0.6                 # metres: a narrow face is laid no longer than this along its length
+GAP_IN = 0.2               # metres between two planes of a lot
+MARGIN = 0.5               # metres between a lot's inner planes and the patch's two sides
+BIG = 0.25                 # metres: a plain face at least this high may lie along the patch's edge
 
 
 def place(name, mat, w, h):
@@ -75,9 +109,10 @@ def box_of(f):
     return (f['x0'], f['x1'], f['h'], f['y0'], f['y1'])
 
 
-def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
+def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None, lot=None):
     """A block at any angle, as the builder's obox (middle c, three axes at right angles, half its size along each;
-    skip names the faces left out), but all its faces join the patch `name` of the light sheet."""
+    skip names the faces left out), but all its faces join the patch `name` of the light sheet. lot: the faces are
+    not laid out here but kept in this list, each a plane of its own, for put()."""
     axes, half = (ax, ay, az), (hx, hy, hz)
     for a in range(3):
         b, d = (a + 1) % 3, (a + 2) % 3
@@ -94,7 +129,13 @@ def solid(R, mat, name, c, ax, ay, az, hx, hy, hz, skip='', keep=None):
             w, h = 2 * half[b], 2 * half[d]
             u, v, off = place(name, mat, w, h)
             lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
-            R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], tuple(axes[a][q] * sign for q in range(3)), lay=lay, patch=name)
+            tex = [(p + off[0], q + off[1]) for p, q in lay]
+            want = tuple(axes[a][q] * sign for q in range(3))
+            if lot is None:
+                R['S'].quad(mat, pts, tex, want, lay=lay, patch=name)
+            else:
+                lw, lh = max(w, THIN), max(h, THIN)
+                lot.append((mat, want, [(pts, tex, [(0.0, 0.0), (lw, 0.0), (lw, lh), (0.0, lh)])], w >= THIN and h >= THIN))
 
 
 def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
@@ -130,23 +171,25 @@ def rod(R, mat, name, a, b, r, sides=6, caps='', keep=None):
                 R['S'].quad(mat, [pt(e, ring[i]), pt(e, ring[i + 1]), e, e], tex(lay), out, lay=lay, patch=name)
 
 
-def cells(R, mat, xs, ys, zs, full, keep, at=(0.0, 0.0)):
+def cells(R, mat, xs, ys, zs, full, keep, at=(0.0, 0.0), under=False, lot=None):
     """A solid made of the cells of a grid (cuts xs, ys, zs; full(i, j, k) says whether a cell is filled): one face
-    wherever a filled cell meets an empty one or the outside, none on the floor. Every face ends on the grid's lines,
-    so no edge has another face's corner inside it. The faces of one plane lie together in one patch of the light
-    sheet, as they lie in the plane."""
+    wherever a filled cell meets an empty one or the outside, none on the floor (under: the grid does not stand on
+    the floor, so its underside is made too). Every face ends on the grid's lines, so no edge has another face's
+    corner inside it. The faces of one plane lie together in one patch of the light sheet, as they lie in the plane.
+    lot: the planes are not laid out here but kept in this list for put(); in each, a run of faces narrower than
+    THIN is widened to THIN, and the faces still meet as they meet in the plane."""
     cuts = (xs, ys, zs)
     n = [len(c) - 1 for c in cuts]
-    held([(xs[0], 0.0, zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
+    held([(xs[0], ys[0], zs[0]), (xs[-1], ys[-1], zs[-1])], keep, 'a grid')
     is_full = lambda c: all(0 <= c[q] < n[q] for q in range(3)) and full(*c)
     flat = ((2, 1), (0, 2), (0, 1))       # the two axes a face is laid out along: (z, y) for a face across x, (x, z) for a top, (x, y) across z
     for a in range(3):
         b, d = flat[a]
         for sign in (-1, 1):
             for layer in range(n[a] + 1):
-                if a == 1 and sign < 0 and layer == 0:
+                if a == 1 and sign < 0 and layer == 0 and not under:
                     continue
-                faces = []
+                faces, quads = [], []
                 for p in range(n[b]):
                     for q in range(n[d]):
                         inn, out = [0, 0, 0], [0, 0, 0]
@@ -157,18 +200,107 @@ def cells(R, mat, xs, ys, zs, full, keep, at=(0.0, 0.0)):
                             faces.append((p, q))
                 if not faces:
                     continue
-                R['S'].patch()
+                wb, wd, same = spread_out(cuts[b], cuts[d], faces) if lot is not None else (None, None, True)
                 for p, q in faces:
-                    pts, lay = [], []
+                    pts, tex, lay = [], [], []
                     for pp, qq in ((p, q), (p + 1, q), (p + 1, q + 1), (p, q + 1)):
                         c = [0.0, 0.0, 0.0]
                         c[a], c[b], c[d] = cuts[a][layer], cuts[b][pp], cuts[d][qq]
                         pts.append(tuple(c))
-                        lay.append((cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
-                    want = [0.0, 0.0, 0.0]
-                    want[a] = float(sign)
-                    R['S'].quad(mat, pts, [(u + at[0], v + at[1]) for u, v in lay], tuple(want), lay=lay)
-                R['S'].done()
+                        tex.append((cuts[b][pp] - cuts[b][0] + at[0], cuts[d][qq] - cuts[d][0] + at[1]))
+                        lay.append((wb[pp], wd[qq]) if lot is not None else (cuts[b][pp] - cuts[b][0], cuts[d][qq] - cuts[d][0]))
+                    quads.append((pts, tex, lay))
+                want = [0.0, 0.0, 0.0]
+                want[a] = float(sign)
+                if lot is None:
+                    R['S'].patch()
+                    for pts, tex, lay in quads:
+                        R['S'].quad(mat, pts, tex, tuple(want), lay=lay)
+                    R['S'].done()
+                else:
+                    ps, qs = sorted({p for p, q in faces}), sorted({q for p, q in faces})
+                    whole = len(faces) == len(ps) * len(qs) and ps == list(range(ps[0], ps[-1] + 1)) and qs == list(range(qs[0], qs[-1] + 1))
+                    lot.append((mat, tuple(want), quads, whole and same))
+
+
+def spread_out(cut_b, cut_d, faces):
+    """Where the cuts of a plane lie in the sheet along its two axes, each from its first cut, for a lot. faces: the
+    (step along the first axis, step along the second) that hold a face. A run of faces side by side that is narrower
+    than THIN is widened to THIN, each of its steps by the same share. A step longer than LONG that holds nothing but
+    such narrow runs (a rail along its length) is laid LONG. Also says whether nothing was changed."""
+    has, cut = set(faces), (cut_b, cut_d)
+    step = [[c[i + 1] - c[i] for i in range(len(c) - 1)] for c in cut]
+    size = ({}, {})                       # for each face, the size of the run of faces it lies in, along each axis
+    for axis in (0, 1):
+        for line in sorted({f[1 - axis] for f in has}):
+            at = sorted(f[axis] for f in has if f[1 - axis] == line)
+            run = []
+            for i in at + [None]:
+                if run and (i is None or i != run[-1] + 1):
+                    whole = sum(step[axis][r] for r in run)
+                    for r in run:
+                        size[axis][(r, line) if axis == 0 else (line, r)] = whole
+                    run = []
+                if i is not None:
+                    run.append(i)
+    out, same = [], True
+    for axis in (0, 1):
+        grow = []
+        for i, st in enumerate(step[axis]):
+            here = [f for f in has if f[axis] == i]
+            g = max([THIN / size[axis][f] for f in here if size[axis][f] < THIN - 1e-9] + [1.0])
+            if g == 1.0 and here and st > LONG and all(size[1 - axis][f] < THIN - 1e-9 for f in here):
+                g = LONG / st
+            grow.append(g)
+        w = [0.0]
+        for i, st in enumerate(step[axis]):
+            w.append(w[-1] + st * grow[i])
+        out.append(w)
+        same = same and all(g == 1.0 for g in grow)
+    return out[0], out[1], same
+
+
+def put(R, name, lot):
+    """Lays a lot out (see THIN) and makes its faces: for each surface one patch `name` of the light sheet. The two
+    widest plain planes at least BIG high lie along the patch's foot and head, drawn out to its whole width; the
+    others lie between them in rows, GAP_IN apart and MARGIN in from the two sides."""
+    for mat in sorted({g[0] for g in lot}):
+        planes = []
+        for m, want, quads, plain in lot:
+            if m != mat:
+                continue
+            us = [u for q in quads for u, v in q[2]]; vs = [v for q in quads for u, v in q[2]]
+            w, h = max(us) - min(us), max(vs) - min(vs)
+            planes.append({'w': max(w, h), 'h': min(w, h), 'turn': h > w, 'u0': min(us), 'v0': min(vs), 'want': want, 'quads': quads, 'plain': plain, 'k': len(planes)})
+        edge = sorted((g for g in planes if g['plain'] and g['h'] >= BIG), key=lambda g: (-g['w'], -g['h'], g['k']))
+        assert len(edge) >= 2, '%s, %s: no two plain faces to lie along the patch\'s edges' % (name, mat)
+        foot, head = edge[0], edge[1]
+        inner = sorted((g for g in planes if g is not foot and g is not head), key=lambda g: (-g['h'], -g['w'], g['k']))
+        wide = max(g['w'] for g in planes) + 2 * MARGIN
+        foot['at'] = (0.0, 0.0, wide / foot['w'])
+        rows = []                         # [where the next plane goes along it, its height, its planes]; the highest plane of a row comes first
+        for g in inner:
+            row = next((r for r in rows if r[0] + g['w'] <= wide - MARGIN + 1e-9), None)
+            if row is None:
+                row = [MARGIN, g['h'], []]
+                rows.append(row)
+            assert g['h'] <= row[1] + 1e-9 and row[0] + g['w'] <= wide - MARGIN + 1e-9
+            row[2].append((g, row[0]))
+            row[0] += g['w'] + GAP_IN
+        y = foot['h'] + GAP_IN
+        for _, high, held_planes in rows:
+            for g, x in held_planes:
+                g['at'] = (x, y, 1.0)
+            y += high + GAP_IN
+        head['at'] = (0.0, y, wide / head['w'])
+        for g in planes:
+            ox, oy, draw = g['at']
+            for pts, tex, lay in g['quads']:
+                laid = []
+                for u, v in lay:
+                    a, b = (v - g['v0'], u - g['u0']) if g['turn'] else (u - g['u0'], v - g['v0'])
+                    laid.append((ox + a * draw, oy + b))
+                R['S'].quad(mat, pts, tex, g['want'], lay=laid, patch=name)
 
 
 def tri(R, mat, a, b, c, want, lay):
@@ -176,9 +308,9 @@ def tri(R, mat, a, b, c, want, lay):
     R['S'].quad(mat, [a, b, c, c], lay + [lay[2]], want, lay=lay + [lay[2]])
 
 
-def blk(R, mat, name, keep, x0, x1, y0, y1, z0, z1, skip='y'):
-    """A block along the room's lines, its faces in the patch `name`."""
-    solid(R, mat, name, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, skip, keep)
+def blk(R, mat, name, keep, x0, x1, y0, y1, z0, z1, skip='y', lot=None):
+    """A block along the room's lines, its faces in the patch `name` (or kept in a lot, see solid)."""
+    solid(R, mat, name, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, skip, keep, lot)
 
 
 def colossus(R, f):
@@ -302,15 +434,99 @@ def jackal(R, f):
 
 
 def mummy(R, f):
-    """A wrapped figure lying in the mummy's case, on its base and under its glass, its head to the east."""
+    """A wrapped figure lying in the mummy's case, on its deck and under its glass, its head to the east."""
     x0, x1, top, z0, z1 = box_of(f)
-    base = min(0.9, top * 0.4)                                   # the case's base, as the shared builder makes it
+    base = min(0.9, top * 0.4)                                   # the case's deck, where the shared builder's base ended
     prof = [(0.0, 0.0), (0.085, 0.02), (0.10, 0.12), (0.085, 0.30), (0.12, 0.80), (0.155, 1.05), (0.165, 1.30), (0.17, 1.42),
             (0.09, 1.50), (0.105, 1.58), (0.11, 1.66), (0.07, 1.74), (0.0, 1.76)]
     r = max(p[0] for p in prof)
     a = (x0 + x1) / 2 - prof[-1][1] / 2
     assert a > x0 + 0.02 and a + prof[-1][1] < x1 - 0.02 and base + 2 * r < top - 0.02 and r < (z1 - z0) / 2 - 0.02, 'the wrapped figure leaves its case'
     R['lathe']('plaster', (a, base + r, (z0 + z1) / 2), R['AX'], prof, 12)
+
+
+def turned(R, name, keep, x, y, z, prof, sides=10):
+    """A turned thing of stone or clay standing at (x, y, z): a stand-in in the wall's plaster."""
+    r, high = max(p[0] for p in prof), max(p[1] for p in prof)
+    held([(x - r, y + high, z - r), (x + r, y + high, z + r)], keep, name)
+    assert min(p[1] for p in prof) >= 0.0, '%s goes under its deck' % name
+    R['lathe']('plaster', (x, y, z), UP, prof, sides)
+
+
+JAR = [(0.060, 0.0), (0.085, 0.10), (0.090, 0.17), (0.072, 0.245), (0.060, 0.255), (0.066, 0.27), (0.070, 0.33), (0.048, 0.385), (0.0, 0.40)]     # a jar and its lid, a head
+BOWL = [(0.050, 0.0), (0.060, 0.012), (0.150, 0.095), (0.150, 0.105), (0.136, 0.105), (0.050, 0.035), (0.0, 0.035)]
+TALL = [(0.050, 0.0), (0.110, 0.12), (0.120, 0.20), (0.090, 0.30), (0.045, 0.36), (0.045, 0.42), (0.060, 0.44), (0.0, 0.44)]
+ROUND = [(0.060, 0.0), (0.120, 0.07), (0.130, 0.13), (0.100, 0.20), (0.070, 0.22), (0.080, 0.24), (0.0, 0.24)]
+SMALL = [(0.035, 0.0), (0.040, 0.008), (0.090, 0.055), (0.090, 0.062), (0.080, 0.062), (0.035, 0.022), (0.0, 0.022)]
+FIGURE = [(0.030, 0.0), (0.040, 0.02), (0.038, 0.13), (0.052, 0.20), (0.055, 0.24), (0.034, 0.265), (0.042, 0.30), (0.038, 0.335), (0.0, 0.35)]   # a small standing figure, wrapped
+
+
+def case(R, f, show):
+    """A table case: the oak foot, body and frame, the glass, and what lies in it (see the head of this file)."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    name, xm, zm = f['id'], (x0 + x1) / 2, (z0 + z1) / 2
+    deck = min(0.9, top * 0.4)                                   # the deck: where the shared builder's base ended and its glass began
+    foot, back, post, rail = 0.08, 0.04, 0.035, 0.03
+    lot = []                                                     # its flat faces of oak and plaster, laid out together at the end
+    cells(R, 'wood', [x0, x0 + back, x1 - back, x1], [0.0, foot, deck], [z0, z0 + back, z1 - back, z1],
+          lambda i, j, k: j == 1 or (i == 1 and k == 1), keep, at=(x0, z0), lot=lot)
+    xs = [x0, x0 + post, xm - post / 2, xm + post / 2, x1 - post, x1]
+    cells(R, 'wood', xs, [deck, deck + rail, top - rail, top], [z0, z0 + post, z1 - post, z1],
+          lambda i, j, k: (i in (0, 2, 4)) + (j in (0, 2)) + (k in (0, 2)) >= 2, keep, at=(x0, z0), lot=lot)
+    g = post / 2
+    R['S'].box('case', x0 + g, deck, z0 + g, x1 - g, top - rail / 2, z1 - g, 'y')
+    inner = (x0 + post, x1 - post, top - rail, z0 + post, z1 - post)            # inside the frame, under the top rail
+    (a, b), (c, d) = (xs[1], xs[2]), (xs[3], xs[4])                             # the two bays, west and east
+    if show == 'jars':
+        for t in (0.14, 0.38, 0.62, 0.86):
+            turned(R, name, inner, a + t * (b - a), deck, zm, JAR)
+        turned(R, name, inner, c + 0.20 * (d - c), deck, zm + 0.08, BOWL, 12)
+        turned(R, name, inner, c + 0.52 * (d - c), deck, zm - 0.10, TALL)
+        turned(R, name, inner, c + 0.82 * (d - c), deck, zm + 0.05, ROUND)
+    elif show == 'figures':
+        step, mid = 0.05, (a + b) / 2
+        blk(R, 'wood', name, inner, mid - 0.50, mid + 0.50, deck, deck + step, zm - 0.09, zm + 0.09, lot=lot)
+        for q in range(5):
+            turned(R, name, inner, mid + (q - 2) * 0.21, deck + step, zm, FIGURE, 8)
+        # the tablet: 0.44 m wide, 0.42 m high, 5 cm thick, leaning 18 degrees back; it faces south
+        lean, hx, hy, hz = math.radians(18.0), 0.22, 0.21, 0.025
+        up, out = (0.0, math.cos(lean), -math.sin(lean)), (0.0, math.sin(lean), math.cos(lean))
+        tx, tz = c + 0.36 * (d - c), zm - 0.08
+        solid(R, 'plaster', name, (tx, deck + hy * up[1] + hz * out[1], tz), (1.0, 0.0, 0.0), up, out, hx, hy, hz, 'y', inner, lot)
+        blk(R, 'wood', name, inner, tx - 0.03, tx + 0.03, deck, deck + 0.24, tz - 0.20, tz - 0.14, lot=lot)      # its rest, behind it
+        turned(R, name, inner, c + 0.74 * (d - c), deck, zm + 0.12, SMALL)
+        turned(R, name, inner, c + 0.86 * (d - c), deck, zm - 0.12, SMALL)
+    else:
+        mummy(R, f)
+    put(R, name + '_flat', lot)
+
+
+def north_wall(R, f):
+    """The tomb chamber's north wall: closed to its outline; in its north face a false door (two sunk frames and a
+    niche on a sill), away from the face's edges. Its south face is whole, also where the chamber's west and east walls
+    meet it: they have no end face there, and a line through their outline must meet a face."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    west, east = R['furn']('tomb4'), R['furn']('tomb1')
+    xc = (x0 + x1) / 2
+    xs = [x0, west['x1'], xc - 0.80, xc - 0.50, xc - 0.22, xc + 0.22, xc + 0.50, xc + 0.80, east['x0'], x1]
+    assert xs == sorted(xs) and xs[2] - xs[1] > 0.5 and xs[8] - xs[7] > 0.5, 'the false door stands away from the wall\'s ends'
+    lot = []
+    sunk = lambda i, j, k: (k == 0 and 2 <= i <= 6 and 1 <= j <= 3) or (k == 1 and 3 <= i <= 5 and 1 <= j <= 2) or (k == 2 and i == 4 and j == 1)
+    cells(R, 'plaster', xs, [0.0, 0.20, 1.50, 1.80, 2.20, top], [z0, z0 + 0.03, z0 + 0.06, z0 + 0.10, z1],
+          lambda i, j, k: not sunk(i, j, k), keep, at=(x0, z0), lot=lot)
+    put(R, f['id'] + '_flat', lot)
+
+
+def roof(R, f):
+    """The tomb chamber's roof slab, in the box the game has it in (from the map's height up by ROOF): a lower course
+    set back all round and a cap over it out to the outline. The underside is flat."""
+    x0, x1, z0, z1, low = f['x0'], f['x1'], f['y0'], f['y1'], f['h']
+    keep = (x0, x1, low + ROOF, z0, z1)
+    back, course = 0.05, 0.12
+    lot = []
+    cells(R, 'plaster', [x0, x0 + back, x1 - back, x1], [low, low + course, low + ROOF], [z0, z0 + back, z1 - back, z1],
+          lambda i, j, k: j == 1 or (i == 1 and k == 1), keep, at=(x0, z0), under=True, lot=lot)
+    put(R, f['id'] + '_flat', lot)
 
 
 def stand(R):
@@ -334,6 +550,8 @@ def table(R):
 
 def pieces(R):
     north, south_w, south_e = R['furn']('tomb0'), R['furn']('tomb2'), R['furn']('tomb3')
+    north_wall(R, north)
+    roof(R, R['furn']('tomb_roof'))
     for fid, lo, hi, skip in (('tomb1', north['y1'], south_e['y0'], 'zZ'), ('tomb4', north['y1'], None, 'z'), ('tomb5', None, south_w['y0'], 'Z')):
         f = R['furn'](fid)
         z0, z1 = f['y0'] if lo is None else lo, f['y1'] if hi is None else hi
@@ -346,6 +564,7 @@ def pieces(R):
     shrine(R, R['furn']('shrine'))
     jackal(R, R['furn']('jackal_w'))
     jackal(R, R['furn']('jackal_e'))
-    mummy(R, R['furn']('case_q3'))
+    for fid, show in CASES.items():
+        case(R, R['furn'](fid), show)
     stand(R)
     table(R)

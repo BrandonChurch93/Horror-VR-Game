@@ -13,6 +13,8 @@ import { XR } from './numbers.js';
 //   right stick  turn (smooth, or snap as the option); a click crouches and a second click stands
 //   right trigger  flashlight on and off (it goes off by itself once you are in a hiding spot, R86)
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go and it flies the way the hand was swinging
+//                (a fault of the table `fix.jobs` in numbers.js is not the trigger's: the left grip closes on its piece and the
+//                hand does what the map's words say, fix.js. J1: the lever is gripped and lifted)
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
@@ -133,13 +135,16 @@ export function makeInput() {
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
 // lightOff: () => is the flashlight to go off once the body is in a hiding spot (the game's `stage.hide.lightOff`, R86)
-export function makeSource({ input, body, hands, onStart, lightOff }) {
+// fix: the faults a hand does itself (fix.js): for those the grip at the piece, and not the trigger, is the game's `use`
+export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
   const wish = input.wish;
   let asked = 0, last = null, thrown = null, owed = null;
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
-    words: 'headset',          // the title and the prompts name the triggers and the grip (src/game/input.js, WORDS.headset)
+    // the title and the prompts name the triggers and the grip (src/game/input.js, WORDS.headset); with the faults a hand does
+    // itself, the same lines in a table of this source's own, whose line for a hold names the grip and the piece (fix.js)
+    words: fix ? fix.words : 'headset',
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
     start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null }); onStart?.(seed); },
     stop() {},
@@ -152,14 +157,18 @@ export function makeSource({ input, body, hands, onStart, lightOff }) {
       phaseWas = b.phase;
       const f = wish.fresh, a = body.ask(wish, b);
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
-      const use = (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b));
       // the headset's floor space to the world (map metres, y up): a place, and a way
       const s = body.state, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
       const place = (p) => [s.rx + c * p[0] + n * p[2], p[1] + s.ry, s.rz - n * p[0] + c * p[2]], way = (v) => [c * v[0] + n * v[2], v[1], -n * v[0] + c * v[2]];
       const L = wish.hands.left, R = wish.hands.right;
+      // A fault the hand does itself (fix.js): the game's `use` is the hand at the piece, gripping it and doing what the map's
+      // words say, and the trigger does nothing there. A grip that closed on the piece takes up no thing.
+      const byHand = fix?.claims(b) ?? null;
+      const use = byHand ? fix.step(b, L ? place(L.grip) : null, { closed: f.closed, grab: wish.grab, full: b.holding >= 0 })
+        : (fix?.step(b, null, {}), (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable(), throw: false,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         hand: L ? place(L.grip) : null,

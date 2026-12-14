@@ -4,6 +4,7 @@
 // npm run play -- --shots                   also keeps the pictures of each kind in out/play/ (not committed)
 // npm run play -- --only hides --noviews  the hiding spots without the pictures from inside (the keys and the rules only)
 // npm run play -- --only hides --clock none   the room-dark pictures without the night held (as before R290); `frames`: see play-hides.mjs
+// npm run play -- --only leaves --who D3 --side room --to out/leaves-D3.json   one fire door, the player on one side of it, kept out of the record
 // npm run play -- --tier quest              the same lines on the Quest setting (default: desktop, what the game picks by itself)
 // npm run play -- --dev                     from the dev server, not from dist/ (default: `npm run build` first, then dist/)
 //
@@ -29,6 +30,7 @@ const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }
 const built = path.join(ROOT, 'out/work/dist.commit');
 const commit = a.nobuild && fs.existsSync(built) ? fs.readFileSync(built, 'utf8').trim() || head : head;
 if (typeof a.at === 'string' && typeof a.to !== 'string') { console.error('--at (places given by hand, hidesee) is a look, not a line of the record: give --to <file> with it'); process.exit(2); }
+if (a.side !== undefined && (!['corridor', 'room'].includes(a.side) || typeof a.to !== 'string')) { console.error('--side corridor|room (the leaves: the player on that side of the door only) is a look, not a line of the record: give --to <file> with it'); process.exit(2); }
 if (a.put !== undefined && typeof a.to !== 'string') { console.error('--put (the faults: the put at another second after the break than the set one) is a look, not a line of the record: give --to <file> with it'); process.exit(2); }
 const ctx = await openSite({ dist: !a.dev });
 let fail = 0, pass = 0, none = 0;
@@ -39,7 +41,7 @@ try {
     if (!fs.existsSync(file)) { console.log(`-- ${k}: not written yet`); continue; }
     console.log(`-- ${k}${typeof a.tier === 'string' ? ' (' + a.tier + ')' : ''}`);
     const mod = await import(file);
-    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, put: a.put !== undefined ? Number(a.put) : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined, shared: !!a.shared, wait: a.wait !== undefined ? Number(a.wait) : undefined, deep: !!a.deep, edge: !!a.edge, led: !!a.led, at: typeof a.at === 'string' ? a.at : undefined, turn: a.turn !== undefined ? String(a.turn) : undefined, tfrom: a.tfrom !== undefined ? Number(a.tfrom) : undefined, tstep: a.tstep !== undefined ? Number(a.tstep) : undefined, tfar: a.tfar !== undefined ? Number(a.tfar) : undefined, tonly: !!a.tonly, dark: !!a.dark, three: !!a.three, clock: typeof a.clock === 'string' ? a.clock : undefined });
+    const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, side: typeof a.side === 'string' ? a.side : undefined, put: a.put !== undefined ? Number(a.put) : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined, shared: !!a.shared, wait: a.wait !== undefined ? Number(a.wait) : undefined, deep: !!a.deep, edge: !!a.edge, led: !!a.led, at: typeof a.at === 'string' ? a.at : undefined, turn: a.turn !== undefined ? String(a.turn) : undefined, tfrom: a.tfrom !== undefined ? Number(a.tfrom) : undefined, tstep: a.tstep !== undefined ? Number(a.tstep) : undefined, tfar: a.tfar !== undefined ? Number(a.tfar) : undefined, tonly: !!a.tonly, dark: !!a.dark, three: !!a.three, clock: typeof a.clock === 'string' ? a.clock : undefined });
     for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
     // `--to file`: a look that is not a line of the record (it is written to that file and out/play.json is left as it is)
     if (typeof a.to === 'string') { fs.writeFileSync(path.resolve(ROOT, a.to), JSON.stringify({ kind: k, commit, lines: out.lines, run: out.run }, null, 1) + '\n'); continue; }
