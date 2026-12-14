@@ -1,7 +1,6 @@
 # The Armour hall, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
-# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The bases of the three
-# cases are oak and their glass is a part of its own (`case`, one draw call more than the four): they stand as the
-# shared builder makes them, as the room's picture has them (references/rooms/room_armour.jpg).
+# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor, as the room's picture
+# has it (references/rooms/room_armour.jpg).
 # The other pieces of the map's furniture are this file's own (OWN_FURNITURE), each a plain shape in a part the room
 # has, inside the map's outline and height of the piece, so none costs a draw call (the lead's order of Dec 13,
 # 7:13 AM MT):
@@ -22,7 +21,18 @@
 #   pitched roof above (the box's ridge runs north to south, the tent's east to west, towards its flap). Their
 #   standing faces are left plain, so that nothing changes in what is seen from inside either. The box is oak; the
 #   tent is the wall's plaster, not cloth.
-# All of them are rough; the suits and the knight are named in the record as stand-ins.
+# - The three cases (the two sword cases and the helmet case; the map's kind `glass`, 1.0 m high; they do not stop
+#   sight): each a table case of oak inside its outline and height. A foot 8 cm high set back 4 cm, a body to the
+#   outline up to the deck at 0.40 m (where the shared builder's base ended), and on the deck a frame: four corner
+#   posts and one post at the middle of each long side, 3.5 cm square, with a rail 3 cm high round the deck and round
+#   the top and a bar across at the middle, so that each case has two bays. The glass is the room's part `case`, as
+#   it was (the one draw call more than the four that the room had already): four standing panes and a lid, through
+#   the middle of the posts and rails. In each bay of a sword case lie two swords on oak rests, a long one and a short
+#   one, point against point; in each bay of the helmet case stand two helmets on turned oak stands, four in all of
+#   three plain kinds (a helmet with a visor and a crest, as the suits wear; a kettle hat with a brim; a flat-topped
+#   helm with a cross on its face), looking north into the hall. Swords and helmets are stand-ins in the painted
+#   metal. No part and no material more.
+# All of them are rough; the suits, the knight, the swords and the helmets are named in the record as stand-ins.
 # The motion sensor of fault J6 and the wall panel it is reset at (the lead's order of Dec 13, 11:39 AM MT, by R191:
 # the room draws what never changes, in rough form and joined into a part it has; what moves, lights or changes with
 # the night stays the game's). On the west wall where the map has the fault (`jobs`, J6: wx 0.15, wy 23.3), between
@@ -49,9 +59,11 @@ LAMPS = [{'kind': 'night', 'door': 'D15'},
          {'kind': 'night', 'at': (11.0, 2.8, 29.69)}]
 SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', 'suit5': 'z',
          'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
-OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS)
+CASES = {'case_a1': 'swords', 'case_a2': 'swords', 'case_a3': 'helmets'}                 # what lies in each case
+OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS) + tuple(CASES)
 OWN = {'cannon': 'rough', 'knight': 'stand-in', 'suits': 'stand-in', 'sentry_box': 'rough', 'tent': 'rough',
-       'reset_panel_J6': 'rough', 'motion_sensor_J6': 'rough'}
+       'reset_panel_J6': 'rough', 'motion_sensor_J6': 'rough',
+       'sword_cases': 'rough', 'helmet_case': 'rough', 'swords_in_the_cases': 'stand-in', 'helmets_in_the_case': 'stand-in'}
 
 import math
 UP = (0.0, 1.0, 0.0)
@@ -341,6 +353,87 @@ def sensor(R):
     blk(x + 0.10, 3.12, z - 0.055, x + 0.125, 3.21, z + 0.055) # its lens
 
 
+def flat(R, mat, name, pts, want, w, h, three=False):
+    """One flat face (four corners, or three with the last given twice) in the patch `name`, w by h metres there."""
+    u, v, off = place(name, mat, w, h)
+    lay = [(u, v), (u + w, v), (u + w / 2, v + h), (u + w / 2, v + h)] if three else [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+    R['S'].quad(mat, pts, [(p + off[0], q + off[1]) for p, q in lay], want, lay=lay, patch=name)
+
+
+def sword(R, name, keep, x, y, z, d, blade, deck):
+    """A sword lying flat along x on two oak rests, its pommel's end at x and its point towards d (1 east, -1 west);
+    the blade's underside at y. A stand-in in the painted metal: pommel, grip, guard, a flat blade and its point."""
+    def B(mat, a, b, y0, y1, hz, skip):
+        a, b = x + d * a, x + d * b
+        solid(R, mat, name, ((a + b) / 2, (y0 + y1) / 2, z), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), abs(b - a) / 2, (y1 - y0) / 2, hz, skip, keep)
+    near, far = ('x', 'X') if d > 0 else ('X', 'x')              # the face towards the pommel, the face towards the point
+    thick, half, tip = 0.010, 0.022, 0.12
+    B('metal', 0.000, 0.035, y - 0.008, y + 0.020, 0.024, 'y')                 # pommel
+    B('metal', 0.035, 0.165, y - 0.003, y + 0.015, 0.013, 'y' + near + far)    # grip
+    B('metal', 0.165, 0.190, y - 0.005, y + 0.017, 0.090, 'y')                 # guard
+    a, b = 0.190 + blade - tip, 0.190 + blade
+    B('metal', 0.190, a, y, y + thick, half, 'y' + near + far)                 # blade
+    xa, xb = x + d * a, x + d * b
+    held([(xb, y + thick, z)], keep, name)
+    run = math.hypot(tip, half)
+    flat(R, 'metal', name, [(xa, y + thick, z - half), (xa, y + thick, z + half), (xb, y + thick, z), (xb, y + thick, z)], UP, 2 * half, tip, True)    # the point, from above
+    for q in (-1.0, 1.0):                                                      # and its two edges
+        flat(R, 'metal', name, [(xa, y, z + q * half), (xb, y, z), (xb, y + thick, z), (xa, y + thick, z + q * half)], (d * half, 0.0, q * tip), run, thick)
+    for t in (0.190 + 0.10, a - 0.10):                                         # two rests under the blade
+        B('wood', t - 0.015, t + 0.015, deck, y, 0.040, 'yY')
+
+
+def helmet(R, name, keep, x, y, z, kind):
+    """A helmet on a turned oak stand whose foot is at (x, y, z); it looks north (to -z). A stand-in in the painted metal."""
+    s, F = (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0)
+    P = lambda u, h, e: (x + u * s[0] + e * F[0], y + h, z + u * s[2] + e * F[2])
+    B = lambda h0, h1, e, hu, he, skip='': solid(R, 'metal', name, P(0.0, (h0 + h1) / 2, e), s, UP, F, hu, (h1 - h0) / 2, he, skip, keep)
+    R['lathe']('wood', (x, y, z), UP, [(0.075, 0.0), (0.075, 0.015), (0.022, 0.035), (0.022, 0.13), (0.0, 0.13)], 8, True, True)
+    b = 0.09                                                                   # the helmet's rim, over the stand's foot
+    if kind == 'visor':                # as the suits wear: a round skull, a visor, a crest
+        prof = [(0.085, 0.0), (0.105, 0.08), (0.105, 0.17), (0.07, 0.25), (0.0, 0.27)]
+        R['lathe']('metal', (x, y + b, z), UP, prof, 8)
+        B(b + 0.10, b + 0.145, 0.085, 0.070, 0.030)
+        B(b + 0.26, b + 0.32, 0.0, 0.012, 0.090, 'y')
+        reach, high = 0.115, b + 0.32
+    elif kind == 'kettle':             # a kettle hat: a wide brim under a round crown
+        prof = [(0.150, 0.0), (0.150, 0.012), (0.100, 0.05), (0.100, 0.13), (0.065, 0.21), (0.0, 0.235)]
+        R['lathe']('metal', (x, y + b, z), UP, prof, 10)
+        reach, high = 0.150, b + 0.235
+    else:                              # a flat-topped helm with a cross on its face: the bar down it and the bar across at the eyes
+        prof = [(0.100, 0.0), (0.105, 0.20), (0.085, 0.27), (0.0, 0.275)]
+        R['lathe']('metal', (x, y + b, z), UP, prof, 8)
+        B(b + 0.03, b + 0.25, 0.100, 0.009, 0.012, 'z')
+        B(b + 0.165, b + 0.185, 0.100, 0.065, 0.012, 'z')
+        reach, high = 0.112, b + 0.275
+    held([(x - reach, y + high, z - reach), (x + reach, y + high, z + reach)], keep, name)
+
+
+def case(R, f, show):
+    """A table case: the oak foot, body and frame, the glass, and what lies in it (see the head of this file)."""
+    x0, x1, top, z0, z1 = keep = box_of(f)
+    name, xm, zm = f['id'], (x0 + x1) / 2, (z0 + z1) / 2
+    deck = min(0.9, top * 0.4)                                   # the deck: where the shared builder's base ended and its glass began
+    foot, back, post, rail = 0.08, 0.04, 0.035, 0.03
+    cells(R, 'wood', [x0, x0 + back, x1 - back, x1], [0.0, foot, deck], [z0, z0 + back, z1 - back, z1],
+          lambda i, j, k: j == 1 or (i == 1 and k == 1), keep, at=(x0, z0))
+    xs = [x0, x0 + post, xm - post / 2, xm + post / 2, x1 - post, x1]
+    cells(R, 'wood', xs, [deck, deck + rail, top - rail, top], [z0, z0 + post, z1 - post, z1],
+          lambda i, j, k: (i in (0, 2, 4)) + (j in (0, 2)) + (k in (0, 2)) >= 2, keep, at=(x0, z0))
+    g = post / 2
+    R['S'].box('case', x0 + g, deck, z0 + g, x1 - g, top - rail / 2, z1 - g, 'y')
+    inner = (x0 + post, x1 - post, top - rail, z0 + post, z1 - post)            # inside the frame, under the top rail
+    for n, (a, b) in enumerate(((xs[1], xs[2]), (xs[3], xs[4]))):               # the two bays
+        if show == 'swords':
+            y, edge = deck + rail + 0.01, 0.07                   # the blades lie just over the deck's rail
+            for q, blade in ((-1, 0.86), (1, 0.62)):
+                d = q if n == 0 else -q
+                sword(R, name, inner, (a + edge) if d > 0 else (b - edge), y, zm + q * 0.19, d, blade, deck)
+        else:
+            for m, t in enumerate((0.28, 0.72)):
+                helmet(R, name, inner, a + t * (b - a), deck, zm, ('visor', 'kettle', 'helm', 'visor')[2 * n + m])
+
+
 def pieces(R):
     sensor(R)
     for fid, face in SUITS.items():
@@ -349,3 +442,5 @@ def pieces(R):
     cannon(R, R['furn']('cannon'))
     pitched(R, 'wood', R['furn']('sentry'), 2.05, 'z')
     pitched(R, 'plaster', R['furn']('tent'), LINE, 'x')
+    for fid, show in CASES.items():
+        case(R, R['furn'](fid), show)

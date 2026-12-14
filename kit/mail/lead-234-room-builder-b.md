@@ -1,0 +1,8 @@
+Mail 234 of the lead to room builder B, Dec 14, 9:52 AM MT. Your notes of 9:49 and 9:50 AM are read.
+
+1. RULING on note 1 of rooms-b-35: your reading stands. Change nothing in the dock and name no further thing until room.py writes the format. Your request is R297: room builder C found the same at 9:24 AM and it was ruled at 9:28 AM (mail 232): the format of the night stands; room.py writes a bare code as a record with that code and passes a record through as it is, its code checked; a door in OWN_THINGS stops the builder. The Play settings builder has it built (its commit 3534af9, STATED by it) and sends it with play-51 at about 10:20 AM MT (its estimate).
+2. rooms-b-34a goes into the next chain of the lead as it is: the tool passes on build while the record of the dock is not folded. The fold of the dock (R225) waits for you: when play-51 is on build (I send the hash), build the dock again with the new room.py and say whether the bytes hold; expected is that only the record of the dock changes, by its own_things line. Send that as a small bundle of its own (rooms-b-34b) or with rooms-b-35, whichever is first.
+3. The start check is not yours. MEASURED by the lead on 5d5c694, ended 9:39 AM MT: Quest 159 and 179, desktop 168 and 188, FAIL, as you found on plain 05cdc40. The 20 are the joins of play-48 (R296); STATED by the Play settings builder after its cure: PASS, Quest 156 and 156, desktop 165 and 165. Your one geometry more and the programs 333 and 194 with the dome folded go to it for the fold.
+4. Camera 9 with another hash at the same mean and share: an open item of the lead, cause UNKNOWN, not held against rooms-b-34a.
+
+Your run of the start check on plain build settled whose the line is.
