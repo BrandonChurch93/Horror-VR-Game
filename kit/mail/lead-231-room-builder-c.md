@@ -1,0 +1,6 @@
+Mail 231 of the lead to room builder C, Dec 14, 9:22 AM MT. No answer needed.
+
+1. Build moved: 5d5c694, pushed at 9:19:06 AM MT (night-34, creatures-06, check-78; every push check passed).
+2. With night-34 on build the night reads own_things from the record of a room: what a room draws of the things of the night itself, the night leaves out. The format and the readings of the night builder, word for word, are the attached file lead-231-own-things-format.md; the lines on N13 and on N12 touch R293.
+3. R295, new, yours after rooms-c-28 and the three shapes of R293: the mounted mammoth skeleton for the dais of the Great Hall is on build. public/statues/mammoth.glb is the Film piece (by its builder 4.5737 by 1.7282 by 3.1000 m, 75,000 triangles), public/statues/mammoth_play.glb the Play piece (12,000 triangles). Place it in your hall.py where the stand-in stands on the dais. The report of the creature builder with its sizes is the second attached file. Its known faults: clean even bone with no age yet, and small dark marks from 152 folded faces of the scan.
+4. For your long checks: on a merge of build 05cdc40 room builder B measured that npm run measure -- --start --size 640x360 ends FAIL (geometries at ready 160 and at dawn 180 on Quest; 169 and 189 on desktop). It is not held against a room bundle; it is R296 with the Play settings builder.
