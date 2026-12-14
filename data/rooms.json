@@ -151,7 +151,7 @@
  },
  "armour": {
   "air": {
-   "bytes": 63753,
+   "bytes": 63778,
    "cells": [
     17,
     7,
@@ -163,8 +163,8 @@
     13
    ],
    "one": "rooms/armour_air.exr",
-   "room_sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
-   "sha256": "119bd405002ab59c591afc51d503fa9575bc60a331c18b0c1fecd9ba61ba7b7e",
+   "room_sha256": "6ba9d0c3fc0029b09cbeca8db9fc8f7a058a0475f23d8afc68a59b9cd9f2019f",
+   "sha256": "1de65cefae1bbefa36a004df282549ef7aebec12cc4323ac9e25d9e167fb0d26",
    "size": [
     17,
     6.41667,
@@ -191,7 +191,7 @@
    "wsuit3",
    "wsuit4"
   ],
-  "bytes": 542828,
+  "bytes": 557964,
   "cover": 0.3,
   "file": "rooms/armour.glb",
   "lamps": [
@@ -208,16 +208,18 @@
    }
   ],
   "light": {
-   "bytes": 1027524,
+   "bytes": 1026647,
    "one": "rooms/armour_light.exr",
-   "room_sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
+   "room_sha256": "6ba9d0c3fc0029b09cbeca8db9fc8f7a058a0475f23d8afc68a59b9cd9f2019f",
    "samples": 64,
-   "sha256": "3eb0a7e886befdf787e9d071f4a226c9b69a69dc9da9e64d0fb5f9c280ee7380",
+   "sha256": "7d0d667453b5adc4b2c5a7ce627595dc0b7ba171443d6a5a60b98a5eab2839ab",
    "size": 512
   },
   "own": {
    "cannon": "rough",
    "knight": "stand-in",
+   "motion_sensor_J6": "rough",
+   "reset_panel_J6": "rough",
    "sentry_box": "rough",
    "suits": "stand-in",
    "tent": "rough"
@@ -258,7 +260,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "3c02a81ae8afe852ff202afb3093f9aa86335d882750fd31bb0be9b669656b8d",
+  "sha256": "6ba9d0c3fc0029b09cbeca8db9fc8f7a058a0475f23d8afc68a59b9cd9f2019f",
   "shape": {
    "box": [
     0.15,
@@ -1488,7 +1490,7 @@
  },
  "workshop": {
   "air": {
-   "bytes": 15561,
+   "bytes": 15587,
    "cells": [
     12,
     4,
@@ -1500,8 +1502,8 @@
     0
    ],
    "one": "rooms/workshop_air.exr",
-   "room_sha256": "12901a95721c9c9ca628a0196fbca926beeebc0bae1c2718a168a5ed928279e1",
-   "sha256": "aa8154905a593cf9f19a5355360210918f91c48a835134f4441e99ec17feb1f3",
+   "room_sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
+   "sha256": "5b0cfac10207306977ecf3ddd2b82595ab4d52df7ef6a805da4911464cd11ea5",
    "size": [
     12,
     4.13333,
@@ -1517,7 +1519,7 @@
    "work_sheeted",
    "work_table"
   ],
-  "bytes": 149712,
+  "bytes": 161240,
   "cover": 0.3,
   "file": "rooms/workshop.glb",
   "lamps": [
@@ -1534,11 +1536,11 @@
    }
   ],
   "light": {
-   "bytes": 802786,
+   "bytes": 805265,
    "one": "rooms/workshop_light.exr",
-   "room_sha256": "12901a95721c9c9ca628a0196fbca926beeebc0bae1c2718a168a5ed928279e1",
+   "room_sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
    "samples": 64,
-   "sha256": "739d7b6f8a0a795c3b9fc7b6db8afd98f5b9c1e0accd31808964774df45b3646",
+   "sha256": "b8065785bad544931cf42d10863cb58cd6d508379a19b2229a353c3e7a78ff10",
    "size": 512
   },
   "own": {
@@ -1547,6 +1549,7 @@
   "own_furniture": [
    "chem_cab",
    "kiln",
+   "spray_booth",
    "work_bench",
    "work_figure",
    "work_sheeted",
@@ -1570,7 +1573,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "12901a95721c9c9ca628a0196fbca926beeebc0bae1c2718a168a5ed928279e1",
+  "sha256": "16bd7b8431db11c342869b3eec2ec7adeac28b8208334f56aac012dcbbb1fd35",
   "shape": {
    "box": [
     30.15,
