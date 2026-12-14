@@ -1225,6 +1225,44 @@ The commands:
 
 Stood by the picture alone on 7a870e8 (the same file on both settings at every seed and step of its rows; the rows stand without being measured again): H9, H10, H15. The picture differs: H8, H13, H14, H16. Measured again on 7a870e8, in the section above: H8, H13, H14, H16.
 
+## The 14 spots of the Loading dock, the Great Hall and their joined rooms by the picture (rooms-b-32, rooms-c-27, not yet folded)
+
+Build 8d5ef64 changes the built files of the Loading dock (rooms-b-32: the roller door alarm of the fault J5 in rough form) and of the Great Hall (rooms-c-27: the trunk of H15 as a broken trunk); STATED by the lead's merges, and MEASURED by `git diff` that the files of the two rooms differ between 7a870e8 and 8d5ef64. Their fold into data/rooms.json (play-49) is not on 8d5ef64. By the rule of the joined rooms the spots are those of the two rooms and of each room joined to one of them: H1 and H2 (Loading dock), H3 and H4 (Storage, door D6), H8, H9 and H10 (Service corridor, doors D1 and D11), H15 and H16 (Great Hall), H11 and H12 (Armour hall, arch D13), H17 and H18 (Antiquities, arch D14) and H21 (Lobby, arch D16). Ruled Dec 14, 7:19 AM MT: on the merged tip the picture without the creature of each of the 14 is held against the kept one and the ones that differ are named; they are measured once, on the build that holds the fold. No cell of the table is made on 8d5ef64.
+
+The commands:
+
+- on 8d5ef64: `node tools/madeout.mjs --hides all --only H1,H2,H4,H8,H9,H10,H11,H12,H17,H18 --empty --hold --tag el-all --tier desktop`
+- on 8d5ef64: `node tools/madeout.mjs --hides all --only H1,H2,H4,H8,H9,H10,H11,H12,H17,H18 --empty --hold --tag el-all --tier quest`
+- on 8d5ef64: `node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag el-s2 --tier desktop`
+- on 8d5ef64: `node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag el-s2 --tier quest`
+- on 8d5ef64: `node tools/madeout.mjs --hides H3 --empty --hold --tag el-H3 --tier desktop`
+- on 8d5ef64: `node tools/madeout.mjs --hides H3 --empty --hold --tag el-H3 --tier quest`
+- on 8d5ef64: `node tools/madeout.mjs --hides H16 --empty --hold --tag el-H16 --tier desktop`
+- on 8d5ef64: `node tools/madeout.mjs --hides H16 --empty --hold --tag el-H16 --tier quest`
+- on 8d5ef64: `node tools/madeout.mjs --hides H17 --empty --hold --tag el-H17 --tier desktop`
+- on 8d5ef64: `node tools/madeout.mjs --hides H17 --empty --hold --tag el-H17 --tier quest`
+
+| spot | room | seed, step | rows made on | desktop | Quest |
+| --- | --- | --- | --- | --- | --- |
+| H1 Crate with a loose side | Loading dock | seed 2, step 40 | 17502ad | 1234 pixels differ | 735 pixels differ |
+| H2 Under the delivery van | Loading dock | seed 1, step 40 | 8492ef8 | 21 pixels differ | 52 pixels differ |
+| H3 Wardrobe | Storage | seed 1, step 40 | a7436de | the same | the same |
+| H4 Among the sheeted figures | Storage | seed 2, step 80 | 394bc3a | the same | the same |
+| H8 Cleaner's cupboard | Service corridor | seed 1, step 240 | 7a870e8 | the same | the same |
+| H9 Trolley under a dust sheet | Service corridor | seed 1, step 280 | 0f85955 | 769 pixels differ | 1028 pixels differ |
+| H10 Riser cupboard | Service corridor | seed 1, step 320 | 0f85955 | the same | the same |
+| H11 Sentry box | Armour hall | seed 1, step 360 | 7a870e8 | 0 to 516 pixels differ | 0 to 275 pixels differ |
+| H12 Campaign tent | Armour hall | seed 2, step 120 | 7a870e8 | the same | the same |
+| H15 Hollow tree trunk | Great Hall | seed 2, step 40 | 9bf7b37 | 15580 pixels differ | 25287 pixels differ |
+| H16 Inside the wolf diorama | Great Hall | seed 1, step 40 | 7a870e8 | 938 pixels differ | 1857 pixels differ |
+| H16 Inside the wolf diorama | Great Hall | seed 2, step 80 | 7a870e8 | 948 pixels differ | 1857 pixels differ |
+| H17 Upright sarcophagus | Antiquities | seed 1, step 40 | d235f27 | 2 pixels differ | the same |
+| H17 Upright sarcophagus | Antiquities | seed 1, step 520 | d235f27 | the same | the same |
+| H18 Gilded shrine in the tomb | Antiquities | seed 2, step 200 | 394bc3a | the same | the same |
+| H21 Cloakroom rail | Lobby | seed 2, step 120 | d235f27 | 237 pixels differ | 254 pixels differ |
+
+The same on 8d5ef64 (the same file on both settings at every seed and step of its rows; the rows stand): H3, H4, H8, H10, H12, H18. The picture differs, the rows wait for the build with the fold and are not measured on 8d5ef64: H1, H2, H9, H11, H15, H16, H17, H21.
+
 ## The short run (`--only`) beside the whole sequence
 
 `tools/madeout.mjs --only` goes into the spots of the sequence that are not named, holds the night at their step and leaves them without a picture, so a spot late in the sequence is held at its own step in a few minutes. Whether that gives the same instant was measured, not taken for granted: H17 (seed 1, step 520, the thirteenth spot) with `--only H17` on 8492ef8 (run on team/night a62e0a5, my merge of 8492ef8 (the game's files of 2bfaecc), with the --only option of tools/madeout.mjs in the working tree, committed right after as it was run), beside the cells the whole sequence gave on the same files, both settings, 3 m and 6 m, the tool's own places.
@@ -1284,5 +1322,6 @@ Of 42 cells taken twice at the same place: the squares that count differ by at m
 
 ## What this table does not hold yet
 
+- The spots whose picture without the creature differs on 8d5ef64 from the kept one of their rows (H1, H2, H9, H11, H15, H16, H17, H21): ruled Dec 14, 7:19 AM MT, they are measured once, on the build that holds the fold of the Loading dock and the Great Hall into data/rooms.json (play-49), not on 8d5ef64. Until then their rows stand as made on the build each names, which is before rooms-b-32 and rooms-c-27; they are not rows of 8d5ef64. See the section of the 14 spots.
 - H15 and H16 once more: ruled Dec 14, 4:28 AM MT, when the last of the three bundles of the Great Hall and its fold are on build, not after each. H15 stands on 9bf7b37 (its picture without the creature is the same on 7a870e8); H16 is measured on 7a870e8 in this bundle, because the night lights of the Armour hall show from it through the arch D13 and its picture differs, which is the rule of the joined rooms and not one of the three bundles of the Great Hall.
 - H16 at 6 m: the tool's own place is 25 degrees off the view and the Statue is not in the picture there; a place 6 m straight ahead along the view is not taken.

@@ -16,6 +16,7 @@
   "d235f27": "H19 and H20 (all six cells each): the build that has the Paintings gallery of rooms-b-30 folded into data/rooms.json (play-42, on build since a0e6cb4). H17 and H21 (all six cells each): the spots of Antiquities and the Lobby, the rooms joined to the gallery by an arch, taken again on rooms-b-30: run on team/night 52db735, my merge of build d235f27",
   "7a870e8": "night-33: H11, H13, H16 (all six cells each), measured again with the tool that turns the Statue back when it lets it go: my tip 9d20d8c on it, which adds only the turning back of the Statue to night-32 (src/creatures/standins.js, src/game/game.js); the built files and data are those of 9bf7b37 night-33: H8, H11, H12, H13, H14, H16 (all six cells each): the build that holds rooms-b-31 (the Armour hall with one more night light for H11 and one for H12) and its fold into data/rooms.json (play-44): my tip 69cef4b is the merge of 9d20d8c with build 7a870e8; no file outside kit/, deliver/ and out/ differs between 7a870e8 and 17ef3d5, so the built files and the data are those of 17ef3d5 (rooms-b-31 and its fold by play-44)",
   "9bf7b37": "night-33: H6, H15, H22, H23 (all six cells each), measured again with the tool that turns the Statue back when it lets it go: my tip 9d20d8c on it, which adds only the turning back of the Statue to night-32 (src/creatures/standins.js, src/game/game.js); the built files and data are those of 9bf7b37",
+  "8d5ef64": "night-33: no cell of the table is made on it. It holds rooms-b-32 (the Loading dock, the roller door alarm of J5) and rooms-c-27 (the Great Hall, the broken trunk of H15) in the rooms' own files, not yet folded into data/rooms.json (play-49). Only the pictures without the creature of 14 spots were taken on it.",
   "394bc3a": "H19 and H20 (all six cells each): the build that has rooms-b-30 (the Paintings gallery: two night lights for the views from inside the curtained alcove and the confessional) in the room's own files, not yet folded into data/rooms.json. H5 (all six cells): the Workshop folded into data/rooms.json (play-41, on build since 17502ad). H4, H14 and H18 (all six cells each) again with the tool that asks both sides of a step: run on team/night 0ca817c, my merge of build 394bc3a, with the changed tool (both sides of a step, the second number) in the working tree, committed right after as it ran"
  },
  "checkersLine": "squares >= 12 and by >= 16",
@@ -43934,6 +43935,1051 @@
    }
   ]
  },
+ "picturesWithoutTheCreatureOn8d5ef64": {
+  "what": "ruled Dec 14, 7:19 AM MT: build 8d5ef64 changes the built files of the Loading dock (rooms-b-32) and of the Great Hall (rooms-c-27); the fold of the two into data/rooms.json (play-49) is not on it. The picture without the creature from inside the 14 spots of the two rooms and of the rooms joined to them by a door or an arch (H1 and H2 Loading dock; H3 and H4 Storage, door D6; H8, H9 and H10 Service corridor, doors D1 and D11; H15 and H16 Great Hall; H11 and H12 Armour hall, arch D13; H17 and H18 Antiquities, arch D14; H21 Lobby, arch D16), at the seed and step of the table's rows, held against the kept picture of those rows. No cell is measured on this build: a spot whose picture differs is measured once, on the build that holds the fold, and its rows stand until then as made on the build each names",
+  "commands": [
+   "node tools/madeout.mjs --hides all --only H1,H2,H4,H8,H9,H10,H11,H12,H17,H18 --empty --hold --tag el-all --tier desktop",
+   "node tools/madeout.mjs --hides all --only H1,H2,H4,H8,H9,H10,H11,H12,H17,H18 --empty --hold --tag el-all --tier quest",
+   "node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag el-s2 --tier desktop",
+   "node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag el-s2 --tier quest",
+   "node tools/madeout.mjs --hides H3 --empty --hold --tag el-H3 --tier desktop",
+   "node tools/madeout.mjs --hides H3 --empty --hold --tag el-H3 --tier quest",
+   "node tools/madeout.mjs --hides H16 --empty --hold --tag el-H16 --tier desktop",
+   "node tools/madeout.mjs --hides H16 --empty --hold --tag el-H16 --tier quest",
+   "node tools/madeout.mjs --hides H17 --empty --hold --tag el-H17 --tier desktop",
+   "node tools/madeout.mjs --hides H17 --empty --hold --tag el-H17 --tier quest"
+  ],
+  "theSameOnBothSettings": [
+   "H3",
+   "H4",
+   "H8",
+   "H10",
+   "H12",
+   "H18"
+  ],
+  "thePictureDiffersAndTheRowsWaitForTheFold": [
+   "H1",
+   "H2",
+   "H9",
+   "H11",
+   "H15",
+   "H16",
+   "H17",
+   "H21"
+  ],
+  "notCompared": [],
+  "spots": [
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "room": "dock",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 40,
+    "rowsMadeOn": "17502ad",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "909b104dfa386abae606ce27c63070d202c6810609dfe834520790b9a6690d55",
+    "picture": "bf15887897a154064f46f801b92d9aef48ba549b97bb3208aa33f11660fa8bb2",
+    "theSame": false,
+    "pixelsThatDiffer": 1234,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "room": "dock",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 40,
+    "rowsMadeOn": "17502ad",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "cce5eda4382455e51bb5e534078b105139d7c7459faaca3909420af635768aa2",
+    "picture": "78ea86cbf61f3463408cd071b905dae59bd00eb698ba667e9eff1f4de44afe75",
+    "theSame": false,
+    "pixelsThatDiffer": 735,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "room": "dock",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "8492ef8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "4075538b9159881e70740d274cc2281f0efdb4044435d7debb24ac34e04f507d",
+    "picture": "ce92387a493a8f35518ca1df214d1b2c350324f668d308552df9db64099b1d67",
+    "theSame": false,
+    "pixelsThatDiffer": 21,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Service corridor"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor"
+     ]
+    }
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "room": "dock",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "8492ef8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "7ee38c735c69f10b63821297b2429c41e5e5bcbca1326bd4dfaf6907d0b39b7e",
+    "picture": "059cd8a02d95d63898ec79d981b65342f519648305e697a42e4f6f182e5af77c",
+    "theSame": false,
+    "pixelsThatDiffer": 52,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Service corridor"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor"
+     ]
+    }
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "room": "storage",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "a7436de",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "2760d890fe2f71ca76ad1485328ddcac6b93680a5184e3937a3af8f98fd9e1a6",
+    "picture": "2760d890fe2f71ca76ad1485328ddcac6b93680a5184e3937a3af8f98fd9e1a6",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor",
+      "Loading dock",
+      "Workshop"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor",
+      "Loading dock",
+      "Workshop"
+     ]
+    }
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "room": "storage",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "a7436de",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "38d065942bd81623af264b56fc05921f915ac3268d29c038f55ffb3b1af5353d",
+    "picture": "38d065942bd81623af264b56fc05921f915ac3268d29c038f55ffb3b1af5353d",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor",
+      "Loading dock",
+      "Workshop"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Service corridor",
+      "Loading dock",
+      "Workshop"
+     ]
+    }
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "room": "storage",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 80,
+    "rowsMadeOn": "394bc3a",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "6906c2c306cf50898c8f4a892b8362d83e3e1320cf5424f1c8355f84f388960f",
+    "picture": "6906c2c306cf50898c8f4a892b8362d83e3e1320cf5424f1c8355f84f388960f",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "room": "storage",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 80,
+    "rowsMadeOn": "394bc3a",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "f293e43a85035c2f50a8c3844961d50fca616e9f2411de3648f31cc4385fda3f",
+    "picture": "f293e43a85035c2f50a8c3844961d50fca616e9f2411de3648f31cc4385fda3f",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H8",
+    "name": "Cleaner's cupboard",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 240,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "7b8ff4d3b237a6675c447ed08f40dd96dc6bf7dc995055bccb2a43918cd9f23e",
+    "picture": "7b8ff4d3b237a6675c447ed08f40dd96dc6bf7dc995055bccb2a43918cd9f23e",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H8",
+    "name": "Cleaner's cupboard",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 240,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "120788dea307a79a54ee1f47fb182827b4d5f02f372fcba278d81e018f0608d2",
+    "picture": "120788dea307a79a54ee1f47fb182827b4d5f02f372fcba278d81e018f0608d2",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H9",
+    "name": "Trolley under a dust sheet",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 280,
+    "rowsMadeOn": "0f85955",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "f8ca2f9412b604a355baf5289e2b9aab7bc2a2e709f5321d8501de3c5afb762c",
+    "picture": "2b17ea38818eee6f3e955b79ca5c4318cd6dbf08c264979318341f4615ab849d",
+    "theSame": false,
+    "pixelsThatDiffer": 769,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Staff room",
+      "Armour hall",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Workshop",
+      "Staff room",
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H9",
+    "name": "Trolley under a dust sheet",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 280,
+    "rowsMadeOn": "0f85955",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "8058f17ce3e9a9755c94e7610c61619b22cd80d2cca93527207cd8af8aaac0d1",
+    "picture": "6f7dc96b36a737cbfe03d8fca75eedc2bed78b0c438507df92a714a635812be0",
+    "theSame": false,
+    "pixelsThatDiffer": 1028,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Staff room",
+      "Armour hall",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Workshop",
+      "Staff room",
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H10",
+    "name": "Riser cupboard",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 320,
+    "rowsMadeOn": "0f85955",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "f3d4c4e3a4b9414dbec8ed0cc10111349edbf76d7302664ebbc7def3b8317b10",
+    "picture": "f3d4c4e3a4b9414dbec8ed0cc10111349edbf76d7302664ebbc7def3b8317b10",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Staff room",
+      "Armour hall",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Workshop",
+      "Staff room",
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H10",
+    "name": "Riser cupboard",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 320,
+    "rowsMadeOn": "0f85955",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "5946f0310b0f993d04fc3df075334863c62aef6c801b469d8f8bc2d2cfa82d39",
+    "picture": "5946f0310b0f993d04fc3df075334863c62aef6c801b469d8f8bc2d2cfa82d39",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Loading dock",
+      "Staff room",
+      "Armour hall",
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Workshop",
+      "Staff room",
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H11",
+    "name": "Sentry box",
+    "room": "armour",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 360,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": [
+     "5732de9107f6062adcfa32a317206ce2be768ea39f1b06e8c5373d1648c0a80d",
+     "9f0792cc64ceff2b5a27a01f9471416464ee59d26dd7451b43cd34e436c7149d"
+    ],
+    "picture": "9f0792cc64ceff2b5a27a01f9471416464ee59d26dd7451b43cd34e436c7149d",
+    "theSame": false,
+    "pixelsThatDiffer": {
+     "least": 0,
+     "most": 516
+    },
+    "theKeptPicturesOfTheRowsDifferAmongThemselves": 2,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H11",
+    "name": "Sentry box",
+    "room": "armour",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 360,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": [
+     "4c780991bac27051d948e3b1093e60a0427a275857a9d33c4a510f53fbec5d5f",
+     "6a45dfb309f5cce2ba6089a5849679bd2e2fe942c2db462813919c3b4bf604de"
+    ],
+    "picture": "4c780991bac27051d948e3b1093e60a0427a275857a9d33c4a510f53fbec5d5f",
+    "theSame": false,
+    "pixelsThatDiffer": {
+     "least": 0,
+     "most": 275
+    },
+    "theKeptPicturesOfTheRowsDifferAmongThemselves": 2,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H12",
+    "name": "Campaign tent",
+    "room": "armour",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 120,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "e1495e91e2747fdfb53aad059512e0e53aae568d1054bd58375417ab40793361",
+    "picture": "e1495e91e2747fdfb53aad059512e0e53aae568d1054bd58375417ab40793361",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H12",
+    "name": "Campaign tent",
+    "room": "armour",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 120,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "407b318b45ebb8f2d2106d071afe3ebd9ae28a2a1ad6dc32399f752a6774911b",
+    "picture": "407b318b45ebb8f2d2106d071afe3ebd9ae28a2a1ad6dc32399f752a6774911b",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "room": "hall",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 40,
+    "rowsMadeOn": "9bf7b37",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "9786666aba703be2987dd098b2946a26c567cfcd9851923c98ea407c0b5a0325",
+    "picture": "9730dfd83de1d92e7717d23c00b9853a845aff726e305a4e6a4ce940d3a66c4f",
+    "theSame": false,
+    "pixelsThatDiffer": 15580,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Armour hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "room": "hall",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 40,
+    "rowsMadeOn": "9bf7b37",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "af065739a26c0a47c915c33ebfe4bdf9633159e5a296edba125f29beb00b7e8c",
+    "picture": "3edb57f8a1f4e5183e2c34b5cb6637f5d48748d360fc8b237aa0a6bfea5dc91c",
+    "theSame": false,
+    "pixelsThatDiffer": 25287,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Armour hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Armour hall"
+     ]
+    }
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "room": "hall",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m"
+    ],
+    "keptPicture": "338ca623b33e013b7c436f29e0847adfccabbd8d520d819cb6470385f6198fe4",
+    "picture": "da1be5f264d2c86c839d97c6cd578cf95d8d9e96b1c8a5f6158e7a947d4cb03d",
+    "theSame": false,
+    "pixelsThatDiffer": 938,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "room": "hall",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 80,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "f8d508c812a8f0eeb65a65450d7bd657af16ead50210301554289e2dee8d54d1",
+    "picture": "69003c363a0b530919413a980f14f9f78bd243e36d557e575ebfc42552f9935e",
+    "theSame": false,
+    "pixelsThatDiffer": 948,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "room": "hall",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m"
+    ],
+    "keptPicture": "244be73c318af788824989b4b4f3d79f9b53d25b743f1a91c0bf91075b5885f1",
+    "picture": "1d0244a3cd605169de284d59dd7f6da7a7cc9d0555be180f5a1b4dba7dce2846",
+    "theSame": false,
+    "pixelsThatDiffer": 1857,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "room": "hall",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 80,
+    "rowsMadeOn": "7a870e8",
+    "cells": [
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "9ed67ba6438b9f37871d226e0fa8ebfadf961993a2f65b7046103f971a088201",
+    "picture": "e631f480c68133b7ad10f2f419ea5ced79d939d393cfd077286a8c745dbc549c",
+    "theSame": false,
+    "pixelsThatDiffer": 1857,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": []
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "room": "antiq",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "6b36e87c095677b1123d7b6160f5d249ea8a00e90ed4238b4a69956853d96b0e",
+    "picture": "e7e7d311d732724ff3eef25c2fc03b6aad2f782622bf5c162552fd5679101b9d",
+    "theSame": false,
+    "pixelsThatDiffer": 2,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "room": "antiq",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 520,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m"
+    ],
+    "keptPicture": "14216743eb15dcbb101817e20bb0d54ee014109bbfde72ddd73c76731ca4f5be",
+    "picture": "14216743eb15dcbb101817e20bb0d54ee014109bbfde72ddd73c76731ca4f5be",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "room": "antiq",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 40,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "f5c0d8cad8311926a62c9ca274be28fed0765a180959589fe0955c190f8ac88b",
+    "picture": "f5c0d8cad8311926a62c9ca274be28fed0765a180959589fe0955c190f8ac88b",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "room": "antiq",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 520,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m"
+    ],
+    "keptPicture": "f5c0d8cad8311926a62c9ca274be28fed0765a180959589fe0955c190f8ac88b",
+    "picture": "f5c0d8cad8311926a62c9ca274be28fed0765a180959589fe0955c190f8ac88b",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H18",
+    "name": "Gilded shrine in the tomb",
+    "room": "antiq",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 200,
+    "rowsMadeOn": "394bc3a",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "e0ca277ee9f29c3483a0c616f862b4abca228b60199b78d05d71f8573deb5842",
+    "picture": "e0ca277ee9f29c3483a0c616f862b4abca228b60199b78d05d71f8573deb5842",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Paintings"
+     ]
+    }
+   },
+   {
+    "hide": "H18",
+    "name": "Gilded shrine in the tomb",
+    "room": "antiq",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 200,
+    "rowsMadeOn": "394bc3a",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "3d77f7c9bfdf00b48e6f4c72049c073e10bb37204ff3107f7679d670e43d28aa",
+    "picture": "3d77f7c9bfdf00b48e6f4c72049c073e10bb37204ff3107f7679d670e43d28aa",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Paintings"
+     ]
+    }
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "room": "lobby",
+    "tier": "desktop",
+    "seed": 2,
+    "heldAt": 120,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "7845b2693945560c544790ed19c670d6110e4ecd27a95e259c4b5948733cd57d",
+    "picture": "aef71cd568b21c8275512baefc76fd75aa1f0cce21325fb11d2041a1a5a6808f",
+    "theSame": false,
+    "pixelsThatDiffer": 237,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "room": "lobby",
+    "tier": "quest",
+    "seed": 2,
+    "heldAt": 120,
+    "rowsMadeOn": "d235f27",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "76db5ee74eab01bfe443543503cae66ccd8074f8c96a5ba2ab872803f9b385d6",
+    "picture": "c5da23a41a120a3848a15d3718e2b1750160d979998be8f491f3caaa8eac6308",
+    "theSame": false,
+    "pixelsThatDiffer": 254,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Great Hall"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": []
+    }
+   }
+  ]
+ },
  "rowsBeforeRoomsB30": {
   "what": "H19 and H20 as taken on dd7fb4c, before rooms-b-30; the same seed, step and places (H20 at 6 m by hand at the same place); kept for the comparison, not part of the table",
   "rows": [
@@ -47084,6 +48130,7 @@
   ]
  },
  "notYet": [
+  "The spots whose picture without the creature differs on 8d5ef64 from the kept one of their rows (H1, H2, H9, H11, H15, H16, H17, H21): ruled Dec 14, 7:19 AM MT, they are measured once, on the build that holds the fold of the Loading dock and the Great Hall into data/rooms.json (play-49), not on 8d5ef64. Until then their rows stand as made on the build each names, which is before rooms-b-32 and rooms-c-27; they are not rows of 8d5ef64. See the section of the 14 spots.",
   "H15 and H16 once more: ruled Dec 14, 4:28 AM MT, when the last of the three bundles of the Great Hall and its fold are on build, not after each. H15 stands on 9bf7b37 (its picture without the creature is the same on 7a870e8); H16 is measured on 7a870e8 in this bundle, because the night lights of the Armour hall show from it through the arch D13 and its picture differs, which is the rule of the joined rooms and not one of the three bundles of the Great Hall.",
   "H16 at 6 m: the tool's own place is 25 degrees off the view and the Statue is not in the picture there; a place 6 m straight ahead along the view is not taken."
  ]
