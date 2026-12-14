@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 63864,
+  "bytes": 63847,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/armour_air.exr",
-  "room_sha256": "5466ebb8765226a3fd4d46f192c92e6ed8b03948f7ad85bdcb63b584cbacd924",
-  "sha256": "da404becfa38652bcbe33ba125d758f08037cae83e00ea9dead147208ae1ffbb",
+  "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
+  "sha256": "12b179926b01c0495e07124cfc15e7b5842681627baf4c12e729cad240cbcd98",
   "size": [
    17,
    6.41667,
@@ -40,7 +40,7 @@
   "wsuit3",
   "wsuit4"
  ],
- "bytes": 564500,
+ "bytes": 718460,
  "cover": 0.3,
  "file": "rooms/armour.glb",
  "lamps": [
@@ -77,24 +77,31 @@
   }
  ],
  "light": {
-  "bytes": 1025525,
+  "bytes": 1011276,
   "one": "rooms/armour_light.exr",
-  "room_sha256": "5466ebb8765226a3fd4d46f192c92e6ed8b03948f7ad85bdcb63b584cbacd924",
+  "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
   "samples": 64,
-  "sha256": "e057887567bb35ad33e82409051034bcda7a8149c5a0f5e91c85337c240fbe73",
+  "sha256": "237241b213ee3a94f3c12af83b590d1d35b3f8d2481037ffcb0740bce8ab05fa",
   "size": 512
  },
  "own": {
   "cannon": "rough",
+  "helmet_case": "rough",
+  "helmets_in_the_case": "stand-in",
   "knight": "stand-in",
   "motion_sensor_J6": "rough",
   "reset_panel_J6": "rough",
   "sentry_box": "rough",
   "suits": "stand-in",
+  "sword_cases": "rough",
+  "swords_in_the_cases": "stand-in",
   "tent": "rough"
  },
  "own_furniture": [
   "cannon",
+  "case_a1",
+  "case_a2",
+  "case_a3",
   "horse",
   "sentry",
   "suit0",
@@ -129,7 +136,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "5466ebb8765226a3fd4d46f192c92e6ed8b03948f7ad85bdcb63b584cbacd924",
+ "sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
  "shape": {
   "box": [
    0.15,
