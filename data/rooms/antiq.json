@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 64672,
+  "bytes": 64678,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/antiq_air.exr",
-  "room_sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
-  "sha256": "bf3eb92b8c0d1d3b36f3a956eb07846debd9f2069db1a8e777b5a8f58ae2e288",
+  "room_sha256": "14d65b17b9cfccd08034fd9a67e65e96c20d00076f81deabcf9f578e3192b0ef",
+  "sha256": "1460bcbbece6f8d4528b597a46764b2dfb5dbb7422aa82410375e6b8cc25a4df",
   "size": [
    17,
    6.41667,
@@ -40,7 +40,7 @@
   "tomb_roof",
   "wall_cases"
  ],
- "bytes": 287308,
+ "bytes": 298832,
  "cover": 0.3,
  "file": "rooms/antiq.glb",
  "lamps": [
@@ -77,17 +77,18 @@
   }
  ],
  "light": {
-  "bytes": 966321,
+  "bytes": 964717,
   "one": "rooms/antiq_light.exr",
-  "room_sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
+  "room_sha256": "14d65b17b9cfccd08034fd9a67e65e96c20d00076f81deabcf9f578e3192b0ef",
   "samples": 64,
-  "sha256": "a3e937c024a0c4325a40d6237ed9f243e5fec1686a667d12c5037a990028ae0f",
+  "sha256": "536408003f3044991e72e3094f9550e7c3331ba36179c3319d846a8f42d830e1",
   "size": 512
  },
  "own": {
   "colossal_head": "stand-in",
   "jackals": "stand-in",
   "mummy": "stand-in",
+  "open_case_doorway_J7": "rough",
   "relief_wall": "rough",
   "sarcophagus": "rough",
   "shrine": "rough",
@@ -128,7 +129,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "fd0db9950bd75057e9b3d710acc9a859caa8670990b2219679a3b07453d95137",
+ "sha256": "14d65b17b9cfccd08034fd9a67e65e96c20d00076f81deabcf9f578e3192b0ef",
  "shape": {
   "box": [
    43.15,
