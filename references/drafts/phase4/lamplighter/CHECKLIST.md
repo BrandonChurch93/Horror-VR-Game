@@ -75,6 +75,12 @@ Why "not visible", and what a "matches" covers where the view shows only part:
 - M18, side: the inside is seen only as a narrow strip behind the near teeth.
 - M11, front and back: beside the one row along the top, a few more knobs stand at the two sides of the neck at the very top of the arch. M47-A and M47-E show such knobs beside the row too.
 
+## The view not kept
+
+Added 8:05 AM MT.
+
+- `M47-side-t2.png`: one retake of the side by the lead's word (mail 224), so that the three views agree in how the arms are held. It does not agree: the near arm still hangs down in front of the hip and the thigh, and the back of the near hand is still turned toward the camera; in the front view and the back view the arms are held out to the two sides and the hands hang beside the thighs. So t1 stays the kept side view and the sheet is unchanged. No item of M1 to M21 differs in t2 against t1 as far as it was looked at (whole, and the middle of the body enlarged beside t1); it was not judged item by item, since it is not kept. Its box: columns 60 to 885, rows 36 to 1402 (t1: 74 to 885, 25 to 1402).
+
 ## Measured, not judged
 
 These are the brief's rules for every picture. They are not items of the kit's line, so they are given as numbers and plain facts.
@@ -100,7 +106,7 @@ These are the brief's rules for every picture. They are not items of the kit's l
 
 ## Open
 
-1. The arms do not hang the same way in the three views. Front and back: held out to the sides, away from the body. Side: the near arm hangs in front of the hip, as in M47-A. Not a fixed feature, so not retaken.
+1. The arms do not hang the same way in the three views. Front and back: held out to the sides, away from the body. Side: the near arm hangs in front of the hip, as in M47-A. Not a fixed feature, so not retaken. One retake was allowed for it (mail 224) and did not agree either (see "The view not kept"); the point stays open.
 2. The legs: front and back stand with the feet about a shoulder's width apart and the knees a little bent; the side shows the same bend. The stance in M47-A is narrower, with one foot ahead.
 3. Side: the far arm and the far leg stand behind the near ones and are mostly hidden. That is what a true side of this stance gives.
 4. Front: the head hides the top of the chest and the root of the neck.
