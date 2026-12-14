@@ -3,7 +3,7 @@
 # cornice, a lino floor, eight doors (five to the back rooms, three to the galleries) and a window in each end
 # wall, which the builder cuts and cases; each holds a wooden frame with a mullion and a transom (pieces(R) below). The map's two pairs of fire doors, held open, are still the grey box's
 # flat leaves on the wall face; the builder knows where each leaf lies and keeps the skirting clear of it (README,
-# The grey-box's flat doors). The corridor has its two windows, 60 m apart, and one night light (below). The cleaner's cupboard (the
+# The grey-box's flat doors). The corridor has its two windows, 60 m apart, and three night lights (below). The cleaner's cupboard (the
 # hiding spot H8) and the three crates are shaped here (OWN_FURNITURE, pieces(R) below), in the oak; the riser cupboard
 # (the hiding spot H10) is shaped here too, in the painted metal: both cupboards closed, whole to the map's outline,
 # not hollow (ruled by the lead Dec 13, 2026, 5:52 PM MT). The stacked chairs are a plain solid in oak and the
@@ -17,7 +17,13 @@ MOULDINGS = ('skirting', 'surround')
 # figure that stands 3 m or 6 m off on that line had nothing lit behind it: the two windows are 32 m and 27 m away.
 # The light's pool on the floor in front of D2 lies behind that line. Its colour and strength are the kind's own
 # (config/showcase.json, look.lamps.night); nothing is set here.
-LAMPS = [{'kind': 'night', 'door': 'D2'}]
+# Two more of the same kind (ruled by the lead Dec 13, 2026, 7:06 PM MT: at most one more night light a hiding spot
+# whose view the game leaves read too dark, placed so that it lies in that view; no level, texture or grade changed):
+# beside D10, the door to the Armour hall, on its west side: 3.85 m from the eyes in the cleaner's cupboard (the
+# hiding spot H8), whose view looks west past that door; and beside D11, the door to the Great Hall, on its west:
+# 4.11 m from the eyes under the trolley's sheet (the hiding spot H9), whose view looks west down the corridor.
+# Each lights its door and the floor in front of it. Their colour and strength are the kind's own as well.
+LAMPS = [{'kind': 'night', 'door': 'D2'}, {'kind': 'night', 'door': 'D10', 'side': 'lo'}, {'kind': 'night', 'door': 'D11', 'side': 'lo'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough'}
