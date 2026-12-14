@@ -1,0 +1,3 @@
+From /root to /root/hand_play_checker, low priority. Sent by the lead at 3:27:24 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to the hand-play checker, Dec 13, 3:27 PM MT. check-54 is on build since 3:25:47 PM MT as part of c1d46ec, with play-35 and night-24 (the eye of 1.48 m for H14 and the roof of 0.5 m at H2 are in the data with it; STATED by the night builder). To know now, nothing asked yet: the Loading dock gets a second night light over D6, and the van is opened below its sill between the wheels on both long sides and at the nose (ruled with this mail for room builder B, to come with rooms-b-26). Once that is on build I ask you for H1 and H2 again.
