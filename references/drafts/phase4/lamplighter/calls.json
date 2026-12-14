@@ -69,5 +69,50 @@
    1448
   ],
   "bytes": 1829902
+ },
+ {
+  "view": "side",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/M47-side-t2.txt",
+  "references": [
+   "references/drafts/phase4/lamplighter/M47-front-t1.png",
+   "references/approved/creatures/M47-A.png",
+   "references/approved/creatures/M47-B.png",
+   "references/drafts/phase4/lamplighter/M47-back-t1.png",
+   "references/approved/creatures/M47-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "attempt": "first",
+  "path": null,
+  "seconds": null,
+  "ok": false,
+  "error": "No result: my own script stopped on an error of its own (not of the image tool) while this call was under way. Whether the tool finished the picture is UNKNOWN; no file came.",
+  "verdict": "NO PICTURE. Counted as a failed call. Repeated once with the same prompt and references."
+ },
+ {
+  "view": "side",
+  "take": 2,
+  "attempt": "second",
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/M47-side-t2.txt",
+  "references": [
+   "references/drafts/phase4/lamplighter/M47-front-t1.png",
+   "references/approved/creatures/M47-A.png",
+   "references/approved/creatures/M47-B.png",
+   "references/drafts/phase4/lamplighter/M47-back-t1.png",
+   "references/approved/creatures/M47-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "M47-side-t2.png",
+  "seconds": 33,
+  "ok": true,
+  "error": null,
+  "verdict": "NOT KEPT. One retake by the lead's word (mail 224) for the way the arms are held. It does not agree with the front and the back: the near arm still hangs in front of the hip, the back of the near hand still faces the camera. t1 stays the kept side view.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1831901
  }
 ]
