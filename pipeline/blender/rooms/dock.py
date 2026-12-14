@@ -54,7 +54,8 @@ SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how f
 CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
 LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
-OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough'}
+OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough',
+       'hoist_buttons_J5': 'rough', 'siren_J5': 'rough', 'beacon_bracket_J5': 'rough'}
 
 import math
 UP = (0.0, 1.0, 0.0)
@@ -410,6 +411,27 @@ def hung_light(R):
     rod(R, 'metal', 'hung', (x, top, z), (x, CEIL, z), 0.012, sides=6, keep=keep)
 
 
+def alarm(R):
+    """The roller door alarm of fault J5: the hoist's button station over the game's box, the siren, and the bracket
+    under the game's beacon light (see the top of this file)."""
+    M = 'metal'
+    blk = lambda a, y0, c, b, y1, d, skip='x': R['obox'](M, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J5')
+    x, z, bx = j['wx'], j['wy'], j['x']
+    assert abs(x - (min(r[0] for r in R['ROOM']['rects']) + R['T'])) < 1e-6 and bx > x + 0.3, 'fault J5 is on the west wall\'s face, its beacon in the room'
+    hi = 1.25 + 0.22 + 0.03                                    # 3 cm clear over the game's box: 1.50 m
+    blk(x, hi, z - 0.11, x + 0.09, 1.86, z + 0.11)             # the button station
+    for y in (1.61, 1.75):                                     # its two buttons
+        R['lathe'](M, (x + 0.09, y, z), R['AX'], [(0.04, 0.0), (0.04, 0.025), (0.0, 0.025)], 10)
+    R['tube'](M, (x + 0.02, 1.86, z - 0.07), (x + 0.02, 2.93, z - 0.07), 0.012, 8, '')      # the conduit
+    blk(x, 2.93, z - 0.11, x + 0.03, 3.17, z + 0.11)           # the siren's back plate
+    R['lathe'](M, (x + 0.03, 3.05, z), R['AX'], [(0.05, 0.0), (0.05, 0.10), (0.13, 0.28), (0.0, 0.20)], 16)      # the horn, its mouth to the room
+    arm = 2.44                                                 # the beacon's bracket: an arm, a stay under it, the base
+    R['tube'](M, (x, arm, z), (bx, arm, z), 0.016, 8, '')
+    R['tube'](M, (x, arm - 0.32, z), (bx - 0.30, arm, z), 0.012, 8, '')
+    R['lathe'](M, (bx, arm - 0.02, z), R['AY'], [(0.0, 0.0), (0.07, 0.0), (0.07, 0.05), (0.05, 0.05), (0.05, 0.10), (0.0, 0.10)], 12)
+
+
 def pieces(R):
     hung_light(R)
     van(R, R['furn']('van'))
@@ -420,3 +442,4 @@ def pieces(R):
     crate(R, R['furn']('crate_c'), lid=True)
     pallets(R, R['furn']('pallets'))
     bench(R, R['furn']('dock_bench'))
+    alarm(R)
