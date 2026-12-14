@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 21989,
+  "bytes": 21960,
   "cells": [
    60,
    4,
@@ -12,8 +12,8 @@
    10
   ],
   "one": "rooms/corridor_air.exr",
-  "room_sha256": "4c5ab2e59caa1fb2c7fc2c5e1ab41c10806f71af1efeaf009ec456ee8aaa13f0",
-  "sha256": "cad913d5ad70086a135d420b148b2c9da056c39af1dc9d82c3f3f4afd611854a",
+  "room_sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
+  "sha256": "bfcfd7cac545ed45f3fcdd53cb62a4a2212a9b5dec5f2d803bad0125473e5985",
   "size": [
    60,
    3.33333,
@@ -28,7 +28,7 @@
   "cupboard_w",
   "trolley"
  ],
- "bytes": 327900,
+ "bytes": 329856,
  "cover": 0.3,
  "file": "rooms/corridor.glb",
  "lamps": [
@@ -67,29 +67,43 @@
   }
  ],
  "light": {
-  "bytes": 595258,
+  "bytes": 583594,
   "one": "rooms/corridor_light.exr",
-  "room_sha256": "4c5ab2e59caa1fb2c7fc2c5e1ab41c10806f71af1efeaf009ec456ee8aaa13f0",
+  "room_sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
   "samples": 64,
-  "sha256": "22dcf24ffd94e6a123bc3f300b3257b6d25cbadf21665d63fc36b6e28f7d7c24",
+  "sha256": "5fb5cd056c59d312df730d0d06a0606decb2fb5cce36f428fe1c8421cb8dd47e",
   "size": 512
  },
  "outside_windows": 2,
  "own": {
   "camera_bracket": "rough",
+  "cart": "rough",
   "ceiling_services": "rough",
+  "chairs": "rough",
+  "trolley": "rough",
   "window_frames": "rough"
  },
  "own_furniture": [
+  "cart",
+  "chairs",
   "corr_crates",
   "cupboard_e",
-  "cupboard_w"
+  "cupboard_w",
+  "trolley"
+ ],
+ "own_things": [
+  "H9",
+  "N12",
+  "N13"
  ],
  "parts": [
+  "cart__metal",
   "case",
+  "chairs__wood",
   "floor",
   "metal",
   "plaster",
+  "trolley__plaster",
   "wood"
  ],
  "recipe": {
@@ -104,7 +118,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "4c5ab2e59caa1fb2c7fc2c5e1ab41c10806f71af1efeaf009ec456ee8aaa13f0",
+ "sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
  "shape": {
   "box": [
    0.15,
@@ -116,6 +130,17 @@
   "cornice": 2.42,
   "dado": 0.98,
   "skirt": 0.34
+ },
+ "shapes": {
+  "cart": [
+   "metal"
+  ],
+  "chairs": [
+   "wood"
+  ],
+  "trolley": [
+   "plaster"
+  ]
  },
  "surfaces": {
   "floor": "floor_lino",
