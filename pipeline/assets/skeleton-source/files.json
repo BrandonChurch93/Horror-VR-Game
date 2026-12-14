@@ -1,0 +1,619 @@
+{
+  "rows": [
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Thumb",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/woolly-mammoth-20k-512-thumb.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/woolly-mammoth-150k-1024-low.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/woolly-mammoth-150k-2048-medium.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Web3D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/woolly-mammoth-150k-4096-high.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Web3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/mammoth-100k-2048-high.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "App3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/mammoth-100k-2048_std_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "iOSApp3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/mammoth-150k.usdz",
+        "file_type": "usdz",
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Thumb",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/scene-image-thumb.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/scene-image-low.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/scene-image-medium.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "usage": "Image2D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/scene-image-high.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-100k-4096-obj_std.zip",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "obj",
+        "file_type": "zip",
+        "file_size": 7201574,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-100k-4096_std_draco.glb",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "draco compressed glb",
+        "file_type": "draco compressed glb",
+        "file_size": 4994264,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-100k-4096-gltf_std.zip",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "gltf",
+        "file_type": "zip",
+        "file_size": 6843350,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-full_resolution-obj_std.zip",
+        "quality": "Full_resolution",
+        "usage": "Download3D",
+        "model_type": "obj",
+        "file_type": "zip",
+        "file_size": 646029560,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-100k-4096_std.glb",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "glb",
+        "file_type": "glb",
+        "file_size": 8136248,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Mammuthus primigenius (Blumbach)",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12/resources/woolly-mammoth-150k.usdz",
+        "quality": "iOS_AR_model",
+        "usage": "Download3D",
+        "model_type": "usdz",
+        "file_type": "usdz",
+        "file_size": 3815521,
+        "model_url": "3d_package:341c96cd-f967-4540-8ed1-d3fc56d31f12"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Web3D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-4096-high.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-2048-medium.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-1024-low.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Thumb",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/scene-image-thumb.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/scene-image-medium.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/scene-image-low.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Image2D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/scene-image-high.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "Web3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-2048-medium-100k-2048_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "App3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-2048-medium-100k-2048_std_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "usage": "iOSApp3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/USNM598519_cranium_-600-150k-2048-medium-100k-2048_std.usdz",
+        "file_type": "usdz",
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Cranium",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd/resources/USNM598519_cranium_-600.ply",
+        "quality": "Full_resolution",
+        "usage": "Download3D",
+        "model_type": "ply",
+        "file_type": "ply",
+        "file_size": 125355576,
+        "model_url": "3d_package:b8d1817e-3c3b-4cd0-8ed1-b0b4722a59fd"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Web3D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-4096-high.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-2048-medium.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-1024-low.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Thumb",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/scene-image-thumb.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/scene-image-low.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Image2D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/scene-image-medium.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Image2D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/scene-image-high.jpg",
+        "file_type": "jpg",
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "Web3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-2048-medium-100k-2048_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "App3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-2048-medium-100k-2048_std_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "usage": "iOSApp3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/USNM598519_mandible_-100-150k-2048-medium-100k-2048_std.usdz",
+        "file_type": "usdz",
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Miopithecus ogouensis: Mandible",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0/resources/USNM598519_mandible_-100.ply",
+        "quality": "Full_resolution",
+        "usage": "Download3D",
+        "model_type": "ply",
+        "file_type": "ply",
+        "file_size": 18703574,
+        "model_url": "3d_package:c441ec9c-c7a1-4702-bc5e-5b8db4b291a0"
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Thumb",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-20k-thumb.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "Web3D",
+        "quality": "High",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-150k-4096-high.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Medium",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-150k-2048-medium.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "Web3D",
+        "quality": "Low",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-150k-1024-low.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "Web3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-100k-ar.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "App3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-100k-2048_std_draco.glb",
+        "file_type": "glb",
+        "model_type": "glb",
+        "draco_compressed": true,
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "usage": "iOSApp3D",
+        "quality": "AR",
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/Unio_showalterii-100k-2048_std.usdz",
+        "file_type": "usdz",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27"
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-150k-4096_std.glb",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "glb",
+        "file_type": "glb",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-100k-2048_std_draco.glb",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "glb",
+        "file_type": "glb",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-100k-2048_std.usdz",
+        "quality": "iOS_AR_model",
+        "usage": "Download3D",
+        "model_type": "usdz",
+        "file_type": "usdz",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27"
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-full_resolution-obj_std.zip",
+        "quality": "Full_resolution",
+        "usage": "Download3D",
+        "model_type": "obj",
+        "file_type": "zip",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27"
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-150k-4096-gltf_std.zip",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "gltf",
+        "file_type": "zip",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27",
+        "gltf_orientation_compliant": true
+      }
+    },
+    {
+      "title": "Unio showalterii",
+      "content": {
+        "uri": "https://3d-api.si.edu/content/document/3d_package:6a083580-529c-4a02-b13f-0020126dca27/resources/Unio_showalterii-150k-4096-obj_std.zip",
+        "quality": "Low_resolution",
+        "usage": "Download3D",
+        "model_type": "obj",
+        "file_type": "zip",
+        "model_url": "3d_package:6a083580-529c-4a02-b13f-0020126dca27"
+      }
+    }
+  ],
+  "rowCount": 52,
+  "message": "content found"
+}
