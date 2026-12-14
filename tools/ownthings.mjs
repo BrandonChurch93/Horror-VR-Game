@@ -100,6 +100,9 @@ if (a.picture) {
       const shot = async (name) => { await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: path.join(dir, `${tier}-${name}.png`) }); };
       await G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [sw.x, sw.y - 1.2, sw.x, sw.y]); await shot('switch-box');
       const rec = madeUp(), lines = ownThings(rec, Object.keys(rec), map, st.switchAt);
+      // what stands for each noise maker on this page (src/game/things.js): its word, and whether a copy or a body of the night's is shown for it
+      const stands = () => G(() => { const cp = window.__play?.copies?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? []; return window.__game.things().makers.map((m) => ({ code: m.code, as: m.as, copy: cp.some((q) => q.code === m.code && q.shown), body: pr.some((q) => q.code === m.code && q.night && q.shown) })); });
+      const stoodBefore = await stands();
       const now = await G((lines) => window.__game.own(lines), { by: [...lines.by], fittings: lines.fittings });
       say(`${tier}: the game leaves the made-up things to the rooms`, now.things.length === 7 && now.fittings[sw.room] === 0.12, now);
       await shot('switch-mark');
@@ -114,10 +117,22 @@ if (a.picture) {
       say(`${tier}: the boxes of the switch, the fault and the camera are left out and their tell-tales and the fittings of ${sw.room} are flat marks`, (gone.length === 4 && moved.length === 3 + fits) || (gone.length === 3 && moved.length === 2 + fits), { leftOut: gone.length, cameraLight: gone.length === 4 ? 'on' : 'off', moved });
       const mk = JSON.parse(before)[1][0], mk2 = JSON.parse(after)[1][0]; let goneMakers = 0;
       for (let k = 0; k < mk.length / 16; k++) if (mk.slice(k * 16, k * 16 + 16).join() !== mk2.slice(k * 16, k * 16 + 16).join()) goneMakers++;
-      say(`${tier}: the boxes of ${still.code} and ${loose.code} are left out, the box of ${taken.code} stays, and no other noise maker changes`, goneMakers === 2, { changed: goneMakers });
+      {
+        // With the record on: the two the hand cannot take have nothing of the night's at home (no box, no copy, no body); the one
+        // the hand takes is the night's box, the thing to take, and not a copy. No other noise maker changes.
+        const stood = await stands(), named = [still.code, loose.code, taken.code], of = (list, c) => list.find((q) => q.code === c);
+        const things = await G(() => window.__game.things().makers.map((m) => ({ code: m.code, i: m.i })));
+        const box = (c) => !none(mk2.slice(of(things, c).i * 16, of(things, c).i * 16 + 16));
+        const others = stood.filter((q) => !named.includes(q.code) && JSON.stringify(q) !== JSON.stringify(of(stoodBefore, q.code))).map((q) => q.code);
+        const nothing = (c) => { const q = of(stood, c); return q.as === 'box' && !q.copy && !q.body && !box(c); };
+        const t = of(stood, taken.code);
+        say(`${tier}: with the record on, ${still.code} and ${loose.code} have no box, no copy and no body of the night's; ${taken.code} (the hand takes it) is the night's box and not a copy; no other noise maker changes`,
+          nothing(still.code) && nothing(loose.code) && t.as === 'box' && !t.copy && !t.body && box(taken.code) && others.length === 0,
+          { before: named.map((c) => of(stoodBefore, c)), withTheRecord: named.map((c) => ({ ...of(stood, c), box: box(c) })), othersChanged: others, boxesChanged: goneMakers });
+      }
       await G(() => window.__game.own(null));
       await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      say(`${tier}: taken off again, every box is as it was, number for number`, (await boxes()) === before);
+      say(`${tier}: taken off again, every box is as it was, number for number, and every noise maker stands as it stood`, (await boxes()) === before && JSON.stringify(await stands()) === JSON.stringify(stoodBefore));
       const crypto = await import('node:crypto');
       say(`${tier}: the boxes of the night as no room lists a thing (SHA-256 of every place, colour and glow, the night held at step 40 of seed 1)`, true, { sha256: crypto.createHash('sha256').update(before).digest('hex') });
       // a knocked thing the room shapes: the night lays no box of its own beside the room's standing piece; with the record taken

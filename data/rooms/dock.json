@@ -94,6 +94,9 @@
   "pallets",
   "van"
  ],
+ "own_things": [
+  "J5"
+ ],
  "parts": [
   "floor",
   "metal",

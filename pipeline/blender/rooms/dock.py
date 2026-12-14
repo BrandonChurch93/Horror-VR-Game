@@ -24,6 +24,17 @@
 #   boards with gaps.
 # - The packing bench: a top, four legs, a low shelf.
 # Not on the map: the shade and stem of the hung night light (LAMPS below), in the room's metal.
+# - The roller door alarm of fault J5 (the lead's ruling R191: the room draws what never changes, in rough form and
+#   joined into a part it has; what moves, lights or changes with the night stays the game's): on the west wall the
+#   hoist's button station over the game's box, a conduit up to the siren, and the bracket whose round base stands
+#   under the game's beacon light. In the room's metal (alarm below).
+# - The beacon's dome (the lead's rulings of Dec 14, mails 211 and 217; README, LOOSE and OWN_THINGS): the one thing
+#   of this file that the night shows. It is no part of the room's file and of no bake: a loose shape, a model of its
+#   own (public/props/beacon_dome.glb, built by --room dock --props 1), which the game holds as the body
+#   beacon_dome@J5 and which starts left out. A turned lens 9.6 cm across and 15 cm high, closed, on a low collar,
+#   standing on the top of the bracket's base (2.52 m up), so that the game's beacon light (2.6 m up, src/game/
+#   things.js) is inside it, 8 cm over its foot. It has no light of its own: the fault's light is the night's.
+#   Its surface is `signyellow` of data/materials.json "props", the one amber surface there is; no surface is new.
 # All of them are rough.
 ROUGH = True
 MOULDINGS = ('skirting',)
@@ -53,6 +64,8 @@ HUNG = (5.2, 3.4, 7.3)             # the hung light itself (x, height, z)
 SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how far its top stands over the light, half its width at the mouth, how far the mouth hangs under the light (metres)
 CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
 LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
+BEACON = (0.9, 2.52, 7.7)          # where the beacon's dome stands: the map's point of fault J5 and the top of the bracket's base (x, height, z); alarm() stops if the map or the base say otherwise
+OWN_THINGS = ('J5',)               # the night's things this file shapes itself: the roller door alarm (README, OWN_THINGS)
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
 OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough',
        'hoist_buttons_J5': 'rough', 'siren_J5': 'rough', 'beacon_bracket_J5': 'rough'}
@@ -430,6 +443,20 @@ def alarm(R):
     R['tube'](M, (x, arm, z), (bx, arm, z), 0.016, 8, '')
     R['tube'](M, (x, arm - 0.32, z), (bx - 0.30, arm, z), 0.012, 8, '')
     R['lathe'](M, (bx, arm - 0.02, z), R['AY'], [(0.0, 0.0), (0.07, 0.0), (0.07, 0.05), (0.05, 0.05), (0.05, 0.10), (0.0, 0.10)], 12)
+    assert max(abs(p - q) for p, q in zip(BEACON, (bx, arm - 0.02 + 0.10, z))) < 1e-9, 'the beacon\'s dome (LOOSE) stands on the top of this base, at the map\'s point of fault J5'
+
+
+def beacon_dome(R):
+    """The dome of the roller door alarm's beacon (fault J5), a loose shape about the middle of its foot: a collar
+    9.6 cm across and 1.2 cm high, and on it a closed lens 8.8 cm across, upright to 9 cm and rounded over to 15 cm.
+    One surface, the amber of the court's floor sign. It carries no light."""
+    R['lathe']('dome__signyellow', (0.0, 0.0, 0.0), R['AY'],
+               [(0.0, 0.0), (0.048, 0.0), (0.048, 0.012), (0.044, 0.016), (0.044, 0.060), (0.043, 0.090), (0.039, 0.115), (0.031, 0.135), (0.018, 0.147), (0.0, 0.150)], 12)
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, and what it stands on.
+LOOSE = [{'name': 'beacon_dome', 'make': beacon_dome, 'place': [{'code': 'J5', 'x': BEACON[0], 'z': BEACON[2], 'rot': 0.0, 'y': BEACON[1]}], 'stand_ins': []}]
 
 
 def pieces(R):
