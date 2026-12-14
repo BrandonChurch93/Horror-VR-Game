@@ -11,7 +11,9 @@
 //
 // How: the room's light is switched on with E at its switch (a lit picture shows a face of the hide best), the player is put
 // at the spot, E gets in, and the night's time is stopped (so the light stays on, and the grain is the same in every picture).
-// Then for every lean (0 to FAR m in steps of STEP m): the place moved, one step of the body (1/60 s), one picture.
+// Then for every lean (0 to FAR m in steps of STEP m): the place moved, two steps of the body (1/60 s each), one picture.
+// (Dec 13, first run: with one step the picture at 0.1 m was the picture at 0.05 m again; the game draws the eye between
+// the body's last two places.)
 // Read from each picture, in the band the config leaves clear (`stage.hide.band`):
 //   changedAgainstTheLast   the share of squares of 4 px that differ by more than 12 of 255 from the picture one step back
 //   dark                    the share of the band darker than 16 of 255 (a face seen from behind, or the inside of a wall,
@@ -25,11 +27,14 @@ import { openPage, makeLines, round, rules, map, stepsFor, differ, framesCtx, fr
 import { nightOf } from './play-seeds.mjs';
 
 export const kind = 'lean';
-const STEP = 0.05, FAR = 0.7, JUMP = 3, BODY = 1 / 60;
+const STEP = 0.05, FAR = 0.9, JUMP = 3, BODY = 1 / 60, TSTEP = 0.1, TFAR = 0.7;   // FAR: past the 0.7 m the builder gives from the eye to the front of H23, to see what comes after it
 
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line, skip } = L, errors = [];
   const codes = (opt.who ?? 'H23').split(','), FREE = Number.isFinite(opt.free) ? opt.free : 0.3, ENTER = rules.player.hideEnter;
+  // --turn 60 or --turn 30,60,90: the turned leans (below); --tfrom, --tstep, --tfar: their first lean, step and last lean in metres;
+  // --tonly: the straight leans stop at 0.05 m (a look at the turned ones alone: give --to with it, it is no line of the record)
+  const TURNS = String(opt.turn ?? '').split(',').map(Number).filter((v) => v > 0), TFROM = Number.isFinite(opt.tfrom) ? opt.tfrom : 0, TSTEPS = Number.isFinite(opt.tstep) ? opt.tstep : TSTEP, TEND = Number.isFinite(opt.tfar) ? opt.tfar : TFAR, END = opt.tonly ? STEP : FAR;
   const band = rules.stage?.hide?.band, PART = band ? [0, band[1] / 100, 1, band[2] / 100] : [0, 0.2, 1, 0.8];
   const FC = framesCtx(ctx);
   for (const code of codes) {
@@ -61,16 +66,45 @@ export async function run(ctx, opt = {}) {
         const dx = at0.ex - at0.x, dz = at0.ez - at0.z, len = Math.hypot(dx, dz) || 1;
         o.spotAt = [round(at0.x), round(at0.z)]; o.wayOutAt = [round(at0.ex), round(at0.ez)]; o.metresFromTheSpotToTheWayOut = round(len);
         let last = null;
-        for (let k = 0; k * STEP <= FAR + 1e-9; k++) {
+        for (let k = 0; k * STEP <= END + 1e-9; k++) {
           const d = round(k * STEP), x = at0.x + dx / len * d, z = at0.z + dz / len * d;
           await P.G(([x, z]) => { const h = window.__leanBody.hides.find((q) => q.i === window.__leanHome.i); h.x = x; h.z = z; }, [x, z]);
-          await F.on(BODY); await F.wait(2);
+          await F.on(BODY); await F.on(BODY); await F.wait(2);                // two steps of the body: the game draws between the last two places of the body, so after two steps at one place the picture is from that place whatever the instant
           const b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch }; }), n = await P.now();
           const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm`, png = await P.png(name);
           const A = { lean: d, eyeAt: [round(b.x, 3), round(b.z, 3)], eyeMoved: round(Math.hypot(b.x - at0.x, b.z - at0.z), 3), t: n.t ?? null, roomLit: !!n.lit?.includes(m.room), hidden: n.player?.hidden === code, picture: `out/play/${name}` };
           const sh = await roomShare(ctx, png); A.brighterThan16OfTheView = sh?.withoutTheBarsAndTheWords ?? sh?.brighterThan16 ?? null;
           if (last) { const x12 = await differ(ctx, png, last, PART, 4, 12); A.changedAgainstTheLast = x12.share; A.meanDifference = x12.meanDifference; A.box = x12.box; }
           o.leans.push(A); last = png;
+        }
+        // --turn 60: the same leans once more (0 to TFAR m in steps of TSTEP m) with the head turned by that many degrees to the
+        // right and to the left, with the real mouse (the flat game turns a hidden player's view with it; a head-set does it with
+        // the head). Pictures only, with the share changed against the lean before; they are not part of the line.
+        if (TURNS.length) {
+          const yawNow = () => P.G(() => window.__hand.body.yaw), cy = P.size.height / 2; let mx = P.size.width / 2;
+          const y0 = await yawNow(); mx += 300; await P.page.mouse.move(mx, cy, { steps: 6 }); await F.on(BODY); await F.on(BODY); await F.wait(2);
+          const per = Math.abs((await yawNow()) - y0) / 300;                 // radians a pixel of the mouse, MEASURED here
+          o.turned = { degreesWanted: TURNS, fromMetres: TFROM, stepMetres: TSTEPS, toMetres: TEND, radiansAPixel: round(per, 6), sides: [] };
+          if (per > 0) {
+            for (const [TURN, side, to] of TURNS.flatMap((T) => { const px = Math.round(T * Math.PI / 180 / per); return [[T, 'right', px], [T, 'left', -px]]; })) {
+              const go = Math.round(mx - P.size.width / 2); mx += to - go; await P.page.mouse.move(mx, cy, { steps: 8 }); await F.on(BODY); await F.on(BODY); await F.wait(2);
+              const S = { side: `the mouse moved to the ${side}`, degrees: TURN, yawMovedDegrees: round(((await yawNow()) - y0) * 180 / Math.PI, 1), leans: [] }; let lastT = null;
+              for (let k = 0; TFROM + k * TSTEPS <= TEND + 1e-9; k++) {
+                const d = round(TFROM + k * TSTEPS, 3), x = at0.x + dx / len * d, z = at0.z + dz / len * d;
+                await P.G(([x, z]) => { const h = window.__leanBody.hides.find((q) => q.i === window.__leanHome.i); h.x = x; h.z = z; }, [x, z]);
+                await F.on(BODY); await F.on(BODY); await F.wait(2);
+                const b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z }; }), n = await P.now();
+                const name = `lean-${code}-${String(Math.round(d * 100)).padStart(2, '0')}cm-${side}${TURN}`, png = await P.png(name);
+                const A = { lean: d, eyeAt: [round(b.x, 3), round(b.z, 3)], t: n.t ?? null, roomLit: !!n.lit?.includes(m.room), hidden: n.player?.hidden === code, picture: `out/play/${name}` };
+                const sh = await roomShare(ctx, png); A.brighterThan16OfTheView = sh?.withoutTheBarsAndTheWords ?? sh?.brighterThan16 ?? null;
+                if (lastT) { const x12 = await differ(ctx, png, lastT, PART, 4, 12); A.changedAgainstTheLast = x12.share; A.meanDifference = x12.meanDifference; A.box = x12.box; }
+                S.leans.push(A); lastT = png;
+              }
+              o.turned.sides.push(S);
+            }
+            const go = Math.round(mx - P.size.width / 2); mx -= go; await P.page.mouse.move(mx, cy, { steps: 8 }); await F.on(BODY); await F.on(BODY); await F.wait(2);
+            o.turned.yawPutBackDegreesOff = round(((await yawNow()) - y0) * 180 / Math.PI, 1);
+          }
         }
         await P.G(() => { const H = window.__leanHome, h = window.__leanBody.hides.find((q) => q.i === H.i); h.x = H.x; h.z = H.z; });
         await F.on(BODY); await F.wait(2);
