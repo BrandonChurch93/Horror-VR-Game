@@ -1,0 +1,145 @@
+[
+ {
+  "view": "front",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-front-t1.txt",
+  "references": [
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-C.png",
+   "references/approved/creatures/L7-B.png",
+   "references/approved/creatures/L7-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-front-t1.png",
+  "seconds": 27,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT. One take. Checklist: L1 to L15 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1718480
+ },
+ {
+  "view": "side",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-side-t1.txt",
+  "references": [
+   "references/drafts/phase4/listener/L7-front-t1.png",
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-C.png",
+   "references/approved/creatures/L7-D.png",
+   "references/approved/creatures/L7-B.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-side-t1.png",
+  "seconds": 39,
+  "ok": true,
+  "error": null,
+  "verdict": "NOT KEPT. L14 differs on the far forelimb: the claws seen on the far hand are short, like those of the hind feet; the near hand has three long claws and one short one, as approved. Retake allowed for a fixed feature.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1776021
+ },
+ {
+  "view": "side",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-side-t2.txt",
+  "references": [
+   "references/drafts/phase4/listener/L7-front-t1.png",
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-C.png",
+   "references/approved/creatures/L7-D.png",
+   "references/approved/creatures/L7-B.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-side-t2.png",
+  "seconds": 37,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT. Retake for L14. The prompt changed in one place against t1: both hands carry the same long claws and the far hand stands clear. Checklist: L1 to L15 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1749606
+ },
+ {
+  "view": "back",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-back-t1.txt",
+  "references": [
+   "references/drafts/phase4/listener/L7-front-t1.png",
+   "references/drafts/phase4/listener/L7-side-t2.png",
+   "references/approved/creatures/L7-D.png",
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-B.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-back-t1.png",
+  "seconds": 34,
+  "ok": true,
+  "error": null,
+  "verdict": "NOT KEPT. L14 differs: the claws of the two hands are short and curve out to the two sides of each hand, two to a side; in the kept side view they are long and point forward. Retake allowed for a fixed feature.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1653890
+ },
+ {
+  "view": "back",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-back-t2.txt",
+  "references": [
+   "references/drafts/phase4/listener/L7-front-t1.png",
+   "references/drafts/phase4/listener/L7-side-t2.png",
+   "references/approved/creatures/L7-D.png",
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-B.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-back-t2.png",
+  "seconds": 30,
+  "ok": true,
+  "error": null,
+  "verdict": "ON THE SHEET, with L14 open. L14 differs as in t1: the claws of the two hands curve out to the two sides of each hand and are shorter than in the kept side view. The prompt changed in one place against t1 (the claws as in the side view, pointing forward). Of the three tries, none of which matches L14, this is the one whose claws are hooked and the largest; that is the only reason it stands on the sheet. Checklist: L1 to L15 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1663847
+ },
+ {
+  "view": "back",
+  "take": 3,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/L7-back-t3.txt",
+  "references": [
+   "references/drafts/phase4/listener/L7-front-t1.png",
+   "references/drafts/phase4/listener/L7-side-t2.png",
+   "references/approved/creatures/L7-D.png",
+   "references/approved/creatures/L7-A.png",
+   "references/approved/creatures/L7-B.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "L7-back-t3.png",
+  "seconds": 29,
+  "ok": true,
+  "error": null,
+  "verdict": "NOT KEPT. L14 differs: two straight black claws stand upright behind each hand, and a short hook lies at each side of it; in the kept side view the long claws are hooked and lie forward along the floor. The prompt changed in one place against t2 (no claw at the sides of the hand; the long claws ahead of it). Third try: the view has no take that matches L14; open item.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1630497
+ }
+]
