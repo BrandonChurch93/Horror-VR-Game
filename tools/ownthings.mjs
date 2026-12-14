@@ -1,0 +1,161 @@
+// node tools/ownthings.mjs            What the rooms draw of the night's things themselves (`own_things` in data/rooms.json, see
+//                                     src/game/own.js), checked without a browser:
+//                                       - data/lampspots.json is what the map and stage.lamp.span give;
+//                                       - the switches of the walking data stand in the map's order, so a switch has one code;
+//                                       - every line of `own_things` of every room is one the night takes, and its tell-tale
+//                                         is near the thing's place on the map;
+//                                       - a made-up record with one line of each kind and one of each mistake is read as it should be.
+//   --write                           makes data/lampspots.json again from the map and the rules
+//   --codes                           prints every code a room's record may name, with its room and place
+//   --picture                         also in the test browser, in a held night on each setting: the made-up record is put on, and
+//                                     the boxes are read back (which are left out, where the flat marks are); then it is taken off
+//                                     again and the boxes must be as they were, number for number. Pictures in out/work/ownthings/.
+import fs from 'node:fs';
+import path from 'node:path';
+import { args, ROOT } from './lib/harness.mjs';
+import { lampSpots, codesOf, ownThings } from '../src/game/own.js';
+
+const a = args({ write: false, codes: false, picture: false });
+const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+const map = read('data/map.json'), rules = read('config/rules.json'), nav = read('data/nav.json'), rooms = read('data/rooms.json');
+const st = rules.stage, table = path.join(ROOT, 'data/lampspots.json');
+const NEAR = 0.6;       // metres on the floor between a tell-tale and the map's place of its thing; further off, the hand that works the thing does not see the light it works (a number of this check, not of the kit)
+const made = () => ({ _from: 'tools/ownthings.mjs --write, from data/map.json (rooms: rects, ceil) and config/rules.json (stage.lamp.span). x east, z south (the map\'s y), lamp and fitting and ceil in metres above the floor. lamp: where the night\'s lamp hangs; fitting: the middle of the night\'s box for it (0.9 by 0.06 by 0.25 m, the long side from west to east); code: the name of the spot.', span: st.lamp.span, spots: lampSpots(map, st.lamp.span) });
+
+let pass = true;
+const say = (check, ok, more = {}) => { if (!ok) pass = false; console.log(JSON.stringify({ check, ok, ...more })); };
+
+if (a.write) { fs.writeFileSync(table, JSON.stringify(made(), null, 1) + '\n'); console.log(`data/lampspots.json written: ${made().spots.length} lamp spots`); }
+if (a.codes) for (const c of codesOf(map, st.switchAt)) console.log(`${c.code}\t${c.kind}\t${c.room ?? '-'}\t${c.at.map((v) => (v == null ? '-' : v)).join(', ')}\t${c.name}`);
+
+// 1. the table
+const kept = fs.existsSync(table) ? JSON.parse(fs.readFileSync(table, 'utf8')) : null;
+say('data/lampspots.json is what the map and stage.lamp.span give', !!kept && JSON.stringify(kept) === JSON.stringify(made()), { spots: kept?.spots.length ?? 0, rooms: kept ? new Set(kept.spots.map((s) => s.room)).size : 0 });
+
+// 2. one code a switch
+const sameOrder = nav.switches.length === map.switches.length && nav.switches.every((s, i) => s.room === map.switches[i].room && s.x === map.switches[i].x && s.y === map.switches[i].y);
+say('the switches of data/nav.json stand in the order of data/map.json', sameOrder, { switches: nav.switches.length });
+
+// 3. the records of the rooms
+const known = new Map(codesOf(map, st.switchAt).map((c) => [c.code, c])), all = Object.keys(rooms);
+const got = ownThings(rooms, all, map, st.switchAt);
+const listed = all.filter((id) => (rooms[id].own_things ?? []).length);
+say('every line of own_things is one the night takes', got.refused.length === 0, { roomsThatListThings: listed, things: [...got.by.keys()], fittings: got.fittings, refused: got.refused });
+const far = [];
+for (const [code, l] of got.by) if (l.tell) { const k = known.get(code), d = Math.hypot(l.tell[0] - k.at[0], l.tell[2] - k.at[2]); if (d > NEAR) far.push({ code, metres: +d.toFixed(2) }); }
+say(`every tell-tale is within ${NEAR} m of its thing's place on the map`, far.length === 0, { far });
+const low = Object.entries(got.fittings).filter(([id, under]) => { const r = map.rooms.find((q) => q.id === id); return !r || kept?.spots.some((s) => s.room === id && r.ceil - under < s.lamp); }).map(([id]) => id);
+say('no fitting hangs lower than the lamp it is the fitting of', low.length === 0, { low });
+
+// 4. a made-up record: one line of each kind the night takes, and one of each mistake
+const sw = map.switches[0], job = map.jobs[0], cam = map.cams[0], still = map.noise.find((q) => q.kind === 'auto' || q.kind === 'lure'), isLoose = (q) => q.kind === 'clang' || q.kind === 'clatter' || q.kind === 'shatter', loose = map.noise.find((q) => isLoose(q) && typeof q.throw !== 'string'), taken = map.noise.find((q) => isLoose(q) && typeof q.throw === 'string'), hid = map.hides.find((h) => h.room);
+const madeUp = () => {
+  const rec = {}, add = (room, line) => (rec[room] ??= { own_things: [] }).own_things.push(line);
+  add(sw.room, { code: `${sw.room} switch 1`, tell: [sw.x, st.switchAt + 0.05, sw.y + 0.1], face: [0, -2] });
+  add(job.room, { code: job.code, tell: [(job.wx ?? job.x) + 0.1, 1.4, job.wy ?? job.y], face: [1, 0] });
+  add(cam.room, { code: cam.code, tell: [cam.x, cam.h - 0.03, cam.y], face: [Math.SQRT1_2, Math.SQRT1_2] });
+  add(still.room, { code: still.code });
+  add(loose.room, { code: loose.code });          // one the hand cannot take: no box of the night's at home
+  add(taken.room, { code: taken.code });          // one the hand takes from: the box stays as the thing to take
+  add(hid.room, { code: hid.code });              // a hiding spot: nothing changes
+  add(sw.room, { code: 'fittings', under: 0.12 });
+  return rec;
+};
+{
+  const good = madeUp(), rooms0 = Object.keys(good), g = ownThings(good, rooms0, map, st.switchAt);
+  say('the made-up record: every line is taken', g.refused.length === 0 && g.by.size === 7 && g.fittings[sw.room] === 0.12 && Math.abs(Math.hypot(...g.by.get(`${sw.room} switch 1`).face) - 1) < 1e-12, { things: [...g.by.keys()], fittings: g.fittings, refused: g.refused });
+  const w = ownThings(good, [], map, st.switchAt);
+  say('the made-up record on a page that has loaded none of its rooms: nothing is taken, nothing is refused', w.by.size === 0 && Object.keys(w.fittings).length === 0 && w.refused.length === 0 && w.waiting.length === 8, { waiting: w.waiting.length });
+  const other = map.rooms.find((r) => r.id !== job.room).id, hide = map.hides.find((h) => h.room && h.room !== job.room), door = map.doors[0], away = map.noise.find((q) => isLoose(q) && q.room !== job.room);
+  const bad = { [job.room]: { own_things: [{ code: 'J99' }, { code: job.code, face: [1, 0] }, { code: job.code, tell: [1, 1, 1] }, { code: job.code, tell: [1, 1, 1], face: [0, 0] }, { tell: [1, 1, 1] }, { code: 'fittings' }, { code: hide.code }, { code: door.code }, { code: away.code }] }, [other]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0] }] } };
+  const b = ownThings(bad, Object.keys(bad), map, st.switchAt);
+  say('the made-up mistakes: each of the ten lines is refused and the box stays', b.refused.length === 10 && b.by.size === 0 && Object.keys(b.fittings).length === 0, { refused: b.refused.map((r) => `${r.code}: ${r.why}`) });
+  const twice = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0] }, { code: job.code, tell: [2, 1, 1], face: [1, 0] }] } }, [job.room], map, st.switchAt);
+  say('a thing listed twice is taken once', twice.by.size === 1 && twice.refused.length === 1 && twice.by.get(job.code).tell[0] === 1);
+}
+
+// 5. in the test browser
+if (a.picture) {
+  const { serve, launch, openGame } = await import('./lib/harness.mjs');
+  const { playing } = await import('./lib/play.mjs');
+  const dir = path.join(ROOT, 'out/work/ownthings'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const site = await serve({}), browser = await launch();
+  try {
+    for (const tier of ['desktop', 'quest']) {
+      const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: 1, tier, sound: 0 }, { width: 960, height: 540 });
+      const P = await playing(page), { G } = P;
+      for (const p of ['wakes.0', 'wakes.1', 'wakes.2']) await G((p) => window.__game.set(p, 1e6), p);
+      await P.click();
+      if (!(await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20)).ok) throw new Error('the night did not start');
+      await G(() => window.__game.holdAt(40));
+      if (!(await P.within(() => window.__game.night().step >= 40, null, 30)).ok) throw new Error('the night did not come to step 40');
+      // every number of the boxes: where each copy is, its colour, its glow
+      const boxes = () => G(() => JSON.stringify(window.__game.boxes()));
+      const before = await boxes();
+      const shot = async (name) => { await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: path.join(dir, `${tier}-${name}.png`) }); };
+      await G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [sw.x, sw.y - 1.2, sw.x, sw.y]); await shot('switch-box');
+      const rec = madeUp(), lines = ownThings(rec, Object.keys(rec), map, st.switchAt);
+      const now = await G((lines) => window.__game.own(lines), { by: [...lines.by], fittings: lines.fittings });
+      say(`${tier}: the game leaves the made-up things to the rooms`, now.things.length === 7 && now.fittings[sw.room] === 0.12, now);
+      await shot('switch-mark');
+      const after = await boxes(), A = JSON.parse(before)[0][0], B = JSON.parse(after)[0][0];
+      // a copy that is left out has no size (things.js: a matrix that scales by nought); one that moved has another place
+      const none = (m) => m.length === 16 && m[0] === 0 && m[5] === 0 && m[10] === 0;
+      const copies = A.length / 16, gone = [], moved = [];
+      for (let k = 0; k < copies; k++) { const o = A.slice(k * 16, k * 16 + 16), n = B.slice(k * 16, k * 16 + 16); if (o.join() === n.join()) continue; if (none(n)) gone.push(k); else moved.push({ k, at: [n[12], n[13], n[14]].map((v) => +v.toFixed(3)) }); }
+      // left out: the plate, the fault's box, the camera's box, and the second bar of its light (4). Moved: the three tell-tales and the
+      // fittings of the room. At an instant when the camera's light is off both its bars are left out before and after: 3 and 2 then.
+      const fits = kept.spots.filter((s) => s.room === sw.room).length;
+      say(`${tier}: the boxes of the switch, the fault and the camera are left out and their tell-tales and the fittings of ${sw.room} are flat marks`, (gone.length === 4 && moved.length === 3 + fits) || (gone.length === 3 && moved.length === 2 + fits), { leftOut: gone.length, cameraLight: gone.length === 4 ? 'on' : 'off', moved });
+      const mk = JSON.parse(before)[1][0], mk2 = JSON.parse(after)[1][0]; let goneMakers = 0;
+      for (let k = 0; k < mk.length / 16; k++) if (mk.slice(k * 16, k * 16 + 16).join() !== mk2.slice(k * 16, k * 16 + 16).join()) goneMakers++;
+      say(`${tier}: the boxes of ${still.code} and ${loose.code} are left out, the box of ${taken.code} stays, and no other noise maker changes`, goneMakers === 2, { changed: goneMakers });
+      await G(() => window.__game.own(null));
+      await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      say(`${tier}: taken off again, every box is as it was, number for number`, (await boxes()) === before);
+      const crypto = await import('node:crypto');
+      say(`${tier}: the boxes of the night as no room lists a thing (SHA-256 of every place, colour and glow, the night held at step 40 of seed 1)`, true, { sha256: crypto.createHash('sha256').update(before).digest('hex') });
+      // a knocked thing the room shapes: the night lays no box of its own beside the room's standing piece; with the record taken
+      // off again the same thing lies fallen (or broken), which also shows that it was knocked
+      {
+        const mk = (await G(() => window.__game.things().makers)).find((q) => q.code === loose.code);
+        await G((l) => window.__game.own(l), { by: [...lines.by], fittings: lines.fittings });
+        await G(() => window.__game.holdAt());
+        let d1 = null, m1 = [], d2 = null;
+        if (mk?.from) {
+          await G(([m]) => window.__game.put(m.from[0], m.from[1], m.x, m.z), [mk]);
+          await P.down('KeyW'); await P.pass(3); await P.up('KeyW'); await P.pass(0.3);
+          d1 = await G((c) => window.__game.things().makers.find((q) => q.code === c).drawn, loose.code);
+          m1 = JSON.parse(await boxes())[1][0].slice(mk.i * 16, mk.i * 16 + 16);
+          await shot('knocked-no-box');
+          await G(() => window.__game.own(null));
+          await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          d2 = await G((c) => window.__game.things().makers.find((q) => q.code === c).drawn, loose.code);
+          await shot('knocked-box-back');
+        }
+        say(`${tier}: ${loose.code}, shaped by the room and knocked at a walk, has no box of the night's; with the record taken off it is drawn ${loose.kind === 'shatter' ? 'broken' : 'fallen'}`,
+          d1 === 'standing' && none(m1) && d2 === (loose.kind === 'shatter' ? 'broken' : 'fallen'), { whileTheRoomShapesIt: d1, boxLeftOut: none(m1), takenOff: d2, from: mk?.from ?? null });
+      }
+      // the camera's light at an instant when it is on (it is off for the last 0.4 s of every 2 s, and it may be off at the held step):
+      // with the record on, the room's body has one flat mark and no box nor second bar of the night's; taken off, all three are back
+      {
+        const cb = Math.max(...gone), led = async () => { const m = JSON.parse(await boxes())[0][0]; return [0, 1, 2].map((d) => m.slice((cb + d) * 16, (cb + d) * 16 + 16)); };
+        await G((l) => window.__game.own(l), { by: [...lines.by], fittings: lines.fittings });
+        let q = await led(), tries = 0;
+        while (none(q[1]) && tries++ < 8) { await P.pass(0.3); q = await led(); }
+        const marked = none(q[0]) && !none(q[1]) && none(q[2]), mark = [q[1][12], q[1][13], q[1][14]].map((v) => +v.toFixed(3));
+        await shot('camera-mark');
+        await G(() => window.__game.own(null));
+        let r = await led(), again = 0;
+        while (none(r[1]) && again++ < 8) { await P.pass(0.3); r = await led(); }
+        await shot('camera-box');
+        say(`${tier}: ${cam.code} with its light on: one flat mark and no box nor second bar of the night's; with the record taken off the box and the two bars are back`,
+          marked && !none(r[0]) && !none(r[1]) && !none(r[2]), { mark, waited: tries, waitedAgain: again });
+      }
+      say(`${tier}: no error on the page`, errors.length === 0, { errors: errors.slice(0, 3) });
+      await page.close();
+    }
+  } finally { await browser.close(); await site.close(); }
+}
+console.log(pass ? 'OWN THINGS PASS' : 'OWN THINGS FAIL');
+process.exit(pass ? 0 : 1);

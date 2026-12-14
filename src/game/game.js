@@ -6,6 +6,7 @@ import { makeKeyboardMouse, wordsOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
+import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildScreens } from './screens.js';
 import { buildTuning } from './tune.js';
@@ -15,6 +16,8 @@ import { buildTuning } from './tune.js';
 //
 // opts: scene, camera, renderer, canvas, map, rules, free (the walking grid), navUrl, sightUrl, seed, project (the name),
 //       commit, bot (null, or the scripted player's name: it starts the night itself), tune (show the tuning panel), nights (bot: how many)
+//       rooms (the contents of data/rooms.json) and finished (the ids of the rooms the page draws as finished rooms): what the
+//       rooms draw of the night's things themselves (own.js)
 export async function makeGame(o) {
   const { scene, camera, renderer, canvas, map, seed } = o;
   const live = structuredClone(o.rules);                      // the numbers in force; the tuning panel changes these
@@ -32,7 +35,7 @@ export async function makeGame(o) {
     body.words(wordsOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt) });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
@@ -258,6 +261,10 @@ export async function makeGame(o) {
     // for tests only: every number of the night's boxes as they are drawn now (things.js: the mesh of all the things and the mesh of the
     // noise makers; of each, the place of every copy, its colour, its glow), so that a test can show that a change draws the same boxes
     boxes: () => { const f = (m) => [Array.from(m.instanceMatrix.array), Array.from(m.instanceColor.array), Array.from(m.geometry.getAttribute('glow').array)]; return [f(things.boxes.all), f(things.boxes.makers)]; },
+    // for tests only: own(lines) puts a record of what the rooms draw themselves on in place of the one the page was made with
+    // ({ by: [[code, line], ...], fittings } as own.js gives it; null: no room draws a thing); own() alone asks. Answers what the night
+    // leaves to the rooms now: { things: the codes, fittings: by room }
+    own: (lines) => { if (lines !== undefined) things.leaveTo(lines && { by: new Map(lines.by), fittings: lines.fittings }); return things.owned(); },
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
     // fn(phase) at every change of screen ('title', 'night', 'caught', 'dawn'), and once now with the screen that is up

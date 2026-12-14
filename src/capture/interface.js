@@ -39,6 +39,7 @@ export function installInterface(app) {
     // night; it does not hunt or catch. Only one the rules have not woken yet can be stood. stand(id) alone lets it go. true when done.
     stand: (id, x, z, faceX, faceZ) => app.game?.stand(id, x, z, faceX, faceZ) ?? false,
     boxes: () => app.game?.boxes() ?? null,            // for tests only: every number of the night's boxes as drawn now (place, colour and glow of each copy)
+    own: (lines) => app.game?.own(lines) ?? null,      // for tests only: what the night leaves to the rooms to draw (src/game/own.js); own(lines) sets it, own(null) to nothing
     set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
     look: () => app.game?.look() ?? null,              // for tests only: where the view points, { yaw, pitch } in radians
     panel: () => app.game?.tuning?.rows() ?? null,     // for tests only: what the tuning panel shows, read from the numbers in force
