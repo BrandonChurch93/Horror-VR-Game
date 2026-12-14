@@ -1,0 +1,294 @@
+{
+ "_from": "tools/ownthings.mjs --write, from data/map.json (rooms: rects, ceil) and config/rules.json (stage.lamp.span). x east, z south (the map's y), lamp and fitting and ceil in metres above the floor. lamp: where the night's lamp hangs; fitting: the middle of the night's box for it (0.9 by 0.06 by 0.25 m, the long side from west to east); code: the name of the spot.",
+ "span": 11,
+ "spots": [
+  {
+   "code": "dock fitting 1",
+   "room": "dock",
+   "x": 6,
+   "z": 5,
+   "lamp": 4,
+   "fitting": 4.45,
+   "ceil": 4.5
+  },
+  {
+   "code": "storage fitting 1",
+   "room": "storage",
+   "x": 16.5,
+   "z": 5,
+   "lamp": 3.1,
+   "fitting": 3.5500000000000003,
+   "ceil": 3.6
+  },
+  {
+   "code": "storage fitting 2",
+   "room": "storage",
+   "x": 25.5,
+   "z": 5,
+   "lamp": 3.1,
+   "fitting": 3.5500000000000003,
+   "ceil": 3.6
+  },
+  {
+   "code": "workshop fitting 1",
+   "room": "workshop",
+   "x": 36,
+   "z": 5,
+   "lamp": 3.1,
+   "fitting": 3.5500000000000003,
+   "ceil": 3.6
+  },
+  {
+   "code": "staff fitting 1",
+   "room": "staff",
+   "x": 46,
+   "z": 5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "plant fitting 1",
+   "room": "plant",
+   "x": 55,
+   "z": 5,
+   "lamp": 3.1,
+   "fitting": 3.5500000000000003,
+   "ceil": 3.6
+  },
+  {
+   "code": "corridor fitting 1",
+   "room": "corridor",
+   "x": 6,
+   "z": 11.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "corridor fitting 2",
+   "room": "corridor",
+   "x": 18,
+   "z": 11.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "corridor fitting 3",
+   "room": "corridor",
+   "x": 30,
+   "z": 11.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "corridor fitting 4",
+   "room": "corridor",
+   "x": 42,
+   "z": 11.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "corridor fitting 5",
+   "room": "corridor",
+   "x": 54,
+   "z": 11.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "armour fitting 1",
+   "room": "armour",
+   "x": 4.25,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "armour fitting 2",
+   "room": "armour",
+   "x": 4.25,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "armour fitting 3",
+   "room": "armour",
+   "x": 12.75,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "armour fitting 4",
+   "room": "armour",
+   "x": 12.75,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "hall fitting 1",
+   "room": "hall",
+   "x": 23.5,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 12
+  },
+  {
+   "code": "hall fitting 2",
+   "room": "hall",
+   "x": 23.5,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 12
+  },
+  {
+   "code": "hall fitting 3",
+   "room": "hall",
+   "x": 36.5,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 12
+  },
+  {
+   "code": "hall fitting 4",
+   "room": "hall",
+   "x": 36.5,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 12
+  },
+  {
+   "code": "antiq fitting 1",
+   "room": "antiq",
+   "x": 47.25,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "antiq fitting 2",
+   "room": "antiq",
+   "x": 47.25,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "antiq fitting 3",
+   "room": "antiq",
+   "x": 55.75,
+   "z": 17.25,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "antiq fitting 4",
+   "room": "antiq",
+   "x": 55.75,
+   "z": 25.75,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "sculpture fitting 1",
+   "room": "sculpture",
+   "x": 5,
+   "z": 35,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "sculpture fitting 2",
+   "room": "sculpture",
+   "x": 15,
+   "z": 35,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "lobby fitting 1",
+   "room": "lobby",
+   "x": 25,
+   "z": 32.5,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "lobby fitting 2",
+   "room": "lobby",
+   "x": 35,
+   "z": 32.5,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "lobby fitting 3",
+   "room": "lobby",
+   "x": 30,
+   "z": 37.5,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "office fitting 1",
+   "room": "office",
+   "x": 23,
+   "z": 37.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "rest fitting 1",
+   "room": "rest",
+   "x": 37,
+   "z": 37.5,
+   "lamp": 2.5,
+   "fitting": 2.95,
+   "ceil": 3
+  },
+  {
+   "code": "paintings fitting 1",
+   "room": "paintings",
+   "x": 45,
+   "z": 35,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  },
+  {
+   "code": "paintings fitting 2",
+   "room": "paintings",
+   "x": 55,
+   "z": 35,
+   "lamp": 5,
+   "fitting": 5.45,
+   "ceil": 6
+  }
+ ]
+}
