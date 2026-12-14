@@ -35,7 +35,7 @@ export async function makeGame(o) {
     body.words(wordsOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
-  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt) });
+  const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
   const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
@@ -160,7 +160,7 @@ export async function makeGame(o) {
     let v = body.view(alpha, t);
     if (phase === 'title') {
       v = { t, pos: [map.start.x, live.hand.eye, map.start.y], yaw: Math.PI + Math.sin(t * 0.1) * 0.5, pitch: 0, fov: live.hand.fov, torch: { on: true, yaw: 0, pitch: 0 } };
-      creatures.place(at); if (session) things.show(session, session.night.t, 0);
+      creatures.place(at); if (session) things.show(session, session.night.t, 0); else things.before();
       return v;
     }
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
@@ -244,7 +244,9 @@ export async function makeGame(o) {
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
+      // as: what stands for it on this page ('copy', 'body', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
+      hand: things.hand(),
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     // for tests only. One rules number; or `hide.H2.eye`: a hiding spot's own eye height (R251), which is the map's and not a rules number
