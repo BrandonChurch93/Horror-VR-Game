@@ -40,7 +40,7 @@
 //   creature of a kept row of the same seed and step (every measured row gives the same hash of its own). The same file byte
 //   for byte is the same picture pixel for pixel: the room and its light did not change what is seen from the spot.
 // Record: out/madeout-hides-<tier>.json.
-// node tools/madeout.mjs --leaves all|D3,D12 [--standing D12] [--tier ...] [--who ...] [--at 3,6] [--hold] [--tag name]
+// node tools/madeout.mjs --leaves all|D3,D12 [--standing D12] [--tier ...] [--who ...] [--at 3,6] [--hold] [--tag name] [--eyeoff 0.3]
 //   behind the leaves of the fire doors of the Service corridor (ruled Dec 14, mail 208): can a stand-in be made out through a
 //   shut glazed leaf? For each door named the pair is shut for the measure (config/rules.json's stage.leaf.stands set to 0 for
 //   that door, as --set does: a test's number; the fire panel fault is not on, and its only other effect is on the rules), the
@@ -52,6 +52,8 @@
 //   half of what was asked (`metresBehind` says how far); failing that the cell is kept as not taken, with the reason.
 //   --standing: the doors named are measured once more with their leaves standing as config/rules.json has them (D12: both
 //   square to the wall), from the corridor and from the room, each with the same rule.
+//   --eyeoff m: the eye is stood m metres east of the door's middle line (west below nought); the stand-in stays where the
+//   middle line put it (ruled Dec 14, mail 245: what the two meeting stiles of a shut pair cover is hidden as behind any solid thing).
 //   Record: out/madeout-leaves-<tier>.json. Each row says the angle the leaves were drawn at (`degrees`).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -60,7 +62,7 @@ import { execSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '' });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '', eyeoff: 0 });
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
@@ -139,6 +141,14 @@ function leafPlaces(hung, stands) {
     if (list(a.leaves).includes(d.code)) one(d, 'shut', corridor);
     if (list(a.standing).includes(d.code)) { const how = 'standing at ' + stands[d.code].join(' and '); one(d, how, corridor); one(d, how, -corridor); }
   }
+  // --eyeoff: the stand-in stays where the middle line put it; only the eye is moved, east (or, below nought, west) of the middle line
+  const off = Number(a.eyeoff) || 0;
+  if (off) for (const q of out) {
+    q.name += `, the eye ${Math.abs(off)} m ${off > 0 ? 'east' : 'west'} of the middle line`; q.eyeMetresEastOfTheMiddleLine = off;
+    if (q.notTaken) continue;
+    q.eye = [r2(q.eye[0] + off), q.eye[1]];
+    if (!isFree(q.eye[0], q.eye[1])) q.notTaken = `no free floor for the eye ${Math.abs(off)} m ${off > 0 ? 'east' : 'west'} of the middle line`;
+  }
   return out;
 }
 
@@ -208,7 +218,7 @@ try {
       await wait(0.3); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
       await letGo(); await flashlight(false); const heldOff = await hold(); if (a.hold) await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       await wait(0.3); pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
-      const leaf = p.door ? { door: p.door, leaves: p.leaves, degrees: (await G((c) => window.__game.things().leaves.find((d) => d.code === c), p.door)).degrees, eyeIn: p.eyeIn, eyeMetresInFront: p.eyeMetresInFront, asked: p.asked, metresBehind: p.metresBehind, degreesOff: p.degreesOff, ...(p.placedBy ? { placedBy: p.placedBy } : {}) } : {};
+      const leaf = p.door ? { door: p.door, leaves: p.leaves, degrees: (await G((c) => window.__game.things().leaves.find((d) => d.code === c), p.door)).degrees, eyeIn: p.eyeIn, eyeMetresInFront: p.eyeMetresInFront, asked: p.asked, metresBehind: p.metresBehind, degreesOff: p.degreesOff, ...(p.eyeMetresEastOfTheMiddleLine ? { eyeMetresEastOfTheMiddleLine: p.eyeMetresEastOfTheMiddleLine } : {}), ...(p.placedBy ? { placedBy: p.placedBy } : {}) } : {};
       const m = await measure(page, pics), row = { place: p.name, who: id, ...leaf, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...m };
       rows.push(row); console.log(JSON.stringify(row));
       await G((id) => window.__game.stand(id), id);
