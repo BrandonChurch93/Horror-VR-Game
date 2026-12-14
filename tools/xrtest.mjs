@@ -1017,9 +1017,10 @@ try {
     late ? `${late.name}: held, the hand at rest for one picture; the next picture came ${r(late.apart, 3)} s of the game's clock later and found the hand ${r(late.moved, 3)} m away and open: the throw given to the game had a speed of ${late.thrown ? r(late.thrown.speed, 3) : '?'} m/s; it came down ${r(late.off * 100, 1)} cm from under the hand` : 'no third thing that can be thrown could be stood at',
     `a picture that comes more than ${N.swing.late ?? '(no number)'} s after the one before says where the hand is and not how fast it moves (it may have moved and be at rest again), so a thing let go at it falls (swing.late in src/xr/numbers.js). For that the throw and the still hand above are given pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'} each, and this one a picture of ${LATE} steps, whatever --per is. A headset that draws fewer than ${N.swing.late ? r(1 / N.swing.late, 0) : '?'} pictures a second cannot throw`);
 
-  // a fault: hold the left trigger at it, with still feet, until it is fixed
+  // a fault: hold the left trigger at it, with still feet, until it is fixed. Not one of those the hand does itself (the table
+  // `fix.jobs` of src/xr/numbers.js, from xr-34 on): those are tried by tools/xrfix.mjs, and the trigger does nothing at them.
   let job = null;
-  const fault = (await G(() => window.__game.night())).faults.find((f) => f.fixedAt < 0);
+  const fault = (await G(() => window.__game.night())).faults.find((f) => f.fixedAt < 0 && !N.fix?.jobs?.[f.code]);
   if (fault) {
     const at = things.faults.find((f) => f.code === fault.code), i = (await G(() => window.__game.night())).faults.findIndex((f) => f.code === fault.code);
     let s = null;
