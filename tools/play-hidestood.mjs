@@ -177,7 +177,7 @@ export async function runStood(ctx, opt = {}) {
           V = placesFor(m, posts.map((p) => p.degrees), GIVEN); base.places = placesOf(V);
         }
         for (const C of THEM) {
-          if (GIVEN && C.id !== 'statue') continue;                             // a look at given places: the Statue only
+          if (GIVEN && C.id !== 'statue' && !opt.three) continue;              // a look at given places: the Statue only, all three with --three
           if (stop) break;
           // The Lamplighter and the Listener: at the nearest place in every spot (the lead, Dec 12, 10:59 PM MT: the Listener's
           // stand-in can fail where the Statue's passes); at the place at 6 m only where the Statue cannot be made out at one
