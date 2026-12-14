@@ -78,7 +78,7 @@ def told():
     cells = [
         one("flow-title", "1. The title, before the first click."),
         one("flow-start", "2. The first view of the night, after the click."),
-        one("tablet-at-the-start-desk", "3. Tab: the tablet, held up at the start desk."),
+        one("flow-tablet-up", "3. Tab: the tablet, held up in the night (camera 1, nothing broken yet)."),
         one("fault-J1-sheet-open", "4. The tablet with a fault open: the job sheet's line is the last line on it."),
         one("fault-J1-at", "5. At that fault (J1, the Plant room), before E is held."),
         one("fault-J1-sheet-done", "6. The tablet once the fault is fixed."),
@@ -87,7 +87,7 @@ def told():
         one("dawn-title", "9. The title after dawn, with its line on the night."),
     ]
     make({"cols": 3, "size": 20, "title": "Horror VR Game, the player's eye: what the game tells the player (desktop setting)",
-          "note": "Hand-play check, the player's whole view; the newest picture of each in out/play/, its size in pixels under it (the tablet's pictures are taken in a larger window so that its words can be read). All words in the pictures are the game's. Nothing is drawn over a picture.",
+          "note": "Hand-play check, the player's whole view, each picture drawn as a player gets it (the full look); its size in pixels under it (the tablet's pictures 4 and 6 are taken in a larger window so that its words can be read). All words in the pictures are the game's. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-eye-told")
 
 if __name__ == "__main__":
