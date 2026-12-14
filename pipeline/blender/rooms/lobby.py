@@ -30,6 +30,11 @@ ROUGH = True
 # 1.77 m up, 1.2 m long, between two posts 5 cm inside the outline's ends (z 35.25 and 36.45), each on a foot bar that
 # lies east to west on the floor. The hidden player stands 30 cm east of the rail's line (33.4, 35.85), between the
 # posts; nothing of the piece is nearer than 0.33 m to an eye 1.62 m up there. It joins `wood`.
+# The cloakroom's two ends (the lead's ruling R255, Dec 13, 1:30 PM MT: the ends never change with the night, so they
+# are the room's): a plain board of `wood` at the north end and at the south end of the map's outline, each from the
+# east wall (the outline's east side) to x 32.96, from the floor to 1.75 m, 2 cm thick, inside the outline. They stop
+# the lines that passed through the ends of the piece; the west side stays open (the way in, and the look-out of H21).
+# Each board stands 0.5 cm clear of the nearer post's foot bar and 0.8 cm clear of the post.
 # The round settee (the map's `settee`: a circle 1.1 m across the half, 1.0 m high; row 17 of the table), shaped so
 # that it reads as a seat (the lead's word of Dec 13, 12:38 AM MT: as one turned shape it read as a plinth under the
 # urn). A frame in `wood`: eight turned feet 15 cm tall, a rail round the seat's foot, a cap round the top of the
@@ -47,7 +52,7 @@ ROUGH = True
 # The bench (the map's `bench_l`: 2.8 by 0.55 m, 0.5 m high; row 22), in `wood`: a seat board at the map's height on
 # three board legs with a rail between them.
 OWN_FURNITURE = ('coats', 'settee', 'settee_post', 'ticket_desk', 'bench_l')
-OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'settee': 'rough', 'urn': 'rough',
+OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'coat_ends': 'rough', 'settee': 'rough', 'urn': 'rough',
        'ticket_desk': 'rough', 'bench': 'rough'}
 
 
@@ -171,6 +176,42 @@ def flat(R, mat, name, grid, want, keep):
         run += g
 
 
+THIN, WIDE = 0.12, 0.16    # a face narrower than THIN is laid out WIDE in the light sheet, so that it has texels of its own (metres)
+LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
+
+
+def face(R, mat, name, pts, want, ok):
+    """A flat four-cornered face (pts: round it, the first side along its foot) in the patch `name`. A side shorter
+    than THIN is laid out WIDE in the light sheet. ok(p) says whether a corner lies inside its piece's outline and
+    height."""
+    dist = lambda a, b: math.sqrt(sum((a[q] - b[q]) ** 2 for q in range(3)))
+    for p in pts:
+        assert ok(p), '%s leaves its outline at %r' % (name, (p,))
+    w, hgt = dist(pts[0], pts[1]), dist(pts[0], pts[3])
+    lw, lh = (WIDE if w < THIN else w), (WIDE if hgt < THIN else hgt)
+    cu, cv, off = place(name, mat, lw, lh)
+    lay = [(cu, cv), (cu + lw, cv), (cu + lw, cv + lh), (cu, cv + lh)]
+    tex = [(off[0], off[1]), (w + off[0], off[1]), (w + off[0], hgt + off[1]), (off[0], hgt + off[1])]
+    R['S'].quad(mat, pts, tex, want, lay=lay, patch=name)
+
+
+def ends(R, f, rx, za, zb):
+    """The cloakroom's two ends (R255; the head of this file). f: the map's piece `coats`; rx: the rail's line;
+    za, zb: where its two posts stand."""
+    x0, x1, z0, z1 = f['x0'] + 0.06, f['x1'], f['y0'], f['y1']
+    t, top, post, bar = 0.02, LINE, 0.022, 0.025
+    assert abs(x1 - (max(r[2] for r in R['ROOM']['rects'] if r[1] <= z0 and z1 <= r[3]) - R['T'])) < 1e-6, 'the east wall stands at the outline\'s east side'
+    assert abs(x0 - 32.96) < 1e-6 and top <= f['h'] and x0 < rx - post
+    assert za - bar - (z0 + t) > 0.004 and (z1 - t) - (zb + bar) > 0.004, 'a board stands clear of the post\'s foot bar'
+    ok = lambda p: f['x0'] - 1e-9 <= p[0] <= f['x1'] + 1e-9 and z0 - 1e-9 <= p[2] <= z1 + 1e-9 and -1e-9 <= p[1] <= f['h'] + 1e-9
+    for k, (a, b) in enumerate(((z0, z0 + t), (z1 - t, z1))):            # the board between z = a and z = b
+        name = 'coat end %d' % k
+        face(R, 'wood', name, [(x1, 0.0, a), (x0, 0.0, a), (x0, top, a), (x1, top, a)], (0.0, 0.0, -1.0), ok)      # its north face
+        face(R, 'wood', name, [(x0, 0.0, b), (x1, 0.0, b), (x1, top, b), (x0, top, b)], (0.0, 0.0, 1.0), ok)       # its south face
+        face(R, 'wood', name, [(x0, 0.0, a), (x0, 0.0, b), (x0, top, b), (x0, top, a)], (-1.0, 0.0, 0.0), ok)      # its west edge
+        face(R, 'wood', name, [(x0, top, a), (x0, top, b), (x1, top, b), (x1, top, a)], (0.0, 1.0, 0.0), ok)       # its top
+
+
 def pieces(R):
     tube, T = R['tube'], R['T']
     W = 'wood'
@@ -200,6 +241,7 @@ def pieces(R):
         R['lathe'](W, (rx, 0.0, pz), R['AY'], [(0.022, 0.0), (0.022, h - 0.012), (0.0, h)], 8)        # a post
         blk(rx - 0.18, 0.0, pz - 0.025, rx + 0.18, 0.04, pz + 0.025, 'y')                               # its foot
     tube(W, (rx, 1.77, za), (rx, 1.77, zb), 0.016, 8, '')                                              # the rail
+    ends(R, f, rx, za, zb)                                                                             # its two ends (R255)
     # the round settee (row 17) and the urn on its pedestal (row 16)
     P = 'plaster'
     f, g = R['furn']('settee'), R['furn']('settee_post')
