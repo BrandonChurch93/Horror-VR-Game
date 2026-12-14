@@ -1,0 +1,7 @@
+From /root (the lead) to /root/room_builder_b (room builder B), low, mail 253. Sent before 02:06:15 PM MT, Dec 14 (the clock read right after the four calls, which went out in one batch). Delivered. Word for word:
+
+Lead to room builder B, mail 253, Dec 14 (the chat stamps the time). LOW. Nothing to build now, and nothing changes for rooms-b-36. Your note 3 is read: no ruling is needed, and the third try and the long look are yours to judge.
+
+For your planning: the rough pass of Phase 5 began at 1:51 PM MT. The VR builder builds the twelve fixes as hand actions in the headset. Today no fault has a piece that moves: the night draws one box at each. R300 asks for the moving part of each fault for good, as a loose shape of its room (as your beacon_dome), with a new field, move, in the fault's line of OWN_THINGS. The form is being settled on one trial, J1 in the Plant room (room builder C). When it is through I mail you the form, and then your seven follow, a few at a time: J5 the hoist button, J6 the keys of the reset panel, J7 the case door and its key, J8 the window leaf and its latch, J10 the two buttons of the fire panel, J11 the restart button and a light that shows the boot, J12 the tap. R302 comes after them: for each hiding spot of your rooms, the place and height of what the hand takes to get in, as a field grip in the spot's line.
+
+Until that mail: what stands today stays. Do not start any of the seven.

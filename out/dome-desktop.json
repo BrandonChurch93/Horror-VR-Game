@@ -1,0 +1,290 @@
+{
+ "tier": "desktop",
+ "glow": 5,
+ "parts": {
+  "title": {
+   "shown": true,
+   "at": [
+    0.9,
+    2.52,
+    7.7
+   ],
+   "material": "prop_signyellow",
+   "glow": 0,
+   "glows": "#000000",
+   "strength": 1,
+   "built": {
+    "glows": "#000000",
+    "strength": 1
+   },
+   "light": 0,
+   "lightAt": [
+    0.9,
+    2.6,
+    7.7
+   ],
+   "alsoWornBy": [],
+   "sameNameOtherObject": [
+    {
+     "mesh": "floor_sign__sign__signyellow",
+     "glows": "#000000",
+     "strength": 1
+    }
+   ]
+  },
+  "samples": [
+   {
+    "glow": 0.4859,
+    "light": 4.859,
+    "glows": "#ff9a1f",
+    "strength": 2.4295
+   },
+   {
+    "glow": 0.47842,
+    "light": 4.7842,
+    "glows": "#ff9a1f",
+    "strength": 2.3921
+   },
+   {
+    "glow": 0.99333,
+    "light": 9.9333,
+    "glows": "#ff9a1f",
+    "strength": 4.9667
+   },
+   {
+    "glow": 0.99197,
+    "light": 9.9197,
+    "glows": "#ff9a1f",
+    "strength": 4.9599
+   },
+   {
+    "glow": 0.64018,
+    "light": 6.4018,
+    "glows": "#ff9a1f",
+    "strength": 3.2009
+   },
+   {
+    "glow": 0.1103,
+    "light": 1.103,
+    "glows": "#ff9a1f",
+    "strength": 0.5515
+   },
+   {
+    "glow": 0.11197,
+    "light": 1.1197,
+    "glows": "#ff9a1f",
+    "strength": 0.5599
+   },
+   {
+    "glow": 0.44137,
+    "light": 4.4137,
+    "glows": "#ff9a1f",
+    "strength": 2.2068
+   },
+   {
+    "glow": 0.43404,
+    "light": 4.3404,
+    "glows": "#ff9a1f",
+    "strength": 2.1702
+   },
+   {
+    "glow": 0.42675,
+    "light": 4.2675,
+    "glows": "#ff9a1f",
+    "strength": 2.1337
+   },
+   {
+    "glow": 0.9812,
+    "light": 9.812,
+    "glows": "#ff9a1f",
+    "strength": 4.906
+   },
+   {
+    "glow": 0.68413,
+    "light": 6.8413,
+    "glows": "#ff9a1f",
+    "strength": 3.4206
+   },
+   {
+    "glow": 0.69133,
+    "light": 6.9133,
+    "glows": "#ff9a1f",
+    "strength": 3.4567
+   },
+   {
+    "glow": 0.6985,
+    "light": 6.985,
+    "glows": "#ff9a1f",
+    "strength": 3.4925
+   },
+   {
+    "glow": 0.12711,
+    "light": 1.2711,
+    "glows": "#ff9a1f",
+    "strength": 0.6356
+   },
+   {
+    "glow": 0.12976,
+    "light": 1.2976,
+    "glows": "#ff9a1f",
+    "strength": 0.6488
+   }
+  ],
+  "pictures": {
+   "eye": [
+    4.9,
+    7.7
+   ],
+   "bright": {
+    "step": 90,
+    "glow": 0.96887,
+    "light": 9.6887,
+    "strength": 4.8444
+   },
+   "dim": {
+    "step": 92,
+    "glow": 0.13253,
+    "light": 1.3253,
+    "strength": 0.6626
+   }
+  },
+  "fixed": {
+   "shown": true,
+   "at": [
+    0.9,
+    2.52,
+    7.7
+   ],
+   "material": "prop_signyellow",
+   "glow": 0,
+   "glows": "#000000",
+   "strength": 1,
+   "built": {
+    "glows": "#000000",
+    "strength": 1
+   },
+   "light": 0,
+   "lightAt": [
+    0.9,
+    2.6,
+    7.7
+   ],
+   "alsoWornBy": [],
+   "sameNameOtherObject": [
+    {
+     "mesh": "floor_sign__sign__signyellow",
+     "glows": "#000000",
+     "strength": 1
+    }
+   ]
+  }
+ },
+ "seed": 1,
+ "checks": [
+  {
+   "check": "at the title the night shows the dome of the dock, as built",
+   "ok": true,
+   "shown": true,
+   "at": [
+    0.9,
+    2.52,
+    7.7
+   ],
+   "material": "prop_signyellow",
+   "glows": "#000000",
+   "strength": 1,
+   "built": {
+    "glows": "#000000",
+    "strength": 1
+   }
+  },
+  {
+   "check": "it is written down who else wears the dome's own material object, and who wears another object of the same name",
+   "ok": true,
+   "alsoWornBy": [],
+   "sameNameOtherObject": [
+    {
+     "mesh": "floor_sign__sign__signyellow",
+     "glows": "#000000",
+     "strength": 1
+    }
+   ]
+  },
+  {
+   "check": "in the night, before the fault, it is as built and the light of the fault is out",
+   "ok": true,
+   "at": "12:00 AM",
+   "glow": 0,
+   "light": 0
+  },
+  {
+   "check": "the one fault of this night is the roller door alarm (J5)",
+   "ok": true,
+   "faults": "J5",
+   "at": "12:03 AM",
+   "seed": 1
+  },
+  {
+   "check": "while the fault lasts the dome glows, in step with the light of the fault in every picture asked",
+   "ok": true,
+   "samples": 16,
+   "least": 0.1103,
+   "most": 0.99333,
+   "colour": "#ff9a1f",
+   "strongest": 4.9667
+  },
+  {
+   "check": "the glow rises and falls",
+   "ok": true,
+   "least": 0.1103,
+   "most": 0.99333
+  },
+  {
+   "check": "nothing else that wears a material of the same name glows or changes",
+   "ok": true,
+   "others": [
+    {
+     "mesh": "floor_sign__sign__signyellow",
+     "glows": "#000000",
+     "strength": 1
+    }
+   ]
+  },
+  {
+   "check": "a picture of the dome bright and one of it dim were taken, the night held at a rules step",
+   "ok": true,
+   "eye": [
+    4.9,
+    7.7
+   ],
+   "bright": {
+    "step": 90,
+    "glow": 0.96887,
+    "light": 9.6887,
+    "strength": 4.8444
+   },
+   "dim": {
+    "step": 92,
+    "glow": 0.13253,
+    "light": 1.3253,
+    "strength": 0.6626
+   }
+  },
+  {
+   "check": "once J5 is fixed the dome is as built again and its light is out",
+   "ok": true,
+   "words": "E, held: Hold the hoist button until the door is down (6.0 s)",
+   "fixed": true,
+   "glow": 0,
+   "glows": "#000000",
+   "strength": 1,
+   "light": 0
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": true
+}

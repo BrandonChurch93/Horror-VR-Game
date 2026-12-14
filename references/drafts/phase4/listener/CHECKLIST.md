@@ -120,3 +120,32 @@ State 8:05 AM MT, after the lead's mail 224: line 1 is with Brandon, and L7-C st
 6. The stance: the hind limbs stand wider than the forelimbs, so that all four are seen from the front and from behind. In the side view the far hand stands well behind the near one, as in a step, so that its claws are in view; front and back show the two hands side by side.
 7. Front and back: the camera sees the floor a little from above (see the rows of the hands and the feet).
 8. The back of the head and the outsides of the ears have one approved picture to check against (L7-D), where the head is turned.
+
+## Dec 14, 1:38 PM MT: the fresh reviewer's answers and my rulings (mail 244, creatures-07)
+
+A fresh reviewer answered each item for each view with YES, NO, HIDDEN or UNSURE (STATED by the lead: YES 35, NO 2, HIDDEN 6, UNSURE 2 for this figure). For each NO, I put the view beside L7-A, L7-B, L7-C and L7-D myself, the head enlarged, and ruled by my own eye. The approved pictures decide, never the list. Not approved.
+
+### The NO answers
+
+| Item | View | Reviewer | My ruling |
+| --- | --- | --- | --- |
+| L10 | front, `L7-front-t1.png` | NO | **b. No retake.** The reviewer is right on the fact: the mouth in the view is nearly closed, as in L7-C; L7-A, L7-B and L7-D show it wide open. But the brief of this job (mail 218) asks for the mouth at rest in every picture, and this set takes L7-C as the mouth at rest. The words of L10 name what the mouth can do; a picture of the mouth at rest cannot show that. The view does not depart from the approved picture it follows. Which approved picture is the mouth at rest is with Brandon (Open, line 1); by the lead's mail 224, L7-C stands until he answers. |
+| L10 | side, `L7-side-t2.png` | NO | as the front |
+
+Dated note on the words of L10: the kit's line reads "A mouth that opens very wide". Read against the approved pictures, that is the open mouth of L7-A, L7-B and L7-D, not the state of L7-C. In a set of the mouth at rest the cells stay **not visible**, as they were. If Brandon rules that the mouth at rest is the one of L7-A, the front and the side are to be made again; the front has 2 tries left, the side 1.
+
+### The UNSURE answers
+
+| Item | View | Reviewer | My line |
+| --- | --- | --- | --- |
+| L12 | front, `L7-front-t1.png` | UNSURE | Not well enough for the 3D model step: with the mouth nearly closed only a few small lower teeth are seen, and whether they stand in rows cannot be told. L7-C shows no more. The rows are shown by L7-A, L7-B and L7-D. The cells stay **not visible**. No retake under a: the view follows L7-C. It hangs on the same answer as L10. |
+| L12 | side, `L7-side-t2.png` | UNSURE | as the front |
+
+### Other remarks of the reviewer on this figure (it answered YES to each)
+
+- Scale: STATED by the reviewer, the front and the back are drawn about 8 percent larger than the side. MEASURED by me at 7:40 AM (table above): the boxes are 601, 546 and 593 rows high, and the nearer limbs stand 99 and 78 rows lower in the frame in the front and the back, so those two boxes are taller by that; how much of the reviewer's 8 percent is that and how much is a true difference of scale is UNKNOWN.
+- L8: STATED by the reviewer, the tip of the ear stands a little above the top of the skull in the side, and level with it or just below in front and back.
+- L1: STATED by the reviewer, the skin is pinker and more mottled than in the approved pictures. That is Open, line 5.
+- L14, back: the reviewer answered YES. My cell stays **differs**, and the lead's ruling of mail 224 stands: the back view is not trusted for L14.
+
+No view of the Listener was retaken today, so its sheet is unchanged.

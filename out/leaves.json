@@ -40,7 +40,8 @@
   "watch": 3,
   "beside": 0.1,
   "open": 0.25,
-  "shut": 0.6
+  "shut": 0.6,
+  "glass": 0.08
  },
  "parts": {
   "open": [
@@ -231,7 +232,7 @@
     "through": true,
     "playerAt": [
      55,
-     6.13
+     4.33
     ],
     "shutAgain": true,
     "bangs": 1
@@ -418,6 +419,16 @@
    "title": "D1 180/180, D2 90/180, D3 180/180, D4 180/180, D5 180/180, D10 180/180, D11 180/180, D12 90/90"
   },
   {
+   "check": "the glass of the leaves shows as much as config/rules.json says (stage.leaf.glass), set on the leaves' own material object, which nothing else wears",
+   "ok": true,
+   "shows": 0.08,
+   "asBuilt": 0.12,
+   "rules": 0.08,
+   "wornBy": [
+    "copies: leaf glass"
+   ]
+  },
+  {
    "check": "with no fire panel fault all eight pairs are shown and stand open as config/rules.json has them (D2 west and both of D12 at 90, the rest flat)",
    "ok": true,
    "leaves": "D1 180/180, D2 90/180, D3 180/180, D4 180/180, D5 180/180, D10 180/180, D11 180/180, D12 90/90",
@@ -477,7 +488,7 @@
    "through": true,
    "playerAt": [
     55,
-    6.13
+    4.33
    ],
    "shutAgain": true,
    "bangs": 1
