@@ -39,8 +39,14 @@ ROUGH = True
 # 5 in 100 of the view brighter than 16 of 255 on both Play settings; one small night light, cold, never even).
 # MEASURED Dec 14 (the view as the game leaves it, flashlight off, each pixel by the mean of the 7 by 7 round it, the
 # share over 16 of 255): 0.61 to 13.02 in 100 on the desktop setting, 0.85 to 18.76 on the Quest setting.
+# A third, on the south wall between the arch D15 and the campaign tent, 2.8 m up, for the view from inside the
+# tent (hiding spot H12; the lead's request R279 and ruling of Dec 13, 11:18 PM MT). Nothing of the tent is in its
+# own view, so its shape cannot open more.
+# MEASURED Dec 14 (counted as above), with the light for H11 already in: 4.99 to 10.96 in 100 on the desktop setting,
+# 5.90 to 11.61 on the Quest setting.
 LAMPS = [{'kind': 'night', 'door': 'D15'},
-         {'kind': 'night', 'at': (0.31, 3.4, 15.2)}]
+         {'kind': 'night', 'at': (0.31, 3.4, 15.2)},
+         {'kind': 'night', 'at': (11.0, 2.8, 29.69)}]
 SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', 'suit5': 'z',
          'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
 OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS)
