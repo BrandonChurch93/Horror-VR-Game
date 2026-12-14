@@ -2,8 +2,9 @@
  "what": "Made out from inside the 23 hiding spots, flashlight off, the night held. Each stand-in is stood 3 m and 6 m off along the view the game leaves the player with; the picture with it is laid on the picture without it, in the band 14, 20, 82, 88 of the picture.",
  "madeBy": "the night builder, Dec 13",
  "builds": {
-  "c1d46ec": "the twenty spots other than H15, H16, H21",
-  "b094f0d": "H15, H16 and H21 (the build that has rooms-b-25): run on team/night 227789e, its merge of b094f0d: the tree of b094f0d and the two files of this record"
+  "c1d46ec": "the twenty spots other than H15, H16, H21: of these, H1, H2, H3, H4, H7, H19 and H20 are now the before, see rowsBeforeRoomsC19AndB26",
+  "b094f0d": "H15 and H16 (the build that has rooms-b-25): run on team/night 227789e, its merge of b094f0d: the tree of b094f0d and the two files of this record; H21 on it is now the before, see rowsBeforeRoomsC19AndB26",
+  "dd7fb4c": "H1, H2, H3, H4, H7, H19, H20 and H21: the spots of the five rooms that rooms-c-19 and rooms-b-26 change (the Loading dock, Storage, the Plant room, Paintings, the Lobby): run on team/night 8ed1ae4, its merge of dd7fb4c: the tree of dd7fb4c and the two files of this record as they stood in night-26"
  },
  "checkersLine": "squares >= 12 and by >= 16",
  "fields": {
@@ -13,6 +14,7 @@
   "inThePicture": "there > 0",
   "madeOut": "squares >= 12 and by >= 16",
   "heldAt": "the rules step the night was held at",
+  "seed": "the seed of the night the row was taken in (from the plan of the tool's record)",
   "madeOn": "the build the row was made on",
   "at": "where the stand-in stood, x and z in metres",
   "degreesOff": "how far off the middle of the view the place is",
@@ -102,6 +104,86 @@
    "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag hand2-H16-3 --tier quest"
   },
   {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag hand3-H2-3 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag hand3-H2-6 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H1,H4 --hold --tag again-s2 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 15.0,5.67 --hold --tag hand3-H3-3 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag hand3-H3-6 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2,H3,H5,H6,H7 --hold --tag again-s1 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H19 --hold --tag again-s3 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H15,H16,H21 --hold --tag again-s4 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H20 --hold --tag again-s5 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H20 --at 3 --place 53.2,32.2 --hold --tag hand3-H20-6 --tier desktop"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag hand3-H2-3 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag hand3-H2-6 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H1,H4 --hold --tag again-s2 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 15.0,5.67 --hold --tag hand3-H3-3 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag hand3-H3-6 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H2,H3,H5,H6,H7 --hold --tag again-s1 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H19 --hold --tag again-s3 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H15,H16,H21 --hold --tag again-s4 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H20 --hold --tag again-s5 --tier quest"
+  },
+  {
+   "build": "dd7fb4c",
+   "command": "node tools/madeout.mjs --hides H20 --at 3 --place 53.2,32.2 --hold --tag hand3-H20-6 --tier quest"
+  },
+  {
    "build": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
    "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier desktop"
   },
@@ -125,13 +207,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 28,
-   "by": 34.7,
-   "darker": 16,
+   "squares": 152,
+   "by": 21.3,
+   "darker": 139,
    "madeOut": true,
-   "there": 757,
+   "there": 985,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -148,13 +231,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 758,
-   "by": 31.8,
+   "squares": 671,
+   "by": 32.5,
    "darker": 16,
    "madeOut": true,
-   "there": 1958,
+   "there": 1940,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -171,13 +255,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 132,
-   "by": 35.8,
-   "darker": 0,
+   "squares": 136,
+   "by": 26.4,
+   "darker": 62,
    "madeOut": true,
-   "there": 402,
+   "there": 388,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -195,12 +280,13 @@
    "stood": true,
    "heldAt": 40,
    "squares": 4,
-   "by": 19,
+   "by": 18.9,
    "darker": 0,
    "madeOut": false,
-   "there": 206,
+   "there": 209,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -217,13 +303,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 1330,
-   "by": 31.9,
+   "squares": 1277,
+   "by": 29.2,
    "darker": 0,
    "madeOut": true,
-   "there": 2470,
+   "there": 2587,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -245,8 +332,9 @@
    "darker": 7,
    "madeOut": true,
    "there": 95,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -263,13 +351,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 31,
-   "by": 36.7,
-   "darker": 16,
+   "squares": 162,
+   "by": 24.2,
+   "darker": 147,
    "madeOut": true,
-   "there": 873,
+   "there": 1031,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -286,13 +375,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 816,
-   "by": 34.3,
-   "darker": 16,
+   "squares": 726,
+   "by": 34.9,
+   "darker": 22,
    "madeOut": true,
-   "there": 2005,
+   "there": 1930,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -309,13 +399,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 213,
-   "by": 29.4,
-   "darker": 0,
+   "squares": 158,
+   "by": 26.7,
+   "darker": 82,
    "madeOut": true,
-   "there": 411,
+   "there": 396,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -336,9 +427,10 @@
    "by": 19.9,
    "darker": 0,
    "madeOut": false,
-   "there": 220,
+   "there": 223,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -355,13 +447,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 1446,
-   "by": 34,
+   "squares": 1369,
+   "by": 30.4,
    "darker": 1,
    "madeOut": true,
-   "there": 2810,
+   "there": 2848,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -382,9 +475,10 @@
    "by": 30.6,
    "darker": 8,
    "madeOut": true,
-   "there": 97,
+   "there": 96,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -405,13 +499,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 6,
-   "by": 13.3,
-   "darker": 6,
-   "madeOut": false,
-   "there": 18,
+   "squares": 12,
+   "by": 18.3,
+   "darker": 12,
+   "madeOut": true,
+   "there": 57,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      6.26,
@@ -420,7 +515,7 @@
     "degreesOff": 35,
     "squares": 0,
     "by": 0,
-    "there": 0,
+    "there": 30,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -444,181 +539,26 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 7827,
-   "by": 28.5,
-   "darker": 0,
-   "madeOut": true,
-   "there": 15806,
-   "tier": "desktop",
-   "madeOn": "c1d46ec",
-   "theToolsOwnPlace": {
-    "at": [
-     6.26,
-     6.67
-    ],
-    "degreesOff": 35,
-    "squares": 4434,
-    "by": 29.7,
-    "there": 10590,
-    "madeOut": true
-   },
-   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
-   "inThePicture": true
-  },
-  {
-   "hide": "H2",
-   "name": "Under the delivery van",
-   "kind": "under",
-   "room": "dock",
-   "who": "listener",
-   "metres": 3,
-   "at": [
-    6.8,
-    4.95
-   ],
-   "degreesOff": 0,
-   "givenByHand": true,
-   "metresFromTheSpot": 3,
-   "freeFloor": true,
-   "clearLineFromTheWayIn": false,
-   "stood": true,
-   "heldAt": 40,
-   "squares": 133,
-   "by": 15.6,
-   "darker": 0,
-   "madeOut": false,
-   "there": 207,
-   "tier": "desktop",
-   "madeOn": "c1d46ec",
-   "theToolsOwnPlace": {
-    "at": [
-     6.26,
-     6.67
-    ],
-    "degreesOff": 35,
-    "squares": 0,
-    "by": 0,
-    "there": 0,
-    "madeOut": false
-   },
-   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
-   "inThePicture": true
-  },
-  {
-   "hide": "H2",
-   "name": "Under the delivery van",
-   "kind": "under",
-   "room": "dock",
-   "who": "statue",
-   "metres": 6,
-   "at": [
-    9.8,
-    4.95
-   ],
-   "degreesOff": 0,
-   "givenByHand": true,
-   "metresFromTheSpot": 6,
-   "freeFloor": true,
-   "clearLineFromTheWayIn": false,
-   "stood": true,
-   "heldAt": 40,
-   "squares": 2,
-   "by": 13.2,
-   "darker": 2,
-   "madeOut": false,
-   "there": 6,
-   "tier": "desktop",
-   "madeOn": "c1d46ec",
-   "theToolsOwnPlace": {
-    "at": [
-     9.6,
-     6.5
-    ],
-    "degreesOff": 15,
-    "squares": 0,
-    "by": 0,
-    "there": 20,
-    "madeOut": false
-   },
-   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
-   "inThePicture": true
-  },
-  {
-   "hide": "H2",
-   "name": "Under the delivery van",
-   "kind": "under",
-   "room": "dock",
-   "who": "lamp",
-   "metres": 6,
-   "at": [
-    9.8,
-    4.95
-   ],
-   "degreesOff": 0,
-   "givenByHand": true,
-   "metresFromTheSpot": 6,
-   "freeFloor": true,
-   "clearLineFromTheWayIn": false,
-   "stood": true,
-   "heldAt": 40,
-   "squares": 515,
-   "by": 27.4,
-   "darker": 0,
-   "madeOut": true,
-   "there": 2355,
-   "tier": "desktop",
-   "madeOn": "c1d46ec",
-   "theToolsOwnPlace": {
-    "at": [
-     9.6,
-     6.5
-    ],
-    "degreesOff": 15,
-    "squares": 386,
-    "by": 25.5,
-    "there": 1957,
-    "madeOut": true
-   },
-   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
-   "inThePicture": true
-  },
-  {
-   "hide": "H2",
-   "name": "Under the delivery van",
-   "kind": "under",
-   "room": "dock",
-   "who": "listener",
-   "metres": 6,
-   "at": [
-    9.8,
-    4.95
-   ],
-   "degreesOff": 0,
-   "givenByHand": true,
-   "metresFromTheSpot": 6,
-   "freeFloor": true,
-   "clearLineFromTheWayIn": false,
-   "stood": true,
-   "heldAt": 40,
-   "squares": 33,
-   "by": 16.3,
+   "squares": 8071,
+   "by": 29.5,
    "darker": 1,
    "madeOut": true,
-   "there": 75,
+   "there": 10525,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
-     9.6,
-     6.5
+     6.26,
+     6.67
     ],
-    "degreesOff": 15,
-    "squares": 11,
-    "by": 13,
-    "there": 43,
-    "madeOut": false
+    "degreesOff": 35,
+    "squares": 6117,
+    "by": 31.4,
+    "there": 9298,
+    "madeOut": true
    },
-   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
    "inThePicture": true
   },
   {
@@ -626,7 +566,7 @@
    "name": "Under the delivery van",
    "kind": "under",
    "room": "dock",
-   "who": "statue",
+   "who": "listener",
    "metres": 3,
    "at": [
     6.8,
@@ -639,22 +579,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 6,
-   "by": 16,
-   "darker": 6,
-   "madeOut": false,
-   "there": 38,
-   "tier": "quest",
-   "madeOn": "c1d46ec",
+   "squares": 68,
+   "by": 16.7,
+   "darker": 9,
+   "madeOut": true,
+   "there": 195,
+   "seed": 1,
+   "tier": "desktop",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 0,
-    "by": 0,
-    "there": 0,
+    "squares": 1,
+    "by": 12.2,
+    "there": 203,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -665,35 +606,196 @@
    "name": "Under the delivery van",
    "kind": "under",
    "room": "dock",
-   "who": "lamp",
-   "metres": 3,
+   "who": "statue",
+   "metres": 6,
    "at": [
-    6.8,
+    9.8,
     4.95
    ],
    "degreesOff": 0,
    "givenByHand": true,
-   "metresFromTheSpot": 3,
+   "metresFromTheSpot": 6,
    "freeFloor": true,
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 11433,
+   "squares": 4,
+   "by": 17.6,
+   "darker": 4,
+   "madeOut": false,
+   "there": 10,
+   "seed": 1,
+   "tier": "desktop",
+   "madeOn": "dd7fb4c",
+   "theToolsOwnPlace": {
+    "at": [
+     9.6,
+     6.5
+    ],
+    "degreesOff": 15,
+    "squares": 0,
+    "by": 0,
+    "there": 22,
+    "madeOut": false
+   },
+   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+   "inThePicture": true
+  },
+  {
+   "hide": "H2",
+   "name": "Under the delivery van",
+   "kind": "under",
+   "room": "dock",
+   "who": "lamp",
+   "metres": 6,
+   "at": [
+    9.8,
+    4.95
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 6,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 512,
    "by": 27.2,
    "darker": 0,
    "madeOut": true,
-   "there": 15911,
+   "there": 2472,
+   "seed": 1,
+   "tier": "desktop",
+   "madeOn": "dd7fb4c",
+   "theToolsOwnPlace": {
+    "at": [
+     9.6,
+     6.5
+    ],
+    "degreesOff": 15,
+    "squares": 389,
+    "by": 25.2,
+    "there": 2760,
+    "madeOut": true
+   },
+   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+   "inThePicture": true
+  },
+  {
+   "hide": "H2",
+   "name": "Under the delivery van",
+   "kind": "under",
+   "room": "dock",
+   "who": "listener",
+   "metres": 6,
+   "at": [
+    9.8,
+    4.95
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 6,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 30,
+   "by": 16.7,
+   "darker": 1,
+   "madeOut": true,
+   "there": 65,
+   "seed": 1,
+   "tier": "desktop",
+   "madeOn": "dd7fb4c",
+   "theToolsOwnPlace": {
+    "at": [
+     9.6,
+     6.5
+    ],
+    "degreesOff": 15,
+    "squares": 10,
+    "by": 13,
+    "there": 40,
+    "madeOut": false
+   },
+   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+   "inThePicture": true
+  },
+  {
+   "hide": "H2",
+   "name": "Under the delivery van",
+   "kind": "under",
+   "room": "dock",
+   "who": "statue",
+   "metres": 3,
+   "at": [
+    6.8,
+    4.95
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 18,
+   "by": 18.9,
+   "darker": 18,
+   "madeOut": true,
+   "there": 58,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 6912,
-    "by": 26.9,
-    "there": 10711,
+    "squares": 10,
+    "by": 15.2,
+    "there": 56,
+    "madeOut": false
+   },
+   "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+   "inThePicture": true
+  },
+  {
+   "hide": "H2",
+   "name": "Under the delivery van",
+   "kind": "under",
+   "room": "dock",
+   "who": "lamp",
+   "metres": 3,
+   "at": [
+    6.8,
+    4.95
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 9349,
+   "by": 32.3,
+   "darker": 1,
+   "madeOut": true,
+   "there": 10635,
+   "seed": 1,
+   "tier": "quest",
+   "madeOn": "dd7fb4c",
+   "theToolsOwnPlace": {
+    "at": [
+     6.26,
+     6.67
+    ],
+    "degreesOff": 35,
+    "squares": 7115,
+    "by": 34.8,
+    "there": 9638,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -717,22 +819,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 142,
-   "by": 17,
-   "darker": 0,
+   "squares": 77,
+   "by": 18.2,
+   "darker": 9,
    "madeOut": true,
-   "there": 210,
+   "there": 198,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 0,
-    "by": 0,
-    "there": 0,
+    "squares": 130,
+    "by": 15.2,
+    "there": 219,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -756,22 +859,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 2,
-   "by": 15.9,
-   "darker": 2,
+   "squares": 6,
+   "by": 18.1,
+   "darker": 6,
    "madeOut": false,
-   "there": 6,
+   "there": 10,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 0,
-    "by": 0,
-    "there": 21,
+    "squares": 1,
+    "by": 13.4,
+    "there": 22,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
@@ -795,22 +899,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 567,
-   "by": 28,
+   "squares": 561,
+   "by": 27.7,
    "darker": 0,
    "madeOut": true,
-   "there": 3406,
+   "there": 3954,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 434,
-    "by": 26.1,
-    "there": 2951,
+    "squares": 447,
+    "by": 25.3,
+    "there": 4099,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
@@ -834,22 +939,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 41,
-   "by": 18.1,
+   "squares": 37,
+   "by": 18.4,
    "darker": 1,
    "madeOut": true,
-   "there": 77,
+   "there": 67,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 16,
-    "by": 14.3,
-    "there": 43,
+    "squares": 14,
+    "by": 14.2,
+    "there": 41,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
@@ -878,8 +984,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 671,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -904,13 +1011,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 706,
-   "by": 33,
+   "squares": 703,
+   "by": 33.1,
    "darker": 0,
    "madeOut": true,
-   "there": 2865,
+   "there": 2922,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -939,9 +1047,10 @@
    "by": 34,
    "darker": 0,
    "madeOut": true,
-   "there": 599,
+   "there": 598,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -972,8 +1081,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -998,13 +1108,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 224,
-   "by": 20.1,
+   "squares": 227,
+   "by": 20,
    "darker": 0,
    "madeOut": true,
-   "there": 1373,
+   "there": 1431,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1035,8 +1146,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1065,9 +1177,10 @@
    "by": 0,
    "darker": 0,
    "madeOut": false,
-   "there": 1167,
+   "there": 1168,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1092,13 +1205,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 1457,
+   "squares": 1454,
    "by": 25.5,
    "darker": 0,
    "madeOut": true,
-   "there": 3705,
+   "there": 3537,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1124,12 +1238,13 @@
    "stood": true,
    "heldAt": 40,
    "squares": 329,
-   "by": 32,
+   "by": 32.1,
    "darker": 0,
    "madeOut": true,
-   "there": 620,
+   "there": 621,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1160,8 +1275,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1186,13 +1302,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 336,
-   "by": 20.4,
+   "squares": 329,
+   "by": 20.5,
    "darker": 0,
    "madeOut": true,
-   "there": 1951,
+   "there": 1794,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1223,8 +1340,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -1245,13 +1363,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 12,
-   "by": 25.4,
-   "darker": 0,
+   "squares": 18,
+   "by": 21.4,
+   "darker": 6,
    "madeOut": true,
-   "there": 384,
+   "there": 509,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1268,13 +1387,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 187,
-   "by": 32.9,
+   "squares": 137,
+   "by": 37.9,
    "darker": 0,
    "madeOut": true,
-   "there": 866,
+   "there": 884,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1291,13 +1411,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 167,
-   "by": 32.9,
-   "darker": 0,
+   "squares": 144,
+   "by": 34.4,
+   "darker": 8,
    "madeOut": true,
-   "there": 379,
+   "there": 324,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1318,9 +1439,10 @@
    "by": 22.2,
    "darker": 0,
    "madeOut": false,
-   "there": 225,
+   "there": 226,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1337,13 +1459,14 @@
    "degreesOff": 10,
    "stood": true,
    "heldAt": 80,
-   "squares": 1022,
-   "by": 29.4,
+   "squares": 1031,
+   "by": 28.9,
    "darker": 0,
    "madeOut": true,
-   "there": 2473,
+   "there": 2517,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1361,12 +1484,13 @@
    "stood": true,
    "heldAt": 80,
    "squares": 14,
-   "by": 39.1,
+   "by": 39,
    "darker": 0,
    "madeOut": true,
-   "there": 91,
+   "there": 90,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1383,13 +1507,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 15,
-   "by": 26,
-   "darker": 0,
+   "squares": 52,
+   "by": 17.6,
+   "darker": 37,
    "madeOut": true,
-   "there": 436,
+   "there": 546,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1406,13 +1531,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 263,
-   "by": 27.7,
+   "squares": 185,
+   "by": 31.2,
    "darker": 0,
    "madeOut": true,
-   "there": 846,
+   "there": 831,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1429,13 +1555,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 80,
-   "squares": 234,
-   "by": 30,
-   "darker": 0,
+   "squares": 168,
+   "by": 34.3,
+   "darker": 18,
    "madeOut": true,
-   "there": 392,
+   "there": 330,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1457,8 +1584,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 262,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1475,13 +1603,14 @@
    "degreesOff": 10,
    "stood": true,
    "heldAt": 80,
-   "squares": 1203,
-   "by": 30.3,
+   "squares": 1174,
+   "by": 29.7,
    "darker": 0,
    "madeOut": true,
-   "there": 2847,
+   "there": 2791,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1503,8 +1632,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 94,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -1526,6 +1656,7 @@
    "darker": 123,
    "madeOut": true,
    "there": 986,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1549,6 +1680,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1855,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1572,6 +1704,7 @@
    "darker": 44,
    "madeOut": true,
    "there": 369,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1595,6 +1728,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 200,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1618,6 +1752,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2830,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1641,6 +1776,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 92,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1664,6 +1800,7 @@
    "darker": 135,
    "madeOut": true,
    "there": 1025,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1687,6 +1824,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 1946,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1710,6 +1848,7 @@
    "darker": 53,
    "madeOut": true,
    "there": 380,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1733,6 +1872,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 221,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1756,6 +1896,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 3065,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1779,6 +1920,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 94,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1802,6 +1944,7 @@
    "darker": 99,
    "madeOut": true,
    "there": 943,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1825,6 +1968,7 @@
    "darker": 13,
    "madeOut": true,
    "there": 1079,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1848,6 +1992,7 @@
    "darker": 71,
    "madeOut": true,
    "there": 394,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1871,6 +2016,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 219,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1894,6 +2040,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2121,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1917,6 +2064,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 93,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1940,6 +2088,7 @@
    "darker": 105,
    "madeOut": true,
    "there": 971,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1963,6 +2112,7 @@
    "darker": 26,
    "madeOut": true,
    "there": 1083,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -1986,6 +2136,7 @@
    "darker": 98,
    "madeOut": true,
    "there": 398,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2009,6 +2160,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 228,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2032,6 +2184,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2208,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2055,6 +2208,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 96,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2073,13 +2227,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 32,
-   "by": 19.6,
-   "darker": 20,
+   "squares": 285,
+   "by": 35.2,
+   "darker": 273,
    "madeOut": true,
-   "there": 845,
+   "there": 940,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2096,13 +2251,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 474,
-   "by": 26.1,
-   "darker": 0,
+   "squares": 494,
+   "by": 25,
+   "darker": 78,
    "madeOut": true,
-   "there": 1739,
+   "there": 1707,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2119,13 +2275,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 120,
-   "by": 36.2,
-   "darker": 3,
+   "squares": 113,
+   "by": 37.3,
+   "darker": 4,
    "madeOut": true,
-   "there": 372,
+   "there": 354,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2142,13 +2299,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 12,
-   "by": 16.6,
-   "darker": 7,
+   "squares": 156,
+   "by": 44.8,
+   "darker": 152,
    "madeOut": true,
-   "there": 229,
+   "there": 288,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2165,13 +2323,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 949,
-   "by": 30.6,
-   "darker": 0,
+   "squares": 941,
+   "by": 30.5,
+   "darker": 14,
    "madeOut": true,
-   "there": 1464,
+   "there": 1392,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2188,13 +2347,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 16,
-   "by": 33.4,
-   "darker": 0,
+   "squares": 22,
+   "by": 24.9,
+   "darker": 10,
    "madeOut": true,
-   "there": 77,
+   "there": 70,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2211,13 +2371,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 47,
-   "by": 19.8,
-   "darker": 32,
+   "squares": 324,
+   "by": 34.3,
+   "darker": 309,
    "madeOut": true,
-   "there": 914,
+   "there": 970,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2234,13 +2395,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 545,
-   "by": 26.3,
-   "darker": 0,
+   "squares": 576,
+   "by": 25.5,
+   "darker": 92,
    "madeOut": true,
-   "there": 1932,
+   "there": 1919,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2257,13 +2419,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 178,
-   "by": 30.9,
-   "darker": 3,
+   "squares": 169,
+   "by": 31.5,
+   "darker": 4,
    "madeOut": true,
-   "there": 388,
+   "there": 373,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2280,59 +2443,62 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 200,
-   "squares": 18,
-   "by": 17.3,
+   "squares": 175,
+   "by": 44.2,
+   "darker": 169,
+   "madeOut": true,
+   "there": 276,
+   "seed": 1,
+   "tier": "quest",
+   "madeOn": "dd7fb4c",
+   "inThePicture": true
+  },
+  {
+   "hide": "H7",
+   "name": "Gap between the boilers",
+   "kind": "soft",
+   "room": "plant",
+   "who": "lamp",
+   "metres": 6,
+   "at": [
+    53.6,
+    7.5
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 200,
+   "squares": 1001,
+   "by": 32.8,
+   "darker": 18,
+   "madeOut": true,
+   "there": 1400,
+   "seed": 1,
+   "tier": "quest",
+   "madeOn": "dd7fb4c",
+   "inThePicture": true
+  },
+  {
+   "hide": "H7",
+   "name": "Gap between the boilers",
+   "kind": "soft",
+   "room": "plant",
+   "who": "listener",
+   "metres": 6,
+   "at": [
+    53.6,
+    7.5
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 200,
+   "squares": 25,
+   "by": 25.6,
    "darker": 12,
    "madeOut": true,
-   "there": 242,
+   "there": 71,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
-   "inThePicture": true
-  },
-  {
-   "hide": "H7",
-   "name": "Gap between the boilers",
-   "kind": "soft",
-   "room": "plant",
-   "who": "lamp",
-   "metres": 6,
-   "at": [
-    53.6,
-    7.5
-   ],
-   "degreesOff": 0,
-   "stood": true,
-   "heldAt": 200,
-   "squares": 1006,
-   "by": 32.9,
-   "darker": 0,
-   "madeOut": true,
-   "there": 1467,
-   "tier": "quest",
-   "madeOn": "c1d46ec",
-   "inThePicture": true
-  },
-  {
-   "hide": "H7",
-   "name": "Gap between the boilers",
-   "kind": "soft",
-   "room": "plant",
-   "who": "listener",
-   "metres": 6,
-   "at": [
-    53.6,
-    7.5
-   ],
-   "degreesOff": 0,
-   "stood": true,
-   "heldAt": 200,
-   "squares": 17,
-   "by": 34.6,
-   "darker": 0,
-   "madeOut": true,
-   "there": 79,
-   "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -2354,6 +2520,7 @@
    "darker": 156,
    "madeOut": true,
    "there": 825,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2377,6 +2544,7 @@
    "darker": 68,
    "madeOut": true,
    "there": 1863,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2400,6 +2568,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 395,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2423,6 +2592,7 @@
    "darker": 91,
    "madeOut": true,
    "there": 211,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2446,6 +2616,7 @@
    "darker": 32,
    "madeOut": true,
    "there": 2938,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2469,6 +2640,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 97,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2492,6 +2664,7 @@
    "darker": 154,
    "madeOut": true,
    "there": 903,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2515,6 +2688,7 @@
    "darker": 64,
    "madeOut": true,
    "there": 1824,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2538,6 +2712,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 408,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2561,6 +2736,7 @@
    "darker": 91,
    "madeOut": true,
    "there": 225,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2584,6 +2760,7 @@
    "darker": 33,
    "madeOut": true,
    "there": 3074,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2607,6 +2784,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 98,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2630,6 +2808,7 @@
    "darker": 15,
    "madeOut": true,
    "there": 745,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2653,6 +2832,7 @@
    "darker": 6,
    "madeOut": true,
    "there": 11156,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2676,6 +2856,7 @@
    "darker": 3,
    "madeOut": true,
    "there": 409,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2699,6 +2880,7 @@
    "darker": 18,
    "madeOut": true,
    "there": 149,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2722,6 +2904,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 4121,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2745,6 +2928,7 @@
    "darker": 9,
    "madeOut": true,
    "there": 88,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2768,6 +2952,7 @@
    "darker": 23,
    "madeOut": true,
    "there": 841,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2791,6 +2976,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 12221,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2814,6 +3000,7 @@
    "darker": 4,
    "madeOut": true,
    "there": 424,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2837,6 +3024,7 @@
    "darker": 22,
    "madeOut": true,
    "there": 176,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2860,6 +3048,7 @@
    "darker": 6,
    "madeOut": true,
    "there": 5511,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2883,6 +3072,7 @@
    "darker": 12,
    "madeOut": true,
    "there": 91,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2906,6 +3096,7 @@
    "darker": 149,
    "madeOut": true,
    "there": 716,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2929,6 +3120,7 @@
    "darker": 54,
    "madeOut": true,
    "there": 1270,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2952,6 +3144,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 399,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2975,6 +3168,7 @@
    "darker": 91,
    "madeOut": true,
    "there": 207,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -2998,6 +3192,7 @@
    "darker": 21,
    "madeOut": true,
    "there": 2845,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3021,6 +3216,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 89,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3044,6 +3240,7 @@
    "darker": 148,
    "madeOut": true,
    "there": 780,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3067,6 +3264,7 @@
    "darker": 49,
    "madeOut": true,
    "there": 1312,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3090,6 +3288,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 413,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3113,6 +3312,7 @@
    "darker": 90,
    "madeOut": true,
    "there": 224,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3136,6 +3336,7 @@
    "darker": 20,
    "madeOut": true,
    "there": 3431,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3159,6 +3360,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 96,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3182,6 +3384,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 819,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3205,6 +3408,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1533,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3228,6 +3432,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 459,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3251,6 +3456,7 @@
    "darker": 17,
    "madeOut": true,
    "there": 237,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3274,6 +3480,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1811,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3297,6 +3504,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 118,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3320,6 +3528,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 937,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3343,6 +3552,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1696,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3366,6 +3576,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 477,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3389,6 +3600,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 246,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3412,6 +3624,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2044,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3435,6 +3648,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 120,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3458,6 +3672,7 @@
    "darker": 113,
    "madeOut": true,
    "there": 936,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3481,6 +3696,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1005,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3504,6 +3720,7 @@
    "darker": 3,
    "madeOut": true,
    "there": 323,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3527,6 +3744,7 @@
    "darker": 10,
    "madeOut": true,
    "there": 163,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3550,6 +3768,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 3182,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3573,6 +3792,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 82,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3596,6 +3816,7 @@
    "darker": 134,
    "madeOut": true,
    "there": 960,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3619,6 +3840,7 @@
    "darker": 11,
    "madeOut": true,
    "there": 976,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3642,6 +3864,7 @@
    "darker": 10,
    "madeOut": true,
    "there": 351,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3665,6 +3888,7 @@
    "darker": 14,
    "madeOut": true,
    "there": 177,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3688,6 +3912,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 3554,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3711,6 +3936,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 85,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3734,6 +3960,7 @@
    "darker": 60,
    "madeOut": true,
    "there": 243,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3757,6 +3984,7 @@
    "darker": 33,
    "madeOut": true,
    "there": 2398,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3780,6 +4008,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 90,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3803,6 +4032,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 1,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3826,6 +4056,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 201,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3849,6 +4080,7 @@
    "darker": 5,
    "madeOut": false,
    "there": 22,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3872,6 +4104,7 @@
    "darker": 33,
    "madeOut": true,
    "there": 214,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3895,6 +4128,7 @@
    "darker": 35,
    "madeOut": true,
    "there": 2909,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3918,6 +4152,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 95,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3941,6 +4176,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 4,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3964,6 +4200,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 226,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -3987,6 +4224,7 @@
    "darker": 5,
    "madeOut": false,
    "there": 24,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4010,6 +4248,7 @@
    "darker": 32,
    "madeOut": true,
    "there": 277,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4033,6 +4272,7 @@
    "darker": 4,
    "madeOut": true,
    "there": 436,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4056,6 +4296,7 @@
    "darker": 1,
    "madeOut": true,
    "there": 172,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4079,6 +4320,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 69,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4102,6 +4344,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 533,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4125,6 +4368,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 98,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4148,6 +4392,7 @@
    "darker": 17,
    "madeOut": true,
    "there": 298,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4171,6 +4416,7 @@
    "darker": 5,
    "madeOut": true,
    "there": 454,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4194,6 +4440,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 179,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4217,6 +4464,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 94,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4240,6 +4488,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 587,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4263,6 +4512,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 102,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4286,6 +4536,7 @@
    "darker": 19,
    "madeOut": true,
    "there": 855,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4309,6 +4560,7 @@
    "darker": 16,
    "madeOut": true,
    "there": 2474,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4332,6 +4584,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 419,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4355,6 +4608,7 @@
    "darker": 13,
    "madeOut": true,
    "there": 206,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4378,6 +4632,7 @@
    "darker": 7,
    "madeOut": true,
    "there": 3409,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4401,6 +4656,7 @@
    "darker": 14,
    "madeOut": true,
    "there": 96,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4424,6 +4680,7 @@
    "darker": 19,
    "madeOut": true,
    "there": 900,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4447,6 +4704,7 @@
    "darker": 16,
    "madeOut": true,
    "there": 2630,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4470,6 +4728,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 424,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4493,6 +4752,7 @@
    "darker": 13,
    "madeOut": true,
    "there": 223,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4516,6 +4776,7 @@
    "darker": 6,
    "madeOut": true,
    "there": 3702,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4539,6 +4800,7 @@
    "darker": 13,
    "madeOut": true,
    "there": 99,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4566,6 +4828,7 @@
    "darker": 492,
    "madeOut": true,
    "there": 933,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4597,6 +4860,7 @@
    "darker": 7,
    "madeOut": true,
    "there": 1156,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4628,6 +4892,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 415,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4656,6 +4921,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": false
@@ -4679,6 +4945,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1560,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4702,6 +4969,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 12,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4729,6 +4997,7 @@
    "darker": 406,
    "madeOut": true,
    "there": 940,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4760,6 +5029,7 @@
    "darker": 6,
    "madeOut": true,
    "there": 1152,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4791,6 +5061,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 417,
+   "seed": 1,
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -4819,6 +5090,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": false
@@ -4842,6 +5114,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1810,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4865,6 +5138,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 13,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "b094f0d",
    "inThePicture": true
@@ -4888,6 +5162,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 1318,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4911,6 +5186,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1952,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4934,6 +5210,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 611,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -4961,6 +5238,7 @@
    "darker": 30,
    "madeOut": true,
    "there": 306,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -4992,6 +5270,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 2282,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -5023,6 +5302,7 @@
    "darker": 9,
    "madeOut": true,
    "there": 85,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -5050,6 +5330,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 1812,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5073,6 +5354,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1970,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5096,6 +5378,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 639,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5123,6 +5406,7 @@
    "darker": 48,
    "madeOut": true,
    "there": 314,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -5154,6 +5438,7 @@
    "darker": 3,
    "madeOut": true,
    "there": 2346,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -5185,6 +5470,7 @@
    "darker": 13,
    "madeOut": true,
    "there": 89,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -5212,6 +5498,7 @@
    "darker": 199,
    "madeOut": true,
    "there": 1003,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5235,6 +5522,7 @@
    "darker": 2,
    "madeOut": true,
    "there": 2537,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5258,6 +5546,7 @@
    "darker": 35,
    "madeOut": true,
    "there": 405,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5281,6 +5570,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 249,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5304,6 +5594,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2241,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5327,6 +5618,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 132,
+   "seed": 2,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5350,6 +5642,7 @@
    "darker": 221,
    "madeOut": true,
    "there": 1042,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5373,6 +5666,7 @@
    "darker": 4,
    "madeOut": true,
    "there": 2927,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5396,6 +5690,7 @@
    "darker": 38,
    "madeOut": true,
    "there": 412,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5419,6 +5714,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 285,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5442,6 +5738,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2546,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5465,6 +5762,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 134,
+   "seed": 2,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -5488,8 +5786,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 749,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5510,9 +5809,10 @@
    "by": 37.5,
    "darker": 0,
    "madeOut": true,
-   "there": 1102,
+   "there": 1104,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5534,8 +5834,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 410,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5557,8 +5858,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 197,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5575,13 +5877,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 1411,
-   "by": 34.5,
+   "squares": 1426,
+   "by": 34.4,
    "darker": 0,
    "madeOut": true,
-   "there": 2882,
+   "there": 2896,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5603,8 +5906,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 94,
+   "seed": 3,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5626,8 +5930,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 859,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5649,8 +5954,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 1092,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5672,8 +5978,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 429,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5695,8 +6002,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 221,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5713,13 +6021,14 @@
    "degreesOff": 0,
    "stood": true,
    "heldAt": 40,
-   "squares": 1570,
-   "by": 36,
+   "squares": 1605,
+   "by": 35.6,
    "darker": 0,
    "madeOut": true,
-   "there": 3072,
+   "there": 3085,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5741,8 +6050,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 97,
+   "seed": 3,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5758,14 +6068,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
-   "squares": 23,
+   "heldAt": 40,
+   "squares": 22,
    "by": 14.6,
    "darker": 0,
    "madeOut": false,
    "there": 1150,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5781,14 +6092,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
-   "squares": 719,
-   "by": 27.1,
+   "heldAt": 40,
+   "squares": 500,
+   "by": 29.6,
    "darker": 0,
    "madeOut": true,
-   "there": 2668,
+   "there": 1957,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5804,14 +6116,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
-   "squares": 167,
-   "by": 42.1,
+   "heldAt": 40,
+   "squares": 186,
+   "by": 39,
    "darker": 0,
    "madeOut": true,
-   "there": 453,
+   "there": 512,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5838,8 +6151,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -5864,13 +6178,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 459,
-   "by": 16.6,
+   "squares": 458,
+   "by": 16.5,
    "darker": 0,
    "madeOut": true,
-   "there": 1763,
+   "there": 1741,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -5901,8 +6216,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -5922,14 +6238,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
+   "heldAt": 40,
    "squares": 36,
    "by": 16.8,
    "darker": 0,
    "madeOut": true,
    "there": 1344,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5945,14 +6262,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
-   "squares": 853,
-   "by": 26.9,
+   "heldAt": 40,
+   "squares": 550,
+   "by": 30.5,
    "darker": 0,
    "madeOut": true,
-   "there": 2871,
+   "there": 2056,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -5968,14 +6286,15 @@
    ],
    "degreesOff": 30,
    "stood": true,
-   "heldAt": 560,
-   "squares": 192,
-   "by": 45.1,
+   "heldAt": 40,
+   "squares": 239,
+   "by": 39.6,
    "darker": 0,
    "madeOut": true,
-   "there": 505,
+   "there": 538,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6002,8 +6321,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -6029,12 +6349,13 @@
    "stood": true,
    "heldAt": 40,
    "squares": 659,
-   "by": 18,
+   "by": 17.9,
    "darker": 0,
    "madeOut": true,
-   "there": 2316,
+   "there": 2294,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -6065,8 +6386,9 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
-   "madeOn": "c1d46ec",
+   "madeOn": "dd7fb4c",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view"
    },
@@ -6092,8 +6414,9 @@
    "darker": 3,
    "madeOut": true,
    "there": 752,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6115,8 +6438,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 990,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6138,8 +6462,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 394,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6161,8 +6486,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 214,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6183,9 +6509,10 @@
    "by": 30.5,
    "darker": 0,
    "madeOut": true,
-   "there": 2711,
+   "there": 2709,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6207,8 +6534,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 98,
+   "seed": 2,
    "tier": "desktop",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6230,8 +6558,9 @@
    "darker": 2,
    "madeOut": true,
    "there": 865,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6253,8 +6582,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 984,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6276,8 +6606,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 410,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6299,8 +6630,9 @@
    "darker": 0,
    "madeOut": false,
    "there": 232,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6321,9 +6653,10 @@
    "by": 31.9,
    "darker": 0,
    "madeOut": true,
-   "there": 2946,
+   "there": 2943,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6345,8 +6678,9 @@
    "darker": 0,
    "madeOut": true,
    "there": 99,
+   "seed": 2,
    "tier": "quest",
-   "madeOn": "b094f0d",
+   "madeOn": "dd7fb4c",
    "inThePicture": true
   },
   {
@@ -6368,6 +6702,7 @@
    "darker": 431,
    "madeOut": true,
    "there": 1062,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6391,6 +6726,7 @@
    "darker": 311,
    "madeOut": true,
    "there": 2234,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6414,6 +6750,7 @@
    "darker": 164,
    "madeOut": true,
    "there": 427,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6437,6 +6774,7 @@
    "darker": 0,
    "madeOut": false,
    "there": 50,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6460,6 +6798,7 @@
    "darker": 1,
    "madeOut": true,
    "there": 837,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6483,6 +6822,7 @@
    "darker": 2,
    "madeOut": false,
    "there": 37,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6506,6 +6846,7 @@
    "darker": 454,
    "madeOut": true,
    "there": 1052,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6529,6 +6870,7 @@
    "darker": 326,
    "madeOut": true,
    "there": 2443,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6552,6 +6894,7 @@
    "darker": 177,
    "madeOut": true,
    "there": 414,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6575,6 +6918,7 @@
    "darker": 9,
    "madeOut": false,
    "there": 55,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6598,6 +6942,7 @@
    "darker": 1,
    "madeOut": true,
    "there": 862,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6621,6 +6966,7 @@
    "darker": 2,
    "madeOut": false,
    "there": 47,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6644,6 +6990,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1054,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6667,6 +7014,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 679,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6690,6 +7038,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 481,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6718,6 +7067,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6749,6 +7099,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1559,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6781,6 +7132,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "desktop",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6808,6 +7160,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 1173,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6831,6 +7184,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 683,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6854,6 +7208,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 487,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "inThePicture": true
@@ -6882,6 +7237,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6913,6 +7269,7 @@
    "darker": 0,
    "madeOut": true,
    "there": 2291,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6945,6 +7302,7 @@
    "madeOut": false,
    "there": 0,
    "nothingOfItInThePicture": true,
+   "seed": 1,
    "tier": "quest",
    "madeOn": "c1d46ec",
    "theToolsOwnPlace": {
@@ -6976,6 +7334,7 @@
     "darker": 19,
     "madeOut": true,
     "there": 858,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -6999,6 +7358,7 @@
     "darker": 16,
     "madeOut": true,
     "there": 2077,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7022,6 +7382,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 401,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7045,6 +7406,7 @@
     "darker": 13,
     "madeOut": true,
     "there": 204,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7068,6 +7430,7 @@
     "darker": 8,
     "madeOut": true,
     "there": 3641,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7091,6 +7454,7 @@
     "darker": 13,
     "madeOut": true,
     "there": 81,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7114,6 +7478,7 @@
     "darker": 19,
     "madeOut": true,
     "there": 899,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7137,6 +7502,7 @@
     "darker": 16,
     "madeOut": true,
     "there": 2344,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7160,6 +7526,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 414,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7183,6 +7550,7 @@
     "darker": 13,
     "madeOut": true,
     "there": 221,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7206,6 +7574,7 @@
     "darker": 10,
     "madeOut": true,
     "there": 4332,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7229,6 +7598,7 @@
     "darker": 13,
     "madeOut": true,
     "there": 86,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7256,6 +7626,7 @@
     "darker": 497,
     "madeOut": true,
     "there": 937,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7284,6 +7655,7 @@
     "darker": 8,
     "madeOut": true,
     "there": 1155,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7312,6 +7684,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 412,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7337,6 +7710,7 @@
     "madeOut": false,
     "there": 0,
     "nothingOfItInThePicture": true,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": false
@@ -7360,6 +7734,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 1283,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7383,6 +7758,7 @@
     "darker": 0,
     "madeOut": false,
     "there": 11,
+    "seed": 1,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7410,6 +7786,7 @@
     "darker": 409,
     "madeOut": true,
     "there": 939,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7438,6 +7815,7 @@
     "darker": 6,
     "madeOut": true,
     "there": 1154,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7466,6 +7844,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 417,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
     "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
@@ -7491,6 +7870,7 @@
     "madeOut": false,
     "there": 0,
     "nothingOfItInThePicture": true,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": false
@@ -7514,6 +7894,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 1502,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7537,6 +7918,7 @@
     "darker": 0,
     "madeOut": false,
     "there": 11,
+    "seed": 1,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7560,6 +7942,7 @@
     "darker": 2,
     "madeOut": true,
     "there": 742,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7583,6 +7966,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 881,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7606,6 +7990,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 390,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7629,6 +8014,7 @@
     "darker": 0,
     "madeOut": false,
     "there": 215,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7652,6 +8038,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 2600,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7675,6 +8062,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 89,
+    "seed": 2,
     "tier": "desktop",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7698,6 +8086,7 @@
     "darker": 2,
     "madeOut": true,
     "there": 865,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7721,6 +8110,7 @@
     "darker": 1,
     "madeOut": true,
     "there": 877,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7744,6 +8134,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 412,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7767,6 +8158,7 @@
     "darker": 0,
     "madeOut": false,
     "there": 232,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7790,6 +8182,7 @@
     "darker": 0,
     "madeOut": true,
     "there": 2883,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
@@ -7813,10 +8206,3755 @@
     "darker": 0,
     "madeOut": true,
     "there": 90,
+    "seed": 2,
     "tier": "quest",
     "madeOn": "c1d46ec",
     "inThePicture": true
    }
   ]
- }
+ },
+ "rowsTakenTwice": {
+  "what": "H5, H6, H15 and H16 as they came out a second time on dd7fb4c, because the tool went through them to bring the night to the same step as before for H7 and H21; their rooms are not changed by dd7fb4c; kept to show how far the measure repeats, not part of the table",
+  "rows": [
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 151,
+    "by": 21.4,
+    "darker": 123,
+    "madeOut": true,
+    "there": 986,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 461,
+    "by": 25.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1854,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 119,
+    "by": 31.2,
+    "darker": 44,
+    "madeOut": true,
+    "there": 369,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 7,
+    "by": 23.4,
+    "darker": 0,
+    "madeOut": false,
+    "there": 200,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 1199,
+    "by": 27.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2830,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 23,
+    "by": 32.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 92,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 163,
+    "by": 24.4,
+    "darker": 135,
+    "madeOut": true,
+    "there": 1025,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 595,
+    "by": 25.1,
+    "darker": 2,
+    "madeOut": true,
+    "there": 1946,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     31.3,
+     5.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 148,
+    "by": 29.9,
+    "darker": 53,
+    "madeOut": true,
+    "there": 380,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 7,
+    "by": 26.4,
+    "darker": 0,
+    "madeOut": false,
+    "there": 221,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 1304,
+    "by": 28.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3062,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "kind": "soft",
+    "room": "workshop",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     31.3,
+     2.9
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 40,
+    "by": 26,
+    "darker": 0,
+    "madeOut": true,
+    "there": 94,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 111,
+    "by": 22,
+    "darker": 99,
+    "madeOut": true,
+    "there": 943,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 473,
+    "by": 39.7,
+    "darker": 13,
+    "madeOut": true,
+    "there": 1079,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 184,
+    "by": 25.4,
+    "darker": 71,
+    "madeOut": true,
+    "there": 394,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 6,
+    "by": 18.5,
+    "darker": 0,
+    "madeOut": false,
+    "there": 219,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 982,
+    "by": 36,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2121,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 15,
+    "by": 34.7,
+    "darker": 0,
+    "madeOut": true,
+    "there": 93,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 120,
+    "by": 25.1,
+    "darker": 105,
+    "madeOut": true,
+    "there": 971,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 483,
+    "by": 42,
+    "darker": 26,
+    "madeOut": true,
+    "there": 1083,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 229,
+    "by": 25.2,
+    "darker": 98,
+    "madeOut": true,
+    "there": 398,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 6,
+    "by": 20.7,
+    "darker": 0,
+    "madeOut": false,
+    "there": 228,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 1034,
+    "by": 37.3,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2208,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "squares": 23,
+    "by": 28.7,
+    "darker": 0,
+    "madeOut": true,
+    "there": 96,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 30,
+    "by": 42.4,
+    "darker": 19,
+    "madeOut": true,
+    "there": 855,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 477,
+    "by": 25.5,
+    "darker": 16,
+    "madeOut": true,
+    "there": 2474,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 114,
+    "by": 36.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 419,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 17,
+    "by": 33.9,
+    "darker": 13,
+    "madeOut": true,
+    "there": 206,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1789,
+    "by": 29.4,
+    "darker": 7,
+    "madeOut": true,
+    "there": 3409,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 23,
+    "by": 34.4,
+    "darker": 14,
+    "madeOut": true,
+    "there": 96,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 31,
+    "by": 45.8,
+    "darker": 19,
+    "madeOut": true,
+    "there": 900,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 779,
+    "by": 22.8,
+    "darker": 16,
+    "madeOut": true,
+    "there": 2630,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     22.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 131,
+    "by": 36.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 424,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 18,
+    "by": 35.8,
+    "darker": 13,
+    "madeOut": true,
+    "there": 223,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1910,
+    "by": 31.4,
+    "darker": 6,
+    "madeOut": true,
+    "there": 3702,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H15",
+    "name": "Hollow tree trunk",
+    "kind": "soft",
+    "room": "hall",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     25.2,
+     28.4
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 25,
+    "by": 35.4,
+    "darker": 13,
+    "madeOut": true,
+    "there": 99,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "statue",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "listener",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": false
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 405,
+    "by": 20.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1560,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 12,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "statue",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "listener",
+    "metres": 3,
+    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c"
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": false
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 472,
+    "by": 22.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1810,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   },
+   {
+    "hide": "H16",
+    "name": "Inside the wolf diorama",
+    "kind": "among",
+    "room": "hall",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     39.67,
+     19.9
+    ],
+    "degreesOff": -25,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 13,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "inThePicture": true
+   }
+  ]
+ },
+ "rowsBeforeRoomsC19AndB26": {
+  "what": "H1, H2, H3, H4, H7, H19 and H20 as taken on c1d46ec and H21 as taken on b094f0d, before rooms-c-19 and rooms-b-26; kept for the comparison, not part of the table",
+  "rows": [
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 28,
+    "by": 34.7,
+    "darker": 16,
+    "madeOut": true,
+    "there": 757,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 758,
+    "by": 31.8,
+    "darker": 16,
+    "madeOut": true,
+    "there": 1958,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 132,
+    "by": 35.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 402,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 4,
+    "by": 19,
+    "darker": 0,
+    "madeOut": false,
+    "there": 206,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1330,
+    "by": 31.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2470,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 24,
+    "by": 34,
+    "darker": 7,
+    "madeOut": true,
+    "there": 95,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 31,
+    "by": 36.7,
+    "darker": 16,
+    "madeOut": true,
+    "there": 873,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 816,
+    "by": 34.3,
+    "darker": 16,
+    "madeOut": true,
+    "there": 2005,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     10.9,
+     4.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 213,
+    "by": 29.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 411,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 5,
+    "by": 19.9,
+    "darker": 0,
+    "madeOut": false,
+    "there": 220,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1446,
+    "by": 34,
+    "darker": 1,
+    "madeOut": true,
+    "there": 2810,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H1",
+    "name": "Crate with a loose side",
+    "kind": "shut",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     10.9,
+     7.1
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 33,
+    "by": 30.6,
+    "darker": 8,
+    "madeOut": true,
+    "there": 97,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 6,
+    "by": 13.3,
+    "darker": 6,
+    "madeOut": false,
+    "there": 18,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 0,
+     "by": 0,
+     "there": 0,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 7827,
+    "by": 28.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 15806,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 4434,
+     "by": 29.7,
+     "there": 10590,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 133,
+    "by": 15.6,
+    "darker": 0,
+    "madeOut": false,
+    "there": 207,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 0,
+     "by": 0,
+     "there": 0,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 2,
+    "by": 13.2,
+    "darker": 2,
+    "madeOut": false,
+    "there": 6,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 0,
+     "by": 0,
+     "there": 20,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 515,
+    "by": 27.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2355,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 386,
+     "by": 25.5,
+     "there": 1957,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 33,
+    "by": 16.3,
+    "darker": 1,
+    "madeOut": true,
+    "there": 75,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 11,
+     "by": 13,
+     "there": 43,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 6,
+    "by": 16,
+    "darker": 6,
+    "madeOut": false,
+    "there": 38,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 0,
+     "by": 0,
+     "there": 0,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 11433,
+    "by": 27.2,
+    "darker": 0,
+    "madeOut": true,
+    "there": 15911,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 6912,
+     "by": 26.9,
+     "there": 10711,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 142,
+    "by": 17,
+    "darker": 0,
+    "madeOut": true,
+    "there": 210,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 0,
+     "by": 0,
+     "there": 0,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 2,
+    "by": 15.9,
+    "darker": 2,
+    "madeOut": false,
+    "there": 6,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 0,
+     "by": 0,
+     "there": 21,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 567,
+    "by": 28,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3406,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 434,
+     "by": 26.1,
+     "there": 2951,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 41,
+    "by": 18.1,
+    "darker": 1,
+    "madeOut": true,
+    "there": 77,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 16,
+     "by": 14.3,
+     "there": 43,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 671,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 706,
+    "by": 33,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2865,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 191,
+    "by": 34,
+    "darker": 0,
+    "madeOut": true,
+    "there": 599,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 224,
+    "by": 20.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1373,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 1167,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1457,
+    "by": 25.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3705,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 329,
+    "by": 32,
+    "darker": 0,
+    "madeOut": true,
+    "there": 620,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "a sheeted figure stands 1.6 to 2.9 m straight ahead of the wardrobe; this is the one free place 3 m off with a clear line by the rules' sight (data/sight.u8), 40 degrees off the view's middle",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 336,
+    "by": 20.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1951,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 12,
+    "by": 25.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 384,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 187,
+    "by": 32.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 866,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 167,
+    "by": 32.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 379,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 4,
+    "by": 22.2,
+    "darker": 0,
+    "madeOut": false,
+    "there": 225,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 1022,
+    "by": 29.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2473,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 14,
+    "by": 39.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 91,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 15,
+    "by": 26,
+    "darker": 0,
+    "madeOut": true,
+    "there": 436,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 263,
+    "by": 27.7,
+    "darker": 0,
+    "madeOut": true,
+    "there": 846,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     28.4,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 234,
+    "by": 30,
+    "darker": 0,
+    "madeOut": true,
+    "there": 392,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 5,
+    "by": 22.8,
+    "darker": 0,
+    "madeOut": false,
+    "there": 262,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 1203,
+    "by": 30.3,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2847,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H4",
+    "name": "Among the sheeted figures",
+    "kind": "among",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     27.36,
+     7.41
+    ],
+    "degreesOff": 10,
+    "stood": true,
+    "heldAt": 80,
+    "squares": 25,
+    "by": 29.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 94,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 32,
+    "by": 19.6,
+    "darker": 20,
+    "madeOut": true,
+    "there": 845,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 474,
+    "by": 26.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1739,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 120,
+    "by": 36.2,
+    "darker": 3,
+    "madeOut": true,
+    "there": 372,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 12,
+    "by": 16.6,
+    "darker": 7,
+    "madeOut": true,
+    "there": 229,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 949,
+    "by": 30.6,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1464,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 16,
+    "by": 33.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 77,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 47,
+    "by": 19.8,
+    "darker": 32,
+    "madeOut": true,
+    "there": 914,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 545,
+    "by": 26.3,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1932,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     53.6,
+     4.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 178,
+    "by": 30.9,
+    "darker": 3,
+    "madeOut": true,
+    "there": 388,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 18,
+    "by": 17.3,
+    "darker": 12,
+    "madeOut": true,
+    "there": 242,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 1006,
+    "by": 32.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1467,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "kind": "soft",
+    "room": "plant",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     53.6,
+     7.5
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 200,
+    "squares": 17,
+    "by": 34.6,
+    "darker": 0,
+    "madeOut": true,
+    "there": 79,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 24,
+    "by": 25.3,
+    "darker": 0,
+    "madeOut": true,
+    "there": 749,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 233,
+    "by": 37.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1102,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 132,
+    "by": 40.6,
+    "darker": 0,
+    "madeOut": true,
+    "there": 410,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 7,
+    "by": 23.5,
+    "darker": 0,
+    "madeOut": false,
+    "there": 197,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1411,
+    "by": 34.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2882,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 14,
+    "by": 45.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 94,
+    "seed": 3,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 25,
+    "by": 28,
+    "darker": 0,
+    "madeOut": true,
+    "there": 859,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 250,
+    "by": 36.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1092,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     47.6,
+     36.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 186,
+    "by": 35.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 429,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 8,
+    "by": 24.6,
+    "darker": 0,
+    "madeOut": false,
+    "there": 221,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1570,
+    "by": 36,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3072,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H19",
+    "name": "Curtained drawings alcove",
+    "kind": "soft",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     47.6,
+     33.3
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 26,
+    "by": 32.6,
+    "darker": 0,
+    "madeOut": true,
+    "there": 97,
+    "seed": 3,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 23,
+    "by": 14.6,
+    "darker": 0,
+    "madeOut": false,
+    "there": 1150,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 719,
+    "by": 27.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2668,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 167,
+    "by": 42.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 453,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": false
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 459,
+    "by": 16.6,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1763,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": false
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 36,
+    "by": 16.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1344,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 853,
+    "by": 26.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2871,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     56.6,
+     30.7
+    ],
+    "degreesOff": 30,
+    "stood": true,
+    "heldAt": 560,
+    "squares": 192,
+    "by": 45.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 505,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": false
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 659,
+    "by": 18,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2316,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": true
+   },
+   {
+    "hide": "H20",
+    "name": "Confessional",
+    "kind": "shut",
+    "room": "paintings",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     53.2,
+     32.2
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "c1d46ec",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight: something 0.2 m thick stands between; this place is straight ahead",
+    "inThePicture": false
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 25,
+    "by": 23.6,
+    "darker": 3,
+    "madeOut": true,
+    "there": 752,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 235,
+    "by": 33.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 990,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 116,
+    "by": 43.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 394,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 8,
+    "by": 22.7,
+    "darker": 0,
+    "madeOut": false,
+    "there": 214,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 1210,
+    "by": 30.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2711,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 16,
+    "by": 40.3,
+    "darker": 0,
+    "madeOut": true,
+    "there": 98,
+    "seed": 2,
+    "tier": "desktop",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 27,
+    "by": 25,
+    "darker": 2,
+    "madeOut": true,
+    "there": 865,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 249,
+    "by": 33.7,
+    "darker": 0,
+    "madeOut": true,
+    "there": 984,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     30.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 205,
+    "by": 32.2,
+    "darker": 0,
+    "madeOut": true,
+    "there": 410,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 9,
+    "by": 23.8,
+    "darker": 0,
+    "madeOut": false,
+    "there": 232,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 1351,
+    "by": 31.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2946,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   },
+   {
+    "hide": "H21",
+    "name": "Cloakroom rail",
+    "kind": "soft",
+    "room": "lobby",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     27.4,
+     35.85
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 120,
+    "squares": 19,
+    "by": 38.4,
+    "darker": 0,
+    "madeOut": true,
+    "there": 99,
+    "seed": 2,
+    "tier": "quest",
+    "madeOn": "b094f0d",
+    "inThePicture": true
+   }
+  ]
+ },
+ "notYet": [
+  "H5, H11 and H12: their rows are of c1d46ec. Build 7829474 (rooms-c-20: the Workshop's spray booth, which is H5, shaped; rooms-b-27: the Armour hall, a wall panel, a conduit and a motion sensor on the west wall) changes those two rooms; the rows are not taken again on it yet. The second taking of H5 in rowsTakenTwice is of dd7fb4c, before rooms-c-20.",
+  "H16 at 6 m: the tool's own place is 25 degrees off the view and the Statue is not in the picture there; a place 6 m straight ahead along the view is not taken."
+ ]
 }
