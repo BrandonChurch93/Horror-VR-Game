@@ -8,6 +8,14 @@
 //   --shots 14                         how many pictures of the night to keep
 //   --w 960 --h 540 --tier desktop
 //   --name dawn                        keeps this run beside the others: pictures in out/work/bot-dawn/, record out/bot-dawn.json
+//   The limits count the page's own clocks, not the wall clock, so a machine that stands still for a while fails no night:
+//   --pictures 3600                    FAIL if the page draws that many pictures and nothing in the game moves (its phase, the
+//                                      night's number, the night's clock): a game that stands still
+//   --passes 3000                      FAIL if the page draws no picture in that many passes of this tool's loop (a pass is one
+//                                      look at the page and 120 ms of the tool's own running): a page that answers but draws nothing
+//                                      Also FAIL if the night's clock is past the night's length with no end (config/rules.json,
+//                                      night; not looked at while `exit` is on there, where the rules give the way out more time).
+//   --minutes 240                      the old limit by the wall clock, only when given: there is none without it
 // npm run bot -- --dry 40              no browser and no pictures: the same body, the same scripted hands and the same rules, in Node,
 //                                      for 40 seeds of each scripted player. Says how often the body gets through a night
 //                                      beside the Round 15 simulator's player on the same seeds.
@@ -142,8 +150,11 @@ try {
     return k;
   };
   let last = null, quiet = 0;
+  // the limits (see the top): what the page itself counts (window.__game.clock(): its body steps and its pictures), not the time of day
+  const mostPictures = Number(arg('pictures', 3600)), mostPasses = Number(arg('passes', 3000)), minutes = arg('minutes', null);
+  let moved = '', movedAt = 0, drew = -1, passes = 0;
   for (;;) {
-    const n = await page.evaluate(() => { const g = window.__game, n = g.night(); return { phase: n.phase, night: n.night, t: n.t, clock: n.clock, over: n.over, player: n.player, creatures: n.creatures, lit: n.lit, effects: n.effects, faults: n.faults, screen: g.screen(), nights: g.nights().length }; });
+    const n = await page.evaluate(() => { const g = window.__game, n = g.night(); return { phase: n.phase, night: n.night, t: n.t, clock: n.clock, over: n.over, player: n.player, creatures: n.creatures, lit: n.lit, effects: n.effects, faults: n.faults, screen: g.screen(), nights: g.nights().length, page: g.clock() }; });
     if (phases.at(-1) !== n.phase) {
       phases.push(n.phase);
       if (n.phase === 'night' && shots.length === 0) await shot(`night ${n.night} begins`, 'the first picture of the night');
@@ -160,7 +171,13 @@ try {
     }
     last = n;
     if (n.phase === 'title' && n.nights >= nights) break;
-    if (Date.now() - T0 > Number(arg('minutes', 40)) * 60000) { fail(`not over after ${arg('minutes', 40)} minutes: at ${n.clock} of night ${n.night}`); break; }
+    const now = `${n.phase} ${n.night} ${n.t} ${n.nights}`;
+    if (now !== moved) { moved = now; movedAt = n.page.pictures; }
+    if (n.page.pictures !== drew) { drew = n.page.pictures; passes = 0; } else passes++;
+    if (n.page.pictures - movedAt > mostPictures) { fail(`the game stands still: ${n.page.pictures - movedAt} pictures drawn and nothing moved, in ${n.phase} at ${n.clock} of night ${n.night}`); break; }
+    if (passes > mostPasses) { fail(`the page draws nothing: no picture in ${passes} passes of the tool, in ${n.phase} at ${n.clock} of night ${n.night}`); break; }
+    if (!rules.exit && n.phase === 'night' && n.t > rules.night) { fail(`the night's clock is past the night's length (${rules.night} s) and no end came: ${n.t} s, night ${n.night}`); break; }
+    if (minutes !== null && Date.now() - T0 > Number(minutes) * 60000) { fail(`not over after ${minutes} minutes by the wall clock: at ${n.clock} of night ${n.night}`); break; }
     await page.waitForTimeout(120);
   }
   const end = await page.evaluate(() => ({ nights: window.__game.nights(), screen: window.__game.screen(), heard: window.__heard, steps: window.__game.info().step, state: window.__game.night() }));
@@ -177,7 +194,7 @@ try {
     replay.push({ seed: N.seed, same, node: { reason: M.reason, endT: M.endT, jobsFixed: M.jobsFixed, caughtBy: M.caughtBy ?? null } });
   }
   const out = { pass, fails, player: skill, firstSeed: seed, nights: end.nights, phases, speed, size: `${size.width}x${size.height}`, tier: info.tier, card: info.gl.card, commit: info.commit,
-    bodySteps: end.steps, soundsHeard: end.heard, sameInNode: replay, pictures: shots, minutes: +((Date.now() - T0) / 60000).toFixed(1) };
+    bodySteps: end.steps, pagePictures: last?.page.pictures ?? null, soundsHeard: end.heard, sameInNode: replay, pictures: shots, minutes: +((Date.now() - T0) / 60000).toFixed(1) };
   fs.writeFileSync(path.join(ROOT, `out/${tag}.json`), JSON.stringify(out, null, 1));
   for (const N of end.nights) console.log(`night ${N.night}  seed ${N.seed}  ${N.line}`);
   console.log(`phases: ${phases.join(' > ')}   pictures: ${shots.length} in out/work/${tag}/   sounds heard: ${Object.keys(end.heard).length} kinds   same in Node: ${replay.every((r) => r.same)}   ${out.minutes} min`);
