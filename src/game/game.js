@@ -255,6 +255,9 @@ export async function makeGame(o) {
     feedAgain: () => tablet.again(),
     // for tests only (R111): stands a creature's stand-in at a place, facing a point; it neither hunts nor catches (see `stood` above)
     stand,
+    // for tests only: every number of the night's boxes as they are drawn now (things.js: the mesh of all the things and the mesh of the
+    // noise makers; of each, the place of every copy, its colour, its glow), so that a test can show that a change draws the same boxes
+    boxes: () => { const f = (m) => [Array.from(m.instanceMatrix.array), Array.from(m.instanceColor.array), Array.from(m.geometry.getAttribute('glow').array)]; return [f(things.boxes.all), f(things.boxes.makers)]; },
     // fn(sounds, told, session) after every step of the rules, for every night: the sound maker's way in (see src/game/SOUNDS.md)
     onSounds(fn) { soundListeners.push(fn); },
     // fn(phase) at every change of screen ('title', 'night', 'caught', 'dawn'), and once now with the screen that is up
