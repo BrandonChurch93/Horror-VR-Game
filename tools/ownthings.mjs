@@ -19,6 +19,7 @@ const a = args({ write: false, codes: false, picture: false });
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json'), nav = read('data/nav.json'), rooms = read('data/rooms.json');
 const st = rules.stage, table = path.join(ROOT, 'data/lampspots.json');
+const PLAINKIND = new Set(['still noise maker', 'noise maker', 'hide']);   // the kinds that have no tell-tale to place
 const NEAR = 0.6;       // metres on the floor between a tell-tale and the map's place of its thing; further off, the hand that works the thing does not see the light it works (a number of this check, not of the kit)
 const made = () => ({ _from: 'tools/ownthings.mjs --write, from data/map.json (rooms: rects, ceil) and config/rules.json (stage.lamp.span). x east, z south (the map\'s y), lamp and fitting and ceil in metres above the floor. lamp: where the night\'s lamp hangs; fitting: the middle of the night\'s box for it (0.9 by 0.06 by 0.25 m, the long side from west to east); code: the name of the spot.', span: st.lamp.span, spots: lampSpots(map, st.lamp.span) });
 
@@ -44,6 +45,8 @@ say('every line of own_things is one the night takes', got.refused.length === 0,
 const far = [];
 for (const [code, l] of got.by) if (l.tell) { const k = known.get(code), d = Math.hypot(l.tell[0] - k.at[0], l.tell[2] - k.at[2]); if (d > NEAR) far.push({ code, metres: +d.toFixed(2) }); }
 say(`every tell-tale is within ${NEAR} m of its thing's place on the map`, far.length === 0, { far });
+// named so that none is left without a tell-tale by mistake: a fault, a camera or a switch by its code alone
+say('the faults, cameras and switches the rooms name by the code alone: the room shows their state itself, the night draws no tell-tale', true, { codes: [...got.by.values()].filter((l) => !PLAINKIND.has(l.kind) && !l.tell).map((l) => l.code) });
 const low = Object.entries(got.fittings).filter(([id, under]) => { const r = map.rooms.find((q) => q.id === id); return !r || kept?.spots.some((s) => s.room === id && r.ceil - under < s.lamp); }).map(([id]) => id);
 say('no fitting hangs lower than the lamp it is the fitting of', low.length === 0, { low });
 
@@ -71,6 +74,8 @@ const madeUp = () => {
   const b = ownThings(bad, Object.keys(bad), map, st.switchAt);
   say('the made-up mistakes: each of the ten lines is refused and the box stays', b.refused.length === 10 && b.by.size === 0 && Object.keys(b.fittings).length === 0, { refused: b.refused.map((r) => `${r.code}: ${r.why}`) });
   const twice = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0] }, { code: job.code, tell: [2, 1, 1], face: [1, 0] }] } }, [job.room], map, st.switchAt);
+  const alone = ownThings({ [job.room]: { own_things: [{ code: job.code }] } }, [job.room], map, st.switchAt), al = alone.by.get(job.code);
+  say('a fault named by its code alone is taken, with no tell-tale of the night\'s', alone.refused.length === 0 && !!al && al.tell === null && al.face === null, { code: job.code });
   say('a thing listed twice is taken once', twice.by.size === 1 && twice.refused.length === 1 && twice.by.get(job.code).tell[0] === 1);
 }
 
@@ -151,6 +156,16 @@ if (a.picture) {
         await shot('camera-box');
         say(`${tier}: ${cam.code} with its light on: one flat mark and no box nor second bar of the night's; with the record taken off the box and the two bars are back`,
           marked && !none(r[0]) && !none(r[1]) && !none(r[2]), { mark, waited: tries, waitedAgain: again });
+      }
+      // a fault by its code alone: neither its box nor its tell-tale is drawn; taken off, both are back
+      {
+        const one = ownThings({ [job.room]: { own_things: [{ code: job.code }] } }, [job.room], map, st.switchAt);
+        const fb = gone.find((k) => moved.some((m) => m.k === k + 1) && k !== Math.min(...gone)), two = async () => { const m = JSON.parse(await boxes())[0][0]; return [0, 1].map((d) => m.slice((fb + d) * 16, (fb + d) * 16 + 16)); };
+        await G((l) => window.__game.own(l), { by: [...one.by], fittings: one.fittings });
+        const q = await two();
+        await G(() => window.__game.own(null));
+        const r = await two();
+        say(`${tier}: ${job.code} by its code alone: no box and no tell-tale of the night's; with the record taken off both are back`, fb !== undefined && none(q[0]) && none(q[1]) && !none(r[0]) && !none(r[1]), { copy: fb ?? null });
       }
       say(`${tier}: no error on the page`, errors.length === 0, { errors: errors.slice(0, 3) });
       await page.close();

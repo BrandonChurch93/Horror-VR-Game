@@ -178,7 +178,7 @@ export function buildThings({ map, nav, rules, body, own = null }) {
   // stands as it always did. `taken` is what ownThings gives: { by: code -> line, fittings: room -> metres under the ceiling }.
   // It can be called again with another list (tests do); what a thing shows (its colour, lit or not, blinking) is kept.
   let left = { by: new Map(), fittings: {} };
-  const flat = (k, size, l, shown = true) => { B.size[k] = size; B.place(k, l.tell[0] + l.face[0] * size[2] / 2, l.tell[1], l.tell[2] + l.face[1] * size[2] / 2, { ry: Math.atan2(l.face[0], l.face[1]), shown }); };
+  const flat = (k, size, l, shown = true) => { if (!l.tell) { B.place(k, 0, 0, 0, { shown: false }); return; } B.size[k] = size; B.place(k, l.tell[0] + l.face[0] * size[2] / 2, l.tell[1], l.tell[2] + l.face[1] * size[2] / 2, { ry: Math.atan2(l.face[0], l.face[1]), shown }); };   // no place for it in the record: the room shows the thing's state itself, the night draws no tell-tale
   function leaveTo(taken) {
     left = { by: taken?.by ?? new Map(), fittings: taken?.fittings ?? {} };
     for (const w of switches) {

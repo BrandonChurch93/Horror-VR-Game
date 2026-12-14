@@ -10,6 +10,10 @@
 //     tell: where the tell-tale goes, in map metres as the record's lamps are written: x east, up from the floor, z south (the
 //           map's y). For a switch the small light on the plate, for a fault its red light, for a camera its red light.
 //     face: the way the wall faces there, out into the room, along x and z (for a camera: the way its lens looks). Any length.
+//   { "code": "J5" }
+//     a fault, a camera or a switch by its code alone, with neither `tell` nor `face`: the room shows the state of the thing itself
+//     (the dome of the roller door alarm, which the night lights). The night leaves its box out and draws no tell-tale for it.
+//     tools/ownthings.mjs names every such line, so that none is left without a tell-tale by mistake.
 //   { "code": "N11" }
 //     a noise maker that never moves (the two lures and the two that go off by themselves): the night's box is left out, no more.
 //   { "code": "N13" }
@@ -86,6 +90,8 @@ export function ownThings(rooms, loaded, map, switchAt) {
         if (by.has(code) || waiting.some((w) => w.code === code)) { no('listed twice'); continue; }
         if (PLAIN.has(k.kind)) take = () => by.set(code, { code, kind: k.kind });
         else {
+          // by the code alone: the room shows the state of the thing itself (the dome of J5); the night draws no box and no tell-tale
+          if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
           if (!three(line.tell)) { no('`tell` is missing: [x, up, z], where the tell-tale goes'); continue; }
           const f = line.face, len = Array.isArray(f) && f.length === 2 && f.every((x) => Number.isFinite(x)) ? Math.hypot(f[0], f[1]) : 0;
           if (!(len > 0)) { no('`face` is missing: [dx, dz], the way the wall faces there'); continue; }
