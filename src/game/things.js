@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import LAMPS from '../../data/lampspots.json';
 import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
-import { showCopy, placeCopy, turnCopy, copyAt } from '../world/copies.js';
+import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copies.js';
 import { showProp, propBody } from '../world/props.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
@@ -275,6 +275,51 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     dirty = true; settle();
   }
 
+  // ---- the leaves of the eight fire doors of the Service corridor (mails 207, 208, 213, 215 and 217 of Dec 14): two copies of one
+  // glazed leaf a door (world/copies.js), turned on their hinge lines by the door's code. A picture only: the rules have no leaf, so a
+  // leaf stops no body, no sight and no sound, and no rule reads a number of it (config/rules.json, stage.leaf).
+  //   - while the fire panel fault (J10) is not on, the leaves stand open as the table has them (flat against the wall, or square to it);
+  //     the table is read each picture, so a test can shut a pair with no fault on (tools/madeout.mjs --leaves);
+  //   - when J10 starts they shut; when it is fixed they open again;
+  //   - while J10 lasts a shut pair swings away from whoever comes to it, the player (with the bang the rules have) or a creature (no
+  //     sound), to the far side of the walker, stays so while anybody is in the doorway, and shuts again behind.
+  // The far side is fixed by who came first, so a leaf never swings back through a walker in the opening. The copies start left out
+  // and the night shows them here; on a page without copies (?props=0) nothing is drawn for a door, as before.
+  const LF = st.leaf, RAD = Math.PI / 180;
+  // x, half: the opening along the wall; z: the plane the shut leaves lie in (the hinge line, as built: proud of the wall's face; the
+  // map's line until the copies are there); push: 0, or the side the leaves are pushed to now (1: the side they stand open on)
+  const leaves = map.doors.filter((d) => LF.stands[d.code]).map((d) => ({ code: d.code, x: d.x, z: d.y, half: d.w / 2, hinge: [null, null], angle: [null, null], push: 0, sides: new Map(), shown: false }));
+  const hung = (code, n = 0) => { try { return copyAt(code, n); } catch { return null; } };     // a page whose records hold no leaf for a door draws none
+  let leafT = null, leafNight = null;
+  // night: the rules' night (null before one); now: the game's own seconds (body steps at 60 and the part of one a picture is at; the
+  // rules' clock goes in quarter seconds, too coarse for a swing); walkers: [{ id, x, z }], everybody who walks now. With no `now` (the
+  // title after a night) the leaves stay as they are.
+  function swing(night, now, walkers) {
+    const fire = !!night?.F.fire, jump = night !== leafNight || leafT === null || now < leafT;
+    const dt = now === undefined || jump ? 0 : now - leafT;
+    if (now !== undefined) { leafT = now; leafNight = night; }
+    for (const d of leaves) {
+      const c = hung(d.code);
+      if (!c) { d.shown = false; continue; }
+      if (!d.shown) { showCopy(d.code, true); d.shown = true; d.z = c.home.z; d.hinge = [c.home.x, hung(d.code, 1)?.home.x ?? null]; d.angle = [null, null]; }
+      // who is at the door, and from which side each came: the side a walker was on in the picture before (kept while it is within
+      // `watch` of the plane), so that a walker who crosses the plane between two slow pictures still pushes the leaves ahead
+      let at = null; const sides = new Map();
+      for (const w of walkers) {
+        const off = Math.abs(w.z - d.z); if (Math.abs(w.x - d.x) > d.half + LF.beside || off > LF.watch) continue;
+        const side = d.sides.get(w.id) ?? (w.z >= d.z ? 1 : -1); sides.set(w.id, off > LF.near ? (w.z >= d.z ? 1 : -1) : side);
+        if (fire && off <= LF.near && (!at || off < at.off)) at = { off, side };
+      }
+      d.sides = sides;
+      if (!at) d.push = 0; else if (!d.push) d.push = -at.side;
+      for (const n of [0, 1]) {
+        const to = (fire ? d.push * LF.pushed : LF.stands[d.code][n]) * RAD, rate = (LF.pushed * RAD) / (fire && d.push ? LF.open : LF.shut);
+        const a = d.angle[n] === null || (jump && now !== undefined) ? to : d.angle[n] + Math.max(-rate * dt, Math.min(rate * dt, to - d.angle[n]));
+        if (a !== d.angle[n]) { d.angle[n] = a; swingCopy(d.code, a, n); }
+      }
+    }
+  }
+
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
   const chain = new THREE.Group(); chain.name = 'front door chain';
   const lobby = map.rooms.find((r) => r.id === 'lobby').rects.reduce((a, b) => (b[3] > a[3] ? b : a)), doors = { x: (lobby[0] + lobby[2]) / 2, z: lobby[3] - map.wall - 0.06 };
@@ -329,12 +374,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
+    swing(null, 0, []);
   }
   leaveTo(own);
 
   // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen.
+  // walkers: [{ id, x, z }], everybody who walks now (the player and the creatures that are awake): for the leaves of the fire doors. now: the game's own seconds, for their swing.
   // A box is written again only when what it shows has changed.
-  function show(s, t, drop = 0) {
+  function show(s, t, drop = 0, walkers = [], now = undefined) {
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
     for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
@@ -370,6 +417,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     const led = !F.nocam && (t % 2) < 1.6;
     for (const c of cams) if (c.on !== led) { c.on = led; c.put(led); }
     held.visible = b.holding >= 0;
+    swing(night, now, walkers);
     hang(drop);
   }
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
@@ -377,6 +425,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
   // as(i): what stands for it on this page: 'copy', 'body', 'room' or 'box' (for tests). before(): the things as they stand before a night
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
-  return { group, show, before: settle, doors, drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
+  return { group, show, before: settle, doors, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     leaveTo, owned: () => ({ things: [...left.by.keys()], fittings: { ...left.fittings } }) };
 }
