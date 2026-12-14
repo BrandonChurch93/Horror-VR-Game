@@ -34,7 +34,13 @@
 # under the ceiling at the hall's middle, and nothing is made for it here.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
-LAMPS = [{'kind': 'night', 'door': 'D15'}]
+# A second, on the west wall between the sentry box and the first suit of armour south of it, 3.4 m up, for the view
+# from inside the sentry box (hiding spot H11; the lead's request R277, Dec 13, 8:12 PM MT: with the flashlight off
+# 5 in 100 of the view brighter than 16 of 255 on both Play settings; one small night light, cold, never even).
+# MEASURED Dec 14 (the view as the game leaves it, flashlight off, each pixel by the mean of the 7 by 7 round it, the
+# share over 16 of 255): 0.61 to 13.02 in 100 on the desktop setting, 0.85 to 18.76 on the Quest setting.
+LAMPS = [{'kind': 'night', 'door': 'D15'},
+         {'kind': 'night', 'at': (0.31, 3.4, 15.2)}]
 SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', 'suit5': 'z',
          'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
 OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS)
