@@ -1,0 +1,122 @@
+[
+ {
+  "view": "front",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/S22-front-t1.txt",
+  "references": [
+   "references/approved/creatures/S22-A.png",
+   "references/approved/creatures/S22-B.png",
+   "references/approved/creatures/S22-D.png",
+   "references/approved/creatures/S22-E.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "S22-front-t1.png",
+  "seconds": 32,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT. One take. Checklist: S1 to S16 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1914413
+ },
+ {
+  "view": "side",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/S22-side-t1.txt",
+  "references": [
+   "references/drafts/phase4/statue/S22-front-t1.png",
+   "references/approved/creatures/S22-E.png",
+   "references/approved/creatures/S22-B.png",
+   "references/approved/creatures/S22-D.png",
+   "references/approved/creatures/S22-A.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "S22-side-t1.png",
+  "seconds": 40,
+  "ok": true,
+  "error": null,
+  "verdict": "ON THE FIRST SHEET; NOT KEPT since t2. No item differs; its near hand is turned a quarter turn against the front and back views.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1733349
+ },
+ {
+  "view": "back",
+  "take": 1,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/S22-back-t1.txt",
+  "references": [
+   "references/drafts/phase4/statue/S22-front-t1.png",
+   "references/drafts/phase4/statue/S22-side-t1.png",
+   "references/approved/creatures/S22-A.png",
+   "references/approved/creatures/S22-E.png",
+   "references/approved/creatures/S22-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "S22-back-t1.png",
+  "seconds": 40,
+  "ok": true,
+  "error": null,
+  "verdict": "NOT KEPT. S9 differs: two cracks on the back of the skull, the longer one running from the crown down to the neck; the kept side view shows one crack, from the crown forward to the socket, and none down the back. Retake allowed for a fixed feature.",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1821724
+ },
+ {
+  "view": "back",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/S22-back-t2.txt",
+  "references": [
+   "references/drafts/phase4/statue/S22-front-t1.png",
+   "references/drafts/phase4/statue/S22-side-t1.png",
+   "references/approved/creatures/S22-A.png",
+   "references/approved/creatures/S22-E.png",
+   "references/approved/creatures/S22-D.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "S22-back-t2.png",
+  "seconds": 39,
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT. Retake for S9. The prompt changed in two places against t1: the crack (the back of the skull whole, only the upper end of the one crack at the crown) and the hands (palms toward the camera, since the front view shows their backs). Checklist: S1 to S16 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1828579
+ },
+ {
+  "view": "side",
+  "take": 2,
+  "model": "gpt_image_2_6_sunburst",
+  "prompt_file": "prompts/S22-side-t2.txt",
+  "references": [
+   "references/drafts/phase4/statue/S22-front-t1.png",
+   "references/approved/creatures/S22-E.png",
+   "references/approved/creatures/S22-B.png",
+   "references/approved/creatures/S22-D.png",
+   "references/drafts/phase4/statue/S22-back-t2.png"
+  ],
+  "asked": "portrait 3:4",
+  "path": "S22-side-t2.png",
+  "seconds": null,
+  "seconds_note": "not measured: my script stopped on an error of its own after the picture was saved",
+  "ok": true,
+  "error": null,
+  "verdict": "KEPT. One retake by the lead's word (mail 224) for the way the hands are held; it agrees with the front and the back and breaks no item. Checklist: S1 to S16 in CHECKLIST.md",
+  "size": [
+   1086,
+   1448
+  ],
+  "bytes": 1722851
+ }
+]

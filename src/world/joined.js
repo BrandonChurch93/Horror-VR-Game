@@ -13,13 +13,30 @@
 // A body with a light copy beside it (world/props.js) keeps its picture parts apart; its shadow parts are joined.
 // A room's piece that the game shows and leaves out (world/rooms.js, `userData.shape`) is never joined: it draws itself
 // while it is shown, and the room's joined meshes are the same with it and without it.
+//
+// A third join, across the rooms (tiers.<setting>.draw.joinAcross; request R288 b, ruled Dec 14): the rooms' small flat
+// parts are a call each for a handful of triangles, and from the Lobby nine of them are in the picture. Two kinds:
+//   - panes: the glass of the rooms' cases (`case`), 2 to 46 triangles a room. They differ in one thing only, the room
+//     whose stand-in lights they take (core/play.js, ownStandIns), so the joined mesh carries that room at every corner;
+//   - unlit: the patches that take no light at all (`sky`, `glow`, `led`). They differ in their colour only, so the
+//     joined mesh carries the colour at every corner.
+// Nothing is taken from what can be shown or left out: before each drawing of the scene the parts of a kind that are
+// shown just then (their room not left out, the part itself not hidden by anyone, standing where it was built) are
+// drawn as ONE mesh, in the order they were drawn in before (room after room by name), and the others not at all. The
+// mesh is the same for every set of parts; only its list of corners differs, and each list is made the first time
+// that set is shown (a few hundred numbers; no program is built for it: the loading step has drawn the mesh).
+// A part that does not fit (a material of another make, a part that casts a shadow) is left as it is and draws itself.
+// The panes are drawn just before every other glass (a room's roof glass, a fire door's): that is where they were
+// drawn while each was a mesh of its own, because every room with a case comes before the court by name.
+// Made at load, in the page: no built file of a room changes.
 import * as THREE from 'three';
+import { ownStandIns } from '../core/play.js';
 
 const GROUPS = ['rooms', 'props'];
 const NAME = 'joined';
-const state = { on: false, test: true, last: null };
+const state = { on: false, across: false, test: true, last: null };
 // the setting says whether (pipeline.configure)
-export function setJoined(draw) { state.on = !!draw?.join; }
+export function setJoined(draw) { state.on = !!draw?.join; state.across = !!draw?.join && !!draw?.joinAcross; }
 // tests only: draw every part by itself again without changing the setting, to show the picture is the same (tools/measure.mjs --same)
 // last(): how many joined meshes stood in, in the last drawing of a scene: in its picture, and in its shadow maps
 export const joinedFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last && { ...state.last } };
@@ -134,6 +151,117 @@ function joinBody(body, holder) {
   return j.picture.length || j.shadow.length ? j : null;
 }
 
+// ---- across the rooms ----
+const ACROSS = { panes: ['case'], unlit: ['sky', 'glow', 'led'] };
+const ACROSS_GROUP = 'rooms';
+// what must be the same in two parts for one mesh to draw both
+const paneKey = (m) => [m.color.getHex(), m.opacity, m.transparent, m.roughness, m.metalness, m.depthWrite, m.depthTest, m.side, m.blending, m.alphaTest,
+  m.emissive.getHex(), m.emissiveIntensity, m.envMapIntensity, m.flatShading, m.fog, m.toneMapped, m.premultipliedAlpha, m.vertexColors, m.wireframe,
+  ...['map', 'normalMap', 'lightMap', 'aoMap', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'envMap', 'bumpMap', 'displacementMap'].map((k) => !!m[k])].join();
+const unlitKey = (m) => [m.opacity, m.transparent, m.depthWrite, m.depthTest, m.side, m.blending, m.alphaTest, m.fog, m.toneMapped, m.premultipliedAlpha, m.vertexColors, m.wireframe,
+  ...['map', 'lightMap', 'aoMap', 'alphaMap', 'envMap', 'specularMap'].map((k) => !!m[k])].join();
+const KINDS = {
+  // a pane: a standard material whose only change is the room whose stand-in lights it takes
+  panes: {
+    // (a room with no reflection picture of its own, as every rough room: its material is made ready for one by
+    // world/mirror.js and reads none. A pane with a reflection picture draws itself: two rooms' pictures are two materials)
+    fits: (m) => m.isMeshStandardMaterial && !!m.userData.playOwn && !m.envMap
+      && ['playOwnStandIns', 'playOwnStandInsNoWindows', 'room-mirror+playOwnStandIns', 'room-mirror+playOwnStandInsNoWindows'].includes(m.customProgramCacheKey()),
+    key: paneKey,
+    material(first) {
+      const m = new THREE.MeshStandardMaterial({ color: first.color, opacity: first.opacity, transparent: first.transparent, roughness: first.roughness, metalness: first.metalness,
+        depthWrite: first.depthWrite, depthTest: first.depthTest, side: first.side, emissive: first.emissive, emissiveIntensity: first.emissiveIntensity, envMapIntensity: first.envMapIntensity,
+        fog: first.fog, toneMapped: first.toneMapped });
+      return ownStandIns(m, [], { each: true });
+    },
+    // at each corner: the room's two rectangles and whether it takes the stand-in light under a window
+    each: { playOwn0: [4, (m) => m.userData.playOwn.rects[0]], playOwn1: [4, (m) => m.userData.playOwn.rects[1]], playOwnWindows: [1, (m) => [m.userData.playOwn.windows ? 1 : 0]] },
+    keep: ['position', 'normal'],
+    before: true,
+  },
+  // an unlit patch: a basic material with nothing on it but its colour
+  unlit: {
+    fits: (m) => m.isMeshBasicMaterial && !m.envMap && !Object.hasOwn(m, 'onBeforeCompile'),
+    key: unlitKey,
+    material: (first) => new THREE.MeshBasicMaterial({ vertexColors: true, opacity: first.opacity, transparent: first.transparent, depthWrite: first.depthWrite, depthTest: first.depthTest, side: first.side,
+      fog: first.fog, toneMapped: first.toneMapped }),
+    each: { color: [3, (m) => [m.color.r, m.color.g, m.color.b]] },
+    keep: ['position'],
+    before: false,
+  },
+};
+
+// One kind: every part of it in the rooms, as the lists of numbers of one mesh, and where each part's corners lie in them.
+function acrossKind(name, group, holder, kept) {
+  const kind = KINDS[name], parts = [];
+  for (const body of group.children) for (const o of body.children) {
+    if (!plain(o) || o.userData.joined || o.userData.shape || !ACROSS[name].includes(o.userData.part)) continue;
+    if (!o.geometry.index || o.geometry.groups.length || o.castShadow || !kind.fits(o.material)) continue;
+    if (kind.keep.some((k) => { const a = o.geometry.getAttribute(k); return !a || a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array); })) continue;
+    parts.push(o);
+  }
+  if (!parts.length) return null;
+  // the parts that are drawn the way the first one is; any other draws itself
+  const way = (o) => `${kind.key(o.material)}|${o.renderOrder}|${o.receiveShadow}|${o.layers.mask}`;
+  const list = parts.filter((o) => way(o) === way(parts[0]));
+  let nv = 0;
+  for (const p of list) nv += p.geometry.getAttribute('position').count;
+  const lists = {};
+  for (const k of kind.keep) {
+    const size = list[0].geometry.getAttribute(k).itemSize, out = new Float32Array(nv * size);
+    let v0 = 0;
+    for (const p of list) { const a = p.geometry.getAttribute(k); out.set(a.array.subarray(0, a.count * size), v0 * size); v0 += a.count; }
+    lists[k] = new THREE.BufferAttribute(out, size);
+  }
+  for (const [k, [size, of]] of Object.entries(kind.each)) {
+    const out = new Float32Array(nv * size);
+    let v0 = 0;
+    for (const p of list) { const v = of(p.material), n = p.geometry.getAttribute('position').count; for (let i = 0; i < n; i++) out.set(v, (v0 + i) * size); v0 += n; }
+    lists[k] = new THREE.BufferAttribute(out, size);
+  }
+  const corners = [];
+  let v0 = 0;
+  for (const p of list) {
+    const ix = p.geometry.index, c = new (nv > 65535 ? Uint32Array : Uint16Array)(ix.count);
+    for (let i = 0; i < ix.count; i++) c[i] = v0 + ix.getX(i);
+    corners.push(c); v0 += p.geometry.getAttribute('position').count;
+    if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+  }
+  // the material is made once for a scene and kept when the joins are made again: its programs were built under the loading screen
+  const material = kept?.[name] ?? kind.material(list[0].material);
+  const mesh = stand(new THREE.Mesh(new THREE.BufferGeometry(), material), group, `${group.name} ${name}: one mesh`);
+  mesh.renderOrder = list[0].renderOrder - (kind.before ? 0.001 : 0); mesh.receiveShadow = list[0].receiveShadow; mesh.castShadow = false;
+  mesh.layers.mask = list[0].layers.mask;
+  mesh.userData.part = name;
+  holder.add(mesh);
+  return { name, list, lists, corners, material, mesh, sets: new Map(), wide: nv > 65535 };
+}
+// the mesh of one set of a kind's parts (a bit for each part), made the first time that set is shown
+function acrossSet(k, bits) {
+  let g = k.sets.get(bits);
+  if (g) return g;
+  g = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(k.lists)) g.setAttribute(name, a);
+  let n = 0;
+  k.list.forEach((p, i) => { if (bits & (1 << i)) n += k.corners[i].length; });
+  const idx = new (k.wide ? Uint32Array : Uint16Array)(n), box = new THREE.Box3();
+  let at = 0;
+  k.list.forEach((p, i) => { if (bits & (1 << i)) { idx.set(k.corners[i], at); at += k.corners[i].length; box.union(p.geometry.boundingBox); } });
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+  k.sets.set(bits, g);
+  return g;
+}
+function acrossOf(scene, holder, had) {
+  const group = scene.children.find((g) => g.name === ACROSS_GROUP);
+  const kept = had?.acrossKept ?? {}, out = [];
+  if (group) for (const name of Object.keys(ACROSS)) {
+    const k = acrossKind(name, group, holder, kept);
+    if (k && k.list.length <= 31) { out.push(k); kept[name] = k.material; } else if (k) holder.remove(k.mesh);
+  }
+  return { list: out, kept };
+}
+
 // The joins of one scene, made again whenever a body has come, gone, or gained or lost a part.
 function joinsOf(scene) {
   let sum = 0;
@@ -141,11 +269,16 @@ function joinsOf(scene) {
   for (const g of scene.children) if (GROUPS.includes(g.name)) for (const b of g.children) { if (b.isLight || !b.children.length) continue; bodies.push(b); sum += 1000 + b.children.length; }
   const had = scene.userData.playJoined;
   if (had && had.sum === sum) return had;
-  if (had) { for (const m of [...had.holder.children]) m.geometry.dispose(); had.holder.clear(); }
+  if (had) {
+    for (const m of [...had.holder.children]) m.geometry.dispose();
+    for (const k of had.across) for (const g of k.sets.values()) g.dispose();
+    had.holder.clear();
+  }
   const holder = had?.holder ?? new THREE.Group();
   if (!had) { holder.name = NAME; holder.matrixAutoUpdate = false; holder.matrixWorldAutoUpdate = false; scene.add(holder); }
   const list = bodies.map((b) => joinBody(b, holder)).filter(Boolean);
-  return (scene.userData.playJoined = { sum, holder, list });
+  const across = state.across ? acrossOf(scene, holder, had) : { list: [], kept: had?.acrossKept ?? {} };
+  return (scene.userData.playJoined = { sum, holder, list, across: across.list, acrossKept: across.kept });
 }
 
 // One body's joins made again, the others left as they stand: for a body whose parts have been given other materials
@@ -178,8 +311,9 @@ export function watchJoined(scene) {
     const frame = { off: [], on: [], cast: [], shadow: [] };
     stack.push(frame);
     if (!state.on || !state.test) return;
-    state.last = { picture: 0, shadow: 0 };
-    for (const j of joinsOf(s).list) {
+    state.last = { picture: 0, shadow: 0, across: 0 };
+    const joins = joinsOf(s);
+    for (const j of joins.list) {
       j.use = shown(j.body, s) && j.parts.every((p, i) => same(p.matrix, j.at[i]));
       if (!j.use) continue;
       // the shadow sets are judged by the shadow pass itself (joinedShadows): a light copy stands only inside it
@@ -192,6 +326,19 @@ export function watchJoined(scene) {
       }
     }
     state.last.picture = frame.on.length;
+    // across the rooms: the parts of a kind that are shown just now, as one mesh
+    for (const k of joins.across) {
+      let bits = 0;
+      k.list.forEach((p, i) => { if (p.visible && shown(p.parent, s) && same(p.matrixWorld, ONE) && !p.material.envMap) bits |= 1 << i; });
+      if (!bits) continue;
+      // it is left out for being out of view only if every part of it would be (the loading step draws all, in view or not)
+      let culled = true;
+      k.list.forEach((p, i) => { if (bits & (1 << i)) { p.visible = false; frame.off.push(p); culled &&= p.frustumCulled; } });
+      k.mesh.geometry = acrossSet(k, bits);
+      k.mesh.frustumCulled = culled;
+      k.mesh.visible = true; frame.on.push(k.mesh);
+      state.last.across++;
+    }
   };
   scene.onAfterRender = function (renderer, s, camera) {
     const frame = stack.pop();

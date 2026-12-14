@@ -13,13 +13,14 @@
 // Pass 2, the view (drawn as a player gets it), each spot once: a picture from inside with the room dark, and one with the
 // room's light on (its switch pressed with E first).
 // room's light on (its switch pressed with E first), each as the game leaves the view and turned half round with the mouse.
+// The two room-dark pictures are taken with the night held at a step of the rules set beforehand (R290, see pass 2).
 //   not black        a twentieth of the whole view or more is brighter than 16 of 255 with the room dark, in the better of
 //                    the two directions (my measure; the kit gives none: the view from inside is a band across the frame,
 //                    about a fifth of it, so the bar is low; the numbers of both directions are in the line)
 //   shows the room   with the light on, in one direction: a twentieth of the whole view or more changes by more than 12 of
 //                    255, and the band holds more than one flat surface (2 in 100 pairs of 8-pixel squares differ by > 8)
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say, roomShare, LEANS } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say, roomShare, LEANS, framesCtx, framesOf } from './play-lib.mjs';
 
 // The lead's ruling of Dec 12, 8:17 AM MT, (a): "The share brighter than 16 is counted without the hide's own two green bars and
 // without the words, so that no line passes on them. Keep the old count beside it in the record", "from your first whole run of
@@ -133,11 +134,44 @@ export async function run(ctx, opt = {}) {
   if (!opt.noviews) {
     const todo = new Set(LIST.map((h) => h.code));
     for (const seed of seeds) {
-      let P = await openPage(ctx, seed, 'full'); await P.start();
+      let P = await openPage(opt.clock === 'frames' ? framesCtx(ctx) : ctx, seed, 'full'); await P.start();
       const T = await P.things(), shut = (await P.night()).hides.shut, note = { seed, look: 'full', views: [], restarts: 0 };
       let mx = P.size.width / 2;
       // half a turn with the real mouse. The first time: a move, the yaw it gave, then the rest. After that the pixels for half
       // a turn are known and it is one move (a room's light holds 25 s of the night, and every picture drawn costs some of it).
+      // R290 (room builder C, by the lead's mail of Dec 14, 5:27 AM MT): on the desktop setting the grain of a picture is drawn from a number
+      // that goes on with the night, so the same files gave the room-dark numbers of a spot a little differently from run to
+      // run (H15: 13.74 and 13.76, 13.62 and 13.75). The two room-dark pictures, the ones the line is judged by, are therefore
+      // taken with the night held at a step of the rules set beforehand: `window.__game.holdAt(n)` (the game's own hold for
+      // tests, R199; what tools/madeout.mjs and tools/feed.mjs take their pictures by). The view as left is held at step 40 (10 s
+      // of the night; the player is inside by step 31 on my machine); if the player is inside later than step 38, at the next
+      // step that divides by 4. The view turned half round is held at the next step that divides by 16 once it is turned (the
+      // first turn of a run measures the mouse and takes about 12 s of the night, a later one about a second, so no step can be
+      // set for it beforehand: MEASURED, H15 alone was turned at step 82 and at step 89 in two runs). The step held at is in the
+      // line with each picture. The room-lit pictures are taken as before (the room's light holds 25 s, and they are not
+      // judged by a share on a bar).
+      //   --clock none     as before R290: no hold (to tell what the hold changes)
+      //   --clock frames   no hold; the clock of the pictures stopped instead (tools/play-lib.mjs framesCtx), as the lead's
+      //                    mail read it: kept to MEASURE whether that alone gives the same picture twice
+      const CLOCK = opt.clock === 'none' || opt.clock === 'frames' ? opt.clock : 'hold';
+      const open = () => openPage(CLOCK === 'frames' ? framesCtx(ctx) : ctx, seed, 'full');
+      const three = () => P.G(() => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(d)))));
+      const heldPng = async (name, floor, by = 4) => {
+        if (CLOCK === 'none') return { png: await P.png(name) };
+        if (CLOCK === 'frames') {
+          const F = framesOf(P); await F.pace(0); await F.wait(3);
+          const png = await P.png(name), clock = await P.G(() => window.__game.clock());
+          await F.pace(null); await F.wait(1);
+          return { png, clock: { by: 'the clock of the pictures stopped (framesCtx)', nightStep: await P.stepNow(), bodySteps: clock.steps } };
+        }
+        const s = await P.G(() => window.__game.night().step), n = Math.max(floor, Math.ceil((s + 2) / by) * by);
+        await P.G((n) => window.__game.holdAt(n), n);
+        await P.page.waitForFunction((n) => { const g = window.__game.night(); return g.step >= n || g.over || g.phase !== 'night'; }, n, { timeout: 120000 });
+        await three();
+        const png = await P.png(name), at = await P.G(() => ({ step: window.__game.night().step, clock: window.__game.clock() }));
+        await P.G(() => window.__game.holdAt());
+        return { png, clock: { by: 'the night held at a step of the rules (window.__game.holdAt)', wantedStep: n, nightStep: at.step, bodySteps: at.clock.steps, insideAtStep: s } };
+      };
       let half = null;
       const turnRound = async () => {
         const y0 = (await P.last()).yaw, cy = P.size.height / 2;
@@ -168,7 +202,7 @@ export async function run(ctx, opt = {}) {
           // `--shared` is the way the lines of check-04 were run (one night for all the spots of a seed, a new one only when the
           // night was over or this room's light was on or cooling): kept to tell a difference made by the way of running from
           // one made by the game (the lead, Dec 11, 11:58 PM MT). Its pictures carry `-shared` in their names.
-          if (opt.shared ? (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) : (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0)) { errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2; }
+          if (opt.shared ? (n.over || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0) : (n.over || n.t > 3 || n.lit.includes(h.room) || n.resting.includes(h.room) || k > 0)) { errors.push(...P.errors); await P.close(); P = await open(); await P.start(); note.restarts++; mx = P.size.width / 2; }
           const a = await getIn(); if (!a) continue;
           const sa = await P.last();
           // config/rules.json stage.hide.turn (since night-08): "whether the view is turned to the spot's own way out while the player
@@ -184,9 +218,9 @@ export async function run(ctx, opt = {}) {
           // `--wait N`: N seconds more inside before the first picture (a second and third try of a view that failed, the wait
           // lengthened, to tell a slow machine or a fade from a real difference)
           if (opt.wait) { await P.steps(stepsFor(opt.wait)); v.waitedBeforeTheDarkPicture = opt.wait; }
-          const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, roomsLit: sa.lit, creaturesAwake: sa.creatures.filter((c) => c.awake).map((c) => c.id), asLeft: { png: await P.png(`hide-${h.code}-dark${TAG}`) } };
+          const dark = { t: sa.t, flashlight: sa.player.flashlight, eye: sa.eye, roomsLit: sa.lit, creaturesAwake: sa.creatures.filter((c) => c.awake).map((c) => c.id), asLeft: await heldPng(`hide-${h.code}-dark${TAG}`, 40) };
           if (!(await inside('room dark, as left'))) continue;
-          dark.turnedRound = { turned: await turnRound(), png: await P.png(`hide-${h.code}-dark-out${TAG}`) };
+          dark.turnedRound = { turned: await turnRound(), ...(await heldPng(`hide-${h.code}-dark-out${TAG}`, 0, 16)) };
           if (!(await inside('room dark, turned round'))) continue;
           v.dark = dark;
           if (!(await getOut())) continue;
@@ -206,7 +240,7 @@ export async function run(ctx, opt = {}) {
         // the light went out before the picture turned round was taken (it holds 25 s): that picture again in a night of its
         // own, turned round at once
         if (v.lit && !v.lit.turnedRound.roomLit) {
-          errors.push(...P.errors); await P.close(); P = await openPage(ctx, seed, 'full'); await P.start(); note.restarts++; mx = P.size.width / 2;
+          errors.push(...P.errors); await P.close(); P = await open(); await P.start(); note.restarts++; mx = P.size.width / 2;
           const s0 = await P.stepNow();
           await P.put(sw.node[0], sw.node[1], sw.x, sw.z); await P.tap('KeyE');
           const on = await P.until((e, room) => e.lit.includes(room), h.room, 16, s0);
@@ -235,7 +269,7 @@ export async function run(ctx, opt = {}) {
         const r = (await read(ctx, o[way].png, whole)).parts.view, inBand = found ? await band(ctx, o[way].png, found.rows) : null;
         const split = await roomShare(ctx, o[way].png);
         thumbs[lightName + way] = r.thumb;
-        o[way] = { ...(o[way].turned !== undefined ? { turnedRadians: o[way].turned } : {}), ...(o[way].roomLit !== undefined ? { roomLit: o[way].roomLit } : {}), ...(o[way].takenAgain ? { takenAgain: o[way].takenAgain } : {}), wholeView: { mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95, split }, inTheBand: inBand && { mean: inBand.mean, brighterThan16: inBand.brighterThan16, edges: inBand.edges } };
+        o[way] = { ...(o[way].turned !== undefined ? { turnedRadians: o[way].turned } : {}), ...(o[way].clock ? { pictureTakenWith: o[way].clock } : {}), ...(o[way].roomLit !== undefined ? { roomLit: o[way].roomLit } : {}), ...(o[way].takenAgain ? { takenAgain: o[way].takenAgain } : {}), wholeView: { mean: r.mean, shareBrighterThan16: r.notBlack, p95: r.p95, split }, inTheBand: inBand && { mean: inBand.mean, brighterThan16: inBand.brighterThan16, edges: inBand.edges } };
       }
       v.shareChangedByTheRoomLight = { asLeft: changed(thumbs.darkasLeft, thumbs.litasLeft), turnedRound: changed(thumbs.darkturnedRound, thumbs.litturnedRound) };
     }
@@ -278,7 +312,7 @@ export async function run(ctx, opt = {}) {
     });
   }
   line('errors', 'no page errors in the nights of the hiding spots', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
-  return { lines: L.lines, run: { seeds, nights, measure: {
+  return { lines: L.lines, run: { seeds, nights, roomDarkPicturesTakenWith: opt.noviews ? null : opt.clock === 'none' ? 'no hold, as before R290 (--clock none)' : opt.clock === 'frames' ? 'the clock of the pictures stopped, the night not held (--clock frames)' : 'the night held at a step of the rules (window.__game.holdAt; R290): step 40 for the view as left, the next step that divides by 16 for the view turned half round; the step is in the line with each picture', measure: {
     theBand: 'MEASURED: from inside, the game shows the view as a band across the frame (its share of the frame is in each line) and the mouse still turns it',
     notBlack: 'mine, not the kit\'s: with the room dark, a twentieth of the whole view or more (about a quarter of the band) is brighter than 16 of 255, in the view as the game leaves it or turned half round with the mouse' + (GRAIN_AWAY ? '; since the lead\'s ruling of Dec 13, 9:57 PM MT the line counts the room and not the grain, on both settings alike: each pixel is first replaced by the mean of the 7 by 7 round it (one picture, the same arithmetic on both settings; the mean of several frames was not taken), then counted without the bars and the words; a number within 0.1 in 100 of the bar is ON THE BAR and not a pass; the count of the picture as drawn is beside it as a side number (notBlackBothCounts.sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine)' : '') + (WITHOUT_THE_BARS ? '; since the lead\'s ruling of Dec 12, 8:17 AM MT the hiding spot\'s own two green bars and the words outside the band are not counted (the old count, with them, is beside it in notBlackBothCounts)' : ''),
     showsTheRoom: 'mine, not the kit\'s: with the room\'s light on, in the same direction, a twentieth of the whole view or more changes by more than 12 of 255 against the dark picture, and 2 in 100 or more of the pairs of 8-pixel squares side by side in the band differ by more than 8 of 255 (more than one flat wall)',
