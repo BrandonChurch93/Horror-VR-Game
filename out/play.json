@@ -51956,1627 +51956,6 @@
    "commit": "8956b3a"
   },
   {
-   "kind": "faults",
-   "id": "J1",
-   "setting": "desktop",
-   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 7,
-    "stoodFor": "the start desk",
-    "wait": 2,
-    "nightSaid": 3,
-    "putAtSecond": 5.75,
-    "starts": {
-     "fault": "J1",
-     "at": 48.5,
-     "searchSaid": 48.5,
-     "sound": [
-      "J1"
-     ],
-     "room": "plant",
-     "holdSeconds": 3,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "dark": true
-     },
-     "state": {
-      "dark": true,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:28 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)",
-     "namesIt": true,
-     "t": 59.25
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Open the panel and throw the big lever back up (3.0 s)",
-    "feet": {
-     "workedOnFrom": 69.25,
-     "stoppedAt": 69.5,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.3,
-     "workedSecondsKept": 0.25
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 73,
-     "heldSeconds": 2.5,
-     "wantedSeconds": 3,
-     "feetStill": true,
-     "sound": [
-      "J1"
-     ],
-     "soundWhileWorking": 10,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.25,
-     "heldAfter": 2.5,
-     "theStepItIsFixedIn": 0.25,
-     "together": 3,
-     "theFaultsSeconds": 3
-    },
-    "sheetDone": {
-     "words": "12:38 AM = Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 78.75
-    },
-    "creatures": [
-     {
-      "id": "lamp",
-      "mode": "patrol",
-      "room": "staff",
-      "far": 45.79
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 2,
-    "slow": "passed only with a longer wait: a slow machine, not a fault"
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J2",
-   "setting": "desktop",
-   "what": "J2, The phone keeps ringing (Staff room): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 8,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 1.75,
-    "starts": {
-     "fault": "J2",
-     "at": 42.5,
-     "searchSaid": 42.5,
-     "sound": [
-      "J2"
-     ],
-     "room": "staff",
-     "holdSeconds": 4,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "mask": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "staff",
-         "workshop",
-         "plant",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "listener"
-     ],
-     "state": [
-      {
-       "who": "listener",
-       "rooms": [
-        "staff",
-        "workshop",
-        "plant",
-        "corridor"
-       ]
-      }
-     ],
-     "awakeThen": []
-    },
-    "sheetOpen": {
-     "words": "12:24 AM Camera 1 of 9: Lobby Broken: The phone keeps ringing (Staff room)",
-     "namesIt": true,
-     "t": 52.25
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Lift the handset, listen, hang up (4.0 s)",
-    "feet": {
-     "workedOnFrom": 58.5,
-     "stoppedAt": 59.5,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.33,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 64,
-     "heldSeconds": 2.75,
-     "wantedSeconds": 4,
-     "feetStill": true,
-     "sound": [
-      "J2"
-     ],
-     "soundWhileWorking": 11,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 2.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 4,
-     "theFaultsSeconds": 4
-    },
-    "sheetDone": {
-     "words": "12:35 AM =—s« Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 72.5
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "hall",
-      "far": 26.54
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J3",
-   "setting": "desktop",
-   "what": "J3, The climate alarm goes off (Workshop): starts when the night says; its effect is in the state; E held 5 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 19,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 5,
-    "starts": {
-     "fault": "J3",
-     "at": 30,
-     "searchSaid": 30,
-     "sound": [
-      "J3"
-     ],
-     "room": "workshop",
-     "holdSeconds": 5,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "haze": true
-     },
-     "state": {
-      "dark": false,
-      "haze": true,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:18 AM Camera 1 of 9: Lobby Broken: The climate alarm goes off (workshop)",
-     "namesIt": true,
-     "t": 39
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Hold the reset, then turn the dial back (5.0 s)",
-    "feet": {
-     "workedOnFrom": 46.25,
-     "stoppedAt": 47,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.2,
-     "workedSecondsKept": 0.75
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 52,
-     "heldSeconds": 4,
-     "wantedSeconds": 5,
-     "feetStill": true,
-     "sound": [
-      "J3"
-     ],
-     "soundWhileWorking": 16,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.75,
-     "heldAfter": 4,
-     "theStepItIsFixedIn": 0.25,
-     "together": 5,
-     "theFaultsSeconds": 5
-    },
-    "sheetDone": {
-     "words": "12:28 AM =s-« Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 61.5
-    },
-    "creatures": [
-     {
-      "id": "listener",
-      "mode": "patrol",
-      "room": "corridor",
-      "far": 34.34
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J4",
-   "setting": "desktop",
-   "what": "J4, A pipe bursts (Storage): starts when the night says; its effect is in the state; E held 6 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 0,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 5,
-    "starts": {
-     "fault": "J4",
-     "at": 39.5,
-     "searchSaid": 39.5,
-     "sound": [
-      "J4"
-     ],
-     "room": "storage",
-     "holdSeconds": 6,
-     "loud": true
-    },
-    "effect": {
-     "wanted": {
-      "water": [
-       "storage",
-       "corridor"
-      ]
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "storage",
-       "corridor"
-      ],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:23 AM Camera 1 of 9: Lobby Broken: A pipe bursts (Storage)",
-     "namesIt": true,
-     "t": 49.25
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Turn the wheel valve shut with both hands (6.0 s)",
-    "feet": {
-     "workedOnFrom": 60.5,
-     "stoppedAt": 60.75,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.03,
-     "workedSecondsKept": 0.25
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 67.5,
-     "heldSeconds": 5.5,
-     "wantedSeconds": 6,
-     "feetStill": true,
-     "sound": [
-      "J4"
-     ],
-     "soundWhileWorking": 22,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.25,
-     "heldAfter": 5.5,
-     "theStepItIsFixedIn": 0.25,
-     "together": 6,
-     "theFaultsSeconds": 6
-    },
-    "sheetDone": {
-     "words": "12:35 AM =s« Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 73.25
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "armour",
-      "far": 26.34
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J5",
-   "setting": "desktop",
-   "what": "J5, The roller door alarm goes off (Loading dock): starts when the night says; its effect is in the state; E held 6 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 9,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 5.75,
-    "starts": {
-     "fault": "J5",
-     "at": 26.5,
-     "searchSaid": 26.5,
-     "sound": [
-      "J5"
-     ],
-     "room": "dock",
-     "holdSeconds": 6,
-     "loud": true
-    },
-    "effect": {
-     "wanted": "none but the pull",
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "dock",
-         "storage",
-         "corridor"
-        ]
-       },
-       {
-        "who": "listener",
-        "rooms": [
-         "dock",
-         "storage",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "listener",
-      "lamp"
-     ],
-     "state": [
-      {
-       "who": "lamp",
-       "rooms": [
-        "dock",
-        "storage",
-        "corridor"
-       ]
-      },
-      {
-       "who": "listener",
-       "rooms": [
-        "dock",
-        "storage",
-        "corridor"
-       ]
-      }
-     ],
-     "awakeThen": []
-    },
-    "sheetOpen": {
-     "words": "12:15 AM Camera 1 of 9: Lobby Broken: The roller door alarm goes off (Loading dock)",
-     "namesIt": true,
-     "t": 33.75
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Hold the hoist button until the door is down (6.0 s)",
-    "feet": {
-     "workedOnFrom": 41,
-     "stoppedAt": 41.5,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.1,
-     "workedSecondsKept": 0.5
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 48.25,
-     "heldSeconds": 5.25,
-     "wantedSeconds": 6,
-     "feetStill": true,
-     "sound": [
-      "J5"
-     ],
-     "soundWhileWorking": 21,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.5,
-     "heldAfter": 5.25,
-     "theStepItIsFixedIn": 0.25,
-     "together": 6,
-     "theFaultsSeconds": 6
-    },
-    "sheetDone": {
-     "words": "12:26 AM Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 59.5
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "hall",
-      "far": 22.87
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J6",
-   "setting": "desktop",
-   "what": "J6, The motion sensor keeps tripping (Armour hall): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 2.5,
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25,
-     "sound": [
-      "J6"
-     ],
-     "room": "armour",
-     "holdSeconds": 4,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "strobe": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "lamp"
-     ],
-     "state": [
-      {
-       "who": "lamp",
-       "rooms": [
-        "armour",
-        "corridor"
-       ]
-      }
-     ],
-     "awakeThen": [
-      "lamp"
-     ]
-    },
-    "sheetOpen": {
-     "words": "12:22 AM Camera 1 of 9: Lobby Broken: The motion sensor keeps tripping (Armour hall)",
-     "namesIt": true,
-     "t": 47.5
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Key in the reset on the wall panel (4.0 s)",
-    "feet": {
-     "workedOnFrom": 55.75,
-     "stoppedAt": 56.5,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.27,
-     "workedSecondsKept": 0.75
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 61,
-     "heldSeconds": 3,
-     "wantedSeconds": 4,
-     "feetStill": true,
-     "sound": [
-      "J6"
-     ],
-     "soundWhileWorking": 12,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.75,
-     "heldAfter": 3,
-     "theStepItIsFixedIn": 0.25,
-     "together": 4,
-     "theFaultsSeconds": 4
-    },
-    "sheetDone": {
-     "words": "12:32 AM «© Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 67.75
-    },
-    "creatures": [
-     {
-      "id": "lamp",
-      "mode": "search",
-      "room": "armour",
-      "far": 29.39
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J7",
-   "setting": "desktop",
-   "what": "J7, A case stands open, alarm chirping (Antiquities): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 2.25,
-    "starts": {
-     "fault": "J7",
-     "at": 52.75,
-     "searchSaid": 52.75,
-     "sound": [
-      "J7"
-     ],
-     "room": "antiq",
-     "holdSeconds": 3,
-     "loud": false
-    },
-    "effect": {
-     "wanted": "none but the pull",
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "listener"
-     ],
-     "state": [
-      {
-       "who": "listener",
-       "rooms": [
-        "antiq",
-        "hall",
-        "paintings"
-       ]
-      }
-     ],
-     "awakeThen": [
-      "statue"
-     ]
-    },
-    "sheetOpen": {
-     "words": "12:29 AM Camera 1 of 9: Lobby Broken: A case stands open, alarm chirping (Antiquities)",
-     "namesIt": true,
-     "t": 60.75
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Swing the case door shut and turn the key (3.0 s)",
-    "feet": {
-     "workedOnFrom": 69.5,
-     "stoppedAt": 70.5,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.37,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 74,
-     "heldSeconds": 1.75,
-     "wantedSeconds": 3,
-     "feetStill": true,
-     "sound": [
-      "J7"
-     ],
-     "soundWhileWorking": 7,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 1.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 3,
-     "theFaultsSeconds": 3
-    },
-    "sheetDone": {
-     "words": "12:38 AM = Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 79.75
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "hall",
-      "far": 27.64
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J8",
-   "setting": "desktop",
-   "what": "J8, A window bangs in the wind (Paintings): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls",
-   "result": "PASS",
-   "measured": {
-    "seed": 33,
-    "stoodFor": "the start desk",
-    "wait": 2,
-    "nightSaid": 3,
-    "putAtSecond": 5.5,
-    "starts": {
-     "fault": "J8",
-     "at": 33,
-     "searchSaid": 33,
-     "sound": [
-      "J8"
-     ],
-     "room": "paintings",
-     "holdSeconds": 3,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "mask": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "paintings",
-         "antiq",
-         "lobby"
-        ]
-       }
-      ]
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "pull": {
-     "kitSaysItPulls": [
-      "listener"
-     ],
-     "state": [
-      {
-       "who": "listener",
-       "rooms": [
-        "paintings",
-        "antiq",
-        "lobby"
-       ]
-      }
-     ],
-     "awakeThen": []
-    },
-    "sheetOpen": {
-     "words": "12:19 AM Camera 1 of 9: Lobby Broken: A window bangs in the wind (Paintings)",
-     "namesIt": true,
-     "t": 41.25
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Reach up, pull it shut, drop the latch (3.0 s)",
-    "feet": {
-     "workedOnFrom": 56,
-     "stoppedAt": 57,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.4,
-     "workedSecondsKept": 1
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 60,
-     "heldSeconds": 1.75,
-     "wantedSeconds": 3,
-     "feetStill": true,
-     "sound": [
-      "J8"
-     ],
-     "soundWhileWorking": 7,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 1,
-     "heldAfter": 1.75,
-     "theStepItIsFixedIn": 0.25,
-     "together": 3,
-     "theFaultsSeconds": 3
-    },
-    "sheetDone": {
-     "words": "12:32 AM =s-« Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 67
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "sculpture",
-      "far": 9.31
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "pull": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 2,
-    "slow": "passed only with a longer wait: a slow machine, not a fault"
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J9",
-   "setting": "desktop",
-   "what": "J9, The PA loops the closing announcement (Sculpture court): starts when the night says; its effect is in the state; E held 2 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 4,
-    "stoodFor": "the Plant room breaker (J1)",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtTheStand": true,
-    "putAtSecond": 4.5,
-    "starts": {
-     "fault": "J9",
-     "at": 49.25,
-     "searchSaid": 49.25,
-     "sound": [
-      "J9"
-     ],
-     "room": "sculpture",
-     "holdSeconds": 2,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "pa": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": true,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:27 AA Camera 1 of 9: Lobby Broken: The PA loops the closing announcement (Sculpture",
-     "namesIt": true,
-     "t": 57.25
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Open the amp cupboard and pull the plug (2.0 s)",
-    "feet": {
-     "workedOnFrom": 69.5,
-     "stoppedAt": 70.25,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.1,
-     "workedSecondsKept": 0.75
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 72.75,
-     "heldSeconds": 1,
-     "wantedSeconds": 2,
-     "feetStill": true,
-     "sound": [
-      "J9"
-     ],
-     "soundWhileWorking": 4,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.75,
-     "heldAfter": 1,
-     "theStepItIsFixedIn": 0.25,
-     "together": 2,
-     "theFaultsSeconds": 2
-    },
-    "sheetDone": {
-     "words": "12:38 AM = Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 79.5
-    },
-    "creatures": [
-     {
-      "id": "listener",
-      "mode": "patrol",
-      "room": "storage",
-      "far": 43.17
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J10",
-   "setting": "desktop",
-   "what": "J10, The fire panel faults (Lobby): starts when the night says; its effect is in the state; E held 5 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 22,
-    "stoodFor": "the Plant room breaker (J1)",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtTheStand": true,
-    "putAtSecond": 5.25,
-    "starts": {
-     "fault": "J10",
-     "at": 40.25,
-     "searchSaid": 40.25,
-     "sound": [
-      "J10"
-     ],
-     "room": "lobby",
-     "holdSeconds": 5,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "fireDoors": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": true,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:23 AM =—s« Camera 1 of 9: Lobby Broken: The fire panel faults (Lobby)",
-     "namesIt": true,
-     "t": 48
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Hold silence, then reset (5.0 s)",
-    "feet": {
-     "workedOnFrom": 63.75,
-     "stoppedAt": 64.25,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.1,
-     "workedSecondsKept": 0.5
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 69.75,
-     "heldSeconds": 4.25,
-     "wantedSeconds": 5,
-     "feetStill": true,
-     "sound": [
-      "J10"
-     ],
-     "soundWhileWorking": 17,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.5,
-     "heldAfter": 4.25,
-     "theStepItIsFixedIn": 0.25,
-     "together": 5,
-     "theFaultsSeconds": 5
-    },
-    "sheetDone": {
-     "words": "12:37 AM =—s« Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 76
-    },
-    "creatures": [
-     {
-      "id": "listener",
-      "mode": "patrol",
-      "room": "hall",
-      "far": 16.22
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J11",
-   "setting": "desktop",
-   "what": "J11, The cameras drop out (Security office): starts when the night says; its effect is in the state; E held 8 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the Plant room breaker (J1)",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtTheStand": true,
-    "putAtSecond": 5,
-    "starts": {
-     "fault": "J11",
-     "at": 52.75,
-     "searchSaid": 52.75,
-     "sound": [
-      "J11"
-     ],
-     "room": "office",
-     "holdSeconds": 8,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "camerasOut": true
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": true,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:29 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
-     "namesIt": true,
-     "t": 61
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Restart the recorder and wait for it to boot (8.0 s)",
-    "feet": {
-     "workedOnFrom": 80.75,
-     "stoppedAt": 81,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.1,
-     "workedSecondsKept": 0.25
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 89.75,
-     "heldSeconds": 7.5,
-     "wantedSeconds": 8,
-     "feetStill": true,
-     "sound": [
-      "J11"
-     ],
-     "soundWhileWorking": 30,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.25,
-     "heldAfter": 7.5,
-     "theStepItIsFixedIn": 0.25,
-     "together": 8,
-     "theFaultsSeconds": 8
-    },
-    "sheetDone": {
-     "words": "12:47 AM =s Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 96
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "antiq",
-      "far": 33.38
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J12",
-   "setting": "desktop",
-   "what": "J12, A tap is left running (Restrooms): starts when the night says; its effect is in the state; E held 2 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done",
-   "result": "PASS",
-   "measured": {
-    "seed": 33,
-    "stoodFor": "the Plant room breaker (J1)",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtTheStand": true,
-    "putAtSecond": 5.25,
-    "starts": {
-     "fault": "J12",
-     "at": 33,
-     "searchSaid": 33,
-     "sound": [
-      "J12"
-     ],
-     "room": "rest",
-     "holdSeconds": 2,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "water": [
-       "rest",
-       "lobby"
-      ]
-     },
-     "state": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "rest",
-       "lobby"
-      ],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "12:18 AM Camera 1 of 9: Lobby Broken: A tap is left running (Restrooms)",
-     "namesIt": true,
-     "t": 39
-    },
-    "putAtTheFault": true,
-    "prompt": "E, held: Turn the tap off (2.0 s)",
-    "feet": {
-     "workedOnFrom": 50.25,
-     "stoppedAt": 50.75,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.37,
-     "workedSecondsKept": 0.5
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 53,
-     "heldSeconds": 1.25,
-     "wantedSeconds": 2,
-     "feetStill": true,
-     "sound": [
-      "J12"
-     ],
-     "soundWhileWorking": 5,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.5,
-     "heldAfter": 1.25,
-     "theStepItIsFixedIn": 0.25,
-     "together": 2,
-     "theFaultsSeconds": 2
-    },
-    "sheetDone": {
-     "words": "12:28 AM = Camera 1 of 9: Lobby Nothing broken right now.",
-     "stillNamesIt": false,
-     "t": 59.5
-    },
-    "creatures": [
-     {
-      "id": "statue",
-      "mode": "patrol",
-      "room": "lobby",
-      "far": 6.28
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "J5-pull",
-   "setting": "desktop",
-   "what": "extra, mine and the lead's: with the Listener awake and the player at the start desk, the roller door alarm brings the Listener into a room the state names as pulled, within 60 s; in the same night with the alarm kept from breaking it is not in one of those rooms at that second",
-   "result": "PASS",
-   "measured": {
-    "withTheAlarm": "below",
-    "withoutTheAlarm": {
-     "set": true,
-     "faultsBrokenByThen": [],
-     "pull": [],
-     "atSecond": 60.25,
-     "listener": {
-      "room": "lobby",
-      "mode": "patrol",
-      "x": 26.58,
-      "z": 32.11
-     },
-     "roomsItWentThrough": [
-      {
-       "t": 47.5,
-       "room": "hall",
-       "mode": "patrol"
-      },
-      {
-       "t": 58.75,
-       "room": "lobby",
-       "mode": "patrol"
-      }
-     ],
-     "metresFromWhereItWasWithTheAlarm": 26.8,
-     "sameWakeSecond": true
-    },
-    "pullProven": true,
-    "seed": 3,
-    "wait": 1,
-    "alarmAt": 47.5,
-    "pullNames": [
-     "dock",
-     "storage",
-     "corridor"
-    ],
-    "listenerAtTheAlarm": {
-     "awake": true,
-     "room": "hall",
-     "mode": "patrol"
-    },
-    "cameAt": 60.25,
-    "secondsAfterTheAlarm": 12.75,
-    "room": "corridor",
-    "mode": "patrol",
-    "roomsItWentThrough": [
-     {
-      "t": 47.5,
-      "room": "hall",
-      "mode": "patrol"
-     },
-     {
-      "t": 53.5,
-      "room": "armour",
-      "mode": "patrol"
-     },
-     {
-      "t": 60.25,
-      "room": "corridor",
-      "mode": "patrol"
-     }
-    ],
-    "playerStayedAt": [
-     23,
-     37.4
-    ],
-    "tries": 1
-   },
-   "commit": "8956b3a"
-  },
-  {
-   "kind": "faults",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the faults",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "8956b3a"
-  },
-  {
    "kind": "dawn",
    "id": "win",
    "setting": "desktop",
@@ -100124,6 +98503,5166 @@
     "errors": []
    },
    "commit": "a0154ac"
+  },
+  {
+   "kind": "faults",
+   "id": "J1",
+   "setting": "desktop",
+   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 7,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 3.5,
+    "theChecksClockFrom": 3.75,
+    "starts": {
+     "fault": "J1",
+     "at": 48.5,
+     "searchSaid": 48.5,
+     "sound": [
+      "J1"
+     ],
+     "room": "plant",
+     "holdSeconds": 3,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "dark": true
+     },
+     "state": {
+      "dark": true,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "i 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trios (Plant room)",
+     "namesIt": true,
+     "t": 49,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 49.25
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 49.5,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 199,
+     "firstStepAfter": 49.75,
+     "playerAfter": [
+      59.05,
+      2.75
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Open the panel and throw the big lever back up (3.0 s)",
+    "pictureAtTheFault": {
+     "t": 49.5,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 49.75,
+     "stoppedAt": 50,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 53.25,
+     "heldSeconds": 2.5,
+     "wantedSeconds": 3,
+     "feetStill": true,
+     "sound": [
+      "J1"
+     ],
+     "soundWhileWorking": 10,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 2.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 3,
+     "theFaultsSeconds": 3
+    },
+    "sheetDone": {
+     "words": "i r—COrs—“(‘(CSSCi‘(SSOD 12:26 AM Camera 1 of 9: Lobby Nothina broken richt now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 53.75
+    },
+    "creatures": [
+     {
+      "id": "lamp",
+      "mode": "patrol",
+      "room": "workshop",
+      "far": 44.29
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J2",
+   "setting": "desktop",
+   "what": "J2, The phone keeps ringing (Staff room): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 8,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5,
+    "theChecksClockFrom": 5.25,
+    "starts": {
+     "fault": "J2",
+     "at": 42.5,
+     "searchSaid": 42.5,
+     "sound": [
+      "J2"
+     ],
+     "room": "staff",
+     "holdSeconds": 4,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "mask": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "staff",
+         "workshop",
+         "plant",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "listener"
+     ],
+     "state": [
+      {
+       "who": "listener",
+       "rooms": [
+        "staff",
+        "workshop",
+        "plant",
+        "corridor"
+       ]
+      }
+     ],
+     "awakeThen": []
+    },
+    "sheetOpen": {
+     "words": "= eR aly Peak LE AE ES I Ee A 12:21 AM =: Camera 1 of 9: Lobby Broken: The phone keeps rinaina (Staff room)",
+     "namesIt": true,
+     "t": 43,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 43.25
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 43.5,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 175,
+     "firstStepAfter": 43.75,
+     "playerAfter": [
+      42.95,
+      2.25
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Lift the handset, listen, hang up (4.0 s)",
+    "pictureAtTheFault": {
+     "t": 43.5,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 43.75,
+     "stoppedAt": 44,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 48.25,
+     "heldSeconds": 3.5,
+     "wantedSeconds": 4,
+     "feetStill": true,
+     "sound": [
+      "J2"
+     ],
+     "soundWhileWorking": 14,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 3.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 4,
+     "theFaultsSeconds": 4
+    },
+    "sheetDone": {
+     "words": "ee 12:24 AM Camera 1 of 9: Lobby Mothina broken riacht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 48.75
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "armour",
+      "far": 17.89
+     }
+    ],
+    "fromTheBreak": {
+     "steps": 27,
+     "from": 42.5,
+     "to": 49,
+     "columns": [
+      "t",
+      "flashlight",
+      "player room",
+      "player x",
+      "player z",
+      "hidden",
+      "listener mode",
+      "listener room",
+      "listener far (state)",
+      "listener metres straight",
+      "listener sees",
+      "listener x",
+      "listener z",
+      "music names listener at (m walked)",
+      "view yaw",
+      "sting",
+      "hunt starts"
+     ],
+     "rows": [
+      [
+       42.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       42.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       43,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       43.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       43.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       43.75,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       44,
+       true,
+       "staff",
+       42.93,
+       2.65,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       44.25,
+       true,
+       "staff",
+       42.92,
+       2.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       44.5,
+       true,
+       "staff",
+       42.92,
+       2.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       44.75,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       45,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       45.25,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       45.5,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       45.75,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       46,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       46.25,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       46.5,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       46.75,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       47,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       47.25,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       47.5,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       47.75,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       48,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       48.25,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       48.5,
+       true,
+       "staff",
+       42.95,
+       2.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       48.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       49,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ]
+     ],
+     "inWords": [
+      {
+       "who": "listener",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 0,
+       "modesInOrder": [],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": null
+      }
+     ],
+     "flashlight": {
+      "onInSteps": 27,
+      "offInSteps": 0,
+      "changes": [
+       {
+        "flashlight": true,
+        "from": 42.5
+       }
+      ]
+     }
+    },
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J3",
+   "setting": "desktop",
+   "what": "J3, The climate alarm goes off (Workshop): starts when the night says; its effect is in the state; E held 5 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 19,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 4.25,
+    "theChecksClockFrom": 4.5,
+    "starts": {
+     "fault": "J3",
+     "at": 30,
+     "searchSaid": 30,
+     "sound": [
+      "J3"
+     ],
+     "room": "workshop",
+     "holdSeconds": 5,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "haze": true
+     },
+     "state": {
+      "dark": false,
+      "haze": true,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "12:15 AM =: Camera 1 of 9: Lobby Broken: The climate alarm acoes off (workshop)",
+     "namesIt": true,
+     "t": 30.5,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 30.75
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 31,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 125,
+     "firstStepAfter": 31.25,
+     "playerAfter": [
+      40.25,
+      0.95
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Hold the reset, then turn the dial back (5.0 s)",
+    "pictureAtTheFault": {
+     "t": 31,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 31.25,
+     "stoppedAt": 31.5,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 36.75,
+     "heldSeconds": 4.5,
+     "wantedSeconds": 5,
+     "feetStill": true,
+     "sound": [
+      "J3"
+     ],
+     "soundWhileWorking": 18,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 4.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 5,
+     "theFaultsSeconds": 5
+    },
+    "sheetDone": {
+     "words": "ee 12:18 AM Camera 1 of 9: Lobby Mothina broken right now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 37.25
+    },
+    "creatures": [
+     {
+      "id": "listener",
+      "mode": "patrol",
+      "room": "corridor",
+      "far": 33.73
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J4",
+   "setting": "desktop",
+   "what": "J4, A pipe bursts (Storage): starts when the night says; its effect is in the state; E held 6 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 0,
+    "stoodFor": "the start desk",
+    "wait": 2,
+    "nightSaid": 3,
+    "putAtSecond": 4.5,
+    "theChecksClockFrom": 4.75,
+    "starts": {
+     "fault": "J4",
+     "at": 39.5,
+     "searchSaid": 39.5,
+     "sound": [
+      "J4"
+     ],
+     "room": "storage",
+     "holdSeconds": 6,
+     "loud": true
+    },
+    "effect": {
+     "wanted": {
+      "water": [
+       "storage",
+       "corridor"
+      ]
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "storage",
+       "corridor"
+      ],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "Oe —“( tetsSCSC‘(‘SO 12:20 AM = Camera 1 of 9: Lobby Broken: A pine bursts (Storace)",
+     "namesIt": true,
+     "t": 40,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 40.25
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 40.5,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 163,
+     "firstStepAfter": 40.75,
+     "playerAfter": [
+      16.25,
+      0.95
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Turn the wheel valve shut with both hands (6.0 s)",
+    "pictureAtTheFault": {
+     "t": 40.5,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 40.75,
+     "stoppedAt": 41,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 47.25,
+     "heldSeconds": 5.5,
+     "wantedSeconds": 6,
+     "feetStill": true,
+     "sound": [
+      "J4"
+     ],
+     "soundWhileWorking": 22,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 5.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 6,
+     "theFaultsSeconds": 6
+    },
+    "sheetDone": {
+     "words": "aa rh a LO NE ER ee 12:23 AM Camera 1 of 9: Lobby Methina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 47.75
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "armour",
+      "far": 20.3
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 2,
+    "slow": "passed only with a longer wait: a slow machine, not a fault",
+    "earlierTries": [
+     {
+      "wait": 1,
+      "partsFalse": [
+       "sheetOpen"
+      ]
+     }
+    ]
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J5",
+   "setting": "desktop",
+   "what": "J5, The roller door alarm goes off (Loading dock): starts when the night says; its effect is in the state; E held 6 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 9,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5.25,
+    "theChecksClockFrom": 5.5,
+    "starts": {
+     "fault": "J5",
+     "at": 26.5,
+     "searchSaid": 26.5,
+     "sound": [
+      "J5"
+     ],
+     "room": "dock",
+     "holdSeconds": 6,
+     "loud": true
+    },
+    "effect": {
+     "wanted": "none but the pull",
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       },
+       {
+        "who": "listener",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "listener",
+      "lamp"
+     ],
+     "state": [
+      {
+       "who": "lamp",
+       "rooms": [
+        "dock",
+        "storage",
+        "corridor"
+       ]
+      },
+      {
+       "who": "listener",
+       "rooms": [
+        "dock",
+        "storage",
+        "corridor"
+       ]
+      }
+     ],
+     "awakeThen": []
+    },
+    "sheetOpen": {
+     "words": "O_O Frt—“Cets—S—‘“‘$ESE AO 12:13 AM Camera 1 of 9: Lobby Broken: The roller door alarm aoes off (Loadina dock)",
+     "namesIt": true,
+     "t": 27,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 27.25
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 27.5,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 111,
+     "firstStepAfter": 27.75,
+     "playerAfter": [
+      0.95,
+      7.75
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Hold the hoist button until the door is down (6.0 s)",
+    "pictureAtTheFault": {
+     "t": 27.5,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 27.75,
+     "stoppedAt": 28,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 34.25,
+     "heldSeconds": 5.5,
+     "wantedSeconds": 6,
+     "feetStill": true,
+     "sound": [
+      "J5"
+     ],
+     "soundWhileWorking": 22,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 5.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 6,
+     "theFaultsSeconds": 6
+    },
+    "sheetDone": {
+     "words": "RS Ae BIE TIT | a ES REE Ce a 8 OE a, 12:17 AM Camera 1 of 9: Lobby Methina broken richt now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 34.75
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "armour",
+      "far": 17.89
+     }
+    ],
+    "fromTheBreak": {
+     "steps": 35,
+     "from": 26.5,
+     "to": 35,
+     "columns": [
+      "t",
+      "flashlight",
+      "player room",
+      "player x",
+      "player z",
+      "hidden",
+      "listener mode",
+      "listener room",
+      "listener far (state)",
+      "listener metres straight",
+      "listener sees",
+      "listener x",
+      "listener z",
+      "music names listener at (m walked)",
+      "lamp mode",
+      "lamp room",
+      "lamp far (state)",
+      "lamp metres straight",
+      "lamp sees",
+      "lamp x",
+      "lamp z",
+      "music names lamp at (m walked)",
+      "view yaw",
+      "sting",
+      "hunt starts"
+     ],
+     "rows": [
+      [
+       26.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       26.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       27,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       27.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       27.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       27.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       28,
+       true,
+       "dock",
+       0.93,
+       8.15,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       28.25,
+       true,
+       "dock",
+       0.92,
+       8.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       28.5,
+       true,
+       "dock",
+       0.92,
+       8.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       28.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       29,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       29.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       29.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       29.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       30,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       30.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       30.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       30.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       31,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       31.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       31.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       31.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       32,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       32.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       32.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       32.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       33,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       33.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       33.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       33.75,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       34,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       34.25,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       34.5,
+       true,
+       "dock",
+       0.95,
+       7.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.508,
+       false,
+       []
+      ],
+      [
+       34.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       35,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ]
+     ],
+     "inWords": [
+      {
+       "who": "listener",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 0,
+       "modesInOrder": [],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": null
+      },
+      {
+       "who": "lamp",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 0,
+       "modesInOrder": [],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": null
+      }
+     ],
+     "flashlight": {
+      "onInSteps": 35,
+      "offInSteps": 0,
+      "changes": [
+       {
+        "flashlight": true,
+        "from": 26.5
+       }
+      ]
+     }
+    },
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J6",
+   "setting": "desktop",
+   "what": "J6, The motion sensor keeps tripping (Armour hall): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5.75,
+    "theChecksClockFrom": 6,
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25,
+     "sound": [
+      "J6"
+     ],
+     "room": "armour",
+     "holdSeconds": 4,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "strobe": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "lamp"
+     ],
+     "state": [
+      {
+       "who": "lamp",
+       "rooms": [
+        "armour",
+        "corridor"
+       ]
+      }
+     ],
+     "awakeThen": [
+      "lamp"
+     ]
+    },
+    "sheetOpen": {
+     "words": "a eS ORS “lat, Be ee OC ee, 12:26 AM Camera 1 of 9: Lobby Broken: The motion sensor keeps trinnpina (Armour hall)",
+     "namesIt": true,
+     "t": 40.75,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 41
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 41.25,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 166,
+     "firstStepAfter": 41.5,
+     "playerAfter": [
+      0.95,
+      23.25
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Key in the reset on the wall panel (4.0 s)",
+    "pictureAtTheFault": {
+     "t": 41.25,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 41.5,
+     "stoppedAt": 41.75,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 46,
+     "heldSeconds": 3.5,
+     "wantedSeconds": 4,
+     "feetStill": true,
+     "sound": [
+      "J6"
+     ],
+     "soundWhileWorking": 14,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 3.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 4,
+     "theFaultsSeconds": 4
+    },
+    "sheetDone": {
+     "words": "SY 12:23 AM Camera 1 of 9: Lobby Mothina broken right now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 46.5
+    },
+    "creatures": [
+     {
+      "id": "lamp",
+      "mode": "patrol",
+      "room": "storage",
+      "far": 48.86
+     }
+    ],
+    "fromTheBreak": {
+     "steps": 27,
+     "from": 40.25,
+     "to": 46.75,
+     "columns": [
+      "t",
+      "flashlight",
+      "player room",
+      "player x",
+      "player z",
+      "hidden",
+      "lamp mode",
+      "lamp room",
+      "lamp far (state)",
+      "lamp metres straight",
+      "lamp sees",
+      "lamp x",
+      "lamp z",
+      "music names lamp at (m walked)",
+      "view yaw",
+      "sting",
+      "hunt starts"
+     ],
+     "rows": [
+      [
+       40.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       48.87,
+       35.97,
+       false,
+       16.65,
+       2,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       40.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       49.22,
+       36.26,
+       false,
+       16.79,
+       1.68,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       40.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       49.57,
+       36.56,
+       false,
+       16.92,
+       1.35,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       41,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       49.72,
+       36.83,
+       false,
+       17.07,
+       1.05,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       41.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       50.07,
+       36.83,
+       false,
+       17.42,
+       1,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       41.5,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       32.87,
+       27.93,
+       false,
+       17.77,
+       0.95,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       41.75,
+       true,
+       "armour",
+       0.97,
+       23.65,
+       null,
+       "patrol",
+       "storage",
+       33.57,
+       28.48,
+       false,
+       18.11,
+       0.9,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       42,
+       true,
+       "armour",
+       0.98,
+       23.75,
+       null,
+       "patrol",
+       "storage",
+       34.04,
+       28.8,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       42.25,
+       true,
+       "armour",
+       0.98,
+       23.75,
+       null,
+       "patrol",
+       "storage",
+       34.04,
+       28.8,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       42.5,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       42.75,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       43,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       43.25,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       43.5,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       43.75,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       44,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       44.25,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       44.5,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       44.75,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       45,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.56,
+       28.43,
+       false,
+       18.45,
+       0.85,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       45.25,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       33.21,
+       28.17,
+       false,
+       18.1,
+       0.9,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       45.5,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       32.86,
+       27.93,
+       false,
+       17.76,
+       0.95,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       45.75,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       32.51,
+       27.68,
+       false,
+       17.41,
+       1,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       46,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       32.16,
+       27.43,
+       false,
+       17.06,
+       1.05,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       46.25,
+       true,
+       "armour",
+       0.95,
+       23.25,
+       null,
+       "patrol",
+       "storage",
+       31.81,
+       27.1,
+       false,
+       16.92,
+       1.36,
+       null,
+       1.633,
+       false,
+       []
+      ],
+      [
+       46.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       49.21,
+       36.26,
+       false,
+       16.79,
+       1.68,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       46.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       "patrol",
+       "storage",
+       48.86,
+       35.96,
+       false,
+       16.65,
+       2.01,
+       null,
+       -1.571,
+       false,
+       []
+      ]
+     ],
+     "inWords": [
+      {
+       "who": "lamp",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 27,
+       "modesInOrder": [
+        {
+         "mode": "patrol",
+         "from": 40.25
+        }
+       ],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": {
+        "t": 46.25,
+        "metresStraight": 27.1,
+        "mode": "patrol"
+       }
+      }
+     ],
+     "flashlight": {
+      "onInSteps": 27,
+      "offInSteps": 0,
+      "changes": [
+       {
+        "flashlight": true,
+        "from": 40.25
+       }
+      ]
+     }
+    },
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J7",
+   "setting": "desktop",
+   "what": "J7, A case stands open, alarm chirping (Antiquities): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 6.25,
+    "theChecksClockFrom": 7,
+    "starts": {
+     "fault": "J7",
+     "at": 52.75,
+     "searchSaid": 52.75,
+     "sound": [
+      "J7"
+     ],
+     "room": "antiq",
+     "holdSeconds": 3,
+     "loud": false
+    },
+    "effect": {
+     "wanted": "none but the pull",
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "listener"
+     ],
+     "state": [
+      {
+       "who": "listener",
+       "rooms": [
+        "antiq",
+        "hall",
+        "paintings"
+       ]
+      }
+     ],
+     "awakeThen": [
+      "statue"
+     ]
+    },
+    "sheetOpen": {
+     "words": "i a se 12:26 AM Camera 1 of 9: Lobby Broken: A case stands onen. alarm chirpina (Antiquities)",
+     "namesIt": true,
+     "t": 53.25,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 53.5
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 53.75,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 216,
+     "firstStepAfter": 54,
+     "playerAfter": [
+      58.55,
+      23.25
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Swing the case door shut and turn the key (3.0 s)",
+    "pictureAtTheFault": {
+     "t": 53.75,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 54,
+     "stoppedAt": 54.25,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 57.5,
+     "heldSeconds": 2.5,
+     "wantedSeconds": 3,
+     "feetStill": true,
+     "sound": [
+      "J7"
+     ],
+     "soundWhileWorking": 10,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 2.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 3,
+     "theFaultsSeconds": 3
+    },
+    "sheetDone": {
+     "words": "i 12:29 AM Camera 1 of 9: Lobby Mothina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 58
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 16.75
+     }
+    ],
+    "fromTheBreak": {
+     "steps": 23,
+     "from": 52.75,
+     "to": 58.25,
+     "columns": [
+      "t",
+      "flashlight",
+      "player room",
+      "player x",
+      "player z",
+      "hidden",
+      "listener mode",
+      "listener room",
+      "listener far (state)",
+      "listener metres straight",
+      "listener sees",
+      "listener x",
+      "listener z",
+      "music names listener at (m walked)",
+      "view yaw",
+      "sting",
+      "hunt starts"
+     ],
+     "rows": [
+      [
+       52.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       53,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       53.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       53.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       53.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       54,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       54.25,
+       true,
+       "antiq",
+       58.52,
+       22.85,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       54.5,
+       true,
+       "antiq",
+       58.51,
+       22.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       54.75,
+       true,
+       "antiq",
+       58.51,
+       22.75,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       55,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       55.25,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       55.5,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       55.75,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       56,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       56.25,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       56.5,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       56.75,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       57,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       57.25,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       57.5,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       57.75,
+       true,
+       "antiq",
+       58.55,
+       23.25,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.494,
+       false,
+       []
+      ],
+      [
+       58,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       58.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ]
+     ],
+     "inWords": [
+      {
+       "who": "listener",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 0,
+       "modesInOrder": [],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": null
+      }
+     ],
+     "flashlight": {
+      "onInSteps": 23,
+      "offInSteps": 0,
+      "changes": [
+       {
+        "flashlight": true,
+        "from": 52.75
+       }
+      ]
+     }
+    },
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J8",
+   "setting": "desktop",
+   "what": "J8, A window bangs in the wind (Paintings): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 33,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 4.75,
+    "theChecksClockFrom": 6,
+    "starts": {
+     "fault": "J8",
+     "at": 33,
+     "searchSaid": 33,
+     "sound": [
+      "J8"
+     ],
+     "room": "paintings",
+     "holdSeconds": 3,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "mask": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "paintings",
+         "antiq",
+         "lobby"
+        ]
+       }
+      ]
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "pull": {
+     "kitSaysItPulls": [
+      "listener"
+     ],
+     "state": [
+      {
+       "who": "listener",
+       "rooms": [
+        "paintings",
+        "antiq",
+        "lobby"
+       ]
+      }
+     ],
+     "awakeThen": []
+    },
+    "sheetOpen": {
+     "words": "a ee IP Ie RR ad el ve TS ee ee 12:16 AM =s-« Camera 1 of 9: Lobby Broken: A window banas in the wind (Paintinas)",
+     "namesIt": true,
+     "t": 33.5,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 33.75
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 34,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 137,
+     "firstStepAfter": 34.25,
+     "playerAfter": [
+      58.25,
+      39.05
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Reach up, pull it shut, drop the latch (3.0 s)",
+    "pictureAtTheFault": {
+     "t": 34,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 34.25,
+     "stoppedAt": 34.5,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 37.75,
+     "heldSeconds": 2.5,
+     "wantedSeconds": 3,
+     "feetStill": true,
+     "sound": [
+      "J8"
+     ],
+     "soundWhileWorking": 10,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 2.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 3,
+     "theFaultsSeconds": 3
+    },
+    "sheetDone": {
+     "words": "eS 12:19 AM Camera 1 of 9: Lobby Mothina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 38.25
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "sculpture",
+      "far": 17.13
+     }
+    ],
+    "fromTheBreak": {
+     "steps": 23,
+     "from": 33,
+     "to": 38.5,
+     "columns": [
+      "t",
+      "flashlight",
+      "player room",
+      "player x",
+      "player z",
+      "hidden",
+      "listener mode",
+      "listener room",
+      "listener far (state)",
+      "listener metres straight",
+      "listener sees",
+      "listener x",
+      "listener z",
+      "music names listener at (m walked)",
+      "view yaw",
+      "sting",
+      "hunt starts"
+     ],
+     "rows": [
+      [
+       33,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       33.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.604,
+       false,
+       []
+      ],
+      [
+       33.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       33.75,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       34,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       34.25,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       34.5,
+       true,
+       "paintings",
+       58.63,
+       39.17,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       34.75,
+       true,
+       "paintings",
+       58.73,
+       39.2,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       35,
+       true,
+       "paintings",
+       58.73,
+       39.2,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       35.25,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       35.5,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       35.75,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       36,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       36.25,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       36.5,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       36.75,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       37,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       37.25,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       37.5,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       37.75,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       38,
+       true,
+       "paintings",
+       58.25,
+       39.05,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.839,
+       false,
+       []
+      ],
+      [
+       38.25,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ],
+      [
+       38.5,
+       true,
+       "office",
+       23,
+       37.4,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       -1.571,
+       false,
+       []
+      ]
+     ],
+     "inWords": [
+      {
+       "who": "listener",
+       "theMusicNamesItInSteps": 0,
+       "theMusicFirstNamesItAt": null,
+       "thenMetresWalked": null,
+       "theMusicStartsWithin": null,
+       "huntStartsAt": null,
+       "stingAt": null,
+       "awakeInSteps": 0,
+       "modesInOrder": [],
+       "firstChaseAt": null,
+       "chaseBeforeThePut": null,
+       "nearest": null
+      }
+     ],
+     "flashlight": {
+      "onInSteps": 23,
+      "offInSteps": 0,
+      "changes": [
+       {
+        "flashlight": true,
+        "from": 33
+       }
+      ]
+     }
+    },
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "pull": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J9",
+   "setting": "desktop",
+   "what": "J9, The PA loops the closing announcement (Sculpture court): starts when the night says; its effect is in the state; E held 2 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 4,
+    "stoodFor": "the Plant room breaker (J1)",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtTheStand": true,
+    "putAtSecond": 3.5,
+    "theChecksClockFrom": 3.75,
+    "starts": {
+     "fault": "J9",
+     "at": 49.25,
+     "searchSaid": 49.25,
+     "sound": [
+      "J9"
+     ],
+     "room": "sculpture",
+     "holdSeconds": 2,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "pa": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": true,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "OO Tt—“C eSCSCs—‘“(‘(‘#$ESO 12:24 AM Camera 1 of 9: Lobby Broken: The PA loons the cloesina announcement (Sculpture",
+     "namesIt": true,
+     "t": 49.75,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 50
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 50.25,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 202,
+     "firstStepAfter": 50.5,
+     "playerAfter": [
+      0.95,
+      36.75
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Open the amp cupboard and pull the plug (2.0 s)",
+    "pictureAtTheFault": {
+     "t": 50.25,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 50.5,
+     "stoppedAt": 50.75,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 53,
+     "heldSeconds": 1.5,
+     "wantedSeconds": 2,
+     "feetStill": true,
+     "sound": [
+      "J9"
+     ],
+     "soundWhileWorking": 6,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 1.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 2,
+     "theFaultsSeconds": 2
+    },
+    "sheetDone": {
+     "words": "i 12:26 AM Camera 1 of 9: Lobby Mothina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 53.5
+    },
+    "creatures": [
+     {
+      "id": "listener",
+      "mode": "patrol",
+      "room": "hall",
+      "far": 26.78
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J10",
+   "setting": "desktop",
+   "what": "J10, The fire panel faults (Lobby): starts when the night says; its effect is in the state; E held 5 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 22,
+    "stoodFor": "the Plant room breaker (J1)",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtTheStand": true,
+    "putAtSecond": 5.25,
+    "theChecksClockFrom": 6.25,
+    "starts": {
+     "fault": "J10",
+     "at": 40.25,
+     "searchSaid": 40.25,
+     "sound": [
+      "J10"
+     ],
+     "room": "lobby",
+     "holdSeconds": 5,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "fireDoors": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": true,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "a ORS “ret, Be 8 OC 12:20 AM =s-« Camera 1 of 9: Lobby Broken: The fire panel faults (Lobby)",
+     "namesIt": true,
+     "t": 40.75,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 41
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 41.25,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 166,
+     "firstStepAfter": 41.5,
+     "playerAfter": [
+      26.95,
+      39.05
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Hold silence, then reset (5.0 s)",
+    "pictureAtTheFault": {
+     "t": 41.25,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 41.5,
+     "stoppedAt": 41.75,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 47,
+     "heldSeconds": 4.5,
+     "wantedSeconds": 5,
+     "feetStill": true,
+     "sound": [
+      "J10"
+     ],
+     "soundWhileWorking": 18,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 4.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 5,
+     "theFaultsSeconds": 5
+    },
+    "sheetDone": {
+     "words": "NS an Ree i i ee a ee, = 12:23 AM Camera 1 of 9: Lobby MNothina broken richt now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 47.5
+    },
+    "creatures": [
+     {
+      "id": "listener",
+      "mode": "patrol",
+      "room": "corridor",
+      "far": 42.5
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J11",
+   "setting": "desktop",
+   "what": "J11, The cameras drop out (Security office): starts when the night says; its effect is in the state; E held 8 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the Plant room breaker (J1)",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtTheStand": true,
+    "putAtSecond": 5.75,
+    "theChecksClockFrom": 6,
+    "starts": {
+     "fault": "J11",
+     "at": 52.75,
+     "searchSaid": 52.75,
+     "sound": [
+      "J11"
+     ],
+     "room": "office",
+     "holdSeconds": 8,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "camerasOut": true
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": true,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "12:26 AM Camera 1 of 9: Lobby Broken: The cameras drop out (Security office)",
+     "namesIt": true,
+     "t": 53.25,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 53.5
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 53.75,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 216,
+     "firstStepAfter": 54,
+     "playerAfter": [
+      25.15,
+      36.95
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Restart the recorder and wait for it to boot (8.0 s)",
+    "pictureAtTheFault": {
+     "t": 53.75,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 54,
+     "stoppedAt": 54.25,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 62.5,
+     "heldSeconds": 7.5,
+     "wantedSeconds": 8,
+     "feetStill": true,
+     "sound": [
+      "J11"
+     ],
+     "soundWhileWorking": 30,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 7.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 8,
+     "theFaultsSeconds": 8
+    },
+    "sheetDone": {
+     "words": "a 12:31 AM Camera 1 of 9: Lobby Mothina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 63
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "hall",
+      "far": 27.64
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J12",
+   "setting": "desktop",
+   "what": "J12, A tap is left running (Restrooms): starts when the night says; its effect is in the state; E held 2 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 33,
+    "stoodFor": "the Plant room breaker (J1)",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtTheStand": true,
+    "putAtSecond": 5,
+    "theChecksClockFrom": 5.75,
+    "starts": {
+     "fault": "J12",
+     "at": 33,
+     "searchSaid": 33,
+     "sound": [
+      "J12"
+     ],
+     "room": "rest",
+     "holdSeconds": 2,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "water": [
+       "rest",
+       "lobby"
+      ]
+     },
+     "state": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "rest",
+       "lobby"
+      ],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "eT ei PA IE ERR Eel ie ATS Pi eS ee = 12:16 AM =—s-—« Camera 1 of 9: Lobby Broken: A tap is left running (Restrooms)",
+     "namesIt": true,
+     "t": 33.5,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 33.75
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 34,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 137,
+     "firstStepAfter": 34.25,
+     "playerAfter": [
+      37.75,
+      36.45
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Turn the tap off (2.0 s)",
+    "pictureAtTheFault": {
+     "t": 34,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 34.25,
+     "stoppedAt": 34.5,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 36.75,
+     "heldSeconds": 1.5,
+     "wantedSeconds": 2,
+     "feetStill": true,
+     "sound": [
+      "J12"
+     ],
+     "soundWhileWorking": 6,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 1.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 2,
+     "theFaultsSeconds": 2
+    },
+    "sheetDone": {
+     "words": "aa a a a aaa 12:18 AM =s- Camera 1 of 9: Lobby Mothina broken riaht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "t": 37.25
+    },
+    "creatures": [
+     {
+      "id": "statue",
+      "mode": "patrol",
+      "room": "armour",
+      "far": 20.89
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "J5-pull",
+   "setting": "desktop",
+   "what": "extra, mine and the lead's: with the Listener awake and the player at the start desk, the roller door alarm brings the Listener into a room the state names as pulled, within 60 s; in the same night with the alarm kept from breaking it is not in one of those rooms at that second",
+   "result": "PASS",
+   "measured": {
+    "withTheAlarm": "below",
+    "withoutTheAlarm": {
+     "set": true,
+     "faultsBrokenByThen": [],
+     "pull": [],
+     "atSecond": 60.25,
+     "listener": {
+      "room": "lobby",
+      "mode": "patrol",
+      "x": 26.58,
+      "z": 32.11
+     },
+     "roomsItWentThrough": [
+      {
+       "t": 47.5,
+       "room": "hall",
+       "mode": "patrol"
+      },
+      {
+       "t": 58.75,
+       "room": "lobby",
+       "mode": "patrol"
+      }
+     ],
+     "metresFromWhereItWasWithTheAlarm": 26.8,
+     "sameWakeSecond": true
+    },
+    "pullProven": true,
+    "seed": 3,
+    "wait": 1,
+    "alarmAt": 47.5,
+    "pullNames": [
+     "dock",
+     "storage",
+     "corridor"
+    ],
+    "listenerAtTheAlarm": {
+     "awake": true,
+     "room": "hall",
+     "mode": "patrol"
+    },
+    "cameAt": 60.25,
+    "secondsAfterTheAlarm": 12.75,
+    "room": "corridor",
+    "mode": "patrol",
+    "roomsItWentThrough": [
+     {
+      "t": 47.5,
+      "room": "hall",
+      "mode": "patrol"
+     },
+     {
+      "t": 53.5,
+      "room": "armour",
+      "mode": "patrol"
+     },
+     {
+      "t": 60.25,
+      "room": "corridor",
+      "mode": "patrol"
+     }
+    ],
+    "playerStayedAt": [
+     23,
+     37.4
+    ],
+    "tries": 1
+   },
+   "commit": "905c656"
+  },
+  {
+   "kind": "faults",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the faults",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "905c656"
   }
  ],
  "run": {
@@ -100279,7 +103818,7 @@
     "J11": 5,
     "J12": 33
    },
-   "commit": "8956b3a",
+   "commit": "905c656",
    "pass": 14,
    "fail": 0,
    "notTested": 0
