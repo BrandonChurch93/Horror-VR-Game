@@ -2,7 +2,8 @@
  "what": "Made out from inside the 23 hiding spots, flashlight off, the night held. Each stand-in is stood 3 m and 6 m off along the view the game leaves the player with; the picture with it is laid on the picture without it, in the band 14, 20, 82, 88 of the picture.",
  "madeBy": "the night builder, Dec 13",
  "builds": {
-  "c1d46ec": "the twenty spots other than H15, H16, H21"
+  "c1d46ec": "the twenty spots other than H15, H16, H21",
+  "b094f0d": "H15, H16 and H21 (the build that has rooms-b-25): run on team/night 227789e, its merge of b094f0d: the tree of b094f0d and the two files of this record"
  },
  "checkersLine": "squares >= 12 and by >= 16",
  "fields": {
@@ -83,6 +84,30 @@
   {
    "build": "c1d46ec",
    "command": "node tools/madeout.mjs --hides H23 --at 3 --place 36.5,33.1 --hold --tag hand-H23-6 --tier quest"
+  },
+  {
+   "build": "b094f0d",
+   "command": "node tools/madeout.mjs --hides H15,H16,H21 --hold --tag three-held --tier desktop"
+  },
+  {
+   "build": "b094f0d",
+   "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag hand2-H16-3 --tier desktop"
+  },
+  {
+   "build": "b094f0d",
+   "command": "node tools/madeout.mjs --hides H15,H16,H21 --hold --tag three-held --tier quest"
+  },
+  {
+   "build": "b094f0d",
+   "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag hand2-H16-3 --tier quest"
+  },
+  {
+   "build": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+   "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier desktop"
+  },
+  {
+   "build": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+   "command": "node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier quest"
   }
  ],
  "rows": [
@@ -4249,8 +4274,21 @@
    "room": "hall",
    "who": "statue",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 30,
+   "by": 42.4,
+   "darker": 19,
+   "madeOut": true,
+   "there": 855,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4259,8 +4297,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 477,
+   "by": 25.5,
+   "darker": 16,
+   "madeOut": true,
+   "there": 2474,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4269,8 +4320,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 114,
+   "by": 36.1,
+   "darker": 0,
+   "madeOut": true,
+   "there": 419,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4279,8 +4343,21 @@
    "room": "hall",
    "who": "statue",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 17,
+   "by": 33.9,
+   "darker": 13,
+   "madeOut": true,
+   "there": 206,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4289,8 +4366,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 1789,
+   "by": 29.4,
+   "darker": 7,
+   "madeOut": true,
+   "there": 3409,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4299,8 +4389,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 23,
+   "by": 34.4,
+   "darker": 14,
+   "madeOut": true,
+   "there": 96,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4309,8 +4412,21 @@
    "room": "hall",
    "who": "statue",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 31,
+   "by": 45.8,
+   "darker": 19,
+   "madeOut": true,
+   "there": 900,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4319,8 +4435,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 779,
+   "by": 22.8,
+   "darker": 16,
+   "madeOut": true,
+   "there": 2630,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4329,8 +4458,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 3,
+   "at": [
+    22.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 131,
+   "by": 36.1,
+   "darker": 0,
+   "madeOut": true,
+   "there": 424,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4339,8 +4481,21 @@
    "room": "hall",
    "who": "statue",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 18,
+   "by": 35.8,
+   "darker": 13,
+   "madeOut": true,
+   "there": 223,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4349,8 +4504,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 1910,
+   "by": 31.4,
+   "darker": 6,
+   "madeOut": true,
+   "there": 3702,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H15",
@@ -4359,8 +4527,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 6,
+   "at": [
+    25.2,
+    28.4
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 25,
+   "by": 35.4,
+   "darker": 13,
+   "madeOut": true,
+   "there": 99,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4369,8 +4550,29 @@
    "room": "hall",
    "who": "statue",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 498,
+   "by": 19.1,
+   "darker": 492,
+   "madeOut": true,
+   "there": 933,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4379,8 +4581,29 @@
    "room": "hall",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 225,
+   "by": 34.7,
+   "darker": 7,
+   "madeOut": true,
+   "there": 1156,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4389,8 +4612,29 @@
    "room": "hall",
    "who": "listener",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 132,
+   "by": 34.7,
+   "darker": 0,
+   "madeOut": true,
+   "there": 415,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4399,8 +4643,22 @@
    "room": "hall",
    "who": "statue",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "madeOut": false,
+   "there": 0,
+   "nothingOfItInThePicture": true,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": false
   },
   {
    "hide": "H16",
@@ -4409,8 +4667,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 405,
+   "by": 20.8,
+   "darker": 0,
+   "madeOut": true,
+   "there": 1560,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4419,8 +4690,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "madeOut": false,
+   "there": 12,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4429,8 +4713,29 @@
    "room": "hall",
    "who": "statue",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 417,
+   "by": 17.2,
+   "darker": 406,
+   "madeOut": true,
+   "there": 940,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4439,8 +4744,29 @@
    "room": "hall",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 261,
+   "by": 32.5,
+   "darker": 6,
+   "madeOut": true,
+   "there": 1152,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4449,8 +4775,29 @@
    "room": "hall",
    "who": "listener",
    "metres": 3,
+   "at": [
+    37.84,
+    16.9
+   ],
+   "degreesOff": 0,
+   "givenByHand": true,
+   "metresFromTheSpot": 3,
+   "freeFloor": true,
+   "clearLineFromTheWayIn": false,
+   "stood": true,
+   "heldAt": 40,
+   "squares": 172,
+   "by": 32.3,
+   "darker": 0,
+   "madeOut": true,
+   "there": 417,
+   "theToolsOwnPlace": {
+    "error": "no free place with a clear line from the way in within 40 degrees of the view"
+   },
+   "why": "no free place 3 m off has a clear line from the way in: the view is through the diorama's front; this place is straight ahead along the view",
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4459,8 +4806,22 @@
    "room": "hall",
    "who": "statue",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "madeOut": false,
+   "there": 0,
+   "nothingOfItInThePicture": true,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": false
   },
   {
    "hide": "H16",
@@ -4469,8 +4830,21 @@
    "room": "hall",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 472,
+   "by": 22.5,
+   "darker": 0,
+   "madeOut": true,
+   "there": 1810,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H16",
@@ -4479,8 +4853,21 @@
    "room": "hall",
    "who": "listener",
    "metres": 6,
+   "at": [
+    39.67,
+    19.9
+   ],
+   "degreesOff": -25,
+   "stood": true,
+   "heldAt": 80,
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "madeOut": false,
+   "there": 13,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H17",
@@ -5693,8 +6080,21 @@
    "room": "lobby",
    "who": "statue",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 25,
+   "by": 23.6,
+   "darker": 3,
+   "madeOut": true,
+   "there": 752,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5703,8 +6103,21 @@
    "room": "lobby",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 235,
+   "by": 33.8,
+   "darker": 0,
+   "madeOut": true,
+   "there": 990,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5713,8 +6126,21 @@
    "room": "lobby",
    "who": "listener",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 116,
+   "by": 43.1,
+   "darker": 0,
+   "madeOut": true,
+   "there": 394,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5723,8 +6149,21 @@
    "room": "lobby",
    "who": "statue",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 8,
+   "by": 22.7,
+   "darker": 0,
+   "madeOut": false,
+   "there": 214,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5733,8 +6172,21 @@
    "room": "lobby",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 1210,
+   "by": 30.5,
+   "darker": 0,
+   "madeOut": true,
+   "there": 2711,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5743,8 +6195,21 @@
    "room": "lobby",
    "who": "listener",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 16,
+   "by": 40.3,
+   "darker": 0,
+   "madeOut": true,
+   "there": 98,
    "tier": "desktop",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5753,8 +6218,21 @@
    "room": "lobby",
    "who": "statue",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 27,
+   "by": 25,
+   "darker": 2,
+   "madeOut": true,
+   "there": 865,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5763,8 +6241,21 @@
    "room": "lobby",
    "who": "lamp",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 249,
+   "by": 33.7,
+   "darker": 0,
+   "madeOut": true,
+   "there": 984,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5773,8 +6264,21 @@
    "room": "lobby",
    "who": "listener",
    "metres": 3,
+   "at": [
+    30.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 205,
+   "by": 32.2,
+   "darker": 0,
+   "madeOut": true,
+   "there": 410,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5783,8 +6287,21 @@
    "room": "lobby",
    "who": "statue",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 9,
+   "by": 23.8,
+   "darker": 0,
+   "madeOut": false,
+   "there": 232,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5793,8 +6310,21 @@
    "room": "lobby",
    "who": "lamp",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 1351,
+   "by": 31.9,
+   "darker": 0,
+   "madeOut": true,
+   "there": 2946,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H21",
@@ -5803,8 +6333,21 @@
    "room": "lobby",
    "who": "listener",
    "metres": 6,
+   "at": [
+    27.4,
+    35.85
+   ],
+   "degreesOff": 0,
+   "stood": true,
+   "heldAt": 120,
+   "squares": 19,
+   "by": 38.4,
+   "darker": 0,
+   "madeOut": true,
+   "there": 99,
    "tier": "quest",
-   "notTaken": "asked on the build that has rooms-b-25; comes after"
+   "madeOn": "b094f0d",
+   "inThePicture": true
   },
   {
    "hide": "H22",
@@ -6697,9 +7240,26 @@
     "room": "hall",
     "who": "statue",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 502,
+    "by": 19.1,
+    "darker": 497,
+    "madeOut": true,
+    "there": 937,
     "tier": "desktop",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
@@ -6708,9 +7268,26 @@
     "room": "hall",
     "who": "lamp",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 226,
+    "by": 34.5,
+    "darker": 8,
+    "madeOut": true,
+    "there": 1155,
     "tier": "desktop",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
@@ -6719,9 +7296,26 @@
     "room": "hall",
     "who": "listener",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 131,
+    "by": 34.8,
+    "darker": 0,
+    "madeOut": true,
+    "there": 412,
     "tier": "desktop",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
@@ -6800,9 +7394,26 @@
     "room": "hall",
     "who": "statue",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 420,
+    "by": 17.2,
+    "darker": 409,
+    "madeOut": true,
+    "there": 939,
     "tier": "quest",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
@@ -6811,9 +7422,26 @@
     "room": "hall",
     "who": "lamp",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 260,
+    "by": 32.5,
+    "darker": 6,
+    "madeOut": true,
+    "there": 1154,
     "tier": "quest",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
@@ -6822,9 +7450,26 @@
     "room": "hall",
     "who": "listener",
     "metres": 3,
-    "error": "no free place with a clear line from the way in within 40 degrees of the view",
+    "at": [
+     37.84,
+     16.9
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 172,
+    "by": 32.2,
+    "darker": 0,
+    "madeOut": true,
+    "there": 417,
     "tier": "quest",
-    "madeOn": "c1d46ec"
+    "madeOn": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
+    "why": "the same place by hand as after, to lay the two beside each other; the whole run on c1d46ec found no place for this cell",
+    "inThePicture": true
    },
    {
     "hide": "H16",
