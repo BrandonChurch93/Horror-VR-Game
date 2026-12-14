@@ -77,6 +77,33 @@ export async function surfacesFor(roomId, { base = './', res = '1k', aniso = 4, 
   return out;
 }
 
+// The surfaces of a rough room's pieces that the game shows and leaves out (data/rooms.json, `shapes`; request R272).
+// Such a piece wears the room's own rough surfaces, but it has no place on the room's baked sheet, so it cannot share
+// the room's materials: each surface its pieces wear gets a material of its own here, of the same scan and numbers,
+// which world/rooms.js then points at the room's air. parts: the surfaces the pieces wear (plaster, floor, wood, metal).
+// Gives { part: material }, made in the order given; a part the room's record names no surface for is left out (a new
+// file of a room before its record is folded: world/rooms.js then draws that part in a plain colour).
+export async function shapeSurfaces(roomId, parts, { base = './', res = '1k', aniso = 4, room } = {}) {
+  const spec = specOf(roomId, room);
+  parts = parts.filter((part) => spec[part]);
+  if (!parts.length) return {};
+  const maps = await Promise.all(parts.map((part) => Promise.all(['diff', 'nor', 'arm'].map((m) => load(base, spec[part].tex, m, res, aniso)))));
+  const out = {};
+  parts.forEach((part, i) => {
+    const s = spec[part], [diff, nor, arm] = maps[i];
+    const m = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(s.tint ?? '#ffffff').multiplyScalar(s.gain ?? 1), map: s.plain ? null : diff,
+      normalMap: nor, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
+      roughnessMap: arm, roughness: s.rough ?? 1,
+      metalnessMap: s.solid ? null : arm, metalness: s.metal ?? 0,
+      aoMap: arm, aoMapIntensity: 1,
+    });
+    m.name = `${roomId}_pieces_${part}`;
+    out[part] = m;
+  });
+  return out;
+}
+
 // One surface of a loose prop (data/materials.json, "props"). A surface with no `tex` is a plain colour.
 // solid: the metal number stands alone (the scan's own metal channel is left out: it is zero for stone and wood).
 // Each call gives a new material, because a prop's material is pointed at the air of the room it stands in.

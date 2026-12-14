@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
-import { surfacesFor, fetchSurfaces } from './materials.js';
+import { surfacesFor, fetchSurfaces, shapeSurfaces } from './materials.js';
+import { airLit } from './air.js';
 import { floorLit, ownStandIns } from '../core/play.js';
 import MAP from '../../data/map.json';
 
@@ -121,6 +122,47 @@ function cutSheet(geo, rects, low) {
   return out;
 }
 
+// A room's pieces that the game shows and leaves out (request R272, ruled Dec 13: such a piece "stays out of the bake
+// and stands as a body of its own beside the room"). The room's file holds each part of such a piece as a mesh of its
+// own, <room>_<shape>__<part>, with no place on the light sheet; the room's record lists them (data/rooms.json,
+// `shapes`: each piece with its parts), and a piece the record names must be in the file.
+// Here such a mesh is a child of its room like any other part, so it is left out with its room when the room is behind
+// walls and is hidden from a camera's picture with it. What is different about it:
+//   - its material is its own (materials.js, shapeSurfaces): the room's rough surface, lit from the room's air
+//     (world/air.js) and not from the baked sheet, with the same low floor of light and the same stand-in lights as
+//     the room's baked parts; the moon and the flashlight light it live and it casts its shadow in both;
+//   - it is never joined with the room's other parts (world/joined.js), so the room's joined meshes stay as they are
+//     whether it is shown or not. Shown, each of its parts is one call in the picture and one in each shadow map it
+//     casts into; left out, it is none;
+//   - showShape(room, shape, on) shows it or leaves it out. Left out, it is drawn by nothing (no picture, no shadow
+//     map, no camera's picture): it stands on a layer no camera looks at (as src/xr/index.js leaves a creature out).
+//     It is not switched by `visible`: the page sets that on every part of every room in every frame (main.js,
+//     setFlags). The loading step draws it once all the same (core/loading.js), so its program is built at the start.
+// Every piece is shown until someone leaves it out.
+const SHOWN = 1, OUT = 31;       // the layers mask of a thing that is drawn; the layer of one that is left out
+const PIECES = new Map();        // '<room>/<shape>' -> its meshes, of the rooms this page has loaded
+const HOLDS = new Set();         // the rooms this page has loaded
+// Shows (on) or leaves out (on false) the piece `shape` of the room `roomId`, by the names of the room's record.
+// Gives true when the piece is there and now stands as asked; false when this page has not loaded that room (the Film
+// setting loads no rough room), so that a night's rules may call it on every setting. A name the room does not have
+// stops with the names it has.
+export function showShape(roomId, shape, on = true) {
+  const meshes = PIECES.get(`${roomId}/${shape}`);
+  if (!meshes) {
+    if (!HOLDS.has(roomId)) return false;
+    const has = [...PIECES.keys()].filter((k) => k.startsWith(roomId + '/')).map((k) => k.slice(roomId.length + 1));
+    throw new Error(`the room ${roomId} has no piece "${shape}" to show or leave out (it has: ${has.join(', ') || 'none'})`);
+  }
+  for (const m of meshes) { m.userData.shown = !!on; if (on) m.layers.mask = SHOWN; else m.layers.set(OUT); }
+  return true;
+}
+// every such piece of the loaded rooms, with whether it is shown: [{ room, shape, parts, shown }]
+export function shapes() {
+  return [...PIECES.entries()].map(([k, meshes]) => ({ room: k.split('/')[0], shape: k.split('/')[1], parts: meshes.map((m) => m.name), shown: meshes.every((m) => m.userData.shown) }));
+}
+// tests and tools (tools/still.mjs, tools/measure.mjs)
+(globalThis.__play ??= {}).shapes = { show: showShape, list: shapes };
+
 // The baked light of a room (set one: the moon's bounce and the night sky, as irradiance / pi) rides on the second
 // UV set of its lit parts. The moon's direct light and the flashlight stay live.
 export async function loadRooms(index, base = './', { res = '1k', aniso = 4, plain = false, look, baked = true } = {}) {
@@ -143,17 +185,30 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
     inTurn(),
     Promise.all(ids.map((id) => (baked && index[id].light ? new EXRLoader().loadAsync(base + index[id].light.one) : null))),
   ]);
+  // The rooms' pieces that the game shows and leaves out are known by their meshes' names in the room's file,
+  // <room>_<shape>__<part> (so a new file of a room is drawn right before its new record is folded). Their materials
+  // are made now, after every room's own, one room after another in the order of the rooms' names and one part after
+  // another: none for a room with no such piece, so the order of every other material is the one it was.
+  const partOf = (id, name) => (name.startsWith(id + '_') ? name.slice(id.length + 1) : name);
+  const pieceSurfaces = [];
+  for (const [i, id] of ids.entries()) {
+    const wears = new Set();
+    files[i].scene.traverse((o) => { const part = o.isMesh ? partOf(id, o.name) : ''; if (part.includes('__')) wears.add(part.slice(part.indexOf('__') + 2)); });
+    pieceSurfaces.push(plain || !wears.size ? {} : await shapeSurfaces(id, [...wears].sort(), { base, res, aniso, room: index[id] }));
+  }
   ids.forEach((id, i) => {
     const light = lights[i];
     if (light) { light.channel = 1; light.name = `${id} baked light, set one`; }
     const room = new THREE.Group();
     room.name = id;
     room.userData.rough = !!index[id].rough;
+    HOLDS.add(id);
+    const rects = MAP.rooms.find((r) => r.id === id).rects;
     const meshes = [];
     files[i].scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     meshes.sort((a, b) => (a.name < b.name ? -1 : 1));
     for (const src of meshes) {
-      const part = src.name.startsWith(id + '_') ? src.name.slice(id.length + 1) : src.name;
+      const part = partOf(id, src.name);
       src.updateWorldMatrix(true, false);
       let geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
       if (part === 'sky') {
@@ -165,6 +220,25 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
       for (const name of ['uv', 'uv1']) {
         const uv = geo.getAttribute(name);
         if (uv) { for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k)); uv.needsUpdate = true; }
+      }
+      // a part of a piece that the game shows and leaves out: <shape>__<part>
+      const [shape, surface] = part.includes('__') ? [part.slice(0, part.indexOf('__')), part.slice(part.indexOf('__') + 2)] : [null, part];
+      if (shape) {
+        const m = new THREE.Mesh(geo, pieceSurfaces[i][surface] ?? materialFor(surface, sky));
+        if (m.material.isMeshStandardMaterial) {
+          if (index[id].rough) { floorLit(m.material, { under: true }); ownStandIns(m.material, rects, { windows: !(index[id].outside_windows > 0) }); }
+          airLit(m.material, id);
+        }
+        m.name = src.name;
+        m.userData = { part, shape, surface, room: id, flag: part, shown: true };
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.matrixAutoUpdate = false;
+        room.add(m);
+        const key = `${id}/${shape}`;
+        if (!PIECES.has(key)) PIECES.set(key, []);
+        PIECES.get(key).push(m);
+        continue;
       }
       const m = new THREE.Mesh(geo, surfaces[i][part] ?? materialFor(part, sky));
       if (light && geo.getAttribute('uv1') && m.material.isMeshStandardMaterial) {
@@ -189,5 +263,6 @@ export async function loadRooms(index, base = './', { res = '1k', aniso = 4, pla
     }
     group.add(room);
   });
-  return { group, ids };
+  for (const id of ids) for (const shape of Object.keys(index[id].shapes ?? {})) if (!PIECES.has(`${id}/${shape}`)) throw new Error(`the file of ${id} holds no part of its piece "${shape}" (data/rooms.json, \`shapes\`)`);
+  return { group, ids, showShape, shapes };
 }

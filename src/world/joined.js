@@ -11,6 +11,8 @@
 //   - for a body of which any part is hidden by anyone or has been moved since the join (a prop that falls in pieces);
 //   - for a body that is left out whole (what is behind walls), which then draws nothing at all.
 // A body with a light copy beside it (world/props.js) keeps its picture parts apart; its shadow parts are joined.
+// A room's piece that the game shows and leaves out (world/rooms.js, `userData.shape`) is never joined: it draws itself
+// while it is shown, and the room's joined meshes are the same with it and without it.
 import * as THREE from 'three';
 
 const GROUPS = ['rooms', 'props'];
@@ -83,7 +85,7 @@ function stand(mesh, body, name) {
 
 // One body: its parts, where each stood when it was joined, and the joined meshes.
 function joinBody(body, holder) {
-  const parts = body.children.filter((o) => plain(o) && !o.userData.joined);
+  const parts = body.children.filter((o) => plain(o) && !o.userData.joined && !o.userData.shape);
   if (parts.length < 2) return null;
   const j = { body, parts, at: parts.map((p) => p.matrix.clone()), picture: [], shadow: [], use: false };
   // picture: parts with one material, drawn the same way. A body with a light copy keeps its parts apart (its parts are
