@@ -7,7 +7,9 @@
   "dd7fb4c": "H1, H2, H3, H4, H7, H19, H20 and H21: the spots of the five rooms that rooms-c-19 and rooms-b-26 change (the Loading dock, Storage, the Plant room, Paintings, the Lobby): run on team/night 8ed1ae4, its merge of dd7fb4c: the tree of dd7fb4c and the two files of this record as they stood in night-26",
   "606cd11": "H5, H11, H12, H13 and H14: the spots of the three rooms that rooms-c-20, rooms-b-27 and play-36 change (the Workshop, the Armour hall, the Sculpture court): run on team/night 025b01a, its merge of 606cd11: the tree of 606cd11 with night-27 on it (the guard of R274 in src/sim/night.js, which changes nothing where the list is not empty; the limits of tools/bot.mjs; the two files of this record)",
   "4d33d90": "H3 at 3 m and H17 at 6 m, placed by the tool itself by the rules' sight: run on team/night 47c366c: 4d33d90 with the tool's change and the smoke check on top; no file of the game differs between 606cd11 and 4d33d90 but the guard of R274 in src/sim/night.js; these rows are now the before, see rowsBeforeRoomsB28AndC21",
-  "042cec7": "H3 (all six cells) and H17 at 6 m: the build that has rooms-c-21 (Storage, the wardrobe shaped) and rooms-b-28 (Antiquities, the open case doorway): run on team/night 03d2d52, its merge of 042cec7; the first run began on 3f67705, the same merge before its message was put right, the same tree"
+  "042cec7": "H3 (all six cells) and H17 at 6 m as taken on the build that has rooms-c-21 and rooms-b-28 in their own files but not yet folded into data/rooms.json: run on team/night 03d2d52, its merge of 042cec7; the first run began on 3f67705, the same merge before its message was put right, the same tree; these rows are now the rows between, see rowsOn042cec7BeforeTheFold",
+  "a7436de": "H3 (all six cells) and H17 at 6 m: the build that has the fold of Antiquities and Storage into data/rooms.json (and play-38, the lamp of R276 inside the sheeted scaffold of the Sculpture court): run on team/night dcc894f, my merge of a7436de; against a7436de the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record, and in no file of the game",
+  "a5a9fa5": "H2 (all six cells): the build that has rooms-b-29, the third night light of the Loading dock over the lane south of the delivery van: run on team/night 0248568, my merge of a5a9fa5; rooms-b-29 is in the dock's own files there (data/rooms/dock.json, public/rooms/dock.glb, dock_air.exr, dock_light.exr) and not folded into data/rooms.json"
  },
  "checkersLine": "squares >= 12 and by >= 16",
  "fields": {
@@ -258,6 +260,62 @@
   {
    "build": "042cec7",
    "command": "node tools/madeout.mjs --hides H3 --at 3 --place 14.61,9.51 --hold --tag hand5-H3-pool --tier quest"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --hold --tag own3-H3 --tier desktop"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H17 --hold --tag own3-H17 --tier desktop"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag hand6-H3-6 --tier desktop"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 14.61,9.51 --hold --tag hand6-H3-pool --tier desktop"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --hold --tag own3-H3 --tier quest"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H17 --hold --tag own3-H17 --tier quest"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag hand6-H3-6 --tier quest"
+  },
+  {
+   "build": "a7436de",
+   "command": "node tools/madeout.mjs --hides H3 --at 3 --place 14.61,9.51 --hold --tag hand6-H3-pool --tier quest"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --hold --tag dock-H2 --tier desktop"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag hand7-H2-3 --tier desktop"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag hand7-H2-6 --tier desktop"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --hold --tag dock-H2 --tier quest"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag hand7-H2-3 --tier quest"
+  },
+  {
+   "build": "a5a9fa5",
+   "command": "node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag hand7-H2-6 --tier quest"
   },
   {
    "build": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
@@ -575,24 +633,24 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 12,
-   "by": 18.3,
-   "darker": 12,
+   "squares": 22,
+   "by": 17.8,
+   "darker": 22,
    "madeOut": true,
-   "there": 57,
+   "there": 65,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 0,
-    "by": 0,
-    "there": 30,
-    "madeOut": false
+    "squares": 23,
+    "by": 19.8,
+    "there": 54,
+    "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
    "inThePicture": true
@@ -615,23 +673,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 8071,
-   "by": 29.5,
+   "squares": 8096,
+   "by": 29.3,
    "darker": 1,
    "madeOut": true,
-   "there": 10525,
+   "there": 10519,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 6117,
-    "by": 31.4,
-    "there": 9298,
+    "squares": 6095,
+    "by": 30.7,
+    "there": 9290,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -655,23 +713,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 68,
-   "by": 16.7,
+   "squares": 53,
+   "by": 17.8,
    "darker": 9,
    "madeOut": true,
-   "there": 195,
+   "there": 182,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 1,
-    "by": 12.2,
-    "there": 203,
+    "squares": 16,
+    "by": 13.4,
+    "there": 230,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -696,21 +754,21 @@
    "stood": true,
    "heldAt": 40,
    "squares": 4,
-   "by": 17.6,
+   "by": 18.6,
    "darker": 4,
    "madeOut": false,
    "there": 10,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 0,
-    "by": 0,
+    "squares": 1,
+    "by": 13.3,
     "there": 22,
     "madeOut": false
    },
@@ -736,22 +794,22 @@
    "stood": true,
    "heldAt": 40,
    "squares": 512,
-   "by": 27.2,
+   "by": 26.5,
    "darker": 0,
    "madeOut": true,
-   "there": 2472,
+   "there": 2521,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 389,
-    "by": 25.2,
-    "there": 2760,
+    "squares": 388,
+    "by": 24.4,
+    "there": 2854,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
@@ -779,18 +837,18 @@
    "by": 16.7,
    "darker": 1,
    "madeOut": true,
-   "there": 65,
+   "there": 69,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 10,
-    "by": 13,
+    "squares": 8,
+    "by": 13.1,
     "there": 40,
     "madeOut": false
    },
@@ -815,24 +873,24 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 18,
-   "by": 18.9,
-   "darker": 18,
+   "squares": 29,
+   "by": 19.1,
+   "darker": 29,
    "madeOut": true,
-   "there": 58,
+   "there": 63,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 10,
-    "by": 15.2,
-    "there": 56,
-    "madeOut": false
+    "squares": 30,
+    "by": 24.3,
+    "there": 64,
+    "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
    "inThePicture": true
@@ -855,23 +913,23 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 9349,
-   "by": 32.3,
+   "squares": 9271,
+   "by": 32,
    "darker": 1,
    "madeOut": true,
-   "there": 10635,
+   "there": 10618,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
      6.67
     ],
     "degreesOff": 35,
-    "squares": 7115,
-    "by": 34.8,
-    "there": 9638,
+    "squares": 7090,
+    "by": 33.4,
+    "there": 9627,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -895,14 +953,14 @@
    "clearLineFromTheWayIn": false,
    "stood": true,
    "heldAt": 40,
-   "squares": 77,
-   "by": 18.2,
+   "squares": 58,
+   "by": 19.7,
    "darker": 9,
    "madeOut": true,
-   "there": 198,
+   "there": 184,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      6.26,
@@ -910,8 +968,8 @@
     ],
     "degreesOff": 35,
     "squares": 130,
-    "by": 15.2,
-    "there": 219,
+    "by": 15.1,
+    "there": 236,
     "madeOut": false
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
@@ -936,13 +994,13 @@
    "stood": true,
    "heldAt": 40,
    "squares": 6,
-   "by": 18.1,
+   "by": 18.9,
    "darker": 6,
    "madeOut": false,
    "there": 10,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
@@ -950,7 +1008,7 @@
     ],
     "degreesOff": 15,
     "squares": 1,
-    "by": 13.4,
+    "by": 16.6,
     "there": 22,
     "madeOut": false
    },
@@ -976,22 +1034,22 @@
    "stood": true,
    "heldAt": 40,
    "squares": 561,
-   "by": 27.7,
+   "by": 27,
    "darker": 0,
    "madeOut": true,
-   "there": 3954,
+   "there": 3750,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 447,
-    "by": 25.3,
-    "there": 4099,
+    "squares": 438,
+    "by": 24.7,
+    "there": 4105,
     "madeOut": true
    },
    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
@@ -1019,18 +1077,18 @@
    "by": 18.4,
    "darker": 1,
    "madeOut": true,
-   "there": 67,
+   "there": 71,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "dd7fb4c",
+   "madeOn": "a5a9fa5",
    "theToolsOwnPlace": {
     "at": [
      9.6,
      6.5
     ],
     "degreesOff": 15,
-    "squares": 14,
-    "by": 14.2,
+    "squares": 12,
+    "by": 14,
     "there": 41,
     "madeOut": false
    },
@@ -1059,7 +1117,7 @@
    "there": 671,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1084,7 +1142,7 @@
    "there": 2927,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1109,7 +1167,7 @@
    "there": 599,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1138,7 +1196,7 @@
    "nothingOfItInThePicture": true,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -1170,7 +1228,7 @@
    "there": 1425,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -1203,7 +1261,7 @@
    "nothingOfItInThePicture": true,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -1232,7 +1290,7 @@
    "there": 1166,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1257,7 +1315,7 @@
    "there": 3541,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1282,7 +1340,7 @@
    "there": 620,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -1311,7 +1369,7 @@
    "nothingOfItInThePicture": true,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -1343,7 +1401,7 @@
    "there": 1776,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -1376,7 +1434,7 @@
    "nothingOfItInThePicture": true,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "theToolsOwnPlace": {
     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
    },
@@ -5265,13 +5323,13 @@
    "stood": true,
    "heldAt": 40,
    "squares": 38,
-   "by": 21.9,
+   "by": 21.8,
    "darker": 29,
    "madeOut": true,
-   "there": 309,
+   "there": 306,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -5296,7 +5354,7 @@
    "there": 2283,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -5321,7 +5379,7 @@
    "there": 86,
    "seed": 1,
    "tier": "desktop",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -5418,7 +5476,7 @@
    "there": 314,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -5443,7 +5501,7 @@
    "there": 2348,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -5468,7 +5526,7 @@
    "there": 89,
    "seed": 1,
    "tier": "quest",
-   "madeOn": "042cec7",
+   "madeOn": "a7436de",
    "inThePicture": true
   },
   {
@@ -16734,7 +16792,7 @@
   ]
  },
  "rowsOfH17At3mAtAnotherInstant": {
-  "what": "H17 at 3 m on 042cec7, as the run of H17 alone took it (seed 1, step 40); the cell of the table is of c1d46ec at seed 1, step 520, and is not taken again in its own sequence yet; kept beside the table, not part of it",
+  "what": "H17 at 3 m on 042cec7 and on a7436de, as the run of H17 alone took it (seed 1, step 40); the cell of the table is at seed 1, step 520, in its own sequence; kept beside the table, not part of it",
   "rows": [
    {
     "hide": "H17",
@@ -16878,6 +16936,1136 @@
     "seed": 1,
     "tier": "quest",
     "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 1339,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 220,
+    "by": 42.9,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1805,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 192,
+    "by": 27.2,
+    "darker": 0,
+    "madeOut": true,
+    "there": 655,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 1812,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 355,
+    "by": 34,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1742,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     48.73,
+     27
+    ],
+    "degreesOff": 40,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 278,
+    "by": 30.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 681,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true
+   }
+  ]
+ },
+ "rowsOn042cec7BeforeTheFold": {
+  "what": "H3 (all six cells) and H17 at 6 m as taken on 042cec7, which has the changed files of Storage and Antiquities but not the fold of them into data/rooms.json; the rows between the before and the after; kept for the comparison, not part of the table",
+  "rows": [
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 671,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 706,
+    "by": 33,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2927,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 191,
+    "by": 34,
+    "darker": 0,
+    "madeOut": true,
+    "there": 599,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 227,
+    "by": 20,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1425,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 1166,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1456,
+    "by": 25.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3541,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     15,
+     5.67
+    ],
+    "degreesOff": -40,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 328,
+    "by": 32.1,
+    "darker": 0,
+    "madeOut": true,
+    "there": 620,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 328,
+    "by": 20.5,
+    "darker": 0,
+    "madeOut": true,
+    "there": 1776,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": true
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     18.8,
+     7.6
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6.1,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 0,
+    "by": 0,
+    "darker": 0,
+    "madeOut": false,
+    "there": 0,
+    "nothingOfItInThePicture": true,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "theToolsOwnPlace": {
+     "error": "no free place with a clear line from the way in within 40 degrees of the view, over free floor or by the rules' sight"
+    },
+    "why": "no free place 6 m off has a clear line by the rules' sight; this place is straight ahead, 6.1 m off, behind two sheeted figures",
+    "inThePicture": false
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 38,
+    "by": 21.9,
+    "darker": 29,
+    "madeOut": true,
+    "there": 309,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1147,
+    "by": 32.6,
+    "darker": 2,
+    "madeOut": true,
+    "there": 2283,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 24,
+    "by": 27.5,
+    "darker": 9,
+    "madeOut": true,
+    "there": 86,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 54,
+    "by": 22.1,
+    "darker": 45,
+    "madeOut": true,
+    "there": 314,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1221,
+    "by": 33.4,
+    "darker": 3,
+    "madeOut": true,
+    "there": 2348,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   },
+   {
+    "hide": "H17",
+    "name": "Upright sarcophagus",
+    "kind": "shut",
+    "room": "antiq",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     44.75,
+     23.66
+    ],
+    "degreesOff": -20,
+    "placedBy": "the rules' sight from the way in: no place has a clear line over free floor",
+    "stood": true,
+    "heldAt": 40,
+    "squares": 26,
+    "by": 29.6,
+    "darker": 10,
+    "madeOut": true,
+    "there": 89,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "042cec7",
+    "inThePicture": true
+   }
+  ]
+ },
+ "rowsBeforeRoomsB29": {
+  "what": "H2 as taken on dd7fb4c, before the third night light of the Loading dock (rooms-b-29); the same places by hand, the same seed and step; kept for the comparison, not part of the table",
+  "rows": [
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 12,
+    "by": 18.3,
+    "darker": 12,
+    "madeOut": true,
+    "there": 57,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 0,
+     "by": 0,
+     "there": 30,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 8071,
+    "by": 29.5,
+    "darker": 1,
+    "madeOut": true,
+    "there": 10525,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 6117,
+     "by": 31.4,
+     "there": 9298,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 68,
+    "by": 16.7,
+    "darker": 9,
+    "madeOut": true,
+    "there": 195,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 1,
+     "by": 12.2,
+     "there": 203,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 4,
+    "by": 17.6,
+    "darker": 4,
+    "madeOut": false,
+    "there": 10,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 0,
+     "by": 0,
+     "there": 22,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 512,
+    "by": 27.2,
+    "darker": 0,
+    "madeOut": true,
+    "there": 2472,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 389,
+     "by": 25.2,
+     "there": 2760,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 30,
+    "by": 16.7,
+    "darker": 1,
+    "madeOut": true,
+    "there": 65,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 10,
+     "by": 13,
+     "there": 40,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 18,
+    "by": 18.9,
+    "darker": 18,
+    "madeOut": true,
+    "there": 58,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 10,
+     "by": 15.2,
+     "there": 56,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 9349,
+    "by": 32.3,
+    "darker": 1,
+    "madeOut": true,
+    "there": 10635,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 7115,
+     "by": 34.8,
+     "there": 9638,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     6.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 3,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 77,
+    "by": 18.2,
+    "darker": 9,
+    "madeOut": true,
+    "there": 198,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      6.26,
+      6.67
+     ],
+     "degreesOff": 35,
+     "squares": 130,
+     "by": 15.2,
+     "there": 219,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 3 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 6,
+    "by": 18.1,
+    "darker": 6,
+    "madeOut": false,
+    "there": 10,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 1,
+     "by": 13.4,
+     "there": 22,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 561,
+    "by": 27.7,
+    "darker": 0,
+    "madeOut": true,
+    "there": 3954,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 447,
+     "by": 25.3,
+     "there": 4099,
+     "madeOut": true
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
+    "inThePicture": true
+   },
+   {
+    "hide": "H2",
+    "name": "Under the delivery van",
+    "kind": "under",
+    "room": "dock",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     9.8,
+     4.95
+    ],
+    "degreesOff": 0,
+    "givenByHand": true,
+    "metresFromTheSpot": 6,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": false,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 37,
+    "by": 18.4,
+    "darker": 1,
+    "madeOut": true,
+    "there": 67,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "dd7fb4c",
+    "theToolsOwnPlace": {
+     "at": [
+      9.6,
+      6.5
+     ],
+     "degreesOff": 15,
+     "squares": 14,
+     "by": 14.2,
+     "there": 41,
+     "madeOut": false
+    },
+    "why": "the tool's own place is off the view through the slot; this is the hand-play checker's place, 6 m east",
     "inThePicture": true
    }
   ]
@@ -17232,15 +18420,193 @@
     "madeOn": "042cec7",
     "inThePicture": true,
     "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 1796,
+    "by": 41.8,
+    "darker": 1796,
+    "madeOut": true,
+    "there": 3167,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 455,
+    "by": 33.5,
+    "darker": 295,
+    "madeOut": true,
+    "there": 1652,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 142,
+    "by": 27.3,
+    "darker": 142,
+    "madeOut": true,
+    "there": 351,
+    "seed": 1,
+    "tier": "desktop",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 2200,
+    "by": 49.9,
+    "darker": 2200,
+    "madeOut": true,
+    "there": 2996,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 615,
+    "by": 32.8,
+    "darker": 397,
+    "madeOut": true,
+    "there": 1695,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
+   },
+   {
+    "hide": "H3",
+    "name": "Wardrobe",
+    "kind": "shut",
+    "room": "storage",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     14.61,
+     9.51
+    ],
+    "degreesOff": 45,
+    "givenByHand": true,
+    "metresFromTheSpot": 2.7,
+    "freeFloor": true,
+    "clearLineFromTheWayIn": true,
+    "stood": true,
+    "heldAt": 40,
+    "squares": 164,
+    "by": 33.4,
+    "darker": 164,
+    "madeOut": true,
+    "there": 450,
+    "seed": 1,
+    "tier": "quest",
+    "madeOn": "a7436de",
+    "inThePicture": true,
+    "why": "the place the headset tool takes for H3 (the hand-play checker's placesFor: 2.7 m, plus 45 degrees), asked by the lead, Dec 13, 8:25 PM MT, so that there is one pair at one place; not a cell of the table"
    }
   ]
  },
  "othersRows": [
   "From under the delivery van (H2), desktop, the hand-play checker (STATED by it as MEASURED, three runs alike, its note 1905; given to me by the lead, Dec 13, 8:12 PM MT): Statue 3 m 13 by 18, Listener 3 m 69 by 15.9, Statue 6 m 4 by 17.7, Listener 6 m 31 by 15.9. Mine on dd7fb4c, the same places: 12 by 18.3, 68 by 16.7, 4 by 17.6, 30 by 16.7. The squares agree to one; the Listener's mean differs by 0.8 and the bar of 16 lies between the two, so the Listener at 3 m and at 6 m is made out by my rows and not by the checker's. Not chased, by the lead's word.",
-  "From the wardrobe (H3), the Statue at about 3 m, the VR builder in the emulated headset (STATED by it as MEASURED, its whole run on dd7fb4c; given to me by the lead, Dec 13, 8:12 PM MT): 931 and 1,095 squares by 36.5 and 43.1, made out, at 2.7 m and 45 degrees off. Mine: 0 squares that count of 671 that differ (desktop), 0 of 1,168 (Quest setting), NO. The two are not the same place. MEASURED by a call of the hand-play checker's own placesFor (tools/play-hidestood.mjs, which the headset tool says it uses) on this map: its place is (14.61, 9.51), plus 45 degrees, where the pool of the Storage night light falls in the view; mine is (15.0, 5.67), minus 40 degrees, on the dark side, 3.86 m from it. My tool does not take (14.61, 9.51): it wants free floor 0.3 m to each side of the place, which is not there, and it tries 3 m and 6 m up to 40 degrees. My rows at the headset tool's place, by hand, on 4d33d90 (MEASURED; 2.7 m from the spot, 45 degrees off, free floor: yes; seed 1, step 40): desktop Statue 1814 (3173) by 41.8, yes; Lamplighter 498 (1656) by 32.2, yes; Listener 142 (338) by 27.3, yes. Quest setting Statue 2196 (3008) by 50.3, yes; Lamplighter 654 (1681) by 32.4, yes; Listener 163 (420) by 33.5, yes. The headset's squares are counted in a picture of 800 by 800 an eye and mine in one of 960 by 540 with the band 14, 20, 82, 88 over it, so the counts are not of one size of picture. The same again on 042cec7, which has the wardrobe shaped (rooms-c-21), the same seed and step: desktop Statue 1796 (3167) by 41.8, yes; Lamplighter 455 (1652) by 33.5, yes; Listener 142 (351) by 27.3, yes. Quest setting Statue 2200 (2996) by 49.9, yes; Lamplighter 615 (1695) by 32.8, yes; Listener 164 (450) by 33.4, yes."
+  "From the wardrobe (H3), the Statue at about 3 m, the VR builder in the emulated headset (STATED by it as MEASURED, its whole run on dd7fb4c; given to me by the lead, Dec 13, 8:12 PM MT): 931 and 1,095 squares by 36.5 and 43.1, made out, at 2.7 m and 45 degrees off. Mine: 0 squares that count of 671 that differ (desktop), 0 of 1,168 (Quest setting), NO. The two are not the same place. MEASURED by a call of the hand-play checker's own placesFor (tools/play-hidestood.mjs, which the headset tool says it uses) on this map: its place is (14.61, 9.51), plus 45 degrees, where the pool of the Storage night light falls in the view; mine is (15.0, 5.67), minus 40 degrees, on the dark side, 3.86 m from it. My tool does not take (14.61, 9.51): it wants free floor 0.3 m to each side of the place, which is not there, and it tries 3 m and 6 m up to 40 degrees. My rows at the headset tool's place, by hand, on 4d33d90 (MEASURED; 2.7 m from the spot, 45 degrees off, free floor: yes; seed 1, step 40): desktop Statue 1814 (3173) by 41.8, yes; Lamplighter 498 (1656) by 32.2, yes; Listener 142 (338) by 27.3, yes. Quest setting Statue 2196 (3008) by 50.3, yes; Lamplighter 654 (1681) by 32.4, yes; Listener 163 (420) by 33.5, yes. The headset's squares are counted in a picture of 800 by 800 an eye and mine in one of 960 by 540 with the band 14, 20, 82, 88 over it, so the counts are not of one size of picture. The same again on 042cec7, which has the wardrobe shaped (rooms-c-21), the same seed and step: desktop Statue 1796 (3167) by 41.8, yes; Lamplighter 455 (1652) by 33.5, yes; Listener 142 (351) by 27.3, yes. Quest setting Statue 2200 (2996) by 49.9, yes; Lamplighter 615 (1695) by 32.8, yes; Listener 164 (450) by 33.4, yes. And on a7436de, which has Storage folded into data/rooms.json, the same seed and step: desktop Statue 1796 (3167) by 41.8, yes; Lamplighter 455 (1652) by 33.5, yes; Listener 142 (351) by 27.3, yes. Quest setting Statue 2200 (2996) by 49.9, yes; Lamplighter 615 (1695) by 32.8, yes; Listener 164 (450) by 33.4, yes."
  ],
  "notYet": [
-  "H4, H17 at 3 m and H18: their rows are of dd7fb4c (H4) and of c1d46ec (H17 at 3 m, H18). Build 042cec7 (rooms-c-21: Storage, the wardrobe shaped; rooms-b-28: Antiquities, the open case doorway) changes their rooms; these cells are not taken again in their own sequences yet. H3 and H17 at 6 m are.",
+  "H13: its rows are of 606cd11, before the lamp inside the sheeted scaffold (R276, play-38, on build since a7436de). Not taken again yet in its own sequence (seed 1, step 400); a run of it on a7436de was begun and stopped after 5 minutes when the lead's mail of 10:52 PM MT said the dock's light is on build, because the rows of H2 come first by the lead's word; it is begun again after them.",
+  "H17 at 3 m: its row is of c1d46ec, before rooms-b-28 (Antiquities, the open case doorway). Not taken again yet in its own sequence (seed 1, step 520); it comes with the run of H13. H17 at 6 m is taken again; H17 at 3 m at another instant (seed 1, step 40) is beside the table.",
+  "H4 and H18: their rows are of dd7fb4c (H4) and of c1d46ec (H18). Builds 042cec7 and a7436de (rooms-c-21: Storage, the wardrobe shaped; rooms-b-28: Antiquities, the open case doorway; the fold of both into data/rooms.json) change their rooms; these cells are not taken again in their own sequences yet (seed 2, steps 80 and 200). H3 is.",
+  "H14: its rows are of 606cd11. Build a7436de (play-38) changes files of its room, the Sculpture court (the lamp inside the sheeted scaffold); its cells are not taken again yet (seed 2, step 160).",
+  "H1: its rows are of dd7fb4c. Build a5a9fa5 (rooms-b-29: a third night light in the Loading dock) changes files of its room; its cells are not taken again yet (seed 2, step 40). H2 is.",
   "H16 at 6 m: the tool's own place is 25 degrees off the view and the Statue is not in the picture there; a place 6 m straight ahead along the view is not taken."
  ]
 }
