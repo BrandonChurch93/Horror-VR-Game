@@ -692,6 +692,21 @@ export function installXR(o) {
         return list;
       });
     },
+    // for the check only (xr-32): where the prompt's board is in each eye's picture, worked out from where it lies and from the
+    // eye's own lens, not from the picture. For each eye: the board's left and right ends and its top and bottom as shares of the
+    // picture (across from the left, down from the top: under 0 or over 1 is outside it), and `whole`: its four corners are all in
+    // front of the eye and inside the picture. null: no prompt is up, or no headset is on. Nothing is drawn or changed.
+    promptIn: () => {
+      const m = words.boards.small.mesh; if (!m.visible || !session.presenting) return null;
+      m.updateWorldMatrix(true, false); const w = m.geometry.parameters.width / 2, h = m.geometry.parameters.height / 2, to = new THREE.Matrix4(), p = new THREE.Vector4();
+      return renderer.xr.getCamera().cameras.map((c) => {
+        to.copy(c.matrixWorld).invert().premultiply(c.projectionMatrix).multiply(m.matrixWorld);
+        const pts = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => { p.set(x, y, 0, 1).applyMatrix4(to); return { ahead: p.w > 1e-6, x: (p.x / p.w + 1) / 2, y: (1 - p.y / p.w) / 2 }; });
+        const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y), ahead = pts.every((q) => q.ahead), n = (v) => Math.round(v * 1000) / 1000;
+        return { ahead, across: ahead ? [n(Math.min(...xs)), n(Math.max(...xs))] : null, down: ahead ? [n(Math.min(...ys)), n(Math.max(...ys))] : null,
+          whole: ahead && Math.min(...xs) >= 0 && Math.max(...xs) <= 1 && Math.min(...ys) >= 0 && Math.max(...ys) <= 1 };
+      });
+    },
     // for the check only (R162): how near the parts of a creature's stand-in are to each eye, as the creature stands now. For each
     // eye: the parts the eye is inside of; the nearest any part's skin is to the eye, all round it (every triangle of every part);
     // and, on `rays` by `rays` lines through that eye's picture, how many meet a part nearer than the eye draws from (the camera's

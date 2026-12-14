@@ -7,7 +7,7 @@ import { XR } from './numbers.js';
 //
 // Comfort: a board is put down in front of the head and then stays where it is in the world. It is put down
 // again only when the player has turned or walked far enough away from it (numbers in XR.words). It never rides
-// on the head.
+// on the head. (Inside a hiding spot the prompt lies on the spot's dark shell and slides along it: see putInSpot.)
 
 const PX = 1024;                                    // the board's drawing is PX wide; its height follows its shape
 
@@ -87,7 +87,7 @@ export function makeWords({ scene }) {
     board.mesh.rotation.set(0, yaw, 0); board.mesh.scale.set(1, 1, 1);
     board.yaw = yaw; board.at = [head[0], head[2]]; board.placed = true; board.wall = -1; board.spot = -1; board.size = [n.width, n.height];
   }
-  // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell and stays there: no part of it lies in
+  // Inside a hiding spot (hide.js) the prompt lies flat on the inside of the dark shell: no part of it lies in
   // the opening, so it is never in front of a creature seen through it (the lead, Dec 13, 7:03 AM MT; Brandon: "I do not like
   // the idea of your eyes, not being able to see an enemy"). On the wall with the opening it lies in the black next to the
   // opening, past its soft edge, and always under it (the lead, Dec 13, 11:18 AM MT): the page keeps its prompt under the
@@ -96,20 +96,39 @@ export function makeWords({ scene }) {
   // is in the opening's own plane, so no lean of the head brings it in front of the opening. With the head turned to another
   // wall of the shell it lies on that wall, low in the view; a line from inside the shell through a side or the back never
   // reaches the opening. It is drawn smaller by as much as it is nearer, so the words take the same share of the view.
-  // sh: hide.js's state (place, look, room, over, under, left, right, soft).
+  // (xr-32; the lead, Dec 13, 8:12 PM MT) On its wall the board slides with the turn of the head, so that it stays under the
+  // middle of the view: Brandon walks the night in the headset, and the one line that tells him how to get out is to be whole
+  // wherever he looks. Until xr-32 it lay under the middle of the opening and stayed, and a head turned 45 degrees had one end
+  // of it outside the eye's picture. It still lies flat on the shell, in the wall's own plane (on the wall with the opening:
+  // in the black under it, past its soft edge, so no part of it is ever in the opening), and it stops at the wall's ends.
+  // Only along the wall: its height does not follow the head. The wall is the one the middle of the view falls on; it
+  // changes at the shell's corners (from the wall with the opening: 55.7 degrees of turn with the band's opening; the old
+  // rule went to the next wall at 55 degrees and came back at 35, and a board that stayed on a side wall would be cut in a
+  // head turned back to 40), and a board at a corner stays on its wall until the view's middle is `edge` metres past the
+  // corner, so that it does not jump to and fro there. On the sides and the back it slides the same way, low in the view.
+  // It moves along with the middle of the view, so to the eye it stands still under it until the wall ends. It moves
+  // nothing but itself: the view is the head's own, and the opening and the shell stay where they are in the world.
+  // sh: hide.js's state (place, look, room, over, under, left, right, soft); head: [x, y, z] on the map; yaw: the head's turn.
   const WALLS = ['front', 'left', 'back', 'right'], turnOf = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  function putInSpot(board, n, sh, yaw) {
-    const I = W.inSpot, far = XR.hide.far;
-    let k = board.wall;
-    if (k < 0 || board.spot !== sh.i || Math.abs(turnOf(yaw - (sh.look + k * Math.PI / 2))) > I.turnAway * Math.PI / 180) k = ((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4;
-    if (board.placed && board.spot === sh.i && board.wall === k) return;
-    const dist = k === 0 ? far : sh.room, s = dist / n.far, w = n.width * s, h = n.height * s;
-    let u = 0, v = n.up * s;
-    if (k === 0) v = -(sh.under + sh.soft.under + I.gap + h / 2);    // under the opening, its top edge `gap` under the end of the soft edge
-    const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a);
-    board.mesh.position.set(sh.place[0] + fx * dist + rx * u, sh.place[1] + v, sh.place[2] + fz * dist + rz * u);
-    board.mesh.rotation.set(0, a, 0); board.mesh.scale.set(s, s, 1);
-    board.yaw = a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = k; board.spot = sh.i; board.size = [w, h];
+  function putInSpot(board, n, sh, head, yaw) {
+    const I = W.inSpot, far = XR.hide.far, R = sh.room, hx = head[0] - sh.place[0], hz = head[2] - sh.place[2];
+    // wall k (0 the one with the opening, then round to the left): how far it is from the spot's place, from where to where it
+    // reaches along itself (to its own right), and where the middle of the view meets it (null: the head looks away from it)
+    const wall = (k) => {
+      const a = sh.look + k * Math.PI / 2, fx = -Math.sin(a), fz = -Math.cos(a), rx = Math.cos(a), rz = -Math.sin(a), d = turnOf(yaw - a);
+      const dist = k === 0 ? far : R, ends = k === 1 ? [-R, far] : k === 3 ? [-far, R] : [-R, R], gone = dist - (hx * fx + hz * fz);
+      const u = Math.cos(d) > 1e-3 && gone > 0 ? hx * rx + hz * rz - gone * Math.tan(d) : null;
+      return { k, a, fx, fz, rx, rz, dist, ends, u };
+    };
+    const on = (w, more) => w.u !== null && w.u >= w.ends[0] - more && w.u <= w.ends[1] + more;
+    let w = board.spot === sh.i && board.wall >= 0 ? wall(board.wall) : null;
+    if (!w || !on(w, I.edge)) w = [0, 1, 2, 3].map(wall).find((q) => on(q, 0)) ?? w ?? wall(((Math.round(turnOf(yaw - sh.look) / (Math.PI / 2)) % 4) + 4) % 4);
+    const s = w.dist / n.far, wide = n.width * s, high = n.height * s;
+    const v = w.k === 0 ? -(sh.under + sh.soft.under + I.gap + high / 2) : n.up * s;   // under the opening, its top edge `gap` under the end of the soft edge; on another wall: low in the view
+    const c = Math.min(w.ends[1] - wide / 2, Math.max(w.ends[0] + wide / 2, w.u ?? 0));  // under the middle of the view, as far as the wall goes
+    board.mesh.position.set(sh.place[0] + w.fx * w.dist + w.rx * c, sh.place[1] + v, sh.place[2] + w.fz * w.dist + w.rz * c);
+    board.mesh.rotation.set(0, w.a, 0); board.mesh.scale.set(s, s, 1);
+    board.yaw = w.a; board.at = [sh.place[0], sh.place[2]]; board.placed = true; board.wall = w.k; board.spot = sh.i; board.size = [wide, high]; board.along = c;
   }
   function keep(board, n, head, yaw) {
     if (!board.mesh.visible) return;
@@ -144,7 +163,7 @@ export function makeWords({ scene }) {
       state.prompt = prompt.lines.map((l) => l.text).join(' | '); state.promptLines = prompt.lines.map((l) => l.text);
     } else { small.mesh.visible = false; small.key = null; state.prompt = null; state.promptLines = []; }
     keep(on, screen?.long ? W.long : W.screen, head, yaw);
-    if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, yaw);
+    if (shell && small.mesh.visible) putInSpot(small, W.prompt, shell, head, yaw);
     else { if (small.spot >= 0) small.placed = false; keep(small, W.prompt, head, yaw); }      // out of the spot: in front of the head again
   }
   function hide() { big.mesh.visible = small.mesh.visible = false; big.key = small.key = null; if (wide) { wide.mesh.visible = false; wide.key = null; } state.screen = state.prompt = null; state.screenLines = []; state.promptLines = []; }

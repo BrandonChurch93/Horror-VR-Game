@@ -92,7 +92,15 @@
 //                               to the right of the middle of the view, as a player turns his head, and each stand-in is stood 3 m
 //                               away on that line (where the game stands one there): a picture of each (H2-side-left-45-170.jpg,
 //                               H2-statue-side-left-45-170.jpg), how much of each eye's picture is not black, and the squares as for
-//                               the lines. The dark shell's opening stands still in the world, so a head turned far looks at the shell
+//                               the lines. The dark shell's opening stands still in the world, so a head turned far looks at the shell.
+//                               With each turn, and once before them with the head as the game leaves it: where the prompt's board is
+//                               in each eye's picture and whether the whole of it is in the picture (the page's door promptIn, worked
+//                               out from where the board lies and the eye's lens: xr-32)
+//                               --sides 90,90>40: 40 degrees by way of 90 on the same side, as a head turns back from a side wall
+//   --prompt                    with --sides: the turns alone, for the prompt's board; no stand-in is stood on those lines. After them, with
+//                               no picture: the head at 54, 55, 56, 57 and back at 56, 55, 54 degrees to each side (the shell's corner
+//                               is at 55.7), and from 0 to 180 degrees to each side every 5 (--round 10: every 10): the wall the board
+//                               lies on and whether the whole of it is in each eye's picture, at every step
 //   --name before               the pictures go to out/work/hides-before/ and the result to out/work/xrhides-before.json
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,7 +113,9 @@ const BRIGHT = Math.max(1, +a.bright || 1), ONLY = a.only ? String(a.only).split
 const EYES = typeof a.eye === 'string' ? Object.fromEntries(a.eye.split(',').map((q) => { const [c, v] = q.split('='); return [c.trim(), +v]; })) : {};
 if (Object.values(EYES).some((v) => !(v > 0 && v < 2.5))) throw new Error('--eye wants metres, as --eye H14=1.5');
 const FAR = !!a.far;
-const SIDES = a.sides === undefined || a.sides === true ? [] : String(a.sides).split(',').map(Number).filter((v) => v > 0 && v <= 180), SIDE_M = 3;   // (--sides) degrees to each side, and how far the stand-in stands
+// (--sides) degrees to each side (as 90>40: turned that far by way of 90 on the same side), and how far the stand-in stands
+const SIDES = a.sides === undefined || a.sides === true ? [] : String(a.sides).split(',').map((q) => { const [f, t] = String(q).split('>').map(Number); return t === undefined ? { deg: f, from: null } : { deg: t, from: f }; }).filter((q) => q.deg > 0 && q.deg <= 180 && (q.from === null || (q.from > 0 && q.from <= 180))), SIDE_M = 3;
+const CORNER = [54, 55, 56, 57, 56, 55, 54], ROUND = Math.min(45, Math.max(1, +a.round || 5));   // (--prompt) the steps past a corner of the shell and back, and the step of the whole turn (--round 10), degrees
 const BAND = a.band ? String(a.band).split(',').map(Number) : null;      // a trial of another band (see --band): the game's file is not touched
 if (BAND && !(BAND.length === 4 && BAND.every(Number.isFinite))) throw new Error('--band wants four numbers, as stage.hide.band');
 const high = (v) => Math.min(2.2, Math.max(0.8, +v || 1.7));
@@ -275,9 +285,11 @@ try {
         return res;
       },
       // (--sides) the picture as it is now, and how much of each eye's picture is not black (a square brighter than 2 of 255)
-      shot: async () => { const A = await grid(); return { step: A.state.step, head: A.state.head, hide: A.state.hide, notBlack: A.eyes.map((E) => { let n = 0; for (const v of E.v) if (v > 2) n++; return +(n / E.v.length).toFixed(3); }), jpg: A.canvas.toDataURL('image/jpeg', 0.88) }; },
+      shot: async () => { const A = await grid(); return { step: A.state.step, head: A.state.head, hide: A.state.hide, prompt: { wall: A.state.words?.at?.prompt?.wall ?? null, eyes: X.promptIn?.() ?? null }, notBlack: A.eyes.map((E) => { let n = 0; for (const v of E.v) if (v > 2) n++; return +(n / E.v.length).toFixed(3); }), jpg: A.canvas.toDataURL('image/jpeg', 0.88) }; },
       // the head turned by so many degrees where it is (0: level and straight, as the game leaves it)
       turn: async (deg) => { const t = (deg * Math.PI) / 360; H.quaternion.set(0, Math.sin(t), 0, Math.cos(t)); return X.after(2); },
+      // (--prompt) the head turned by so many degrees where it is: the wall the prompt's board lies on and where it is in each eye's picture
+      promptAt: async (deg) => { const st = await window.__t.turn(deg); return { yaw: st.head.yaw, look: st.hide.look, wall: st.words?.at?.prompt?.wall ?? null, eyes: X.promptIn?.() ?? null }; },
       stand: async (x, z, look) => { H.position.set(0, window.__t.headY, 0); H.quaternion.set(0, 0, 0, 1); if (!X.place(x, z, look)) return null; return X.after(2); },
       // the left hand at a point of the map (the game's hand is at the controller's grip: it is read and the controller put right once)
       hand: async (x, z, y) => {
@@ -415,23 +427,39 @@ try {
       // (--sides) not judged, a look: the head turned to each side of the middle of the view, each stand-in 3 m away on that line
       if (SIDES.length && rec.gotIn) {
         const m = V.m, L = V.towards, ul = Math.hypot(L[0] - m.x, L[1] - m.y), u0 = [(L[0] - m.x) / ul, (L[1] - m.y) / ul]; rec.sides = [];
-        for (const deg of SIDES) for (const sg of [1, -1]) {
+        const whole = (P) => (P?.eyes ? P.eyes.map((e) => (e.whole ? 'whole' : e.ahead ? `NOT whole (${e.across.join(' to ')} across)` : 'behind the eye')).join(' | ') : 'not read');
+        { const s0 = await xr(() => window.__t.shot()), file = path.join(DIR, `${h.code}-side-none-0-${TAG}.jpg`); fs.writeFileSync(file, Buffer.from(s0.jpg.split(',')[1], 'base64'));
+          rec.rest = { headOffTheOpening: r(turnApart(s0.head.yaw, s0.hide.look), 1), prompt: s0.prompt, notBlack: s0.notBlack, picture: path.relative(ROOT, file) };
+          tell(`night ${nightNo}: ${h.code} the head as the game leaves it (${rec.rest.headOffTheOpening} off the opening): the prompt on the ${s0.prompt.wall ?? 'no'} wall, ${whole(s0.prompt)}`); }
+        for (const { deg, from } of SIDES) for (const sg of [1, -1]) {
           const q = (sg * deg * Math.PI) / 180, place = [m.x + (u0[0] * Math.cos(q) - u0[1] * Math.sin(q)) * SIDE_M, m.y + (u0[0] * Math.sin(q) + u0[1] * Math.cos(q)) * SIDE_M].map((v) => r(v));
           const to = lookAt(m.x, m.y, place[0], place[1]), by0 = ((to - in2.head.yaw + 540) % 360) - 180;
           let by = by0, tq = await xr((d) => window.__t.turn(d), by);
           if (turnApart(tq.head.yaw, to) > 2) { by = -by0; tq = await xr((d) => window.__t.turn(d), by); }
-          const side = by > 0 ? 'left' : 'right', tag = `side-${side}-${deg}-${TAG}`;   // the headset turned about its own up: more than 0 is to the left
+          if (from) { await xr((d) => window.__t.turn(d), (by * from) / deg); tq = await xr((d) => window.__t.turn(d), by); }   // by way of `from` degrees on the same side
+          const side = by > 0 ? 'left' : 'right', tag = `side-${side}-${deg}${from ? `-from-${from}` : ''}-${TAG}`;   // the headset turned about its own up: more than 0 is to the left
           const sh = await xr(() => window.__t.shot()); fs.writeFileSync(path.join(DIR, `${h.code}-${tag}.jpg`), Buffer.from(sh.jpg.split(',')[1], 'base64'));
-          const S = { degrees: deg, side, headTurnedBy: r(by, 1), place, metres: SIDE_M, freeFloor: isFree(place[0], place[1]), room: roomAt(place[0], place[1]), headOffThePlace: r(turnApart(tq.head.yaw, to), 1), headOffTheOpening: r(turnApart(tq.head.yaw, tq.hide.look), 1),
-            notBlack: sh.notBlack, picture: path.relative(ROOT, path.join(DIR, `${h.code}-${tag}.jpg`)), creatures: {} };
-          for (let i = 0; i < THEM.length; i++) {
+          const S = { degrees: deg, byWayOf: from, side, headTurnedBy: r(by, 1), place, metres: SIDE_M, freeFloor: isFree(place[0], place[1]), room: roomAt(place[0], place[1]), headOffThePlace: r(turnApart(tq.head.yaw, to), 1), headOffTheOpening: r(turnApart(tq.head.yaw, tq.hide.look), 1),
+            prompt: sh.prompt, notBlack: sh.notBlack, picture: path.relative(ROOT, path.join(DIR, `${h.code}-${tag}.jpg`)), creatures: {} };
+          for (let i = 0; i < THEM.length && !a.prompt; i++) {
             const g = await xr(([i, place, spot]) => window.__t.look(i, place, spot), [i, place, [m.x, m.y]]);
             if (g.stood !== true) { S.creatures[THEM[i].id] = { why: `the game did not stand ${THEM[i].name} there (stand gave ${JSON.stringify(g.stood)})` }; continue; }
             const file = path.join(DIR, `${h.code}-${THEM[i].id}-${tag}.jpg`); fs.writeFileSync(file, Buffer.from(g.jpg.split(',')[1], 'base64'));
             if (a.without) fs.writeFileSync(path.join(DIR, `${h.code}-${THEM[i].id}-${tag}-without.jpg`), Buffer.from(g.without.split(',')[1], 'base64'));
             S.creatures[THEM[i].id] = { drawnAt: g.drawnAt.map((v) => r(v)), drawn: g.drawn, partsLeftOut: g.parts, eyes: g.eyes, fainter: g.fainter, madeOut: g.madeOut, madeOutInBothEyes: g.madeOut.every(Boolean), theSameInstantDrawnTwice: g.twice, steps: g.steps, theNightsTime: g.rules.t, hidden: g.rules.hidden, flashlight: g.rules.flashlight, awake: g.rules.awake, picture: path.relative(ROOT, file) };
           }
-          rec.sides.push(S); tell(`night ${nightNo}: ${h.code} turned ${deg} degrees to the ${side} (the head ${S.headOffTheOpening} off the opening; not black ${S.notBlack.join(' | ')}): ${THEM.map((c) => { const e = S.creatures[c.id]; return `${c.id} ${e.eyes ? e.eyes.map((x) => `${x.changed} by ${x.meanDifference}`).join(' | ') : 'not stood'}`; }).join('; ')}`);
+          rec.sides.push(S); tell(`night ${nightNo}: ${h.code} turned ${deg} degrees to the ${side}${from ? ` by way of ${from}` : ''} (the head ${S.headOffTheOpening} off the opening; not black ${S.notBlack.join(' | ')}; the prompt on the ${S.prompt.wall ?? 'no'} wall, ${whole(S.prompt)})${a.prompt ? '' : `: ${THEM.map((c) => { const e = S.creatures[c.id]; return `${c.id} ${e.eyes ? e.eyes.map((x) => `${x.changed} by ${x.meanDifference}`).join(' | ') : 'not stood'}`; }).join('; ')}`}`);
+        }
+        // (--prompt) no picture, the door alone: the head turned step by step past a corner of the shell and back, and round from 0 to 180
+        // degrees, to each side
+        if (a.prompt) {
+          const at = async (d) => { const g = await xr((d) => window.__t.promptAt(d), d); return { degrees: Math.abs(d), headOffTheOpening: r(turnApart(g.yaw, g.look), 1), wall: g.wall, eyes: g.eyes, whole: !!g.eyes && g.eyes.every((e) => e.whole) }; };
+          rec.corner = {}; rec.round = {};
+          for (const [side, sg] of [['left', 1], ['right', -1]]) {
+            await xr(() => window.__t.turn(0)); rec.corner[side] = []; for (const d of CORNER) rec.corner[side].push(await at(sg * d));
+            await xr(() => window.__t.turn(0)); rec.round[side] = []; for (let d = 0; d <= 180; d += ROUND) rec.round[side].push(await at(sg * d));
+            tell(`night ${nightNo}: ${h.code} to the ${side}, past the corner and back: ${rec.corner[side].map((q) => `${q.degrees} ${q.wall ?? 'no'}${q.whole ? '' : ' NOT whole'}`).join(', ')}; round to 180 every ${ROUND}: whole in both eyes at ${rec.round[side].filter((q) => q.whole).length} of ${rec.round[side].length} steps`);
+          }
         }
         await xr(() => window.__t.turn(0));
       }
@@ -560,7 +588,12 @@ for (const c of THEM) {
   measure(`the eye in the spots (R250): ${es.map((e) => { const G = inn.filter((q) => q.in.eye === e); return `${e} m over the game's floor in ${G.length} (${[...new Set(G.map((q) => q.code))].join(' ')}; the head ${[...new Set(G.map((q) => q.headOverTheFloor))].join(', ')} m over the play space's floor, the rig at ${[...new Set(G.map((q) => q.in.theRig))].join(', ')} m)`; }).join('; ') || 'not read'}`
     + `${a.own ? '. With --own: the eye is the head\'s own, as before xr-28' : '. The eye is the spot\'s own height whatever the head\'s: the rules\' standing eye in a spot to stand in, their crouching eye in one to crouch in, the spot\'s own where the data or --eye gives one'}`); }
 { const T = spots.filter((q) => q.sides?.length);
-  if (T.length) measure(`(--sides) with the head turned to each side of the middle of the view, as a player turns his head, and a stand-in ${SIDE_M} m away on that line (not judged: the bar is held to the head as the game leaves it): ${T.map((q) => `${q.code}, the head ${q.headOverTheFloor} m up, the eye ${q.in.eye} m: ${q.sides.map((S) => `${S.degrees} degrees to the ${S.side} (the stand-in at ${S.place.join(', ')}, ${S.freeFloor ? 'free floor' : 'not free floor'}${S.room ? `, ${S.room}` : ''}): the head ${S.headOffTheOpening} degrees off the middle of the opening, ${S.notBlack.map((v) => Math.round(v * 100)).join(' | ')} in 100 of the eye's picture not black; ${THEM.map((c) => { const e = S.creatures[c.id]; return `${c.name} ${e?.eyes ? `${e.eyes.map((x) => `${x.changed}${x.changed ? ` by ${x.meanDifference}` : ''}`).join(' | ')}, ${e.madeOutInBothEyes ? 'made out' : 'NOT made out'}` : 'not stood by the game'}`; }).join('; ')}`).join('. ')}`).join('. ')}`); }
+  if (T.length && !a.prompt) measure(`(--sides) with the head turned to each side of the middle of the view, as a player turns his head, and a stand-in ${SIDE_M} m away on that line (not judged: the bar is held to the head as the game leaves it): ${T.map((q) => `${q.code}, the head ${q.headOverTheFloor} m up, the eye ${q.in.eye} m: ${q.sides.map((S) => `${S.degrees} degrees to the ${S.side}${S.byWayOf ? ` by way of ${S.byWayOf}` : ''} (the stand-in at ${S.place.join(', ')}, ${S.freeFloor ? 'free floor' : 'not free floor'}${S.room ? `, ${S.room}` : ''}): the head ${S.headOffTheOpening} degrees off the middle of the opening, ${S.notBlack.map((v) => Math.round(v * 100)).join(' | ')} in 100 of the eye's picture not black; ${THEM.map((c) => { const e = S.creatures[c.id]; return `${c.name} ${e?.eyes ? `${e.eyes.map((x) => `${x.changed}${x.changed ? ` by ${x.meanDifference}` : ''}`).join(' | ')}, ${e.madeOutInBothEyes ? 'made out' : 'NOT made out'}` : 'not stood by the game'}`; }).join('; ')}`).join('. ')}`).join('. ')}`); }
+{ const T = spots.filter((q) => q.sides?.length && q.rest), say = (P) => (P?.eyes ? `${P.eyes.every((e) => e.whole) ? 'whole in both eyes' : `NOT whole (${P.eyes.map((e) => (e.ahead ? `${e.across.join(' to ')}` : 'behind the eye')).join(' | ')} across the eye's picture, 0 its left edge and 1 its right)`}` : 'not read (this build has no door for it)');
+  if (T.length) measure(`(--sides) the prompt's board with the head turned, worked out from where the board lies and from each eye's lens (the emulator's eye; what a real Quest 3 shows is UNKNOWN): ${T.map((q) => `${q.code}, the eye ${q.in.eye} m: as the game leaves the head on the ${q.rest.prompt.wall ?? 'no'} wall, ${say(q.rest.prompt)}; ${q.sides.map((S) => `${S.degrees} to the ${S.side}${S.byWayOf ? ` by way of ${S.byWayOf}` : ''}: on the ${S.prompt.wall ?? 'no'} wall, ${say(S.prompt)}`).join('; ')}`).join('. ')}`); }
+{ const T = spots.filter((q) => q.corner && q.round), changes = (L) => L.slice(1).filter((q, i) => q.wall !== L[i].wall).length, eyesOf = (q) => (q.eyes ? q.eyes.map((e) => (e.whole ? 'whole' : 'NOT whole')).join(' | ') : 'not read');
+  if (T.length) measure(`(--prompt) the prompt's board past a corner of the shell and back, the head turned step by step (the wall it lies on; the left | right eye): ${T.map((q) => `${q.code}: ${['left', 'right'].map((sd) => { const C = q.corner[sd], out = C.slice(0, 4), back = C.slice(3); return `to the ${sd} ${C.map((x, i) => `${i === 4 ? 'and back ' : ''}${x.degrees} ${x.wall ?? 'no'} wall ${eyesOf(x)}`).join(', ')} (the wall changed ${changes(out)} time(s) on the way out and ${changes(back)} on the way back)`; }).join('; ')}`).join('. ')}`);
+  if (T.length) measure(`(--prompt) the prompt's board with the head turned from 0 to 180 degrees to each side, every ${ROUND} degrees (worked out from where the board lies and from each eye's lens; the emulator's eye; what a real Quest 3 shows is UNKNOWN): ${T.map((q) => `${q.code}: ${['left', 'right'].map((sd) => { const R = q.round[sd], bad = R.filter((x) => !x.whole); return `to the ${sd} whole in both eyes at ${R.length - bad.length} of ${R.length} steps${bad.length ? `, NOT whole at ${bad.map((x) => `${x.degrees} (${x.wall ?? 'no'} wall, ${eyesOf(x)})`).join(', ')}` : ''}; walls: ${R.filter((x, i) => i === 0 || x.wall !== R[i - 1].wall).map((x) => `${x.wall ?? 'no'} from ${x.degrees}`).join(', ')}`; }).join('; ')}`).join('. ')}`); }
 { const T = spots.filter((q) => q.turned);
   if (T.length) measure(`with the head turned to a stand-in that stands 30 degrees or more off the middle of the view, as a player turns his head (not judged: the bar is held to the head as the game leaves it): ${T.map((q) => `${q.code}, the head ${q.headOverTheFloor} m up (${q.place.degrees} degrees off; the head then ${q.turned.headOffTheOpening} degrees off the middle of the opening, the prompt on the ${q.turned.promptOn ?? 'no'} wall): ${THEM.map((c) => { const e = q.turned.creatures[c.id]; return e ? `${c.name} ${e.eyes.map((x) => `${x.changed} by ${x.meanDifference}`).join(' | ')}${e.madeOutInBothEyes ? ', made out' : ', NOT made out'}` : `${c.name} not drawn`; }).join('; ')}`).join('. ')}`); }
 { const inn = spots.filter((q) => q.theNightsTimeIsHeldAt), at = inn.filter((q) => q.theNightsTimeIsHeldAt.t === HELD), other = inn.filter((q) => !at.includes(q));
