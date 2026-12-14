@@ -342,6 +342,8 @@ export async function ink(ctx, png, part) {
 // (the tablet's picture has grain, which a square's mean smooths away) and a square counts as changed when its brightness
 // differs by more than `by` of 255. Gives the share of the part that changed, the box round the changed squares (parts of the
 // part, 0 to 1), and over the changed squares only: the mean and the greatest difference and the mean brightness in each picture.
+// Beside them, whatever `by` is (the lead's ruling of Dec 14, 1:38 AM MT): `strongest12`, the mean of the 12 squares that differ
+// most, `twelfth`, the twelfth of them, and `sixteenOrMore`, how many squares differ by 16 or more.
 export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
   if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
   return ctx.eye.evaluate(async ({ a, b, part, cell, by }) => {
@@ -355,13 +357,16 @@ export async function differ(ctx, pngA, pngB, part, cell = 4, by = 12) {
       return { W, H, v: out };
     };
     const A = await grid(a), B = await grid(b);
-    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0;
+    let n = 0, sum = 0, most = 0, la = 0, lb = 0, bx0 = A.W, by0 = A.H, bx1 = -1, by1 = -1, noise = 0, n16 = 0;
+    const difs = new Float64Array(A.v.length);
     for (let k = 0; k < A.v.length; k++) {
-      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif;
+      const dif = Math.abs(A.v[k] - B.v[k]); noise += dif; difs[k] = dif; if (dif >= 16) n16++;
       if (dif > by) { n++; sum += dif; most = Math.max(most, dif); la += A.v[k]; lb += B.v[k]; const x = k % A.W, y = Math.floor(k / A.W); bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
     }
     const r = (v) => +v.toFixed(1);
+    difs.sort(); const top = Array.from(difs.subarray(Math.max(0, difs.length - 12))).reverse();   // the 12 that differ most, the greatest first
     return { squares: A.v.length, squarePixels: cell, changed: n, share: +(n / A.v.length).toFixed(4), meanDifferenceOfAll: r(noise / A.v.length),
+      strongest12: top.length === 12 ? r(top.reduce((x, y) => x + y, 0) / 12) : null, twelfth: top.length === 12 ? r(top[11]) : null, sixteenOrMore: n16,
       box: n ? [bx0 / A.W, by0 / A.H, (bx1 + 1) / A.W, (by1 + 1) / A.H].map((v) => +v.toFixed(3)) : null,
       meanDifference: n ? r(sum / n) : 0, greatestDifference: r(most), brightnessInFirst: n ? r(la / n) : null, brightnessInSecond: n ? r(lb / n) : null };
   }, { a: pngA.toString('base64'), b: pngB.toString('base64'), part, cell, by });
