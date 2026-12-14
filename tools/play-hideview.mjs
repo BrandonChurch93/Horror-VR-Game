@@ -20,6 +20,12 @@
 //   band         as it is, the rows above band[0] and below band[3] are black (under 2 of 255 on average; the game's own words
 //                for E, lower down, are left out), the light begins and ends inside band[0] to band[3], and in the soft edges
 //                (band[0] to band[1], band[2] to band[3]) the share is no more than in the clear part
+// Dec 14 (first run on the Quest setting, where the witness `the set` was had for the first time: on the desktop the room's
+// light was out before its picture each time): the soft edges are judged only by a witness whose other picture has no band
+// (the dark left out; before E). The picture with `dim` set to 0 still has the band's own edges, so as it is over that picture
+// is about 1 - dim in every row with light (MEASURED 0.733 to 0.779 on H3, 0.736 to 0.771 on H4, the highest in the last row
+// with light, 4.7 of 255 over 6.05): it says how much `dim` takes off in the edges, not what the edges let through. Those
+// numbers stay in the record as `theSetInTheEdges`; they are no part of the line.
 // The measures (to 0.02; under 2 of 255) are mine, not the kit's.
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, stepsFor, say } from './play-lib.mjs';
@@ -119,6 +125,7 @@ export async function run(ctx, opt = {}) {
   const what2 = `from the config: the dark of a hiding spot is black down to ${H.band[0]} and from ${H.band[3]} hundredths of the height, and its soft edges let through no more than the clear part`;
   const how = { witnesses: 'three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)', setting: 'test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set(\'stage.hide.dim\', 0)` and back, inside the spot, nothing else touched', measure: 'mine, not the kit\'s: to 0.02; black is under 2 of 255 on a row\'s average' };
   const wit = (o) => [o.byLeavingTheDarkOut, o.byTheSet, o.byBeforeE].filter((w) => w && typeof w === 'object' && w.clear.share !== null);
+  const noBand = (o) => [o.byLeavingTheDarkOut, o.byBeforeE].filter((w) => w && typeof w === 'object' && w.clear.share !== null);   // witnesses whose other picture has no band
   const good = got.filter((o) => o.hidden && o.roomLit && o.stillLitAndInside && o.rows);
   if (!good.length || good.some((o) => !wit(o).length)) {
     const why = 'no witness could be had (neither the dark left out, nor the test-only set, nor the picture before E): ' + JSON.stringify(got);
@@ -127,8 +134,8 @@ export async function run(ctx, opt = {}) {
     line('dim', what1, good.length === got.length && good.every((o) => wit(o).every((w) => Math.abs(w.clear.share - want) <= 0.02 && w.clear.least >= want - 0.05 && w.clear.most <= want + 0.05)), { wanted: round(want, 2), spots: got, ...how });
   }
   if (!good.length) skip('band', what2, 'no picture from inside: ' + JSON.stringify(got));
-  else line('band', what2, good.length === got.length && good.every((o) => o.black.above < 2 && o.black.below < 2 && !!o.theLight && o.theLight.asHundredths[0] >= H.band[0] - 1 && o.theLight.asHundredths[1] <= H.band[3] + 1 && wit(o).every((w) => w.softEdges.most === null || w.softEdges.most <= w.clear.most + 0.02)),
-    { spots: got.map((o) => ({ spot: o.spot, rows: o.rows, black: o.black, theLight: o.theLight, softEdges: wit(o).map((w) => w.softEdges) })), ...how });
+  else line('band', what2, good.length === got.length && good.every((o) => o.black.above < 2 && o.black.below < 2 && !!o.theLight && o.theLight.asHundredths[0] >= H.band[0] - 1 && o.theLight.asHundredths[1] <= H.band[3] + 1 && noBand(o).length > 0 && noBand(o).every((w) => w.softEdges.most === null || w.softEdges.most <= w.clear.most + 0.02)),
+    { spots: got.map((o) => ({ spot: o.spot, rows: o.rows, black: o.black, theLight: o.theLight, softEdges: noBand(o).map((w) => w.softEdges), softEdgesJudgedBy: [o.byLeavingTheDarkOut?.clear ? 'the dark left out' : null, o.byBeforeE?.clear ? 'before E' : null].filter(Boolean), theSetInTheEdges: o.byTheSet?.softEdges ?? null })), ...how, softEdgesHow: 'judged only against a picture without the band (the dark left out; before E). `theSetInTheEdges` is as it is over the picture with `dim` set to 0, which has the band\'s edges too: about 1 - dim in every row, no part of the line' });
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: got.length });
   return { lines: L.lines, run: { spots: SPOTS, config: H } };
 }
