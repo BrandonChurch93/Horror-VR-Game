@@ -43,11 +43,11 @@ OWN_FURNITURE = ('corr_crates', 'cupboard_w', 'cupboard_e', 'trolley', 'cart', '
 # corridor_cart__metal, corridor_chairs__wood), not on the light sheet and not in the bake: it is neither lit by the
 # baked light nor in its way, the game lights it from the room's air, and shown it is a draw call of its own.
 SHAPES = ('trolley', 'cart', 'chairs')
-# The night's things this file shapes itself (request R286; ruled YES by the lead's mail 214 of Dec 14, 2026) are
-# the cleaning cart (the noise maker N12), the stacked chairs (N13) and the trolley (the hiding spot H9). The list
-# OWN_THINGS = ('N12', 'N13', 'H9') is NOT set yet (ruled by the lead's mail 232 of Dec 14, 2026): the builder
-# writes each code bare into the room's record and the night's rules read a record with a code, so the three lines
-# would be refused. It is set when the builder writes them as the night reads them (request R297).
+# The night's things this file shapes itself (request R286; ruled YES by the lead's mail 214 of Dec 14, 2026): the
+# cleaning cart is the noise maker N12, the stacked chairs are N13 and the trolley is the hiding spot H9. It goes
+# into the room's record (`own_things`) for the night's rules to read, each code as a record with that code (the
+# builder writes it so since request R297; back in by the lead's mails 232 and 236); it changes no built file.
+OWN_THINGS = ('N12', 'N13', 'H9')
 
 
 def pieces(R):
