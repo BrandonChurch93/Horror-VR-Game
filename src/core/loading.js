@@ -25,6 +25,8 @@ import { unseenFacts } from '../world/visible.js';
 //     the lights change: its program is then picked by whichever thing happens to come first after an instanced one,
 //     which in play is not the thing it was here (MEASURED: two shadow programs were built 74 s into a night, for
 //     'ceilings' and 'night things: noise makers', with the creature's lamp and the flashlight both on).
+// A room's piece that the game shows and leaves out (world/rooms.js) is left out by its layer and not by `visible`: it
+// is put on the drawn layer for the length of this step, so its program is built here and not when it is first shown.
 // Then everything is put back as it was found, and every shadow map that is drawn once and kept (the moon's) is asked
 // for again, because the one drawn here had things in it that are not shown in play.
 // No clock, nothing random; it draws no frame a recording keeps.
@@ -65,6 +67,7 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
   const was = [], lights = [];
   const shownAsFound = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); if (o.isLight) lights.push([o, shownAsFound(o)]); });
+  const pieces = was.filter(([o]) => o.userData.shape).map(([o]) => [o, o.layers.mask]);
   const before = { programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
   // the flashlight: the light the view switches
   const seen = (on) => { drawView({ ...view, torch: { ...view.torch, on } }, 0); return lights.map(([o]) => o.visible); };
@@ -73,6 +76,7 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
   // every thing shown; a light that comes and goes is shown in the cases whose bit names it; the other lights stay as found
   const show = (bits) => {
     for (const [o, visible] of was) { o.visible = o.isLight ? visible : true; o.frustumCulled = false; }
+    for (const [o] of pieces) o.layers.mask = 1;
     comers.forEach((o, i) => { o.visible = !!(bits & (1 << i)); });
   };
   const all = (1 << comers.length) - 1, cases = [];
@@ -102,6 +106,7 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
     renderer.renderBufferDirect = drawThing;
     unseenFacts.test(true);
     for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; }
+    for (const [o, mask] of pieces) o.layers.mask = mask;
     for (const o of kept) o.shadow.needsUpdate = true;
     small?.dispose();
   }
