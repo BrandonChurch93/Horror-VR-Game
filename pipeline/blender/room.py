@@ -93,11 +93,15 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      leaves out, turns, lays down or puts in the hand, each a model file of its own about its own
 #                      foot point, built by `--room <room> --props 1` (the room's own file and its bake are not
 #                      touched by it). What one entry holds is written at the loose props, further down.
-#   OWN_THINGS = (...) codes of the night's things of this room that the room's file shapes itself, whether in
-#                      pieces(R) or in LOOSE: a noise maker ('N7'), a hiding spot or a fault (its id), a camera, a
-#                      door of this room. The record says the list (`own_things`), for the night's rules to read
-#                      beside `own_furniture`; nothing in this builder reads it and it changes no built file.
-#                      Rough rooms only.
+#   OWN_THINGS = (...) the night's things of this room that the room's file shapes itself, whether in pieces(R) or
+#                      in LOOSE, one line a thing in the night's own format (src/game/own.js; requests R286, R297):
+#                      a bare code ('N7', 'H9', 'J5', 'C3', '<room> switch 1') or a record with a code and what the
+#                      night needs with it ({'code': 'J2', 'tell': [x, up, z], 'face': [dx, dz]},
+#                      {'code': 'fittings', 'under': 0.12}). The record says the list (`own_things`) as records: a
+#                      bare code as {'code': ...}, a record as it is, in the order of the codes. Checked here: each
+#                      code is one the map has in this room, none is a door (the night takes none) and none is
+#                      there twice; the numbers are judged by tools/ownthings.mjs. Nothing in this builder reads
+#                      the list and it changes no built file. Rough rooms only.
 # The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
 OWN = {}
 OWN_PATH = os.path.join(ROOT, 'pipeline', 'blender', 'rooms', RID + '.py')
@@ -137,16 +141,30 @@ if len(set(SHAPES)) != len(SHAPES):
 if SHAPES and 'pieces' not in OWN:
     raise SystemExit('SHAPES names %s, and the room\'s file has no pieces(R) that makes them' % ', '.join(SHAPES))
 
-# the night's things the room's file shapes itself (OWN_THINGS in its file, request R286), said in its record
-OWN_THINGS = tuple(OWN.get('OWN_THINGS', ())) if ROUGH else ()
+# the night's things the room's file shapes itself (OWN_THINGS in its file, request R286), said in its record in the
+# night's own format (src/game/own.js, ruled in mail 232 of the lead, request R297): one record a thing. A bare code
+# becomes a record with that code; a record is passed through as it is, so that a room can give `tell`, `face`, `under`.
+def _own_thing(t):
+    if isinstance(t, str):
+        return {'code': t}
+    if isinstance(t, dict) and isinstance(t.get('code'), str):
+        return dict(t)
+    raise SystemExit('OWN_THINGS: %r is neither a code nor a record with a code' % (t,))
+OWN_THINGS = tuple(_own_thing(t) for t in OWN.get('OWN_THINGS', ())) if ROUGH else ()
 if OWN_THINGS:
-    _has = sorted({str(t[k]) for name in ('noise', 'hides', 'jobs', 'cams') for t in M[name] if t.get('room') == RID for k in ('code', 'id') if k in t}
-                  | {d['code'] for d in M['doors'] if RID in (d.get('a'), d.get('b'))})
-    for _code in OWN_THINGS:
+    # the codes the night knows in this room (own.js, codesOf): its faults, cameras, noise makers and hiding spots by
+    # their code, its switches as '<room> switch <n>' in the map's order, and 'fittings' for its ceiling fittings
+    _has = sorted({str(t['code']) for name in ('noise', 'hides', 'jobs', 'cams') for t in M[name] if t.get('room') == RID and 'code' in t}
+                  | {'%s switch %d' % (RID, n + 1) for n in range(len([w for w in M['switches'] if w.get('room') == RID]))} | {'fittings'})
+    _doors = {d['code'] for d in M['doors']}
+    _codes = [t['code'] for t in OWN_THINGS]
+    for _code in _codes:
+        if _code in _doors:
+            raise SystemExit('OWN_THINGS: %r is a door, and the night takes no door from a room (a leaf is a copy the night turns; src/game/own.js)' % _code)
         if _code not in _has:
             raise SystemExit('OWN_THINGS: %r is no thing of the night in %s in data/map.json (it has: %s)' % (_code, RID, ', '.join(_has)))
-    if len(set(OWN_THINGS)) != len(OWN_THINGS):
-        raise SystemExit('OWN_THINGS names a thing twice: %s' % ', '.join(OWN_THINGS))
+    if len(set(_codes)) != len(_codes):
+        raise SystemExit('OWN_THINGS names a thing twice: %s' % ', '.join(_codes))
 
 
 def shape_of(mat):
@@ -2700,8 +2718,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry['sheet'] = LAYOUT['size']
         if SHAPE_PARTS:     # the pieces the game can show and leave out, each with its parts (request R272)
             entry['shapes'] = SHAPE_PARTS
-        if OWN_THINGS:      # the night's things the room's file shapes itself (request R286)
-            entry['own_things'] = sorted(OWN_THINGS)
+        if OWN_THINGS:      # the night's things the room's file shapes itself (requests R286, R297): records, by their codes
+            entry['own_things'] = sorted(OWN_THINGS, key=lambda t: t['code'])
     if OWN_SAYS:    # what the room's own pieces are, as its file says it (request R170)
         entry['own'] = OWN_SAYS
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file
