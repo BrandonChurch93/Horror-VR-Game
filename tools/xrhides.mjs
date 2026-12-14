@@ -500,11 +500,11 @@ try {
   if (tiles.length) {
     const sheet = await browser.newPage(); await sheet.goto('about:blank');
     const url = await sheet.evaluate(async ({ tiles, head, bright }) => {
-      const COLS = 5, TW = 320, CAP = 66, TOP = 64, rows = Math.ceil(tiles.length / COLS), c = document.createElement('canvas'); c.width = COLS * TW; c.height = TOP + rows * (TW + CAP);
+      const COLS = 5, TW = 320, CAP = 66, TOP = 30 + 17 * (head.length - 1), rows = Math.ceil(tiles.length / COLS), c = document.createElement('canvas'); c.width = COLS * TW; c.height = TOP + rows * (TW + CAP);
       const g = c.getContext('2d'); g.fillStyle = '#101010'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'top';
       const fit = (text, w) => { let t = text; while (t.length > 4 && g.measureText(t).width > w) t = t.slice(0, -2); return t === text ? t : t + '…'; };
       g.fillStyle = '#e8e8e8'; g.font = 'bold 17px sans-serif'; g.fillText(fit(head[0], c.width - 16), 8, 6);
-      g.font = '13px sans-serif'; g.fillStyle = '#b8b8b8'; g.fillText(fit(head[1], c.width - 16), 8, 28); g.fillText(fit(head[2], c.width - 16), 8, 45);
+      g.font = '13px sans-serif'; g.fillStyle = '#b8b8b8'; head.slice(1).forEach((t, i) => g.fillText(fit(t, c.width - 16), 8, 28 + 17 * i));   // each line of small print on a line of its own, so that none is cut
       for (let k = 0; k < tiles.length; k++) {
         const t = tiles[k], x = (k % COLS) * TW, y = TOP + Math.floor(k / COLS) * (TW + CAP), im = new Image(); im.src = t.url; await im.decode();
         if (bright > 1) g.filter = `brightness(${bright})`;
@@ -518,7 +518,8 @@ try {
     }, { tiles, bright: BRIGHT, head: [
       `Horror VR Game: the view from inside each hiding spot in the emulated headset, flashlight off (${tiles.length} of ${nav.hides.length} spots; left eye${BRIGHT > 1 ? `; shown ${BRIGHT} times as bright as drawn` : ', as drawn'})`,
       'In each picture the Statue\'s stand-in stands in the spot\'s view, facing the spot, at the metres said (the degrees are off the middle of the view). Under it, for each stand-in: squares that differ from the same',
-      `instant without it, by their mean difference of 255, in the eye and at the height of the head (${HEADS.join(', ')} m) that has fewer; the picture: the head ${HEADS.at(-1)} m up. Made out = ${SQUARES} squares of ${SQUARE} pixels or more, by ${MEAN} or more, in both eyes at ${HEADS.length > 1 ? 'every height' : 'that height'}. Window ${size.width} by ${size.height}; ${out.drawnFrom}; ${out.when.slice(0, 10)}.`] });
+      `instant without it, by their mean difference of 255, in the eye and at the height of the head (${HEADS.join(', ')} m) that has fewer; the picture: the head ${HEADS.at(-1)} m up.`,
+      `Made out = ${SQUARES} squares of ${SQUARE} pixels or more, by ${MEAN} or more, in both eyes at ${HEADS.length > 1 ? 'every height' : 'that height'}. Window ${size.width} by ${size.height}; ${out.drawnFrom}; ${out.when.slice(0, 10)}.`] });
     fs.writeFileSync(path.join(DIR, 'sheet.jpg'), Buffer.from(url.split(',')[1], 'base64')); out.sheet = `${DIR_REL}/sheet.jpg`;
     await sheet.close();
   }
