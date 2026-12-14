@@ -3,7 +3,7 @@
 # a lino floor, three doors (to the corridor, the Workshop and the Plant room), no window. All five pieces of its
 # furniture are shaped here (OWN_FURNITURE, pieces(R) below), each inside the map's outline and height of it and in
 # a surface the room has: the vending machine and the row of lockers (the hiding spot H6 is one of them) in the
-# painted metal, the lockers a closed carcass with plain doors, the hide's own locker left plain; the table on four
+# painted metal, the lockers a closed carcass with plain doors, the hide's own locker with one plain door; the table on four
 # legs with five chairs and the kitchenette in the oak, the kitchenette's basin in the metal; the sofa in the
 # wall's plaster. Plain shapes all: no handle, no tap, no cushion's seam.
 # The vending machine's lit panel is a part of its own (`glow`), one draw call more than the four: on its 1.4 m
@@ -17,7 +17,9 @@ MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D9'}]
 # The vending machine is the room's file's to shape (requests R160, R163): the lit thing of this room, the light a
 # figure in front of it is seen against. So is the row of lockers (the film's moment T4, ruled by the lead Dec 12,
-# 2026, 10:54 PM MT: plain locker doors; the one locker that is the hiding spot H6 stays as it is, request R169).
+# 2026, 10:54 PM MT: plain locker doors; the one locker that is the hiding spot H6 has one plain door plate over its
+# bay since the lead's rulings of Dec 13, 2026, 5:52 PM MT and 11:18 PM MT: closed, not hollow; two doors there are
+# the quality round's; request R169 stays open).
 # The table with its chairs, the kitchenette and the sofa are the large furniture of the rough pass (the lead's
 # order of kinds, Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more).
 OWN_FURNITURE = ('vending', 'staff_lockers', 'staff_table', 'kitchenette', 'sofa')
@@ -74,9 +76,12 @@ def pieces(R):
     # 1 cm of the carcass showing round it, from 0.10 m to 1.86 m up. No slats, no handles, no hinges: those are the
     # quality round's. The carcass is solid, not hollow.
     # The hiding spot H6 is one locker of the row: the game marks its way in with a frame 0.8 m wide (posts 0.4 m to
-    # each side of the spot, src/game/things.js). That width at the row's east end gets no door: its front is one
-    # plain plate in the plane the plain solid's front had, as it was. Whether that locker is hollow and has a door
-    # of its own is not ruled (request R169).
+    # each side of the spot, src/game/things.js). That width at the row's east end has ONE plain door plate, made as
+    # the row's doors are (2 cm thick, 1 cm of the carcass showing round it, from 0.10 m to 1.86 m up) but 0.8 m
+    # wide: ruled by the lead Dec 13, 2026 (5:52 PM MT: closed, not hollow, "a plain door plate as its row has";
+    # 11:18 PM MT: "one plate ... Two doors are for the quality round"). No edge of that plate looks toward the
+    # eyes' place, which stands behind its middle, so it keeps all four. Whether that locker is ever hollow and its
+    # door opens is not ruled (request R169).
     # Two things follow from the hide being a solid the player's eyes stand inside:
     # - a door's EAST edge is left out. From inside the hide every face of the row is seen from behind and so not
     #   drawn, but for a door's edge that looks east: it faces the eyes, and the nearest one stood as a dark bar in
@@ -99,7 +104,7 @@ def pieces(R):
     w = (own - x0) / n
     for i in range(n):                                                            # the plain doors
         plate(x0 + i * w + 0.01, 0.10, x0 + (i + 1) * w - 0.01, h - 0.04, 'X')
-    plate(own, 0.0, x1, h, 'y')                                                   # the hide's own locker: a plain front
+    plate(own + 0.01, 0.10, x1 - 0.01, h - 0.04, '')                              # the hide's own locker: one plain door
 
     # ---- the large furniture, as plain shapes. Every face takes its surface's texture by its place in the room
     # and not from its own corner: five chairs or six doors with the same marks would read as a pattern (seen on the
