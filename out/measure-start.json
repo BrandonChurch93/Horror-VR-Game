@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-13T21:24:11.328Z",
-  "commit": "c1374c9",
+  "when": "2026-12-14T16:30:25.876Z",
+  "commit": "fd5c5d1",
   "gpu": false,
   "rows": [
     {
@@ -9,16 +9,16 @@
       "cases": 2,
       "passes": 10,
       "programsBefore": 13,
-      "programsAtReady": 277,
-      "programsAtDawn": 277,
-      "geometriesAtReady": 157,
-      "geometriesAtDawn": 157,
-      "texturesAtReady": 55,
-      "texturesAtDawn": 55,
+      "programsAtReady": 325,
+      "programsAtDawn": 325,
+      "geometriesAtReady": 156,
+      "geometriesAtDawn": 156,
+      "texturesAtReady": 57,
+      "texturesAtDawn": 57,
       "nightEnded": true,
-      "loadingStepMs": 51765,
-      "readyMsWith": 70848,
-      "readyMsWithout": 7815,
+      "loadingStepMs": 75097,
+      "readyMsWith": 71927,
+      "readyMsWithout": 9563,
       "errors": 0,
       "cubeFacesByReady": 102,
       "underTheLoadingScreen": 102,
@@ -31,8 +31,8 @@
       "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "87d971b8ad9e635d",
-        "6ad9ca67dd946246"
+        "a09cf872be216c80",
+        "e28629a6ff5dc1ad"
       ],
       "night": {
         "night": 1,
@@ -72,16 +72,16 @@
       "cases": 2,
       "passes": 6,
       "programsBefore": 13,
-      "programsAtReady": 162,
-      "programsAtDawn": 162,
-      "geometriesAtReady": 166,
-      "geometriesAtDawn": 166,
-      "texturesAtReady": 72,
-      "texturesAtDawn": 72,
+      "programsAtReady": 190,
+      "programsAtDawn": 190,
+      "geometriesAtReady": 165,
+      "geometriesAtDawn": 165,
+      "texturesAtReady": 74,
+      "texturesAtDawn": 74,
       "nightEnded": true,
-      "loadingStepMs": 38982,
-      "readyMsWith": 59186,
-      "readyMsWithout": 9421,
+      "loadingStepMs": 33315,
+      "readyMsWith": 66687,
+      "readyMsWithout": 7608,
       "errors": 0,
       "cubeFacesByReady": 102,
       "underTheLoadingScreen": 102,
@@ -94,8 +94,8 @@
       "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "1ed81e5a8e300c96",
-        "26d8d5e1c5556f80"
+        "03a6a7da84772db3",
+        "16c5a5cb381575b2"
       ],
       "night": {
         "night": 1,
