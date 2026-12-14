@@ -64,6 +64,7 @@ for (const w of M.wallmarks) {
 const units = M.rooms.map((r) => ({ name: 'room:' + r.id, room: r.id }));
 const bodies = [];
 for (const [id, p] of Object.entries({ ...PROPS, ...STATUES }).sort(([a], [b]) => (a < b ? -1 : 1))) {
+  if (p.night) continue;   // a thing the night shows, leaves out and moves (request R286): it goes with the room it is in
   for (const at of p.place) {
     const [[bx0, , bz0], [bx1, , bz1]] = p.box;
     bodies.push({ name: `${id}@${at.code}`, room: at.room, x: at.x, z: at.z, r: Math.hypot(Math.max(-bx0, bx1), Math.max(-bz0, bz1)) + RES });

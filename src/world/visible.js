@@ -11,6 +11,8 @@
 //   - from an eye outside the floor plan.
 // The small things of a night (the group `night things`: switches, lamp fittings, fault boxes, hiding spots' frames, noise
 // makers, cameras) are in no list of units: each is left out when none of the rooms it stands on or beside is seen.
+// A placed prop that the night has moved, turned or carried into another room (world/props.js) no longer stands where its
+// own unit was reckoned for: from then on it is left out with the room it is in (`userData.room`).
 // What a unit is, in the scene: the parts of a child of the group `rooms` (its name is the room), a child of `props`
 // (its name, `<prop>@<place>`, if the table has it, else its room), and a child of `greybox` that belongs to one room.
 // The floor plan knows nothing of height, so a part that rises above its room's ceiling is never left out: the sky
@@ -60,8 +62,15 @@ function parts(g) {
       const b = bitOf.get('room:' + o.name);
       if (b) for (const part of o.children) if (!part.isLight && low(part, o.name, ROOMS[o.name]?.cover ?? 0)) list.push([part, b]);
     } else if (g.name === 'props') {
-      const b = bitOf.get(o.name) ?? bitOf.get('room:' + o.userData.room);
-      if (b && low(o, o.userData.room)) list.push([o, b]);
+      // its own unit while it stands where it was placed; else, and for a prop with no unit of its own, its room's now
+      const own = bitOf.get(o.name), home = o.userData.home ?? [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
+      const b = own ?? bitOf.get('room:' + o.userData.room);
+      const now = () => {
+        const p = o.position, q = o.quaternion;
+        if (own && p.x === home[0] && p.y === home[1] && p.z === home[2] && q.x === home[3] && q.y === home[4] && q.z === home[5] && q.w === home[6]) return own;
+        return bitOf.get('room:' + o.userData.room) ?? 0;
+      };
+      if (b && low(o, o.userData.room)) list.push([o, b, now]);
     } else if (o.userData.room) {
       const b = bitOf.get('room:' + o.userData.room);
       if (b && low(o, o.userData.room)) list.push([o, b]);
@@ -114,7 +123,7 @@ export function watchUnseen(scene) {
         continue;
       }
       if (!GROUPS.includes(g.name)) continue;
-      for (const [o, b] of parts(g)) if (!(seen & b) && o.visible) hide(o);
+      for (const [o, b, now] of parts(g)) { const bit = now ? now() : b; if (bit && !(seen & bit) && o.visible) hide(o); }
     }
     state.list = out ?? hidden;
     state.last = { cell: [cx, cz], hidden: hidden.length };
