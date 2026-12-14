@@ -23,13 +23,17 @@
 // own sight (data/sight.u8) instead, and the row says so (`placedBy`); facing the spot. Its squares are there the ones that differ by more than 2 of 255 (`there`: how many);
 // most of those are the picture's own noise, so no brightness of the figure or of what is behind it is given from inside a spot.
 // --place x,z with --hides: the creature is stood at that one place instead (given by hand; the row says so).
+// --only H8,H9 with --hides and --hold: the other spots of the list are gone into, held at their step and left again without a
+//   picture, so the spots named are held at the same step as in the whole sequence and the run is short. The file says which
+//   spots were passed so (`passedWithoutPictures`); a row is taken as of the whole sequence's instant only where a run of both
+//   kinds on one build gave the same figures (out/hides-held.md says where that was measured).
 // Record: out/madeout-hides-<tier>.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '' });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '' });
 const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
@@ -132,6 +136,8 @@ try {
     const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8')), cfg = structuredClone(rules); delete cfg._from;
     const sim = createSim(loadWorld(path.join(ROOT, 'data'), { losTable: false, keep: 200 })), left = new Set(want), plan = [];
     const given = typeof a.place === 'string' && a.place ? a.place.split(',').map(Number) : null;
+    const only = typeof a.only === 'string' && a.only ? new Set(a.only.split(',')) : null, passed = [];
+    if (only && !a.hold) throw new Error('--only needs --hold: without it a spot has no step of its own');
     for (let s = 1; s < 5000 && left.size; s++) {
       const o = Array.from(sim.openNight(cfg, null, s, {}).hideOpen), got = [...left].filter((c) => o[codes.indexOf(c)]);
       if (got.length >= Math.min(left.size, 4) || (s > 200 && got.length)) { plan.push({ seed: s, spots: got }); for (const c of got) left.delete(c); }
@@ -165,6 +171,10 @@ try {
         if (at) { if (await G(() => window.__game.night().player.flashlight)) await P.tap('KeyF'); await P.tap('KeyE'); at = await until((c) => window.__game.night().player.hidden === c, code, 15); await P.pass(0.5); }
         if (!at || (await G(() => window.__game.night().player.flashlight))) { for (const id of who) { rows.push({ hide: code, name: h.name, who: id, error: 'not hidden with the flashlight off' }); console.log(JSON.stringify(rows.at(-1))); } continue; }
         const a0 = Math.atan2(h.look[1] - h.spot[1], h.look[0] - h.spot[0]), heldAt = await hold();
+        if (only && !only.has(code)) {
+          passed.push({ hide: code, seed, heldAt }); console.log(JSON.stringify({ hide: code, passedWithoutPictures: true, heldAt }));
+          await letGo(); await P.tap('KeyE'); await until(() => { const p = window.__game.night().player; return p.hidden === null && !p.gettingOut; }, null, 15); continue;
+        }
         for (const d of dists) {
           // the place: on the middle of the view, or the nearest to it within 40 degrees, on free floor with room to stand, with a
           // clear line over free floor from the way in. Where that gives none (ruled Dec 13, 5:55 PM MT): the same places in the
@@ -201,7 +211,7 @@ try {
     }
     console.log(`MADE OUT from inside the hiding spots, flashlight off, ${a.tier}${a.hold ? ', the night held' : ''}: ` + who.map((id) => dists.map((d) => `${id} at ${d} m ${made(rows.filter((r) => r.metres === d), id)}`).join(', ')).join('; ') + (left.size ? `; no night found with ${[...left].join(', ')} open` : '')
       + (rows.some((r) => r.nothingOfItInThePicture) ? `; nothing of it in the picture: ${rows.filter((r) => r.nothingOfItInThePicture).map((r) => `${r.hide} ${r.who} ${r.metres} m`).join(', ')}` : ''));
-    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', plan, rows }, null, 1) + '\n');
+    fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, checkersLine: 'squares >= 12 and by >= 16', plan, ...(only ? { passedWithoutPictures: passed } : {}), rows }, null, 1) + '\n');
   }
 } finally { await browser.close(); await site.close(); }
 process.exit(0);
