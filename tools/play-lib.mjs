@@ -139,7 +139,11 @@ export function makeLines(kind, seedNote = '') {
 export async function tries(attempt, n = 3) {
   let last = null;
   const before = [];                                                          // what each failed try said, so that a pass at a later try still tells what failed first
-  const told = (l, k) => ({ wait: 2 ** k, error: l.error, partsFalse: l.parts ? Object.entries(l.parts).filter(([, v]) => !v).map(([p]) => p) : undefined, starts: typeof l.starts === 'string' ? l.starts : undefined });
+  const told = (l, k) => {
+    const f = l.parts ? Object.entries(l.parts).filter(([, v]) => !v).map(([p]) => p) : undefined;
+    const what = f ? Object.fromEntries(f.filter((p) => l[p] && typeof l[p] === 'object').map((p) => [p, l[p]])) : undefined;   // what the try measured for each part that was false
+    return { wait: 2 ** k, error: l.error, partsFalse: f, whatThosePartsMeasured: what && Object.keys(what).length ? what : undefined, starts: typeof l.starts === 'string' ? l.starts : undefined };
+  };
   for (let k = 0; k < n; k++) {
     try { last = await attempt(2 ** k, k); } catch (e) { last = { ok: false, error: String(e.message ?? e).split('\n')[0] }; }
     if (last.ok) return { ...last, tries: k + 1, slow: k > 0 ? 'passed only with a longer wait: a slow machine, not a fault' : undefined, earlierTries: before.length ? before : undefined };

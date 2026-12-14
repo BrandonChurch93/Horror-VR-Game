@@ -154,7 +154,7 @@ const UP = /* glsl */`
 const FINAL = /* glsl */`
   precision highp float;
   uniform sampler2D tPic, tGlow; uniform vec2 uRes;
-  uniform float uGlow, uGlowNorm, uExposure, uVignette, uGrain, uFrame, uFringe;
+  uniform float uGlow, uGlowNorm, uExposure, uVignette, uGrain, uGrainHold, uFrame, uFringe;
   varying vec2 vUv;
   ${GRADE_GLSL}
   float h13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -173,7 +173,13 @@ const FINAL = /* glsl */`
     float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
     vec3 n = vec3(h13(vec3(gl_FragCoord.xy, uFrame)), h13(vec3(gl_FragCoord.yx + 17.0, uFrame + 3.0)), h13(vec3(gl_FragCoord.xy + 41.0, uFrame + 7.0)));
     float lum = (n.x + n.y + n.z) / 3.0 - 0.5;
-    c += (vec3(lum) * 0.8 + (n - 0.5) * 0.2) * uGrain * (0.35 + 0.65 * sqrt(clamp(y, 0.0, 1.0))) * (1.0 - smoothstep(0.7, 1.0, y));
+    vec3 g = (vec3(lum) * 0.8 + (n - 0.5) * 0.2) * uGrain * (0.35 + 0.65 * sqrt(clamp(y, 0.0, 1.0))) * (1.0 - smoothstep(0.7, 1.0, y));
+    // a setting that names grainHold (tiers.<setting>.draw.grainHold): the grain moves no pixel by more than that share of
+    // its own light, up or down. Without it the grain in the darkest parts is larger than the light there and takes
+    // pixels to 0, 0, 0 (MEASURED Dec 14, 2026, the Loading dock on the desktop setting); never fully black is the rule.
+    // The same up as down, so the grain adds no light and takes none. 0: the grain as it always was (the Film setting).
+    if (uGrainHold > 0.0) { vec3 most = max(c, 0.0) * uGrainHold; g = clamp(g, -most, most); }
+    c += g;
     c = max(c, 0.0);
     c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
     c += (h13(vec3(gl_FragCoord.xy + 7.0, uFrame + 11.0)) - 0.5) / 255.0;
@@ -193,7 +199,7 @@ export function makePipeline(renderer) {
   const add = mat(ADD, { tScene: { value: null }, tAir: { value: null }, uWeight: { value: 1 }, uAirOn: { value: 1 } }, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor });
   const down = mat(DOWN, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const up = mat(UP, { tLow: { value: null }, tHigh: { value: null }, uTexel: { value: new THREE.Vector2() } });
-  const fin = mat(FINAL, { tPic: { value: null }, tGlow: { value: null }, uRes: { value: new THREE.Vector2() }, uGlow: { value: 0.05 }, uGlowNorm: { value: 1 }, uExposure: { value: 1 }, uVignette: { value: 0.3 }, uGrain: { value: 0.03 }, uFrame: { value: 0 }, uFringe: { value: 0 } });
+  const fin = mat(FINAL, { tPic: { value: null }, tGlow: { value: null }, uRes: { value: new THREE.Vector2() }, uGlow: { value: 0.05 }, uGlowNorm: { value: 1 }, uExposure: { value: 1 }, uVignette: { value: 0.3 }, uGrain: { value: 0.03 }, uGrainHold: { value: 0 }, uFrame: { value: 0 }, uFringe: { value: 0 } });
 
   // what a frame costs, in counts (counts.js): read through renderer.counts(), drawn by nothing
   const counts = installCounts(renderer);
@@ -383,7 +389,7 @@ export function makePipeline(renderer) {
       const f = fin.uniforms;
       f.tPic.value = accRT.texture; f.tGlow.value = low.texture; f.uRes.value.set(W, H);
       f.uGlow.value = look.glow; f.uGlowNorm.value = 1 / glow.length; f.uExposure.value = look.exposure;
-      f.uVignette.value = look.vignette; f.uGrain.value = look.grain; f.uFringe.value = look.fringe ?? 0; f.uFrame.value = (key % 4096) + 0.5;
+      f.uVignette.value = look.vignette; f.uGrain.value = look.grain; f.uGrainHold.value = draw.grainHold ?? 0; f.uFringe.value = look.fringe ?? 0; f.uFrame.value = (key % 4096) + 0.5;
       pass(fin, null);
     },
     dispose() { free(); air?.dispose(); },

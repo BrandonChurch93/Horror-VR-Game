@@ -343,16 +343,17 @@ def faults(setting="desktop"):
     src = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--from=")), None)
     data = json.load(open(os.path.join(ROOT, src))) if src else PLAY
     by = {l["id"]: l for l in data["lines"] if l["kind"] == "faults" and l.get("setting", "desktop") == setting}
-    cells = []; commits = set(); looks = set()
+    cells = []; commits = set(); looks = set(); sizes = set()
     for f in PLAY["things"]["faults"]["things"]:
         l = by.get(f["code"]); name = f"fault-{f['code']}-at{tag}"
         if not l or not os.path.exists(pic(name)): continue
         m = l["measured"]; commits.add(l.get("commit") or data.get("commit", "?")); looks.add((m.get("pictureAtTheFault") or {}).get("look", "?"))
-        g = Image.open(pic(name)).convert("L"); h = g.histogram(); n = sum(h)
+        im = Image.open(pic(name)); sizes.add("%d by %d" % im.size)
+        g = im.convert("L"); h = g.histogram(); n = sum(h)
         mean = round(sum(i * c for i, c in enumerate(h)) / n, 1); share = round(sum(h[17:]) / n * 100)
         cells.append({"file": pic(name), "words": f"{l['result']}. {f['code']}, {f['what']} ({f['place']}), seed {m.get('seed')}. The game's prompt: '{m.get('prompt')}'. {share} in 100 of the view is brighter than 16 of 255; mean brightness {mean} of 255."})
     make({"cols": 4, "size": 16, "title": f"Horror VR Game: the twelve faults as the player meets them ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}, drawn {' and '.join(sorted(looks))}. The player's whole view, stood at the fault by the tests' own put and facing it, before E is held; the fault is broken. PASS or FAIL is the fault's line in the check (starts, effect, the hold, the job sheet), not a mark for the picture. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, {' and '.join(sorted(sizes))}, {'commit' if len(commits) == 1 else 'commits'} {' and '.join(sorted(commits))}, drawn {' and '.join(sorted(looks))}{' (the quick way of the check: the finished rooms and the air are left out, so the walls are bare; not what a player gets)' if 'quick' in looks else ''}. The player's whole view, stood at the fault by the tests' own put and facing it, before E is held; the fault is broken. PASS or FAIL is the fault's line in the check (starts, effect, the hold, the job sheet), not a mark for the picture. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-faults" + tag)
 
 def hidesee(setting="desktop"):

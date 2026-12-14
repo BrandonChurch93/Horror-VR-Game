@@ -10,13 +10,21 @@
 //   --dist                                draw from the built site instead of src/
 //   --mode capture                        the same points through capture mode (a check that live mode's counts are the drawing path's)
 //   --detail                              each row carries the list of pictures and their computed bytes
-//   --light                               how light each standing point is with the flashlight off: mean level of the picture
+//   --light [--torch 1]                   how light each standing point is with the flashlight off (--torch 1: on): the pixels at
+//                                         0, 0, 0 and the darkest pixel's level, and the mean level of the picture
 //                                         (0 to 255) and the share of it under 2 of 255. Written to out/measure-light.json,
 //                                         with a sheet of the pictures (out/measure-light-<setting>.jpg needs python3 and Pillow)
 //   --same                                what is behind walls left out against everything drawn: the same picture, byte for byte,
 //                                         and the triangles and draw calls of each; and the parts of each body joined
 //                                         (tiers.<setting>.draw.join) against every part drawn by itself, the same way.
-//                                         Written to out/measure-same.json
+//                                         Written to out/measure-same.json. Where the two pictures differ, each pixel
+//                                         is asked whether a thing that is left out is SEEN there (it is met first on a
+//                                         line of sight through the pixel: the table is wrong, exit 1) or was let through
+//                                         a wall by the picture with everything drawn (it is met only behind something
+//                                         that is drawn, no picture from another eye shows there, and with the left-out
+//                                         things casting no shadow the bytes are the same): `throughWallOnly`, the row
+//                                         says "drawn through a wall", its bytes stay in it, the point does not end the
+//                                         run with exit 1, and the last line counts such rows (ruled in mail 231)
 //   --same --grid                         the same from the middle of every room looking four ways and from both sides of
 //                                         every door (152 points). Written to out/measure-same-grid.json
 //   --same --why                          where the two pictures differ: which of the things left out change a byte when
@@ -78,7 +86,7 @@ const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/measure.json'), '
 const SHOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
 const tiers = a.tier ? String(a.tier).split(',') : CFG.tiers;
 const [W, H] = a.size ? String(a.size).split('x').map(Number) : CFG.size;
-let points = CFG.points.map((p) => ({ fov: CFG.fov, torch: a.light ? 0 : 1, ...p }));
+let points = CFG.points.map((p) => ({ fov: CFG.fov, torch: a.torch !== undefined ? Number(a.torch) : a.light ? 0 : 1, ...p }));
 if (a.point) points = points.filter((p) => String(a.point).split(',').includes(p.id));
 if (a.search) {
   // the court (0..20 by 30..40): eyes on a grid at standing height, eight headings each
@@ -440,7 +448,7 @@ try {
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
       if (a.same) {
         // the picture with what is behind walls left out against the picture with everything drawn: every byte, and the counts of each
-        const r = await page.evaluate((why) => {
+        const r = await page.evaluate(([why, eye]) => {
           const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2'), play = globalThis.__play?.unseen, join = globalThis.__play?.joined;
           if (!play) return null;
           const shot = () => {
@@ -458,6 +466,46 @@ try {
           if (join) { join.test(false); apart = shot(); join.test(true); }
           const res = { cut: cut.f, whole: whole.f, hidden: cut.last, differs: differ(cut.px, whole.px), control: differ(cut.px, again.px),
             apart: apart && { f: apart.f, differs: differ(cut.px, apart.px), joined: cut.joined } };
+          // Where the two pictures differ, is a thing that is left out SEEN there? Lines of sight through each pixel
+          // that differs and half a pixel round it, an eighth of a pixel apart (every place a sample of the pixel can
+          // lie), against all that stands in the scene (world/visible.js, sight). A left-out thing met FIRST on one of
+          // them is seen: the table is wrong and the point fails. If none is met first and one is met BEHIND what is
+          // first on a line of every such pixel, the drawing with everything in it let that thing through a wall (a
+          // very thin face seen edge-on, on software drawing: MEASURED Dec 14, 2026, hall-arch, the spray booth's side
+          // behind the corridor's wall): the fault is in that picture, not in what is left out. The bytes stay in the row.
+          // A pixel whose first thing shows a picture drawn from another eye (a mirror, a screen) counts as seen.
+          if (res.differs.bytes && play.sight) {
+            const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, pix = [];
+            for (let p = 0; p < w * h && pix.length <= 400; p++) { const i = p * 4; if (cut.px[i] !== whole.px[i] || cut.px[i + 1] !== whole.px[i + 1] || cut.px[i + 2] !== whole.px[i + 2] || cut.px[i + 3] !== whole.px[i + 3]) pix.push([p % w, h - 1 - ((p / w) | 0)]); }
+            if (pix.length <= 400) {
+              const key = new Map(), pts = [];
+              for (const [x, y] of pix) for (let j = -4; j <= 12; j++) for (let k = -4; k <= 12; k++) { const id = (y * 8 + j) * (w * 8 + 16) + (x * 8 + k + 8); if (!key.has(id)) { key.set(id, pts.length); pts.push([x + k / 8, y + j / 8]); } }
+              const seen = play.sight(pts, [w, h], eye);
+              if (seen) {
+                const t = { pixels: pix.length, lines: pts.length, seenFirst: 0, throughWall: 0, neither: 0, first: {}, behind: {}, seen: {}, nearestGap: Infinity };
+                for (const [x, y] of pix) {
+                  let first = false, behind = false;
+                  for (let j = -4; j <= 12; j++) for (let k = -4; k <= 12; k++) {
+                    const q = seen[key.get((y * 8 + j) * (w * 8 + 16) + (x * 8 + k + 8))];
+                    if (!q) continue;
+                    if (q.firstOut || q.inner) { first = true; t.seen[q.first] = (t.seen[q.first] ?? 0) + 1; }
+                    else if (q.behind) { behind = true; t.first[q.first] = (t.first[q.first] ?? 0) + 1; t.behind[q.behind] = (t.behind[q.behind] ?? 0) + 1; if (q.behindAt - q.firstAt < t.nearestGap) t.nearestGap = q.behindAt - q.firstAt; }
+                  }
+                  if (first) t.seenFirst++; else if (behind) t.throughWall++; else t.neither++;
+                }
+                if (!Number.isFinite(t.nearestGap)) t.nearestGap = null;
+                // and it is no shadow of a thing left out: everything drawn once more, the left-out things casting none
+                // (each part by itself, since a joined shadow mesh casts for its parts): the same bytes as everything drawn
+                if (play.shade && !t.seenFirst && !t.neither) {
+                  play.test(false); join?.test(false); t.castersOff = play.shade(false);
+                  const dark = shot();
+                  play.shade(true); join?.test(true); play.test(true);
+                  t.shadowBytes = differ(dark.px, whole.px).bytes;
+                }
+                res.sight = t;
+              }
+            }
+          }
           // --why, where the two pictures differ: each thing that is left out, drawn after all by itself. The ones that
           // change a byte are the ones the picture needs; where in the picture, and what else it changes (the counts).
           if (why && res.differs.bytes && play.keep) {
@@ -473,7 +521,7 @@ try {
             const back = shot(); res.why.backToCut = differ(cut.px, back.px).bytes;
           }
           return res;
-        }, !!a.why);
+        }, [!!a.why, p.eye]);
         await page.close();
         if (!r) throw new Error('this build has no switch for what is behind walls (globalThis.__play.unseen)');
         const row = { tier, point: p.id, samePicture: r.differs.bytes === 0, bytesDifferent: r.differs.bytes, largestDifference: r.differs.largest, controlBytesDifferent: r.control.bytes,
@@ -481,6 +529,12 @@ try {
           shadowTriangles: r.cut.shadowTriangles, shadowTrianglesWhole: r.whole.shadowTriangles };
         if (r.apart) Object.assign(row, { samePictureJoined: r.apart.differs.bytes === 0, bytesDifferentJoined: r.apart.differs.bytes, joinedInPicture: r.apart.joined?.picture ?? 0, joinedInShadow: r.apart.joined?.shadow ?? 0,
           callsApart: r.apart.f.calls, shadowCalls: r.cut.shadowCalls, shadowCallsApart: r.apart.f.shadowCalls, trianglesApart: r.apart.f.triangles });
+        if (r.sight) {
+          // every pixel that differs is one the drawing let through a wall, and no left-out thing is seen: not a fault of what is left out
+          row.throughWallOnly = r.sight.seenFirst === 0 && r.sight.neither === 0 && r.sight.throughWall === r.sight.pixels && r.sight.shadowBytes === 0;
+          if (row.throughWallOnly) row.says = `drawn through a wall: ${row.bytesDifferent} bytes in ${r.sight.pixels} pixels, a far thing behind a wall that stands first on every line of sight`;
+          row.sight = r.sight;
+        }
         if (r.why) row.why = r.why;
         if (errors.length) row.errors = errors;
         rows.set(p.id, row); console.log(JSON.stringify(row));
@@ -493,15 +547,16 @@ try {
           g.renderFrame(0);
           const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
           gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-          let sum = 0, under = 0;
-          for (let i = 0; i < px.length; i += 4) { const v = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; sum += v; if (v < 2) under++; }
+          let sum = 0, under = 0, black = 0, least = 255;
+          for (let i = 0; i < px.length; i += 4) { const v = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; sum += v; if (v < 2) under++; if (v < least) least = v; if (!px[i] && !px[i + 1] && !px[i + 2]) black++; }
           g.renderFrame(0);
-          return { mean: sum / (w * h), under: under / (w * h), png: c.toDataURL('image/png') };
+          return { mean: sum / (w * h), under: under / (w * h), black, least, png: c.toDataURL('image/png') };
         });
         await page.close();
         const dir = path.join(ROOT, 'out/measure-light'); fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(dir, `${tier}-${p.id}.png`), Buffer.from(l.png.split(',')[1], 'base64'));
-        const row = { tier, point: p.id, meanLevel: +l.mean.toFixed(2), shareUnder2of255: +l.under.toFixed(4) };
+        // blackPixels: pixels at 0, 0, 0 (never fully black is the rule); darkestLevel: the least luminance of any pixel
+        const row = { tier, point: p.id, meanLevel: +l.mean.toFixed(2), shareUnder2of255: +l.under.toFixed(4), blackPixels: l.black, darkestLevel: +l.least.toFixed(2) };
         if (errors.length) row.errors = errors;
         rows.set(p.id, row); console.log(JSON.stringify(row));
         return;
@@ -569,10 +624,14 @@ try {
   if (a.same) {
     out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, and the parts of each body joined (tiers.<setting>.draw.join) against every part drawn by itself; live mode, flashlight on: the same picture byte for byte, and the counts of each';
     const file = path.join(ROOT, a.why ? 'out/measure-same-why.json' : a.grid ? 'out/measure-same-grid.json' : 'out/measure-same.json');
+    // ruled in mail 231 of the lead: a row that differs only by pixels drawn through a wall passes, and never in silence
+    const through = out.rows.filter((r) => !r.samePicture && r.throughWallOnly === true), bad = out.rows.filter((r) => !(r.samePicture || r.throughWallOnly === true) || r.samePictureJoined === false);
+    out.drawnThroughAWall = { rows: through.length, bytes: through.reduce((n, r) => n + r.bytesDifferent, 0), points: through.map((r) => `${r.tier} ${r.point}`) };
     fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
-    console.table(out.rows);
+    console.table(out.rows.map(({ sight, why, ...r }) => r));
     console.log('wrote', path.relative(ROOT, file));
-    await browser.close(); await site.close(); process.exit(out.rows.every((r) => r.samePicture && r.samePictureJoined !== false) ? 0 : 1);
+    console.log(`${out.rows.length} rows: ${out.rows.length - through.length - bad.length} the same byte for byte, ${through.length} drawn through a wall and passed (${out.drawnThroughAWall.bytes} bytes${through.length ? ': ' + out.drawnThroughAWall.points.join(', ') : ''}), ${bad.length} differ otherwise${bad.length ? ': ' + bad.map((r) => `${r.tier} ${r.point}`).join(', ') : ''}`);
+    await browser.close(); await site.close(); process.exit(bad.length ? 1 : 0);
   }
   if (a.light) {
     out.what = 'how light each standing point is with the flashlight off, live mode: mean level of the picture (0 to 255) and the share of it under 2 of 255';
