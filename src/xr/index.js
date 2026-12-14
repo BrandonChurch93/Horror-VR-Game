@@ -8,6 +8,7 @@ import { makeWords } from './words.js';
 import { makeTune } from './tune.js';
 import { makeVeil } from './veil.js';
 import { makeHide } from './hide.js';
+import { makeFix } from './fix.js';
 import { makeHeadsetProbe } from './probe.js';
 import { tick, share } from '../core/pace.js';
 import { XR, readOptions } from './numbers.js';
@@ -50,6 +51,7 @@ export function installXR(o) {
     const h = live.stage?.hide ?? {}, v = (h.byKind && h.views?.[kind]) || h, band = Array.isArray(v.band) && v.band.length === 4 && v.band.every(Number.isFinite) ? v.band : null;
     return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
   } });
+  const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   const torch = scene.children.find((c) => c.isSpotLight);   // the game's flashlight, read back by the check only
   // the probe's walk in the headset, on a probe page (R62, probe.js): there the page's loop never runs, and frame() below is never asked
@@ -64,7 +66,7 @@ export function installXR(o) {
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
   const source = makeSource({
-    input, body, hands,
+    input, body, hands, fix,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
     onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.started++; },
     // the game's own switch, the row "Flashlight off once hidden" of the tuning panel (config/rules.json, stage.hide.lightOff; R86)
@@ -110,7 +112,7 @@ export function installXR(o) {
     tierBefore = null;
     button.textContent = 'Enter VR';
     probe.stop();
-    veil.hide(); hide.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
+    veil.hide(); hide.hide(); fix.hide(); words.hide(); tune.close(); hands.reset(); visibility(null);
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
@@ -290,6 +292,7 @@ export function installXR(o) {
       if (ph === 'caught') catchOnHead(v, clock.alpha); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
+      fix.frame({ presenting: true, dt });                   // the piece a hand moves, as far as the game has counted
       flashlight(v);
       const b = body.state, w = pageWords();
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
@@ -434,6 +437,7 @@ export function installXR(o) {
       pace: { share: share(), asked: pace.asked, asks: pace.asks, ticks: pace.ticks, can: pace.can, eyes: session.presenting ? renderer.xr.getCamera().cameras.map((e) => [e.viewport.z, e.viewport.w]) : [] },
       probe: { ...probe.state },
       words: { ...words.state, at: words.where() },
+      fix: fix.state(),
       tune: tune.report(),
       catch: cr ? { who, shown: cr.root.visible, head: ch.toArray(), aim: catchAim, steps: n.caughtSteps } : null,
       torch: torch ? { on: torch.visible, pos: torch.position.toArray(), aim: torch.target.position.toArray() } : null,
