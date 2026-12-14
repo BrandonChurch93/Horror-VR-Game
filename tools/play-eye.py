@@ -38,7 +38,7 @@ def hides(setting):
         if not f: continue
         d = json.load(open(os.path.join(ROOT, f)))
         for l in d["lines"]:
-            if l["kind"] == "hides" and l.get("setting", "desktop") == setting and l["id"] in names: looks[l["id"]] = dict(l, commit=l.get("commit") or d.get("commit"))
+            if l["kind"] == "hides" and l.get("setting", "desktop") == setting and l["id"] in names and (not arg("alsoonly") or l["id"] in arg("alsoonly").split(",")): looks[l["id"]] = dict(l, commit=l.get("commit") or d.get("commit"))   # --alsoonly=H3,H23: the looks count for these spots only (the others have a newer row and picture)
     for n in range(1, 24):
         c = f"H{n}"; l = by.get(c); h = names[c]
         if not l or not os.path.exists(pic(f"hide-{c}-dark{tag}")): cells.append({"blank": True}); continue
