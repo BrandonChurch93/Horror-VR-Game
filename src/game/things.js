@@ -320,6 +320,28 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const leaves = map.doors.filter((d) => LF.stands[d.code]).map((d) => ({ code: d.code, x: d.x, z: d.y, half: d.w / 2, hinge: [null, null], angle: [null, null], push: 0, sides: new Map(), shown: false }));
   const hung = (code, n = 0) => { try { return copyAt(code, n); } catch { return null; } };     // a page whose records hold no leaf for a door draws none
   let leafT = null, leafNight = null;
+  // the glass of the leaves (mail 237 of Dec 14, ruling 1: a stand-in behind a shut glazed leaf is in view, so the glass may not take
+  // it under the made-out line). `stage.leaf.glass` is how much of the glass shows, 0 to 1; it is set on the leaves' own material
+  // object, found through their copies' mesh (the glass of a room is another object and stays as built). Read each picture, so a
+  // test can set it; with no number the glass stays as built.
+  const pane = { mat: null, built: null, was: undefined, looked: false };
+  function glass() {
+    if (!pane.mat) {
+      if (pane.looked) return; let root = group; while (root.parent) root = root.parent;
+      if (root === group) return;                // not in the picture yet
+      pane.looked = true;
+      root.traverse((m) => { if (m.userData?.copies && m.userData.prop === 'leaf' && m.userData.part === 'glass' && m.material?.transparent) { pane.mat = m.material; pane.built = m.material.opacity; } });
+      if (!pane.mat) return;
+    }
+    const v = LF.glass ?? pane.built;
+    if (v !== pane.was) { pane.was = v; pane.mat.opacity = v; }
+  }
+  // for tests: the glass as it shows now, and every mesh that wears the same material object (to be the leaves' own mesh alone)
+  function glassNow() {
+    const wornBy = [];
+    if (pane.mat) { let root = group; while (root.parent) root = root.parent; root.traverse((m) => { if (m.isMesh && (Array.isArray(m.material) ? m.material : [m.material]).includes(pane.mat)) wornBy.push(m.name); }); }
+    return { found: !!pane.mat, shows: pane.mat?.opacity ?? null, built: pane.built, wornBy };
+  }
   // night: the rules' night (null before one); now: the game's own seconds (body steps at 60 and the part of one a picture is at; the
   // rules' clock goes in quarter seconds, too coarse for a swing); walkers: [{ id, x, z }], everybody who walks now. With no `now` (the
   // title after a night) the leaves stay as they are.
@@ -347,6 +369,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
         if (a !== d.angle[n]) { d.angle[n] = a; swingCopy(d.code, a, n); }
       }
     }
+    if (leaves.some((d) => d.shown)) glass();
   }
 
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
@@ -456,6 +479,6 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // as(i): what stands for it on this page: 'copy', 'body', 'room' or 'box' (for tests). before(): the things as they stand before a night
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     leaveTo, owned: () => ({ things: [...left.by.keys()], fittings: { ...left.fittings } }) };
 }
