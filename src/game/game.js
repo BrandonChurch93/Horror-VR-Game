@@ -48,7 +48,7 @@ export async function makeGame(o) {
     nightNo++;
     session = openSession({ sim, nav, map, rules: live, seed: (seed + nightNo - 1) >>> 0, body, source, brain });
     session.onStep((s, t, ses) => { for (const fn of soundListeners) fn(s, t, ses); });
-    creatures.reset(); stood.fill(null); tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
+    creatures.reset(); stood.fill(null); asItWas = null; tablet.reset(); screens.night(); tuning?.opened(session, nightNo);
     T = 0; end = null; drop = 0; show('night');
   }
   // the one line on how the night went
@@ -79,13 +79,18 @@ export async function makeGame(o) {
   // rules have not yet woken can be stood, and its wake is put off past the end of the night, so the rules never move it and
   // never have it anywhere but where it waits (they are not told of the stood place: nothing hears it, no camera lists it, and
   // the stood Statue sways under a flashlight too). stand(id) with no place lets it go: it is drawn where it waits again, and
-  // stays asleep for the rest of that night. id: 0, 1, 2 or 'statue', 'lamp', 'listener'. Gives true when it stands (or was let go).
-  const stood = [null, null, null];
+  // stays asleep for the rest of that night. The Statue is let go as the night had it (ruled Dec 14, 4:28 AM MT): while it waits it
+  // holds still on its plinth in plain view, and a Statue that had been stood kept the turn and the sway it was last drawn with, so
+  // that a view with the plinth in it had no one picture without the creature. Its turn and every joint are kept at the first
+  // stand and put back when it is let go. The other two are not drawn while they wait: there is nothing of theirs to put back.
+  // id: 0, 1, 2 or 'statue', 'lamp', 'listener'. Gives true when it stands (or was let go).
+  const stood = [null, null, null]; let asItWas = null;
   function stand(id, x, z, faceX, faceZ) {
     const i = typeof id === 'number' ? id : ['statue', 'lamp', 'listener'].indexOf(id === 'lamplighter' ? 'lamp' : id);
     if (phase !== 'night' || !(i >= 0 && i <= 2)) return false;
-    if (!Number.isFinite(x) || !Number.isFinite(z)) { stood[i] = null; return true; }
+    if (!Number.isFinite(x) || !Number.isFinite(z)) { if (i === 0 && stood[i]) { asItWas?.(); asItWas = null; } stood[i] = null; return true; }
     const c = session.night.C[i]; if (c.awake) return false;
+    if (i === 0 && !stood[i]) asItWas = creatures.keep(i);
     c.wakeAt = 1e9; stood[i] = { x, z };
     if (Number.isFinite(faceX) && Number.isFinite(faceZ)) creatures.face(i, faceX - x, faceZ - z);
     return true;
