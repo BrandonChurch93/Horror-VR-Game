@@ -324,6 +324,14 @@ Each cell: the strongest 12 (the twelfth); how many squares differ by 16 or more
 | H22 Office locker | 133.7 (84.1); 426; yes | 158.1 (155.6); 612; yes | 154.9 (154.0); 222; yes | 12.4 (10.3); 0; NO | 107.2 (75.2); 458; yes | 11.8 (10.0); 2; NO |
 | H23 Middle stall | 26.6 (23.0); 23; yes | 160.4 (158.3); 107; yes | 82.9 (81.2); 149; yes | - | 55.9 (52.6); 227; yes | - |
 
+### Rows kept beside the table where the two answers differ
+
+Not cells of the table: older rows, rows taken again and rows by hand, kept in the file under the name given. NO by the line, yes by the second answer.
+
+- H2, desktop, Listener at 3 m, on c1d46ec, at (6.8, 4.95): 133 (207) by 15.6; strongest 12: 19.1, the twelfth 18.7; 16 or more: 58; in `rowsBeforeRoomsC19AndB26`
+- H2, quest, Listener at 3 m, on 606cd11, at (6.26, 6.67): 130 (219) by 15.2; strongest 12: 17.0, the twelfth 16.6; 16 or more: 23; in `rowsTakenAgain`
+- H2, quest, Listener at 3 m, on 8492ef8, at (6.26, 6.67): 130 (236) by 15.1; strongest 12: 19.0, the twelfth 17.3; 16 or more: 28; in `rowsTakenAgainOnTheBuildOfPlay38`
+
 ## Both sides of a step
 
 Cells of the table whose place is the tool's own and off the middle of the view: 90 (both settings). With the other side asked in the run of the row: 30. Not asked yet, the row being older than the change: 60.
