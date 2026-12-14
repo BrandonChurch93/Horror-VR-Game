@@ -74,7 +74,7 @@ def standins(setting="desktop"):
     times, and the room lit. One sheet a Play setting."""
     tag = "" if setting == "desktop" else "-" + setting
     names = {"statue": "The Statue", "lamp": "The Lamplighter", "listener": "The Listener"}; cells = []
-    MID = [0.25, 0.2, 0.75, 0.95]
+    MID = [0.25, 0.2, 0.75, 0.86]   # was to 0.95; cut at 0.86 (floor only below) so that the sheet with the second answer in its words stays under 2,100 tall
     run = PLAY["run"]["standins" + ("" if setting == "desktop" else "@" + setting)]
     for c in ["statue", "lamp", "listener"]:
         d = BY.get(("standins", c + "-dark", setting)); l = BY.get(("standins", c + "-lit", setting))
@@ -82,15 +82,14 @@ def standins(setting="desktop"):
         fd = pic(f"standin-{c}-dark-there{tag}"); fl = pic(f"standin-statue-dark-there-lit{tag}" if c == "statue" else f"standin-{c}-lit-there{tag}")
         def num(x):
             w = x["measured"].get("differs")
-            return f"{w['changed']} squares of 4 pixels out of {w['squares']} differ from the same view without it, by {w['meanDifference']} of 255 on average" if w else "no pair of pictures: " + str(x["measured"].get("note", "the creature was not in the room for the picture"))
-        how = "a seed in which it wakes first, nothing set" if c == "statue" else "its speeds set to a centimetre a second by the test-only setting so that it stands where it woke"
+            return f"{w['changed']} squares of {w['squares']} differ from the same view without it, by {w['meanDifference']} of 255 on average" if w else "no pair of pictures: " + str(x["measured"].get("note", "the creature was not in the room for the picture"))
         if os.path.exists(fd):
-            cells.append({"file": fd, "crop": MID, "words": f"{d['result']}. {names[c]}, room dark, flashlight off, from {d['measured'].get('metresOff')} m, as the player gets it (seed {d['measured'].get('seed')}; {how}). {num(d)}. My measure wants twelve squares, by 16 or more.{second_words(d)}"})
+            cells.append({"file": fd, "crop": MID, "words": f"{d['result']}. {names[c]}, room dark, flashlight off, from {d['measured'].get('metresOff')} m, as the player gets it (seed {d['measured'].get('seed')}). {num(d)}.{second_words(d)}"})
             cells.append({"file": fd, "crop": MID, "gain": 4, "words": "The same picture brightened four times, to see what is in the dark."})
         if os.path.exists(fl):
             cells.append({"file": fl, "crop": MID, "words": f"{l['result']}. {names[c]}, the room's light switched on with E, flashlight off. {num(l)}.{second_words(l)}"})
     make({"cols": 3, "title": f"Horror VR Game: the three creatures with the flashlight off ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. Each picture is the middle half of the player's own view, the creature about six metres off. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, 960 by 540, commit {run['commit']}. Each picture is the middle of the player's own view (the middle half of its width, from 20 to 86 in 100 of its height), the creature about six metres off. The Statue: a seed in which it wakes first, nothing set; the other two: speeds set to a centimetre a second by the test-only setting, so that each stands where it woke. Squares are of 4 pixels and count where they differ by more than 12 of 255. My measure wants twelve squares, by 16 or more on average; the second answer, beside the line and not changing it, wants the 12 squares that differ most to differ by 16 or more in the mean. Nothing is drawn over a picture.",
           "cells": cells}, "sheet-standins" + tag)
 
 def hides(setting="desktop"):
@@ -222,7 +221,7 @@ def dock(setting="desktop", where="dock"):
         l = over.get(c) or BY.get((where, c, setting))
         if not l or not os.path.exists(pic(f"{where}-{c}{tag}")): continue
         m = l["measured"]; o = m.get("off") or {}; d = o.get("differs") or {}; f2 = (o.get("fainter") or {}).get("moreThan2") or {}; on = m.get("on") or {}; dn = on.get("differs") or {}
-        rows[0].append({"file": pic(f"{where}-{c}{tag}"), "words": f"{l['result']}. {names[c]} in {room}, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}){', seen from in front' if (m.get('lookedFrom') or {}).get('degreesOffTheLineToWhereThePlayerStood') is not None else ''}. {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} differ by more than 2. My measure wants twelve squares, by 16 or more.{second_words(l)}"})
+        rows[0].append({"file": pic(f"{where}-{c}{tag}"), "words": f"{l['result']}. {names[c]} in {room}, flashlight off, {o.get('metresFromThePlayer')} m from the player, as the player gets it (seed {m.get('seed')}){', seen from in front' if (m.get('lookedFrom') or {}).get('degreesOffTheLineToWhereThePlayerStood') is not None else ''}. {d.get('changed')} squares of 4 pixels out of {d.get('squares')} differ by more than 12 of 255 from the same instant with it left out, by {d.get('meanDifference')} on average; {f2.get('squares')} by more than 2.{second_words(l)}"})
         rows[1].append({"file": pic(f"{where}-{c}{tag}"), "gain": 4, "words": f"The same picture brightened four times, to see what is in the dark. Its own squares {f2.get('itsBrightness')} of 255, what is behind them {f2.get('behindIt')} (the squares that differ by more than 2)."})
         if os.path.exists(pic(f"{where}-{c}-flashlight{tag}")):
             rows[2].append({"file": pic(f"{where}-{c}-flashlight{tag}"), "words": f"The same place with the flashlight on (given, held to nothing): {dn.get('changed')} squares differ by more than 12, by {dn.get('meanDifference')} on average."})
@@ -236,16 +235,17 @@ def dock(setting="desktop", where="dock"):
         # are that run's (out/work/play-after-run-dock-desktop-4.json and -armour-desktop-3.json, not in the record any more)
         w1 = f"For contrast, not the line: the Statue in the same room seen from the side, arms showing ({side[where]}"
         extra = [{"file": pic(f"{where}-statue-side"), "words": w1}, {"file": pic(f"{where}-statue-side"), "gain": 4, "words": "The side view brightened four times."}]
-    if where == "antiq" and extra:
-        # Antiquities: the side look goes on a small sheet of its own (with it the room's sheet would be over 2,100 tall)
-        cells = extra[:1] + [{"file": pic("antiq-statue-side"), "gain": 4, "words": "The same picture brightened four times: a dark figure walking, seen from the side; the pale opening behind its hands is the arch to the Great Hall."}]
-        make({"cols": 2, "title": "Horror VR Game: the Statue in Antiquities seen from the side, flashlight off (desktop setting)",
-              "note": "Hand-play check, 960 by 540, commit c8e0266. A look beside the line, held to nothing and kept out of the record. The player's own view, whole. Nothing is drawn over a picture.",
-              "cells": cells}, "sheet-antiq-statue-side")
+    if extra:
+        # the side look goes on a small sheet of its own (with it the room's sheet would be over 2,100 tall: Antiquities
+        # from the first, the dock and the Armour hall since the second answer is in the words)
+        cells = extra[:1] + [{"file": pic(f"{where}-statue-side"), "gain": 4, "words": "The same picture brightened four times: a dark figure walking, seen from the side; the pale opening behind its hands is the arch to the Great Hall." if where == "antiq" else "The same picture brightened four times."}]
+        make({"cols": 2, "title": f"Horror VR Game: the Statue in {room} seen from the side, flashlight off (desktop setting)",
+              "note": f"Hand-play check, 960 by 540, commit {'c8e0266' if where == 'antiq' else '4e01970 (an old game; the copy kept of that run)'}. A look beside the line, held to nothing and kept out of the record. The player's own view, whole. Nothing is drawn over a picture.",
+              "cells": cells}, f"sheet-{where}-statue-side")
         extra = []
     rows[2] += extra
     make({"cols": 3, "title": f"Horror VR Game: the three creatures in {room}, flashlight off ({setting} setting)",
-          "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. Nothing is drawn over a picture.",
+          "note": f"Hand-play check, 960 by 540, commit {" and ".join(commits)}. The player's own view, whole, the creature five metres off; its speeds set to a centimetre a second by the test-only setting so that it stands for the picture. My measure wants twelve squares, by 16 or more on average; the second answer, beside the line and not changing it, wants the 12 squares that differ most to differ by 16 or more in the mean. Nothing is drawn over a picture.",
           "cells": rows[0] + rows[1] + rows[2]}, f"sheet-{where}" + tag)
 
 def bars(path):
