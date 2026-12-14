@@ -158,6 +158,58 @@
    ]
   }
  },
+ "mammoth": {
+  "tris": 75000,
+  "raw_tris": 100000,
+  "height": 3.1,
+  "box": [
+   [
+    -2.2876,
+    0.0,
+    -0.8637
+   ],
+   [
+    2.2861,
+    3.1,
+    0.8645
+   ]
+  ],
+  "file": "statues/mammoth.glb",
+  "bytes": 3894224,
+  "sha256": "4f71e5566ea707a105bcede37ce1d3b94748a4859cbadfb8a121e5edc5abf7b0",
+  "pieces": [
+   "skeleton"
+  ],
+  "parts": [
+   "skeleton__cast"
+  ],
+  "stand_ins": [],
+  "place": [
+   {
+    "code": "dais",
+    "room": "hall",
+    "x": 30.0,
+    "z": 21.5,
+    "y": 0.5,
+    "rot": 0.0
+   }
+  ],
+  "source": {
+   "what": "Mounted skeleton of a woolly mammoth",
+   "record": "pipeline/assets/skeleton.json and ASSETS.md (the source, its page and its licence as read)",
+   "licence": "CC0 (public domain), read at the source Dec 14, 2026"
+  },
+  "recipe": {
+   "tool": "Blender 4.5.3 LTS",
+   "command": "blender --background --factory-startup --python pipeline/blender/skeleton.py",
+   "inputs": [
+    "pipeline/blender/skeleton.py",
+    "pipeline/assets/skeleton.json",
+    "assets/src/statues/mammoth.glb (sha256 9633d983babfddbe7379c8e03394e3670ab36c337242709ebbdccea2beb8e530)"
+   ],
+   "placed": "request R295: on the middle of the top of the dais of the Great Hall (data/map.json, `dais`), head to the east; this entry is written from pipeline/assets/skeleton-built.json"
+  }
+ },
  "niobid": {
   "tris": 80000,
   "raw_tris": 2000102,
