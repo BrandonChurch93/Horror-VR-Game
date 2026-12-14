@@ -22,6 +22,8 @@
 //   --same --why                          where the two pictures differ: which of the things left out change a byte when
 //                                         each is drawn after all by itself, where in the picture, and what else it changes
 //   --point a,b                           only the standing points with these names
+//   --shapes storage/crate=0              the counts with a room's piece left out that the game can show and leave out
+//                                         (request R272; src/world/rooms.js, showShape), =1 shown; several, split by a comma
 //   --jobs 3                              pages open at once
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
@@ -416,6 +418,10 @@ try {
     const one = async (p) => {
       const { page, info, errors } = await openGame(browser, site.url, { mode: a.mode ?? 'live', tier, take: 'spot', ...(a.detail ? { counts: 'detail' } : {}), ...(a.mode === 'capture' ? { w: W, h: H } : {}), eye: p.eye.join(','), aim: p.aim.join(','), fov: p.fov, torch: p.torch }, { width: W, height: H });
       out.card = info.gl.card;
+      if (a.shapes) {
+        const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
+        for (const [room, shape, there] of set) if (!there) throw new Error(`--shapes: the room ${room} is not loaded on the setting ${tier}, so its piece ${shape} is neither shown nor left out`);
+      }
       // the first frame from a new point also draws what is drawn once (the moon's shadow map): count the second
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
       if (a.same) {
