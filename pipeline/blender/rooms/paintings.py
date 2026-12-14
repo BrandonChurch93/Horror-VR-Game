@@ -12,9 +12,9 @@ ROUGH = True
 # with the flashlight off 5 in 100 of each view brighter than 16 of 255 on both Play settings; one small night light
 # a spot, where the view the game leaves looks; cold, never even).
 # The curtained drawings alcove (H19) looks north down the aisle between the west partition and the west end of the
-# middle one. Both are this file's own pieces, on which the builder hangs no fitting, and the room's walls are too far
-# from that aisle for a wall light to reach it, so the light hangs from the ceiling over the aisle in a shade of this
-# file's own (hung_light below), as in the Loading dock. Its mouth stands above what the view shows.
+# middle one. Both are this file's own pieces, on which the builder hangs no fitting, so the light hangs from the
+# ceiling over the aisle in a shade of this file's own (hung_light below), as in the Loading dock. Its mouth stands
+# above what the view shows. A wall light on the room's north or south wall was not built for this view.
 # The confessional (H20) looks west at the east face of the east partition: a wall light of the builder's on the east
 # wall, over the confessional (its roof stands at 2.5 m), lights the lower part of that face and the floor before it.
 # MEASURED, Dec 13, software drawing, the share of the view over 16 of 255 by this builder's reading of the lead's
