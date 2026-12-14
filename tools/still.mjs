@@ -6,6 +6,8 @@
 // --mirror 0 leaves the rooms' reflection pictures out.
 // --creatures 0 leaves every creature stand-in out. --stand statue@12,36.5[,degrees] stands the named stand-in at that map point and
 // leaves the others out (several, split by ;  kinds statue, lamplighter, listener). Both are words of src/main.js (kit/REQUESTS.md R2).
+// --shapes storage/crate=0 leaves a room's piece out that the game can show and leave out (request R272; src/world/rooms.js,
+// showShape), =1 shows it; several, split by a comma. A piece is shown until it is left out.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -23,6 +25,10 @@ try {
   const { page, info, errors } = await openGame(browser, site.url, q);
   const tOpen = Date.now() - T0;
   const t0 = Date.now();
+  if (a.shapes) {
+    const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, on, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
+    for (const [room, shape, on, there] of set) if (!there) throw new Error(`--shapes: the room ${room} is not loaded on this setting, so its piece ${shape} is neither shown nor left out`);
+  }
   const drawn = await page.evaluate((n) => window.__game.renderFrame(n), Number(a.frame));
   const b64 = await page.evaluate(() => window.__game.png());
   const out = path.resolve(ROOT, a.out);

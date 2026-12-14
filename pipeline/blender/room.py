@@ -75,6 +75,18 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      {'wolves': 'stand-in', 'skeleton': 'stand-in'}. It goes into the room's record as it stands
 #                      (`own`), so that whoever reads the record knows a piece made in pieces(R) from a finished
 #                      one. Nothing in this builder or in the game reads it; it changes no built file.
+#   SHAPES = (...)     names of pieces of this room that the game can show and leave out (request R272, ruled Dec 13:
+#                      such a piece "stays out of the bake and stands as a body of its own beside the room"):
+#                      SHAPES = ('crate',). pieces(R) makes each of them under part names that begin with its name
+#                      and two underscores: R['S'].box('crate__wood', ...), R['plank']('crate__wood', ...). What
+#                      stands behind the underscores is one of the room's four surfaces (plaster, floor, wood, metal,
+#                      or a part that joins one: iron), and the piece wears that surface. Each such part is a mesh of
+#                      its own in the room's file, <room>_<shape>__<part>, with no place on the room's light sheet;
+#                      it is not in the bake, neither lit nor in the way of the light, so the room's baked light is
+#                      the same with the piece and without it. The game lights it from the room's air and shows or
+#                      leaves it out by name (src/world/rooms.js, showShape). A piece of the map's furniture made
+#                      this way is named in OWN_FURNITURE as well, so no plain solid and no stand-in block of the
+#                      bake stands in its place. Rough rooms only. The record says the list (`shapes`).
 # The court has no such file yet: its own pieces are written further down, so its built files stay byte for byte.
 OWN = {}
 OWN_PATH = os.path.join(ROOT, 'pipeline', 'blender', 'rooms', RID + '.py')
@@ -104,6 +116,27 @@ for _from, _to in JOINED.items():
 PART.update(JOINED)
 for _from, _to in list(PART.items()):      # a part that joined a part which now joins another goes with it
     PART[_from] = PART.get(_to, _to)
+# the pieces the game can show and leave out (SHAPES in the room's file, request R272), said in its record
+SHAPES = tuple(OWN.get('SHAPES', ())) if ROUGH else ()
+for _name in SHAPES:
+    if not isinstance(_name, str) or not _name or '__' in _name or not all(c.islower() or c.isdigit() or c == '_' for c in _name) or _name[0] == '_' or _name[-1] == '_':
+        raise SystemExit('SHAPES: %r is no name for a piece; small letters, digits and single underscores, as (\'crate\', \'trolley_h9\')' % (_name,))
+if len(set(SHAPES)) != len(SHAPES):
+    raise SystemExit('SHAPES names a piece twice: %s' % ', '.join(SHAPES))
+if SHAPES and 'pieces' not in OWN:
+    raise SystemExit('SHAPES names %s, and the room\'s file has no pieces(R) that makes them' % ', '.join(SHAPES))
+
+
+def shape_of(mat):
+    """(the piece, the part) of a part name written for a piece the game can show and leave out, '<shape>__<part>';
+    (None, the name) for every other part. A room that names no such piece has none."""
+    if SHAPES and '__' in mat:
+        shape, part = mat.split('__', 1)
+        if shape in SHAPES:
+            return shape, part
+    return None, mat
+
+
 # which of them each kind of furniture (data/map.json, `furn`) is made of in a rough room
 KIND_PART = {'metal': 'metal', 'armour': 'metal', 'gold': 'metal', 'grate': 'metal', 'rope': 'metal', 'rack': 'metal',
              'oak': 'wood', 'crate': 'wood', 'glass': 'wood',
@@ -212,7 +245,13 @@ class Shell:
         write: the number of the lamp (in LAMPS) whose lens this quad is. Such a quad does not stand in the bake;
         its texels of the light sheet are written with the lamp's own colour at look.lamps.<kind>.lens."""
         kind = kind or mat
-        mat = PART.get(mat, mat)
+        shape, part = shape_of(mat)
+        if shape is None:
+            mat = PART.get(mat, mat)
+        else:           # a piece the game can show and leave out (R272): a part of its own, of the surface its part joins
+            if write is not None:
+                raise SystemExit('SHAPES: %s cannot carry a lamp\'s lens; a lens is written into the room\'s light sheet' % shape)
+            mat = shape + '__' + PART.get(part, part)
         a, b, c = pts[0], pts[1], pts[3]
         u = (b[0] - a[0], b[1] - a[1], b[2] - a[2]); v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
         n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
@@ -906,6 +945,7 @@ SCANS = {}
 def scan_size(mat):
     """How many metres one repeat of the scan on a rough room's part is; None when the part wears no scan."""
     all_ = SCANS or SCANS.update(json.load(open(os.path.join(ROOT, 'data', 'materials.json')))) or SCANS
+    mat = shape_of(mat)[1]      # a piece the game can show and leave out wears the surface of the part behind its name
     spec = all_['rough'].get(WEARS.get(PART.get(mat, mat)))
     if not spec or spec.get('plain'):
         return None
@@ -1659,6 +1699,14 @@ if ROUGH:
             BUILT.append(f['id'])
     if 'pieces' in OWN:
         OWN['pieces'](globals())
+    # the pieces the game can show and leave out (R272): each is made, and each of its parts wears a surface of the room
+    SHAPE_PARTS = {name: sorted(k.split('__', 1)[1] for k in S.parts if shape_of(k)[0] == name) for name in SHAPES}
+    for _name, _parts in SHAPE_PARTS.items():
+        if not _parts:
+            raise SystemExit('SHAPES names %s, and pieces(R) made no part of it (a part of it is written as %s__wood)' % (_name, _name))
+        for _part in _parts:
+            if _part not in WEARS:
+                raise SystemExit('SHAPES: the part %s__%s wears no surface of a rough room (it may be: %s, or a part that joins one)' % (_name, _part, ', '.join(sorted(WEARS))))
 
 # The room's small lamps (ruled Dec 12, request R92): a room's own file names them,
 # LAMPS = [{'kind': ..., 'at': (x, y, z)}], and a try into another folder may add some with
@@ -2526,13 +2574,15 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
     entry = {'file': f'rooms/{RID}.glb', 'bytes': report['bytes'], 'sha256': report['sha256'], 'parts': sorted(S.parts), 'built': sorted(BUILT)}
     if ROUGH:       # a rough room: which rough surface (data/materials.json, "rough") each of its parts wears; no wear
         entry['rough'] = True
-        entry['surfaces'] = {part: WEARS[part] for part in sorted(S.parts) if part in WEARS}
+        entry['surfaces'] = {part: WEARS[part] for part in sorted(set(S.parts) | {q for parts in SHAPE_PARTS.values() for q in parts}) if part in WEARS}
         if JOINED:      # the room's own joins of parts (PARTS in its file, request R108)
             entry['joined'] = JOINED
         if OWN_FURNITURE:   # the pieces of the map's furniture the room's file shapes itself (requests R160, R163)
             entry['own_furniture'] = sorted(OWN_FURNITURE)
         if LAYOUT['size'] != 512:
             entry['sheet'] = LAYOUT['size']
+        if SHAPE_PARTS:     # the pieces the game can show and leave out, each with its parts (request R272)
+            entry['shapes'] = SHAPE_PARTS
     if OWN_SAYS:    # what the room's own pieces are, as its file says it (request R170)
         entry['own'] = OWN_SAYS
     for kept in ('light', 'air', 'wear'):                                # baked light and wear that still fit this file

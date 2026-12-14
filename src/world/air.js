@@ -39,6 +39,16 @@ function volume(data, nx, ny, deep, type) {
   return t;
 }
 
+// A material that wants a room's air before the air is there: world/rooms.js loads before the air and makes the
+// materials of a room's pieces that the game shows and leaves out (request R272), which have no place on the room's
+// baked sheet. It is lit the moment loadAir() has the lattices, or at once when it already has.
+const WAITING = [];
+let loaded = null;
+export function airLit(material, roomId) {
+  if (loaded) loaded.lit(material, roomId); else WAITING.push([material, roomId]);
+  return material;
+}
+
 // index: data/rooms.json. look: the look numbers. baked: false gives every room the flat lattice (to compare).
 export async function loadAir(index, base = './', look, { baked = true } = {}) {
   const ids = Object.keys(index).filter((id) => baked && index[id].air).sort();
@@ -121,5 +131,7 @@ export async function loadAir(index, base = './', look, { baked = true } = {}) {
     return material;
   }
 
-  return { rooms, flat, lit, move };
+  loaded = { rooms, flat, lit, move };
+  for (const [material, roomId] of WAITING.splice(0)) lit(material, roomId);
+  return loaded;
 }
