@@ -11,6 +11,8 @@
 // --things fuse_lever@J3=1 shows a loose body by its name, <prop>@<code> (request R286; src/world/props.js), =0 leaves it out,
 // =at:x:y:z:turn[:tip:roll] sets its foot point at a map point, turned about the upright, tipped forward and rolled (degrees),
 // =room:lobby changes its room; several, split by a comma, done in the order written. A thing of the night starts left out.
+// --copies all shows every copy where its record has it (request R286; src/world/copies.js: the kinds of noise maker, the
+// leaves of the fire doors), --copies N7=1,D2=swing:90,N9=at:x:y:z:turn[:tip:roll] one by its code; the list is written there.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -24,7 +26,7 @@ const browser = await launch();
 try {
   const q = { mode: 'capture', tier: a.tier, take: a.take, w: a.w, h: a.h };
   if (Number(a.samples) > 0) q.samples = a.samples;
-  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms', 'surfaces', 'baked', 'props', 'mirror', 'creatures', 'stand'].includes(k)) q[k] = a[k];
+  for (const k of Object.keys(a)) if (k.startsWith('look.') || ['air', 'eye', 'aim', 'fov', 'torch', 'lift', 'rooms', 'surfaces', 'baked', 'props', 'copies', 'mirror', 'creatures', 'stand'].includes(k)) q[k] = a[k];
   const { page, info, errors } = await openGame(browser, site.url, q);
   const tOpen = Date.now() - T0;
   const t0 = Date.now();

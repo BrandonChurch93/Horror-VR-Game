@@ -356,6 +356,21 @@
       "rough": 0.9,
       "metal": 0.0
     },
+    "crock": {
+      "note": "the jar that stands for a noise maker that shatters (pipeline/blender/loose.py): a plain glazed cream, no scan",
+      "tint": "#b3a78d",
+      "gain": 1.0,
+      "rough": 0.35,
+      "metal": 0.0
+    },
+    "glass": {
+      "note": "the glass of a fire door's leaf (pipeline/blender/loose.py): the same glass as a room's (src/world/rooms.js). clear: how much of it shows, 0 to 1; it writes no depth and casts no shadow",
+      "tint": "#9fb4c4",
+      "gain": 1.0,
+      "rough": 0.15,
+      "metal": 0.0,
+      "clear": 0.12
+    },
     "cast": {
       "tex": "plastered_wall_04",
       "tint": "#c8c2b4",

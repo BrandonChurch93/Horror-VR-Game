@@ -2274,7 +2274,15 @@ LOOSE = {
 #                                  built about its hinge line at the floor: the hinge line is the upright through
 #                                  (0, 0), the leaf runs from there along +x and lies evenly on both sides of z = 0, so
 #                                  one shape serves either hand. The build stops if the shape does not stand so.
-#    'stand_ins': []}              pieces that only stand in for something still to come (left out as a rule)
+#    'stand_ins': [],              pieces that only stand in for something still to come (left out as a rule)
+#    'copies': True}               left out: every place is a body by name (src/world/props.js). True: the shape is a
+#                                  kind that stands in many places and is drawn as copies of one mesh a surface, each
+#                                  lit by the air at its own place (src/world/copies.js): a kind of noise maker, the
+#                                  leaf of a fire door. Its record says `copies`: true. Such a shape may stand more than
+#                                  once under one code (the two leaves of one door), and a place of a leaf says 'swing':
+#                                  1 or -1, the way round the upright (anticlockwise seen from above is 1) that opens it
+#                                  toward the side it stands open on.
+# pipeline/blender/loose.py is handed the map as MAP (data/map.json), so that it places a kind where the map has the things.
 # Every such model is listed with `night`: true: the night's rules show it, leave it out and move it by its code
 # (src/world/props.js), so it has no unit of its own in the table of what is seen (pipeline/visible.mjs).
 LOOSE_FILE = os.path.join(ROOT, 'pipeline', 'blender', 'loose.py')
@@ -2285,21 +2293,21 @@ def loose_entries():
     if opt.get('loose'):
         if '--room' in argv:
             raise SystemExit('--loose 1 builds the shapes that belong to no room: leave --room out')
-        own, where = {}, 'pipeline/blender/loose.py'
+        own, where = {'MAP': M}, 'pipeline/blender/loose.py'
         exec(compile(open(LOOSE_FILE).read(), LOOSE_FILE, 'exec'), own)
         how = {'tool': 'Blender ' + bpy.app.version_string,
                'command': 'blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1',
                'inputs': ['pipeline/blender/room.py', where]}
         entries = own.get('LOOSE', [])
     elif RID in LOOSE:
-        return [(pid, (lambda R, make=make: make()), places, stand_ins, None, False, recipe(' --props 1')) for pid, make, places, stand_ins in LOOSE[RID]]
+        return [(pid, (lambda R, make=make: make()), places, stand_ins, None, False, False, recipe(' --props 1')) for pid, make, places, stand_ins in LOOSE[RID]]
     else:
         where, how, entries = 'pipeline/blender/rooms/%s.py' % RID, recipe(' --props 1'), OWN.get('LOOSE', [])
     rooms = [r['id'] for r in M['rooms']]
     out = []
     for e in entries:
-        if not isinstance(e, dict) or set(e) - {'name', 'make', 'place', 'foot', 'stand_ins'} or not {'name', 'make'} <= set(e):
-            raise SystemExit('LOOSE in %s: an entry is {name, make, place, foot, stand_ins}; this one is %r' % (where, e))
+        if not isinstance(e, dict) or set(e) - {'name', 'make', 'place', 'foot', 'stand_ins', 'copies'} or not {'name', 'make'} <= set(e):
+            raise SystemExit('LOOSE in %s: an entry is {name, make, place, foot, stand_ins, copies}; this one is %r' % (where, e))
         name = e['name']
         if not isinstance(name, str) or not name or '__' in name or not all(c.islower() or c.isdigit() or c == '_' for c in name) or name[0] == '_' or name[-1] == '_':
             raise SystemExit('LOOSE in %s: %r is no name for a model; small letters, digits and single underscores' % (where, name))
@@ -2309,20 +2317,24 @@ def loose_entries():
             raise SystemExit('LOOSE in %s: the make of %s is no function' % (where, name))
         if e.get('foot') not in (None, 'hinge'):
             raise SystemExit('LOOSE in %s: the foot of %s is %r; it is left out or \'hinge\'' % (where, name, e.get('foot')))
+        if e.get('copies') not in (None, True):
+            raise SystemExit('LOOSE in %s: the copies of %s is %r; it is left out or True' % (where, name, e.get('copies')))
         places = []
         for pl in e.get('place', []):
             pl = dict(pl) if isinstance(pl, dict) else {}
             if not opt.get('loose'):
                 pl.setdefault('room', RID)
-            if set(pl) - {'code', 'room', 'x', 'y', 'z', 'rot'} or not {'code', 'room', 'x', 'z'} <= set(pl) or not isinstance(pl['code'], str) or not pl['code'] \
+            if set(pl) - {'code', 'room', 'x', 'y', 'z', 'rot', 'swing'} or not {'code', 'room', 'x', 'z'} <= set(pl) or not isinstance(pl['code'], str) or not pl['code'] \
                     or any(isinstance(pl[k], bool) or not isinstance(pl[k], (int, float)) or pl[k] != pl[k] for k in ('x', 'y', 'z', 'rot') if k in pl):
                 raise SystemExit('LOOSE in %s: a place of %s is {code, room, x, z, rot, y} with numbers; this one is %r' % (where, name, pl))
+            if 'swing' in pl and (pl['swing'] not in (1, -1) or e.get('foot') != 'hinge' or not e.get('copies')):
+                raise SystemExit('LOOSE in %s: the swing of a place is 1 or -1, on a leaf (foot: hinge) that is drawn as copies; %s has %r' % (where, name, pl))
             if pl['room'] not in rooms:
                 raise SystemExit('LOOSE in %s: %s stands in %r, which is no room of data/map.json' % (where, name, pl['room']))
             places.append(pl)
-        if len({pl['code'] for pl in places}) != len(places):
+        if not e.get('copies') and len({pl['code'] for pl in places}) != len(places):
             raise SystemExit('LOOSE in %s: %s stands twice under one code' % (where, name))
-        out.append((name, e['make'], places, list(e.get('stand_ins', [])), e.get('foot'), True, how))
+        out.append((name, e['make'], places, list(e.get('stand_ins', [])), e.get('foot'), True, bool(e.get('copies')), how))
     return out
 
 
@@ -2330,13 +2342,14 @@ if opt.get('props') or opt.get('loose'):
     PROP_COLOUR = {'galv': (0.42, 0.44, 0.45, 1), 'water': (0.03, 0.03, 0.03, 1), 'mopwood': (0.45, 0.36, 0.25, 1), 'mophead': (0.42, 0.40, 0.36, 1),
                    'signyellow': (0.75, 0.55, 0.04, 1), 'print': (0.01, 0.01, 0.01, 1), 'turned': (0.16, 0.09, 0.05, 1), 'standin': (0.5, 0.5, 0.5, 1),
                    'wood': (0.20, 0.13, 0.08, 1), 'boards': (0.36, 0.28, 0.20, 1), 'metal': (0.30, 0.33, 0.30, 1), 'plaster': (0.62, 0.58, 0.50, 1)}
+    PROP_COLOUR.update({'crock': (0.55, 0.50, 0.40, 1), 'glass': (0.35, 0.42, 0.47, 1)})
     out_dir = os.path.abspath(opt.get('props-out', os.path.join(ROOT, 'public', 'props')))
     os.makedirs(out_dir, exist_ok=True)
     index_path = os.path.join(ROOT, 'data', 'props.json')
     index = json.load(open(index_path)) if os.path.exists(index_path) else {}
     ROOM_SHELL = S
     ROUND = False
-    for n, (pid, make, places, stand_ins, foot, night, how) in enumerate(loose_entries()):
+    for n, (pid, make, places, stand_ins, foot, night, copies, how) in enumerate(loose_entries()):
         S = Shell()
         planks = tubes = lathes = blocks = 5000 + 1000 * n      # a prop's file does not depend on what the room holds
         make(globals())
@@ -2374,6 +2387,8 @@ if opt.get('props') or opt.get('loose'):
                 'box': [lo, hi], 'stand_ins': stand_ins, 'place': [dict(pl, room=pl.get('room', RID)) for pl in places], 'recipe': how}
         if night:       # a thing of the night's rules, shown, left out and moved by its code (request R286)
             fact['night'] = True
+        if copies:      # a kind: drawn as copies of one mesh a surface, not as a body for each place (src/world/copies.js)
+            fact['copies'] = True
         if foot == 'hinge':
             # a door leaf about its hinge line at the floor: on the floor, from the hinge line along +x, evenly on both sides of z = 0
             if lo[1] < -1e-4 or lo[0] < -0.06 or hi[0] < 0.3 or abs(lo[2] + hi[2]) > 1e-3 or hi[2] - lo[2] > 0.2:
