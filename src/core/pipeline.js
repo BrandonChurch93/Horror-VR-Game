@@ -188,6 +188,10 @@ const FINAL = /* glsl */`
 
 // the pipeline the page made, for the Play settings' own files in src/core/ (pace.js)
 export const made = { pipeline: null };
+// tests only (tools/measure.mjs --through): __play.bare(true) leaves out what spreads one thing's light over the pixels
+// beside it (the air, the glow, the fringe), so that two pictures differ only where a thing itself is drawn
+const TEST = { bare: false };
+(globalThis.__play ??= {}).bare = (on) => (TEST.bare = !!on);
 
 export function makePipeline(renderer) {
   const cam = new THREE.Camera();
@@ -352,7 +356,7 @@ export function makePipeline(renderer) {
         renderer.clear();
         renderer.render(scene, camera);
         counts.scenePass();
-        const airOn = !opts.plain && look.air.density > 0 && (draw.airTorchSteps > 0 || draw.airMoonSteps > 0);
+        const airOn = !opts.plain && !TEST.bare && look.air.density > 0 && (draw.airTorchSteps > 0 || draw.airMoonSteps > 0);
         if (airOn) {
           setAir(camera, lights, key * 13 + s);
           pass(air, airRT);
@@ -388,8 +392,8 @@ export function makePipeline(renderer) {
       }
       const f = fin.uniforms;
       f.tPic.value = accRT.texture; f.tGlow.value = low.texture; f.uRes.value.set(W, H);
-      f.uGlow.value = look.glow; f.uGlowNorm.value = 1 / glow.length; f.uExposure.value = look.exposure;
-      f.uVignette.value = look.vignette; f.uGrain.value = look.grain; f.uGrainHold.value = draw.grainHold ?? 0; f.uFringe.value = look.fringe ?? 0; f.uFrame.value = (key % 4096) + 0.5;
+      f.uGlow.value = TEST.bare ? 0 : look.glow; f.uGlowNorm.value = 1 / glow.length; f.uExposure.value = look.exposure;
+      f.uVignette.value = look.vignette; f.uGrain.value = look.grain; f.uGrainHold.value = draw.grainHold ?? 0; f.uFringe.value = TEST.bare ? 0 : look.fringe ?? 0; f.uFrame.value = (key % 4096) + 0.5;
       pass(fin, null);
     },
     dispose() { free(); air?.dispose(); },
