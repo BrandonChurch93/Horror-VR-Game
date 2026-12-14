@@ -19821,2072 +19821,6 @@
    "commit": "1e219f6"
   },
   {
-   "kind": "catch",
-   "id": "statue-seen",
-   "setting": "desktop",
-   "what": "the Statue, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true
-    },
-    "seed": 0,
-    "way": "seen",
-    "wakesFirst": "statue",
-    "flashlightOff": true,
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 41,
-      "stepsMore": 1,
-      "t": 30.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 11
-     }
-    },
-    "musicWhileFarOff": 0,
-    "puts": [
-     {
-      "metresAhead": 2.5,
-      "at": [
-       9.91,
-       28.4
-      ],
-      "itWasAt": [
-       9.12,
-       30.77
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 0,
-      "facing": "it",
-      "t": 33
-     }
-    ],
-    "given": "flashlight off: no light on it",
-    "catch": {
-     "t": 33.5,
-     "flashlight": false,
-     "pace": "still",
-     "secondsAfterTheWake": 3.5,
-     "secondsAfterThePut": 0.25,
-     "over": true,
-     "reason": "caught",
-     "by": "statue",
-     "scream": [
-      "statue"
-     ],
-     "catchHit": [
-      {
-       "who": "statue",
-       "after": 0.82
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 0,
-     "stepsThatCarriedIt": 0,
-     "firstAt": null,
-     "secondsBeforeTheCatch": 0,
-     "far": null,
-     "within": null,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 44.3,
-      "shareBrighterThan16": 0.759,
-      "covers": 0.1048,
-      "partsLeftOut": 11,
-      "box": [
-       0.388,
-       0,
-       0.567,
-       0.874
-      ],
-      "boxShare": 0.156,
-      "itsBrightness": 52.4
-     },
-     {
-      "since": 0.15,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.9,
-      "shareBrighterThan16": 0.369,
-      "covers": 0.0808,
-      "partsLeftOut": 11,
-      "box": [
-       0.433,
-       0,
-       0.567,
-       0.822
-      ],
-      "boxShare": 0.11,
-      "itsBrightness": 9.6
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.212,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.4,
-      "shareBrighterThan16": 0.354,
-      "covers": 0.0927,
-      "partsLeftOut": 11,
-      "box": [
-       0.421,
-       0,
-       0.579,
-       0.83
-      ],
-      "boxShare": 0.131,
-      "itsBrightness": 7.6
-     },
-     {
-      "since": 0.45,
-      "lunge": 0.425,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 14.5,
-      "shareBrighterThan16": 0.329,
-      "covers": 0.1162,
-      "partsLeftOut": 11,
-      "box": [
-       0.371,
-       0,
-       0.625,
-       0.837
-      ],
-      "boxShare": 0.213,
-      "itsBrightness": 7.6
-     },
-     {
-      "since": 0.6,
-      "lunge": 0.638,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 12.9,
-      "shareBrighterThan16": 0.297,
-      "covers": 0.1579,
-      "partsLeftOut": 11,
-      "box": [
-       0.325,
-       0,
-       0.658,
-       0.844
-      ],
-      "boxShare": 0.281,
-      "itsBrightness": 9.5
-     },
-     {
-      "since": 0.75,
-      "lunge": 0.85,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 11.4,
-      "shareBrighterThan16": 0.266,
-      "covers": 0.2173,
-      "partsLeftOut": 11,
-      "box": [
-       0.267,
-       0,
-       0.867,
-       1
-      ],
-      "boxShare": 0.6,
-      "itsBrightness": 12.6
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 150.4,
-      "shareBrighterThan16": 0.94,
-      "covers": 0.658,
-      "partsLeftOut": 11,
-      "box": [
-       0.179,
-       0,
-       0.975,
-       1
-      ],
-      "boxShare": 0.796,
-      "itsBrightness": 204.6
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 150.4,
-      "shareBrighterThan16": 0.94,
-      "covers": 0.658,
-      "partsLeftOut": 11,
-      "box": [
-       0.179,
-       0,
-       0.975,
-       1
-      ],
-      "boxShare": 0.796,
-      "itsBrightness": 204.6
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 150.4,
-      "shareBrighterThan16": 0.94,
-      "covers": 0.6581,
-      "partsLeftOut": 11,
-      "box": [
-       0.179,
-       0,
-       0.975,
-       1
-      ],
-      "boxShare": 0.796,
-      "itsBrightness": 204.5
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 150.4,
-      "shareBrighterThan16": 0.94,
-      "covers": 0.658,
-      "partsLeftOut": 11,
-      "box": [
-       0.179,
-       0,
-       0.975,
-       1
-      ],
-      "boxShare": 0.796,
-      "itsBrightness": 204.6
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "statue",
-     "name": "The Statue",
-     "from": [
-      9.4,
-      29.96
-     ],
-     "metresOff": 1.64
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Statue caught you at 12:16 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 8.8
-    },
-    "mostCovered": 0.6581,
-    "atItsMost": {
-     "since": 1.2,
-     "covers": 0.6581,
-     "box": [
-      0.179,
-      0,
-      0.975,
-      1
-     ],
-     "boxShare": 0.796,
-     "itsBrightness": 204.5
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "statue-unseen",
-   "setting": "desktop",
-   "what": "the Statue, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true,
-     "warnedByTheMusic": true
-    },
-    "seed": 0,
-    "way": "unseen",
-    "wakesFirst": "statue",
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 37,
-      "stepsMore": 1,
-      "t": 30.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 11
-     }
-    },
-    "musicWhileFarOff": 0,
-    "puts": [
-     {
-      "metresAhead": 10,
-      "at": [
-       4.65,
-       21.83
-      ],
-      "itWasAt": [
-       9.12,
-       30.77
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 45,
-      "facing": "away from it",
-      "t": 33
-     },
-     {
-      "metresAhead": 6,
-      "at": [
-       19.25,
-       21.55
-      ],
-      "itWasAt": [
-       13.25,
-       21.55
-      ],
-      "itWasWalking": false,
-      "mode": "patrol",
-      "degreesOffItsLine": 0,
-      "facing": "away from it",
-      "t": 49
-     }
-    ],
-    "given": "the player's back and light turned from it",
-    "catch": {
-     "t": 50.75,
-     "flashlight": true,
-     "pace": "still",
-     "secondsAfterTheWake": 20.75,
-     "secondsAfterThePut": 1.5,
-     "over": true,
-     "reason": "caught",
-     "by": "statue",
-     "scream": [
-      "statue"
-     ],
-     "catchHit": [
-      {
-       "who": "statue",
-       "after": 0.82
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 5,
-     "stepsThatCarriedIt": 5,
-     "firstAt": 49.25,
-     "secondsBeforeTheCatch": 1.5,
-     "far": 5.2,
-     "within": 16,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 45.4,
-      "shareBrighterThan16": 0.891,
-      "covers": 0,
-      "partsLeftOut": 11,
-      "box": null,
-      "boxShare": 0,
-      "itsBrightness": null
-     },
-     {
-      "since": 0.15,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 17.3,
-      "shareBrighterThan16": 0.527,
-      "covers": 0.0001,
-      "partsLeftOut": 11,
-      "box": [
-       0.212,
-       0.652,
-       0.283,
-       0.993
-      ],
-      "boxShare": 0.024,
-      "itsBrightness": 12.7
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.212,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.5,
-      "shareBrighterThan16": 0.508,
-      "covers": 0.0072,
-      "partsLeftOut": 11,
-      "box": [
-       0.404,
-       0.363,
-       0.596,
-       0.963
-      ],
-      "boxShare": 0.115,
-      "itsBrightness": 7.5
-     },
-     {
-      "since": 0.45,
-      "lunge": 0.425,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.3,
-      "shareBrighterThan16": 0.495,
-      "covers": 0.0182,
-      "partsLeftOut": 11,
-      "box": [
-       0.358,
-       0.356,
-       0.642,
-       0.97
-      ],
-      "boxShare": 0.174,
-      "itsBrightness": 7.3
-     },
-     {
-      "since": 0.6,
-      "lunge": 0.638,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.7,
-      "shareBrighterThan16": 0.514,
-      "covers": 0.0202,
-      "partsLeftOut": 11,
-      "box": [
-       0.283,
-       0,
-       0.725,
-       0.993
-      ],
-      "boxShare": 0.439,
-      "itsBrightness": 7.6
-     },
-     {
-      "since": 0.75,
-      "lunge": 0.85,
-      "beam": false,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 15.8,
-      "shareBrighterThan16": 0.517,
-      "covers": 0.0953,
-      "partsLeftOut": 11,
-      "box": [
-       0.246,
-       0,
-       0.908,
-       0.993
-      ],
-      "boxShare": 0.657,
-      "itsBrightness": 12.7
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 148.4,
-      "shareBrighterThan16": 0.942,
-      "covers": 0.6977,
-      "partsLeftOut": 11,
-      "box": [
-       0.175,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.825,
-      "itsBrightness": 203.4
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 148.5,
-      "shareBrighterThan16": 0.943,
-      "covers": 0.698,
-      "partsLeftOut": 11,
-      "box": [
-       0.171,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.829,
-      "itsBrightness": 203.4
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 148.5,
-      "shareBrighterThan16": 0.943,
-      "covers": 0.6976,
-      "partsLeftOut": 11,
-      "box": [
-       0.175,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.825,
-      "itsBrightness": 203.5
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 148.4,
-      "shareBrighterThan16": 0.942,
-      "covers": 0.6975,
-      "partsLeftOut": 11,
-      "box": [
-       0.175,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.825,
-      "itsBrightness": 203.5
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "statue",
-     "name": "The Statue",
-     "from": [
-      18.1,
-      21.55
-     ],
-     "metresOff": 1.15
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Statue caught you at 12:25 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 9.3
-    },
-    "mostCovered": 0.698,
-    "atItsMost": {
-     "since": 1.05,
-     "covers": 0.698,
-     "box": [
-      0.171,
-      0,
-      1,
-      1
-     ],
-     "boxShare": 0.829,
-     "itsBrightness": 203.4
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "lamp-seen",
-   "setting": "desktop",
-   "what": "the Lamplighter, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true
-    },
-    "seed": 2,
-    "way": "seen",
-    "wakesFirst": "lamp",
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 30,
-      "stepsMore": 1,
-      "t": 32.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 3
-     }
-    },
-    "musicWhileFarOff": 0,
-    "puts": [
-     {
-      "metresAhead": 2.5,
-      "at": [
-       10.41,
-       4.95
-      ],
-      "itWasAt": [
-       8.15,
-       3.88
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 0,
-      "facing": "it",
-      "t": 33
-     }
-    ],
-    "given": "the flashlight on",
-    "catch": {
-     "t": 33.75,
-     "flashlight": true,
-     "pace": "still",
-     "secondsAfterTheWake": 3.75,
-     "secondsAfterThePut": 0.5,
-     "over": true,
-     "reason": "caught",
-     "by": "lamp",
-     "scream": [
-      "lamp"
-     ],
-     "catchHit": [
-      {
-       "who": "lamp",
-       "after": 0.4
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 1,
-     "stepsThatCarriedIt": 1,
-     "firstAt": 33.25,
-     "secondsBeforeTheCatch": 0.5,
-     "far": 1.87,
-     "within": 16,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 27.3,
-      "shareBrighterThan16": 0.352,
-      "covers": 0.0989,
-      "partsLeftOut": 23,
-      "box": [
-       0.333,
-       0.43,
-       0.637,
-       1
-      ],
-      "boxShare": 0.173,
-      "itsBrightness": 124.1
-     },
-     {
-      "since": 0.15,
-      "lunge": 0.167,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 28.3,
-      "shareBrighterThan16": 0.346,
-      "covers": 0.1056,
-      "partsLeftOut": 23,
-      "box": [
-       0.333,
-       0.356,
-       0.617,
-       1
-      ],
-      "boxShare": 0.183,
-      "itsBrightness": 132.7
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.667,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 80.1,
-      "shareBrighterThan16": 0.536,
-      "covers": 0.3821,
-      "partsLeftOut": 23,
-      "box": [
-       0.233,
-       0.074,
-       0.733,
-       1
-      ],
-      "boxShare": 0.463,
-      "itsBrightness": 191.4
-     },
-     {
-      "since": 0.45,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 122.8,
-      "shareBrighterThan16": 0.685,
-      "covers": 0.5767,
-      "partsLeftOut": 23,
-      "box": [
-       0.192,
-       0,
-       0.829,
-       1
-      ],
-      "boxShare": 0.637,
-      "itsBrightness": 204.3
-     },
-     {
-      "since": 0.6,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 115.5,
-      "shareBrighterThan16": 0.653,
-      "covers": 0.5437,
-      "partsLeftOut": 23,
-      "box": [
-       0.246,
-       0,
-       0.846,
-       1
-      ],
-      "boxShare": 0.6,
-      "itsBrightness": 202.8
-     },
-     {
-      "since": 0.75,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 121.2,
-      "shareBrighterThan16": 0.676,
-      "covers": 0.5694,
-      "partsLeftOut": 23,
-      "box": [
-       0.221,
-       0,
-       0.863,
-       1
-      ],
-      "boxShare": 0.642,
-      "itsBrightness": 204.1
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 127.3,
-      "shareBrighterThan16": 0.705,
-      "covers": 0.5989,
-      "partsLeftOut": 23,
-      "box": [
-       0.15,
-       0,
-       0.813,
-       1
-      ],
-      "boxShare": 0.663,
-      "itsBrightness": 204.7
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 116.5,
-      "shareBrighterThan16": 0.672,
-      "covers": 0.5538,
-      "partsLeftOut": 23,
-      "box": [
-       0.121,
-       0,
-       0.742,
-       1
-      ],
-      "boxShare": 0.621,
-      "itsBrightness": 201
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 119.6,
-      "shareBrighterThan16": 0.679,
-      "covers": 0.566,
-      "partsLeftOut": 23,
-      "box": [
-       0.142,
-       0,
-       0.771,
-       1
-      ],
-      "boxShare": 0.629,
-      "itsBrightness": 202.3
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 129.1,
-      "shareBrighterThan16": 0.705,
-      "covers": 0.6026,
-      "partsLeftOut": 23,
-      "box": [
-       0.2,
-       0,
-       0.867,
-       1
-      ],
-      "boxShare": 0.667,
-      "itsBrightness": 206.4
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "lamp",
-     "name": "The Lamplighter",
-     "from": [
-      9.46,
-      4.47
-     ],
-     "metresOff": 1.06
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:16 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 8.9
-    },
-    "mostCovered": 0.6026,
-    "atItsMost": {
-     "since": 1.35,
-     "covers": 0.6026,
-     "box": [
-      0.2,
-      0,
-      0.867,
-      1
-     ],
-     "boxShare": 0.667,
-     "itsBrightness": 206.4
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "lamp-unseen",
-   "setting": "desktop",
-   "what": "the Lamplighter, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true,
-     "warnedByTheMusic": true
-    },
-    "seed": 2,
-    "way": "unseen",
-    "wakesFirst": "lamp",
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 47,
-      "stepsMore": 1,
-      "t": 32.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 3
-     }
-    },
-    "musicWhileFarOff": 0,
-    "puts": [
-     {
-      "metresAhead": 6,
-      "at": [
-       11.55,
-       8.82
-      ],
-      "itWasAt": [
-       8.15,
-       3.88
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 30,
-      "facing": "away from it",
-      "t": 33
-     }
-    ],
-    "given": "the flashlight on",
-    "catch": {
-     "t": 35,
-     "flashlight": true,
-     "pace": "still",
-     "secondsAfterTheWake": 5,
-     "secondsAfterThePut": 1.75,
-     "over": true,
-     "reason": "caught",
-     "by": "lamp",
-     "scream": [
-      "lamp"
-     ],
-     "catchHit": [
-      {
-       "who": "lamp",
-       "after": 0.4
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 6,
-     "stepsThatCarriedIt": 6,
-     "firstAt": 33.25,
-     "secondsBeforeTheCatch": 1.75,
-     "far": 5.3,
-     "within": 16,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 159,
-      "shareBrighterThan16": 1,
-      "covers": 0,
-      "partsLeftOut": 23,
-      "box": null,
-      "boxShare": 0,
-      "itsBrightness": null
-     },
-     {
-      "since": 0.15,
-      "lunge": 0.167,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 42.9,
-      "shareBrighterThan16": 0.6,
-      "covers": 0.2436,
-      "partsLeftOut": 23,
-      "box": [
-       0.442,
-       0.222,
-       1,
-       1
-      ],
-      "boxShare": 0.434,
-      "itsBrightness": 98.5
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.667,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 82,
-      "shareBrighterThan16": 0.579,
-      "covers": 0.3941,
-      "partsLeftOut": 23,
-      "box": [
-       0.225,
-       0.044,
-       0.738,
-       1
-      ],
-      "boxShare": 0.49,
-      "itsBrightness": 188.9
-     },
-     {
-      "since": 0.45,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 123.1,
-      "shareBrighterThan16": 0.713,
-      "covers": 0.5797,
-      "partsLeftOut": 23,
-      "box": [
-       0.192,
-       0,
-       0.833,
-       1
-      ],
-      "boxShare": 0.641,
-      "itsBrightness": 203.2
-     },
-     {
-      "since": 0.6,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 117.7,
-      "shareBrighterThan16": 0.7,
-      "covers": 0.5555,
-      "partsLeftOut": 23,
-      "box": [
-       0.229,
-       0,
-       0.854,
-       1
-      ],
-      "boxShare": 0.625,
-      "itsBrightness": 201.7
-     },
-     {
-      "since": 0.75,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 121.6,
-      "shareBrighterThan16": 0.712,
-      "covers": 0.5722,
-      "partsLeftOut": 23,
-      "box": [
-       0.217,
-       0,
-       0.863,
-       1
-      ],
-      "boxShare": 0.646,
-      "itsBrightness": 202.9
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 126.7,
-      "shareBrighterThan16": 0.723,
-      "covers": 0.5943,
-      "partsLeftOut": 23,
-      "box": [
-       0.154,
-       0,
-       0.817,
-       1
-      ],
-      "boxShare": 0.663,
-      "itsBrightness": 204.4
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 118.7,
-      "shareBrighterThan16": 0.7,
-      "covers": 0.5609,
-      "partsLeftOut": 23,
-      "box": [
-       0.113,
-       0,
-       0.742,
-       1
-      ],
-      "boxShare": 0.629,
-      "itsBrightness": 201.6
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 120.4,
-      "shareBrighterThan16": 0.702,
-      "covers": 0.5673,
-      "partsLeftOut": 23,
-      "box": [
-       0.138,
-       0,
-       0.775,
-       1
-      ],
-      "boxShare": 0.637,
-      "itsBrightness": 202.5
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 128.7,
-      "shareBrighterThan16": 0.739,
-      "covers": 0.6054,
-      "partsLeftOut": 23,
-      "box": [
-       0.204,
-       0,
-       0.875,
-       1
-      ],
-      "boxShare": 0.671,
-      "itsBrightness": 204.2
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "lamp",
-     "name": "The Lamplighter",
-     "from": [
-      10.82,
-      8.02
-     ],
-     "metresOff": 1.08
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:17 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 8.8
-    },
-    "mostCovered": 0.6054,
-    "atItsMost": {
-     "since": 1.35,
-     "covers": 0.6054,
-     "box": [
-      0.204,
-      0,
-      0.875,
-      1
-     ],
-     "boxShare": 0.671,
-     "itsBrightness": 204.2
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "listener-seen",
-   "setting": "desktop",
-   "what": "the Listener, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true
-    },
-    "seed": 1,
-    "way": "seen",
-    "wakesFirst": "listener",
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 41,
-      "stepsMore": 1,
-      "t": 30.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 11
-     }
-    },
-    "musicWhileFarOff": 0,
-    "still": {
-     "stoodAt": [
-      20.91,
-      9.15
-     ],
-     "itWasAt": [
-      21.55,
-      7.79
-     ],
-     "itWasWalking": true,
-     "seconds": 6.5,
-     "nearestItCame": 0.61,
-     "stepsWithin1m": 4,
-     "playerSounds": [],
-     "caught": false,
-     "modes": [
-      "patrol"
-     ]
-    },
-    "puts": [
-     {
-      "metresAhead": 2.5,
-      "at": [
-       28.27,
-       12.45
-      ],
-      "itWasAt": [
-       25.82,
-       11.98
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 0,
-      "facing": "it",
-      "t": 39.5
-     }
-    ],
-    "given": "the player walking (W held)",
-    "catch": {
-     "t": 40,
-     "flashlight": true,
-     "pace": "walk",
-     "secondsAfterTheWake": 10,
-     "secondsAfterThePut": 0.25,
-     "over": true,
-     "reason": "caught",
-     "by": "listener",
-     "scream": [
-      "listener"
-     ],
-     "catchHit": [
-      {
-       "who": "listener",
-       "after": 0.4
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 0,
-     "stepsThatCarriedIt": 0,
-     "firstAt": null,
-     "secondsBeforeTheCatch": 0,
-     "far": null,
-     "within": null,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 19.2,
-      "shareBrighterThan16": 0.365,
-      "covers": 0.0067,
-      "partsLeftOut": 19,
-      "box": [
-       0.533,
-       0.933,
-       0.679,
-       1
-      ],
-      "boxShare": 0.01,
-      "itsBrightness": 86.9
-     },
-     {
-      "since": 0.15,
-      "lunge": 0.167,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 22.3,
-      "shareBrighterThan16": 0.384,
-      "covers": 0.0239,
-      "partsLeftOut": 19,
-      "box": [
-       0.358,
-       0.822,
-       0.679,
-       1
-      ],
-      "boxShare": 0.057,
-      "itsBrightness": 89.3
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.667,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 85.7,
-      "shareBrighterThan16": 0.58,
-      "covers": 0.4008,
-      "partsLeftOut": 19,
-      "box": [
-       0.175,
-       0.2,
-       0.775,
-       1
-      ],
-      "boxShare": 0.48,
-      "itsBrightness": 195.7
-     },
-     {
-      "since": 0.45,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 132.2,
-      "shareBrighterThan16": 0.765,
-      "covers": 0.6648,
-      "partsLeftOut": 19,
-      "box": [
-       0.154,
-       0,
-       0.996,
-       1
-      ],
-      "boxShare": 0.842,
-      "itsBrightness": 192.7
-     },
-     {
-      "since": 0.6,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 113.6,
-      "shareBrighterThan16": 0.77,
-      "covers": 0.6642,
-      "partsLeftOut": 19,
-      "box": [
-       0.192,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.808,
-      "itsBrightness": 164.1
-     },
-     {
-      "since": 0.75,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 113.8,
-      "shareBrighterThan16": 0.785,
-      "covers": 0.6835,
-      "partsLeftOut": 19,
-      "box": [
-       0.171,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.829,
-      "itsBrightness": 160.3
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 123.6,
-      "shareBrighterThan16": 0.777,
-      "covers": 0.6835,
-      "partsLeftOut": 19,
-      "box": [
-       0.117,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.883,
-      "itsBrightness": 175.1
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 122.3,
-      "shareBrighterThan16": 0.796,
-      "covers": 0.7145,
-      "partsLeftOut": 19,
-      "box": [
-       0,
-       0,
-       0.896,
-       1
-      ],
-      "boxShare": 0.896,
-      "itsBrightness": 166.4
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 115.1,
-      "shareBrighterThan16": 0.772,
-      "covers": 0.6748,
-      "partsLeftOut": 19,
-      "box": [
-       0,
-       0,
-       0.983,
-       1
-      ],
-      "boxShare": 0.983,
-      "itsBrightness": 164.5
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 122.3,
-      "shareBrighterThan16": 0.792,
-      "covers": 0.7005,
-      "partsLeftOut": 19,
-      "box": [
-       0.1,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.9,
-      "itsBrightness": 169.1
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "listener",
-     "name": "The Listener",
-     "from": [
-      26.52,
-      11.86
-     ],
-     "metresOff": 0.87
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Listener caught you at 12:20 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 8.7
-    },
-    "mostCovered": 0.7145,
-    "atItsMost": {
-     "since": 1.05,
-     "covers": 0.7145,
-     "box": [
-      0,
-      0,
-      0.896,
-      1
-     ],
-     "boxShare": 0.896,
-     "itsBrightness": 166.4
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "listener-unseen",
-   "setting": "desktop",
-   "what": "the Listener, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "catchComes": true,
-     "fillsTheView": true,
-     "thenBlack": true,
-     "thenTheTitle": true,
-     "warnedByTheMusic": true
-    },
-    "seed": 1,
-    "way": "unseen",
-    "wakesFirst": "listener",
-    "wokeAt": 30,
-    "clock": {
-     "aligned": {
-      "pictures": 37,
-      "stepsMore": 1,
-      "t": 30.25
-     },
-     "steppedTo": {
-      "t": 33,
-      "pictures": 11
-     }
-    },
-    "musicWhileFarOff": 0,
-    "puts": [
-     {
-      "metresAhead": 2.5,
-      "at": [
-       21.11,
-       10.25
-      ],
-      "itWasAt": [
-       21.55,
-       7.79
-      ],
-      "itWasWalking": true,
-      "mode": "patrol",
-      "degreesOffItsLine": 15,
-      "facing": "away from it",
-      "t": 33
-     }
-    ],
-    "given": "the player walking (W held)",
-    "catch": {
-     "t": 34.75,
-     "flashlight": true,
-     "pace": "walk",
-     "secondsAfterTheWake": 4.75,
-     "secondsAfterThePut": 1.5,
-     "over": true,
-     "reason": "caught",
-     "by": "listener",
-     "scream": [
-      "listener"
-     ],
-     "catchHit": [
-      {
-       "who": "listener",
-       "after": 0.4
-      }
-     ]
-    },
-    "music": {
-     "stepsFromThePutToTheCatch": 5,
-     "stepsThatCarriedIt": 5,
-     "firstAt": 33.25,
-     "secondsBeforeTheCatch": 1.5,
-     "far": 2.51,
-     "within": 16,
-     "sting": true,
-     "huntStarts": true
-    },
-    "frames": [
-     {
-      "since": 0,
-      "lunge": 0,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 93.9,
-      "shareBrighterThan16": 1,
-      "covers": 0,
-      "partsLeftOut": 19,
-      "box": null,
-      "boxShare": 0,
-      "itsBrightness": null
-     },
-     {
-      "since": 0.15,
-      "lunge": 0.167,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 28.3,
-      "shareBrighterThan16": 0.644,
-      "covers": 0.0082,
-      "partsLeftOut": 19,
-      "box": [
-       0.121,
-       0.911,
-       0.379,
-       1
-      ],
-      "boxShare": 0.023,
-      "itsBrightness": 62.2
-     },
-     {
-      "since": 0.3,
-      "lunge": 0.667,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 77,
-      "shareBrighterThan16": 0.536,
-      "covers": 0.3543,
-      "partsLeftOut": 19,
-      "box": [
-       0.212,
-       0.2,
-       0.758,
-       1
-      ],
-      "boxShare": 0.437,
-      "itsBrightness": 194
-     },
-     {
-      "since": 0.45,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 123.6,
-      "shareBrighterThan16": 0.706,
-      "covers": 0.6169,
-      "partsLeftOut": 19,
-      "box": [
-       0.171,
-       0,
-       0.996,
-       1
-      ],
-      "boxShare": 0.825,
-      "itsBrightness": 193.1
-     },
-     {
-      "since": 0.6,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 119.6,
-      "shareBrighterThan16": 0.757,
-      "covers": 0.6873,
-      "partsLeftOut": 19,
-      "box": [
-       0.183,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.817,
-      "itsBrightness": 168.4
-     },
-     {
-      "since": 0.75,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 113.9,
-      "shareBrighterThan16": 0.753,
-      "covers": 0.6833,
-      "partsLeftOut": 19,
-      "box": [
-       0.171,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.829,
-      "itsBrightness": 161.1
-     },
-     {
-      "since": 0.9,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 114.4,
-      "shareBrighterThan16": 0.743,
-      "covers": 0.6719,
-      "partsLeftOut": 19,
-      "box": [
-       0.05,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.95,
-      "itsBrightness": 164.7
-     },
-     {
-      "since": 1.05,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 126.3,
-      "shareBrighterThan16": 0.784,
-      "covers": 0.711,
-      "partsLeftOut": 19,
-      "box": [
-       0,
-       0,
-       0.858,
-       1
-      ],
-      "boxShare": 0.858,
-      "itsBrightness": 172.8
-     },
-     {
-      "since": 1.2,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 119.4,
-      "shareBrighterThan16": 0.757,
-      "covers": 0.6806,
-      "partsLeftOut": 19,
-      "box": [
-       0,
-       0,
-       0.95,
-       1
-      ],
-      "boxShare": 0.95,
-      "itsBrightness": 170
-     },
-     {
-      "since": 1.35,
-      "lunge": 1,
-      "beam": true,
-      "black": false,
-      "blackOnTheScreen": 0,
-      "brightness": 112.7,
-      "shareBrighterThan16": 0.733,
-      "covers": 0.6656,
-      "partsLeftOut": 19,
-      "box": [
-       0.113,
-       0,
-       1,
-       1
-      ],
-      "boxShare": 0.887,
-      "itsBrightness": 163.7
-     },
-     {
-      "since": 1.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     },
-     {
-      "since": 2.5,
-      "lunge": 1,
-      "beam": true,
-      "black": true,
-      "blackOnTheScreen": 1,
-      "brightness": 0,
-      "shareBrighterThan16": 0,
-      "covers": null
-     }
-    ],
-    "caught": {
-     "who": "listener",
-     "name": "The Listener",
-     "from": [
-      20.91,
-      11.61
-     ],
-     "metresOff": 1.03
-    },
-    "sameInstantTwice": 0,
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: The Listener caught you at 12:17 AM, with 0 of 3 faults fixed.",
-     "blackOnTheScreen": 0,
-     "readFromThePicture": true,
-     "brightness": 8.8
-    },
-    "mostCovered": 0.711,
-    "atItsMost": {
-     "since": 1.05,
-     "covers": 0.711,
-     "box": [
-      0,
-      0,
-      0.858,
-      1
-     ],
-     "boxShare": 0.858,
-     "itsBrightness": 172.8
-    }
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "listener-still",
-   "setting": "desktop",
-   "what": "extra, from the kit's table (the Listener: \"You beat it by: standing still\"): the player standing still and silent 1.5 m ahead of the patrolling Listener is not taken",
-   "result": "PASS",
-   "measured": {
-    "stoodAt": [
-     20.91,
-     9.15
-    ],
-    "itWasAt": [
-     21.55,
-     7.79
-    ],
-    "itWasWalking": true,
-    "seconds": 6.5,
-    "nearestItCame": 0.61,
-    "stepsWithin1m": 4,
-    "playerSounds": [],
-    "caught": false,
-    "modes": [
-     "patrol"
-    ]
-   },
-   "commit": "1e219f6"
-  },
-  {
-   "kind": "catch",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the catches",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "1e219f6"
-  },
-  {
    "kind": "hidesee",
    "id": "H16-3m",
    "setting": "desktop",
@@ -92442,6 +90376,2067 @@
     "errors": []
    },
    "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "statue-seen",
+   "setting": "desktop",
+   "what": "the Statue, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 0,
+    "way": "seen",
+    "wakesFirst": "statue",
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 47,
+      "stepsMore": 1,
+      "t": 30.25
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 11
+     }
+    },
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       9.91,
+       28.4
+      ],
+      "itWasAt": [
+       9.12,
+       30.77
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 33
+     }
+    ],
+    "given": "flashlight off: no light on it",
+    "catch": {
+     "t": 33.5,
+     "flashlight": false,
+     "pace": "still",
+     "secondsAfterTheWake": 3.5,
+     "secondsAfterThePut": 0.25,
+     "over": true,
+     "reason": "caught",
+     "by": "statue",
+     "scream": [
+      "statue"
+     ],
+     "catchHit": [
+      {
+       "who": "statue",
+       "after": 0.82
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 0,
+     "stepsThatCarriedIt": 0,
+     "firstAt": null,
+     "secondsBeforeTheCatch": 0,
+     "far": null,
+     "within": null,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 44.3,
+      "shareBrighterThan16": 0.76,
+      "covers": 0.1047,
+      "partsLeftOut": 11,
+      "box": [
+       0.388,
+       0,
+       0.567,
+       0.874
+      ],
+      "boxShare": 0.156,
+      "itsBrightness": 52.4
+     },
+     {
+      "since": 0.15,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.9,
+      "shareBrighterThan16": 0.371,
+      "covers": 0.0808,
+      "partsLeftOut": 11,
+      "box": [
+       0.433,
+       0,
+       0.567,
+       0.822
+      ],
+      "boxShare": 0.11,
+      "itsBrightness": 9.7
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.212,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.5,
+      "shareBrighterThan16": 0.356,
+      "covers": 0.092,
+      "partsLeftOut": 11,
+      "box": [
+       0.421,
+       0,
+       0.579,
+       0.83
+      ],
+      "boxShare": 0.131,
+      "itsBrightness": 7.7
+     },
+     {
+      "since": 0.45,
+      "lunge": 0.425,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 14.6,
+      "shareBrighterThan16": 0.331,
+      "covers": 0.1157,
+      "partsLeftOut": 11,
+      "box": [
+       0.371,
+       0,
+       0.625,
+       0.837
+      ],
+      "boxShare": 0.213,
+      "itsBrightness": 7.4
+     },
+     {
+      "since": 0.6,
+      "lunge": 0.638,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 13,
+      "shareBrighterThan16": 0.3,
+      "covers": 0.1552,
+      "partsLeftOut": 11,
+      "box": [
+       0.325,
+       0,
+       0.658,
+       0.844
+      ],
+      "boxShare": 0.281,
+      "itsBrightness": 9.4
+     },
+     {
+      "since": 0.75,
+      "lunge": 0.85,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 11.5,
+      "shareBrighterThan16": 0.268,
+      "covers": 0.2179,
+      "partsLeftOut": 11,
+      "box": [
+       0.271,
+       0,
+       0.863,
+       1
+      ],
+      "boxShare": 0.592,
+      "itsBrightness": 12.6
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 150.4,
+      "shareBrighterThan16": 0.94,
+      "covers": 0.658,
+      "partsLeftOut": 11,
+      "box": [
+       0.179,
+       0,
+       0.975,
+       1
+      ],
+      "boxShare": 0.796,
+      "itsBrightness": 204.5
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 150.4,
+      "shareBrighterThan16": 0.94,
+      "covers": 0.658,
+      "partsLeftOut": 11,
+      "box": [
+       0.179,
+       0,
+       0.975,
+       1
+      ],
+      "boxShare": 0.796,
+      "itsBrightness": 204.5
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 150.4,
+      "shareBrighterThan16": 0.94,
+      "covers": 0.6581,
+      "partsLeftOut": 11,
+      "box": [
+       0.179,
+       0,
+       0.975,
+       1
+      ],
+      "boxShare": 0.796,
+      "itsBrightness": 204.5
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 150.4,
+      "shareBrighterThan16": 0.94,
+      "covers": 0.6579,
+      "partsLeftOut": 11,
+      "box": [
+       0.179,
+       0,
+       0.975,
+       1
+      ],
+      "boxShare": 0.796,
+      "itsBrightness": 204.6
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "statue",
+     "name": "The Statue",
+     "from": [
+      9.4,
+      29.96
+     ],
+     "metresOff": 1.64
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Statue caught you at 12:16 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 8.8
+    },
+    "mostCovered": 0.6581,
+    "atItsMost": {
+     "since": 1.2,
+     "covers": 0.6581,
+     "box": [
+      0.179,
+      0,
+      0.975,
+      1
+     ],
+     "boxShare": 0.796,
+     "itsBrightness": 204.5
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "statue-unseen",
+   "setting": "desktop",
+   "what": "the Statue, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 0,
+    "way": "unseen",
+    "wakesFirst": "statue",
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 47,
+      "stepsMore": 1,
+      "t": 30.25
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 11
+     }
+    },
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 10,
+      "at": [
+       4.65,
+       21.83
+      ],
+      "itWasAt": [
+       9.12,
+       30.77
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 45,
+      "facing": "away from it",
+      "t": 33
+     },
+     {
+      "metresAhead": 6,
+      "at": [
+       19.25,
+       21.55
+      ],
+      "itWasAt": [
+       13.25,
+       21.55
+      ],
+      "itWasWalking": false,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "away from it",
+      "t": 49
+     }
+    ],
+    "given": "the player's back and light turned from it",
+    "catch": {
+     "t": 50.75,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 20.75,
+     "secondsAfterThePut": 1.5,
+     "over": true,
+     "reason": "caught",
+     "by": "statue",
+     "scream": [
+      "statue"
+     ],
+     "catchHit": [
+      {
+       "who": "statue",
+       "after": 0.82
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 5,
+     "stepsThatCarriedIt": 5,
+     "firstAt": 49.25,
+     "secondsBeforeTheCatch": 1.5,
+     "far": 5.2,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 45,
+      "shareBrighterThan16": 0.883,
+      "covers": 0,
+      "partsLeftOut": 11,
+      "box": null,
+      "boxShare": 0,
+      "itsBrightness": null
+     },
+     {
+      "since": 0.15,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 17,
+      "shareBrighterThan16": 0.512,
+      "covers": 0,
+      "partsLeftOut": 11,
+      "box": null,
+      "boxShare": 0,
+      "itsBrightness": null
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.212,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.4,
+      "shareBrighterThan16": 0.504,
+      "covers": 0.0078,
+      "partsLeftOut": 11,
+      "box": [
+       0.404,
+       0.363,
+       0.596,
+       0.963
+      ],
+      "boxShare": 0.115,
+      "itsBrightness": 7.5
+     },
+     {
+      "since": 0.45,
+      "lunge": 0.425,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.2,
+      "shareBrighterThan16": 0.49,
+      "covers": 0.0183,
+      "partsLeftOut": 11,
+      "box": [
+       0.358,
+       0.356,
+       0.642,
+       0.97
+      ],
+      "boxShare": 0.174,
+      "itsBrightness": 7.3
+     },
+     {
+      "since": 0.6,
+      "lunge": 0.638,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.6,
+      "shareBrighterThan16": 0.51,
+      "covers": 0.0193,
+      "partsLeftOut": 11,
+      "box": [
+       0.283,
+       0,
+       0.725,
+       0.97
+      ],
+      "boxShare": 0.429,
+      "itsBrightness": 7.6
+     },
+     {
+      "since": 0.75,
+      "lunge": 0.85,
+      "beam": false,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 15.7,
+      "shareBrighterThan16": 0.513,
+      "covers": 0.0956,
+      "partsLeftOut": 11,
+      "box": [
+       0.246,
+       0,
+       0.912,
+       0.993
+      ],
+      "boxShare": 0.661,
+      "itsBrightness": 12.7
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 148.4,
+      "shareBrighterThan16": 0.942,
+      "covers": 0.6981,
+      "partsLeftOut": 11,
+      "box": [
+       0.175,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.825,
+      "itsBrightness": 203.3
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 148.4,
+      "shareBrighterThan16": 0.942,
+      "covers": 0.6982,
+      "partsLeftOut": 11,
+      "box": [
+       0.171,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.829,
+      "itsBrightness": 203.3
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 148.4,
+      "shareBrighterThan16": 0.942,
+      "covers": 0.6979,
+      "partsLeftOut": 11,
+      "box": [
+       0.175,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.825,
+      "itsBrightness": 203.4
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 148.4,
+      "shareBrighterThan16": 0.941,
+      "covers": 0.6982,
+      "partsLeftOut": 11,
+      "box": [
+       0.175,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.825,
+      "itsBrightness": 203.3
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "statue",
+     "name": "The Statue",
+     "from": [
+      18.1,
+      21.55
+     ],
+     "metresOff": 1.15
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Statue caught you at 12:25 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 9.3
+    },
+    "mostCovered": 0.6982,
+    "atItsMost": {
+     "since": 1.05,
+     "covers": 0.6982,
+     "box": [
+      0.171,
+      0,
+      1,
+      1
+     ],
+     "boxShare": 0.829,
+     "itsBrightness": 203.3
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "lamp-seen",
+   "setting": "desktop",
+   "what": "the Lamplighter, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 2,
+    "way": "seen",
+    "wakesFirst": "lamp",
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 11,
+      "stepsMore": 1,
+      "t": 32
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 4
+     }
+    },
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       10.41,
+       4.95
+      ],
+      "itWasAt": [
+       8.15,
+       3.88
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 33
+     }
+    ],
+    "given": "the flashlight on",
+    "catch": {
+     "t": 33.75,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 3.75,
+     "secondsAfterThePut": 0.5,
+     "over": true,
+     "reason": "caught",
+     "by": "lamp",
+     "scream": [
+      "lamp"
+     ],
+     "catchHit": [
+      {
+       "who": "lamp",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 1,
+     "stepsThatCarriedIt": 1,
+     "firstAt": 33.25,
+     "secondsBeforeTheCatch": 0.5,
+     "far": 1.87,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 30.2,
+      "shareBrighterThan16": 0.467,
+      "covers": 0.0988,
+      "partsLeftOut": 23,
+      "box": [
+       0.333,
+       0.437,
+       0.633,
+       1
+      ],
+      "boxShare": 0.169,
+      "itsBrightness": 124.8
+     },
+     {
+      "since": 0.15,
+      "lunge": 0.167,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 31.6,
+      "shareBrighterThan16": 0.463,
+      "covers": 0.1092,
+      "partsLeftOut": 23,
+      "box": [
+       0.333,
+       0.348,
+       0.617,
+       1
+      ],
+      "boxShare": 0.185,
+      "itsBrightness": 134.5
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.667,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 84.6,
+      "shareBrighterThan16": 0.635,
+      "covers": 0.397,
+      "partsLeftOut": 23,
+      "box": [
+       0.229,
+       0.052,
+       0.742,
+       1
+      ],
+      "boxShare": 0.486,
+      "itsBrightness": 190.5
+     },
+     {
+      "since": 0.45,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 126.8,
+      "shareBrighterThan16": 0.763,
+      "covers": 0.5897,
+      "partsLeftOut": 23,
+      "box": [
+       0.192,
+       0,
+       0.838,
+       1
+      ],
+      "boxShare": 0.646,
+      "itsBrightness": 203.7
+     },
+     {
+      "since": 0.6,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 118.6,
+      "shareBrighterThan16": 0.74,
+      "covers": 0.5516,
+      "partsLeftOut": 23,
+      "box": [
+       0.242,
+       0,
+       0.854,
+       1
+      ],
+      "boxShare": 0.612,
+      "itsBrightness": 202
+     },
+     {
+      "since": 0.75,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 121.3,
+      "shareBrighterThan16": 0.755,
+      "covers": 0.5652,
+      "partsLeftOut": 23,
+      "box": [
+       0.217,
+       0,
+       0.854,
+       1
+      ],
+      "boxShare": 0.637,
+      "itsBrightness": 202.2
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 130.3,
+      "shareBrighterThan16": 0.78,
+      "covers": 0.6094,
+      "partsLeftOut": 23,
+      "box": [
+       0.142,
+       0,
+       0.813,
+       1
+      ],
+      "boxShare": 0.671,
+      "itsBrightness": 203.2
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 120.3,
+      "shareBrighterThan16": 0.743,
+      "covers": 0.5662,
+      "partsLeftOut": 23,
+      "box": [
+       0.113,
+       0,
+       0.746,
+       1
+      ],
+      "boxShare": 0.633,
+      "itsBrightness": 200.5
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 120,
+      "shareBrighterThan16": 0.748,
+      "covers": 0.5653,
+      "partsLeftOut": 23,
+      "box": [
+       0.142,
+       0,
+       0.775,
+       1
+      ],
+      "boxShare": 0.633,
+      "itsBrightness": 200
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 130.8,
+      "shareBrighterThan16": 0.783,
+      "covers": 0.6054,
+      "partsLeftOut": 23,
+      "box": [
+       0.196,
+       0,
+       0.867,
+       1
+      ],
+      "boxShare": 0.671,
+      "itsBrightness": 205.2
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "lamp",
+     "name": "The Lamplighter",
+     "from": [
+      9.46,
+      4.47
+     ],
+     "metresOff": 1.06
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:16 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 8.9
+    },
+    "mostCovered": 0.6094,
+    "atItsMost": {
+     "since": 0.9,
+     "covers": 0.6094,
+     "box": [
+      0.142,
+      0,
+      0.813,
+      1
+     ],
+     "boxShare": 0.671,
+     "itsBrightness": 203.2
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "lamp-unseen",
+   "setting": "desktop",
+   "what": "the Lamplighter, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 2,
+    "way": "unseen",
+    "wakesFirst": "lamp",
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 47,
+      "stepsMore": 1,
+      "t": 32.25
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 3
+     }
+    },
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 6,
+      "at": [
+       11.55,
+       8.82
+      ],
+      "itWasAt": [
+       8.15,
+       3.88
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 30,
+      "facing": "away from it",
+      "t": 33
+     }
+    ],
+    "given": "the flashlight on",
+    "catch": {
+     "t": 35,
+     "flashlight": true,
+     "pace": "still",
+     "secondsAfterTheWake": 5,
+     "secondsAfterThePut": 1.75,
+     "over": true,
+     "reason": "caught",
+     "by": "lamp",
+     "scream": [
+      "lamp"
+     ],
+     "catchHit": [
+      {
+       "who": "lamp",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 6,
+     "stepsThatCarriedIt": 6,
+     "firstAt": 33.25,
+     "secondsBeforeTheCatch": 1.75,
+     "far": 5.3,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 159,
+      "shareBrighterThan16": 1,
+      "covers": 0,
+      "partsLeftOut": 23,
+      "box": null,
+      "boxShare": 0,
+      "itsBrightness": null
+     },
+     {
+      "since": 0.15,
+      "lunge": 0.167,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 45.5,
+      "shareBrighterThan16": 0.67,
+      "covers": 0.244,
+      "partsLeftOut": 23,
+      "box": [
+       0.442,
+       0.222,
+       1,
+       1
+      ],
+      "boxShare": 0.434,
+      "itsBrightness": 103.7
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.667,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 85.4,
+      "shareBrighterThan16": 0.678,
+      "covers": 0.3962,
+      "partsLeftOut": 23,
+      "box": [
+       0.229,
+       0.037,
+       0.738,
+       1
+      ],
+      "boxShare": 0.49,
+      "itsBrightness": 188.8
+     },
+     {
+      "since": 0.45,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 125.4,
+      "shareBrighterThan16": 0.777,
+      "covers": 0.581,
+      "partsLeftOut": 23,
+      "box": [
+       0.188,
+       0,
+       0.838,
+       1
+      ],
+      "boxShare": 0.65,
+      "itsBrightness": 203.3
+     },
+     {
+      "since": 0.6,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 120.6,
+      "shareBrighterThan16": 0.777,
+      "covers": 0.5578,
+      "partsLeftOut": 23,
+      "box": [
+       0.229,
+       0,
+       0.854,
+       1
+      ],
+      "boxShare": 0.625,
+      "itsBrightness": 201.6
+     },
+     {
+      "since": 0.75,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 124.6,
+      "shareBrighterThan16": 0.791,
+      "covers": 0.5728,
+      "partsLeftOut": 23,
+      "box": [
+       0.217,
+       0,
+       0.863,
+       1
+      ],
+      "boxShare": 0.646,
+      "itsBrightness": 203.3
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 129.1,
+      "shareBrighterThan16": 0.793,
+      "covers": 0.5956,
+      "partsLeftOut": 23,
+      "box": [
+       0.154,
+       0,
+       0.817,
+       1
+      ],
+      "boxShare": 0.663,
+      "itsBrightness": 204.5
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 121.2,
+      "shareBrighterThan16": 0.771,
+      "covers": 0.562,
+      "partsLeftOut": 23,
+      "box": [
+       0.113,
+       0,
+       0.742,
+       1
+      ],
+      "boxShare": 0.629,
+      "itsBrightness": 201.6
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 122.7,
+      "shareBrighterThan16": 0.771,
+      "covers": 0.5685,
+      "partsLeftOut": 23,
+      "box": [
+       0.138,
+       0,
+       0.771,
+       1
+      ],
+      "boxShare": 0.633,
+      "itsBrightness": 202.5
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 131.3,
+      "shareBrighterThan16": 0.804,
+      "covers": 0.6057,
+      "partsLeftOut": 23,
+      "box": [
+       0.208,
+       0,
+       0.875,
+       1
+      ],
+      "boxShare": 0.667,
+      "itsBrightness": 204.8
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "lamp",
+     "name": "The Lamplighter",
+     "from": [
+      10.82,
+      8.02
+     ],
+     "metresOff": 1.08
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Lamplighter caught you at 12:17 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 8.8
+    },
+    "mostCovered": 0.6057,
+    "atItsMost": {
+     "since": 1.35,
+     "covers": 0.6057,
+     "box": [
+      0.208,
+      0,
+      0.875,
+      1
+     ],
+     "boxShare": 0.667,
+     "itsBrightness": 204.8
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-seen",
+   "setting": "desktop",
+   "what": "the Listener, the player facing it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true
+    },
+    "seed": 1,
+    "way": "seen",
+    "wakesFirst": "listener",
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 47,
+      "stepsMore": 1,
+      "t": 30.25
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 11
+     }
+    },
+    "musicWhileFarOff": 0,
+    "still": {
+     "stoodAt": [
+      20.91,
+      9.15
+     ],
+     "itWasAt": [
+      21.55,
+      7.79
+     ],
+     "itWasWalking": true,
+     "seconds": 6.5,
+     "nearestItCame": 0.61,
+     "stepsWithin1m": 4,
+     "playerSounds": [],
+     "caught": false,
+     "modes": [
+      "patrol"
+     ]
+    },
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       28.27,
+       12.45
+      ],
+      "itWasAt": [
+       25.82,
+       11.98
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 0,
+      "facing": "it",
+      "t": 39.5
+     }
+    ],
+    "given": "the player walking (W held)",
+    "catch": {
+     "t": 40,
+     "flashlight": true,
+     "pace": "walk",
+     "secondsAfterTheWake": 10,
+     "secondsAfterThePut": 0.25,
+     "over": true,
+     "reason": "caught",
+     "by": "listener",
+     "scream": [
+      "listener"
+     ],
+     "catchHit": [
+      {
+       "who": "listener",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 0,
+     "stepsThatCarriedIt": 0,
+     "firstAt": null,
+     "secondsBeforeTheCatch": 0,
+     "far": null,
+     "within": null,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 19.2,
+      "shareBrighterThan16": 0.366,
+      "covers": 0.0068,
+      "partsLeftOut": 19,
+      "box": [
+       0.537,
+       0.933,
+       0.679,
+       1
+      ],
+      "boxShare": 0.01,
+      "itsBrightness": 87.3
+     },
+     {
+      "since": 0.15,
+      "lunge": 0.167,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 22.2,
+      "shareBrighterThan16": 0.39,
+      "covers": 0.0223,
+      "partsLeftOut": 19,
+      "box": [
+       0.446,
+       0.822,
+       0.604,
+       1
+      ],
+      "boxShare": 0.028,
+      "itsBrightness": 89.9
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.667,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 83.4,
+      "shareBrighterThan16": 0.585,
+      "covers": 0.3887,
+      "partsLeftOut": 19,
+      "box": [
+       0.179,
+       0.215,
+       0.775,
+       1
+      ],
+      "boxShare": 0.468,
+      "itsBrightness": 194.7
+     },
+     {
+      "since": 0.45,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 131.2,
+      "shareBrighterThan16": 0.77,
+      "covers": 0.6562,
+      "partsLeftOut": 19,
+      "box": [
+       0.163,
+       0,
+       0.946,
+       1
+      ],
+      "boxShare": 0.783,
+      "itsBrightness": 193.2
+     },
+     {
+      "since": 0.6,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 113.2,
+      "shareBrighterThan16": 0.777,
+      "covers": 0.6648,
+      "partsLeftOut": 19,
+      "box": [
+       0.192,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.808,
+      "itsBrightness": 163.2
+     },
+     {
+      "since": 0.75,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 115.7,
+      "shareBrighterThan16": 0.79,
+      "covers": 0.6903,
+      "partsLeftOut": 19,
+      "box": [
+       0.171,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.829,
+      "itsBrightness": 161.6
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 122.7,
+      "shareBrighterThan16": 0.783,
+      "covers": 0.6824,
+      "partsLeftOut": 19,
+      "box": [
+       0.113,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.887,
+      "itsBrightness": 174
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 122,
+      "shareBrighterThan16": 0.802,
+      "covers": 0.7085,
+      "partsLeftOut": 19,
+      "box": [
+       0,
+       0,
+       0.896,
+       1
+      ],
+      "boxShare": 0.896,
+      "itsBrightness": 167
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 116.6,
+      "shareBrighterThan16": 0.781,
+      "covers": 0.6778,
+      "partsLeftOut": 19,
+      "box": [
+       0,
+       0,
+       0.971,
+       1
+      ],
+      "boxShare": 0.971,
+      "itsBrightness": 166
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 122.4,
+      "shareBrighterThan16": 0.795,
+      "covers": 0.7001,
+      "partsLeftOut": 19,
+      "box": [
+       0.087,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.913,
+      "itsBrightness": 169.4
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "listener",
+     "name": "The Listener",
+     "from": [
+      26.52,
+      11.86
+     ],
+     "metresOff": 0.87
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Listener caught you at 12:20 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 8.7
+    },
+    "mostCovered": 0.7085,
+    "atItsMost": {
+     "since": 1.05,
+     "covers": 0.7085,
+     "box": [
+      0,
+      0,
+      0.896,
+      1
+     ],
+     "boxShare": 0.896,
+     "itsBrightness": 167
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-unseen",
+   "setting": "desktop",
+   "what": "the Listener, from out of view, the player's back to it: stood in its way the catch comes; in the frames of the catch it fills the view; then black; then the title with one line on the night; the steps before the catch carried the warning music",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "catchComes": true,
+     "fillsTheView": true,
+     "thenBlack": true,
+     "thenTheTitle": true,
+     "warnedByTheMusic": true
+    },
+    "seed": 1,
+    "way": "unseen",
+    "wakesFirst": "listener",
+    "wokeAt": 30,
+    "clock": {
+     "aligned": {
+      "pictures": 47,
+      "stepsMore": 1,
+      "t": 30.25
+     },
+     "steppedTo": {
+      "t": 33,
+      "pictures": 11
+     }
+    },
+    "musicWhileFarOff": 0,
+    "puts": [
+     {
+      "metresAhead": 2.5,
+      "at": [
+       21.11,
+       10.25
+      ],
+      "itWasAt": [
+       21.55,
+       7.79
+      ],
+      "itWasWalking": true,
+      "mode": "patrol",
+      "degreesOffItsLine": 15,
+      "facing": "away from it",
+      "t": 33
+     }
+    ],
+    "given": "the player walking (W held)",
+    "catch": {
+     "t": 34.75,
+     "flashlight": true,
+     "pace": "walk",
+     "secondsAfterTheWake": 4.75,
+     "secondsAfterThePut": 1.5,
+     "over": true,
+     "reason": "caught",
+     "by": "listener",
+     "scream": [
+      "listener"
+     ],
+     "catchHit": [
+      {
+       "who": "listener",
+       "after": 0.4
+      }
+     ]
+    },
+    "music": {
+     "stepsFromThePutToTheCatch": 5,
+     "stepsThatCarriedIt": 5,
+     "firstAt": 33.25,
+     "secondsBeforeTheCatch": 1.5,
+     "far": 2.51,
+     "within": 16,
+     "sting": true,
+     "huntStarts": true
+    },
+    "frames": [
+     {
+      "since": 0,
+      "lunge": 0,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 93.9,
+      "shareBrighterThan16": 1,
+      "covers": 0,
+      "partsLeftOut": 19,
+      "box": null,
+      "boxShare": 0,
+      "itsBrightness": null
+     },
+     {
+      "since": 0.15,
+      "lunge": 0.167,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 28.5,
+      "shareBrighterThan16": 0.644,
+      "covers": 0.0083,
+      "partsLeftOut": 19,
+      "box": [
+       0.121,
+       0.911,
+       0.379,
+       1
+      ],
+      "boxShare": 0.023,
+      "itsBrightness": 62.4
+     },
+     {
+      "since": 0.3,
+      "lunge": 0.667,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 77.2,
+      "shareBrighterThan16": 0.544,
+      "covers": 0.3547,
+      "partsLeftOut": 19,
+      "box": [
+       0.212,
+       0.2,
+       0.758,
+       1
+      ],
+      "boxShare": 0.437,
+      "itsBrightness": 194
+     },
+     {
+      "since": 0.45,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 123.8,
+      "shareBrighterThan16": 0.713,
+      "covers": 0.6172,
+      "partsLeftOut": 19,
+      "box": [
+       0.171,
+       0,
+       0.996,
+       1
+      ],
+      "boxShare": 0.825,
+      "itsBrightness": 192.9
+     },
+     {
+      "since": 0.6,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 119.6,
+      "shareBrighterThan16": 0.757,
+      "covers": 0.6875,
+      "partsLeftOut": 19,
+      "box": [
+       0.183,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.817,
+      "itsBrightness": 168.4
+     },
+     {
+      "since": 0.75,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 114,
+      "shareBrighterThan16": 0.758,
+      "covers": 0.6822,
+      "partsLeftOut": 19,
+      "box": [
+       0.171,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.829,
+      "itsBrightness": 161.3
+     },
+     {
+      "since": 0.9,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 114.5,
+      "shareBrighterThan16": 0.751,
+      "covers": 0.6717,
+      "partsLeftOut": 19,
+      "box": [
+       0.05,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.95,
+      "itsBrightness": 164.8
+     },
+     {
+      "since": 1.05,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 126.5,
+      "shareBrighterThan16": 0.792,
+      "covers": 0.7112,
+      "partsLeftOut": 19,
+      "box": [
+       0,
+       0,
+       0.858,
+       1
+      ],
+      "boxShare": 0.858,
+      "itsBrightness": 172.7
+     },
+     {
+      "since": 1.2,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 119.6,
+      "shareBrighterThan16": 0.765,
+      "covers": 0.6806,
+      "partsLeftOut": 19,
+      "box": [
+       0,
+       0,
+       0.95,
+       1
+      ],
+      "boxShare": 0.95,
+      "itsBrightness": 170
+     },
+     {
+      "since": 1.35,
+      "lunge": 1,
+      "beam": true,
+      "black": false,
+      "blackOnTheScreen": 0,
+      "brightness": 112.8,
+      "shareBrighterThan16": 0.741,
+      "covers": 0.6655,
+      "partsLeftOut": 19,
+      "box": [
+       0.113,
+       0,
+       1,
+       1
+      ],
+      "boxShare": 0.887,
+      "itsBrightness": 163.7
+     },
+     {
+      "since": 1.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     },
+     {
+      "since": 2.5,
+      "lunge": 1,
+      "beam": true,
+      "black": true,
+      "blackOnTheScreen": 1,
+      "brightness": 0,
+      "shareBrighterThan16": 0,
+      "covers": null
+     }
+    ],
+    "caught": {
+     "who": "listener",
+     "name": "The Listener",
+     "from": [
+      20.91,
+      11.61
+     ],
+     "metresOff": 1.03
+    },
+    "sameInstantTwice": 0,
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: The Listener caught you at 12:17 AM, with 0 of 3 faults fixed.",
+     "blackOnTheScreen": 0,
+     "readFromThePicture": true,
+     "brightness": 8.8
+    },
+    "mostCovered": 0.7112,
+    "atItsMost": {
+     "since": 1.05,
+     "covers": 0.7112,
+     "box": [
+      0,
+      0,
+      0.858,
+      1
+     ],
+     "boxShare": 0.858,
+     "itsBrightness": 172.7
+    }
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "listener-still",
+   "setting": "desktop",
+   "what": "extra, from the kit's table (the Listener: \"You beat it by: standing still\"): the player standing still and silent 1.5 m ahead of the patrolling Listener is not taken",
+   "result": "PASS",
+   "measured": {
+    "stoodAt": [
+     20.91,
+     9.15
+    ],
+    "itWasAt": [
+     21.55,
+     7.79
+    ],
+    "itWasWalking": true,
+    "seconds": 6.5,
+    "nearestItCame": 0.61,
+    "stepsWithin1m": 4,
+    "playerSounds": [],
+    "caught": false,
+    "modes": [
+     "patrol"
+    ]
+   },
+   "commit": "34b0fa0"
+  },
+  {
+   "kind": "catch",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the catches",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "34b0fa0"
   }
  ],
  "run": {
@@ -93086,7 +93081,7 @@
     "black": "mine: under a hundredth of the picture brighter than 16 of 255",
     "warned": "mine: every step of the rules from the put to the catch carried `music` naming the creature"
    },
-   "commit": "1e219f6",
+   "commit": "34b0fa0",
    "pass": 8,
    "fail": 0,
    "notTested": 0
