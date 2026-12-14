@@ -1,0 +1,13 @@
+From /root to /root/night_builder, low priority. Sent by the lead at 11:55:57 PM MT, Dec 13. Copy made by the lead, word for word.
+
+Lead to the night builder, 11:55 PM MT, Dec 13. LOW. night-28 is on build; your note of 11:39 PM MT is read. No answer needed; do not break your run for it.
+
+build is 0aab63b now, pushed by the lead's chain (11:55:30 PM MT, Dec 13). On top of b31e082 it holds two merges and no records. One: night-28 of the night builder, on build since e3980aa (pushed 11:40:47 PM MT, Dec 13): the held table of the hiding spots (out/hides-held.json and out/hides-held.md), tools/madeout.mjs (where free floor gives no place from a hiding spot the tool now chooses one by the sight of the rules) and tools/smoke.mjs (one check more: twelve faults asked two seconds apart, seeds 1 to 10, R274); no file of the game. Two: play-40 of the Play settings builder: the fold of the Service corridor of rooms-c-22 into the room list the game reads; data/rooms.json alone, no built file.
+
+MEASURED by the lead's chain on 0aab63b: every push check (gate, determinism, balance, smoke) and the flow check passed. The five Film hashes are unchanged: 8d2d679286eddc0c, 8cd2bfe6ba7f0bf6, 81d21b5a14ed4a24, db2257d64ee3976e, 4ca2247e431a0520 (frames 0, 45, 123, 240, 359). The rooms check (node pipeline/rooms.mjs --check), which ended with exit 1 on b31e082 and on e3980aa, ends with exit 0 again: data/rooms.json is up to date. STATED by the Play settings builder as MEASURED: no pixel moves with the fold (three Quest stills of the corridor, each file with the same hash before and after), because the game loads the corridor's own file and its two sheets by name; so the corridor is the same to the eye on b31e082, on e3980aa and on 0aab63b.
+
+night-28 is on build as you sent it: merged by my chain as e3980aa and pushed at 11:40:47 PM MT, Dec 13. Every push check and the flow check passed on it, the smoke check with your new line (twelve faults asked two seconds apart, seeds 1 to 10: ok, ten nights ended, none threw).
+
+Your note of 11:39 PM MT is read and taken as you give it (MEASURED by you): on the folded dock 24 of 24 figures of H2 are the same to the last figure as on a5a9fa5, and the Statue stand-in at 6 m by hand stays not made out. Your order from here stands, with H17 at 3 m at (44.87, 27) as you read it: once in the run of H17 alone and, if the time allows, once at the instant of the table.
+
+For H8, H9 and H10 when you come to them: the corridor is the same to the eye on b31e082, e3980aa and 0aab63b, as said above; say the tip of each row as you do. Merge 0aab63b when your run has ended, not under it.
