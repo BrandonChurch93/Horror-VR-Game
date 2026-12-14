@@ -82,8 +82,37 @@ export function makeHands({ rig, game }) {
     }
     return worst;
   }
+  // The box each hand's shape lies in, in its own frame (the fingers open and closed, so it holds for any pull of the trigger
+  // or the grip to about a centimetre): for the lowest corner of a hand however it is turned (`rest`, below)
+  const boxOf = (o, hand, sets) => { const b = new THREE.Box3(), c = new THREE.Box3(); for (const [i, r] of sets) { hand.curl(i, r); o.updateMatrixWorld(true); b.union(c.setFromObject(o, true)); } hand.curl(0, 0); return b; };
+  const BOX = { left: boxOf(left, leftHand, [[0, 0], [1, 1]]), right: boxOf(right, rightHand, [[0.45, 1], [1, 1]]) };
   for (const o of [left, right]) { o.visible = false; o.name = 'xr hand'; }
   rig.add(left, right);
+  // how far under its own place the lowest corner of a hand's shape is, turned as the controller points (m; turn: x y z w)
+  const _b = new THREE.Vector3(), _bq = new THREE.Quaternion();
+  function under(side, turn) {
+    const B = BOX[side]; let low = 0;
+    _bq.set(turn[0], turn[1], turn[2], turn[3]);
+    for (let k = 0; k < 8; k++) low = Math.min(low, _b.set(k & 1 ? B.max.x : B.min.x, k & 2 ? B.max.y : B.min.y, k & 4 ? B.max.z : B.min.z).applyQuaternion(_bq).y);
+    return -low;
+  }
+  // (The lead's ruling of Dec 13, 2:37 PM MT) While a hiding spot has lowered the rig, a hand rests on the game's floor and does
+  // not go under it. floor: the lowest height, in the headset's floor space, at which any part of a hand is drawn (`hide.handFloor`
+  // over the game's floor), or null where nothing is held (out of a spot; in a spot that raises the rig). The hands as the
+  // controllers gave them are raised in `wish` itself, by the height alone, so that everything that asks where a hand is has the
+  // same hand: the shape, the flashlight's light, the beam the rules test, the tablet, a thing held. Asked again with the same
+  // hands it starts from where the controllers were (`at`), so it may be asked whenever the rig's height may have changed.
+  function rest(wish, floor) {
+    for (const side of ['left', 'right']) {
+      const h = wish.hands[side]; s.rest[side] = 0;
+      if (!h) continue;
+      h.at ??= [h.pos[1], h.grip[1]];
+      const origin = side === 'left' ? h.at[1] : h.at[0];          // the left shape is at the grip, the right where the pointing ray starts
+      const up = floor === null ? 0 : Math.max(0, floor - (origin - under(side, h.turn)));
+      h.pos[1] = h.at[0] + up; h.grip[1] = h.at[1] + up; s.rest[side] = up;
+    }
+    s.floor = floor;
+  }
 
   const body = game.body, tablet = game.tablet.group, tabletHome = tablet.parent;
   const s = {
@@ -93,6 +122,8 @@ export function makeHands({ rig, game }) {
     holding: -1,
     heldAt: null,               // where the top of the thing held is drawn [x, y, z]: at the left hand, which carries it from above
     heldFoot: 0,                // m from its middle to its top
+    rest: { left: 0, right: 0 },  // m each hand is drawn over where the controller is, to rest on the floor of a hiding spot that lowered the rig (0: it is where the controller is)
+    floor: null,                // that floor in the headset's floor space, m (null: none)
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
     // the buzz: how often the hand came within reach with the buzz on (asked), how often the controller took it (given), how often
     // it had nothing to buzz with (none) or said no (refused); how many things that can buzz the left controller has at this picture
@@ -175,6 +206,8 @@ export function makeHands({ rig, game }) {
         standAt(at(lo));
         s.tabletDrawnIn = _p.set(L.grip[0], L.grip[1] + T.up, L.grip[2]).distanceTo(_c);      // m from its place over the hand
       }
+      // and its lower edge is not under the floor a resting hand has (drawn in toward a view that looks down it could be)
+      if (s.floor !== null && _c.y < s.floor + slabSize.height / 2) { _c.y = s.floor + slabSize.height / 2; standAt(_c); }
     }
     // a thing held: the game shows its block beside the body; in a headset it is in the left hand
     if (presenting && L && b.holding >= 0) {
@@ -183,12 +216,12 @@ export function makeHands({ rig, game }) {
       // hand as it is now, its top at the hand, as a crate is carried: stood on the hand it is a block 0.3 m high between the
       // eyes and the floor ahead whenever the hand is in front of the body.
       const foot = mesh?.visible ? mesh.position.y - body.makers[b.holding].y : 0;
-      if (mesh?.visible) mesh.position.set(s.hand[0], s.hand[1] - foot, s.hand[2]);
+      if (mesh?.visible) mesh.position.set(s.hand[0], Math.max(s.hand[1] - foot, s.floor !== null ? XR.hide.handFloor + foot : -1e9), s.hand[2]);      // (in a spot that lowered the rig it stands on the floor)
       s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
     } else s.heldAt = null;
   }
-  function reset() { s.hand = s.near = s.heldAt = null; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, reset, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  function reset() { s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  return { state: s, frame, rest, under, reset, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     curls: () => ({ left: [leftHand.group.children[3].rotation.y, leftHand.group.children[4].rotation.y], right: [rightHand.group.children[3].rotation.y, rightHand.group.children[4].rotation.y] }) };     // first finger, second finger (radians at the knuckle), for the check
 }

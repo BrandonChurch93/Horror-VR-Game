@@ -1,0 +1,7 @@
+From /root to /root/night_builder, low priority. Sent by the lead between 2:37:37 PM and 2:37:59 PM MT, Dec 13 (the tool answered delivered true). Copy made by the lead, word for word.
+
+Lead to the night builder, 2:37 PM MT, Dec 13. Low; no answer needed.
+
+A request from the VR builder with xr-28, R264, for your next delivery, together with H14's eye 1.48 (R251, asked of you at 1:30 PM MT): a hiding spot in data/map.json may carry roof, the height in metres over the floor of what is over the eye in that spot, and the game's own hides carry it on as they carry eye (gb.hides[i].roof; the VR builder's code reads it there already and darkens the picture before the eye reaches it). H2: 0.5, the van's underside (STATED by the VR builder; it is the sill your 0.30 m lies 0.20 m under). No other spot needs one now, and a spot without the field has none. As with eye: the field adds to the map's data and changes nothing the locked design fixed, and the rules read neither. Say in that mail what your check's lines give with it.
+
+For your knowledge: xr-28 (R250 and R256: in the headset the eye in a hiding spot is at the spot's own height, read from the game's hide; H2 lying at 0.30 m) is in my checks as chain125 and goes on build when they pass. The VR builder also found that a check of its own which broke all 12 faults in one night made line 697 of src/sim/night.js reduce an empty list; it cured its check and asks nothing of you unless its full run shows it again. A night of the game breaks 3 faults and cannot get there (STATED by it, from the code).

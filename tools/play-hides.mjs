@@ -19,7 +19,7 @@
 //   shows the room   with the light on, in one direction: a twentieth of the whole view or more changes by more than 12 of
 //                    255, and the band holds more than one flat surface (2 in 100 pairs of 8-pixel squares differ by > 8)
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say, roomShare } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, read, changed, band, say, roomShare, LEANS } from './play-lib.mjs';
 
 // The lead's ruling of Dec 12, 8:17 AM MT, (a): "The share brighter than 16 is counted without the hide's own two green bars and
 // without the words, so that no line passes on them. Keep the old count beside it in the record", "from your first whole run of
@@ -257,7 +257,7 @@ export async function run(ctx, opt = {}) {
       withoutTheBarsAndTheWords: { asLeft: v.dark.asLeft.wholeView.split.withoutTheBarsAndTheWords, turnedRound: v.dark.turnedRound.wholeView.split.withoutTheBarsAndTheWords, notBlack: BEST(v, (w) => v.dark[w].wholeView.split.withoutTheBarsAndTheWords >= 0.05) } };
     const pass = Object.values(ok).every(Boolean);
     line(h.code, `${h.code}, ${h.name} (${h.kindName}, ${h.room}): E gets in within ${ENTER} s, and the step's list has its noise (${h.entry === 'noisy' ? 'a noisy spot' : 'a quiet spot'}); the view from inside is not black and shows the room; E gets out within ${EXIT} s; shut, it says so or does nothing and never traps`, pass, {
-      ok, ...(bothCounts ? { notBlackBothCounts: bothCounts } : {}), noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
+      ok, ...(bothCounts ? { notBlackBothCounts: bothCounts } : {}), ...(LEANS[h.code] ? { leansOn: LEANS[h.code] } : {}), noise: { mapSays: h.entry === 'noisy' ? 'noisy' : 'quiet', listSays: r.open?.sound ?? null, heardAsFarAs: h.entry === 'noisy' ? `${rules.noise.hideEntry} m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)` : `${rules.listener.hearSneak} m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)` },
       open: r.open, view: v ?? (opt.noviews ? 'NOT TESTED in this run (--noviews)' : null),
       shut: r.shut ?? `not shut in seeds ${seeds.join(' and ')}${h.openEveryNight ? ': the map has it open every night' : ''}`,
       tries: tries[h.code], ...(tries[h.code] > 1 ? { whyMoreThanOne: cutByACreature(r.open) ? 'an earlier try was cut by a creature ending the night while the player was at this spot (earlierTry.nightEndedBy): neither a slow machine nor a fault of getting in and out' : pass ? 'passed only with a longer wait: a slow machine, not a fault' : 'failed three times with the wait doubled each time: not a slow machine' } : {}),
