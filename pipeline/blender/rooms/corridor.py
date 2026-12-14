@@ -4,10 +4,11 @@
 # wall, which the builder cuts and cases; each holds a wooden frame with a mullion and a transom (pieces(R) below). The map's two pairs of fire doors, held open, are still the grey box's
 # flat leaves on the wall face; the builder knows where each leaf lies and keeps the skirting clear of it (README,
 # The grey-box's flat doors). The corridor has its two windows, 60 m apart, and one night light (below). The cleaner's cupboard (the
-# hiding spot H8) and the stacked chairs are plain solids in oak; the three crates are shaped here (OWN_FURNITURE,
-# pieces(R) below), in the same oak; the cleaning cart and the riser
-# cupboard (the hiding spot H10) are plain solids in the painted metal; the trolley under its dust sheet (the
-# hiding spot H9) is a plain block in the wall's plaster.
+# hiding spot H8) and the three crates are shaped here (OWN_FURNITURE, pieces(R) below), in the oak; the riser cupboard
+# (the hiding spot H10) is shaped here too, in the painted metal: both cupboards closed, whole to the map's outline,
+# not hollow (ruled by the lead Dec 13, 2026, 5:52 PM MT). The stacked chairs are a plain solid in oak and the
+# cleaning cart one in the painted metal; the trolley under its dust sheet (the hiding spot H9) is a plain block in
+# the wall's plaster.
 ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 # One night light (request R195, ruled YES by the lead Dec 12, 2026, as built: the kind's own colour and strength,
@@ -21,10 +22,11 @@ LAMPS = [{'kind': 'night', 'door': 'D2'}]
 # room's own in rough form, which the quality round finishes.
 OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough'}
 # The crates are the large furniture of the rough pass (the lead's order of kinds, Dec 12, 2026: kind 4, plain
-# shapes joined into the surfaces the room has, no draw call more). The two cupboards (H8, H10) and the trolley (H9)
-# are hides' furniture and stay as they are (request R169); the cart and the chairs are things the game's state
-# moves (request R157).
-OWN_FURNITURE = ('corr_crates',)
+# shapes joined into the surfaces the room has, no draw call more). The two cupboards (H8, H10) are in this
+# list since the lead's ruling of Dec 13, 2026, 5:52 PM MT (closed, whole to the map's outline, not hollow; request
+# R169 stays open for the night builder). The trolley (H9), the cart and the chairs are not: they are things the
+# game's state moves (request R157).
+OWN_FURNITURE = ('corr_crates', 'cupboard_w', 'cupboard_e')
 
 
 def pieces(R):
@@ -127,3 +129,83 @@ def pieces(R):
     crate(cx0, 0.0, cza, cx1, 0.70, czb, False)
     crate(cx0, 0.70, cza, cx1, 1.30, czb, False)
     crate(cx0, 1.30, cza, cx1, ch, czb, True)
+
+    # ---- the two cupboards (the map's `cupboard_w`, the cleaner's cupboard, 0.9 m wide, 0.7 m deep and 2.1 m high
+    # against the north wall, in the oak; and `cupboard_e`, the riser cupboard, 0.9 m wide, 0.65 m deep and 2.1 m
+    # high against the south wall, in the painted metal): no part more. They are the hiding spots H8 ('louvred
+    # door') and H10 ('vent grille') and each stops sight in the game's rules over its whole outline, so each is one
+    # closed body on that outline from the floor to its top, not hollow (ruled by the lead Dec 13, 2026).
+    # The cleaner's cupboard: one door between two corner posts on its front, to the south: a sunk panel below and
+    # eleven louvre slots above it, each slot sunk 1 cm with sloped edges; one sunk panel on its west and on its
+    # east side. The riser cupboard: two steel doors on its front, to the north, a groove of 0.8 cm where they meet,
+    # and on each door a pressed panel below and a vent grille of eight slots above it; its two sides are plain.
+    # No handle, no hinge, no foot: each would stand outside the map's outline. Nothing is cut through: a louvre
+    # or a grille that is open would let a line of sight pass that the game's rules stop.
+    # The player's eyes stand inside these bodies in the hides (10.45, 1.62, 10.5 m and 48.95, 1.62, 12.5 m:
+    # data/map.json, hides; src/game/body.js), 0.35 m and 0.30 m behind the fronts, and a face is drawn only if it
+    # looks toward them. So every face looks away from that place: the slots lie between 1.26 and 1.92 m (1.38 and
+    # 1.86 m on the riser cupboard), near the eyes' own height, where a slot's lower and upper edge can be steep
+    # and still look away; the panels below them have long gentle edges. Nothing of a cupboard is drawn in the view
+    # from inside it, as with the plain solids before.
+    def wq(mat, pts, want, lay=None):
+        """A face of a cupboard, textured by its place in the room; lay: where it lies in its patch of the light."""
+        how = 2 if abs(want[0]) > 0.7 else 1 if abs(want[1]) > 0.7 else 0
+        S.quad(mat, pts, [((q[0], q[1]), (q[0], q[2]), (q[2], q[1]))[how] for q in pts], want, lay=lay)
+
+    def side(mat, axis, at, out, a, b, top, cells, grooves=()):
+        """One upright side of a body from the floor to top, in one patch of the light. axis: 'x' for a side at
+        x = at that runs along z from a to b, 'z' for one at z = at that runs along x; out: +1 or -1, the way it
+        looks; cells: what is sunk into it, as (a, b, lo, hi, depth, the width of its sloped edge at its two ends,
+        the height of its sloped edge below and above); grooves: a groove from the floor to the top, as (middle,
+        half its width, depth). What is not sunk is flat in the outline's plane."""
+        if axis == 'x':
+            P, want = (lambda u, y, d=0.0: (at - out * d, y, u)), (out, 0, 0)
+        else:
+            P, want = (lambda u, y, d=0.0: (u, y, at - out * d)), (0, 0, out)
+        put = lambda pts: wq(mat, [P(*q) for q in pts], want, [(q[0], q[1]) for q in pts])
+        S.patch()
+        us = sorted({a, b} | {v for c in cells for v in c[:2]} | {g[0] + k * g[1] for g in grooves for k in (-1, 1)})
+        for u0, u1 in zip(us, us[1:]):                      # the side in upright bands between the cuts
+            g = next((g for g in grooves if abs((u0 + u1) / 2 - g[0]) < g[1]), None)
+            if g:                                           # the groove: two slopes that meet in its middle
+                put([(u0, 0.0), (g[0], 0.0, g[2]), (g[0], top, g[2]), (u0, top)])
+                put([(g[0], 0.0, g[2]), (u1, 0.0), (u1, top), (g[0], top, g[2])])
+                continue
+            y = 0.0
+            for c in sorted((c for c in cells if c[0] <= u0 + 1e-9 and u1 <= c[1] + 1e-9), key=lambda c: c[2]):
+                put([(u0, y), (u1, y), (u1, c[2]), (u0, c[2])])   # what is flat under each sunk cell of this band
+                y = c[3]
+            put([(u0, y), (u1, y), (u1, top), (u0, top)])   # and over the last
+        for ca, cb, lo, hi, deep, su, sy in cells:          # each sunk cell: a field and four sloped edges
+            o = [(ca, lo), (cb, lo), (cb, hi), (ca, hi)]
+            q = [(ca + su, lo + sy, deep), (cb - su, lo + sy, deep), (cb - su, hi - sy, deep), (ca + su, hi - sy, deep)]
+            put(q)
+            for k in range(4):
+                put([o[k], o[(k + 1) % 4], q[(k + 1) % 4], q[k]])
+        S.done()
+
+    def slots(a, b, lo, n, pitch=0.06, deep=0.010, su=0.05, sy=0.022):
+        """n slots one over the other from lo up, each 1 cm lower than its pitch: a louvre or a grille, shut."""
+        return [(a, b, lo + pitch * k + 0.005, lo + pitch * (k + 1) - 0.005, deep, su, sy) for k in range(n)]
+
+    # the cleaner's cupboard (H8), in the oak: its front looks south
+    f = R['furn']('cupboard_w')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    post, rim = 0.05, 0.09                                  # a corner post's width; the door's frame
+    a, b = x0 + post + rim, x1 - post - rim
+    side('wood', 'z', zb, 1, x0, x1, h, [(a, b, 0.24, 1.14, 0.010, 0.06, 0.10)] + slots(a, b, 1.26, 11))
+    panel = [(za + 0.10, zb - 0.10, 0.24, 1.92, 0.012, 0.06, 0.06)]
+    side('wood', 'x', x0, -1, za, zb, h, panel)             # the west side
+    side('wood', 'x', x1, 1, za, zb, h, panel)              # the east side
+    wb('wood', x0, 0.0, za, x1, h, zb, 'yxXZ')              # the top, and the back on the wall as the plain solid had it
+
+    # the riser cupboard (H10), in the painted metal: its front looks north
+    f = R['furn']('cupboard_e')
+    x0, za, x1, zb, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    xm, crack = (x0 + x1) / 2, 0.015                        # where the two doors meet; half the groove's width
+    cells = []
+    for a, b in ((x0, xm - crack), (xm + crack, x1)):
+        cells += [(a + 0.06, b - 0.06, 0.20, 1.26, 0.006, 0.04, 0.10)] + slots(a + 0.08, b - 0.08, 1.38, 8, su=0.04)
+    side('metal', 'z', za, -1, x0, x1, h, cells, [(xm, crack, 0.008)])
+    wb('metal', x0, 0.0, za, x1, h, zb, 'yz')               # the two sides, the top, and the back on the wall
+
