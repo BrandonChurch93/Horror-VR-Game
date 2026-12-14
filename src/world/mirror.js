@@ -48,6 +48,12 @@ function parsChunk() {
 ` + src;
 }
 
+// The mirror this page made, for a material that is made after the rooms' pictures were drawn (a prop that changes room
+// in a night, world/props.js): mirrorLit gives it the room's mirror light as main.js gives it to the others, and does
+// nothing on a page that made no mirror (?mirror=0).
+let made = null;
+export function mirrorLit(material, roomId) { return made ? made.lit(material, roomId) : material; }
+
 // M: the map (data/map.json). look: the look numbers. size: pixels along one side of a cube face.
 export function makeMirror(renderer, M, look, { size = 256 } = {}) {
   const rooms = new Map();   // room id -> { texture, target, min, max, at }
@@ -157,5 +163,5 @@ export function makeMirror(renderer, M, look, { size = 256 } = {}) {
 
   function dispose() { for (const r of rooms.values()) r.target.dispose(); rooms.clear(); }
 
-  return { rooms, facts, draw, lit, move, dispose };
+  return (made = { rooms, facts, draw, lit, move, dispose });
 }

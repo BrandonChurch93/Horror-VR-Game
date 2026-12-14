@@ -24,6 +24,9 @@
 //   --point a,b                           only the standing points with these names
 //   --shapes storage/crate=0              the counts with a room's piece left out that the game can show and leave out
 //                                         (request R272; src/world/rooms.js, showShape), =1 shown; several, split by a comma
+//   --things fuse_lever@J3=1              the counts with a loose body shown by its name (request R286; src/world/props.js),
+//                                         =0 left out, =at:x:y:z:turn[:tip:roll] set at a map point, =room:lobby in another
+//                                         room; several, split by a comma, done in the order written
 //   --jobs 3                              pages open at once
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
@@ -421,6 +424,13 @@ try {
       if (a.shapes) {
         const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
         for (const [room, shape, there] of set) if (!there) throw new Error(`--shapes: the room ${room} is not loaded on the setting ${tier}, so its piece ${shape} is neither shown nor left out`);
+      }
+      if (a.things) {
+        const said = await page.evaluate((list) => list.map(([name, what]) => {
+          const p = window.__play.props, w = what.split(':');
+          return [name, what, w[0] === 'at' ? p.pose(name, ...w.slice(1).map(Number)) : w[0] === 'room' ? p.room(name, w[1]) : p.show(name, what !== '0')];
+        }), String(a.things).split(',').map((s) => { const i = s.indexOf('='); return [s.slice(0, i), s.slice(i + 1)]; }));
+        for (const [name, what, there] of said) if (!there) throw new Error(`--things: the setting ${tier} holds no body ${name}, so ${what} did nothing`);
       }
       // the first frame from a new point also draws what is drawn once (the moon's shadow map): count the second
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
