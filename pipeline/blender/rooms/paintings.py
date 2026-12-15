@@ -36,16 +36,21 @@ LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}, {'kind': 'night', 'at': HU
 # posts do, so it costs no draw call and wears the posts' painted metal. It stands still: when the posts are knocked
 # the game's own block shows it (`src/game/things.js`), not this.
 #
-# The window that bangs, fault J8 (the lead's order of Dec 12, 4:59 PM MT: a rough set-piece at each fault, shaped so
-# that the game's own fault box and its red tell-tale still show). The shared builder cuts the window through the
-# south wall (57.2 to 58.8, 1.2 to 2.6 m up) and gives it a pane and a board under and over it. This file sets the
-# window's two leaves into that opening, SHUT: a frame 4 cm wide round the opening, two meeting stiles at its middle
-# and one glazing bar across each leaf, in the room's wood, 6 to 10 cm behind the wall's face and in front of the
-# pane; and on the meeting stiles the bolt that holds them shut, with its lever and its keep at the head, in the
-# posts' painted metal. No part more and no draw call more. The game stands its fault box (0.34 by 0.44 by 0.34 m)
-# on the wall's face at 58.0, 1.25 m up, in front of the foot of the meeting stiles: nothing of this piece is in front
-# of that box, and the bolt begins 3 cm over it. The leaves do not move: a window standing open or banging is a
-# state of the night and is the game's to show.
+# The window that bangs, fault J8 (the lead's order of Dec 12, 4:59 PM MT: a rough set-piece at each fault; the
+# lead's mail 328 of Dec 14: its leaf and its latch are this file's, built as the parts the fix moves, in the form
+# of the Loading dock's J5 and the Lobby's J10). The shared builder cuts the window through the south wall (57.2 to
+# 58.8, 1.2 to 2.6 m up) and gives it a pane and a board under and over it. This file builds a casement into that
+# opening, 6 to 10 cm behind the wall's face and in front of that pane, in the room's wood: a fixed frame 4 cm
+# wide round the opening and in it two leaves, each with stiles and rails 4 cm wide of its own and one glazing bar.
+# THE WEST LEAF is part of the room and does not move. THE EAST LEAF is a loose shape (`window_leaf`, LOOSE below),
+# hung on the east side of the frame: it stands open into the room while the fault is on and the hand pulls it
+# shut. On the west leaf's meeting stile hangs the latch (`window_latch`, a loose shape too): a short iron bar on a
+# pin, standing up while the fault is on; dropped, it lies level across the two meeting stiles in the keep on the
+# east leaf. The fix is the map's: "Reach up, pull it shut, drop the latch". The night shows the two shapes and
+# poses them (OWN_THINGS, `move`), leaves its own box out and keeps its red tell-tale as a flat mark on the front
+# of the board under the window. The bolt, its keep and its lever that stood on the meeting stiles are gone: the
+# latch is what holds the window. What the night cannot show in this form: the leaf does not swing in the wind,
+# it stands open; and the shared builder's pane stays in the wall behind both leaves, whichever is open.
 # The bracket of camera C6 (the same order): a plate on the east wall and an arm from it to the side of the box the
 # game draws for the camera (0.2 by 0.14 by 0.2 m at 59.5, 5.0, 39.5), which looks away to the north-west; nothing of
 # it is in front of the box or of the feed's lens. It joins `metal`.
@@ -128,6 +133,88 @@ import math
 UP = (0.0, 1.0, 0.0)
 ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
 LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+# The window that bangs (fault J8; see the head of this file). Map metres: x east, height, z south; the room lies north of the wall.
+WIN = (57.2, 58.8)                 # the opening along the south wall (the map's wallmark `Window that bangs`); casement() stops if the map says otherwise
+WIN_FACE = 39.85                   # the south wall's face (the map's `wy` of J8)
+WIN_UP = (1.22, 2.58)              # the clear opening between the builder's two boards
+FRAME = 0.04                       # the fixed frame's width, and the width of a leaf's stiles and rails
+WIN_Z = (round(WIN_FACE + 0.06, 4), round(WIN_FACE + 0.10, 4))   # the casement's front and back in the wall
+PIN, PLAY = 0.006, 0.002           # the hinge line stands this far before the leaf's front; the leaf's play in the frame, all round
+SWING = 50.0                       # how far the east leaf stands open while the fault is on, in degrees
+RAISE = 75.0                       # how far over level the latch stands while the fault is on, in degrees
+HINGE = (round(WIN[1] - FRAME, 4), round(WIN_UP[0] + FRAME + PLAY, 4), round(WIN_Z[0] - PIN, 4))   # the foot of the line the east leaf turns about: at the frame's east side
+LEAF_W = round((WIN[1] - WIN[0]) / 2 - FRAME - 2 * PLAY, 4)                   # the east leaf, from 2 mm off that line to 2 mm off the middle of the window
+LEAF_H = round(WIN_UP[1] - WIN_UP[0] - 2 * FRAME - 2 * PLAY, 4)
+LEAF_T = round(WIN_Z[1] - WIN_Z[0], 4)
+HANDLE_UP = 1.70                   # the middle of the pull on the east leaf's meeting stile, over the floor ("Reach up")
+LATCH_UP = 1.84                    # the latch's pin, over the floor
+LATCH_L = 0.065                    # the latch from its pin to its end
+LATCH_AT = (round((WIN[0] + WIN[1]) / 2 - 0.025, 4), LATCH_UP, WIN_Z[0])       # the pin: on the west leaf's meeting stile, at the leaf's front
+TELL = (round((WIN[0] + WIN[1]) / 2, 4), 1.18, round(WIN_FACE - 0.03, 4))               # the night's red tell-tale: a flat mark on the front of the board under the window, at its middle
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J8. `tell` and `face`:
+# where the tell-tale goes and the way the wall faces there (north, into the room). `move`: the two parts the hand
+# moves, in the order of the job. Each is a turn in degrees about the part's own axis through its origin,
+# right-handed; `from` is the state while the fault is on, `to` the state when the job is done. The leaf is built
+# shut (0) and stands open at -SWING: about its own upright, into the room (its own +z). The latch is built
+# dropped (0) and stands up at -RAISE: about its own z, the pin. `share`: the leaf takes two parts of the work in
+# three and the latch one (2 s and 1 s of the map's 3 s). `grip`: the point the hand takes, in the part's own space
+# with the part at `from`: for the leaf the middle of its pull, for the latch the knob at its end.
+_g = (PLAY + LEAF_W - FRAME / 2, HANDLE_UP - HINGE[1], -PIN + 0.03)
+_c, _s = math.cos(math.radians(-SWING)), math.sin(math.radians(-SWING))
+_k = (-(LATCH_L - 0.010), 0.0, 0.021)
+_lc, _ls = math.cos(math.radians(-RAISE)), math.sin(math.radians(-RAISE))
+OWN_THINGS = ({'code': 'J8', 'tell': list(TELL), 'face': [0, -1],
+               'move': [{'body': 'window_leaf', 'kind': 'turn', 'axis': 'y', 'from': -SWING, 'to': 0.0, 'share': 2,
+                         'grip': [round(_g[0] * _c + _g[2] * _s, 4), round(_g[1], 4), round(-_g[0] * _s + _g[2] * _c, 4)]},
+                        {'body': 'window_latch', 'kind': 'turn', 'axis': 'z', 'from': -RAISE, 'to': 0.0, 'share': 1,
+                         'grip': [round(_k[0] * _lc - _k[1] * _ls, 4), round(_k[0] * _ls + _k[1] * _lc, 4), round(_k[2], 4)]}]},)
+
+
+def window_leaf(R):
+    """The east leaf of the window that bangs (fault J8), a loose shape about the line it turns about (its own
+    upright through its origin, the hinge's pin), built shut: the leaf runs along +x from 2 mm off that line and
+    lies behind it (-z: in the wall), its front PIN behind the line. Two stiles and two rails 4 cm wide round one
+    pane of glass, one glazing bar across the middle; on the front of the free (meeting) stile a pull, and over it
+    the keep the latch drops into. Three surfaces: the frame is the rough rooms' wood, the glass is the loose
+    shapes' glass, which casts no shadow, the pull and the keep are the rough rooms' painted metal."""
+    S = R['S']
+    f, a, b, zb, zf, h = 'frame__wood', PLAY, PLAY + LEAF_W, -PIN - LEAF_T, -PIN, LEAF_H
+    S.box(f, a, 0.0, zb, a + FRAME, h, zf)                             # the hinge stile
+    S.box(f, b - FRAME, 0.0, zb, b, h, zf)                             # the free stile: the meeting stile
+    S.box(f, a + FRAME, 0.0, zb, b - FRAME, FRAME, zf, skip='xX')      # the foot rail
+    S.box(f, a + FRAME, h - FRAME, zb, b - FRAME, h, zf, skip='xX')    # the head rail
+    bar = (WIN_UP[0] + WIN_UP[1]) / 2 - HINGE[1]                       # the glazing bar, level with the west leaf's
+    S.box(f, a + FRAME, bar - 0.0125, zb, b - FRAME, bar + 0.0125, zf - 0.01, skip='xX')
+    zm = (zb + zf) / 2                                                 # the glass: two faces back to back, 6 mm apart
+    S.box('pane__glass', a + FRAME, FRAME, zm - 0.003, b - FRAME, h - FRAME, zm + 0.003, skip='xXyY')
+    m, xm, up = 'iron__metal', b - FRAME / 2, HANDLE_UP - HINGE[1]
+    for y in (up - 0.06, up + 0.06):                                   # the pull: two feet and an upright grip 3 cm before the stile
+        R['tube'](m, (xm, y, zf), (xm, y, zf + 0.03), 0.006, 8, '')
+    R['tube'](m, (xm, up - 0.07, zf + 0.03), (xm, up + 0.07, zf + 0.03), 0.007, 8, 'ab')
+    k0, k1, ky = b - 0.018, b - 0.002, LATCH_UP - HINGE[1]             # the keep: a rest under the dropped latch and a lip before it
+    S.box(m, k0, ky - 0.017, zf, k1, ky - 0.009, zf + 0.020, skip='z')
+    S.box(m, k0, ky - 0.009, zf + 0.016, k1, ky + 0.003, zf + 0.020, skip='y')
+
+
+def window_latch(R):
+    """The latch of that window (fault J8), a loose shape about the line it turns about (its own z through its origin,
+    the pin, out of the west leaf's meeting stile into the room), built dropped: a round boss on the pin, a flat bar
+    1.8 cm wide and 8 mm thick from 1.2 cm behind the pin to 6.5 cm along -x (east, across the meeting stiles), 6 mm
+    off the leaf's front, and a knob for the fingers near its end. One part, the rough rooms' painted metal. It
+    carries no light."""
+    m = 'latch__metal'
+    R['tube'](m, (0.0, 0.0, 0.0), (0.0, 0.0, 0.018), 0.011, 10, 'b')
+    R['S'].box(m, -LATCH_L, -0.009, 0.006, 0.012, 0.009, 0.014)
+    R['tube'](m, (-(LATCH_L - 0.010), 0.0, 0.014), (-(LATCH_L - 0.010), 0.0, 0.028), 0.006, 8, 'b')
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of its origin, and its turn about the upright: 180 degrees, so that each shape's own z
+# points north, out of the wall into the room, and its own x west: the leaf runs west from its hinge.
+LOOSE = [{'name': 'window_leaf', 'make': window_leaf, 'place': [{'code': 'J8', 'x': HINGE[0], 'z': HINGE[2], 'rot': 180.0, 'y': HINGE[1]}], 'stand_ins': []},
+         {'name': 'window_latch', 'make': window_latch, 'place': [{'code': 'J8', 'x': LATCH_AT[0], 'z': LATCH_AT[2], 'rot': 180.0, 'y': LATCH_AT[1]}], 'stand_ins': []}]
 
 
 def place(name, mat, w, h):
@@ -515,25 +602,32 @@ def picture(R, i, o, at, side, deep, mid, wide, lo, hi):
 
 
 def casement(R):
-    """The two shut leaves of the window that bangs and their bolt (see the head of this file)."""
+    """The casement of the window that bangs as far as it never moves: the fixed frame round the opening and the
+    west leaf, shut (see the head of this file). The east leaf and the latch are loose shapes (LOOSE)."""
     w = next(q for q in R['M']['wallmarks'] if q['kind'] == 'window' and q['name'] == 'Window that bangs')
     j = next(q for q in R['M']['jobs'] if q['code'] == 'J8')
     a, b, face = w['x0'], w['x1'], j['wy']                  # the opening along the wall; the wall's face (the room lies north of it)
     sill, head = R['OUTSIDE_WINDOW']['h']
     lo, hi = sill + 0.02, head - 0.02                       # the clear opening between the builder's two boards
-    z0, z1, t = face + 0.06, face + 0.10, 0.04              # the leaves' depth in the wall; a stile's width
-    W = 'wood'
+    z0, z1, t = face + 0.06, face + 0.10, FRAME             # the casement's depth in the wall; the frame's width
+    same = lambda p, q: all(abs(u - v) < 1e-9 for u, v in zip(p, q))
+    assert same((a, b), WIN) and abs(face - WIN_FACE) < 1e-9 and same((lo, hi), WIN_UP) and same((z0, z1), WIN_Z), 'the loose leaf and the latch (LOOSE) are placed by the numbers at the head of this file, and the map or the builder say otherwise'
+    assert abs(j['wx'] - (a + b) / 2) < 1e-9 and math.hypot(TELL[0] - j['wx'], TELL[2] - j['wy']) < 0.6, 'the tell-tale (OWN_THINGS) is at the map\'s point of fault J8'
+    W, n0, t0 = 'wood', R['blocks'], R['tubes']
     blk = lambda p, y0, q, y1, c=z0, d=z1, skip='Z', mat=W: R['obox'](mat, ((p + q) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (q - p) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
     mid = (a + b) / 2
-    blk(a, lo, a + t, hi, skip='xyYZ')                      # the two outer stiles, against the reveals
+    blk(a, lo, a + t, hi, skip='xyYZ')                      # the fixed frame: its two stiles, against the reveals
     blk(b - t, lo, b, hi, skip='XyYZ')
-    blk(a + t, lo, b - t, lo + t, skip='xXyZ')              # the bottom rail and the top rail
+    blk(a + t, lo, b - t, lo + t, skip='xXyZ')              # its bottom rail and its top rail
     blk(a + t, hi - t, b - t, hi, skip='xXYZ')
-    blk(mid - 0.04, lo + t, mid + 0.04, hi - t, skip='yYZ')  # the two meeting stiles, shut on each other
+    blk(a + t, lo + t, a + 2 * t, hi - t, skip='xyYZ')      # the west leaf, shut: its hinge stile, against the frame
+    blk(mid - t, lo + t, mid, hi - t, skip='yYZ')           # its meeting stile; the east leaf shuts on its east side
+    blk(a + 2 * t, lo + t, mid - t, lo + 2 * t, skip='xXyZ')  # its foot rail and its head rail
+    blk(a + 2 * t, hi - 2 * t, mid - t, hi - t, skip='xXYZ')
     bar = (lo + hi) / 2
-    for p, q in ((a + t, mid - 0.04), (mid + 0.04, b - t)):  # one glazing bar across each leaf
-        blk(p, bar - 0.0125, q, bar + 0.0125, z0 + 0.01, z1, 'xXZ')
-    top = 1.25 + 0.22 + 0.03                                # 3 cm over the game's box
-    R['tube']('iron', (mid, top, z0 - 0.012), (mid, hi - t, z0 - 0.012), 0.008, 8, 'a')        # the bolt
-    blk(mid - 0.025, hi - t - 0.06, mid + 0.025, hi - t, z0 - 0.025, z0, 'Z', 'iron')         # its keep at the head
-    blk(mid, top + 0.10, mid + 0.09, top + 0.12, z0 - 0.03, z0 - 0.012, '', 'iron')           # its lever
+    blk(a + 2 * t, bar - 0.0125, mid - t, bar + 0.0125, z0 + 0.01, z1, 'xXZ')   # its glazing bar
+    # Nine blocks and one tube stood here before (the two leaves as one frame, the bolt, its keep and its lever). The
+    # builder gives every block and every tube its place on the scan by counting them: the count goes on as it did,
+    # so that every later piece of the room wears its scan where it wore it.
+    assert R['blocks'] == n0 + 9 and R['tubes'] == t0, 'the casement is nine blocks and no tube'
+    R['tubes'] += 1
