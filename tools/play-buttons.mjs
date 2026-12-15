@@ -1,8 +1,10 @@
 // The small parts a hand takes at a fault, by eye: with the fault on and the flashlight off, can a player find the button?
 // Asked by the lead on Dec 14 (mail 326): "with the flashlight off, can a player find the hoist button of J5 (the Loading
 // dock) and the two buttons of J10 (the fire panel of the Lobby)? ... Measure it your way on both settings and give the rows".
+// The lever of the breaker of J1 (`breaker_lever`) is measured the same way (the lead, Dec 14: 1 m, the fault on, the
+// flashlight off; J1 makes every room dark, so its red tell-tale is the light there is).
 // What should happen is not in the kit as a number; kit/02-SUBJECT.md says each fix is done with one hand at the fault, and the
-// parts and their places are data/props.json (`hoist_button`, `fire_silence`, `fire_reset`, each with `night`: true and a place
+// parts and their places are data/props.json (`breaker_lever`, `hoist_button`, `fire_silence`, `fire_reset`, each with `night`: true and a place
 // with the fault's code) and data/map.json (each fault's stand and wall point). Nothing is taken from the game's code.
 //
 // The night is the fault's own (out/play.json, seeds.firstFault; J5 has the night of the kind faults, seed 9): the fault is the
@@ -31,10 +33,10 @@ export const PUT = 1;                                                        // 
 const WHOLE = [0, 0, 1, 1];
 const props = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json'), 'utf8'));
 const PARTS = [
+  { id: 'J1-lever', job: 'J1', prop: 'breaker_lever', name: 'the lever of the breaker' },
   { id: 'J5-hoist', job: 'J5', prop: 'hoist_button', name: 'the hoist button' },
   { id: 'J10-silence', job: 'J10', prop: 'fire_silence', name: 'the button "silence" of the fire panel' },
   { id: 'J10-reset', job: 'J10', prop: 'fire_reset', name: 'the button "reset" of the fire panel' },
-  { id: 'J1-lever', job: 'J1', prop: 'breaker_lever', name: 'the lever of the breaker' },
 ];
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
@@ -51,18 +53,19 @@ const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Pr
 // the body of the scene called `name` under the group `props`: is it drawn (itself and everything over it visible)?
 const body = (P, name) => P.G((name) => { for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (!o) continue; let up = true; for (let q = o.parent; q; q = q.parent) up = up && q.visible; const p = o.getWorldPosition(o.position.clone()); return { inTheScene: true, visible: o.visible, allOverItVisible: up, at: [p.x, p.y, p.z].map((v) => +v.toFixed(3)) }; } return { inTheScene: false }; }, name);
 const setVisible = (P, name, on) => P.G(([name, on]) => { let n = 0; for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (o) { o.visible = on; n++; } } return n; }, [name, on]);
-// what the night itself draws for the fault (its own box, lamp or mark): the names under `night things` that hold the code
-const nightThings = (P, code) => P.G((code) => { const out = []; for (const sc of window.__frames.scenes) for (const g of sc.children) { if (g.name !== 'night things') continue; g.traverse((q) => { if (q !== g && typeof q.name === 'string' && new RegExp('(^|[^0-9])' + code + '([^0-9]|$)').test(q.name)) out.push([q.name, q.visible]); }); } return out.slice(0, 12); }, code);
+// what the night itself draws at the fault (its own box, lamp or mark): what stands under `night things` within 0.7 m of the
+// fault's wall point, by name, with whether it is drawn
+const nightThings = (P, at) => P.G(([wx, wz]) => { const out = []; for (const sc of window.__frames.scenes) for (const g of sc.children) { if (g.name !== 'night things') continue; for (const q of g.children) { const p = q.getWorldPosition(q.position.clone()); if (Math.hypot(p.x - wx, p.z - wz) <= 0.7) out.push({ name: q.name || q.type, drawn: q.visible, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)) }); } } return out.slice(0, 12); }, at);
 
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
   const FIRST = { ...all.seeds.firstFault, J5: { ...all.seeds.firstFault.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
   const TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
-  const want = opt.who ? opt.who.split(',') : ['J5', 'J10'];                 // (the lever of J1 only when asked for: --who J1)
+  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
-  const results = await pool(jobs, opt.jobs ?? 2, async (code) => {
+  const results = await pool(jobs, opt.jobs ?? 3, async (code) => {
     const J = map.jobs.find((j) => j.code === code), F = FIRST[code], parts = PARTS.filter((p) => p.job === code && (want.includes(p.job) || want.includes(p.id)));
     const r = await tries(async (m) => {
       const P = await openPage(FC, F.seed, 'full'), C = framesOf(P);
@@ -78,7 +81,7 @@ export async function run(ctx, opt = {}) {
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt };
         if (first.code !== code) return { ok: false, ...o, error: `the first fault to break was ${first.code}, not ${code}` };
         await C.toTime(round(broke.t + PUT));
-        o.nightThings = await nightThings(P, code);
+        o.nightThings = await nightThings(P, [J.wx, J.wy]);
         // the two places: 1 m in front of the part, and the fault's own stand of the map
         const ux = J.x - J.wx, uz = J.y - J.wy, ul = Math.hypot(ux, uz);
         const light = async (on) => { let n = await P.night(), taps = 0; while (n.player.flashlight !== on && taps < 3) { await P.tap('KeyF'); await C.on(0.25); await C.on(0.25); taps++; n = await P.night(); } return n.player.flashlight === on; };
@@ -126,14 +129,14 @@ export async function run(ctx, opt = {}) {
     if (!off || !on) { line(p.id + '-dark-1m', what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
     const own = on.pixelsOver2, madeOut = own > 0 && off.pixelsOver12 >= own / 2 && off.meanDifferenceOfThose >= 16;
     const litToo = own > 0 && on.pixelsOver12 >= own / 2 && on.meanDifferenceOfThose >= 16;
-    const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(off.t - r.starts.at), drawnByTheGame: off.drawnByTheGame, whatTheNightDrawsForTheFault: r.nightThings,
+    const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(off.t - r.starts.at), drawnByTheGame: off.drawnByTheGame, whatTheNightDrawsAtTheFault: r.nightThings,
       itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
       flashlightOff: off, madeOutFlashlightOff: madeOut, flashlightOn: on, madeOutFlashlightOn: litToo,
       fromTheFaultsOwnStand: { flashlightOff: Q.off.stand, flashlightOn: Q.on.stand, madeOutFlashlightOff: Q.on.stand.pixelsOver2 > 0 && Q.off.stand.pixelsOver12 >= Q.on.stand.pixelsOver2 / 2 && Q.off.stand.meanDifferenceOfThose >= 16 },
       fair: r.ok === true, tries: r.tries, slow: r.slow };
     say(SETTING, p.id, `drawn by the game ${off.drawnByTheGame};`, `own ${own} px;`, `off: ${off.pixelsOver12} px over 12 by ${off.meanDifferenceOfThose} (it ${off.itsBrightness}, behind ${off.behindIt});`, `on: ${on.pixelsOver12} by ${on.meanDifferenceOfThose} (it ${on.itsBrightness}, behind ${on.behindIt})`);
     if (!off.drawnByTheGame) {
-      const why = `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. With it switched on, flashlight off: ${madeOut ? 'made out' : 'NOT made out'}; flashlight on: ${litToo ? 'made out' : 'NOT made out'}.`;
+      const why = `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. ${own === 0 ? 'With the body switched on no pixel of the picture changes, flashlight on or off: something stands before it (what the night draws at the fault: whatTheNightDrawsAtTheFault).' : `With it switched on, flashlight off: ${madeOut ? 'made out' : 'NOT made out'}; flashlight on: ${litToo ? 'made out' : 'NOT made out'}.`}`;
       L.lines.push({ kind, id: p.id + '-dark-1m', setting: SETTING, what, result: 'NOT TESTED', measured, why });
       console.log(`NOT TESTED  ${kind}/${p.id}-dark-1m  ${what}  ${why}  ${JSON.stringify(measured)}`);
     } else line(p.id + '-dark-1m', what, r.ok === true && madeOut, measured);
