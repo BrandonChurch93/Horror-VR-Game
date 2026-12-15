@@ -179,7 +179,7 @@ export async function installHand(page, headY, over = false) {
         if (w.way) for (let k = 1; k <= per && !done(st); k++) { const d = ((w.need + 0.03) * k) / per; put('grip', w.rest[0] + w.way[0] * d, w.rest[1], w.rest[2] + w.way[2] * d); st = await X.after(1); }
         for (let k = 0; k < 3 && !done(st); k++) st = await X.after(1);
         if (open) { C.setButtonValueImmediate(id, 0); await X.after(1); st = await window.__fx.handBack(); }
-        return { did: done(st), code: w.code, mode: w.mode, kind: w.kind, far, st };
+        return { did: done(st), code: w.code, mode: w.mode, kind: w.kind, given: !!w.given, at: [...w.rest], far, st };      // given: the edge stands at the room's own place for the hand (R354)
       },
       handBack: async () => { if (home) { C.position.set(...home.p); C.quaternion.set(...home.q); home = null; } return X.after(1); },
       // The whole fix as a player has to do it, whatever the kind (tools/xrhands.mjs: one of the twelve). `spare`: seconds over
