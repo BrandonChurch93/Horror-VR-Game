@@ -55,6 +55,24 @@ export function lightCopies(on) {
     for (const m of body.userData.light) m.visible = on;
   }
 }
+// The smallest bodies of the night cast no shadow on a setting that names `noShadowUnder` (request R351, ruled Dec 15;
+// config/showcase.json, tiers.<setting>.draw): a body of the night whose record's box is shorter than that many metres
+// on its longest side. Such a body (a key of 16 mm that stands 5 mm proud of its panel) cost one draw call in every
+// shadow map it stood in, for a shadow of a few millimetres. Only bodies of the night: no placed prop and no cast is
+// touched, and the Film setting, which names nothing and shows no body of the night, draws what it drew.
+let under = 0;
+const casts = (body, mesh) => !NO_SHADOW.has(mesh.userData.part) && !(body.userData.night && body.userData.side < under);
+export function setSmall(draw) {
+  const u = draw?.noShadowUnder ?? 0;
+  if (u === under) return;
+  under = u;
+  for (const body of BODIES.values()) {
+    if (!body.userData.night) continue;
+    let changed = false;
+    for (const m of body.children) if (m.isMesh && m.castShadow !== casts(body, m)) { m.castShadow = casts(body, m); changed = true; }
+    if (changed) rejoin(body);   // its joined shadow mesh, if it had one, cast for the parts as they were
+  }
+}
 // The setting in use (pipeline.configure): one that names lightCopies shows the copies for as long as it is the setting.
 let always = false;
 export function setCopies(draw) { const want = !!draw?.lightCopies; if (want !== always) { always = want; lightCopies(want); } }
@@ -133,6 +151,7 @@ export function props() {
 export async function loadProps(index, base = './', { res = '1k', aniso = 4, air = null, draw = null } = {}) {
   const group = new THREE.Group();
   group.name = 'props';
+  under = draw?.noShadowUnder ?? 0;   // of the setting the page starts on; setSmall follows a change of setting
   const loader = new GLTFLoader();
   const ids = Object.keys(index).sort();
   const fileOf = (id) => (draw?.lightCopies && LIGHT[id] ? LIGHT[id].file : index[id].file);
@@ -171,7 +190,8 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
       body.name = `${id}@${place.code}`;
       body.position.set(place.x, place.y ?? 0, place.z);   // y: what it stands on (a statue on its pedestal), 0 for the floor
       body.rotation.y = THREE.MathUtils.degToRad(place.rot ?? 0);
-      body.userData = { prop: id, code: place.code, room: place.room, night: !!index[id].night };
+      // side: the longest side of the record's box, metres (setSmall above)
+      body.userData = { prop: id, code: place.code, room: place.room, night: !!index[id].night, side: Math.max(...index[id].box[1].map((v, k) => v - index[id].box[0][k])) };
       for (const p of parts) {
         const key = `${p.surface}@${place.room}`;
         if (!surfaces.has(key)) {
@@ -182,7 +202,7 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
         const mesh = new THREE.Mesh(p.geo, surfaces.get(key));
         mesh.name = `${id}__${p.piece}__${p.surface}`;
         mesh.userData = { prop: id, piece: p.piece, part: p.surface, room: place.room };
-        mesh.castShadow = !NO_SHADOW.has(p.surface);
+        mesh.castShadow = casts(body, mesh);
         mesh.receiveShadow = true;
         body.add(mesh);
         if ((index[id].stand_ins ?? []).includes(p.piece)) standIns.push(mesh.name);
