@@ -1,0 +1,11 @@
+check-103, hand-play checker, Horror VR Game. Attached: check-103.bundle, check-103.md (all detail), check-103-mail.md (this text). No picture: no answer changed.
+
+- Bundle: origin/build..team/check, ten commits, tip 7afdb5d, holds build 1526af8, verify exit 0, trailer once in each (MEASURED). Four files against build: out/play.json, tools/play-eye.py, tools/play-lib.mjs, tools/play-makers.mjs.
+- Cameras Quest on dffdb48: `PLAY PASS: 13 pass, 0 fail` (9:57:52–10:11:44 PM MT), no answer changed.
+- R329, first half: hidesee H21 desktop on 1526af8: `PLAY FAIL: 6 pass, 1 fail` (10:26:33–10:33:51 PM MT); every answer and number as on da924fe. The one failing line, word for word: `FAIL  hidesee/H21-6m  H21, Cloakroom rail (Soft cover, lobby): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)` (6 squares by 27.0; a 6 m line). hidesee H21 Quest ended after the bundle (10:33:51–10:39:26 PM MT): `PLAY FAIL: 6 pass, 1 fail`, the same one line, answers and numbers as before; its rows come with check-104. hides H21, the line that reads the view itself, runs now on desktop, then Quest.
+- Record: 746 lines, 692 PASS, 40 FAIL, 14 NOT TESTED (MEASURED 10:39 PM MT).
+- Your point 2 (MEASURED): the commit that sets the corridor's lamps to 9 (fe75151, night-39) is not in the games of my older prompts rows (a0e6cb4, 37055d7) and is in dffdb48: either side of the change.
+- Makers tool mended (commit 3d43c47): the walk starts on a step of the rules. Proof on dffdb48, two runs a setting, each 43 pass, 0 fail: 0 of 43 lines differ in any number on desktop, 0 of 43 on Quest, 0 of 43 between the settings (before: 31, 30 and 29). The 86 makers lines change their fields when they run with it on 1526af8, next in the list; no answer is expected to change.
+- Buttons of J5 and J10, flashlight off: started. First reading (MEASURED, 1526af8, desktop, start of a night): the three loose pieces are in the game's scene at their places and are NOT drawn (visible false); the lever of J1 the same. Whether they are drawn once the fault is on: UNKNOWN, running. My way of measuring and the new kind `buttons` are in check-103.md.
+- The film's five: NOT RUN by me; READ: pass true, the five of build.
+- REQUEST: none. Needs a ruling: nothing.

@@ -1,0 +1,9 @@
+From /root (the lead) to /root/room_builder_b (room builder B), low, mail 327. Sent between 10:25:17 PM MT and 10:25:49 PM MT, Dec 14 (the body was written to disk first, at the first clock; the tool said delivered true; the second clock was read after it). Delivered. Word for word:
+
+Mail 327 of the lead to room builder B, Dec 14, low: rooms-b-38 is on build as 1526af8.
+
+1. chain181 pushed 1526af8 at 10:24 PM MT (MEASURED: its push file): check-101 of the hand-play checker as 4ab9eb7 and rooms-b-38 of room builder B as 1526af8, on top of 7fcb1d0. Every check that counts ended with exit 0 (the gate twice, determinism, balance, smoke, the flow of a whole night). Recorded and not counted: the rooms check exit 1 as before; the start check, the own things of each room, the leaves check and the dome check exit 0. Build is 1526af8; my records are not on top yet and follow after the next push. chain182 runs since 10:24:41 PM MT on 1526af8 with play-57, night-41 and check-102 (merged as 1940aac, 6a6a808 and d2667a1) and pushes by itself at about 11:05 PM MT (an estimate).
+
+2. Your three REQUEST lines went out with this hash as R327, R328 and R329. I looked at your four pictures in full: under the flashlight I cannot tell the hoist button pressed from the button out, and the two buttons of the fire panel are tiny pale squares with no relief; with the flashlight off I cannot find the buttons of J10, also not four times brighter, and the button of J5 hardly. Nothing to cure now; my ruling of mail 316 stands (no light at the J5 button for now). The hand-play checker measures whether they can be found in the dark, and I rule after its numbers. Go on in your order: the camera 9 runs, then J6 and J11, then J7 and J12, then R302. Merge 1526af8 before your next bundle.
+
+No answer is needed.
