@@ -233,7 +233,7 @@ export const XR = {
                        // the room may build them again (another opening angle, another key) and the hand follows. It did the same
                        // day (rooms-b-44: the record of the room, data/rooms/antiq.json, has the door from -50 to 0, its grip still
                        // 0.578 m from the hinge: 0.50 m of way), and the hand took it so with no change here. Each has half of
-                       // the fault's 3 seconds (the record gives no shares). What follows is the plain leaf and key of mine that
+                       // the fault's 3 seconds (the record gives no shares; the night says each part's share and which part the count is in, R369, and the hand takes its word). What follows is the plain leaf and key of mine that
                        // stand in on a page that holds no such body (?props=0, ?rooms=0).
                        // The room leaves a doorway in the wall cases' front for
                        // it, 0.60 m wide between a stile on its north side and a post on its south, from the base (0.88 m) to the top
