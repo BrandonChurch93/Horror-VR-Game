@@ -35,7 +35,7 @@ if (a.metres !== undefined && typeof a.to !== 'string') { console.error('--metre
 if (a.put !== undefined && typeof a.to !== 'string') { console.error('--put (the faults: the put at another second after the break than the set one) is a look, not a line of the record: give --to <file> with it'); process.exit(2); }
 if (a.one && typeof a.to !== 'string') { console.error('--one (the buttons: one round of pictures, without the other half of the blink) is a look, not a line of the record: give --to <file> with it'); process.exit(2); }
 const ctx = await openSite({ dist: !a.dev });
-let fail = 0, pass = 0, none = 0;
+let fail = 0, pass = 0, none = 0, notCounted = 0;
 try {
   for (const k of KINDS) {
     if (!only.includes(k)) continue;
@@ -44,11 +44,11 @@ try {
     console.log(`-- ${k}${typeof a.tier === 'string' ? ' (' + a.tier + ')' : ''}`);
     const mod = await import(file);
     const out = await mod.run(ctx, { look: typeof a.look === 'string' ? a.look : undefined, shots: !!a.shots, noviews: !!a.noviews, seed: a.seed !== undefined ? Number(a.seed) : undefined, who: typeof a.who === 'string' ? a.who : undefined, side: typeof a.side === 'string' ? a.side : undefined, put: a.put !== undefined ? Number(a.put) : undefined, metres: a.metres !== undefined ? Number(a.metres) : undefined, jobs: a.jobs !== undefined ? Number(a.jobs) : undefined, shared: !!a.shared, wait: a.wait !== undefined ? Number(a.wait) : undefined, deep: !!a.deep, edge: !!a.edge, led: !!a.led, at: typeof a.at === 'string' ? a.at : undefined, turn: a.turn !== undefined ? String(a.turn) : undefined, tfrom: a.tfrom !== undefined ? Number(a.tfrom) : undefined, tstep: a.tstep !== undefined ? Number(a.tstep) : undefined, tfar: a.tfar !== undefined ? Number(a.tfar) : undefined, tonly: !!a.tonly, dark: !!a.dark, three: !!a.three, clock: typeof a.clock === 'string' ? a.clock : undefined, one: !!a.one });
-    for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else none++; }
+    for (const l of out.lines) { if (l.result === 'PASS') pass++; else if (l.result === 'FAIL') fail++; else if (l.result === 'NOT COUNTED') notCounted++; else none++; }   // NOT COUNTED: a row the lead ruled out of the list's fails (mail 441); it is neither a pass nor a fail
     // `--to file`: a look that is not a line of the record (it is written to that file and out/play.json is left as it is)
     if (typeof a.to === 'string') { fs.writeFileSync(path.resolve(ROOT, a.to), JSON.stringify({ kind: k, commit, lines: out.lines, run: out.run }, null, 1) + '\n'); continue; }
-    saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length }, typeof a.who === 'string', (k === 'hidesee' || k === 'leaves') && typeof a.who === 'string' ? a.who.split(',') : null);
+    saveLines(k, out.lines, { ...out.run, commit, pass: out.lines.filter((l) => l.result === 'PASS').length, fail: out.lines.filter((l) => l.result === 'FAIL').length, notTested: out.lines.filter((l) => l.result === 'NOT TESTED').length, notCounted: out.lines.filter((l) => l.result === 'NOT COUNTED').length }, typeof a.who === 'string', (k === 'hidesee' || k === 'leaves') && typeof a.who === 'string' ? a.who.split(',') : null);
   }
 } finally { await ctx.close(); }
-console.log(`PLAY ${fail ? 'FAIL' : 'PASS'}: ${pass} pass, ${fail} fail${none ? `, ${none} not tested` : ''}`);
+console.log(`PLAY ${fail ? 'FAIL' : 'PASS'}: ${pass} pass, ${fail} fail${notCounted ? `, ${notCounted} not counted` : ''}${none ? `, ${none} not tested` : ''}`);
 process.exit(fail ? 1 : 0);
