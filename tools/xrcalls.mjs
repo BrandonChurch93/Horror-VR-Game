@@ -1,0 +1,94 @@
+// node tools/xrcalls.mjs
+// The draw calls of one picture for two eyes in the emulated Meta Quest 3 (iwer), at the start of the night, with the two
+// hands and the flashlight's shape drawn and with them left out (the lead's mail 261 of Dec 14: the Quest's budget is 200
+// draw calls a picture, config/showcase.json tiers.quest.budget.calls).
+//
+// What is counted is what three.js counted for the picture (renderer.info.render, read by src/xr/index.js after the headset's
+// picture is drawn and given out by state().drawn): every draw call of both eyes and of the shadow maps drawn for it.
+// The page is opened on the Play setting `quest` (?tier=quest), the night is the game's own with its rules as they are, and
+// the two controllers are held 0.5 m in front of the face and 0.2 m under it, well inside the picture (a shape outside the
+// picture is not drawn and costs no call). The hands are left out by the check's door handsOut
+// (their shapes are not drawn; nothing else changes). MEASURE lines only: this tool has no bar and always ends with exit 0
+// unless it could not run. The result also goes to out/work/xrcalls.json.
+// What this cannot know: what the Quest's own browser counts or how long a draw call takes there. UNKNOWN until Brandon plays.
+//   --width 640 --height 320    the emulator's window (each eye half of it)
+//   --seed 1                    the night's number
+//   --head 1.7                  the height of the emulated head over the play space's floor, m
+//   --dist                      draws from dist/ (after npm run build) and not from the dev server; --dist <folder>: from that folder
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+
+const a = args({ width: 640, height: 320, seed: 1, head: 1.7 });
+const HEAD = +a.head, SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
+const SHOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
+const BUDGET = SHOW.tiers.quest.budget.calls;
+const T0 = Date.now(), measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, head: HEAD, budget: BUDGET };
+const measure = (text) => { measures.push(text); console.log(`MEASURE  ${text}`); };
+const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
+out.emulator = `iwer ${JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/iwer/package.json'), 'utf8')).version}, Meta Quest 3`;
+const serveFrom = async (dir) => { const { preview } = await import('vite'); const sv = await preview({ root: ROOT, logLevel: 'error', build: { outDir: dir }, preview: { host: '127.0.0.1', port: 4199 } });
+  return { url: sv.resolvedUrls.local[0], close: () => Promise.race([Promise.resolve(sv.httpServer.close()).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]) }; };
+const site = typeof a.dist === 'string' && a.dist ? await serveFrom(a.dist) : await serve({ dist: !!a.dist });
+const browser = await launch();
+const withHeadset = {
+  newPage: async (o) => {
+    const page = await browser.newPage(o);
+    await page.addInitScript({ path: emulator });
+    await page.addInitScript(() => { const d = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: true }); d.installRuntime({ forceInstall: true }); window.__headset = d; });
+    return page;
+  },
+};
+let errors = [], stopped = null;
+try {
+  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED, tier: 'quest' }, size);
+  const page = opened.page; errors = opened.errors; out.commit = opened.info.commit;
+  const xr = (f, arg) => page.evaluate(f, arg);
+  const after = (steps) => xr((n) => window.__gameXR.after(n), steps);
+  const until = async (good, most = 1200) => { let st = await xr(() => window.__gameXR.state()); const end = st.step + most; while (!good(st) && st.step < end) st = await after(1); return st; };
+  await page.click('#enter-vr');
+  await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
+  const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  await xr((y) => {
+    const H = window.__headset; window.__gameXR.hold(true, 10);
+    H.position.set(0, y, 0); H.quaternion.set(0, 0, 0, 1);
+    H.controllers.left.position.set(-0.12, y - 0.2, -0.5); H.controllers.right.position.set(0.12, y - 0.2, -0.5);      // both hands well inside the picture
+  }, HEAD);
+  // the same picture with the hands drawn, left out, and drawn again
+  const both = async () => {
+    const shown = await after(1); await xr(() => window.__gameXR.handsOut(true));
+    const left = await after(1); await xr(() => window.__gameXR.handsOut(false));
+    const again = await after(1);
+    return { shown: shown.drawn, out: left.drawn, again: again.drawn, hands: !!shown.hands.leftShown && !!shown.hands.rightShown, tier: shown.tier, phase: shown.phase, torch: shown.game.torch, yaw: shown.game.yaw };
+  };
+  const title = await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N.words.startAfter + 2, 3600);
+  out.title = await both();
+  await xr(() => window.__headset.controllers.right.setButtonValueImmediate('trigger', 1)); const st = await until((s) => s.phase === 'night', 600);
+  await xr(() => window.__headset.controllers.right.setButtonValueImmediate('trigger', 0)); await after(2);
+  if (st.phase !== 'night') stopped = `the night did not start on the trigger (the game is at: ${st.phase}; the title was at: ${title.phase})`;
+  else {
+    out.start = await both();
+    // the same from the place the night starts at, the head turned a quarter each time
+    out.round = [];
+    for (const deg of [90, 180, 270]) {
+      await xr((d) => { const h = (d * Math.PI) / 360, H = window.__headset, c = Math.cos(2 * h), s = Math.sin(2 * h), y = H.position.y;
+        H.quaternion.set(0, Math.sin(h), 0, Math.cos(h));
+        H.controllers.left.position.set(-0.12 * c - 0.5 * s, y - 0.2, 0.12 * s - 0.5 * c); H.controllers.right.position.set(0.12 * c - 0.5 * s, y - 0.2, -0.12 * s - 0.5 * c);
+        H.controllers.left.quaternion.copy(H.quaternion); H.controllers.right.quaternion.copy(H.quaternion); }, deg);
+      await after(2); out.round.push({ deg, ...(await both()) });
+    }
+  }
+} catch (e) { stopped = `the tool stopped: ${String(e?.message ?? e).split('\n')[0]}`; }
+await browser.close(); await site.close();
+
+const line = (name, q) => measure(`${name}: ${q.shown.calls} draw calls with the two hands and the flashlight's shape drawn (${q.shown.triangles.toLocaleString('en-US')} triangles), ${q.out.calls} with them left out (${q.out.triangles.toLocaleString('en-US')} triangles): the hands are ${q.shown.calls - q.out.calls} draw calls; drawn again with the hands: ${q.again.calls}; the budget of the setting quest is ${BUDGET}: ${q.shown.calls > BUDGET ? 'OVER' : 'within'} with the hands, ${q.out.calls > BUDGET ? 'OVER' : 'within'} without`);
+if (out.title) line(`the title, one picture for two eyes (setting ${out.title.tier}, both hands shown: ${out.title.hands})`, out.title);
+if (out.start) line(`the start of the night, one picture for two eyes (setting ${out.start.tier}, both hands shown: ${out.start.hands}, the flashlight ${out.start.torch ? 'on' : 'off'})`, out.start);
+for (const q of out.round ?? []) line(`the same place, the head turned ${q.deg} degrees`, q);
+if (stopped) console.log(`NOT RUN TO ITS END  ${stopped}`);
+if (errors.length) console.log(`PAGE ERRORS  ${errors.slice(0, 3).join(' | ')}`);
+out.measures = measures; out.stopped = stopped; out.errors = errors; out.seconds = Math.round((Date.now() - T0) / 1000);
+fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'out/work/xrcalls.json'), JSON.stringify(out, null, 1));
+console.log(`XRCALLS ${stopped || errors.length ? 'NOT DONE' : 'DONE'} (${out.emulator}; commit ${out.commit ?? '?'}; ${out.seconds} s)`);
+process.exit(stopped || errors.length ? 1 : 0);
