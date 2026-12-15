@@ -51,6 +51,7 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
         // the step's list of sounds, as the game gives it (`list`: [{ what, ... }]) and the same by name (`sounds`: { what: [entries] })
         creatures: s.creatures, list: sounds, sounds: sounds.reduce((o, q) => { (o[q.what] ??= []).push(q); return o; }, {}), told,
       });
+      if (rec.arm) rec.arm(s.step);                               // a start counted in steps of the rules: see walkFrom below
     });
   });
   // the waits are the night builder's (tools/lib/play.mjs): they count the game's own steps (60 body steps to a second of game
@@ -95,6 +96,17 @@ export async function openPage(ctx, seed, look = 'quick', extra = {}) {
       return page.waitForFunction(([k, n]) => (window.__t.up[k] ?? 0) >= n, [code, n], { timeout: WALL }).then(() => true, () => false);
     },
     click: () => K.click(L.size.width / 2, L.size.height / 2),
+    // a walk from a counted start. A key reaches the page between two pictures, and where between two steps of the rules that
+    // falls hangs on the machine's clock; a body walks up to a step's length (walk 2 m/s, a step of 0.25 s: 0.5 m) before the
+    // rules look again, so the place the rules find it at would differ from run to run. Here the key is set down, and in the
+    // game's own hook, right after the first step of the rules at which the page has seen the key, the player is stood at
+    // (x, z) facing (fx, fz) again: the walk starts on a step of the rules every time. Returns that step's number, or null.
+    async walkFrom(code, x, z, fx, fz) {
+      const n = await G((k) => window.__t.down[k] ?? 0, code);
+      await G(([k, n, x, z, fx, fz]) => { const r = window.__hand; r.started = null; r.arm = (step) => { if ((window.__t.down[k] ?? 0) > n) { r.arm = null; r.putAgain = window.__game.put(x, z, fx, fz); r.started = step; } }; }, [code, n, x, z, fx, fz]);
+      await K.down(code);
+      return page.waitForFunction(() => window.__hand.started !== null && { step: window.__hand.started }, null, { timeout: WALL }).then((h) => h.jsonValue()).then((v) => v.step, () => null);
+    },
     // tests' own: stands the player at a place, facing a point
     put: (x, z, fx, fz) => G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [x, z, fx, fz]),
     // from the title: a click, and the night is on. Returns false if it did not start.
