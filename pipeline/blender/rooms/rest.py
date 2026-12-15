@@ -15,7 +15,8 @@
 # The counter is this file's own piece (OWN_FURNITURE, the lead's order of Dec 12, 3:27 PM MT): the map's block of
 # the sinks with three basins sunk into its top (in the wall's plaster, for stone) and a tap of dark metal behind
 # each, inside the map's outline and under the map's height of it. The east basin stands where the map has fault J12,
-# the tap left running, which a player has to find and turn off. The taps are the room's one part of metal; with it
+# the tap left running, which a player has to find and turn off: its handle is a loose shape (see OWN_THINGS and
+# LOOSE below). The taps are the room's one part of metal; with it
 # the builder makes the night light's fitting of that metal too, as in the other rooms, and not of wall plaster. Over it, on the wall: one long frame in the room's wood with a plain pale pane in the wall's plaster. It
 # stands for the mirror of the film's moment T10 and shows nothing: a rough room has no reflection (the README).
 # One night light (the lead's ruling R133, Dec 12: one a room without a window, by a door) beside door D22, the door
@@ -29,6 +30,43 @@ ROUGH = True
 MOULDINGS = ('skirting', 'surround')
 LAMPS = [{'kind': 'night', 'door': 'D22'}]
 OWN_FURNITURE = ('sinks', 'stalls')
+
+# Fault J12, the tap left running: its handle (the lead's form mail on request R300, Dec 14). Each of the three taps
+# is a low pillar tap: a body, a spout out over the basin, and on the body a handle, a lever 7 cm long on a short
+# spindle, a quarter-turn tap: the lever in line with the spout, the tap runs; the lever across it, the tap is shut.
+# The room has the west and the middle tap whole, shut. Of the east tap, the one of fault J12, it has the body and the
+# spout; its handle is a loose shape (README, LOOSE and OWN_THINGS): a model of its own, public/props/tap_handle.glb,
+# built by --room rest --props 1, no part of the room's file and of no bake. All of it stays inside the map's outline
+# of the sinks and under the map's height of them (0.85 m), in both states. The water is not made: it is the game's.
+J12X, SINK_BACK, SINK_H = 37.9, 35.15, 0.85    # the fault's point along the counter (x), the wall behind it (z), the map's height of the sinks (pieces checks all three)
+TAP_Z = SINK_BACK + 0.075          # the taps stand this far off the wall
+TAP_HEAD = SINK_H - 0.028          # the top of a tap's body: the handle's spindle stands on it
+LEVER, SPINDLE = 0.07, 0.010       # the lever's length from the spindle's line, and the spindle's height under it
+PIVOT = (J12X, TAP_HEAD, TAP_Z)    # the east tap's handle turns about the upright through this point
+TELL = (J12X, 0.95, SINK_BACK)     # the night's red tell-tale: a flat mark on the wall over the tap, between the counter and the mirror
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J12. `tell` and `face`:
+# where the tell-tale goes and the way the wall faces there (south, into the room). `move`: the one part the hand
+# moves ("Turn the tap off"), a turn in degrees about the handle's own upright through its origin, right-handed. The
+# handle is built shut (0: the lever points east, along the wall) and stands at -90 while the fault is on (the lever
+# points south, over the spout). `grip`: the point the hand takes, in the handle's own space with the handle at `from`:
+# the lever's end, 6 cm from the spindle's line.
+OWN_THINGS = ({'code': 'J12', 'tell': list(TELL), 'face': [0, 1],
+               'move': [{'body': 'tap_handle', 'kind': 'turn', 'axis': 'y', 'from': -90.0, 'to': 0.0, 'grip': [0.0, round(SPINDLE + 0.007, 4), LEVER - 0.01]}]},)
+
+
+def tap_handle(R, at=(0.0, 0.0, 0.0), mat='handle__metal'):
+    """The handle of a tap, about the line it turns about (its own upright through its origin, on the top of the tap's
+    body), built shut: a spindle 14 mm thick and SPINDLE high, and on it a flat lever 16 mm wide and 14 mm high that
+    runs along +x, LEVER from the line to its end. One part, the rough rooms' painted metal. It carries no light.
+    As a loose shape (LOOSE) it is the east tap's; pieces() makes the same shape, fixed, on the other two taps."""
+    x, y, z = at
+    R['tube'](mat, (x, y, z), (x, y + SPINDLE, z), 0.007, 8, '')
+    R['S'].box(mat, x - 0.012, y + SPINDLE, z - 0.008, x + LEVER, y + SPINDLE + 0.014, z + 0.008)
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of its origin, and its turn about the upright (none: the handle's own x points east).
+LOOSE = [{'name': 'tap_handle', 'make': tap_handle, 'place': [{'code': 'J12', 'x': PIVOT[0], 'z': PIVOT[2], 'rot': 0.0, 'y': PIVOT[1]}], 'stand_ins': []}]
 OWN = {'sinks': 'rough', 'stalls': 'rough', 'mirror': 'stand-in', 'hand_dryer': 'rough'}
 
 LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
@@ -206,6 +244,11 @@ def pieces(R):
     top, deep, M = h - 0.07, 0.10, 'plaster'               # the counter's top, 7 cm under the map's height; a basin 10 cm deep
     mid = (x0 + x1) / 2
     off = abs(next(q for q in R['M']['jobs'] if q['code'] == 'J12')['wx'] - mid)      # J12's tap is the east basin's
+    assert abs(J12X - (mid + off)) < 1e-9 and abs(SINK_BACK - z0) < 1e-9 and abs(SINK_H - h) < 1e-9, \
+        'the handle (LOOSE) and the tell-tale (OWN_THINGS) are placed by the map\'s point of fault J12 and by the map\'s block of the sinks'
+    assert TAP_HEAD + SPINDLE + 0.014 <= h - 0.004 + 1e-9 and z0 < TAP_Z - 0.012 and TAP_Z + LEVER < z1 and J12X + LEVER < x1, \
+        'the handle stays inside the map\'s outline of the sinks and under their height, shut and open'
+    assert h + 0.06 < TELL[1] < 1.05 - 0.06, 'the tell-tale (OWN_THINGS) lies on the wall between the counter and the mirror\'s frame'
     xs = [x0] + [mid + k * off + s * 0.23 for k in (-1, 0, 1) for s in (-1, 1)] + [x1]  # the sides of three basins 46 cm wide
     zs = [z0, z0 + 0.15, z1 - 0.10, z1]                     # the back strip with the taps, the basins, the front rim
     UP, flat = (0.0, 1.0, 0.0), lambda a, b, y, c, d: [(a, y, c), (b, y, c), (b, y, d), (a, y, d)]
@@ -229,10 +272,12 @@ def pieces(R):
         for j in range(3):
             c, d = zs[j], zs[j + 1]
             S.quad(M, [(x, 0.0, c), (x, 0.0, d), (x, top, d), (x, top, c)], [(c, 0.0), (d, 0.0), (d, top), (c, top)], want, patch='sinks end %d' % want[0])
-    for k in (-1, 0, 1):                                    # a tap behind each basin: an upright and a spout, under the map's height
-        x, z = mid + k * off, z0 + 0.075
-        tube('iron', (x, top, z), (x, h - 0.01, z), 0.014, 8, 'b')
-        tube('iron', (x, h - 0.025, z), (x, h - 0.04, z + 0.11), 0.011, 8, 'b')
+    for k in (-1, 0, 1):                                    # a tap behind each basin: a body, a spout and a handle, under the map's height
+        x, z = mid + k * off, TAP_Z
+        tube('iron', (x, top, z), (x, TAP_HEAD, z), 0.014, 8, 'b')
+        tube('iron', (x, TAP_HEAD - 0.014, z), (x, TAP_HEAD - 0.027, z + 0.11), 0.011, 8, 'b')
+        if k < 1:                                           # the east tap's handle is the loose shape tap_handle (fault J12)
+            tap_handle(R, (x, TAP_HEAD, z), 'iron')
     # the mirror's stand-in on the wall over the counter: a frame 5 cm wide and 3 cm deep, 1.05 to 1.95 m up, and the pane
     a, b, lo, hi, w = x0 + 0.10, x1 - 0.10, 1.05, 1.95, 0.05
     S.box('wood', a, hi - w, z0, b, hi, z0 + 0.03, 'z')

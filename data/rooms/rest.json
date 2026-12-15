@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 4624,
+  "bytes": 4629,
   "cells": [
    6,
    4,
@@ -12,8 +12,8 @@
    35
   ],
   "one": "rooms/rest_air.exr",
-  "room_sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
-  "sha256": "e697e3229cd4ba2b4cfc0a411b54da7cce927d601dc6ab09b582a9ece265cb4f",
+  "room_sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
+  "sha256": "375191d635e614ccf13c218e1f9b52af4600a18897de8cb66116e80fab93eaf2",
   "size": [
    6,
    3.33333,
@@ -24,7 +24,7 @@
   "sinks",
   "stalls"
  ],
- "bytes": 91000,
+ "bytes": 95816,
  "cover": 0.3,
  "file": "rooms/rest.glb",
  "lamps": [
@@ -41,11 +41,11 @@
   }
  ],
  "light": {
-  "bytes": 670507,
+  "bytes": 673199,
   "one": "rooms/rest_light.exr",
-  "room_sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
+  "room_sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
   "samples": 64,
-  "sha256": "ac62b973e6e5fcc3ea3c661131490c53a105c2314c0833285a4080a085c2e4cc",
+  "sha256": "e67395810e3407206fdb80408fcebd4fd70348cdae7fe8111f7892957ffc223d",
   "size": 512
  },
  "own": {
@@ -57,6 +57,34 @@
  "own_furniture": [
   "sinks",
   "stalls"
+ ],
+ "own_things": [
+  {
+   "code": "J12",
+   "face": [
+    0,
+    1
+   ],
+   "move": [
+    {
+     "axis": "y",
+     "body": "tap_handle",
+     "from": -90.0,
+     "grip": [
+      0.0,
+      0.017,
+      0.060000000000000005
+     ],
+     "kind": "turn",
+     "to": 0.0
+    }
+   ],
+   "tell": [
+    37.9,
+    0.95,
+    35.15
+   ]
+  }
  ],
  "parts": [
   "floor",
@@ -76,7 +104,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "42bb8d6c638073578d0f99f35d33cb8b2ea27409198061ce37c1a0eae3274213",
+ "sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
  "shape": {
   "box": [
    34.15,

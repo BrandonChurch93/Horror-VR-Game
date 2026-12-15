@@ -225,6 +225,102 @@
   "sha256": "901898cdf7d721943f01a94efccf49c5c71d34af44f9177aea52677537af2397",
   "stand_ins": []
  },
+ "case_door": {
+  "box": [
+   [
+    0.002,
+    0.0,
+    -0.026
+   ],
+   [
+    0.598,
+    1.256,
+    -0.006
+   ]
+  ],
+  "bytes": 5336,
+  "file": "props/case_door.glb",
+  "night": true,
+  "parts": [
+   "frame__wood",
+   "pane__glass"
+  ],
+  "pieces": [
+   "frame",
+   "pane"
+  ],
+  "place": [
+   {
+    "code": "J7",
+    "room": "antiq",
+    "rot": -90.0,
+    "x": 59.194,
+    "y": 0.882,
+    "z": 22.9
+   }
+  ],
+  "quads": 22,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room antiq --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/antiq.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "33f5ae8db8a8f3239203b2656f548d14d7ca59c2d912e95b9a4db30eff4642b8",
+  "stand_ins": []
+ },
+ "case_key": {
+  "box": [
+   [
+    -0.003,
+    -0.011,
+    0.0
+   ],
+   [
+    0.003,
+    0.011,
+    0.034
+   ]
+  ],
+  "bytes": 3624,
+  "file": "props/case_key.glb",
+  "night": true,
+  "parts": [
+   "key__metal"
+  ],
+  "pieces": [
+   "key"
+  ],
+  "place": [
+   {
+    "code": "J7",
+    "room": "antiq",
+    "rot": -90.0,
+    "x": 59.2,
+    "y": 1.25,
+    "z": 23.545
+   }
+  ],
+  "quads": 17,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room antiq --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/antiq.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "eb70dcf4827f58604b6009c540ba7c16eb9be2ff853d79d2c3051345ada0fd5d",
+  "stand_ins": []
+ },
  "chairs_fallen": {
   "box": [
    [
@@ -1479,6 +1575,53 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "5ee33d4e74820b6bfded2858cf6444603088b2c2e7462059e319b98e93bf0d93",
+  "stand_ins": []
+ },
+ "tap_handle": {
+  "box": [
+   [
+    -0.012,
+    0.0,
+    -0.008
+   ],
+   [
+    0.07,
+    0.024,
+    0.008
+   ]
+  ],
+  "bytes": 3216,
+  "file": "props/tap_handle.glb",
+  "night": true,
+  "parts": [
+   "handle__metal"
+  ],
+  "pieces": [
+   "handle"
+  ],
+  "place": [
+   {
+    "code": "J12",
+    "room": "rest",
+    "rot": 0.0,
+    "x": 37.9,
+    "y": 0.822,
+    "z": 35.225
+   }
+  ],
+  "quads": 14,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room rest --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/rest.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "3e7b0c00dce5555aa77a827ed0cd97cb2d8bbec0800b3cd6cde670ee8cbc38b2",
   "stand_ins": []
  },
  "torch": {
