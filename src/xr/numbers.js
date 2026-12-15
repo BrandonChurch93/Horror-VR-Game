@@ -65,6 +65,11 @@ export const XR = {
                        // round (the trigger, the grip and the two face buttons of each; the sticks stay: left walks, right turns),
                        // and hands.js draws each shape as its mirror picture. In the address: ?xrlight=left
   },
+  torch: {             // the flashlight in the hand, the model itself (R325: the one copy of the kind torch, src/world/copies.js)
+    up: 0.150,         // m: the middle of its lens over its foot point (the tail cap), and
+    ahead: 0.050,      // m ahead of it. Not mine: the two numbers of that file's own note, kept here so that the lens stands
+                       // where the controller's pointing ray starts and the game's light leaves. If the model changes, they change there first
+  },
   seat: {              // seated or standing (the settings board; the lead's mail 249)
     mode: 'standing',  // 'standing': the eye is at the player's own height (1 unit is 1 metre), as it has been.
                        // 'seated': the floor of the headset is raised once, under black, by what the head lacks to the rules' own
