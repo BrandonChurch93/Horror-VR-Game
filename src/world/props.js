@@ -92,7 +92,7 @@ export function propBodies(code) { return [...BODIES.values()].filter((b) => b.u
 export function showProp(name, on = true) {
   const body = find(name);
   if (!body) return false;
-  body.visible = !!on;
+  if (!body.userData.held) body.visible = !!on;   // held: as the page word ?things= has it (say, below)
   return true;
 }
 export function propRoom(name, roomId) {
@@ -123,14 +123,23 @@ export function props() {
 // then tipped (rx, rz), all in degrees. say does a list as the tools write it, `radio@N8=1,bell@N27=0`, or the one word
 // `night`, which shows every body of the night; it is also the page's word ?things=, done once the bodies are loaded
 // (the probe page walks by itself, so a tool cannot show a body there by hand). No night's rules call it.
+// A body that the page word shows or leaves out is held so (hold): the night's own showProp leaves it as the word says. The
+// probe page makes the night too, which settles its things after the word was done and showed the bust again that
+// `plaster_bust@N19=0` had left out (found Dec 15). The word `night` holds nothing, nor does a call after the page is loaded.
 (globalThis.__play ??= {}).props = {
   list: props, show: showProp, room: propRoom,
-  say(list) {
+  say(list, hold = false) {
     if (list === 'night') return [...BODIES.values()].filter((b) => b.userData.night).map((b) => [b.name, '1', showProp(b.name, true)]);
     return String(list).split(',').map((s) => {
       const i = s.indexOf('='), name = s.slice(0, i), what = s.slice(i + 1), w = what.split(':');
-      return [name, what, w[0] === 'at' ? this.pose(name, ...w.slice(1).map(Number)) : w[0] === 'room' ? propRoom(name, w[1]) : showProp(name, what !== '0')];
+      return [name, what, w[0] === 'at' ? this.pose(name, ...w.slice(1).map(Number)) : w[0] === 'room' ? propRoom(name, w[1]) : this.hold(name, what !== '0', hold)];
     });
+  },
+  hold(name, on, hold) {
+    const body = find(name);
+    if (!body) return false;
+    body.userData.held = false; showProp(name, on); body.userData.held = !!hold;
+    return true;
   },
   pose(name, x, y, z, ry = 0, rx = 0, rz = 0) {
     const body = find(name);
@@ -239,6 +248,6 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
   handsSet({ base, res, aniso, air, parent: group });
   group.addEventListener('removed', () => many.removeFromParent());
   const said = new URLSearchParams(globalThis.location?.search ?? '').get('things');
-  if (said) globalThis.__play.props.say(said);
+  if (said) globalThis.__play.props.say(said, true);
   return { group, ids, standIns, lightCopies, copies: many };
 }
