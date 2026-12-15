@@ -328,12 +328,18 @@ export async function run(ctx, opt = {}) {
         const share = (X, n) => (n > 0 ? X.pixelsOver12 / n : 0);
         const secondIsWorse = madeOut !== madeOut2 ? madeOut : share(A2, own2) !== share(A, own) ? share(A2, own2) < share(A, own) : A2.meanDifferenceOfThose < A.meanDifferenceOfThose;
         const red1 = A.theMarksRed, red2 = A2.theMarksRed, seen = (red1?.redPixels ?? 0) > 0 || (red2?.redPixels ?? 0) > 0;
-        const blinks = seen && Math.abs((red1?.red ?? 0) - (red2?.red ?? 0)) > 30, firstIsDim = (red1?.red ?? 0) < (red2?.red ?? 0);
+        // which half: by the mean red of the red pixels where it differs by more than 30 of 255 (a mark alone in the view); else by
+        // the red of all the red pixels together (pixels times mean) where one picture has more than 1.25 times the other's: a red
+        // light at the mark (the breaker lever, J1, since night-44) reddens much of the view, and the mean alone no longer tells
+        const sum1 = (red1?.redPixels ?? 0) * (red1?.red ?? 0), sum2 = (red2?.redPixels ?? 0) * (red2?.red ?? 0);
+        const byMean = Math.abs((red1?.red ?? 0) - (red2?.red ?? 0)) > 30, byAll = Math.max(sum1, sum2) > 1.25 * Math.min(sum1, sum2);
+        const blinks = seen && (byMean || byAll), firstIsDim = byMean ? (red1?.red ?? 0) < (red2?.red ?? 0) : sum1 < sum2;
         const nameOf = (first) => (blinks ? (first === firstIsDim ? 'the dim half' : 'the bright half') : first ? 'the first picture' : 'the second picture, a quarter of a second later');
         const apart = round(A2.theChecksClock - A.theChecksClock, 3), quarter = Math.abs(((apart - 0.25) % 0.5 + 0.5) % 0.5) < 0.002 || Math.abs(((apart - 0.25) % 0.5 + 0.5) % 0.5 - 0.5) < 0.002;
         const O = secondIsWorse ? { A, S, on, own, ownS, madeOut, onS: Q.on.stand } : { A: A2, S: S2, on: on2, own: own2, ownS: ownS2, madeOut: madeOut2, onS: Q2.on.stand };
         blink = { ruled: 'both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)',
           thisRowIsOf: nameOf(!secondIsWorse), theOtherIs: nameOf(secondIsWorse), theMarkBlinksBetweenTheTwoPictures: blinks,
+          theHalfIsReadBy: !blinks ? 'not told apart' : byMean ? 'the mean red of the red pixels (the two differ by more than 30 of 255)' : 'the red of all the red pixels together (one picture has more than 1.25 times the other\'s)',
           theMarksRedInThisRowsPicture: secondIsWorse ? red2 : red1, theMarksRedInTheOtherPicture: secondIsWorse ? red1 : red2,
           secondsOfTheChecksClockBetweenTheTwo: apart, aQuarterOfASecondAndWholeHalfSeconds: quarter,
           madeOutInThisHalf: secondIsWorse ? madeOut2 : madeOut, madeOutInTheOtherHalf: O.madeOut, madeOutInBoth: madeOut && madeOut2 };
