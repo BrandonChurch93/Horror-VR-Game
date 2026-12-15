@@ -633,6 +633,100 @@
   "sha256": "3fe735979d964787932154f2378d68ba985564753ecba5f64ab9176837a1d525",
   "stand_ins": []
  },
+ "climate_dial": {
+  "box": [
+   [
+    -0.035,
+    -0.0341,
+    0.0
+   ],
+   [
+    0.035,
+    0.035,
+    0.038
+   ]
+  ],
+  "bytes": 3916,
+  "file": "props/climate_dial.glb",
+  "night": true,
+  "parts": [
+   "dial__metal"
+  ],
+  "pieces": [
+   "dial"
+  ],
+  "place": [
+   {
+    "code": "J3",
+    "room": "workshop",
+    "rot": 0.0,
+    "x": 40.27,
+    "y": 1.22,
+    "z": 0.32
+   }
+  ],
+  "quads": 19,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room workshop --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/workshop.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "89f45ab7d28b194f19840f0e4dfa17f9597548c9ba28a428b7180f63090f7c35",
+  "stand_ins": []
+ },
+ "climate_reset": {
+  "box": [
+   [
+    -0.03,
+    -0.03,
+    0.0
+   ],
+   [
+    0.03,
+    0.03,
+    0.03
+   ]
+  ],
+  "bytes": 2948,
+  "file": "props/climate_reset.glb",
+  "night": true,
+  "parts": [
+   "reset__metal"
+  ],
+  "pieces": [
+   "reset"
+  ],
+  "place": [
+   {
+    "code": "J3",
+    "room": "workshop",
+    "rot": 0.0,
+    "x": 40.13,
+    "y": 1.22,
+    "z": 0.32
+   }
+  ],
+  "quads": 12,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room workshop --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/workshop.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "fc276fbbc5c89b9f15e34d649467c844c44d22dd087c80bfb2a6788d80b1d8af",
+  "stand_ins": []
+ },
  "crate_listener_shut": {
   "box": [
    [
