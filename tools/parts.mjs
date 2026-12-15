@@ -125,9 +125,12 @@ const seed = a.seed !== undefined ? Number(a.seed) : await seedOf();
 record.seed = seed;
 
 const site = await serve({ dist: !!a.dist }), browser = await launch();
+let anew = 0;
 try {
   const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed, ...(a.tier ? { tier: a.tier } : {}) }, size);
   const P = await playing(page), { G } = P;
+  // told with an error, to find its cause: how often the page was loaded anew after the check opened it (it should never be)
+  page.on('framenavigated', (f) => { if (f === page.mainFrame()) anew++; });
   const until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
   for (const [p, v] of SETS) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
   const page0 = await G(() => window.__game.own());
@@ -218,8 +221,22 @@ try {
   const secs = s2.faults[0].secs;
   await watch();
   await P.down('KeyE');
-  const half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
-  await P.up('KeyE');
+  // A fault with parts that go back by themselves is led step by step of the rules (`holdAt`, R199): held, one step on, held
+  // again, with pictures drawn at each. So every share the work comes into has pictures of its own, however few the test
+  // browser draws a second, and the check below does not hang on the luck of a picture falling into a share of one second.
+  let half = false;
+  if (anyBack) {
+    for (let k = 0; k < (secs + 3) / rules.dt && !half; k++) {
+      const to = (await state()).step + 1; await G((n) => window.__game.holdAt(n), to);
+      if (!(await page.waitForFunction((n) => window.__game.night().step >= n, to, { timeout: WALL }).then(() => true, () => false))) break;
+      await pictures(2);
+      half = await G(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs]);
+    }
+    await P.up('KeyE'); await G(() => window.__game.holdAt());
+  } else {
+    half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
+    await P.up('KeyE');
+  }
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
   await P.pass(0.5);
@@ -283,7 +300,7 @@ try {
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`5 ${CODE} with the record taken off, the night's box`); }
   record.page = { leftToTheRoomsAsThePageWasMade: page0.things };
   say('the page gave no error', errors.length === 0, { errors: errors.slice(0, 5) });
-} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e) }); }
+} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e), pageLoadedAnew: anew }); }
 finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
