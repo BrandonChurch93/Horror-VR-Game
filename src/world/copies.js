@@ -124,7 +124,7 @@ const find = (code, n) => {
 export function showCopy(code, on = true, n) {
   const list = find(code, n);
   if (!list) return false;
-  for (const c of list) if (c.shown !== !!on) { c.shown = !!on; write(c); shown(c.kind); }
+  for (const c of list) if (!c.held && c.shown !== !!on) { c.shown = !!on; write(c); shown(c.kind); }
   return true;
 }
 export function placeCopy(code, x, y, z, n) {
@@ -169,13 +169,17 @@ export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k
 //   N7=at:x:y:z:turn[:tip:roll]   its foot point there, turned about the upright, tipped and rolled
 //   D2=swing:90    both leaves of the door opened by that angle    D2#1=swing:-45   the second leaf alone
 //   N7=home        back where the record has it
+// A copy that the page word shows or leaves out is held so: the night's own showCopy leaves it as the word says. The probe
+// page makes the night too, and the night settles its things after the word was done: since the night shows the broken shape
+// of the bust itself (R342) it undid `N19/broken=1`, and the probe with the bust broken measured the bust whole (found Dec 15).
+// `all` holds nothing, and a call of the tools after the page is loaded (__play.copies.say) holds nothing.
 const rad = THREE.MathUtils.degToRad;
 const TOOLS = {
   list: copies, kinds: copyKinds, show: showCopy, at: copyAt, home: homeCopy,
   all(on = true) { for (const code of BY.keys()) if (/^[A-Z]\d+$/.test(code)) showCopy(code, on); return BY.size > 0; },
   pose(code, x, y, z, ry = 0, rx = 0, rz = 0, n) { return placeCopy(code, x, y, z, n) && turnCopy(code, rad(ry), rad(rx), rad(rz), n); },
   swing(code, deg, n) { return swingCopy(code, rad(deg), n); },
-  say(list) {
+  say(list, hold = false) {
     for (const one of String(list).split(',').filter(Boolean)) {
       const i = one.indexOf('='), [code, nth] = (i < 0 ? one : one.slice(0, i)).split('#'), what = i < 0 ? '1' : one.slice(i + 1), w = what.split(':');
       const n = nth === undefined ? undefined : Number(nth);
@@ -183,7 +187,12 @@ const TOOLS = {
       else if (w[0] === 'at') TOOLS.pose(code, ...w.slice(1, 4).map(Number), ...[4, 5, 6].map((k) => Number(w[k] ?? 0)), n);
       else if (w[0] === 'swing') TOOLS.swing(code, Number(w[1]), n);
       else if (w[0] === 'home') homeCopy(code, n);
-      else showCopy(code, what !== '0', n);
+      else {
+        const named = find(code, n) ?? [];
+        for (const c of named) c.held = false;
+        showCopy(code, what !== '0', n);
+        if (hold) for (const c of named) c.held = true;
+      }
     }
     return BY.size > 0;
   },
@@ -247,6 +256,6 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
     KINDS.push(kind);
   }
   const said = new URLSearchParams(globalThis.location?.search ?? '').get('copies');
-  if (said) TOOLS.say(said);
+  if (said) TOOLS.say(said, true);
   return group;
 }

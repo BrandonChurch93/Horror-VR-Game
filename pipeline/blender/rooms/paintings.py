@@ -3,9 +3,9 @@
 # frame round each arch and door.
 # Its solids stand for: the three free-standing partitions the pictures hang on (slabs of plaster, 3 m tall; this
 # file's own, see below), the drawings alcove on the south wall (this file's own piece, see below; a hiding spot),
-# the confessional in the north-east corner (a block of wood; a hiding spot), the two benches (this file's own, on
-# legs), the drinks table from tonight's reception (a block of wood), and the four rope posts in front of the middle
-# partition (thin turned posts of painted metal).
+# the confessional in the north-east corner (this file's own piece, see below; a hiding spot), the two benches (this
+# file's own, on legs), the drinks table from tonight's reception (this file's own piece, under its cloth, see below),
+# and the four rope posts in front of the middle partition (thin turned posts of painted metal).
 ROUGH = True
 # One cold yard lantern hung outside over the head of the window that bangs (ruled by the lead, request R112; README, Lamps).
 # Two night lights more, for the views from inside the two hiding spots (the lead's request R277, Dec 13, 8:12 PM MT:
@@ -74,9 +74,34 @@ LAMPS = [{'kind': 'yard', 'at': (58.0, 2.75, 40.75)}, {'kind': 'night', 'at': HU
 # field's back or a field's side.
 # Nothing hangs within half a metre of an arch, a door, the window that bangs, the light switch or the alcove, and
 # nothing in front of a thing the game draws.
-OWN_FURNITURE = ('alcove', 'bench_p1', 'bench_p2', 'part1', 'part2', 'part3')
+# The confessional of hiding spot H20 and the drinks table of noise maker N26 (the lead's mail 214 of Dec 14, 2026,
+# point 3: "the confessional as you plan it: closed, flat roof at 2.5 m, door and lattice as sunk fields"; "the
+# cloth ... in the wall's plaster so that no draw call is added"). Both were the builder's plain blocks; both are
+# closed bodies on the map's outline still, from the floor to the map's height, and nothing of either lies more than
+# 3 cm inside its outline (the lead's measure of Dec 13). Each side is a relief on the outline's plane (relief below):
+# flat on the outline but for fields sunk into it with sloped edges.
+# The confessional (the map's `confessional`, 1.25 m deep, 2.0 m wide, 2.5 m high, its back on the east wall), in the
+# room's wood: a plinth band 0.20 m high, corner posts 8 cm wide, and a cornice band 10 cm high under the flat roof at
+# 2.5 m, all on the outline; under the cornice a frieze sunk 2 cm; on the front, to the west, the door in the middle
+# (0.8 m wide, from the plinth to 2.10 m) as a field sunk 1.5 cm, in it the lattice at the height of the eyes (0.40 by
+# 0.48 m about 1.62 m) as a field sunk 1.2 cm more, and a bay each side of the door with two panels sunk 1.2 cm; two
+# such panels on the north side and on the south side; the back, on the wall, plain. No hole and nothing hollow: the
+# door and the lattice are drawn shut, the lattice is a plain field with no bars (a rough room).
+# The player's eyes stand inside this body in the hide (59.2, 1.62, 32.2), where a face is drawn only if it looks
+# toward them: every edge of a field is a gentle slope, so every face looks away from that place (checked in
+# relief), and nothing of the confessional is drawn in the view from inside, as with the plain block before.
+# The drinks table (the map's `drinks`, 1.6 by 0.7 m, 0.9 m high): the table under a cloth that hangs to the floor on
+# all four sides, in the wall's plaster. The top lies flat at 0.9 m on the outline (the glasses on it are the
+# game's); a rim 4 cm high under it on the outline, where the cloth lies over the table's edge; below it the cloth
+# hangs in upright folds, each a field sunk 2 to 2.5 cm with sloped sides that runs down to the floor. The cloth is
+# old and stained by the lead's word (mail 301, kept in mail 307): a rough room has four surfaces and no sheet of its
+# own for it, so nothing of that is shown here; it wears the plaster as the walls do.
+# Both keep the place the builder's block had on the scan and in the baked light sheet (five patches of the block's
+# sizes each: west, east, top, north, south), so every other piece of the room keeps its own.
+OWN_FURNITURE = ('alcove', 'bench_p1', 'bench_p2', 'confessional', 'drinks', 'part1', 'part2', 'part3')
 OWN = {'hung_light_shade': 'rough', 'rope': 'rough', 'window_leaves': 'rough', 'camera_bracket': 'rough', 'alcove': 'rough', 'benches': 'rough',
-       'partitions': 'rough', 'pictures': 'stand-in'}
+       'partitions': 'rough', 'pictures': 'stand-in', 'confessional': 'rough', 'drinks_table': 'rough'}
+HIDE_EYE = 1.62        # the height of the eyes of a player who stands in a hiding spot (config/rules.json, hand.eye)
 # where: 'north', 'south', 'west', 'east' = that wall of the room; 'part1 west' = that face of that partition.
 # Then the middle along the wall (the map's x on a wall that runs east to west, its y on one that runs north to
 # south), the width, the lower edge and the upper edge, in metres.
@@ -170,6 +195,13 @@ def hung_light(R):
 
 
 def pieces(R):
+    # The confessional and the drinks table were the builder's plain blocks, the first two it made of this room's
+    # furniture, in that order. The builder gives every block its place on the scan by counting them: each of the two
+    # keeps the number it had, and the count goes on as it did, so every later block wears its scan where it wore it.
+    first = R['blocks']
+    R['blocks'] += 2
+    confessional(R, first + 1)
+    drinks_table(R, first + 2)
     hung_light(R)
     f = next(q for q in R['M']['furn'] if q['id'] == 'ropes')
     x0, x1, n, top, sag = f['x0'], f['x1'], 6, f['h'] - 0.08, 0.18
@@ -221,6 +253,141 @@ def pieces(R):
     wall = max(r[2] for r in R['ROOM']['rects']) - R['T']   # the east wall's face
     R['S'].box('iron', wall - 0.015, c['h'] - 0.08, c['y'] - 0.08, wall, c['h'] + 0.08, c['y'] + 0.08, 'X')
     R['tube']('iron', (wall - 0.015, c['h'] + 0.03, c['y']), (c['x'] + 0.10, c['h'] + 0.03, c['y']), 0.02, 8, '')
+
+
+def side_of(f, k):
+    """One standing side of a rectangle of the map ('w', 'e', 'n', 's') as a plane of its own (as in hall.py). Returns
+    P, out, along, W, flat: P(s, y, d) is the point s along the side (from its north or west end), y up and d inside
+    the outline; out and along are the directions out of the side and along it; W is its width; flat(s, y) is where
+    a point of the side lies in the patch of the baked light sheet that the builder's plain block had for this side."""
+    x0, z0, x1, z1 = f['x0'], f['y0'], f['x1'], f['y1']
+    wx, wz = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2)       # the plain block's sizes, as the builder wrote them
+    if k in 'we':
+        sg, xa = (1.0, x0) if k == 'w' else (-1.0, x1)
+        return (lambda s, y, d: (xa + sg * d, y, z0 if s == 0.0 else z1 if s == wz else z0 + s)), (-sg, 0.0, 0.0), (0.0, 0.0, 1.0), wz, (lambda s, y: (y, s))
+    sg, za = (1.0, z0) if k == 'n' else (-1.0, z1)
+    return (lambda s, y, d: (x0 if s == 0.0 else x1 if s == wx else x0 + s, y, za + sg * d)), (0.0, 0.0, -sg), (1.0, 0.0, 0.0), wx, (lambda s, y: (s, y))
+
+
+def relief(R, f, n, what, mat, sides, eye=None):
+    """A closed body on the map's outline of f, from the floor to the map's height, with a flat top. sides: for each
+    standing side ('w', 'e', 'n', 's') its sunk fields as (a, b, lo, hi, deep, slope): from a to b along the side
+    (metres from its north or west end), from lo to hi up, sunk `deep` into the outline, each edge a slope `slope`
+    wide; a field with lo 0 runs down to the floor and has no lower edge; a field may lie in the flat middle of
+    another and is then sunk that much more. None (and not a list) makes a side one plain face (a back on a wall,
+    never seen: the corners of its neighbours' faces lie on its edges). What is no field lies flat on the outline.
+    Every other face ends on the cuts of one grid: the heights of all sides' fields, and along a side the fields'
+    ends of that side and of the one opposite. So no edge has another face's corner inside it, the corners between
+    two sides and the edges of the top are shared corner by corner.
+    The surface `mat`, at the place on the scan of the builder's block number n. The baked light sheet: the faces of
+    a side lie in the patch the plain block had for it, where they lie on the outline's plane seen straight on (five
+    patches of the block's sizes, in its order: west, east, top, north, south), so every other patch of the room
+    keeps its place. eye: a place inside the body from which no face may be seen (a hiding spot's eyes): every face
+    looks away from it, or this stops."""
+    S = R['S']
+    x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    keep = (x0, x1, h, z0, z1)
+    at = (3.0 * R['mix'](n, 31), 3.0 * R['mix'](n, 32))      # the block's place on the scan, as the builder's obox
+    wx, wz = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2)
+    V = sorted({0.0, h} | {v for k in sides for q in (sides[k] or ()) for v in q[2:4]})
+    cut = {'x': sorted({0.0, wx} | {v for k in 'ns' for q in (sides.get(k) or ()) for v in q[:2]}),
+           'z': sorted({0.0, wz} | {v for k in 'we' for q in (sides.get(k) or ()) for v in q[:2]})}
+
+    def put(pts, tex, want, patch):
+        held(pts, keep, what)
+        a, b, c = pts[0], pts[1], pts[3]
+        u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+        nn = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        if sum(nn[i] * want[i] for i in range(3)) < 0:
+            nn = (-nn[0], -nn[1], -nn[2])
+        ln = math.sqrt(sum(q * q for q in nn))
+        assert ln > 1e-12, '%s: a face without area at %r' % (what, (pts,))
+        assert abs(sum((pts[2][i] - a[i]) * nn[i] for i in range(3))) / ln < 1e-9, '%s: a face is not flat at %r' % (what, (pts,))
+        if eye is not None:
+            assert all(sum((eye[i] - p[i]) * nn[i] for i in range(3)) / ln < -1e-6 for p in pts), '%s: a face looks toward the eyes inside it at %r' % (what, (pts,))
+        S.quad(mat, pts, [(p + at[0], q + at[1]) for p, q in tex], want, lay=tex, patch='%s %s' % (f['id'], patch))
+
+    for k in ('w', 'e', 'top', 'n', 's'):
+        if k == 'top':                                       # the top, on the cuts of the sides
+            xs, zs = cut['x'], cut['z']
+            px = lambda u: x0 if u == 0.0 else x1 if u == wx else x0 + u
+            pz = lambda v: z0 if v == 0.0 else z1 if v == wz else z0 + v
+            for i in range(len(xs) - 1):
+                for j in range(len(zs) - 1):
+                    c = [(xs[i], zs[j]), (xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j])]
+                    put([(px(u), h, pz(v)) for u, v in c], [(v, u) for u, v in c], UP, k)
+            continue
+        P, out, along, W, flat = side_of(f, k)
+        face = lambda c: put([P(*q) for q in c], [flat(q[0], q[1]) for q in c], out, k)
+        fields = sides.get(k)
+        if fields is None:                                   # a plain side
+            face([(0.0, 0.0, 0.0), (W, 0.0, 0.0), (W, h, 0.0), (0.0, h, 0.0)])
+            continue
+        U = cut['z' if k in 'we' else 'x']
+        inside = lambda q, s, y: q[0] < s < q[1] and q[2] < y < q[3]
+        base = []                                            # how deep the plane lies that each field is sunk into
+        for q in fields:
+            a, b, lo, hi, deep, slope = q
+            assert 0.0 < a and b < W and 0.0 <= lo and hi < h and b - a > 2 * slope and hi - lo > 2 * slope and deep > 0.0, '%s: a field of the %s side does not fit' % (what, k)
+            over = [r for r in fields if r is not q and r[0] <= a and b <= r[1] and r[2] <= lo and hi <= r[3]]
+            for r in over:                                   # it lies in the flat middle of the field it is sunk into
+                assert r[0] + r[5] < a and b < r[1] - r[5] and (r[2] + r[5] < lo or r[2] == 0.0 == lo) and hi < r[3] - r[5], '%s: a field of the %s side lies on the edge of another' % (what, k)
+            base.append(sum(r[4] for r in over))
+        for i in range(len(U) - 1):
+            for j in range(len(V) - 1):
+                u0, u1, v0, v1 = U[i], U[i + 1], V[j], V[j + 1]
+                um, vm = (u0 + u1) / 2, (v0 + v1) / 2
+                own = [m for m, q in enumerate(fields) if inside(q, um, vm)]
+                if not own:                                  # no field here: flat on the outline
+                    face([(u0, v0, 0.0), (u1, v0, 0.0), (u1, v1, 0.0), (u0, v1, 0.0)])
+                    continue
+                m = max(own, key=lambda m: base[m])          # the field sunk deepest
+                a, b, lo, hi, deep, slope = fields[m]
+                d0, d1 = base[m], base[m] + deep
+                for w in (u0, u1):
+                    assert w in (a, b) or a + slope < w < b - slope, '%s: a cut of the %s side crosses a sloped edge' % (what, k)
+                for w in (v0, v1):
+                    assert w in (lo, hi) or lo + slope < w < hi - slope or (lo == 0.0 and w < hi - slope), '%s: a cut of the %s side crosses a sloped edge' % (what, k)
+                fu = lambda w: a + slope if w == a else b - slope if w == b else w
+                fv = lambda w: (lo + slope if lo > 0.0 else lo) if w == lo else hi - slope if w == hi else w
+                face([(fu(u0), fv(v0), d1), (fu(u1), fv(v0), d1), (fu(u1), fv(v1), d1), (fu(u0), fv(v1), d1)])   # the field
+                if v0 == lo and lo > 0.0:                    # its sloped edges
+                    face([(u0, lo, d0), (u1, lo, d0), (fu(u1), fv(lo), d1), (fu(u0), fv(lo), d1)])
+                if v1 == hi:
+                    face([(u0, hi, d0), (u1, hi, d0), (fu(u1), fv(hi), d1), (fu(u0), fv(hi), d1)])
+                if u0 == a:
+                    face([(a, v0, d0), (a, v1, d0), (fu(a), fv(v1), d1), (fu(a), fv(v0), d1)])
+                if u1 == b:
+                    face([(b, v0, d0), (b, v1, d0), (fu(b), fv(v1), d1), (fu(b), fv(v0), d1)])
+
+
+def confessional(R, n):
+    """The confessional (the map's `confessional`; hiding spot H20), shut: see the head of this file."""
+    f = R['furn']('confessional')
+    hide = next(q for q in R['M']['hides'] if q['obj'] == 'confessional')
+    assert f['x0'] < hide['x'] < f['x1'] and f['y0'] < hide['y'] < f['y1'] and hide['ex'] < f['x0'], 'the way into the confessional is from the west'
+    wide, deep = f['y1'] - f['y0'], f['x1'] - f['x0']
+    post, foot, mid, top, fr0, fr1 = 0.08, 0.20, 0.05, 2.10, 2.24, 2.40      # a corner post; the plinth; half the rail between two panels; the panels' top; the frieze
+    half = (foot + top) / 2
+    door = (hide['y'] - f['y0'] - 0.40, hide['y'] - f['y0'] + 0.40)          # the door, before the place the player stands in
+    panels = lambda a, b: [(a, b, foot, half - mid, 0.012, 0.05), (a, b, half + mid, top, 0.012, 0.05)]
+    frieze = lambda w: [(post, w - post, fr0, fr1, 0.02, 0.05)]
+    front = panels(post, door[0] - post) + panels(door[1] + post, wide - post) + frieze(wide)
+    front.append((door[0], door[1], foot, top, 0.015, 0.05))                                              # the door
+    front.append((hide['y'] - f['y0'] - 0.20, hide['y'] - f['y0'] + 0.20, HIDE_EYE - 0.24, HIDE_EYE + 0.24, 0.012, 0.04))   # the lattice in it
+    flank = panels(post, deep - post) + frieze(deep)
+    relief(R, f, n, 'the confessional', 'wood', {'w': front, 'e': None, 'n': flank, 's': flank}, eye=(hide['x'], HIDE_EYE, hide['y']))
+
+
+def drinks_table(R, n):
+    """The drinks table under its cloth (the map's `drinks`; noise maker N26, whose glasses are the game's): see the
+    head of this file. The folds stand at uneven steps and are of uneven widths."""
+    f = R['furn']('drinks')
+    rim = f['h'] - 0.04
+    fold = lambda a, b, deep: (a, b, 0.0, rim, deep, 0.04)
+    long = [fold(0.10, 0.24, 0.025), fold(0.40, 0.50, 0.02), fold(0.68, 0.84, 0.025), fold(1.02, 1.12, 0.02), fold(1.30, 1.46, 0.025)]
+    short = [fold(0.12, 0.26, 0.025), fold(0.44, 0.60, 0.025)]
+    relief(R, f, n, 'the drinks table', 'plaster', {'w': short, 'e': short, 'n': long, 's': long})
 
 
 def laid(cuts):

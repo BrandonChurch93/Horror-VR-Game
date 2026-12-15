@@ -143,6 +143,24 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const beacon = new THREE.PointLight('#ff9a1f', 0, 16, 2), strobe = new THREE.PointLight('#e8f0ff', 0, 24, 2);
   { const d = nav.jobs.find((j) => j.code === 'J5'); beacon.position.set(d.x, 2.6, d.y); const a = roomOf.armour.rects[0]; strobe.position.set((a[0] + a[2]) / 2, roomOf.armour.ceil - 0.6, (a[1] + a[3]) / 2); }
   group.add(beacon, strobe);
+  // R356 (mail 385 of Dec 15, way A; found by room builder C under R348): the breaker lever of the Plant room could not be found
+  // in the dark, the tell-tale being a mark that lights nothing. A fault named in stage.tellLight.codes has a small light of its
+  // own at its tell-tale while it is broken, in step with the mark's blink (full while the mark is bright, the share `low` while
+  // it is dark), and none while it is not broken: the night level of its room is as it was. One lamp, always in the scene and
+  // dark when not used, so the picture's shaders never change; with several such faults broken it is at the one nearest the
+  // player. It stands `out` metres before the mark, out into the room along the way the room's line says the wall faces; where
+  // the night's own box stands, as far above its band; where the room's line names a place for it (`light`), there. A fault whose
+  // room shows its state itself (no `tell`) and names no place has none.
+  const TL = st.tellLight, tellLamp = new THREE.PointLight(TL.color, 0, TL.reach, 2); tellLamp.position.set(0, -50, 0); group.add(tellLamp);
+  let tellCode = null;
+  const tellPlace = (f) => { const l = left.by.get(f.code); return !l ? [f.x, 1.37 + TL.out, f.z] : l.light ? l.light : l.tell ? [l.tell[0] + l.face[0] * TL.out, l.tell[1], l.tell[2] + l.face[1] * TL.out] : null; };
+  function tellGlows(broken, blink, b) {
+    let best = null;
+    for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) { const p = tellPlace(f); if (!p) continue; const d = Math.hypot(p[0] - b.x, p[2] - b.z); if (!best || d < best.d) best = { code: f.code, p, d }; }
+    if (best) { tellCode = best.code; tellLamp.position.set(best.p[0], best.p[1], best.p[2]); tellLamp.intensity = TL.candela * (blink ? 1 : TL.low); }
+    else if (tellCode !== null) { tellCode = null; tellLamp.intensity = 0; tellLamp.position.set(0, -50, 0); }
+  }
+  const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) });
   // R292 (mails 225 and 230 of Dec 14): the dome of the roller door alarm is a body of the Loading dock's (beacon_dome@J5, a thing of
   // the night, so it starts left out). The night shows it and makes it glow in step with the light of the fault (J5); with no fault
   // it is as built. The glow is set on the dock's own material object, found through the body and its mesh and never by the
@@ -608,6 +626,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
     for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
+    tellGlows(broken, blink, b);
     { const pulse = broken.has('J5') ? 0.55 + 0.45 * Math.sin(t * 6.3) : 0; beacon.intensity = 10 * pulse; domeGlow(pulse); }      // the dome glows in step with its light (R292)
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
@@ -650,7 +669,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, tellLight: tellNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
