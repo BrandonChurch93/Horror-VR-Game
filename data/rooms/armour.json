@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 63847,
+  "bytes": 63795,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/armour_air.exr",
-  "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
-  "sha256": "12b179926b01c0495e07124cfc15e7b5842681627baf4c12e729cad240cbcd98",
+  "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
+  "sha256": "4c82aad87877c3811ccc2a44c1b76f734ba8f59ef407a4f15176fb208309e031",
   "size": [
    17,
    6.41667,
@@ -40,7 +40,7 @@
   "wsuit3",
   "wsuit4"
  ],
- "bytes": 718460,
+ "bytes": 715880,
  "cover": 0.3,
  "file": "rooms/armour.glb",
  "lamps": [
@@ -77,11 +77,11 @@
   }
  ],
  "light": {
-  "bytes": 1011276,
+  "bytes": 1007985,
   "one": "rooms/armour_light.exr",
-  "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
+  "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
   "samples": 64,
-  "sha256": "237241b213ee3a94f3c12af83b590d1d35b3f8d2481037ffcb0740bce8ab05fa",
+  "sha256": "5a272aae41e412301f6472a8ec46a715fbfe1d35cde24b1f8e6aa8df270784cc",
   "size": 512
  },
  "own": {
@@ -117,6 +117,70 @@
   "wsuit3",
   "wsuit4"
  ],
+ "own_things": [
+  {
+   "code": "J6",
+   "face": [
+    1,
+    0
+   ],
+   "move": [
+    {
+     "axis": "z",
+     "body": "reset_key_1",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "kind": "slide",
+     "to": -0.002
+    },
+    {
+     "axis": "z",
+     "body": "reset_key_5",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "kind": "slide",
+     "to": -0.002
+    },
+    {
+     "axis": "z",
+     "body": "reset_key_9",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "kind": "slide",
+     "to": -0.002
+    },
+    {
+     "axis": "z",
+     "body": "reset_key_enter",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "kind": "slide",
+     "to": -0.002
+    }
+   ],
+   "tell": [
+    0.21,
+    1.37,
+    23.3
+   ]
+  }
+ ],
  "parts": [
   "case",
   "floor",
@@ -136,7 +200,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
+ "sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
  "shape": {
   "box": [
    0.15,

@@ -36,12 +36,27 @@
 # The motion sensor of fault J6 and the wall panel it is reset at (the lead's order of Dec 13, 11:39 AM MT, by R191:
 # the room draws what never changes, in rough form and joined into a part it has; what moves, lights or changes with
 # the night stays the game's). On the west wall where the map has the fault (`jobs`, J6: wx 0.15, wy 23.3), between
-# two of the wall's suits. The game stands its box there, 0.34 by 0.44 by 0.34 m with its middle on the wall's face
-# 1.25 m up, and a tell-tale band round it at 1.37 m (`src/game/things.js`). The panel is over that box, 3 cm clear of
-# it (1.50 to 1.90 m): a case 0.40 m wide and 6 cm deep, a plate for its display, twelve keys in four rows. From it a
-# conduit runs up the wall to the sensor, 3.10 m up: a small box with a lens block that looks into the room. All of
-# it joins `metal`, so it costs no draw call. Nothing of it lights, flashes or moves: the strobe is the game's light
-# under the ceiling at the hall's middle, and nothing is made for it here.
+# two of the wall's suits. The record now lists J6 (OWN_THINGS below), so the night leaves its box out, and the
+# panel stands where the box stood: a case 0.40 m wide and 6 cm deep from 1.06 to 1.56 m, a plate for its display
+# near its top, and under it a keypad of its true size, its middle 1.25 m up (the height of the map's point of the
+# fault): a low plate 9 by 11 cm, 4 mm proud of the case, and on it twelve keys in four rows of three, each key
+# 16 mm square, 22 mm from middle to middle. From the case a conduit runs up the wall to the sensor, 3.10 m up: a
+# small box with a lens block that looks into the room. All of it joins `metal`, so it costs no draw call. Nothing
+# of it lights or flashes: the strobe is the game's light under the ceiling at the hall's middle, and nothing is
+# made for it here.
+# The four keys the hand presses (request R300, the lead's mail 300 of Dec 14, 2026: the moving part of a fault for
+# good; the map's job is 'Key in the reset on the wall panel', 4 seconds). Of the twelve keys eight are the room's
+# and do not move. Four are loose shapes (README, LOOSE and OWN_THINGS), each a model of its own, built by
+# --room armour --props 1: reset_key_1 (top row, left of one who faces the panel), reset_key_5 (second row, middle),
+# reset_key_9 (third row, right) and reset_key_enter (bottom row, right), pressed in that order. The names are this
+# file's: a key carries no figure. The game holds them as the bodies reset_key_1@J6 and so on, which start left out;
+# where one is left out the room has the bare keypad plate. They are no part of the room's file and of no bake, and
+# they have no lamp and no glow. A key's own space: its origin lies on the line it slides along, which is its own
+# z, at the face of the keypad plate; y is up; z is out of the wall. Its place turns it +90 degrees about the
+# upright, so that its z points east into the room. It is built OUT, as it stands while the fault is on: a cap whose
+# face is 5 mm before the keypad plate. Pressed home it has slid 2 mm along its own z toward the wall (the true way
+# of a keypad's key). The night's red tell-tale is a flat mark on the case's face, 12 cm over the middle of the
+# keypad, between the keypad and the display.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
 # A second, on the west wall between the sentry box and the first suit of armour south of it, 3.4 m up, for the view
@@ -61,6 +76,19 @@ SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', '
          'wsuit0': 'X', 'wsuit1': 'X', 'wsuit2': 'X', 'wsuit3': 'X', 'wsuit4': 'X'}      # the face each niche opens in
 CASES = {'case_a1': 'swords', 'case_a2': 'swords', 'case_a3': 'helmets'}                 # what lies in each case
 OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS) + tuple(CASES)
+CASE, PAD = 0.06, 0.064             # how far the faces of the panel's case and of its keypad plate stand off the wall
+KEY, OUT, WAY, PITCH = 0.008, 0.005, 0.002, 0.022   # half the width of a key, how far its face stands before the keypad plate with the key out, how far the key goes in, and from one key's middle to the next (metres)
+PANEL = (0.15, 23.3)                # the map's wall point of fault J6 (x, z); sensor() stops if the map says otherwise
+KEY_AT = lambda row, col: (round(PANEL[0] + PAD, 4), round(1.25 + PITCH * (1.5 - row), 4), round(PANEL[1] + PITCH * (1 - col), 4))   # the middle of a key on the keypad plate's face: rows from the top, columns from the left of one who faces the panel (the south)
+KEYS = {'reset_key_1': (0, 0), 'reset_key_5': (1, 1), 'reset_key_9': (2, 2), 'reset_key_enter': (3, 2)}    # the four keys the hand presses, in the order of the job: (row, column)
+TELL = (PANEL[0] + CASE, 1.37, PANEL[1])    # the night's red tell-tale: a flat mark on the case's face, between the keypad and the display
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J6. `tell` and `face` as
+# for any listed fault; `move` is the field of R300, one entry a key: the body that moves, how (a slide along the
+# body's own z), where it is while the fault is on (`from`: out, as built) and when the job is done (`to`: pressed
+# home, 2 mm toward the wall), in metres, and the point the hand takes, in metres from the origin in the key's own
+# space with the key at `from`: the middle of the key's face. In the order of the job.
+OWN_THINGS = ({'code': 'J6', 'tell': list(TELL), 'face': [1, 0],
+               'move': [{'body': name, 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, OUT]} for name in KEYS]},)
 OWN = {'cannon': 'rough', 'knight': 'stand-in', 'suits': 'stand-in', 'sentry_box': 'rough', 'tent': 'rough',
        'reset_panel_J6': 'rough', 'motion_sensor_J6': 'rough',
        'sword_cases': 'rough', 'helmet_case': 'rough', 'swords_in_the_cases': 'stand-in', 'helmets_in_the_case': 'stand-in'}
@@ -333,24 +361,45 @@ def cannon(R, f):
 
 
 def sensor(R):
-    """The wall panel of fault J6 over the game's box, and the motion sensor above it (see the top of this file)."""
+    """The wall panel of fault J6 where the game's box stood, with its keypad, and the motion sensor above it (see the
+    top of this file). Of the twelve keys the four of KEYS are loose shapes (reset_key below); the room has the other
+    eight."""
     M = 'metal'
     blk = lambda a, y0, c, b, y1, d, skip='x': R['obox'](M, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
     j = next(q for q in R['M']['jobs'] if q['code'] == 'J6')
     x, z = j['wx'], j['wy']
     assert abs(x - (min(r[0] for r in R['ROOM']['rects']) + R['T'])) < 1e-6, 'fault J6 is on the west wall\'s face'
+    assert abs(x - PANEL[0]) < 1e-9 and abs(z - PANEL[1]) < 1e-9, 'the keys (LOOSE) and the tell-tale (OWN_THINGS) are placed by the map\'s wall point of fault J6'
     for f in (R['furn'](k) for k in SUITS):
         assert not (f['x0'] < x + 0.2 and f['y0'] - 0.1 < z + 0.2 and z - 0.2 < f['y1'] + 0.1), 'the panel is clear of the suits'
-    hi = 1.25 + 0.22 + 0.03                                    # 3 cm clear over the game's box: 1.50 m
-    blk(x, hi, z - 0.20, x + 0.06, 1.90, z + 0.20)             # the panel's case
-    blk(x + 0.06, 1.77, z - 0.15, x + 0.07, 1.87, z + 0.15)    # its display plate
-    for row in range(4):                                       # twelve keys
-        for col in (-1, 0, 1):
-            y0, c = 1.535 + 0.055 * row, z + 0.07 * col
-            blk(x + 0.06, y0, c - 0.022, x + 0.072, y0 + 0.035, c + 0.022)
-    R['tube'](M, (x + 0.02, 1.90, z), (x + 0.02, 3.10, z), 0.012, 8, '')      # the conduit
+    lo, hi = 1.06, 1.56                                        # the panel's case, where the game's box stood (1.03 to 1.47 m)
+    blk(x, lo, z - 0.20, x + CASE, hi, z + 0.20)               # the panel's case
+    blk(x + CASE, 1.44, z - 0.15, x + CASE + 0.01, 1.53, z + 0.15)   # its display plate
+    blk(x + CASE, 1.25 - 0.055, z - 0.045, x + PAD, 1.25 + 0.055, z + 0.045)    # the keypad plate
+    loose = set(KEYS.values())
+    for row in range(4):                                       # twelve keys, of them eight the room's
+        for col in range(3):
+            if (row, col) in loose:
+                continue
+            kx, ky, kz = KEY_AT(row, col)
+            blk(kx, ky - KEY, kz - KEY, kx + OUT, ky + KEY, kz + KEY)
+    assert all(abs(KEY_AT(*rc)[1] - 1.25) <= 1.5 * PITCH + 1e-9 and abs(KEY_AT(*rc)[2] - z) <= PITCH + 1e-9 for rc in loose), 'the four keys (LOOSE) lie on the keypad plate, about the height of the map\'s point of fault J6'
+    assert abs(TELL[0] - (x + CASE)) < 1e-9 and abs(TELL[2] - z) < 1e-9 and 1.25 + 0.055 + 0.06 < TELL[1] < 1.44 - 0.06, 'the tell-tale (OWN_THINGS) lies on the case\'s face, clear of the keypad and of the display'
+    R['tube'](M, (x + 0.02, hi, z), (x + 0.02, 3.10, z), 0.012, 8, '')        # the conduit
     blk(x, 3.10, z - 0.09, x + 0.10, 3.28, z + 0.09)           # the sensor
     blk(x + 0.10, 3.12, z - 0.055, x + 0.125, 3.21, z + 0.055) # its lens
+
+
+def reset_key(R):
+    """A key of the reset panel (fault J6), a loose shape about the line it slides along (its own z through its
+    origin, out of the wall), built out: a square cap 16 mm wide that starts 3 mm behind the keypad plate's face and
+    ends 5 mm before it. One part, the painted metal of the rough rooms. It carries no light."""
+    R['obox']('key__metal', (0.0, 0.0, (OUT - 0.003) / 2), R['AX'], R['AY'], R['AZ'], KEY, KEY, (OUT + 0.003) / 2, 'z')
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of the line it slides along, and its turn about the upright.
+LOOSE = [{'name': name, 'make': reset_key, 'place': [{'code': 'J6', 'x': KEY_AT(*rc)[0], 'z': KEY_AT(*rc)[2], 'rot': 90.0, 'y': KEY_AT(*rc)[1]}], 'stand_ins': []} for name, rc in KEYS.items()]
 
 
 def flat(R, mat, name, pts, want, w, h, three=False):

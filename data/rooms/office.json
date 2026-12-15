@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 4698,
+  "bytes": 4697,
   "cells": [
    6,
    4,
@@ -12,8 +12,8 @@
    35
   ],
   "one": "rooms/office_air.exr",
-  "room_sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
-  "sha256": "b09701cc220240bd3d856724591803e6ad774fa762f19968040a4c3f75a5c965",
+  "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
+  "sha256": "e242d11e9a6c8d30ef37379547857e5a271cdfa3c7cebe33a265c39df1f51aef",
   "size": [
    6,
    3.33333,
@@ -26,7 +26,7 @@
   "office_lockers",
   "recorder"
  ],
- "bytes": 249308,
+ "bytes": 253608,
  "cover": 0.3,
  "file": "rooms/office.glb",
  "lamps": [
@@ -43,11 +43,11 @@
   }
  ],
  "light": {
-  "bytes": 781199,
+  "bytes": 785952,
   "one": "rooms/office_light.exr",
-  "room_sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
+  "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
   "samples": 64,
-  "sha256": "d9c5dcbbf5679e488b6c328b788cb179a1bdf35e74a08561c9c53810887bc572",
+  "sha256": "41c31edc32aa892801dcfeb8860099191a2b0121a7e0334b4cc72779a6e8f7ea",
   "size": 512
  },
  "own": {
@@ -61,6 +61,38 @@
   "kettle",
   "office_lockers",
   "recorder"
+ ],
+ "own_things": [
+  {
+   "boot": {
+    "body": "recorder_lamp",
+    "mesh": "recorder_lamp__lens__signyellow"
+   },
+   "code": "J11",
+   "face": [
+    0,
+    1
+   ],
+   "move": [
+    {
+     "axis": "z",
+     "body": "recorder_restart",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.005
+     ],
+     "kind": "slide",
+     "to": -0.002
+    }
+   ],
+   "tell": [
+    25.4,
+    1.37,
+    36.188
+   ]
+  }
  ],
  "parts": [
   "case",
@@ -82,7 +114,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
+ "sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
  "shape": {
   "box": [
    20.15,
