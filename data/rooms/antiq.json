@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 64627,
+  "bytes": 64561,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/antiq_air.exr",
-  "room_sha256": "84f5a53a0edd36a152c5645a910d9292668b8dd786b1fe8e665805b4ee3eac7f",
-  "sha256": "65ebd6d987e55d1f099796610a1dcec0dcbdf085fc6e6a4e0f38a228579e1d43",
+  "room_sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
+  "sha256": "9f94dcc1bb06c0be781d92f389e7956edc65d90cda57076fee8973afb8bbb2ac",
   "size": [
    17,
    6.41667,
@@ -46,11 +46,11 @@
  "lamps": [
   {
    "at": [
-    43.31,
-    4.4,
-    21.5
+    51.5,
+    3.0,
+    13.31
    ],
-   "door": "D14",
+   "door": "D12",
    "fitting": true,
    "kind": "night",
    "outside": false
@@ -77,11 +77,11 @@
   }
  ],
  "light": {
-  "bytes": 986899,
+  "bytes": 988908,
   "one": "rooms/antiq_light.exr",
-  "room_sha256": "84f5a53a0edd36a152c5645a910d9292668b8dd786b1fe8e665805b4ee3eac7f",
+  "room_sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
   "samples": 64,
-  "sha256": "b722ae4c19d3e799371697b87a14456424338473664d0fcd868632cfac70fece",
+  "sha256": "e8055b520d0b3cc78763da80d81442cd605f5ce57b939caaa146ec73850941c3",
   "size": 512
  },
  "own": {
@@ -139,7 +139,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "84f5a53a0edd36a152c5645a910d9292668b8dd786b1fe8e665805b4ee3eac7f",
+ "sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
  "shape": {
   "box": [
    43.15,

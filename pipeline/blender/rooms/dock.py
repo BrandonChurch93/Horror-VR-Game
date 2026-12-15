@@ -26,8 +26,21 @@
 # Not on the map: the shade and stem of the hung night light (LAMPS below), in the room's metal.
 # - The roller door alarm of fault J5 (the lead's ruling R191: the room draws what never changes, in rough form and
 #   joined into a part it has; what moves, lights or changes with the night stays the game's): on the west wall the
-#   hoist's button station over the game's box, a conduit up to the siren, and the bracket whose round base stands
-#   under the game's beacon light. In the room's metal (alarm below).
+#   hoist's button station, a conduit up to the siren, and the bracket whose round base stands under the game's
+#   beacon light. In the room's metal (alarm below). The station stood over the game's fault box (1.50 to 1.86 m)
+#   until Dec 14; the record lists J5, so the night leaves that box out, and the station now stands where the box
+#   stood (1.14 to 1.50 m), with the button the hand holds 1.25 m up, the height of the map's point of the fault.
+#   It has two buttons: the upper one (door up) is the room's and does not move; under the lower one (door down)
+#   the room has only the low round seat it comes out of.
+# - The hoist button of fault J5 (request R300, the lead's mail 300 of Dec 14, 2026: the moving part of a fault for
+#   good, in the form of the trial J1 of the plant room). It is a loose shape (README, LOOSE and OWN_THINGS): a
+#   model of its own, public/props/hoist_button.glb, built by --room dock --props 1, which the game holds as the body
+#   hoist_button@J5 and which starts left out. It is no part of the room's file and of no bake, and it has no lamp
+#   and no glow. Its own space: its origin lies on the line it slides along, which is its own z, at the face of the
+#   station; y is up; z is out of the wall. Its place turns it +90 degrees about the upright, so that its z points
+#   east into the room. It is built OUT, as it stands while the fault is on: a stem and a round head 4 cm across
+#   whose face is 2.8 cm before the station's face. Pressed home it has slid 5 mm along its own z toward the wall
+#   (a push button's true way); the head then stops 3 mm short of its seat.
 # - The beacon's dome (the lead's rulings of Dec 14, mails 211 and 217; README, LOOSE and OWN_THINGS): the one thing
 #   of this file that the night shows. It is no part of the room's file and of no bake: a loose shape, a model of its
 #   own (public/props/beacon_dome.glb, built by --room dock --props 1), which the game holds as the body
@@ -65,7 +78,15 @@ SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how f
 CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
 LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
 BEACON = (0.9, 2.52, 7.7)          # where the beacon's dome stands: the map's point of fault J5 and the top of the bracket's base (x, height, z); alarm() stops if the map or the base say otherwise
-OWN_THINGS = ('J5',)               # the night's things this file shapes itself: the roller door alarm (README, OWN_THINGS)
+BUTTON = (0.24, 1.25, 7.7)         # the line the hoist button slides along meets the station's face here (x, height, z): 9 cm before the wall's face, at the height of the map's point of fault J5; alarm() stops if the map or the station say otherwise
+SEAT, HEAD, WAY = 0.006, 0.028, 0.005     # the button's seat on the station (how far it stands off the face), the head's face before the station's face with the button out, and how far the button goes in (metres)
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the roller door alarm, fault J5.
+# By its code alone, with neither `tell` nor `face`, as ruled for the dome (mails 211 and 217 of Dec 14): the dome
+# shows the state of the fault and the night draws no box and no tell-tale. `move` is the field of R300, one part:
+# the body that moves, how (a slide along the body's own z), where it is while the fault is on (`from`: out, as
+# built) and when the job is done (`to`: pressed home, 5 mm toward the wall), in metres, and the point the hand
+# takes, in metres from the origin in the button's own space with the button at `from`: the middle of the head's face.
+OWN_THINGS = ({'code': 'J5', 'move': [{'body': 'hoist_button', 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, HEAD]}]},)
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
 OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough',
        'hoist_buttons_J5': 'rough', 'siren_J5': 'rough', 'beacon_bracket_J5': 'rough'}
@@ -425,18 +446,20 @@ def hung_light(R):
 
 
 def alarm(R):
-    """The roller door alarm of fault J5: the hoist's button station over the game's box, the siren, and the bracket
-    under the game's beacon light (see the top of this file)."""
+    """The roller door alarm of fault J5: the hoist's button station where the game's box stood, the siren, and the
+    bracket under the game's beacon light (see the top of this file). The lower button of the station is a loose
+    shape (hoist_button below); the room has its seat only."""
     M = 'metal'
     blk = lambda a, y0, c, b, y1, d, skip='x': R['obox'](M, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
     j = next(q for q in R['M']['jobs'] if q['code'] == 'J5')
     x, z, bx = j['wx'], j['wy'], j['x']
     assert abs(x - (min(r[0] for r in R['ROOM']['rects']) + R['T'])) < 1e-6 and bx > x + 0.3, 'fault J5 is on the west wall\'s face, its beacon in the room'
-    hi = 1.25 + 0.22 + 0.03                                    # 3 cm clear over the game's box: 1.50 m
-    blk(x, hi, z - 0.11, x + 0.09, 1.86, z + 0.11)             # the button station
-    for y in (1.61, 1.75):                                     # its two buttons
-        R['lathe'](M, (x + 0.09, y, z), R['AX'], [(0.04, 0.0), (0.04, 0.025), (0.0, 0.025)], 10)
-    R['tube'](M, (x + 0.02, 1.86, z - 0.07), (x + 0.02, 2.93, z - 0.07), 0.012, 8, '')      # the conduit
+    lo, hi, f = 1.25 - 0.11, 1.25 + 0.25, x + 0.09             # the button station: 1.14 to 1.50 m, its face 9 cm before the wall's
+    blk(x, lo, z - 0.11, f, hi, z + 0.11)
+    R['lathe'](M, (f, 1.25, z), R['AX'], [(0.026, 0.0), (0.026, SEAT), (0.0, SEAT)], 12)      # the seat of the lower button (door down), which is the loose one
+    R['lathe'](M, (f, 1.39, z), R['AX'], [(0.026, 0.0), (0.026, SEAT), (0.013, SEAT), (0.013, HEAD - 0.014), (0.020, HEAD - 0.014), (0.020, HEAD - 0.004), (0.017, HEAD), (0.0, HEAD)], 12)   # the upper button (door up) on its seat: the room's, it does not move
+    assert max(abs(p - q) for p, q in zip(BUTTON, (f, 1.25, z))) < 1e-9, 'the hoist button (LOOSE) slides along a line through the middle of its seat on the station\'s face, at the height of the map\'s point of fault J5'
+    R['tube'](M, (x + 0.02, hi, z - 0.07), (x + 0.02, 2.93, z - 0.07), 0.012, 8, '')        # the conduit
     blk(x, 2.93, z - 0.11, x + 0.03, 3.17, z + 0.11)           # the siren's back plate
     R['lathe'](M, (x + 0.03, 3.05, z), R['AX'], [(0.05, 0.0), (0.05, 0.10), (0.13, 0.28), (0.0, 0.20)], 16)      # the horn, its mouth to the room
     arm = 2.44                                                 # the beacon's bracket: an arm, a stay under it, the base
@@ -454,9 +477,19 @@ def beacon_dome(R):
                [(0.0, 0.0), (0.048, 0.0), (0.048, 0.012), (0.044, 0.016), (0.044, 0.060), (0.043, 0.090), (0.039, 0.115), (0.031, 0.135), (0.018, 0.147), (0.0, 0.150)], 12)
 
 
+def hoist_button(R):
+    """The hoist button of the roller door (fault J5), a loose shape about the line it slides along (its own z through
+    its origin, out of the wall), built out: a stem 2.6 cm across that starts 1 mm before the station's face, inside
+    the seat, and a round head 4 cm across and 1.4 cm deep with a rounded rim, its face 2.8 cm before the station's
+    face. One part, the room's painted metal. It carries no light."""
+    R['lathe']('button__metal', (0.0, 0.0, 0.001), R['AZ'],
+               [(0.013, 0.0), (0.013, HEAD - 0.015), (0.020, HEAD - 0.015), (0.020, HEAD - 0.005), (0.017, HEAD - 0.001), (0.0, HEAD - 0.001)], 12)
+
+
 # The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
-# its map point, and what it stands on.
-LOOSE = [{'name': 'beacon_dome', 'make': beacon_dome, 'place': [{'code': 'J5', 'x': BEACON[0], 'z': BEACON[2], 'rot': 0.0, 'y': BEACON[1]}], 'stand_ins': []}]
+# its map point, what it stands on or the height of the line it moves along, and its turn about the upright.
+LOOSE = [{'name': 'beacon_dome', 'make': beacon_dome, 'place': [{'code': 'J5', 'x': BEACON[0], 'z': BEACON[2], 'rot': 0.0, 'y': BEACON[1]}], 'stand_ins': []},
+         {'name': 'hoist_button', 'make': hoist_button, 'place': [{'code': 'J5', 'x': BUTTON[0], 'z': BUTTON[2], 'rot': 90.0, 'y': BUTTON[1]}], 'stand_ins': []}]
 
 
 def pieces(R):

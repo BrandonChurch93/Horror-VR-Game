@@ -16,10 +16,11 @@
 //   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
 //               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
 //   hand        null, or [x, y, z]: where the hand that holds a thing is, in the world. The held thing is drawn there and
-//               is thrown from there (R26)
+//               is thrown from there (R26). It is one more pusher of the leaves of the fire doors, as a walker is (R305)
 //   beam        null: the flashlight points where the view looks. Or { dir: [x, y, z], from: [x, y, z] }: the way the
 //               flashlight points and where it is held, in the world (from may be left out): a headset's right hand.
-//               The beam is drawn from there, and the rules test the Statue against it and not against the view (R27)
+//               The beam is drawn from there, and the rules test the Statue against it and not against the view (R27).
+//               `from` is the other hand: it too pushes the leaves of the fire doors as a walker does (R305)
 //               In the world: map metres, y up, as body.x and body.z; a direction may be of any length.
 //   tablet      true while the tablet is up
 //   cam         the camera the tablet should show, 0 to 8, or -1 to leave it as it is
@@ -27,8 +28,11 @@
 // `body` (what read is given) tells the source what it may need to know: body.holding (the thing in the hand, or -1),
 // body.hidden, body.yaw, body.pitch, body.x, body.z.
 //
-// A source is { name, words, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// A source is { name, words, byHand, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
 // `words` is optional: the names of its keys or buttons for the prompts and the title (WORDS below).
+// `byHand` is optional (R301): byHand(code) says whether the fault with that code (J1 to J12) is one this source's hand fixes
+// itself, at the piece, with no button held (a headset: a lever lifted, a button pushed in). For such a fault the prompt is the
+// map's own fix words and the seconds left, and names no button: FIX_BY_HAND below. Every other fault keeps the line `hold`.
 // Three sources fill this: the keyboard and mouse (below), the scripted player (bot.js), and later the VR sticks.
 // A new source takes over with game.setSource(source) (src/game/game.js), at the title or in the middle of a night;
 // game.setSource(null) gives the intent back to the keyboard and mouse.
@@ -51,10 +55,15 @@ export const WORDS = {
   },
   headset: {
     use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night',
-    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use, and hold it to fix.  Left grip: pick up, then throw.  X: tablet.'],
+    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  Left grip: pick up, then throw.  X: tablet.'],
     tune: 'Tuning',
   },
 };
+// The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
+// It is the same for every source, so it is one line here and not one in each table above.
+export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
+// whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
+export const byHandOf = (source) => (typeof source?.byHand === 'function' ? (code) => !!source.byHand(code) : null);
 export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
 
 export function blankIntent() {

@@ -46,6 +46,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { installHand } from './xrfixdo.mjs';
 
 const a = args({ width: 1280, height: 640, seed: 1, per: 10, night: 36000, part: 0, of: 0 });
 // (R197) the part asked for: 0 is the whole check. The parts are these three and no others, so anything else is refused
@@ -114,7 +115,7 @@ const LINES = {
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the tablet\'s Y goes through all nine cameras, one at a press', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
     'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger', 'in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)',
     'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'inside a hiding spot the prompt lies on the dark shell, and no part of it in the opening', 'inside a hiding spot the prompt slides along the shell under the middle of the view, whole in both eyes', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', 'a hiding spot with a look point of its own opens toward it, and its way out is as it was (R141)',
-    'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'holding the left trigger at a fault fixes it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
+    'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'a fault is fixed by the left hand at it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
     'the headset taken off: the sound is told to rest, and to go on when it is back (R33)', 'the headset\'s own menu up: the night holds and the sound rests, and both go on after it',
     'the tuning panel comes up on A and B held together, and its numbers are the game\'s', 'snap turn is chosen in the headset, on a row of the tuning board (R102)',
@@ -1017,10 +1018,14 @@ try {
     late ? `${late.name}: held, the hand at rest for one picture; the next picture came ${r(late.apart, 3)} s of the game's clock later and found the hand ${r(late.moved, 3)} m away and open: the throw given to the game had a speed of ${late.thrown ? r(late.thrown.speed, 3) : '?'} m/s; it came down ${r(late.off * 100, 1)} cm from under the hand` : 'no third thing that can be thrown could be stood at',
     `a picture that comes more than ${N.swing.late ?? '(no number)'} s after the one before says where the hand is and not how fast it moves (it may have moved and be at rest again), so a thing let go at it falls (swing.late in src/xr/numbers.js). For that the throw and the still hand above are given pictures of ${FINE} ${FINE === 1 ? 'step' : 'steps'} each, and this one a picture of ${LATE} steps, whatever --per is. A headset that draws fewer than ${N.swing.late ? r(1 / N.swing.late, 0) : '?'} pictures a second cannot throw`);
 
-  // a fault: hold the left trigger at it, with still feet, until it is fixed. Not one of those the hand does itself (the table
-  // `fix.jobs` of src/xr/numbers.js, from xr-34 on): those are tried by tools/xrfix.mjs, and the trigger does nothing at them.
+  // a fault: fixed by the left hand at it, with still feet. One the hand does itself (the table `fix.jobs` of src/xr/numbers.js,
+  // from xr-34 on; with batch 2a the first fault of this night is one of them, and the whole check of xr-35 found none left for
+  // the trigger): the trigger held at it does nothing, and then the hand does what the map's words say, as a player has to
+  // (tools/xrfixdo.mjs is that hand; tools/xrfix.mjs tries each such fault in full: the seconds, and that it stops when the hand
+  // lets go). One that is not in the table: the left trigger held at it until it is fixed, as before.
   let job = null;
-  const fault = (await G(() => window.__game.night())).faults.find((f) => f.fixedAt < 0 && !N.fix?.jobs?.[f.code]);
+  const fault = (await G(() => window.__game.night())).faults.find((f) => f.fixedAt < 0);
+  const ownHand = !!fault && !!N.fix?.jobs?.[fault.code];
   if (fault) {
     const at = things.faults.find((f) => f.code === fault.code), i = (await G(() => window.__game.night())).faults.findIndex((f) => f.code === fault.code);
     let s = null;
@@ -1037,6 +1042,16 @@ try {
       const worked = async () => (await G(() => window.__game.night())).faults.find((f) => f.code === fault.code);
       await handOut(s, at.x, at.z); await after(1); await button('left', 'trigger', 1); await after(45); const farW = (await worked()).worked; await button('left', 'trigger', 0); await after(1);
       await handOn(s, at.x, at.z); await after(1); const pr = await sayPrompt('at a fault');
+      if (ownHand) {
+        // the trigger held with the hand at it: nothing. Then the hand itself, until the rules have it fixed
+        await button('left', 'trigger', 1); await after(45); const trigW = (await worked()).worked; await button('left', 'trigger', 0); await after(1);
+        await shot('fixing');
+        await installHand(page, 1.7);
+        const got = await xr(async ([code, spare, per]) => { const X = window.__gameXR, c = window.__headset.controllers.left, p0 = [c.position.x, c.position.y, c.position.z], q0 = [c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w]; X.hold(true, 3); const g = await window.__fx.doFix(code, spare); c.position.set(...p0); c.quaternion.set(...q0); return { ...g, end: X.hold(true, per) }; }, [fault.code, 20, PER]);
+        track(got.end);
+        const f1 = await worked(), j2 = await after(1);
+        job = { code: fault.code, what: at.what, secs: fault.secs, byHand: N.fix.jobs[fault.code].kind, farW, trigW, fixed: f1.fixedAt >= 0, took: got.took, prompt: pr.words.promptLines.at(-1), moved: Math.hypot(j2.game.x - s.game.x, j2.game.z - s.game.z), holding: j2.game.holding, idx: i };
+      } else {
       await button('left', 'trigger', 1); const j0 = await after(1); const w0 = (await worked()).worked;
       await shot('fixing');
       const j1 = await after(60); const w1 = (await worked()).worked;
@@ -1044,11 +1059,14 @@ try {
       while (!fixed && seen.step < most) { await after(30); fixed = (await worked()).fixedAt >= 0; }
       await button('left', 'trigger', 0); const j2 = await after(1);
       job = { code: fault.code, what: at.what, secs: fault.secs, farW, w0, w1, held: (j1.step - j0.step) / 60, fixed, prompt: pr.words.promptLines.at(-1), moved: Math.hypot(j2.game.x - s.game.x, j2.game.z - s.game.z), idx: i };
+      }
     }
   }
   out.job = job;
-  check('holding the left trigger at a fault fixes it', !!job && job.farW === 0 && job.w1 - job.w0 > job.held - 0.6 && job.fixed && job.moved < 1e-6,
-    job ? `${job.what} (${job.code}, ${job.secs} s of work): trigger held with the hand out of reach: ${job.farW} s worked; with the hand at it, held ${r(job.held, 2)} s of game time: ${r(job.w1 - job.w0, 2)} s worked; held on: fixed ${job.fixed}; the body moved ${r(job.moved * 1000, 2)} mm; the board said "${job.prompt}"` : fault ? 'the fault could not be stood at' : 'no fault had broken',
+  check('a fault is fixed by the left hand at it', !!job && job.farW === 0 && job.fixed && job.moved < 1e-6
+    && (job.byHand ? job.trigW === 0 && job.took !== null && job.took >= job.secs - 1e-6 && job.took <= job.secs + 1 && job.holding < 0 : job.w1 - job.w0 > job.held - 0.6),
+    job?.byHand ? `${job.what} (${job.code}, ${job.secs} s of work, one the hand does itself: ${job.byHand}): trigger held with the hand out of reach: ${job.farW} s worked; trigger held with the hand at it: ${job.trigW} s worked; then the hand at the piece, doing what the words say: fixed ${job.fixed}, ${job.took === null ? '?' : r(job.took, 2)} s of the night from the first touch to fixed; the body moved ${r(job.moved * 1000, 2)} mm; the board said \"${job.prompt}\"`
+    : job ? `${job.what} (${job.code}, ${job.secs} s of work): trigger held with the hand out of reach: ${job.farW} s worked; with the hand at it, held ${r(job.held, 2)} s of game time: ${r(job.w1 - job.w0, 2)} s worked; held on: fixed ${job.fixed}; the body moved ${r(job.moved * 1000, 2)} mm; the board said "${job.prompt}"` : fault ? 'the fault could not be stood at' : 'no fault had broken',
     'the rules count the work, four times a second');
 
   // (xr-19) a lure (the bell on the ticket desk, the radio on the bench): the left trigger sets it going, only with the hand at it.

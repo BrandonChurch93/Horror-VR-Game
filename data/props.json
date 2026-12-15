@@ -537,6 +537,100 @@
   "sha256": "29d2732d07def55c5551067abf1307349e38d66c804ba9418c57c4d0de70d732",
   "stand_ins": []
  },
+ "fire_reset": {
+  "box": [
+   [
+    -0.012,
+    -0.012,
+    -0.004
+   ],
+   [
+    0.012,
+    0.012,
+    0.008
+   ]
+  ],
+  "bytes": 1968,
+  "file": "props/fire_reset.glb",
+  "night": true,
+  "parts": [
+   "cap__metal"
+  ],
+  "pieces": [
+   "cap"
+  ],
+  "place": [
+   {
+    "code": "J10",
+    "room": "lobby",
+    "rot": 90.0,
+    "x": 26.21,
+    "y": 1.25,
+    "z": 38.9
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room lobby --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/lobby.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "292d3f55dccaea3439a7677b11810e72944b3913758af99e6c6d2e1f36af2ffa",
+  "stand_ins": []
+ },
+ "fire_silence": {
+  "box": [
+   [
+    -0.012,
+    -0.012,
+    -0.004
+   ],
+   [
+    0.012,
+    0.012,
+    0.008
+   ]
+  ],
+  "bytes": 1972,
+  "file": "props/fire_silence.glb",
+  "night": true,
+  "parts": [
+   "cap__metal"
+  ],
+  "pieces": [
+   "cap"
+  ],
+  "place": [
+   {
+    "code": "J10",
+    "room": "lobby",
+    "rot": 90.0,
+    "x": 26.21,
+    "y": 1.25,
+    "z": 39.1
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room lobby --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/lobby.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "56ff66c63940efaa237ee0538e01222c5d4ab7cb7b1f4761f1083e0d45119a90",
+  "stand_ins": []
+ },
  "floor_sign": {
   "box": [
    [
@@ -578,6 +672,53 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "f738136b4c180605a290f9a121691678c66db6e647daf3598c2f963022a66dbb",
+  "stand_ins": []
+ },
+ "hoist_button": {
+  "box": [
+   [
+    -0.02,
+    -0.02,
+    0.001
+   ],
+   [
+    0.02,
+    0.02,
+    0.028
+   ]
+  ],
+  "bytes": 9692,
+  "file": "props/hoist_button.glb",
+  "night": true,
+  "parts": [
+   "button__metal"
+  ],
+  "pieces": [
+   "button"
+  ],
+  "place": [
+   {
+    "code": "J5",
+    "room": "dock",
+    "rot": 90.0,
+    "x": 0.24,
+    "y": 1.25,
+    "z": 7.7
+   }
+  ],
+  "quads": 60,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room dock --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/dock.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "5fd58961799a14284998b09d4bdbd21681ebfa85ecf9fdd300ffaad48bc5fa49",
   "stand_ins": []
  },
  "leaf": {
@@ -947,6 +1088,159 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "sha256": "18c617c745ae2327fe6ffb693afe6ecad4a67fe1851d2a844dda8ca0105daa0d",
+  "stand_ins": []
+ },
+ "shatter_broken": {
+  "box": [
+   [
+    -0.2551,
+    0.0,
+    -0.2394
+   ],
+   [
+    0.2391,
+    0.05,
+    0.2777
+   ]
+  ],
+  "bytes": 21420,
+  "copies": true,
+  "file": "props/shatter_broken.glb",
+  "night": true,
+  "parts": [
+   "shards__crock"
+  ],
+  "pieces": [
+   "shards"
+  ],
+  "place": [
+   {
+    "code": "N3/broken",
+    "room": "dock",
+    "rot": 141.0,
+    "x": 11.3,
+    "y": 0.0,
+    "z": 8.5
+   },
+   {
+    "code": "N4/broken",
+    "room": "storage",
+    "rot": 188.0,
+    "x": 22.1,
+    "y": 0.0,
+    "z": 3.85
+   },
+   {
+    "code": "N10/broken",
+    "room": "staff",
+    "rot": 110.0,
+    "x": 46.0,
+    "y": 0.75,
+    "z": 5.0
+   },
+   {
+    "code": "N20/broken",
+    "room": "hall",
+    "rot": 220.0,
+    "x": 33.8,
+    "y": 0.9,
+    "z": 28.9
+   },
+   {
+    "code": "N21/broken",
+    "room": "hall",
+    "rot": 267.0,
+    "x": 26.9,
+    "y": 0.0,
+    "z": 28.6
+   },
+   {
+    "code": "N22/broken",
+    "room": "antiq",
+    "rot": 314.0,
+    "x": 44.2,
+    "y": 0.9,
+    "z": 19.3
+   },
+   {
+    "code": "N23/broken",
+    "room": "antiq",
+    "rot": 1.0,
+    "x": 49.0,
+    "y": 0.75,
+    "z": 28.9
+   },
+   {
+    "code": "N26/broken",
+    "room": "paintings",
+    "rot": 142.0,
+    "x": 43.4,
+    "y": 0.9,
+    "z": 39.25
+   },
+   {
+    "code": "N31/broken",
+    "room": "office",
+    "rot": 17.0,
+    "x": 25.1,
+    "y": 0.9,
+    "z": 39.5
+   }
+  ],
+  "quads": 144,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "5ee33d4e74820b6bfded2858cf6444603088b2c2e7462059e319b98e93bf0d93",
+  "stand_ins": []
+ },
+ "torch": {
+  "box": [
+   [
+    -0.028,
+    0.0,
+    -0.054
+   ],
+   [
+    0.028,
+    0.178,
+    0.024
+   ]
+  ],
+  "bytes": 36536,
+  "copies": true,
+  "file": "props/torch.glb",
+  "night": true,
+  "parts": [
+   "torch__metal"
+  ],
+  "pieces": [
+   "torch"
+  ],
+  "place": [
+   {
+    "code": "torch",
+    "room": "office",
+    "rot": 0.0,
+    "x": 23.0,
+    "z": 37.4
+   }
+  ],
+  "quads": 252,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "a41f6bc9f671e81232eb155e543eac2b33a4070bffb06d338af73fdc4a213161",
   "stand_ins": []
  }
 }

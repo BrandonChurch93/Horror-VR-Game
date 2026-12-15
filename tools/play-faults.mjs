@@ -56,6 +56,8 @@ export async function run(ctx, opt = {}) {
 
   // the tablet's words, read from a picture: the player is stood at the desk (a wall near the eyes cuts through the tablet),
   // the window is made larger for the one picture so the words can be read
+  // does one of the sheet's readings hold the fault's words (at most three letters wrong)? null: nothing could be read at all
+  const namesIn = (s, what) => { const got = Object.entries(s.wordsAt ?? { 'brightened 4 times': s.words }).map(([k, w]) => [k, holds(w, what, 3)]); const hit = got.find(([, v]) => v === true); return { names: hit ? true : got.every(([, v]) => v === null) ? null : false, in: hit ? hit[0] : null }; };
   async function sheet(P, C, name) {
     await P.put(...HOME); await C.on(0.02);                                 // (the body takes the put)
     await P.tap('Tab');
@@ -66,8 +68,12 @@ export async function run(ctx, opt = {}) {
     await P.page.setViewportSize(P.size); await C.wait(2);
     await P.tap('Tab');
     const lower = await drive(P, (n, a, hand) => { const e = hand.steps[hand.steps.length - 1]; return e.over ? { over: true } : n.player.tablet === false ? { t: e.t } : null; }, null, DT, 16);
-    const r = await read(ctx, png, { words: TABLET.words }, { words: [3, 4] });
-    return { words: words(r.parts.words.png), t: e.t, theNightStillRan: n.phase === 'night' && !e.over, tabletUp: n.player.tablet === true, stepsToLift: lift.pictures, stepsToLower: lower.pictures, loweredAt: (await P.last()).t };
+    // the words are read three times from the same picture: the part three times bigger and brightened 4 times (as always), then
+    // 2 times, then not at all. Brightened 4 times the letters run thick and the reader takes a p for an n (MEASURED Dec 14 on J6
+    // and J7, game of build f289b74); a sheet names a fault when one of the three readings holds its words.
+    const wordsAt = {};
+    for (const gain of [4, 2, 1]) { const r = await read(ctx, png, { words: TABLET.words }, { words: [3, gain] }); wordsAt[`brightened ${gain} times`] = words(r.parts.words.png); }
+    return { words: wordsAt['brightened 4 times'], wordsAt, t: e.t, theNightStillRan: n.phase === 'night' && !e.over, tabletUp: n.player.tablet === true, stepsToLift: lift.pictures, stepsToLower: lower.pictures, loweredAt: (await P.last()).t };
   }
 
   // what the kit says each fault pulls, for the faults whose effect has it (kit/02-SUBJECT.md, the faults' table): the state
@@ -114,7 +120,8 @@ export async function run(ctx, opt = {}) {
         }
         // job sheet, open
         const s1 = await sheet(P, C, `fault-${J.code}-sheet-open`);
-        o.sheetOpen = { words: s1.words ?? 'UNKNOWN: no tesseract on this machine', namesIt: holds(s1.words, J.what, 3), t: s1.t, theNightStillRan: s1.theNightStillRan, stepsToLift: s1.stepsToLift, stepsToLower: s1.stepsToLower, loweredAt: s1.loweredAt };
+        const n1 = namesIn(s1, J.what);
+        o.sheetOpen = { words: s1.words ?? 'UNKNOWN: no tesseract on this machine', namesIt: n1.names, namedInTheReading: n1.in, readings: s1.wordsAt, t: s1.t, theNightStillRan: s1.theNightStillRan, stepsToLift: s1.stepsToLift, stepsToLower: s1.stepsToLower, loweredAt: s1.loweredAt };
         o.ok.sheetOpen = o.sheetOpen.namesIt === true;                       // (ruled Dec 14 for the sheet when done; the same here: the words must have been read)
         // the feet break the hold
         // the put, on the set step: the clock is brought to PUT s after the break and stands still there
@@ -166,7 +173,8 @@ export async function run(ctx, opt = {}) {
         // not count.
         if (fixed && !end.over) {
           const s2 = await sheet(P, C, `fault-${J.code}-sheet-done`), read2 = typeof s2.words === 'string' && s2.words.trim().length > 0;
-          o.sheetDone = { words: s2.words ?? 'UNKNOWN: no tesseract on this machine', wordsRead: read2, theNightStillRan: s2.theNightStillRan, tabletUp: s2.tabletUp, stillNamesIt: holds(s2.words, J.what, 3), t: s2.t };
+          const n2 = namesIn(s2, J.what);
+          o.sheetDone = { words: s2.words ?? 'UNKNOWN: no tesseract on this machine', wordsRead: read2, theNightStillRan: s2.theNightStillRan, tabletUp: s2.tabletUp, stillNamesIt: n2.names, namedInTheReading: n2.in, readings: s2.wordsAt, t: s2.t };
           o.ok.sheetDone = read2 && s2.theNightStillRan && s2.tabletUp && o.sheetDone.stillNamesIt === false;
         } else { o.sheetDone = { words: null, wordsRead: false, why: fixed ? 'the night was over at the step after the fix: there was no sheet to read' : 'the fault was not fixed' }; o.ok.sheetDone = false; }
         // if the night ended in this row: by what, at what second, how far off (ruled Dec 14: a row that a creature ends before the

@@ -2,7 +2,9 @@
 //                                and clicks: the 12 faults and their fixes, the tablet's 9 camera views, the 16 light switches,
 //                                the 23 hiding spots (open and shut) and the 33 noise makers (thrown, set going or knocked).
 //                                Pictures in out/work/things/; the record is out/things.json.
-//   --only faults,hides,makers   run some of the parts (faults also does the cameras and the switches, in the same night)
+//                                Then the three pieces with a second shape (R293): the cleaning cart and the stacked chairs,
+//                                standing and fallen, and the Listener's crate, shut and broken open.
+//   --only faults,hides,makers,shapes   run some of the parts (faults also does the cameras and the switches, in the same night)
 //   --seed 1                     the night the faults, cameras, switches and noise makers are tried in
 //
 // What a test may do that a player cannot, and nothing else: `put` stands the player in front of a thing (no walking there), and
@@ -14,7 +16,7 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing, WALL } from './lib/play.mjs';
 import { WORDS } from '../src/game/input.js';
 
-const a = args({ seed: 1, only: 'faults,hides,makers' });
+const a = args({ seed: 1, only: 'faults,hides,makers,shapes' });
 const parts = String(a.only).split(','), seed = Number(a.seed);
 const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
 const camFov = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).cam_fov;
@@ -22,6 +24,10 @@ const dir = path.join(ROOT, 'out/work/things');
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
 const NO_WAKES = [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6]];
+// R293 (mails 219 and 220): the pieces of a room that have a second shape, by the names of the room's record and of data/props.json.
+// Written here once more and not read from the game, so that the check holds the game to the ruling.
+const PIECE = { N12: { room: 'corridor', shape: 'cart', second: 'cart_fallen@N12' }, N13: { room: 'corridor', shape: 'chairs', second: 'chairs_fallen@N13' } };
+const CRATE = { room: 'storage', shape: 'crate_listener', second: 'crate_listener_shut@crate_listener' };
 
 let pass = true; const checks = [], record = { seed, parts: {} };
 const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ check, ok, ...more }); console.log(JSON.stringify({ check, ok, ...more })); };
@@ -126,6 +132,18 @@ try {
       say('once E holds a fault the fix goes on with the view turned away, and the words say what keeps it', seen && took && w2 - w1 >= 1.0 && kept.startsWith(K + ': ' + f.fix), { fault: f.code, workedBefore: w1, after: w2, words: kept });
       say('a step of the feet ends the hold; the seconds worked are kept', w4 === w3 && w3 >= w2 && w3 < secs && !after.startsWith(K), { fault: f.code, worked: w3, later: w4, of: secs, words: after });
       record.parts.hold = row; console.log(JSON.stringify(row)); }
+    // ---- R301: a fault the source's hand fixes itself (a headset: a lever lifted, a button pushed in) has the map's own fix words
+    // and the seconds left for its prompt, and names no button; every other fault keeps the source's line for a hold. Tried with a
+    // made-up source that stands still and says so of one fault (the keyboard has no such fault), and given back after.
+    { const f = things.faults.find((q) => q.code === 'J11'), g = things.faults.find((q) => q.code !== 'J11' && s0.faults.some((x) => x.code === q.code));
+      const before = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix));
+      await G((c) => window.__game.source({ name: 'a test of a hand that fixes', byHand: (code) => code === c, read: () => ({ move: [0, 0], turn: [0, 0], pace: 'walk', flashlight: true, cam: -1 }) }), f.code);
+      const byHand = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^' + esc(f.fix) + ' \\(\\d+\\.\\d s\\)$', 2) ? await N.prompt() : null, shown = await N.prompt();
+      const other = g ? await N.stand([g.x, g.z], g.node, '^E, held: ' + esc(g.fix)) : null;
+      await G(() => window.__game.source(null));
+      const after = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix));
+      say('R301: a fault fixed by the hand itself has the map\'s own fix words and the seconds left, with no button name; another fault and the keyboard keep their line',
+        !!before && !!byHand && !!other && !!after, { fault: f.code, before, byHand: byHand ?? shown, anotherFault: g?.code ?? null, itsWords: other, givenBack: after }); }
 
     const flagOf = { J1: 'dark', J3: 'haze', J6: 'strobe', J9: 'pa', J10: 'fireDoors', J11: 'camerasOut' }, rows = [];
     for (const f of things.faults) {
@@ -390,8 +408,8 @@ try {
     {
       const now = await G(() => {
         const none = (m, k) => m[k * 16] === 0 && m[k * 16 + 5] === 0 && m[k * 16 + 10] === 0, mk = window.__game.boxes()[1][0];
-        const cp = window.__play?.copies?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? [];
-        return window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, as: m.as, drawn: m.drawn, x: m.x, z: m.z, on: m.on, box: !none(mk, m.i),
+        const cp = window.__play?.copies?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? [], pc = window.__play?.shapes?.list?.() ?? [];
+        return window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, as: m.as, drawn: m.drawn, x: m.x, z: m.z, on: m.on, box: !none(mk, m.i), canThrow: m.canThrow, pieces: pc,
           copy: cp.filter((q) => q.code === m.code).map((q) => ({ shown: q.shown, at: q.at, turn: q.turn, home: q.home }))[0] ?? null, bodies: pr.filter((q) => q.code === m.code).map((q) => ({ name: q.name, shown: q.shown, night: q.night, at: q.at })) }));
       });
       const count = (as) => now.filter((m) => m.as === as).map((m) => m.code), near = (a, b) => Math.abs(a - b) < 1e-6, wrong = [];
@@ -411,14 +429,23 @@ try {
             if (out.join() !== want.join()) wrong.push(`${m.code}: drawn ${m.drawn}, left out ${out.join(', ') || 'no body'}, the night leaves out ${want.join(', ') || 'no body'}`);
           }
           if (m.as === 'room' && m.box) wrong.push(`${m.code}: a box where the room has the thing`);
+          if (m.as === 'shape') {
+            // R293: the room's piece or its second shape, never both and never neither; no box for a thing the hand cannot take
+            const w = PIECE[m.code], piece = w && m.pieces.find((q) => q.room === w.room && q.shape === w.shape), second = w && m.bodies.find((b) => b.name === w.second);
+            if (!piece) wrong.push(`${m.code}: drawn as the room's piece and the room lists none`);
+            else if (second ? piece.shown === second.shown : !piece.shown) wrong.push(`${m.code}: the room's piece ${piece.shown ? 'shown' : 'left out'}, its second shape ${second ? (second.shown ? 'shown' : 'left out') : 'not on this page'}`);
+            if (m.drawn === 'fallen' && !(second?.shown)) wrong.push(`${m.code}: drawn fallen and its fallen shape is not shown`);
+            if (m.drawn === 'standing' && second?.shown) wrong.push(`${m.code}: drawn standing and its fallen shape is shown`);
+            if (m.box !== (m.canThrow && m.drawn !== 'broken' && m.drawn !== 'in the hand')) wrong.push(`${m.code}: drawn ${m.drawn}, ${m.canThrow ? 'the hand takes from it' : 'the hand cannot take it'}, its box ${m.box ? 'there' : 'left out'}`);
+          }
           if (m.as === 'box' && m.bodies.some((b) => b.night && b.shown)) wrong.push(`${m.code}: a box and a body of the night's`);
           if (m.as === 'box' && m.box !== (m.drawn !== 'broken')) wrong.push(`${m.code}: drawn ${m.drawn}, its box ${m.box ? 'there' : 'left out'}`);
         }
       }
       const off = now.filter((m) => m.as === 'copy' && !(near(m.copy.home.x, m.x) && near(m.copy.home.z, m.z) && near(m.copy.home.y, m.on)) && m.drawn !== 'where it landed' && m.drawn !== 'broken').map((m) => `${m.code}: the record has (${m.copy.home.x}, ${m.copy.home.y}, ${m.copy.home.z}), the night (${m.x}, ${m.on}, ${m.z})`);
       const carried = rows.filter((r) => r.how === 'thrown' && r.inTheHand), badHand = carried.filter((r) => (r.inTheHand.as === 'copy') !== (r.inTheHand.carries === r.code) || (r.inTheHand.as === 'copy' && !(r.inTheHand.copyShown && r.inTheHand.apart < 0.01)) || (r.inTheHand.as !== 'copy' && r.inTheHand.copyShown));
-      say('what stands for each noise maker stands as the night has it: a copy, a body, the room\'s own shape or a box, and never two of them', wrong.length === 0 && badHand.length === 0 && carried.length === rows.filter((r) => r.how === 'thrown').length,
-        { copies: count('copy').length, bodies: count('body'), rooms: count('room'), boxes: count('box'), wrong, inTheHand: carried.map((r) => `${r.code} ${r.inTheHand.as}${r.inTheHand.as === 'copy' ? ' ' + r.inTheHand.apart + ' m from the hand\'s place' : ''}`), wrongInTheHand: badHand.map((r) => r.code), homeOfTheRecordIsNotTheNights: off });
+      say('what stands for each noise maker stands as the night has it: a copy, a body, a piece of its room, the room\'s own shape or a box, and never two of them', wrong.length === 0 && badHand.length === 0 && carried.length === rows.filter((r) => r.how === 'thrown').length,
+        { copies: count('copy').length, bodies: count('body'), pieces: count('shape'), rooms: count('room'), boxes: count('box'), wrong, inTheHand: carried.map((r) => `${r.code} ${r.inTheHand.as}${r.inTheHand.as === 'copy' ? ' ' + r.inTheHand.apart + ' m from the hand\'s place' : ''}`), wrongInTheHand: badHand.map((r) => r.code), homeOfTheRecordIsNotTheNights: off });
     }
     // sneaking past does not knock: the first thing on the floor that has not been touched, at a sneak (Ctrl)
     const end = await state();
@@ -426,10 +453,90 @@ try {
     record.parts.makers = rows;
     await N.page.close();
   }
+  // ---------------------------------------------------------------- the three pieces with a second shape (R293)
+  if (parts.includes('shapes')) {
+    const rows = [];
+    // what the page draws of the three now: each piece and each second shape shown or left out, the two boxes, the crate as the night has it
+    const seen = (G) => G(([PIECE, CRATE]) => {
+      const pc = window.__play?.shapes?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? [], t = window.__game.things(), mk = window.__game.boxes()[1][0];
+      const piece = (w) => pc.find((q) => q.room === w.room && q.shape === w.shape)?.shown ?? null, second = (w) => pr.find((q) => q.name === w.second)?.shown ?? null;
+      const out = { crate: { piece: piece(CRATE), second: second(CRATE), shut: t.crate.shut } };
+      for (const [code, w] of Object.entries(PIECE)) {
+        const m = t.makers.find((q) => q.code === code), k = m.i * 16, box = !(mk[k] === 0 && mk[k + 5] === 0 && mk[k + 10] === 0);
+        out[code] = { as: m.as, drawn: m.drawn, piece: piece(w), second: second(w), box, boxAt: box ? [mk[k + 12], mk[k + 13], mk[k + 14]].map((v) => +v.toFixed(3)) : null };
+      }
+      return out;
+    }, [PIECE, CRATE]);
+    const there = (q) => q.piece !== null && q.second !== null;
+    // a picture of a piece: the player stood at the first of some places about it that can be stood at, looking down at it
+    const look = async (N, name, x, z, up) => {
+      for (const r of [2.4, 2.0, 2.8, 1.6]) for (let k = 0; k < 12; k++) {
+        const at = [x + Math.cos(k * Math.PI / 6 + 0.5) * r, z + Math.sin(k * Math.PI / 6 + 0.5) * r];
+        if (!(await N.G(([at, x, z, up]) => window.__game.put(at[0], at[1], x, z, up), [at, x, z, up]))) continue;
+        await N.pictures(4); await N.shot(name); return at.map((v) => +v.toFixed(2));
+      }
+      return null;
+    };
+    {
+      const N = await night(seed, NO_WAKES), { G, until, state, things } = N;
+      const cart = things.makers.find((m) => m.code === 'N12'), chairs = things.makers.find((m) => m.code === 'N13'), tall = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json'), 'utf8')).cart_fallen.box[1][1];
+      const two = async () => { await N.pictures(3); return seen(G); };
+      await look(N, 'cart standing', cart.x, cart.z, 0.6); await look(N, 'chairs standing', chairs.x, chairs.z, 0.6);
+      const s0 = await two();
+      say('R293: the page holds the three pieces and their second shapes', there(s0.crate) && there(s0.N12) && there(s0.N13), { crate: s0.crate, N12: s0.N12, N13: s0.N13 });
+      say('R293: at the start of a night the cart and the chairs stand as the room\'s pieces, their fallen shapes left out; the chairs have no box, the bottles\' box is on the cart',
+        s0.N12.as === 'shape' && s0.N13.as === 'shape' && s0.N12.piece === true && s0.N12.second === false && s0.N13.piece === true && s0.N13.second === false && s0.N13.box === false && s0.N12.box === true && s0.N12.drawn === 'standing' && s0.N13.drawn === 'standing' && Math.abs(s0.N12.boxAt[1] - cart.on) < 0.5,
+        { N12: s0.N12, N13: s0.N13, cartStandsAt: cart.on });
+      say('R293: at the start of a night the Listener\'s crate is shut: the room\'s broken crate left out, the shut one shown', s0.crate.shut === true && s0.crate.piece === false && s0.crate.second === true, s0.crate);
+      const crateAt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json'), 'utf8')).crate_listener_shut.place[0];
+      const from0 = await look(N, 'crate shut', crateAt.x, crateAt.z, 0.4);
+      // the Listener stood by a test (R111): the crate stays shut
+      const L = (await state()).creatures?.find((c) => c.id === 'listener');
+      const stood = await G(() => window.__game.stand('listener', 22.0, 3.4, 22.6, 2.6)); await N.P.pass(1);
+      const s1 = await two();
+      say('R293: with the Listener stood by a test the crate stays shut', stood === true && s1.crate.shut === true && s1.crate.piece === false && s1.crate.second === true, { stood, crate: s1.crate, listener: L ?? null });
+      await G(() => window.__game.stand('listener'));
+      // the cart knocked at a walk, before anything is taken from it
+      const knock = async (m) => { const mk = await N.mark(); await G(([m]) => window.__game.put(m.from[0], m.from[1], m.x, m.z), [m]); await N.P.down('KeyW'); const ok = await N.heard('knocked', 'thing', m.code, mk, 12); await N.P.up('KeyW'); await N.P.pass(0.2); return ok; };
+      const k12 = cart.from ? await knock(cart) : false, s2 = await two();
+      await look(N, 'cart fallen', cart.x, cart.z, 0.4);
+      say('R293: the cart knocked: from that step the room\'s cart is left out and its fallen shape shown; the bottles\' box lies on the fallen cart',
+        k12 && s2.N12.piece === false && s2.N12.second === true && s2.N12.drawn === 'fallen' && s2.N12.box === true && Math.abs(s2.N12.boxAt[0] - cart.x) < 1e-3 && Math.abs(s2.N12.boxAt[2] - cart.z) < 1e-3 && s2.N12.boxAt[1] > tall && s2.N12.boxAt[1] < tall + 0.3 && s2.N13.piece === true,
+        { knocked: k12, N12: s2.N12, fallenCartIsTall: tall });
+      // the bottles taken from the fallen cart: the cart stays fallen
+      const words = await N.stand([cart.x, cart.z], cart.from, '^Click: pick up ' + esc(cart.takes), cart.take);
+      const took = words ? await N.click((c) => window.__game.night().player.holding === c, cart.code) : false, s3 = await two();
+      say('R293: the bottles taken from the fallen cart: the cart stays fallen, and no box is left on it', took && s3.N12.piece === false && s3.N12.second === true && s3.N12.box === false && s3.N12.drawn === 'in the hand', { words, took, N12: s3.N12 });
+      const k13 = chairs.from ? await knock(chairs) : false, s4 = await two();
+      await look(N, 'chairs fallen', chairs.x, chairs.z, 0.4);
+      say('R293: the chairs knocked: the room\'s chairs are left out and their fallen shape shown, with no box', k13 && s4.N13.piece === false && s4.N13.second === true && s4.N13.drawn === 'fallen' && s4.N13.box === false && s4.N12.second === true, { knocked: k13, N13: s4.N13 });
+      say('R293: the crate is shut to the end of a night in which the Listener does not wake', s4.crate.shut === true && s4.crate.piece === false && s4.crate.second === true, s4.crate);
+      say('the pieces night: no page errors', N.errors.length === 0, { errors: N.errors, at: (await state()).clock });
+      rows.push({ night: 'no creature wakes', start: s0, listenerStood: s1, cartKnocked: s2, bottlesTaken: s3, chairsKnocked: s4 });
+      await N.page.close();
+    }
+    {
+      // a night in which the Listener wakes: all three wakes at 3 s, so the Listener's is at 3 s whatever the order
+      const N = await night(seed, [['wakes.0', 3], ['wakes.1', 3], ['wakes.2', 3]]), { G, until } = N;
+      const awake = () => G(() => window.__game.night().creatures.find((c) => c.id === 'listener').awake);
+      const a0 = await awake(), s0 = await seen(G);
+      const woke = await until(() => window.__game.night().creatures.find((c) => c.id === 'listener').awake, null, 10); await N.pictures(3);
+      const s1 = await seen(G);
+      const crateAt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/props.json'), 'utf8')).crate_listener_shut.place[0];
+      await look(N, 'crate broken open', crateAt.x, crateAt.z, 0.4);
+      say('R293: the crate is shut until the Listener wakes, and broken open from that step: the shut crate left out, the room\'s broken one shown',
+        a0 === false && s0.crate.shut === true && s0.crate.piece === false && s0.crate.second === true && woke && s1.crate.shut === false && s1.crate.piece === true && s1.crate.second === false,
+        { awakeAtTheStart: a0, before: s0.crate, woke, after: s1.crate });
+      say('the Listener\'s night: no page errors', N.errors.length === 0, { errors: N.errors });
+      rows.push({ night: 'the Listener wakes at 3 s', before: s0.crate, after: s1.crate });
+      await N.page.close();
+    }
+    record.parts.shapes = rows;
+  }
 } catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e) }); }
 finally { await browser.close(); await site.close(); }
 record.pass = pass; record.checks = checks; record.minutes = +((Date.now() - T0) / 60000).toFixed(1);
-if (parts.length === 3) fs.writeFileSync(path.join(ROOT, 'out/things.json'), JSON.stringify(record, null, 1));
+if (parts.length === 4) fs.writeFileSync(path.join(ROOT, 'out/things.json'), JSON.stringify(record, null, 1));
 console.log(`${checks.filter((c) => c.ok).length} of ${checks.length} checks   ${record.minutes} min   pictures in out/work/things/`);
 console.log(pass ? 'THINGS PASS' : 'THINGS FAIL');
 process.exit(pass ? 0 : 1);

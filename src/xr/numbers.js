@@ -73,6 +73,16 @@ export const XR = {
     lead: 1.5,         // the drawn piece comes after the game's own count at up to this many times the speed the count gives
                        // it (the rules count four times a second; the piece is drawn every picture and does not jump)
     trip: 0.15,        // s: how long the drawn piece takes to fall back the whole way when the fault breaks
+    seen: 8,           // m on the map: a piece is drawn only while the head is this near it. A piece is 2 to 8 shapes, and each shape
+                       // is two draw calls in a two-eye picture; the budget of the setting `quest` is 200 (config/showcase.json, tiers.quest.budget.calls)
+    press: 0.05,       // m: a button: the tip of the left hand's first finger this near the button's middle line is on it
+    in: 0.006,         // m: a button counts as pressed once the tip is this far past its face at rest
+    through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)
+    travel: 0.015,     // m: how far a button's cap goes in under the finger
+    tip: [0, 0.032, -0.115],   // m: the end of the left hand's first finger, open, in the hand's own frame (to the right, up, back: hands.js draws it there)
+    behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
+                       // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
+    rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
     jobs: {            // the faults a hand does itself. Every other fault is the left trigger held within `hand.reach`, as before
       J1: {            // "Open the panel and throw the big lever back up" (data/map.json): a lever on the front of the game's fault
                        // box, which is 0.34 m deep with its middle on the wall, 1.25 m up (src/game/things.js). A plain shape of
@@ -84,6 +94,52 @@ export const XR = {
         from: -50,     // degrees over level: where the arm points when the breaker is out (down and out from the wall)
         to: 50,        // degrees over level: where it points when it is thrown back up. The handle goes 0.31 m up between the two
         bar: 0.12,     // m: the handle's width, across the hand
+      },
+      J5: {            // "Hold the hoist button until the door is down" (Loading dock). The room draws the hoist's button station itself, over
+                       // the night's box, which it has taken out (data/rooms/dock.json, own_things J5; pipeline/blender/rooms/dock.py alarm():
+                       // the station's face 0.09 m off the wall, its two buttons 4 cm in radius and 2.5 cm proud at 1.61 and 1.75 m). The
+                       // room's buttons do not move: a cap of mine sits over the lower one (the door goes DOWN) and goes in under the finger
+        kind: 'buttons', off: 0.145, height: 1.61, r: 0.044, deep: 0.03,
+        list: [{ side: 0, up: 0, to: 1 }],
+      },
+      J10: {           // "Hold silence, then reset" (Lobby): two buttons side by side on the front of the night's fault box
+                       // (0.17 m off the wall, 1.03 to 1.47 m up, the tell-tale band from 1.32 m): the left one, silence, for the
+                       // fault's seconds but the last; the right one, reset, for the last
+        kind: 'buttons', off: 0.2, height: 1.22, r: 0.03, deep: 0.03,
+        list: [{ side: -0.07, up: 0, to: 0.8 }, { side: 0.07, up: 0, to: 1 }],
+      },
+      J11: {           // "Restart the recorder and wait for it to boot" (Security office): one button on the front of the night's box,
+                       // held while it boots (the game wants the hold for all of the fault's seconds, by keys as well)
+        kind: 'buttons', off: 0.2, height: 1.22, r: 0.035, deep: 0.03,
+        list: [{ side: 0, up: 0, to: 1 }],
+      },
+      J6: {            // "Key in the reset on the wall panel" (Armour hall): four keys, two by two, on the front of the night's box,
+                       // pressed in turn (top left, top right, bottom left, bottom right), a quarter of the fault's seconds each
+        kind: 'buttons', off: 0.2, height: 1.2, r: 0.026, deep: 0.03,
+        list: [{ side: -0.04, up: 0.04, to: 0.25 }, { side: 0.04, up: 0.04, to: 0.5 }, { side: -0.04, up: -0.04, to: 0.75 }, { side: 0.04, up: -0.04, to: 1 }],
+      },
+      J12: {           // "Turn the tap off" (Restrooms): a tap's head on the front of the night's fault box (0.17 m off the wall), turned a
+                       // quarter of a turn clockwise by the wrist in the fault's 2 seconds. The room's basins and their taps are the
+                       // room's and do not move
+        kind: 'knob', name: 'tap', off: 0.17, height: 1.22, r: 0.035, deep: 0.04,
+        turn: 90,      // degrees, clockwise as one who looks at the wall sees it (less than 0: the other way)
+        start: 0,      // degrees: where the pointer stands while the fault is broken (0: upright)
+        long: 1.6,     // the pointer's length in knob widths (a tap's head is a bar)
+      },
+      J3: {            // "Hold the reset, then turn the dial back" (Workshop): on the front of the night's box a button, held for the
+                       // fault's first 3 seconds, and to its right a dial, turned back (against the clock) a quarter of a turn in the last 2
+        kind: 'parts', off: 0.2, height: 1.22,
+        parts: [
+          { kind: 'button', side: -0.07, up: 0, r: 0.03, deep: 0.03, to: 0.6 },
+          { kind: 'knob', name: 'dial', side: 0.07, up: 0, r: 0.035, deep: 0.03, turn: -90, start: 90, to: 1 },
+        ],
+      },
+      J4: {            // "Turn the wheel valve shut with both hands" (Storage): a wheel 0.32 m across, flat on the wall's plane in front of
+                       // the night's box, turned a third of a turn clockwise in the fault's 6 seconds by both hands on its rim. The right
+                       // hand keeps the flashlight (the lead's mail 249): its light goes where that hand goes
+        kind: 'wheel', off: 0.24, height: 1.25, r: 0.16, tube: 0.014,
+        stem: 0.07,    // m: the wheel's stem, from its hub back to the box's front
+        turn: 120,     // degrees, clockwise as one who looks at the wall sees it
       },
     },
   },
