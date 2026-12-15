@@ -5,6 +5,7 @@ import { airLit } from './air.js';
 import { mirrorLit } from './mirror.js';
 import { rejoin } from './joined.js';
 import { makeCopies } from './copies.js';
+import { handsSet } from './hands.js';
 import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
 import LIGHT from '../../data/light.json';
@@ -214,6 +215,8 @@ export async function loadProps(index, base = './', { res = '1k', aniso = 4, air
   // mirror light, leaving out by room) is not for a mesh that stands in many rooms. They come and go with the props.
   const many = await makeCopies(kinds, { surface: (name) => propSurface(name, { base, res, aniso }), air });
   group.addEventListener('added', () => group.parent?.add(many));
+  // the VR player's hands (world/hands.js) are lit by the same air and read the same files; nothing of them is fetched here
+  handsSet({ base, res, aniso, air, parent: group });
   group.addEventListener('removed', () => many.removeFromParent());
   const said = new URLSearchParams(globalThis.location?.search ?? '').get('things');
   if (said) globalThis.__play.props.say(said);
