@@ -259,7 +259,7 @@ export async function makeGame(o) {
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
-      // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress }]
+      // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress, back }] (back: the part goes out again by itself)
       grips: things.grips().map((g) => ({ ...g, at: g.at.slice() })),
       // boots: R331, the lamps of the faults that the night lights: [{ code, body, mesh, shown, found, lit (0 dark, 1 lit), glows, strength, built, alsoWornBy }]
       boots: things.boots(),

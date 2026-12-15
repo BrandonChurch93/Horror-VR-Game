@@ -130,7 +130,9 @@ try {
   for (const [p, v] of SETS) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
   const page0 = await G(() => window.__game.own());
   const lines = (l) => G((l) => window.__game.own({ by: l.map((q) => [q.code, q]), fittings: {} }), l);
-  const grips = () => G(() => window.__game.things().grips);
+  // the parts of this check's fault only: a page whose rooms carry parts for other faults tells of those too
+  await G((c) => { window.__mine = () => window.__game.things().grips.filter((g) => g.code === c); return true; }, CODE);
+  const grips = () => G(() => window.__mine());
   const state = () => G(() => window.__game.night());
   const shot = (name) => page.screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 88 });
   const pictures = async (n = 2) => { const p = (await P.now()).pictures; return page.waitForFunction((to) => window.__game.clock().pictures >= to, p + n, { timeout: WALL }).then(() => true, () => false); };
@@ -142,7 +144,7 @@ try {
   // browser draws few pictures a second, so a step from one picture to the next is as large as the time between them.
   const watch = () => G(() => {
     const w = window.__watch = { rows: [], on: true };
-    const tick = () => { if (!w.on) return; const g = window.__game.things().grips; if (g[0] && w.rows.length < 4000) w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]); requestAnimationFrame(tick); };
+    const tick = () => { if (!w.on) return; const g = window.__mine(); if (g[0] && w.rows.length < 4000) w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]); requestAnimationFrame(tick); };
     tick(); return true;
   });
   const watched = () => G(() => { const w = window.__watch; w.on = false; return w.rows; });
@@ -185,7 +187,7 @@ try {
   // ---- 2. the fault starts: the part falls to `from`
   await watch();
   const broke = await until((c) => window.__game.night().faults.some((q) => q.code === c && q.fixedAt < 0), CODE, FIRST + 6);
-  const fell = await until(() => window.__game.things().grips.every((g) => g.progress === 0), null, MV.trip + 2);
+  const fell = await until(() => window.__mine().every((g) => g.progress === 0), null, MV.trip + 2);
   const w2 = pace(await watched(), 1 / MV.trip), all2 = await grips(), g2 = all2[0], want2 = gripAt(part, part.from), s2 = await state();
   say(part.back ? `the one fault of this night is ${CODE}; when it starts every part is at \`from\`, and the first, which goes back by itself, was out before and did not move`
     : `the one fault of this night is ${CODE}; when it starts the part falls to \`from\` in the time config/rules.json gives (stage.move.trip), never on its way back up and never faster than that`,
@@ -250,7 +252,7 @@ try {
   await P.down('KeyE');
   const fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE, secs + 5);
   await P.up('KeyE');
-  const up = await until((rest) => window.__game.things().grips.every((g, i) => g.progress === rest[i]), REST, 2), all5 = await grips();
+  const up = await until((rest) => window.__mine().every((g, i) => g.progress === rest[i]), REST, 2), all5 = await grips();
   say(`once the fault is fixed the part stands ${RESTS} again`, fixed && up && allAt(all5, 1), { fixed, grips: told(all5), sum: sumAt(1) });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`4 ${CODE} fixed, the part at to`); }
   record.parts.fixed = all5;
