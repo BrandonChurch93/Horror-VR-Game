@@ -1,9 +1,6 @@
 # Antiquities, rough pass (pipeline/blender/room.py reads this file; what it may set is written in README.md here).
-# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor. The tomb chamber's two
-# south walls, beside its doorway, are plain solids in the wall's plaster (the map's stone), as the shared builder
-# makes them: the chamber's night light hangs on one of them, and the builder hangs a lamp on no piece a room's file
-# shapes itself; the other is its pair across the doorway and is kept like it.
-# The other pieces of the map's furniture are this file's own (OWN_FURNITURE), each a plain shape in a part the room
+# A public gallery: plastered walls with skirting, cornice and door surrounds, a stone floor.
+# Every piece of the map's furniture is this file's own (OWN_FURNITURE), each a plain shape in a part the room
 # has, inside the map's outline and height of the piece, so none costs a draw call (the lead's order of Dec 13,
 # 7:13 AM MT). The rule of Dec 13, 7:25 AM MT for a piece that stops sight over its whole outline in data/sight.u8:
 # every straight line through its outline below 1.75 m meets a face. So such a piece is closed to its outline from
@@ -20,7 +17,20 @@
 #   bay) the front has a doorway 0.60 m wide with no glass in it, from the base to the top rail, between a stile 4 cm
 #   wide on its north side and a post on its south side (the bay's upright, made wider). The game stands its box in
 #   that doorway (0.34 by 0.44 by 0.34 m, its middle on the case's front 1.25 m up, under the shelf) with its
-#   tell-tale band. The door's leaf, which is swung shut, and its key are the game's: nothing is made for them here.
+#   tell-tale band, until the room's record lists the fault. It lists it now (OWN_THINGS below; the lead's form
+#   mail on request R300, Dec 14), so the night leaves that box out, and the two parts the hand moves are loose
+#   shapes of this file (LOOSE below), each a model of its own, built by --room antiq --props 1, no part of the
+#   room's file and of no bake:
+#   `case_door`, the door's leaf: an oak frame (stiles and head rail 4 cm, foot rail 5 cm, 2 cm thick) round one
+#   pane of glass, 0.596 m wide and 1.256 m high, as wide and as high as the doorway less 2 mm all round. It turns
+#   about an upright line 6 mm before the case's front at the doorway's north side (where a hinge's pin stands),
+#   and is built shut: shut, the leaf lies in the front 2 cm of the case, inside the map's outline. While the fault
+#   is on it stands open by SWING degrees, out into the room.
+#   `case_key`, the key: a shank 6 mm thick and a flat bow 22 mm across, 34 mm long in all, in the post on the
+#   doorway's south side (the lock is in the post and not in the leaf, so that the key does not ride on the door:
+#   the form has no way for one body to ride on another), 1.25 m up. It turns about its own shank, a quarter turn:
+#   the bow upright while the fault is on, lying flat when the case is locked.
+#   The red tell-tale stays the night's, a flat mark on the post's front 12 cm over the key (OWN_THINGS).
 #   No part more: the stile and the post are the carcass's oak, the glass beside the doorway is the bay's glass.
 # - The upright sarcophagus (hiding spot H17) and the gilded shrine (H18): plain faces closed to the outline to
 #   1.75 m; above it the sarcophagus has shoulders and a head, the shrine a sunk band, a cornice and a roof slab.
@@ -55,19 +65,81 @@ LAMPS = [{'kind': 'night', 'door': 'D12'}, {'kind': 'night', 'at': (43.31, 4.4, 
 # faces then lie in one plane there, and the one shut in takes its baked light from whatever lies beside it in the
 # sheet: a pale upright strip on the chamber's south-west corner once the relief wall's end was lit (seen Dec 12).
 # So the east wall and the two halves of the west wall are made here, each cut back to where it meets the north and
-# south walls, with no face at the joint. Inside the map's outline and height of each. (The two south walls stay the
-# shared builder's: the chamber's night light hangs on one of them.)
+# south walls, with no face at the joint. Inside the map's outline and height of each.
+# The chamber's two south walls, beside its doorway (`tomb2`, `tomb3`), are this file's too (the lead's mail 300 of
+# Dec 14, the rest of request R310): each a plain block to the map's outline and height, as the shared builder made
+# them. The chamber's night light hangs on `tomb3`: LAMP_WALLS names it, so its standing faces still count as a wall
+# for a lamp, and it is kept plain and to the outline where the lamp hangs.
 CASES = {'case_q1': 'jars', 'case_q2': 'figures', 'case_q3': 'mummy'}                     # what lies in each case
-OWN_FURNITURE = ('tomb0', 'tomb1', 'tomb4', 'tomb5', 'tomb_roof', 'colossus', 'lamassu', 'relief', 'wall_cases', 'sarcophagus', 'shrine', 'jackal_w', 'jackal_e') + tuple(CASES)
+OWN_FURNITURE = ('tomb0', 'tomb1', 'tomb2', 'tomb3', 'tomb4', 'tomb5', 'tomb_roof', 'colossus', 'lamassu', 'relief', 'wall_cases', 'sarcophagus', 'shrine', 'jackal_w', 'jackal_e') + tuple(CASES)
 OWN = {'colossal_head': 'stand-in', 'winged_bull': 'stand-in', 'jackals': 'stand-in', 'mummy': 'stand-in', 'relief_wall': 'rough',
        'wall_cases': 'rough', 'open_case_doorway_J7': 'rough', 'sarcophagus': 'rough', 'shrine': 'rough', 'stand_under_N22': 'rough', 'table_under_N23': 'rough',
        'table_cases': 'rough', 'mummy_case': 'rough', 'jars_pots_figures_and_tablet_in_the_cases': 'stand-in', 'tomb_false_door': 'rough', 'tomb_roof': 'rough'}
+LAMP_WALLS = ('tomb3',)            # the chamber's night light hangs on it (README, LAMP_WALLS; request R310)
 ROOF = 0.28                        # the roof slab's thickness over the map's height, as the game and the shared builder have it
 STAND = (44.2, 19.3, 0.9)          # the stand under N22: its middle (x, z) and its top
 TABLE = (49.0, 28.9, 0.75)         # the table under N23: its middle (x, z) and its top; 1.0 m east to west, 0.6 m north to south
 
 import math
 UP = (0.0, 1.0, 0.0)
+
+# Fault J7, the case that stands open: its door and its key (the lead's form mail on request R300, Dec 14).
+FRONT, J7Z = 59.2, 23.2            # the wall cases' front (x) and the fault's point along it (z), as the map has them (wall_cases checks both)
+CASE_BASE, CASE_RAIL = 0.88, 2.14  # the doorway's foot (the top of the case's base) and its head (the underside of the top rail)
+HALF = 0.30                        # half the doorway's width
+PIN, LEAF = 0.006, 0.02            # the hinge line stands this far before the case's front; the leaf's thickness
+PLAY = 0.002                       # the leaf's play in the doorway, all round
+SWING = 100.0                      # how far the door stands open while the fault is on, in degrees
+HINGE = (FRONT - PIN, CASE_BASE + PLAY, J7Z - HALF)              # the hinge line's foot: at the doorway's north side
+LEAF_W, LEAF_H = 2 * HALF - 2 * PLAY, CASE_RAIL - CASE_BASE - 2 * PLAY
+KEY_AT = (FRONT, 1.25, J7Z + HALF + 0.045)                      # where the key's shank leaves the post's front
+BOW = 0.025                        # the middle of the key's bow, this far along the shank from the post's front
+TELL = (FRONT, 1.37, KEY_AT[2])    # the night's red tell-tale: a flat mark on the post's front, 12 cm over the key
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J7. `tell` and `face`:
+# where the tell-tale goes and the way the case's front faces there (west, into the room). `move`: the two parts
+# the hand moves, in the order of the job ("Swing the case door shut and turn the key"). Each is a turn in degrees
+# about the part's own axis through its origin, right-handed; `from` is the state while the fault is on, `to` the
+# state when the job is done. The door is built shut (0) and stands open at -SWING: about its own upright, out of
+# the case (its own +z). The key is built as it stands while the fault is on (0) and is locked at 90. `grip`: the
+# point the hand takes, in the part's own space with the part at `from`: for the door the front of its free stile
+# 1.25 m over the floor (given in the built, shut frame and turned by `from`), for the key the middle of its bow.
+_g = (PLAY + LEAF_W - 0.02, 1.25 - HINGE[1], -PIN)
+_c, _s = math.cos(math.radians(-SWING)), math.sin(math.radians(-SWING))
+OWN_THINGS = ({'code': 'J7', 'tell': list(TELL), 'face': [-1, 0],
+               'move': [{'body': 'case_door', 'kind': 'turn', 'axis': 'y', 'from': -SWING, 'to': 0.0,
+                         'grip': [round(_g[0] * _c + _g[2] * _s, 4), round(_g[1], 4), round(-_g[0] * _s + _g[2] * _c, 4)]},
+                        {'body': 'case_key', 'kind': 'turn', 'axis': 'z', 'from': 0.0, 'to': 90.0, 'grip': [0.0, 0.0, BOW]}]},)
+
+
+def case_door(R):
+    """The door of the case that stands open (fault J7), a loose shape about the line it turns about (its own
+    upright through its origin, the hinge's pin), built shut: the leaf runs along +x from 2 mm off that line and lies
+    behind it (-z: in the case), its front PIN behind the line. An oak frame round one pane of glass. Two surfaces:
+    the frame is the rough rooms' oak; the glass is the loose shapes' glass, which casts no shadow."""
+    S = R['S']
+    f, a, b, zb, zf, h = 'frame__wood', PLAY, PLAY + LEAF_W, -PIN - LEAF, -PIN, LEAF_H
+    S.box(f, a, 0.0, zb, a + 0.04, h, zf)                              # the hinge stile
+    S.box(f, b - 0.04, 0.0, zb, b, h, zf)                              # the free stile
+    S.box(f, a + 0.04, 0.0, zb, b - 0.04, 0.05, zf, skip='xX')         # the foot rail
+    S.box(f, a + 0.04, h - 0.04, zb, b - 0.04, h, zf, skip='xX')       # the head rail
+    zm = (zb + zf) / 2                                                 # the glass: two faces back to back, 6 mm apart
+    S.box('pane__glass', a + 0.04, 0.05, zm - 0.003, b - 0.04, h - 0.04, zm + 0.003, skip='xXyY')
+
+
+def case_key(R):
+    """The key of that case (fault J7), a loose shape about the line it turns about (its own z through its origin,
+    the shank, out of the post's front), built as it stands while the fault is on: a shank 6 mm thick and 20 mm long,
+    and on it a flat bow 3 mm thick, 22 mm across and 18 mm long, upright. One part, the rough rooms' painted metal.
+    It carries no light."""
+    R['tube']('key__metal', (0.0, 0.0, 0.0), (0.0, 0.0, 0.020), 0.003, 8, 'b')
+    R['S'].box('key__metal', -0.0015, -0.011, BOW - 0.009, 0.0015, 0.011, BOW + 0.009)
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of its origin, and its turn about the upright: -90 degrees, so that each shape's own z
+# points west, out of the case's front into the room, and the door's leaf runs south from its hinge.
+LOOSE = [{'name': 'case_door', 'make': case_door, 'place': [{'code': 'J7', 'x': HINGE[0], 'z': HINGE[2], 'rot': -90.0, 'y': HINGE[1]}], 'stand_ins': []},
+         {'name': 'case_key', 'make': case_key, 'place': [{'code': 'J7', 'x': KEY_AT[0], 'z': KEY_AT[2], 'rot': -90.0, 'y': KEY_AT[1]}], 'stand_ins': []}]
 LINE = 1.75                # a piece that stops sight stays closed to its outline up to here (metres)
 ROW, GAP = 1.2, 0.06       # a named patch is laid out in rows this long, with this much between two faces (metres)
 LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
@@ -386,14 +458,20 @@ def relief(R, f):
 
 def wall_cases(R, f):
     """The wall cases: the oak carcass, and glass at the front (west) only. In the north bay the doorway of the case
-    that stands open (fault J7): no glass there, a stile on one side and a post on the other."""
+    that stands open (fault J7): no glass there, a stile on one side and a post on the other. The door's leaf and
+    its key are loose shapes of this file (case_door, case_key; LOOSE at the top of this file)."""
     x0, x1, top, z0, z1 = keep = box_of(f)
     base, board, shelf = 0.88, 0.04, 1.50
     bay = (z1 - z0 - 4 * board) / 3
     j = next(q for q in R['M']['jobs'] if q['code'] == 'J7')
     assert abs(j['wx'] - x0) < 1e-6, 'fault J7 is on the wall cases\' front'
-    da, db = j['wy'] - 0.30, j['wy'] + 0.30                    # the doorway, 13 cm clear of the game's box at each side
+    assert abs(FRONT - x0) < 1e-9 and abs(J7Z - j['wy']) < 1e-9 and abs(CASE_BASE - base) < 1e-9 and abs(CASE_RAIL - (top - 0.06)) < 1e-9, \
+        'the door and the key (LOOSE) and the tell-tale (OWN_THINGS) are placed by the map\'s wall point of fault J7 and by this case\'s base and top rail'
+    da, db = j['wy'] - HALF, j['wy'] + HALF                    # the doorway, 13 cm clear of the game's box at each side
     assert z0 + board + 0.3 < da - board and db < z0 + board + bay, 'the doorway lies in the north bay'
+    assert db + 0.02 < KEY_AT[2] < z0 + 2 * board + bay - 0.02 and abs(TELL[2] - KEY_AT[2]) < 1e-9 and CASE_BASE + 0.1 < KEY_AT[1] < TELL[1] - 0.06 < CASE_RAIL, \
+        'the key (LOOSE) and the tell-tale (OWN_THINGS) lie on the front of the post beside the doorway'
+    assert LEAF <= 0.03 and LEAF_W < db - da and LEAF_H < top - 0.06 - base, 'the door (LOOSE), shut, lies in the doorway, in the front of the case'
     # along z: B a board or upright (full), G a glazed bay, S a stile (the front 3 cm only), D the doorway (a bay with no glass)
     zs = [z0, z0 + board, da - board, da, db, z0 + board + bay, z0 + 2 * board + bay, z1 - 2 * board - bay, z1 - board - bay, z1 - board, z1]
     kind = 'BGSDSBGBGB'
@@ -555,6 +633,8 @@ def table(R):
 def pieces(R):
     north, south_w, south_e = R['furn']('tomb0'), R['furn']('tomb2'), R['furn']('tomb3')
     north_wall(R, north)
+    for f in (south_w, south_e):       # the chamber's two south walls: plain blocks to the map's outline (a lamp hangs on tomb3: LAMP_WALLS)
+        R['obox']('plaster', ((f['x0'] + f['x1']) / 2, f['h'] / 2, (f['y0'] + f['y1']) / 2), R['AX'], R['AY'], R['AZ'], (f['x1'] - f['x0']) / 2, f['h'] / 2, (f['y1'] - f['y0']) / 2, 'y')
     roof(R, R['furn']('tomb_roof'))
     for fid, lo, hi, skip in (('tomb1', north['y1'], south_e['y0'], 'zZ'), ('tomb4', north['y1'], None, 'z'), ('tomb5', None, south_w['y0'], 'Z')):
         f = R['furn'](fid)
