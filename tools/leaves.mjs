@@ -59,7 +59,7 @@ try {
     if (!(await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20)).ok) throw new Error('the night did not start');
     fs.mkdirSync(path.join(dir, 'look'), { recursive: true });
     const hung = await G(() => window.__game.things().leaves), seen = [];
-    for (const d of hung) for (const [how, v] of [['standing', LF.stands[d.code]], ['shut', [0, 0]], ['pushed north', [-LF.pushed, -LF.pushed]], ['pushed south', [LF.pushed, LF.pushed]]]) {
+    for (const d of hung.filter((d) => a.look === true || String(a.look).split(',').includes(d.code))) for (const [how, v] of [['standing', LF.stands[d.code]], ['shut', [0, 0]], ['pushed north', [-LF.pushed, -LF.pushed]], ['pushed south', [LF.pushed, LF.pushed]]]) {
       for (const n of [0, 1]) await G(([q, v]) => window.__game.set(q, v), [`stage.leaf.stands.${d.code}.${n}`, v[n]]);
       await P.pass(LF.shut * 2 + 0.6);
       for (const [side, s] of [['from the south', 1], ['from the north', -1]]) {
@@ -109,7 +109,7 @@ try {
   say('at the title the leaves stand open as config/rules.json has them', all(title, stands), { title: title.map((d) => d.code + ' ' + d.degrees.join('/')).join(', ') });
   { const g = (await G(() => window.__game.things())).glass;
     say('the glass of the leaves shows as much as config/rules.json says (stage.leaf.glass), set on the leaves\' own material object, which nothing else wears', g.found && Math.abs(g.shows - (LF.glass ?? g.built)) < 1e-6 && g.wornBy.length === 1, { shows: g.shows, asBuilt: g.built, rules: LF.glass ?? null, wornBy: g.wornBy }); }
-  say('with no fire panel fault all eight pairs are shown and stand open as config/rules.json has them (D2 west and both of D12 at 90, the rest flat)', all(l0, stands) && (await state()).effects.fireDoors === false,
+  say('with no fire panel fault all eight pairs are shown and stand open as config/rules.json has them (D2 west at 170, both of D12 at 90, the rest flat)', all(l0, stands) && (await state()).effects.fireDoors === false,
     { leaves: l0.map((d) => d.code + ' ' + d.degrees.join('/')).join(', '), planes: l0.map((d) => d.code + ' ' + d.z).join(', ') });
   await shot(`1 ${door.code} from the corridor, standing open`);
   record.parts.open = l0;

@@ -98,18 +98,19 @@ export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line, skip } = L, errors = [], nights = [];
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
   const WHO = opt.who ? opt.who.split(',') : null;
+  const SIDES = opt.side ? [opt.side] : ['corridor', 'room'];                    // --side corridor|room: one of the two nights only (a look: with --to)
   const ALL = map.doors.filter((d) => LF?.stands?.[d.code]), DOORS = ALL.filter((d) => !WHO || WHO.includes(d.code));
   const FC = framesCtx(ctx), TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
   const seen = (d) => !!d && d.changed >= 12 && d.meanDifference >= 16;
   const whatOf = (d, V, C, metres) => `${d.code}, the fire door between the Service corridor and the ${roomName(V.leadsTo)}, shut by the fire panel fault (J10): the player in the ${roomName(V.playerIn)} ${FRONT} m in front of the shut glazed leaves, flashlight off, both rooms dark, ${C.name} stood ${metres} m from the player behind the leaves, facing the player: it can be made out${metres > 3 ? ' (recorded, not cured in the rough pass)' : ''}`;
   const idOf = (d, side, C, metres) => `${d.code}-${side}${C.tag}-${metres}m`;
   const N = fireNight(all);
-  const none = (why) => { for (const side of ['corridor', 'room']) for (const d of DOORS) { const V = placesFor(d, side); for (const C of THEM) for (const m of side === 'corridor' ? [3, 6] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
+  const none = (why) => { for (const side of SIDES) for (const d of DOORS) { const V = placesFor(d, side); for (const C of THEM) for (const m of side === 'corridor' ? [3, 6] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
   if (!LF) { none('config/rules.json holds no stage.leaf: this game has no leaves'); return { lines: L.lines, run: {} }; }
   if (!N) { none('no seed under 400 whose first fault is J10 for a player at the stand of out/play.json'); return { lines: L.lines, run: {} }; }
   const want = Math.ceil((N.breaksAt + AFTER) * 4) / 4;
 
-  for (const side of ['corridor', 'room']) {
+  for (const side of SIDES) {
     let stop = null; const got = {}, held = {};
     const P = await openPage(FC, N.seed, 'full'), F = framesOf(P);
     try {

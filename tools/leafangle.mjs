@@ -7,9 +7,9 @@
 //   nearest           the built thing nearest the leaf in plan: a piece of the map's furniture (data/map.json, furn) or a red leaf
 //                     of the corridor's own fire doors (the map's wallmarks of the kind firedoor, where src/world/greybox.js draws
 //                     them: fireLeaf, 0.15 to 0.21 m off the wall's middle line), and how far the leaf is from it (m; 0: it touches)
-//   over              true when part of the leaf stands in front of that thing along the wall (mail 215: no leaf lies through or
-//                     over a built thing)
-// A leaf stands clear at an angle when no free cell is inside it, it touches nothing and stands over nothing.
+//   inFrontOfIt       true when part of the leaf stands in front of that thing along the wall
+// A leaf stands clear at an angle when no free cell is inside it and it touches nothing (ruled Dec 14, mail 245: a leaf that stands
+// in front of a red leaf with a gap, touching nothing, stands free; "over" in mail 215 meant lying on or in the other leaf).
 // Record: out/leafangle.json.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,11 +60,12 @@ for (const [code, stands] of Object.entries(rules.stage.leaf.stands)) {
         }
         if (!best || least < best.metres) best = { name: T.name, metres: +least.toFixed(3), over };
       }
-      L.angles.push({ degrees: deg, freeCellsInside: cells, nearest: best.name, metres: best.metres, over: best.over, clear: cells === 0 && best.metres > 0 && !best.over });
+      L.angles.push({ degrees: deg, freeCellsInside: cells, nearest: best.name, metres: best.metres, inFrontOfIt: best.over, clear: cells === 0 && best.metres > 0 });
     }
     L.clearAt = L.angles.filter((q) => q.clear).map((q) => q.degrees);
     L.clearOfTheFloorAt = L.angles.filter((q) => q.freeCellsInside === 0).map((q) => q.degrees);
-    L.clearOfBuiltThingsAt = L.angles.filter((q) => q.metres > 0 && !q.over).map((q) => q.degrees);
+    L.touchesNothingAt = L.angles.filter((q) => q.metres > 0).map((q) => q.degrees);
+    L.standsClearNow = L.clearAt.includes(deg0);
     out.leaves.push(L);
   });
 }
@@ -72,7 +73,8 @@ fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'out/leafangle.json'), JSON.stringify(out, null, 1));
 for (const L of out.leaves) {
   console.log(`${L.leaf}, hinge ${L.hinge.join(', ')}, stands at ${L.standsAt}`);
-  for (const q of L.angles) console.log(`  ${String(q.degrees).padStart(3)}: free cells inside ${String(q.freeCellsInside).padStart(2)}; ${q.metres.toFixed(3)} m from ${q.nearest}${q.over ? ', over it' : ''}${q.clear ? '  CLEAR' : ''}`);
-  console.log(`  clear of the walked floor at: ${L.clearOfTheFloorAt.join(', ') || 'no angle'}; of built things at: ${L.clearOfBuiltThingsAt.join(', ') || 'no angle'}; of both at: ${L.clearAt.join(', ') || 'no angle'}`);
+  for (const q of L.angles) console.log(`  ${String(q.degrees).padStart(3)}: free cells inside ${String(q.freeCellsInside).padStart(2)}; ${q.metres.toFixed(3)} m from ${q.nearest}${q.inFrontOfIt ? ', in front of it' : ''}${q.clear ? '  CLEAR' : ''}`);
+  console.log(`  clear of the walked floor at: ${L.clearOfTheFloorAt.join(', ') || 'no angle'}; touching nothing at: ${L.touchesNothingAt.join(', ') || 'no angle'}; both at: ${L.clearAt.join(', ') || 'no angle'}`);
 }
-console.log(`LEAF ANGLE: ${out.leaves.length} leaves that do not lie flat; ${out.leaves.filter((L) => L.clearAt.length).length} of them can stand clear by the angle alone. Record: out/leafangle.json.`);
+const now = out.leaves.filter((L) => L.standsClearNow), not = out.leaves.filter((L) => !L.standsClearNow);
+console.log(`LEAF ANGLE: ${out.leaves.length} leaves that do not lie flat; ${now.length} stand clear at the angle they stand at${now.length ? ' (' + now.map((L) => `${L.leaf} at ${L.standsAt}`).join(', ') + ')' : ''}; not clear: ${not.map((L) => `${L.leaf} at ${L.standsAt}${L.clearAt.length ? '' : ', no angle clears it'}`).join('; ') || 'none'}. Record: out/leafangle.json.`);
