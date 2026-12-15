@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import { XR } from './numbers.js';
+
+// Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
+//
+// The rules stay the night's. The game goes on seeing its one `use` at a hiding spot, with the spot in front of the body
+// (src/game/body.js): one `use` gets in, one `use` gets out, and the rules say who saw it. What changes in the headset is
+// what makes that one `use`: no longer the left trigger anywhere within reach, but the left hand on the edge of the thing
+// the player hides in, doing what the map's kind of spot asks for:
+//
+//   shut   (a locker, a cupboard, a crate with a loose side)   the grip closes on the edge and pulls it toward the body
+//   soft   (a curtain, a flap, plastic strips)                 the grip closes on the edge and draws it to the side
+//   among, under   (sheeted figures, a van, a trolley)         the grip closes on the edge: the hand takes it, no more
+//
+// For a spot one lies or crouches in the head need not come down (the lead's ruling, mail 249): the hand takes the edge,
+// the game sees its one `use`, and the view goes down as it does today (the game's own height for the spot, under black).
+// Getting out is the same way back, on an edge that stands inside the spot in front of the player: pushed away from the
+// body (shut), drawn to the side (soft), taken (among, under).
+// A spot the rules have shut for the night does not move: the hand takes its edge, and the game says its own line.
+// A left hand that carries a thing has its grip closed on it already: it takes the edge with its trigger (the first finger
+// hooks it), so that a player can hide with a thing in the hand, as on the keys.
+// With no left hand in the picture (a controller put down) the trigger gets in and out as before.
+//
+// WHAT IS DRAWN is a plain shape of my own, in the headset only: a small leaf or cloth with an amber bar at its edge,
+// standing where the map puts the face of the piece (below), and inside a bar in front of the player, drawn over the
+// spot's dark. They are stand-ins. The room's own door or cloth, and the place and height of what a hand takes at each
+// spot, are asked for (R302); until they are in the room's record the edge stands:
+//   outside   on the line from the spot's way in to the spot, `way.in` m from the way in (MEASURED on data/map.json,
+//             Dec 14: at 21 of the 23 spots the face of the piece the spot is in is 0.5 m from the way in along that
+//             line; the two others are in round pieces), `way.high` m over the floor, and for a spot one gets under
+//             no higher than what is over it;
+//   inside    `way.inside.far` m in front of the spot's place the way the eyes look out, `way.inside.under` m under
+//             the spot's eye, and never lower than a hand resting on the floor can take.
+// One spot's shapes are drawn at a time (the one the game has in front of the body, else the nearest within `way.seen`):
+// three shapes at most, each two draw calls in a two-eye picture.
+// It decides nothing: whether the spot is open, whether the player was seen getting in, how long it takes, is the rules'.
+// Numbers: `way` in numbers.js. Keyboard and mouse know nothing of this file.
+
+const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x5d6470;
+
+export function makeWay({ scene, game, lookOut }) {
+  const gb = game.body, W = XR.way;
+  const group = new THREE.Group(); group.name = 'hiding by hand (headset only)'; group.visible = false;
+  let added = false;
+  const lit = (color, glow) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.1, emissive: color, emissiveIntensity: glow });
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const panel = new THREE.Mesh(box, lit(CLOTH, 0.12)); panel.name = 'way panel';
+  const bar = new THREE.Mesh(box, lit(GREY, 0.3)); bar.name = 'way edge';
+  // the edge inside a spot: over the spot's dark shell (hide.js draws that over everything at 997), under the black of a cut (999)
+  const inner = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: GREY, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+  inner.name = 'way edge inside'; inner.renderOrder = 998; inner.frustumCulled = false;
+  group.add(panel, bar, inner);
+  panel.visible = bar.visible = inner.visible = false;
+
+  const side = () => (XR.hands.light === 'left' ? -1 : 1);      // +1: the hand that uses is the left one, and the edge stands to its side
+  const far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const kindOf = (h) => (h.kind === 'shut' || h.kind === 'soft' ? h.kind : 'take');
+
+  // What a hand takes at spot h, getting in ('in') or out ('out'): rest [x, y, z] where the edge is at rest, way [x, y, z]
+  // the unit way it is moved (null: it is only taken), need: how far, m; out2, left2: on the map, the way from the spot to
+  // the player and the player's left as he faces the spot (in), or the way the eyes look out and its left (out)
+  function edgeOf(h, mode) {
+    const s = side(), kind = kindOf(h);
+    if (mode === 'in') {
+      const d = Math.hypot(h.ex - h.x, h.ez - h.z) || 1, ox = (h.ex - h.x) / d, oz = (h.ez - h.z) / d;      // from the spot toward the way in
+      const lx = -oz, lz = ox;                                                                             // the left of one who faces the spot
+      const px = h.ex - ox * Math.min(W.in, d * 0.9), pz = h.ez - oz * Math.min(W.in, d * 0.9);
+      const y = kind === 'take' && h.posture !== 'stand' ? Math.max(W.least, Math.min(W.high, (h.roof ?? h.eye - W.hem))) : W.high;
+      if (kind === 'shut') return { kind, rest: [px + lx * s * W.aside, y, pz + lz * s * W.aside], way: [ox, 0, oz], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
+      if (kind === 'soft') return { kind, rest: [px - lx * s * W.aside, y, pz - lz * s * W.aside], way: [lx * s, 0, lz * s], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
+      return { kind, rest: [px, y, pz], way: null, need: 0, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
+    }
+    const yaw = lookOut(h), dx = -Math.sin(yaw), dz = -Math.cos(yaw), lx = dz, lz = -dx, I = W.inside;        // the way the eyes look out; its left
+    const y = Math.max(XR.hide.handFloor + I.least, h.eye - I.under);
+    const rest = [h.x + dx * I.far + lx * s * I.aside, y, h.z + dz * I.far + lz * s * I.aside];
+    if (kind === 'shut') return { kind, rest, way: [dx, 0, dz], need: I.push, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
+    if (kind === 'soft') return { kind, rest, way: [lx * s, 0, lz * s], need: I.push, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
+    return { kind, rest, way: null, need: 0, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
+  }
+  const at = (c, d = c.d) => (c.way ? [c.rest[0] + c.way[0] * d, c.rest[1], c.rest[2] + c.way[2] * d] : c.rest);
+
+  // the edge in play: of the spot the game has in front of the body (in), or of the spot the body is in (out)
+  let cur = null, shown = null, near = false, pulses = 0, last = null;
+  const take = (h, mode, open) => {
+    const key = `${h.i}|${mode}|${side()}`;
+    if (!cur || cur.key !== key) cur = { key, i: h.i, code: h.code, name: h.name, mode, d: 0, held: false, spent: false, ...edgeOf(h, mode) };
+    cur.open = open;
+    return cur;
+  };
+  const claims = (b) => (!W.on ? null
+    : b.phase === 'free' && b.focus?.kind === 'hide' ? take(b.focus.o, 'in', !!b.focus.open)
+      : b.phase === 'hidden' && gb.hides[b.hidden] ? take(gb.hides[b.hidden], 'out', true) : null);
+
+  // Once a body step, asked by the source (input.js) in place of the trigger: has the hand just done what the spot asks?
+  // Answers true for ONE step: the game's `use` is one press (src/game/body.js); false while it has not; null where this
+  // file has no say (no spot in front of the body or round it, or no left hand: the trigger does it as before).
+  // hands: { left: { grip: [x, y, z] } } in the world, or null; flags.grab: the hand is closed now (its grip; with a thing
+  // in the hand its trigger). It takes the edge at the step it closes, and not if it comes to the edge closed.
+  let was = false;
+  function step(b, hands, flags) {
+    const grab = !!flags?.grab, closed = grab && !was; was = grab;
+    const c = claims(b);
+    if (!c) { cur = null; near = false; return null; }
+    const hand = hands?.left?.grip ?? null;
+    if (!hand) { near = false; c.held = false; return null; }
+    near = far3(hand, at(c)) <= W.grip;
+    if (!grab) { c.held = false; c.spent = false; return false; }
+    if (!c.held) { if (closed && near) c.held = true; else return false; }
+    if (c.spent) return false;
+    const pulse = () => { c.spent = true; pulses++; last = { code: c.code, mode: c.mode, kind: c.kind, open: c.open, step: b.steps }; return true; };
+    if (!c.open || !c.way) return pulse();                 // only taken; or shut for the night: the game says its own line
+    const along = (hand[0] - c.rest[0]) * c.way[0] + (hand[2] - c.rest[2]) * c.way[2], d = Math.max(0, Math.min(c.need, along));
+    if (far3(hand, at(c, d)) > W.hold) { c.held = false; return false; }      // off its way: it has let go
+    c.d = d;
+    return d >= c.need - 1e-9 ? pulse() : false;
+  }
+  // does the grip that closed at this step belong to the edge (and so takes up no thing)?
+  const holds = () => !!cur?.held;
+
+  const tint = (m, color, glow) => { m.color.setHex(color); if (m.emissive) { m.emissive.setHex(color); m.emissiveIntensity = glow; } };
+  // Once a picture. dt: seconds since the last; head: [x, z] where the head is on the map; b: the game's body
+  function frame({ presenting, dt, head, b }) {
+    if (presenting && !added) { scene.add(group); added = true; }
+    group.visible = !!presenting && W.on;
+    panel.visible = bar.visible = inner.visible = false; shown = null;
+    if (!group.visible || !b) return;
+    if (cur && !cur.held && cur.d > 0) cur.d = Math.max(0, cur.d - (Math.max(0, dt) / W.back) * cur.need);      // let go: it falls shut again
+    // which spot's edge is drawn: the one in play; else, walking, the nearest within sight
+    let c = cur;
+    if (!c && b.phase === 'free' && head) {
+      let best = null, bd = W.seen;
+      for (const h of gb.hides) { const e = edgeOf(h, 'in'), d = Math.hypot(e.mid[0] - head[0], e.mid[2] - head[1]); if (d <= bd) { bd = d; best = { i: h.i, code: h.code, mode: 'in', d: 0, held: false, spent: false, open: true, ...e }; } }
+      c = best;
+    }
+    if (!c || (b.phase !== 'free' && b.phase !== 'hidden')) return;
+    shown = c;
+    const color = c.spent ? GREEN : c.held || (c === cur && near) ? AMBER : GREY, glow = c.spent || c.held ? 0.7 : c === cur && near ? 0.55 : 0.3;
+    const p = at(c);
+    if (c.mode === 'out') {
+      inner.visible = true; inner.material.color.setHex(color);
+      inner.position.set(p[0], p[1], p[2]); inner.scale.set(W.bar.thick, W.bar.long, W.bar.thick); inner.rotation.set(0, 0, 0);
+      if (c.kind === 'take') { inner.scale.set(W.bar.long, W.bar.thick, W.bar.thick); inner.rotation.y = Math.atan2(-c.left2[1], c.left2[0]); }
+      return;
+    }
+    bar.visible = true; tint(bar.material, color, glow);
+    bar.position.set(p[0], p[1], p[2]); bar.rotation.set(0, 0, 0);
+    const across = Math.atan2(-c.left2[1], c.left2[0]);                       // the turn that lays a box's x along the player's left
+    if (c.kind === 'take') { bar.scale.set(W.bar.long, W.bar.thick, W.bar.thick); bar.rotation.y = across; return; }
+    bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
+    panel.visible = true;
+    if (c.kind === 'shut') {
+      // a leaf on an upright hinge at the other side of the middle line: its free edge comes out with the hand
+      const wide = 2 * W.aside, a = Math.asin(Math.min(1, c.d / wide)), hx = c.mid[0] - c.left2[0] * W.aside, hz = c.mid[2] - c.left2[1] * W.aside;
+      const ux = c.left2[0] * Math.cos(a) + c.out2[0] * Math.sin(a), uz = c.left2[1] * Math.cos(a) + c.out2[1] * Math.sin(a);
+      panel.position.set(hx + ux * wide / 2, c.rest[1], hz + uz * wide / 2); panel.scale.set(wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, Math.atan2(-uz, ux), 0);
+      bar.position.set(hx + ux * wide, c.rest[1], hz + uz * wide);
+    } else {
+      // a cloth that hangs from the player's side of the opening to its free edge, which the hand draws over
+      const wide = Math.max(0.02, 2 * W.aside - c.d), ax = c.mid[0] + c.left2[0] * W.aside, az = c.mid[2] + c.left2[1] * W.aside;
+      panel.position.set(ax - c.left2[0] * wide / 2, c.rest[1], az - c.left2[1] * wide / 2); panel.scale.set(wide, W.leaf.tall, W.leaf.thick); panel.rotation.set(0, across, 0);
+    }
+  }
+  function hide() { group.visible = false; cur = null; near = false; }
+
+  // CARRIED HERE UNTIL R301, TO BE TAKEN OUT: the game's line at a spot says "Left trigger: hide in here (...)" and inside
+  // "Left trigger: get out". Until the night's table has a line by the kind of spot, the source's word for `use` is, at a
+  // hiding spot and inside one only, what the hand does there (fix.js hands it on with its own; R23). Everywhere else
+  // (a switch, a lure) the word is the game's.
+  const useWords = (b, full) => {
+    if (!W.on || !(b.phase === 'hidden' || (b.phase === 'free' && b.focus?.kind === 'hide' && b.focus.open))) return null;
+    const h = b.phase === 'hidden' ? gb.hides[b.hidden] : b.focus.o; if (!h) return null;
+    const k = kindOf(h), by = full ? 'Left trigger at the edge' : 'Left grip on the edge';
+    return k === 'take' ? by : `${by}, ${k === 'soft' ? 'drawn aside' : b.phase === 'hidden' ? 'pushed open' : 'pulled open'}`;
+  };
+
+  // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
+  const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
+  const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last,
+    panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
+    bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
+  return { claims, step, holds, frame, hide, useWords, edgeOf, state, group };
+}
