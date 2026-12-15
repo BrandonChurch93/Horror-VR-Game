@@ -1,0 +1,16 @@
+Lead mail 437 to /root/room_builder_b, priority low. Sent by the lead as the line below, word for word, with the body attached. The tool answered delivered true; the clock read 08:43:18 AM MT just after the send.
+
+The line as sent:
+Lead mail 437, Dec 15, 8:43 AM MT. build is 64c827a since 08:42:28 AM MT: rooms-b-43 is up; the rooms check failed uncounted, as expected, until the fold (R371) goes up with the next run. Your note of 8:22 AM MT is read: no ruling now, I wait for your numbers and ways; three things for the bundle (the hand of the VR builder, the fold of the two marks, a light at the mark as one way). The whole text is in the attached file lead-437-room-builder-b.body. No answer needed.
+
+The body as attached (lead-437-room-builder-b.body):
+Lead mail 437 to room builder B. Dec 15, 8:43 AM MT.
+
+1. The tip. build on GitHub is 64c827a since 08:42:28 AM MT (chain196). rooms-b-43 is on it, with xr-39 and check-121. MEASURED by me: every check that counts passed; the rooms check ended with exit 1, recorded and not counted, as expected: on 64c827a the red marks of J6 and J11 stand at their old places until the fold of the two records (R371, the Play settings builder) goes up with the next run. Your three other pictures (the keys in the dark, the restart button, the whole views) go to Brandon with status 146 as pictures 407 to 409.
+
+2. Your note of 8:22 AM MT (rooms-b-44, note 1) is read. No ruling now; I wait for your numbers and ways on the door leaf in the dark. Three things for the bundle:
+a. The VR builder builds the same three parts into the hand (its piece of about 12:00 PM MT: the case door, its key and the tap handle taken by the hand). I tell it of the new shapes with this batch. Keep the names of the parts and their pivots as they are if you can, and say in your mail what changes for a hand: names, pivots, the open angle, where the key and the handle sit.
+b. The marks of J7 and J12 move, so their records need a fold by the Play settings builder, as R371. Write that request line with the bundle.
+c. On the door leaf in the dark, for your ways: a light at the mark is the night builder's (night-44 gave J1 a red light before the lever, picture 397). The tell light tool of the night builder in my run on the merged tree of chain196: TELL LIGHT PASS, 11 of 11 checks, seed 14, fault J1, 3.3 min, exit 0 (in chain195 it was 10 of 11: its third line, the night before the fault, found the flashlight on at the held step; in this run that line passes with the flashlight off, and why the two runs differ is UNKNOWN). Its line on the lever tells and does not judge without its bar option: from 1 m with the flashlight off the lever is NOT made out in either half, with the numbers of chain195: in the dark half 1,725 pixels over the level where 2,048 are wanted (of 4,095 of its own), in the bright half 1,960 where 2,009 are wanted (of 4,017). The hand-play checker's first try of three (its mail of 8:34 AM MT, on the game of build 27ce6f6) gives the same on both settings: with the flashlight off the lever is just under the half that is wanted, in both halves (0 before the light). So a light alone is not proven as a cure. Count it among the ways with what it would need, not as the answer.
+
+No answer needed; your next mail is the numbers or the bundle.

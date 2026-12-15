@@ -1151,7 +1151,7 @@
     "rot": 0.0,
     "x": 25.44,
     "y": 1.25,
-    "z": 36.188
+    "z": 36.18
    }
   ],
   "quads": 30,
@@ -1172,21 +1172,21 @@
  "recorder_restart": {
   "box": [
    [
-    -0.007,
-    -0.007,
+    -0.012,
+    -0.012,
     -0.002
    ],
    [
-    0.007,
-    0.007,
-    0.005
+    0.012,
+    0.012,
+    0.02
    ]
   ],
   "bytes": 1988,
   "file": "props/recorder_restart.glb",
   "night": true,
   "parts": [
-   "cap__metal"
+   "cap__print"
   ],
   "pieces": [
    "cap"
@@ -1198,7 +1198,7 @@
     "rot": 0.0,
     "x": 25.4,
     "y": 1.25,
-    "z": 36.188
+    "z": 36.18
    }
   ],
   "quads": 5,
@@ -1213,7 +1213,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "fec4f0a5bc391a8f762f377e4b11d3b5d9a5065944ae73cd9a0665ccd27027c1",
+  "sha256": "5d0341dc63aebafc2caeb7efa01a7baaf4a3b88884981e90bffb5c126ef11e8a",
   "stand_ins": []
  },
  "reset_key_1": {
@@ -1221,19 +1221,19 @@
    [
     -0.008,
     -0.008,
-    -0.003
+    -0.015
    ],
    [
     0.008,
     0.008,
-    0.005
+    0.032
    ]
   ],
   "bytes": 1968,
   "file": "props/reset_key_1.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1244,8 +1244,8 @@
     "room": "armour",
     "rot": 90.0,
     "x": 0.214,
-    "y": 1.283,
-    "z": 23.322
+    "y": 1.262,
+    "z": 23.35
    }
   ],
   "quads": 5,
@@ -1260,7 +1260,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "fb86e5de646a9777c9236070475b84b70ef74b37f7e8e53b6c3d54f4e93834f8",
+  "sha256": "8b6ea14451dccd19e8f4ffa944dd389070d430d4b774ea7a09f660706615d31b",
   "stand_ins": []
  },
  "reset_key_5": {
@@ -1268,19 +1268,19 @@
    [
     -0.008,
     -0.008,
-    -0.003
+    -0.015
    ],
    [
     0.008,
     0.008,
-    0.005
+    0.032
    ]
   ],
   "bytes": 1968,
   "file": "props/reset_key_5.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1291,8 +1291,8 @@
     "room": "armour",
     "rot": 90.0,
     "x": 0.214,
-    "y": 1.261,
-    "z": 23.3
+    "y": 1.262,
+    "z": 23.27
    }
   ],
   "quads": 5,
@@ -1307,7 +1307,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "5fd96f3e1050e0dd75ccc9a28bb83d1fd4ede0e4d07ce042606fd907a670fea5",
+  "sha256": "9c6fa787ea8153b5a5a436264bb7bac15571d2148ff0571b2aeffd36439b5a27",
   "stand_ins": []
  },
  "reset_key_9": {
@@ -1315,19 +1315,19 @@
    [
     -0.008,
     -0.008,
-    -0.003
+    -0.015
    ],
    [
     0.008,
     0.008,
-    0.005
+    0.032
    ]
   ],
   "bytes": 1968,
   "file": "props/reset_key_9.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1338,8 +1338,8 @@
     "room": "armour",
     "rot": 90.0,
     "x": 0.214,
-    "y": 1.239,
-    "z": 23.278
+    "y": 1.238,
+    "z": 23.31
    }
   ],
   "quads": 5,
@@ -1354,7 +1354,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "c846e4b6b15ee50f366c3f717c1d6f2703a8233861586b5308a5a161d40fbb3e",
+  "sha256": "65a3779e03d541c3c620371b165d88a7c686bc1f5ff100a28145bfc91a3ffa96",
   "stand_ins": []
  },
  "reset_key_enter": {
@@ -1362,19 +1362,19 @@
    [
     -0.008,
     -0.008,
-    -0.003
+    -0.015
    ],
    [
     0.008,
     0.008,
-    0.005
+    0.032
    ]
   ],
   "bytes": 1980,
   "file": "props/reset_key_enter.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1385,8 +1385,8 @@
     "room": "armour",
     "rot": 90.0,
     "x": 0.214,
-    "y": 1.217,
-    "z": 23.278
+    "y": 1.238,
+    "z": 23.25
    }
   ],
   "quads": 5,
@@ -1401,7 +1401,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "7089a8d92987ab6e4f819faeb03e6879f48c653457e0bb49cb5324be944779a6",
+  "sha256": "46e2e7969e69ac2a26b3cc4a22f05abbf1d74028037950c120b9307cabab4ea3",
   "stand_ins": []
  },
  "shatter": {
