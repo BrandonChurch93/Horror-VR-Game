@@ -87,6 +87,16 @@ SEAT, HEAD, WAY = 0.006, 0.028, 0.005     # the button's seat on the station (ho
 # built) and when the job is done (`to`: pressed home, 5 mm toward the wall), in metres, and the point the hand
 # takes, in metres from the origin in the button's own space with the button at `from`: the middle of the head's face.
 OWN_THINGS = ({'code': 'J5', 'move': [{'body': 'hoist_button', 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, HEAD]}]},)
+# What the hand takes to get into the hiding spots H1 and H2 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
+# mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
+# OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
+# What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
+# Here, each on the line from the spot's way in to the spot: for the crate with a loose side (H1) the front of the
+# rail across the middle of its south side, 1.05 m up (the loose side itself is not built); for the space under the
+# van (H2) the lower edge of the sill of its south flank, between the wheels: the edge one ducks under.
+GRIP_H1 = (10.9, 1.05, 1.8)
+GRIP_H2 = (3.8, 0.5, 6.0)
+OWN_THINGS += ({'code': 'H1', 'grip': list(GRIP_H1)}, {'code': 'H2', 'grip': list(GRIP_H2)})
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
 OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough',
        'hoist_buttons_J5': 'rough', 'siren_J5': 'rough', 'beacon_bracket_J5': 'rough'}
@@ -395,6 +405,8 @@ def van(R, f):
             return x > tail and not (rb < x < fa)          # the walls behind the wheels only: open between the wheels (R266 a)
         return tail < x < tail + wall                      # the wall under the tail; east of it the space under the van
 
+    assert abs(GRIP_H2[1] - sill) < 1e-9 and abs(GRIP_H2[2] - z1) < 1e-9 and rb < GRIP_H2[0] < fa, \
+        'the grip of H2 (OWN_THINGS) lies on the lower edge of the sill of the south flank, between the wheels'
     cells(R, 'metal', xs, ys, zs, full, keep)
     # a wheel as it is seen from outside its arch: the tread, the tyre's wall, the hub; its back is left open
     tyre = [(rw, -0.13), (rw, 0.10), (0.40, 0.13), (0.27, 0.13), (0.24, 0.09), (0.0, 0.09)]
@@ -492,12 +504,30 @@ LOOSE = [{'name': 'beacon_dome', 'make': beacon_dome, 'place': [{'code': 'J5', '
          {'name': 'hoist_button', 'make': hoist_button, 'place': [{'code': 'J5', 'x': BUTTON[0], 'z': BUTTON[2], 'rot': 90.0, 'y': BUTTON[1]}], 'stand_ins': []}]
 
 
+def grip_face(R, code, piece, up):
+    """Where the straight line from a hiding spot's way in to the spot meets the map's outline of the spot's piece,
+    `up` m over the floor (request R302)."""
+    h, f = next(q for q in R['M']['hides'] if q['code'] == code), R['furn'](piece)
+    assert h['obj'] == piece and (h['ex'] == h['x']) != (h['ey'] == h['y']), 'the way into %s runs along the map\'s x or y' % code
+    if h['ex'] == h['x']:
+        assert f['x0'] < h['x'] < f['x1'] and not f['y0'] <= h['ey'] <= f['y1'], 'the way into %s is outside its piece' % code
+        return (h['x'], up, f['y1'] if h['ey'] > f['y1'] else f['y0'])
+    assert f['y0'] < h['y'] < f['y1'] and not f['x0'] <= h['ex'] <= f['x1'], 'the way into %s is outside its piece' % code
+    return (f['x1'] if h['ex'] > f['x1'] else f['x0'], up, h['y'])
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
+
+
 def pieces(R):
     hung_light(R)
     van(R, R['furn']('van'))
     open_crate(R, R['furn']('crate_tall'))
     crate(R, R['furn']('crate_b'), mids=(1.0,))
     crate(R, R['furn']('crate_hide'), mids=(1.05,))
+    assert grip_is(GRIP_H1, grip_face(R, 'H1', 'crate_hide', 1.05)) and grip_is(GRIP_H2, grip_face(R, 'H2', 'van', GRIP_H2[1])), \
+        'the grips of H1 and H2 (OWN_THINGS) lie where the way in meets the crate\'s south side (at its middle rail) and the van\'s south flank'
     crate(R, R['furn']('crate_a'), lid=True)
     crate(R, R['furn']('crate_c'), lid=True)
     pallets(R, R['furn']('pallets'))

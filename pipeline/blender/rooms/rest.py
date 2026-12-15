@@ -52,6 +52,17 @@ TELL = (J12X, 0.95, SINK_BACK)     # the night's red tell-tale: a flat mark on t
 # the lever's end, 6 cm from the spindle's line.
 OWN_THINGS = ({'code': 'J12', 'tell': list(TELL), 'face': [0, 1],
                'move': [{'body': 'tap_handle', 'kind': 'turn', 'axis': 'y', 'from': -90.0, 'to': 0.0, 'grip': [0.0, round(SPINDLE + 0.007, 4), LEVER - 0.01]}]},)
+# What the hand takes to get into hiding spot H23 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
+# mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
+# OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
+# What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
+# Here: the middle of the latch plate on the door of the middle stall, on the plate's face (stalls()).
+GRIP_H23 = (36.705, 1.015, 38.407)
+OWN_THINGS += ({'code': 'H23', 'grip': list(GRIP_H23)},)
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
 
 
 def tap_handle(R, at=(0.0, 0.0, 0.0), mat='handle__metal'):
@@ -230,6 +241,10 @@ def stalls(R, f):
         zp, zt = z0 + D, z0 + D - rise
         o = [(gx0, gy0, zp), (gx1, gy0, zp), (gx1, gy1, zp), (gx0, gy1, zp)]
         t = [(gx0 + c, gy0 + c, zt), (gx1 - c, gy0 + c, zt), (gx1 - c, gy1 - c, zt), (gx0 + c, gy1 - c, zt)]
+        if (l, r) == doors[mid]:                            # the grip of hiding spot H23 (OWN_THINGS, request R302)
+            hd = next(q for q in R['M']['hides'] if q['code'] == 'H23')
+            assert hd['obj'] == 'stalls' and l < hd['x'] < r and hd['ey'] < z0 < hd['y'], 'H23 is the middle stall, and its way in is from the north'
+            assert grip_is(GRIP_H23, ((gx0 + gx1) / 2, (gy0 + gy1) / 2, zt)), 'the grip of H23 (OWN_THINGS) is the middle of the latch plate of the middle stall\'s door'
         lay = lambda pts: [(u + p[0] - gx0, v + p[1] - gy0) for p in pts]
         add(t, lay(t), (0.0, 0.0, -1.0), 'stalls')
         for q, want in enumerate(((0.0, -1.0, -K), (1.0, 0.0, -K), (0.0, 1.0, -K), (-1.0, 0.0, -K))):

@@ -6,7 +6,9 @@
 # Its solids stand for: the piers (plaster, for stone); the dais of the mammoth skeleton (a low block of plaster);
 # the stag and the wolf diorama against the north wall and the four specimen cases (bases of wood under glass,
 # `case`, one call more; the wolf diorama is a hiding spot); the hollow tree trunk (a hiding spot; this file's own
-# piece now, see below); the globe (this file's own piece); the table of specimen jars (a block of wood).
+# piece now, see below); the globe (this file's own piece); the table of specimen jars (wood).
+# The piers, the dais, the four cases and the table are this file's own pieces too (rooms-c-29, rooms-c-30; `piers`,
+# `dais_block`, `case`, `jar_table` below): shaped inside the map's outline and height of each, closed below 1.75 m.
 # The mammoth skeleton on the dais is no piece of this file any more (request R295, the lead's mails 231 and 235 of
 # Dec 14): the scanned mount stands there, public/statues/mammoth.glb, placed by its one entry in data/statues.json
 # (`mammoth`, code `dais`: the middle of the dais' top, 0.5 m up, its head to the east as in the room's picture,
@@ -77,10 +79,10 @@
 # sheet for each (`solid` and `rod` below), not one patch a face: the hall's sheet is the thinnest of the rooms.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
-OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk', 'dais') + tuple('pier%d' % i for i in range(8))
+OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk', 'dais', 'jar_table') + tuple('pier%d' % i for i in range(8)) + tuple('case_h%d' % i for i in range(4))
 OWN = {'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
        'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough', 'trunk': 'rough',
-       'piers': 'rough', 'dais': 'rough'}
+       'piers': 'rough', 'dais': 'rough', 'cases': 'rough', 'jar_table': 'rough'}
 
 
 def pieces(R):
@@ -94,15 +96,17 @@ def pieces(R):
     # the hall wears its scan at the place it wore it.
     R['tubes'] += 62
     R['lathes'] += 27
-    # The eight piers and the dais were the builder's plain blocks until rooms-c-29, the first nine it made in this
-    # room; the four cases' bases and the jar table, which it still makes, were the next five. The builder gives every
-    # block its place on the scan by counting them: the piers and the dais keep the numbers they had, and the count
-    # goes on as it did, so the wolves and every later block wear their scan where they wore it. The five the builder
-    # still makes are counted five earlier now (their grain lies elsewhere on them; they are replaced in rooms-c-30).
-    first = R['blocks'] - 5
-    R['blocks'] += 9
+    # The eight piers, the dais, the four cases and the jar table were the builder's plain blocks (until rooms-c-29
+    # and rooms-c-30), the first fourteen it made in this room, in that order. The builder gives every block its place
+    # on the scan by counting them: each of the fourteen keeps the number it had, and the count goes on as it did, so
+    # the wolves and every later block wear their scan where they wore it.
+    first = R['blocks']
+    R['blocks'] += 14
     piers(R, first + 1)
     dais_block(R, dais, first + 9)
+    for i in range(4):
+        case(R, R['furn']('case_h%d' % i), first + 10 + i)
+    jar_table(R, R['furn']('jar_table'), first + 14)
     wolves(R)
     LAID.clear()
     dais_ropes(R, dais)
@@ -206,6 +210,104 @@ def piers(R, first):
                         uvs = [(p[0] - x0 + at[0], p[1] + at[1]) for p in pts]
                     S.quad('plaster', pts, uvs, slant.get(k, want), lay=lay)
             S.done()
+
+
+def side_of(f, k):
+    """One standing side of a rectangle of the map ('w', 'e', 'n', 's') as a plane of its own. Returns P, out, along,
+    W, flat: P(s, y, d) is the point s along the side (from its north or west end), y up and d inside the outline;
+    out and along are the directions out of the side and along it; W is its width; flat(s, y) is where a point of
+    the side lies in the patch of the baked light sheet that the builder's plain block had for this side."""
+    x0, z0, x1, z1 = f['x0'], f['y0'], f['x1'], f['y1']
+    wx, wz = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2)       # the plain block's sizes, as the builder wrote them
+    if k in 'we':
+        sg, xa = (1.0, x0) if k == 'w' else (-1.0, x1)
+        return (lambda s, y, d: (xa + sg * d, y, z0 if s == 0.0 else z1 if s == wz else z0 + s)), (-sg, 0.0, 0.0), (0.0, 0.0, 1.0), wz, (lambda s, y: (y, s))
+    sg, za = (1.0, z0) if k == 'n' else (-1.0, z1)
+    return (lambda s, y, d: (x0 if s == 0.0 else x1 if s == wx else x0 + s, y, za + sg * d)), (0.0, 0.0, -sg), (1.0, 0.0, 0.0), wx, (lambda s, y: (s, y))
+
+
+def framed(R, f, n, what, y0, y1, post, foot, rail, sunk, cap, bars=False):
+    """A box on the map's outline of f from y0 up to y1 whose four standing sides are frames: a post `post` wide at
+    each end, a band `foot` high at the bottom (none if 0) and a band `rail` high at the top, all on the outline.
+    Between them the field lies `sunk` inside the outline and the top is closed (a closed body). With `bars` there
+    is no field and no middle of the top: the posts and the top band are bars, `sunk` deep (the frame round a
+    case's glass). Every edge ends on the frame's own lines, so no edge has another face's corner inside it. Wood,
+    on the scan at the place of the builder's block number n.
+    The baked light sheet: the faces join the five patches the plain block of height `cap` had (west, east, top,
+    north, south), of the same sizes and in the same order, so every other patch of the hall keeps its place. A face
+    the plain block did not have (a reveal; anything above `cap`) has no area there and takes the light at its
+    line of the patch."""
+    S = R['S']
+    x0, z0, x1, z1 = f['x0'], f['y0'], f['x1'], f['y1']
+    keep = (x0, x1, f['h'], z0, z1)
+    at = (3.0 * R['mix'](n, 31), 3.0 * R['mix'](n, 32))      # the block's place on the scan, as the builder's obox
+    wx, wz, hh = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2), 2 * (cap / 2)
+    up = lambda y: hh if y >= cap else y
+    Y = [y0, y0 + foot, y1 - rail, y1] if foot else [y0, y1 - rail, y1]
+    jf = len(Y) - 3                                          # the row of the field
+    assert post >= sunk and (not bars or (post == sunk and not foot)), what
+
+    def put(pts, tex, lay, want, patch):
+        held(pts, keep, what)
+        S.quad('wood', pts, [(p + at[0], q + at[1]) for p, q in tex], want, lay=lay, patch='%s %s' % (f['id'], patch))
+
+    for k in ('w', 'e', 'top', 'n', 's'):
+        if k == 'top':                                       # the top, on the same lines as the sides
+            xs, zs = [0.0, post, wx - post, wx], [0.0, post, wz - post, wz]
+            px = lambda u: x0 if u == 0.0 else x1 if u == wx else x0 + u
+            pz = lambda v: z0 if v == 0.0 else z1 if v == wz else z0 + v
+            for i in range(3):
+                for j in range(3):
+                    if bars and i == 1 and j == 1:
+                        continue
+                    c = [(xs[i], zs[j]), (xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j])]
+                    tex = [(v, u) for u, v in c]
+                    if y1 > cap:                             # above the plain block: at the rim of its top's patch
+                        lay = [(v, 0.0 if i == 0 else wx) if i != 1 else (0.0 if j == 0 else wz, u) for u, v in c]
+                    else:
+                        lay = tex
+                    put([(px(u), y1, pz(v)) for u, v in c], tex, lay, (0.0, 1.0, 0.0), k)
+            continue
+        P, out, along, W, flat = side_of(f, k)
+        Sx = [0.0, post, W - post, W]
+
+        def face(c, want, ds=0.0, dy=0.0):
+            """c: four corners (s, y, d); ds, dy: which way a reveal is unrolled on the scan."""
+            put([P(*q) for q in c], [flat(q[0] + ds * q[2], q[1] + dy * q[2]) for q in c], [flat(q[0], up(q[1])) for q in c], want, k)
+
+        for i in range(3):                                   # the frame, on the outline
+            for j in range(len(Y) - 1):
+                if not (i == 1 and j == jf):
+                    face([(Sx[i], Y[j], 0.0), (Sx[i + 1], Y[j], 0.0), (Sx[i + 1], Y[j + 1], 0.0), (Sx[i], Y[j + 1], 0.0)], out)
+        a, b, ya, yb, D = Sx[1], Sx[2], Y[jf], Y[jf + 1], sunk
+        face([(a, ya, 0.0), (a, ya, D), (a, yb, D), (a, yb, 0.0)], along, ds=1.0)                         # the reveals
+        face([(b, ya, 0.0), (b, ya, D), (b, yb, D), (b, yb, 0.0)], (-along[0], 0.0, -along[2]), ds=-1.0)
+        face([(a, yb, 0.0), (b, yb, 0.0), (b, yb, D), (a, yb, D)], (0.0, -1.0, 0.0), dy=-1.0)
+        if jf:
+            face([(a, ya, 0.0), (b, ya, 0.0), (b, ya, D), (a, ya, D)], (0.0, 1.0, 0.0), dy=1.0)
+        if bars:                                             # the inner face of the top band
+            face([(a, yb, D), (b, yb, D), (b, y1, D), (a, y1, D)], (-out[0], 0.0, -out[2]))
+        else:                                                # the field
+            face([(a, ya, D), (b, ya, D), (b, yb, D), (a, yb, D)], out)
+
+
+def case(R, f, n):
+    """A specimen case (the map's `case_h0` to `case_h3`, 3.0 by 0.8 m, 1.0 m high): a wooden base as high as the
+    builder's (0.4 m: the specimens stand on it) with a foot band, a top rail and corner posts on the map's outline
+    and a field sunk 2 cm on each side; on it a frame of wooden bars 3 cm square, a bar up each corner and a rail
+    round the top, and the glass (`case`) in the middle of the bars' depth, on all four sides and over the top."""
+    base, bar = min(0.9, f['h'] * 0.4), 0.03
+    framed(R, f, n, 'a case', 0.0, base, 0.05, 0.06, 0.04, 0.02, base)
+    framed(R, f, n, 'a case', base, f['h'], bar, 0.0, bar, bar, base, bars=True)
+    R['S'].box('case', f['x0'] + bar / 2, base, f['y0'] + bar / 2, f['x1'] - bar / 2, f['h'] - bar / 2, f['y1'] - bar / 2, 'y')
+
+
+def jar_table(R, f, n):
+    """The table of specimen jars (the map's `jar_table`, 1.6 by 0.8 m, 0.9 m high): closed (the lead's measure of
+    Dec 13: no line more than 3 cm inside an outline below 1.75 m). A top slab 5 cm thick and four legs 6 cm square
+    on the map's outline; between the legs the body is closed, 2.5 cm inside the outline, down to the floor. The top
+    lies at 0.9 m as it did (the jars are the game's)."""
+    framed(R, f, n, 'the jar table', 0.0, f['h'], 0.06, 0.0, 0.05, 0.025, f['h'])
 
 
 def dais_block(R, f, n):
@@ -595,7 +697,7 @@ def specimens(R):
     P, W, AX, AZ = 'plaster', 'wood', R['AX'], R['AZ']
     for fid in sorted(CASES):
         f = R['furn'](fid)
-        b = min(0.9, f['h'] * 0.4)                           # the top of the case's base, as the shared builder makes it
+        b = min(0.9, f['h'] * 0.4)                           # the top of the case's base (`case`, as the shared builder made it)
         zc, name = (f['y0'] + f['y1']) / 2, fid
         keep = (f['x0'] + 0.05, f['x1'] - 0.05, f['h'] - 0.05, f['y0'] + 0.05, f['y1'] - 0.05)
         n = len(CASES[fid])
