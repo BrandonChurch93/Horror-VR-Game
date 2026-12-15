@@ -36,6 +36,17 @@ import MAP from '../../data/map.json';
 // with the codes there are.
 // A copy needs no change of room: its light is read where it stands, from the lattice of the room the map has there.
 
+// Two kinds whose code is not the map's (request R303); `all` (tools) leaves both out, each is shown, placed and turned
+// as any copy, by its own code only:
+//   a second shape of a kind: what is left of a thing that shatters is a kind of its own (shatter_broken beside
+//   shatter), and its record places it under '<code>/broken' ('N3/broken'), never under the plain code, so every call
+//   on 'N3' speaks to the jar alone:
+//     showCopy('N3', false); placeCopy('N3/broken', x, 0, z); showCopy('N3/broken')    the jar gone, its shards there
+//   the flashlight in the hand, the one copy of the kind torch, under the code 'torch': it stands upright on its tail
+//   cap at its foot point, the lens looks along -z and its middle is 0.150 m up and 0.050 m ahead of the foot point
+//   (the light leaves from there); the fist closes on the tube from 0.024 m to 0.128 m up. Placed and turned each frame
+//   it takes the air of the room it is carried through:
+//     showCopy('torch'); placeCopy('torch', x, y, z); turnCopy('torch', ry, rx, rz)
 const KNOWN = new Set(Object.values(PROPS).filter((p) => p.copies).flatMap((p) => p.place.map((at) => at.code)));
 const BY = new Map();      // code -> its copies, in the record's order
 const KINDS = [];          // { id, meshes, matrix, light: [six attributes], mid, list, shown }
@@ -153,6 +164,7 @@ export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k
 // Tests and tools only: degrees here. The page word ?copies=<list> (tools/still.mjs, tools/measure.mjs and tools/clip.mjs
 // pass --copies on) is read once, when the copies are made, and done in the order written, split by commas:
 //   all            every copy shown where the record has it        all=0      every copy left out
+//                  (the map's codes only: 'N3/broken' and 'torch' by their own code)
 //   N7=1           shown                                           N7=0       left out
 //   N7=at:x:y:z:turn[:tip:roll]   its foot point there, turned about the upright, tipped and rolled
 //   D2=swing:90    both leaves of the door opened by that angle    D2#1=swing:-45   the second leaf alone
@@ -160,7 +172,7 @@ export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k
 const rad = THREE.MathUtils.degToRad;
 const TOOLS = {
   list: copies, kinds: copyKinds, show: showCopy, at: copyAt, home: homeCopy,
-  all(on = true) { for (const code of BY.keys()) showCopy(code, on); return BY.size > 0; },
+  all(on = true) { for (const code of BY.keys()) if (/^[A-Z]\d+$/.test(code)) showCopy(code, on); return BY.size > 0; },
   pose(code, x, y, z, ry = 0, rx = 0, rz = 0, n) { return placeCopy(code, x, y, z, n) && turnCopy(code, rad(ry), rad(rx), rad(rz), n); },
   swing(code, deg, n) { return swingCopy(code, rad(deg), n); },
   say(list) {

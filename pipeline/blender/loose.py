@@ -107,6 +107,54 @@ def bell(R):
                 (0.035, 0.056), (0.019, 0.063), (0.008, 0.065), (0.007, 0.074), (0.012, 0.076), (0.012, 0.082), (0.0, 0.084)], 16)
 
 
+def torch(R):
+    """The guard's flashlight (request R303 a): an angle-head torch of painted steel, 0.178 m high, to be held in a
+    fist. It stands upright on its tail cap at the foot point; its lens looks along -z, the way a hand points.
+      the grip    the upright tube, 3.6 cm thick, from 0.024 m to 0.128 m above the foot: the fist closes here
+      the head    a short barrel across the top, its axis level at 0.150 m: the lens' middle is at (0, 0.150, -0.050)
+                  and the light leaves from there along -z; the bezel round it is 5.6 cm across
+      the switch  a slide on the left side (-x), under the thumb of a right hand
+      the clip    a belt clip down the back (+z)
+    One surface, the rough rooms' painted metal: one call in an eye's picture. The lens is a plain disc of the same
+    surface, set 4 mm back in the bezel (ROUGH: a lens that shows the light is a surface of its own, one call more)."""
+    lathe, obox = R['lathe'], R['obox']
+    m = 'torch__metal'
+    # the tail cap, the grip and the collar under the head, turned about the upright
+    lathe(m, (0.0, 0.0, 0.0), AY,
+          [(0.0, 0.0), (0.017, 0.0), (0.020, 0.003), (0.020, 0.021), (0.018, 0.024), (0.018, 0.128), (0.021, 0.131), (0.021, 0.140),
+           (0.019, 0.150), (0.014, 0.166), (0.0, 0.172)], 12)
+    # the head, turned about the level line through (0, 0.150): from its round back at z = +0.024 to the bezel at -0.054
+    lathe(m, (0.0, 0.150, 0.024), (0.0, 0.0, -1.0),
+          [(0.0, 0.0), (0.014, 0.002), (0.021, 0.010), (0.023, 0.020), (0.023, 0.056), (0.028, 0.062), (0.028, 0.076), (0.025, 0.078),
+           (0.024, 0.074), (0.0, 0.074)], 12)
+    obox(m, (-0.0195, 0.096, 0.0), AX, AY, AZ, 0.0035, 0.016, 0.007)                           # the switch plate
+    obox(m, (-0.0245, 0.101, 0.0), AX, AY, AZ, 0.0030, 0.005, 0.004)                           # its slide
+    obox(m, (0.0, 0.078, 0.0215), AX, AY, AZ, 0.006, 0.046, 0.0012)                            # the belt clip
+    obox(m, (0.0, 0.122, 0.0195), AX, AY, AZ, 0.006, 0.003, 0.0030)                            # where it is riveted on
+
+
+def shatter_broken(R):
+    """What is left of the stoneware jar when it has shattered (request R303 b): the foot of the jar, standing where
+    the jar stood, broken off 5 cm up, and eight plain shards of its wall lying on the floor
+    round it, the farthest 0.26 m from the foot point. ROUGH: the shards are flat plates 5 mm thick. One surface, the
+    jar's own."""
+    obox, lathe = R['obox'], R['lathe']
+    c = 'shards__crock'
+    # the foot: the jar's own wall up to 5 cm, open, with its inside
+    lathe(c, (0.0, 0.0, 0.0), AY, [(0.0, 0.0), (0.068, 0.0), (0.074, 0.008), (0.090, 0.050), (0.084, 0.050), (0.070, 0.012), (0.0, 0.012)], 16)
+    # the shards: [x, z of the middle, the turn about the upright (degrees), half length, half width, the tilt (degrees)]
+    for x, z, turn, hl, hw, tilt in ((0.170, 0.050, 20.0, 0.052, 0.034, 9.0), (-0.150, 0.110, 115.0, 0.046, 0.030, 12.0),
+                                     (-0.190, -0.080, 160.0, 0.060, 0.026, 7.0), (0.060, -0.190, 250.0, 0.040, 0.036, 14.0),
+                                     (0.200, -0.120, 305.0, 0.034, 0.024, 10.0), (-0.030, 0.215, 70.0, 0.056, 0.030, 8.0),
+                                     (0.115, 0.170, 35.0, 0.030, 0.022, 16.0), (-0.085, -0.170, 200.0, 0.036, 0.020, 11.0)):
+        a, t = math.radians(turn), math.radians(tilt)
+        ax = (math.cos(a) * math.cos(t), math.sin(t), -math.sin(a) * math.cos(t))               # along the shard, one end lifted
+        az = (math.sin(a), 0.0, math.cos(a))                                                    # across it, level
+        ay = (az[1] * ax[2] - az[2] * ax[1], az[2] * ax[0] - az[0] * ax[2], az[0] * ax[1] - az[1] * ax[0])
+        lift = hl * math.sin(t) + 0.0025 * math.cos(t) + 0.0001                                 # its low end on the floor
+        obox(c, (x, lift, z), ax, ay, az, hl, 0.0025, hw)
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -203,4 +251,12 @@ LOOSE = [
     # the two lures, each a body by name; both stand against a north wall with their front to the room (+z)
     {'name': 'radio', 'make': radio, 'place': _one('N8', 0.0)},
     {'name': 'bell', 'make': bell, 'place': _one('N27', 0.0)},
+    # the guard's flashlight (R303 a), in the hand: one copy under the code 'torch', so that it is lit by the air of
+    # the room it is carried through, as every copy is (src/world/copies.js). Its place here is where the map starts the
+    # player; it is left out until a hand shows it
+    {'name': 'torch', 'make': torch, 'copies': True, 'place': [{'code': 'torch', 'room': MAP['start']['room'], 'x': MAP['start']['x'], 'z': MAP['start']['y'], 'rot': 0.0}]},
+    # what is left of a thing that shatters (R303 b), a copy for each place a jar stands, under '<code>/broken': a code
+    # of its own, so that the jar's code speaks to the jar alone (src/world/copies.js). The night puts it where the thing
+    # broke; its place here is where the jar stands
+    {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter')]},
 ]
