@@ -28,8 +28,14 @@
 // `body` (what read is given) tells the source what it may need to know: body.holding (the thing in the hand, or -1),
 // body.hidden, body.yaw, body.pitch, body.x, body.z.
 //
-// A source is { name, words, byHand, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// A source is { name, words, light, byHand, atEdge, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
 // `words` is optional: the names of its keys or buttons for the prompts and the title (WORDS below).
+// `light` is optional (R332): 'right' or 'left', or a function that gives one: the hand that holds the flashlight. A source whose
+// words are the bare word 'headset' gets the headset's lines for that way round of the hands (left out: the flashlight is in the
+// right hand, the lines as they always were). It is asked when the source is set: game.setSource(source) again after a change.
+// `atEdge` is optional (R333): atEdge(code) says whether the hiding spot with that code (H1 to H23) is one this source's hand
+// gets into and out of at the edge of the thing, with no button pressed in the air (a headset: a leaf pulled open, a cloth drawn
+// aside, an edge taken). For such a spot the prompt names what the hand does there: AT_EDGE below.
 // `byHand` is optional (R301): byHand(code) says whether the fault with that code (J1 to J12) is one this source's hand fixes
 // itself, at the piece, with no button held (a headset: a lever lifted, a button pushed in). For such a fault the prompt is the
 // map's own fix words and the seconds left, and names no button: FIX_BY_HAND below. Every other fault keeps the line `hold`.
@@ -53,18 +59,48 @@ export const WORDS = {
     help: ['Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.', 'E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.'],
     tune: 'Tuning (` hides and shows this, and frees the mouse; click the view to look around again)',
   },
-  headset: {
-    use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night',
-    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  Left grip: pick up, then throw.  X: tablet.'],
-    tune: 'Tuning',
-  },
+  // the headset, both ways round of the hands (R332): `headset` with the flashlight in the right hand, so that the left hand
+  // uses, takes and fixes; `headset, flashlight left` with the two hands changed over. The sticks stay as they are. The third
+  // line of help is the way to the headset's own settings board (R334). edge, edgeFull: R333, see AT_EDGE below.
+  headset: headsetWords('Left', 'Right', 'X', 'Y'),
+  'headset, flashlight left': headsetWords('Right', 'Left', 'A', 'B'),
 };
+// uses: the hand that uses, takes and fixes ('Left' or 'Right'); light: the hand of the flashlight; tablet, board: the buttons
+// of the tablet and of the settings board, which are on the controller of the hand that uses
+function headsetWords(uses, light, tablet, board) {
+  return {
+    use: `${uses} trigger`, hold: `${uses} trigger, held`, grab: `${uses} grip`, start: 'Pull a trigger to start the night',
+    help: [`Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  ${light} trigger: flashlight.`,
+      `${uses} trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  ${uses} grip: pick up, then throw.  ${tablet}: tablet.`,
+      `${board}: settings (turning, which hand holds the flashlight, seated or standing).`],
+    tune: 'Tuning',
+    edge: `${uses} grip on the edge`, edgeFull: `${uses} trigger at the edge`,
+  };
+}
 // The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
 // It is the same for every source, so it is one line here and not one in each table above.
 export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
 // whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
 export const byHandOf = (source) => (typeof source?.byHand === 'function' ? (code) => !!source.byHand(code) : null);
-export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
+// The words at a hiding spot the source's hand gets into and out of at the edge (R333), in place of the word for `use`:
+// which hand and how it closes are the table's (edge; edgeFull when that hand carries a thing, so that its grip is closed
+// already and its first finger hooks the edge), what it then does is the kind of spot's, the same for every source: a spot
+// that is shut (a locker, a crate) is pulled open from outside and pushed open from inside, a soft one (a curtain, a flap)
+// is drawn aside, and at any other the edge is only taken. A table without the line `edge` keeps its word for `use`.
+export const EDGE_DOES = { shut: ['pulled open', 'pushed open'], soft: ['drawn aside', 'drawn aside'] };
+export const AT_EDGE = (W, kind, inside, full) => {
+  const by = full ? (W.edgeFull ?? W.edge) : W.edge; if (!by) return W.use;
+  const does = EDGE_DOES[kind]?.[inside ? 1 : 0];
+  return does ? `${by}, ${does}` : by;
+};
+// whether a source's hand gets into and out of the hiding spot `code` at its edge: a function the source carries, or nothing
+export const atEdgeOf = (source) => (typeof source?.atEdge === 'function' ? (code) => !!source.atEdge(code) : null);
+// which hand holds a source's flashlight: 'left' when it says so (a word, or a function that gives it), else 'right'
+export const lightOf = (source) => ((typeof source?.light === 'function' ? source.light() : source?.light) === 'left' ? 'left' : 'right');
+export const wordsOf = (source) => {
+  if (source?.words === 'headset') return WORDS[lightOf(source) === 'left' ? 'headset, flashlight left' : 'headset'];
+  return (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
+};
 
 export function blankIntent() {
   return { move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: true, use: false, keep: false, grab: false, throw: false, tablet: false, cam: -1, hand: null, beam: null };
