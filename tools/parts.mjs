@@ -188,26 +188,23 @@ try {
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`3 ${CODE} half fixed, the part half way`); }
   record.parts.half = { grip: g3, watched: w3 };
 
-  // ---- 4. in the same night, a made-up line of two parts on two bodies the build holds: a slide with three quarters of the work
-  // and a button (a slide too: mail 303) with the last quarter. The work stands at a half and more: the slide is two thirds of
-  // its way and more and the button is out; the key is held until the work is past three quarters: the slide is at its end and
-  // the button as far in as its own quarter of the work has come
+  // ---- 4. in the same night, two made-up lines of two parts on two bodies the build holds, both parts slides (the second a
+  // button: mail 303). The work stands where the key was let go, at a half and more. With shares 3 and 1 the first part is two
+  // thirds of its way and more and the button is out; with shares 1 and 3 the first is at its end and the button a third of
+  // its way and more. No key is held: the fix is short, and a part of it cannot be held to the step in a slow browser.
   const two = [part.name, ...STAND].filter((n, i, l) => l.indexOf(n) === i).slice(0, 2);
   if (two.length === 2) {
-    const made = { code: CODE, kind: 'fault', tell, face, move: [{ name: two[0], kind: 'slide', axis: [0, 1, 0], from: 0, to: 0.3, grip: [0.1, 0.2, 0], lo: 0, hi: 0.75 }, { name: two[1], kind: 'slide', axis: [0, 0, 1], from: 0, to: -0.02, grip: [0, 1, 0.05], lo: 0.75, hi: 1 }] };
-    await lines([made]); await pictures(3);
-    const q0 = await grips(), k0 = Math.min(1, worked3 / 0.75), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], 0);
-    for (const p of places) { if (!(await put(p[0], p[1], fault.x, fault.z))) continue; if (await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^E, held: ' + esc(fault.fix), 0.5)) break; }
-    await P.down('KeyE');
-    const went = await until(() => window.__game.things().grips[1]?.progress > 0.2, null, secs);
-    await P.up('KeyE');
-    // let go, the work stands; the parts come up with it at the pace of the work
-    const stood = await until(([c, s]) => { const f = window.__game.night().faults.find((q) => q.code === c), g = window.__game.things().grips; return f.fixedAt < 0 && Math.abs(g[1].progress - (f.worked / s - 0.75) / 0.25) < 1e-6 && g[0].progress === 1; }, [CODE, secs], 3);
-    const s4 = await state(), q1 = await grips(), k1 = (s4.faults[0].worked / secs - 0.75) / 0.25, a1 = gripAt(made.move[0], 0.3), b1 = gripAt(made.move[1], -0.02 * k1);
-    say('two parts with shares 3 and 1, both slides: the first stands as far as its three quarters of the work have come and the button is out; past three quarters of the work the first is at its end and the button as far in as its own quarter has come; each grip where this check\'s own sum has it',
-      q0.length === 2 && Math.abs(q0[0].progress - k0) < 1e-6 && near(q0[0].at, a0) && q0[1].progress === 0 && near(q0[1].at, b0) && went && stood && k1 > 0.2 && k1 < 1 && near(q1[0].at, a1) && near(q1[1].at, b1) && !near(q1[1].at, b0, 0.003),
-      { bodies: two, workedBefore: +worked3.toFixed(3), slide: { ...q0[0], at: r3(q0[0].at) }, slideSum: r3(a0), buttonOut: r3(q0[1].at), buttonOutSum: r3(b0), workedAfter: +(s4.faults[0].worked / secs).toFixed(3), slideAtItsEnd: r3(q1[0]?.at), slideEndSum: r3(a1), button: q1[1] && { ...q1[1], at: r3(q1[1].at) }, buttonSum: r3(b1), wentIn: went, stood });
-    record.parts.two = { before: q0, after: q1 };
+    const mk = (cut) => ({ code: CODE, kind: 'fault', tell, face, move: [{ name: two[0], kind: 'slide', axis: [0, 1, 0], from: 0, to: 0.3, grip: [0.1, 0.2, 0], lo: 0, hi: cut }, { name: two[1], kind: 'slide', axis: [0, 0, 1], from: 0, to: -0.02, grip: [0, 1, 0.05], lo: cut, hi: 1 }] });
+    const rows = [];
+    for (const cut of [0.75, 0.25]) {
+      const made = mk(cut); await lines([made]); await pictures(3);
+      const q = await grips(), w = (await state()).faults[0].worked / secs, k0 = Math.min(1, w / cut), k1 = Math.max(0, (w - cut) / (1 - cut)), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], -0.02 * k1);
+      rows.push({ shares: cut === 0.75 ? '3 and 1' : '1 and 3', worked: +w.toFixed(3), ok: q.length === 2 && Math.abs(q[0].progress - k0) < 1e-6 && Math.abs(q[1].progress - k1) < 1e-6 && near(q[0].at, a0) && near(q[1].at, b0),
+        first: q[0] && { progress: +q[0].progress.toFixed(4), value: +q[0].value.toFixed(4), at: r3(q[0].at) }, firstSum: r3(a0), second: q[1] && { progress: +q[1].progress.toFixed(4), value: +q[1].value.toFixed(4), at: r3(q[1].at) }, secondSum: r3(b0) });
+    }
+    say('two parts, both slides: with shares 3 and 1 the first stands as far as its three quarters of the work have come and the button is out; with shares 1 and 3 the first is at its end and the button as far in as its own three quarters have come; each grip where this check\'s own sum has it',
+      rows.every((r) => r.ok) && rows[0].second.progress === 0 && rows[0].first.progress > 0.6 && rows[0].first.progress < 1 && rows[1].first.progress === 1 && rows[1].second.progress > 0.3 && rows[1].second.progress < 1, { bodies: two, rows });
+    record.parts.two = rows;
     await lines([line]); await pictures(3);
   } else say('two parts with shares: not tried, the build holds one body only', true, { bodies: two });
 

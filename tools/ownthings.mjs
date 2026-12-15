@@ -102,6 +102,10 @@ if (a.picture) {
       if (!(await P.within(() => window.__game.night().step >= 40, null, 30)).ok) throw new Error('the night did not come to step 40');
       // every number of the boxes: where each copy is, its colour, its glow
       const boxes = () => G(() => JSON.stringify(window.__game.boxes()));
+      // The page's own record (data/rooms.json: the dock lists J5 since its fold) is taken off first, so that the made-up record
+      // is tried against a night that leaves nothing to the rooms, and `taken off again` is that same night.
+      await G(() => window.__game.own(null));
+      await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const before = await boxes();
       const shot = async (name) => { await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: path.join(dir, `${tier}-${name}.png`) }); };
       await G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [sw.x, sw.y - 1.2, sw.x, sw.y]); await shot('switch-box');
