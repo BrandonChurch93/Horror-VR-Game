@@ -83,8 +83,8 @@ try {
   await pose(HEAD); await enter();
   let st = await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N0.startAfter + 4, 3600);
   const own0 = st.words.screenLines.at(-1) ?? '', reads1 = st.settings.reads;
-  check('the title has a line for the settings board, and the board is not up', st.phase === 'title' && own0.startsWith('Y: settings') && st.words.at.screen?.fits === true && !st.settings.open && reads1 === 1 && Object.keys(st.settings.kept).length === 0 && st.settings.took.length === 0,
-    `the title's last line: "${own0}"; every line of the title inside its board: ${st.words.at.screen?.fits}; the browser's key "${N0.key}" was read ${reads1} time as the headset came on and held ${Object.keys(st.settings.kept).length} rows`);
+  check('the title has one line for the settings board, and the board is not up', st.phase === 'title' && own0.startsWith('Y: settings') && st.words.screenLines.filter((l) => /: settings \(/.test(l)).length === 1 && st.words.at.screen?.fits === true && !st.settings.open && reads1 === 1 && Object.keys(st.settings.kept).length === 0 && st.settings.took.length === 0,
+    `the title's last line: "${own0}" (lines that name the settings: ${st.words.screenLines.filter((l) => /: settings \(/.test(l)).length}); every line of the title inside its board: ${st.words.at.screen?.fits}; the browser's key "${N0.key}" was read ${reads1} time as the headset came on and held ${Object.keys(st.settings.kept).length} rows`);
   st = await press('left', 'y-button');
   const rows0 = st.settings.rows, want0 = { turn: 'smooth', snap: 30, smooth: 90, edge: false, buzz: true, light: 'right', seat: 'standing' };
   const firstSame = Object.keys(want0).every((k) => st.settings.now[k] === want0[k]) && Object.keys(want0).every((k) => st.settings.now[k] === N0[k]);

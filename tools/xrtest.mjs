@@ -345,13 +345,14 @@ try {
   await shot('title');
   const WORDS = (await import('../src/game/input.js')).WORDS.headset;      // the game's own words for a headset's buttons (R23)
   const KEYS = (await import('../src/game/input.js')).WORDS.keys;          // and for the keyboard's keys, which a headset must not be shown (R143)
-  // (the board has the page's lines, word for word, and under them the one line that is VR's own: how the settings board is reached)
+  // (the board has the page's lines, word for word, and no line of VR's own: the way to the settings board is the last of the
+  // night's lines of help since night-43, R334, and it is on the board once)
   const ownLine = st.words.screenLines.at(-1) ?? '';
-  const titleSame = JSON.stringify(st.words.screenLines.slice(0, -1)) === JSON.stringify([pageNow.name, pageNow.last, pageNow.start, ...pageNow.help].filter((l) => l)) && ownLine.startsWith('Y: settings');
+  const titleSame = JSON.stringify(st.words.screenLines) === JSON.stringify([pageNow.name, pageNow.last, pageNow.start, ...pageNow.help].filter((l) => l)) && ownLine.startsWith('Y: settings') && st.words.screenLines.filter((l) => /: settings \(/.test(l)).length === 1;
   check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && st.words.at.screen.fits && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2
     && titleSame && pageNow.start === WORDS.start && st.words.screenLines.includes(WORDS.start),
-    `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${st.words.screenLines.length - 4} lines of help, and under them VR's own line \"${ownLine}\"; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
-    `every line but that one is the game's own, as the page has it now: ${titleSame}; with the headset on, the game's words name the headset's buttons (src/game/input.js, WORDS.headset): the way to start reads "${pageNow.start}"`);
+    `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${pageNow.help.length} lines of help, the last of them the way to the settings board, on the board once: \"${ownLine}\"; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
+    `every line is the game's own, as the page has it now: ${titleSame}; with the headset on, the game's words name the headset's buttons (src/game/input.js, WORDS.headset): the way to start reads "${pageNow.start}"`);
   // the check's night: nothing wakes until the check asks, and the first fault comes 2 s in. These are the numbers in force
   // (the ones the tuning panel changes), set for this page only; config/rules.json is not touched.
   // The Statue walks 0.8 m/s in the check's night, not its own 3.2: the check takes the hand's beam off it and puts it back, and it
@@ -1121,7 +1122,7 @@ try {
   // name the wrong hand or the wrong way to hide"). There are three ways a line does:
   //   a button   the night's own word and a colon (WORDS.use, WORDS.hold, WORDS.grab)
   //   an edge    at a hiding spot and inside one, with the hand's way in on (numbers `way.on`): the hand at the edge and what it
-  //              does there (src/xr/way.js; the source's own line, carried until the night has one, R333)
+  //              does there (the night's own line since night-43, R333: the source says which spots with `atEdge`)
   //   by hand    at a fault the hand fixes itself: the map's own fix words and the seconds left, no button's name (R301, R326)
   const EDGE = /^Left (grip on|trigger at) the edge(, (drawn aside|pulled open|pushed open))?: /;
   const fixWords = fault ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).jobs.find((j) => j.code === fault.code)?.fix ?? null : null;
@@ -1130,7 +1131,7 @@ try {
     : ownHand && p.what === 'at a fault' && fixWords && p.headset.startsWith(`${fixWords} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(fixWords.length + 1)) ? 'by hand' : null);
   const named = prompts.filter(how).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
   check('the prompts are seen in the headset', prompts.length >= 5 && same && named === prompts.length && keyed === 0, prompts.map((p) => `${p.what} (${how(p) ?? 'NO HAND OR BUTTON NAMED'}): "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
-    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (src/xr/way.js, carried until R333), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326)`);
+    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (the night's line, R333; the source says atEdge), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326)`);
 
 
   // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----

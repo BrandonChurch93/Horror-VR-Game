@@ -172,9 +172,13 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
-    // the title and the prompts name the triggers and the grip: the night's lines for a headset (src/game/input.js, WORDS.headset).
-    // With the shapes of the hand's own fixes they are those lines in an object, for the two lines still carried (fix.js, way.js)
-    words: fix ? fix.words : 'headset',
+    // the title and the prompts name the triggers and the grip: the night's lines for a headset (src/game/input.js, WORDS.headset),
+    // for the way round the hands are (R332): the source says the bare word and which hand holds the flashlight, and the night
+    // picks the lines. It is asked when the source is set: index.js gives the game the source again after a change of hands.
+    words: 'headset',
+    light: () => XR.hands.light,
+    // R333: every hiding spot the hand gets into and out of at its edge (way.js); the night's prompt names the hand and what it does
+    atEdge: way ? (code) => way.atEdge(code) : undefined,
     // R326 (R301): a fault of the table `fix.jobs` is one the hand fixes itself, at the piece, with no button held. The night's
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,

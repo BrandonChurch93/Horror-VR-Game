@@ -196,16 +196,10 @@ export function makeWay({ scene, game, lookOut }) {
   }
   function hide() { group.visible = false; cur = null; near = false; }
 
-  // CARRIED HERE UNTIL R301, TO BE TAKEN OUT: the game's line at a spot says "Left trigger: hide in here (...)" and inside
-  // "Left trigger: get out". Until the night's table has a line by the kind of spot, the source's word for `use` is, at a
-  // hiding spot and inside one only, what the hand does there (fix.js hands it on with its own; R23). Everywhere else
-  // (a switch, a lure) the word is the game's.
-  const useWords = (b, full) => {
-    if (!W.on || !(b.phase === 'hidden' || (b.phase === 'free' && b.focus?.kind === 'hide' && b.focus.open))) return null;
-    const h = b.phase === 'hidden' ? gb.hides[b.hidden] : b.focus.o; if (!h) return null;
-    const k = kindOf(h), by = full ? 'Left trigger at the edge' : 'Left grip on the edge';
-    return k === 'take' ? by : `${by}, ${k === 'soft' ? 'drawn aside' : b.phase === 'hidden' ? 'pushed open' : 'pulled open'}`;
-  };
+  // The words at a hiding spot are the night's (R333, src/game/input.js AT_EDGE): the source says `atEdge(code)`, and the
+  // night's prompt then names the hand at the edge and what it does there by the kind of spot. Every spot is such a one
+  // while the hand's way in is on (`way.on`); with it off the trigger gets in as before, and the night's word is its `use`.
+  const atEdge = (code) => !!W.on && gb.hides.some((h) => h.code === code);
 
   // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
   const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, given: !!c.given, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
@@ -215,5 +209,5 @@ export function makeWay({ scene, game, lookOut }) {
   const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last, grips: grips(),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, useWords, edgeOf, grips, state, group };
+  return { claims, step, holds, frame, hide, atEdge, edgeOf, grips, state, group };
 }
