@@ -49,12 +49,19 @@ async function turns(page, size = { width: 960, height: 540 }) {
   return { locked: locked.ok, yaw: r4((l1.yaw - l0.yaw) / PIXELS), pitch: r4((l2.pitch - l1.pitch) / (PIXELS / 2)), rules: await P.G(() => { const t = window.__game.tuning(); return t ? JSON.stringify([t.settingsAtStart, t.changes, t.preset]) : null; }).catch(() => null) };
 }
 
+// the words of a row with steps, by this check's own sum: which step it stands at and how many there are
+const stepOf = (name, v) => `${Math.round(v / S[name].step)} of ${Math.round((name === 'mouse' ? S.mouse.most : 1) / S[name].step)}`;
+// where the lines of the title, the list and the line at the foot stand in the view: [left, top, right, bottom] in pixels
+const layout = (page) => page.evaluate(() => { const L = document.getElementById('settings-list'), F = document.getElementById('settings-line'), r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((x) => +x.toFixed(1)); };
+  return { lines: [...L.parentElement.children].filter((e) => e !== L && e !== F && e.textContent).map((e) => ({ words: e.textContent.slice(0, 28), at: r(e) })), list: r(L), foot: r(F), view: [innerWidth, innerHeight] }; });
+const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
 try {
   // ---- 1. a player who never opens the list
   let { page, errors } = await open(q());
   let t = await page.evaluate(() => window.__game.screen());
   say('the title has one line for the settings, shut, with the three rows at their first values', t.title && t.settings?.line === 'Settings' && t.settings.open === false
-    && t.settings.rows.map((r) => r.words).join(' | ') === 'Mouse speed: 100 in 100 | Look up and down: as usual | Loudness: 100 in 100', { settings: t.settings });
+    && t.settings.rows.map((r) => r.words).join(' | ') === `Mouse speed: ${stepOf('mouse', S.mouse.first)} | Look up and down: as usual | Loudness: ${stepOf('loud', S.loud.first)}`, { settings: t.settings });
   const sound0 = await page.evaluate(() => window.__sound?.facts?.() ?? null);
   const base = await turns(page);
   let k = await kept(page);
@@ -65,6 +72,7 @@ try {
 
   // ---- 2. the list, opened from the title by a click
   ({ page, errors } = await open(q()));
+  const shut = await layout(page);
   await page.click('#settings-line');
   t = await page.evaluate(() => window.__game.screen());
   say('a click on the line opens the list and does not start the night', t.title && t.phase === 'title' && t.settings.open === true && t.settings.line === 'Settings (click to close)', { phase: t.phase, line: t.settings.line });
@@ -73,9 +81,16 @@ try {
   for (let i = 0; i < 5; i++) await page.click('#settings-list [data-row="loud"][data-dir="-1"]');
   t = await page.evaluate(() => window.__game.screen());
   await page.screenshot({ path: path.join(dir, 'title-list.png') });
+  const lay = await layout(page);
+  say('the open list covers no line of the title, stands clear of the line at the foot, and all of it and of the lines is in the view',
+    lay.lines.length === shut.lines.length && lay.lines.length >= 3 && lay.lines.every((l) => !over(l.at, lay.list) && l.at[1] >= 0) && !over(lay.list, lay.foot) && lay.list[3] <= lay.foot[1] && lay.foot[3] <= lay.view[1], lay);
+  await page.click('#settings-line');
+  const shutAgain = await layout(page);
+  say('shut again, every line of the title stands where it stood before the list was opened', JSON.stringify(shutAgain.lines) === JSON.stringify(shut.lines), { before: shut.lines.map((l) => l.at), after: shutAgain.lines.map((l) => l.at) });
+  await page.click('#settings-line');
   const want = { mouse: S.mouse.first + 4 * S.mouse.step, swap: true, loud: +(S.loud.first - 5 * S.loud.step).toFixed(3) };
   say('ten clicks in the list: the three rows say what was set, and the night has not started', t.phase === 'title'
-    && t.settings.rows.map((r) => r.words).join(' | ') === `Mouse speed: ${Math.round(want.mouse * 100)} in 100 | Look up and down: swapped | Loudness: ${Math.round(want.loud * 100)} in 100`, { rows: t.settings.rows.map((r) => r.words), phase: t.phase });
+    && t.settings.rows.map((r) => r.words).join(' | ') === `Mouse speed: ${stepOf('mouse', want.mouse)} | Look up and down: swapped | Loudness: ${stepOf('loud', want.loud)}`, { rows: t.settings.rows.map((r) => r.words), phase: t.phase });
   k = await kept(page);
   say('the three are kept in the browser under one key', k.keys.filter((x) => x === SETTINGS_KEY).length === 1 && JSON.stringify(JSON.parse(k.value)) === JSON.stringify(want), { key: SETTINGS_KEY, value: k.value, keysInTheStore: k.keys });
   const sound1 = await page.evaluate(() => window.__sound?.facts?.() ?? null);
@@ -93,7 +108,7 @@ try {
   ({ page, errors } = await open(q()));
   t = await page.evaluate(() => window.__game.screen());
   const sound2 = await page.evaluate(() => window.__sound?.facts?.() ?? null);
-  say('a new page reads what was kept: the rows and the loudness', t.settings.rows[0].words === `Mouse speed: ${Math.round(want.mouse * 100)} in 100` && t.settings.rows[1].words === 'Look up and down: swapped' && (sound2?.on ? Math.abs(sound2.level - want.loud) < 1e-9 : false),
+  say('a new page reads what was kept: the rows and the loudness', t.settings.rows[0].words === `Mouse speed: ${stepOf('mouse', want.mouse)}` && t.settings.rows[1].words === 'Look up and down: swapped' && (sound2?.on ? Math.abs(sound2.level - want.loud) < 1e-9 : false),
     { rows: t.settings.rows.map((r) => r.words), level: sound2?.level ?? null });
   // a player in a headset: the line is not shown (the list is for a keyboard and mouse)
   const head = await page.evaluate(() => { const s = window.__game.source({ name: 'a made-up headset', words: 'headset', start() {}, stop() {}, read: () => null }); const t = window.__game.screen(); return { taken: s !== false, settings: t.settings, shown: getComputedStyle(document.getElementById('settings-line')).display }; });

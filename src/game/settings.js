@@ -30,10 +30,11 @@ export function makeSettings(table, store = null) {
     // fn(name, value) at every change
     onChange(fn) { heard.push(fn); },
     // the rows as the title shows them: [{ name, words, less, more }]; less and more are the words of the two steps (one for swap)
+    // A row with steps says which step it stands at, counted from 1 (mouse) or from 0, silent (loudness), and how many there are.
     rows: () => [
-      { name: 'mouse', words: `Mouse speed: ${Math.round(now.mouse * 100)} in 100`, less: 'slower', more: 'faster' },
+      { name: 'mouse', words: `Mouse speed: ${Math.round(now.mouse / table.mouse.step)} of ${Math.round(table.mouse.most / table.mouse.step)}`, less: 'slower', more: 'faster' },
       { name: 'swap', words: `Look up and down: ${now.swap ? 'swapped' : 'as usual'}`, less: null, more: 'swap' },
-      { name: 'loud', words: `Loudness: ${Math.round(now.loud * 100)} in 100`, less: 'quieter', more: 'louder' },
+      { name: 'loud', words: `Loudness: ${Math.round(now.loud / table.loud.step)} of ${Math.round(1 / table.loud.step)}`, less: 'quieter', more: 'louder' },
     ],
   };
 }
