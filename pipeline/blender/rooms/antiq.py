@@ -21,16 +21,32 @@
 #   mail on request R300, Dec 14), so the night leaves that box out, and the two parts the hand moves are loose
 #   shapes of this file (LOOSE below), each a model of its own, built by --room antiq --props 1, no part of the
 #   room's file and of no bake:
-#   `case_door`, the door's leaf: an oak frame (stiles and head rail 4 cm, foot rail 5 cm, 2 cm thick) round one
-#   pane of glass, 0.596 m wide and 1.256 m high, as wide and as high as the doorway less 2 mm all round. It turns
+#   `case_door`, the door's leaf: an oak frame (stiles and head rail 4 cm, foot rail 5 cm, 2 cm thick) with a lock
+#   rail 8 cm high at the height of the lock (the key's height, 1.25 m), under that rail a sunk panel of old pale
+#   boards and over it one pane of glass, 0.596 m wide and 1.256 m high, as wide and as high as the doorway less
+#   2 mm all round. Until request R363 (the lead's mail 406 of Dec 15: the leaf itself is to read as a door under
+#   the flashlight from 1 m) the frame held one pane from foot to head: seen from before the doorway the leaf was
+#   four thin lines of oak round glass that shows 12 parts in 100 of itself, and the hand-play checker could not
+#   make it out (its line J7-door-lit-1m). An oak panel does not read either: it stands before the oak of the
+#   case's base. So the panel is the rough rooms' boards, which are paler than the oak. It turns
 #   about an upright line 6 mm before the case's front at the doorway's north side (where a hinge's pin stands),
 #   and is built shut: shut, the leaf lies in the front 2 cm of the case, inside the map's outline. While the fault
-#   is on it stands open by SWING degrees, out into the room.
-#   `case_key`, the key: a shank 6 mm thick and a flat bow 22 mm across, 34 mm long in all, in the post on the
+#   is on it stands half open, by SWING degrees, out into the room: 50 since R363 (100 before), so that one who
+#   stands before the doorway has the leaf's face before the flashlight and not its edge, and so that from the
+#   map's standing point of J7 the key shows past the leaf's free edge. The hand pushes it shut.
+#   `case_key`, the key: a thick black turn-key, a block 18 mm wide and 30 mm high that stands out of the post on the
 #   doorway's south side (the lock is in the post and not in the leaf, so that the key does not ride on the door:
-#   the form has no way for one body to ride on another), 1.25 m up. It turns about its own shank, a quarter turn:
-#   the bow upright while the fault is on, lying flat when the case is locked.
-#   The red tell-tale stays the night's, a flat mark on the post's front 12 cm over the key (OWN_THINGS).
+#   the form has no way for one body to ride on another), 1.25 m up. It turns about its own line out of the post, a
+#   quarter turn: upright while the fault is on, lying across when the case is locked.
+#   The red tell-tale stays the night's, a flat mark on the post's front, and since request R363 (the lead's mail 406
+#   of Dec 15: the key is to be found from 1 m with the fault on and the flashlight off, by the light of the tell-tale
+#   of its own fault; the mark glows and throws no light) it stands BEHIND the key, at the key's own height, and not
+#   12 cm over it: the key is seen as a dark shape before the lit mark, as the fire buttons of the Lobby (R349) and
+#   the keys of the Armour hall's reset panel (R357). For that the key is black, the loose shapes' surface `print`
+#   (darker than the mark in both halves of its blink), its face stands 8 mm or more before the mark's face, and
+#   the face leans forward by about 37 degrees (LOW, HIGH below), since a flat black face that looks at the
+#   flashlight shone back as bright as the mark's dark half (MEASURED on the Armour hall's keys, Dec 15). It is no
+#   flat key with a bow any more.
 #   No part more: the stile and the post are the carcass's oak, the glass beside the doorway is the bay's glass.
 # - The upright sarcophagus (hiding spot H17) and the gilded shrine (H18): plain faces closed to the outline to
 #   1.75 m; above it the sarcophagus has shoulders and a head, the shrine a sunk band, a cornice and a roof slab.
@@ -89,12 +105,15 @@ CASE_BASE, CASE_RAIL = 0.88, 2.14  # the doorway's foot (the top of the case's b
 HALF = 0.30                        # half the doorway's width
 PIN, LEAF = 0.006, 0.02            # the hinge line stands this far before the case's front; the leaf's thickness
 PLAY = 0.002                       # the leaf's play in the doorway, all round
-SWING = 100.0                      # how far the door stands open while the fault is on, in degrees
+SWING = 50.0                       # how far the door stands open while the fault is on, in degrees
 HINGE = (FRONT - PIN, CASE_BASE + PLAY, J7Z - HALF)              # the hinge line's foot: at the doorway's north side
 LEAF_W, LEAF_H = 2 * HALF - 2 * PLAY, CASE_RAIL - CASE_BASE - 2 * PLAY
 KEY_AT = (FRONT, 1.25, J7Z + HALF + 0.045)                      # where the key's shank leaves the post's front
-BOW = 0.025                        # the middle of the key's bow, this far along the shank from the post's front
-TELL = (FRONT, 1.37, KEY_AT[2])    # the night's red tell-tale: a flat mark on the post's front, 12 cm over the key
+LOCK_RAIL = 0.08                   # the height of the leaf's lock rail; its middle is at the key's height (KEY_AT), the glass begins over it
+KEYW, KEYH = 0.009, 0.015          # half the width and half the height of the key's block, upright as it stands while the fault is on (metres)
+LOW, HIGH = 0.020, 0.0425          # how far the bottom edge and the top edge of the key's leaning face stand before the post's front (metres)
+MARK = (0.12, 0.05, 0.012)         # the night's flat mark of a listed fault: along the wall, upright, off the wall (metres). The game's own numbers, read from src/game/things.js (MARK.fault) on Dec 15, 2026; wall_cases() holds the key to them
+TELL = (FRONT, KEY_AT[1], KEY_AT[2])   # the night's red tell-tale: a flat mark on the post's front, behind the key (R363)
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J7. `tell` and `face`:
 # where the tell-tale goes and the way the case's front faces there (west, into the room). `move`: the two parts
 # the hand moves, in the order of the job ("Swing the case door shut and turn the key"). Each is a turn in degrees
@@ -102,13 +121,13 @@ TELL = (FRONT, 1.37, KEY_AT[2])    # the night's red tell-tale: a flat mark on t
 # state when the job is done. The door is built shut (0) and stands open at -SWING: about its own upright, out of
 # the case (its own +z). The key is built as it stands while the fault is on (0) and is locked at 90. `grip`: the
 # point the hand takes, in the part's own space with the part at `from`: for the door the front of its free stile
-# 1.25 m over the floor (given in the built, shut frame and turned by `from`), for the key the middle of its bow.
+# 1.25 m over the floor (given in the built, shut frame and turned by `from`), for the key the middle of its face.
 _g = (PLAY + LEAF_W - 0.02, 1.25 - HINGE[1], -PIN)
 _c, _s = math.cos(math.radians(-SWING)), math.sin(math.radians(-SWING))
 OWN_THINGS = ({'code': 'J7', 'tell': list(TELL), 'face': [-1, 0],
                'move': [{'body': 'case_door', 'kind': 'turn', 'axis': 'y', 'from': -SWING, 'to': 0.0,
                          'grip': [round(_g[0] * _c + _g[2] * _s, 4), round(_g[1], 4), round(-_g[0] * _s + _g[2] * _c, 4)]},
-                        {'body': 'case_key', 'kind': 'turn', 'axis': 'z', 'from': 0.0, 'to': 90.0, 'grip': [0.0, 0.0, BOW]}]},)
+                        {'body': 'case_key', 'kind': 'turn', 'axis': 'z', 'from': 0.0, 'to': 90.0, 'grip': [0.0, 0.0, round((LOW + HIGH) / 2, 4)]}]},)
 # What the hand takes to get into the hiding spots H17 and H18 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
 # mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
 # OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
@@ -143,25 +162,38 @@ def grip_is(a, b):
 def case_door(R):
     """The door of the case that stands open (fault J7), a loose shape about the line it turns about (its own
     upright through its origin, the hinge's pin), built shut: the leaf runs along +x from 2 mm off that line and lies
-    behind it (-z: in the case), its front PIN behind the line. An oak frame round one pane of glass. Two surfaces:
-    the frame is the rough rooms' oak; the glass is the loose shapes' glass, which casts no shadow."""
+    behind it (-z: in the case), its front PIN behind the line. An oak frame with a lock rail whose middle is at the
+    height of the lock (the key, 1.25 m over the floor); under that rail a panel of boards, sunk 5 mm on both faces;
+    over it one pane of glass. Three surfaces: the frame is the rough rooms' oak and the panel the rough rooms'
+    boards (data/materials.json, rough: wood, boards); the glass is the loose shapes' glass, which casts no
+    shadow."""
     S = R['S']
     f, a, b, zb, zf, h = 'frame__wood', PLAY, PLAY + LEAF_W, -PIN - LEAF, -PIN, LEAF_H
+    m = KEY_AT[1] + LOCK_RAIL / 2 - HINGE[1]                           # the top of the lock rail, in the leaf's own height
     S.box(f, a, 0.0, zb, a + 0.04, h, zf)                              # the hinge stile
     S.box(f, b - 0.04, 0.0, zb, b, h, zf)                              # the free stile
     S.box(f, a + 0.04, 0.0, zb, b - 0.04, 0.05, zf, skip='xX')         # the foot rail
+    S.box(f, a + 0.04, m - LOCK_RAIL, zb, b - 0.04, m, zf, skip='xX')  # the lock rail
     S.box(f, a + 0.04, h - 0.04, zb, b - 0.04, h, zf, skip='xX')       # the head rail
+    S.box('frame__boards', a + 0.04, 0.05, zb + 0.005, b - 0.04, m - LOCK_RAIL, zf - 0.005, skip='xXyY')     # the panel
     zm = (zb + zf) / 2                                                 # the glass: two faces back to back, 6 mm apart
-    S.box('pane__glass', a + 0.04, 0.05, zm - 0.003, b - 0.04, h - 0.04, zm + 0.003, skip='xXyY')
+    S.box('pane__glass', a + 0.04, m, zm - 0.003, b - 0.04, h - 0.04, zm + 0.003, skip='xXyY')
 
 
 def case_key(R):
     """The key of that case (fault J7), a loose shape about the line it turns about (its own z through its origin,
-    the shank, out of the post's front), built as it stands while the fault is on: a shank 6 mm thick and 20 mm long,
-    and on it a flat bow 3 mm thick, 22 mm across and 18 mm long, upright. One part, the rough rooms' painted metal.
-    It carries no light."""
-    R['tube']('key__metal', (0.0, 0.0, 0.0), (0.0, 0.0, 0.020), 0.003, 8, 'b')
-    R['S'].box('key__metal', -0.0015, -0.011, BOW - 0.009, 0.0015, 0.011, BOW + 0.009)
+    out of the post's front), built as it stands while the fault is on: a block 18 mm wide and 30 mm high whose face
+    leans forward and looks down: the bottom edge of the face stands 20 mm before the post's front and the top edge
+    42.5 mm (LOW, HIGH), so the face is 8 mm or more before the face of the night's tell-tale. The top and the bottom
+    of the block are level; behind, it ends inside the post's front board. One part, black: the loose shapes' surface
+    `print` (data/materials.json, props). Black, so that it is darker than the mark in both halves of its blink;
+    leaning, so that the flashlight of one who stands before the case does not shine back from the face. It carries
+    no light."""
+    lean, deep = HIGH - LOW, 0.046                              # the top edge stands this much farther out than the bottom edge; the block's length along z
+    up = (0.0, 2 * KEYH, lean)                                  # from the bottom edge of the face to its top edge
+    half = math.hypot(up[1], up[2]) / 2
+    R['obox']('key__print', (0.0, 0.0, (LOW + HIGH) / 2 - deep / 2), R['AX'], up, R['AZ'], KEYW, half, deep / 2, 'z')
+    assert HIGH - deep < -0.001 and LOW - deep > -(0.03 - 0.002), 'behind, the key ends inside the front board of the post (3 cm)'
 
 
 # The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
@@ -498,8 +530,10 @@ def wall_cases(R, f):
         'the door and the key (LOOSE) and the tell-tale (OWN_THINGS) are placed by the map\'s wall point of fault J7 and by this case\'s base and top rail'
     da, db = j['wy'] - HALF, j['wy'] + HALF                    # the doorway, 13 cm clear of the game's box at each side
     assert z0 + board + 0.3 < da - board and db < z0 + board + bay, 'the doorway lies in the north bay'
-    assert db + 0.02 < KEY_AT[2] < z0 + 2 * board + bay - 0.02 and abs(TELL[2] - KEY_AT[2]) < 1e-9 and CASE_BASE + 0.1 < KEY_AT[1] < TELL[1] - 0.06 < CASE_RAIL, \
-        'the key (LOOSE) and the tell-tale (OWN_THINGS) lie on the front of the post beside the doorway'
+    assert db + 0.02 < KEY_AT[2] < z0 + 2 * board + bay - 0.02 and abs(TELL[2] - KEY_AT[2]) < 1e-9 and abs(TELL[1] - KEY_AT[1]) < 1e-9 and CASE_BASE + 0.1 < KEY_AT[1] < CASE_RAIL - 0.1, \
+        'the key (LOOSE) and the tell-tale (OWN_THINGS) lie on the front of the post beside the doorway, the tell-tale behind the key'
+    assert KEYW + 0.002 <= MARK[0] / 2 and KEYH + 0.004 <= MARK[1] / 2 and LOW > MARK[2] + 0.004 and LOW < HIGH, \
+        'the key (LOOSE), upright, lies inside the outline of the tell-tale behind it and its face stands 8 mm or more before the mark\'s face'
     assert LEAF <= 0.03 and LEAF_W < db - da and LEAF_H < top - 0.06 - base, 'the door (LOOSE), shut, lies in the doorway, in the front of the case'
     # along z: B a board or upright (full), G a glazed bay, S a stile (the front 3 cm only), D the doorway (a bay with no glass)
     zs = [z0, z0 + board, da - board, da, db, z0 + board + bay, z0 + 2 * board + bay, z1 - 2 * board - bay, z1 - board - bay, z1 - board, z1]
