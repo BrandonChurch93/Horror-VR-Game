@@ -1,0 +1,15 @@
+check-121 (hand-play checker), sent 7:53 AM MT, Dec 15. Whole text in check-121.md. Low: no line of the record changed.
+
+Your ruling 423 is in the check (commit ac2b6ab): every row of the kind buttons is now taken in both halves of the blink in one run (the second round a quarter of a second and whole half seconds after the first; the half is read from the mark's red in the picture itself); PASS only when made out in both; the row is the worse half and names it, the other stands beside it; one half only is FAIL and says so. Colour stands beside the brightness as a second number and does not count. The stand stays a look beside the line.
+
+My reading where it was open, yours to change: (1) every row of the kind buttons gets the second half, not only those within a hand's width of the mark: the keys of J6, the restart button, the key of J7 and the tap handle lie 0.09 to 0.15 m from the mark's middle, the fire buttons before it; farther are the lever of J1 (0.32 m), the case door (0.81 m) and the hoist button of J5 (no mark by it). (2) The worse half: not made out; else the smaller share of own pixels over 12; else the smaller mean. (3) No row of the record is answered again by the ruling alone; each gets its second half when it is run again.
+
+MEASURED, the test on the game of build a2d4bb0 (looks, before play-66): desktop 7:34:15 to 7:45:02 AM MT, "PLAY PASS: 4 pass, 0 fail": the 16 pictures of the first round are the same bytes as the recorded run of check-120; the four rows are of the dim half, the bright half beside them with the numbers of check-120's look to 0.3 in the mean. Quest: 7:45:35 to 7:52:15 AM MT, "PLAY PASS: 4 pass, 0 fail": 16 of 16 first-round pictures the same bytes as the recorded run; the four rows are of the dim half; every number of both halves the same as in the two looks of check-120. From the stand with the flashlight on the buttons are made out in the bright half only on both settings, as in check-120 (a look, not a row).
+
+The line I owed: the bright half of J10 on the Quest setting on build a2d4bb0 itself (7:24:14 to 7:28:19 AM MT): the same numbers and the same bytes in 16 of 16 pictures as the look on 1b03491.
+
+Record unchanged: 794 lines, 722 PASS, 58 FAIL, 14 NOT TESTED. Failing by kind and setting: buttons desktop: 15; buttons quest: 15; hidesee desktop: 11; hidesee quest: 11; leaves desktop: 3; leaves quest: 3; word for word in check-120.md.
+
+Sent: check-121.bundle (origin/build..team/check, 8 commits, tip ac2b6ab, holds build eebf156; verify exit 0; trailer once each; files against build: `out/play.json`, `tools/play-buttons.mjs`, `tools/play-eye.py`, `tools/play.mjs`; no game file), check-121.md, this text as check-121-mail.md. No pictures (no result changed). Film's five: READ, not run by me, the five of build eebf156, pass true.
+
+Next: on your line with chain195's tip, the eight rows of J10 in both halves, recorded, both settings, with sheets; then the lever of J1 (night-44). Needs a ruling: only if you want my reading (1) otherwise. REQUEST: none. UNKNOWN: the other half for the lever of J1 with the flashlight on and for the hoist button of J5 (not measured yet).

@@ -170,6 +170,43 @@ export async function run(ctx, opt = {}) {
         for (const p of parts) { const Q = (o.parts[p.id] = { off: {}, on: {} }); for (const at of ['1m', 'stand']) Q.off[at] = await pair(p, at, false, `buttons-${p.id}-${at}-off`); }
         o.flashlightOn = await light(true);
         for (const p of parts) for (const at of ['1m', 'stand']) o.parts[p.id].on[at] = await pair(p, at, true, `buttons-${p.id}-${at}-on`);
+        // `--at H21` with `--to file`, a look (never a line of the record): the view from inside that hiding spot while the fault
+        // is on. The player is put at the spot's way in, E, the clock on a quarter of a second a picture until the player is
+        // inside; then two instants a quarter of a second apart (a tell-tale that blinks is seen in both halves), and at each the
+        // picture as it is and the same picture with each part left out.
+        if (typeof opt.at === 'string') {
+          const V = (o.fromInside = { hide: opt.at }), g = (await P.things()).hides.find((q) => q.code === opt.at);
+          if (!g) V.error = 'no such hiding spot in the game';
+          else {
+            V.flashlightOffBeforeE = await light(false);
+            V.put = await P.put(g.node[0], g.node[1], g.x, g.z); await C.on(0.02);
+            V.promptAtTheWayIn = (await P.screen()).prompt;
+            await P.tap('KeyE');
+            let n = null, steps = 0;
+            for (; steps < 60; steps++) { await C.on(0.25); n = await P.night(); if (n.player.hidden === opt.at && !n.player.gettingIn) break; }
+            V.quarterSecondsToGetIn = steps + 1; V.hiddenIn = n?.player.hidden ?? null;
+            if (V.hiddenIn === opt.at) for (const half of ['a', 'b']) {
+              if (half === 'b') await C.on(0.25);
+              await C.wait(3 * WAIT);
+              const name = `buttons-${code}-from-${opt.at}-${half}`;
+              const pA = await P.png(opt.shots ? name : null), pA2 = await P.png(null);
+              const H = (V[half] = { twoPicturesOfTheSameInstantDifferIn: (await differ(ctx, pA, pA2, WHOLE, 1, 2)).changed, parts: {} });
+              for (const p of parts) {
+                const bodyName = `${p.prop}@${code}`, was = await body(P, bodyName);
+                const Q = (H.parts[p.id] = { inTheScene: !!was.inTheScene, drawnByTheGame: !!(was.inTheScene && was.visible && was.allOverItVisible) });
+                Q.partsLeftOut = await C.show('props', bodyName, false); await C.wait(2 * WAIT);
+                const pB = await P.png(opt.shots ? `${name}-without-${p.id}` : null);
+                await C.show('props', bodyName, true); await C.wait(1);
+                const d2 = await differ(ctx, pA, pB, WHOLE, 1, 2), d12 = await differ(ctx, pA, pB, WHOLE, 1, 12);
+                Object.assign(Q, { pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond });
+              }
+              const m = await P.now(), b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: b.eye }; });
+              Object.assign(H, { t: m.t, phase: m.screen.phase, over: m.over, hiddenIn: m.player.hidden ?? null, flashlight: m.player.flashlight, roomLit: m.lit.includes(J.room),
+                faultsBroken: m.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code), player: [round(b.x), round(b.z)], eye: round(b.eye), yaw: round(b.yaw, 3), pitch: round(b.pitch, 3),
+                creaturesAwake: m.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, room: c.room, metres: round(Math.hypot(c.x - b.x, c.z - b.z), 1) })) });
+            }
+          }
+        }
         o.ok = o.flashlightOff && o.flashlightOn && parts.every((p) => ['off', 'on'].every((k) => ['1m', 'stand'].every((at) => o.parts[p.id][k][at].fair)));
         return o;
       } finally { errors.push(...P.errors.map((e) => `${code}: ${e}`)); await P.close(); }
@@ -219,6 +256,6 @@ export async function run(ctx, opt = {}) {
       console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}  ${JSON.stringify(measured)}`);
     }
   }
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: AFTER, errors: [...new Set(errors)].slice(0, 8),
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: AFTER, fromInside: typeof opt.at === 'string' ? Object.fromEntries(results.map((x) => [x.code, x.r.fromInside ?? { error: x.r.error ?? 'not reached' }])) : undefined, errors: [...new Set(errors)].slice(0, 8),
     measure: 'mine, not the kit\'s: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part\'s own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean' } };
 }

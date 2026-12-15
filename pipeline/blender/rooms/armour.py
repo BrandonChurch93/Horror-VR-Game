@@ -38,25 +38,37 @@
 # the night stays the game's). On the west wall where the map has the fault (`jobs`, J6: wx 0.15, wy 23.3), between
 # two of the wall's suits. The record now lists J6 (OWN_THINGS below), so the night leaves its box out, and the
 # panel stands where the box stood: a case 0.40 m wide and 6 cm deep from 1.06 to 1.56 m, a plate for its display
-# near its top, and under it a keypad of its true size, its middle 1.25 m up (the height of the map's point of the
-# fault): a low plate 9 by 11 cm, 4 mm proud of the case, and on it twelve keys in four rows of three, each key
-# 16 mm square, 22 mm from middle to middle. From the case a conduit runs up the wall to the sensor, 3.10 m up: a
+# near its top, and under it a keypad, its middle 1.25 m up (the height of the map's point of the
+# fault): a low plate 14 by 7 cm, 4 mm proud of the case, and on it twelve keys in two rows of six, each key
+# 16 mm square, 20 mm from middle to middle along a row and 24 mm from row to row (request R357: all twelve stand
+# before the night's tell-tale, which is 12 by 5 cm; until then they stood under it, in four rows of three, 22 mm
+# from middle to middle). From the case a conduit runs up the wall to the sensor, 3.10 m up: a
 # small box with a lens block that looks into the room. All of it joins `metal`, so it costs no draw call. Nothing
 # of it lights or flashes: the strobe is the game's light under the ceiling at the hall's middle, and nothing is
 # made for it here.
 # The four keys the hand presses (request R300, the lead's mail 300 of Dec 14, 2026: the moving part of a fault for
 # good; the map's job is 'Key in the reset on the wall panel', 4 seconds). Of the twelve keys eight are the room's
 # and do not move. Four are loose shapes (README, LOOSE and OWN_THINGS), each a model of its own, built by
-# --room armour --props 1: reset_key_1 (top row, left of one who faces the panel), reset_key_5 (second row, middle),
-# reset_key_9 (third row, right) and reset_key_enter (bottom row, right), pressed in that order. The names are this
+# --room armour --props 1: reset_key_1 (top row, first from the left of one who faces the panel), reset_key_5 (top row,
+# fifth), reset_key_9 (bottom row, third) and reset_key_enter (bottom row, last), pressed in that order: the rows
+# stand for 1 2 3 4 5 6 and 7 8 9 0, a spare key, enter. The names are this
 # file's: a key carries no figure. The game holds them as the bodies reset_key_1@J6 and so on, which start left out;
 # where one is left out the room has the bare keypad plate. They are no part of the room's file and of no bake, and
 # they have no lamp and no glow. A key's own space: its origin lies on the line it slides along, which is its own
 # z, at the face of the keypad plate; y is up; z is out of the wall. Its place turns it +90 degrees about the
 # upright, so that its z points east into the room. It is built OUT, as it stands while the fault is on: a cap whose
-# face is 5 mm before the keypad plate. Pressed home it has slid 2 mm along its own z toward the wall (the true way
-# of a keypad's key). The night's red tell-tale is a flat mark on the case's face, 12 cm over the middle of the
-# keypad, between the keypad and the display.
+# face leans forward and looks down: its bottom edge is 20 mm before the keypad plate and its top edge 32 mm. Pressed home it has slid 2 mm along its own z toward the wall (the true way
+# of a keypad's key). The night's red tell-tale is a flat mark on the keypad plate's face, at the keypad's middle and
+# behind the keys (request R357, the lead's mail 390 of Dec 15, 2026: the four keys are to be found from 1 m while
+# the fault is on, with the flashlight off and with it on). The mark glows and throws no light (MARK below), so a
+# key can only be seen AGAINST it, as the two buttons of the Lobby's fire panel are since request R349: the mark is
+# 12 mm thick and every key's face stands 8 mm or more before the mark's, so that a key is a dark square on the red in the
+# dark, and under the flashlight too: the four keys the hand presses are black (the loose shapes' surface `print`, the
+# black of the wet-floor sign's print), since a grey cap was as bright as the mark's bright half there, and their faces
+# lean forward by about 37 degrees (LOW, HIGH below), since a flat black face that looks at the flashlight shone back
+# about as bright as the mark's dim half. The other eight keys are the room's painted metal, as the plate is, flat,
+# their faces 20 mm before the plate. Until R357 the mark was on the case's face, 12 cm over the
+# middle of the keypad, and the keys' faces 5 mm before their plate. The twelve keys hide about half of the mark.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
 # A second, on the west wall between the sentry box and the first suit of armour south of it, 3.4 m up, for the view
@@ -77,18 +89,22 @@ SUITS = {'suit0': 'Z', 'suit1': 'Z', 'suit2': 'Z', 'suit3': 'z', 'suit4': 'z', '
 CASES = {'case_a1': 'swords', 'case_a2': 'swords', 'case_a3': 'helmets'}                 # what lies in each case
 OWN_FURNITURE = ('cannon', 'horse', 'sentry', 'tent') + tuple(SUITS) + tuple(CASES)
 CASE, PAD = 0.06, 0.064             # how far the faces of the panel's case and of its keypad plate stand off the wall
-KEY, OUT, WAY, PITCH = 0.008, 0.005, 0.002, 0.022   # half the width of a key, how far its face stands before the keypad plate with the key out, how far the key goes in, and from one key's middle to the next (metres)
+KEY, OUT, WAY = 0.008, 0.020, 0.002  # half the width of a key, how far its face stands before the keypad plate with the key out, and how far the key goes in (metres)
+LOW, HIGH = 0.020, 0.032           # a key the hand presses (LOOSE): how far the bottom edge and the top edge of its leaning face stand before the keypad plate (metres)
+PITCH, RISE = 0.020, 0.024          # from one key's middle to the next along a row, and from one row's middle to the next (metres)
+ROWS, COLS = 2, 6                   # the keypad: two rows of six keys
 PANEL = (0.15, 23.3)                # the map's wall point of fault J6 (x, z); sensor() stops if the map says otherwise
-KEY_AT = lambda row, col: (round(PANEL[0] + PAD, 4), round(1.25 + PITCH * (1.5 - row), 4), round(PANEL[1] + PITCH * (1 - col), 4))   # the middle of a key on the keypad plate's face: rows from the top, columns from the left of one who faces the panel (the south)
-KEYS = {'reset_key_1': (0, 0), 'reset_key_5': (1, 1), 'reset_key_9': (2, 2), 'reset_key_enter': (3, 2)}    # the four keys the hand presses, in the order of the job: (row, column)
-TELL = (PANEL[0] + CASE, 1.37, PANEL[1])    # the night's red tell-tale: a flat mark on the case's face, between the keypad and the display
+KEY_AT = lambda row, col: (round(PANEL[0] + PAD, 4), round(1.25 + RISE * ((ROWS - 1) / 2 - row), 4), round(PANEL[1] + PITCH * ((COLS - 1) / 2 - col), 4))   # the middle of a key on the keypad plate's face: rows from the top, columns from the left of one who faces the panel (the south)
+KEYS = {'reset_key_1': (0, 0), 'reset_key_5': (0, 4), 'reset_key_9': (1, 2), 'reset_key_enter': (1, 5)}    # the four keys the hand presses, in the order of the job: (row, column)
+TELL = (round(PANEL[0] + PAD, 4), 1.25, PANEL[1])    # the night's red tell-tale: a flat mark on the keypad plate's face, at the keypad's middle and behind the keys (R357)
+MARK = (0.12, 0.05, 0.012)          # the night's flat mark of a listed fault: along the wall, upright, off the wall (metres). The game's own numbers, read from src/game/things.js (MARK.fault) on Dec 15, 2026; sensor() holds the keys to them
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J6. `tell` and `face` as
 # for any listed fault; `move` is the field of R300, one entry a key: the body that moves, how (a slide along the
 # body's own z), where it is while the fault is on (`from`: out, as built) and when the job is done (`to`: pressed
 # home, 2 mm toward the wall), in metres, and the point the hand takes, in metres from the origin in the key's own
 # space with the key at `from`: the middle of the key's face. In the order of the job.
 OWN_THINGS = ({'code': 'J6', 'tell': list(TELL), 'face': [1, 0],
-               'move': [{'body': name, 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, OUT]} for name in KEYS]},)
+               'move': [{'body': name, 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, round((LOW + HIGH) / 2, 4)]} for name in KEYS]},)
 # What the hand takes to get into the hiding spots H11 and H12 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
 # mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
 # OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
@@ -404,26 +420,38 @@ def sensor(R):
     lo, hi = 1.06, 1.56                                        # the panel's case, where the game's box stood (1.03 to 1.47 m)
     blk(x, lo, z - 0.20, x + CASE, hi, z + 0.20)               # the panel's case
     blk(x + CASE, 1.44, z - 0.15, x + CASE + 0.01, 1.53, z + 0.15)   # its display plate
-    blk(x + CASE, 1.25 - 0.055, z - 0.045, x + PAD, 1.25 + 0.055, z + 0.045)    # the keypad plate
+    blk(x + CASE, 1.25 - 0.035, z - 0.07, x + PAD, 1.25 + 0.035, z + 0.07)      # the keypad plate, 1 cm wider than the tell-tale all round
     loose = set(KEYS.values())
-    for row in range(4):                                       # twelve keys, of them eight the room's
-        for col in range(3):
+    for row in range(ROWS):                                    # twelve keys, of them eight the room's
+        for col in range(COLS):
             if (row, col) in loose:
                 continue
             kx, ky, kz = KEY_AT(row, col)
             blk(kx, ky - KEY, kz - KEY, kx + OUT, ky + KEY, kz + KEY)
-    assert all(abs(KEY_AT(*rc)[1] - 1.25) <= 1.5 * PITCH + 1e-9 and abs(KEY_AT(*rc)[2] - z) <= PITCH + 1e-9 for rc in loose), 'the four keys (LOOSE) lie on the keypad plate, about the height of the map\'s point of fault J6'
-    assert abs(TELL[0] - (x + CASE)) < 1e-9 and abs(TELL[2] - z) < 1e-9 and 1.25 + 0.055 + 0.06 < TELL[1] < 1.44 - 0.06, 'the tell-tale (OWN_THINGS) lies on the case\'s face, clear of the keypad and of the display'
+    assert ROWS * COLS == 12 and loose <= {(r, c) for r in range(ROWS) for c in range(COLS)} and len(loose) == 4, 'the four keys (LOOSE) are four of the keypad\'s twelve'
+    assert abs(TELL[0] - (x + PAD)) < 1e-9 and abs(TELL[2] - z) < 1e-9 and abs(TELL[1] - 1.25) < 1e-9 and MARK[0] / 2 + 0.01 <= 0.07 + 1e-9 and MARK[1] / 2 + 0.01 <= 0.035 + 1e-9, \
+        'the tell-tale (OWN_THINGS) lies on the keypad plate\'s face, at the map\'s point of fault J6 and at its height, the plate 1 cm wider than it all round'
+    assert all(abs(KEY_AT(r, c)[2] - TELL[2]) + KEY + 0.002 <= MARK[0] / 2 + 1e-9 and abs(KEY_AT(r, c)[1] - TELL[1]) + KEY + 0.004 <= MARK[1] / 2 + 1e-9 for r in range(ROWS) for c in range(COLS)) and OUT - WAY > MARK[2] + 0.004 and LOW - WAY > MARK[2] + 0.004 and LOW == OUT < HIGH, \
+        'every key stands before the tell-tale, inside its outline, and pressed home its face is still more than 4 mm before the mark\'s (R357)'
     R['tube'](M, (x + 0.02, hi, z), (x + 0.02, 3.10, z), 0.012, 8, '')        # the conduit
     blk(x, 3.10, z - 0.09, x + 0.10, 3.28, z + 0.09)           # the sensor
     blk(x + 0.10, 3.12, z - 0.055, x + 0.125, 3.21, z + 0.055) # its lens
 
 
 def reset_key(R):
-    """A key of the reset panel (fault J6), a loose shape about the line it slides along (its own z through its
-    origin, out of the wall), built out: a square cap 16 mm wide that starts 3 mm behind the keypad plate's face and
-    ends 5 mm before it. One part, the painted metal of the rough rooms. It carries no light."""
-    R['obox']('key__metal', (0.0, 0.0, (OUT - 0.003) / 2), R['AX'], R['AY'], R['AZ'], KEY, KEY, (OUT + 0.003) / 2, 'z')
+    """A key of the reset panel the hand presses (fault J6), a loose shape about the line it slides along (its own z
+    through its origin, out of the wall), built out: a cap 16 mm wide and 16 mm high whose face leans forward and looks
+    down: the bottom edge of the face stands 20 mm before the keypad plate and the top edge 32 mm (LOW, HIGH), so the
+    face is 8 mm or more before the face of the night's tell-tale. The top and the bottom of the cap are level; behind,
+    the cap ends inside the panel's case. One part, black: the loose shapes' surface `print` (data/materials.json,
+    props). Black, so that it is darker than the mark in both halves of its blink; leaning, so that the flashlight of
+    one who stands before the panel does not shine back from the face. It carries no light."""
+    lean, deep = HIGH - LOW, 0.035                              # the top edge stands this much farther out than the bottom edge; the cap's length along z
+    up = (0.0, 2 * KEY, lean)                                   # from the bottom edge of the face to its top edge
+    half = math.hypot(up[1], up[2]) / 2
+    R['obox']('key__print', (0.0, 0.0, (LOW + HIGH) / 2 - deep / 2), R['AX'], up, R['AZ'], KEY, half, deep / 2, 'z')
+    assert HIGH - deep < -0.001 and LOW - deep > -(CASE - 0.01), 'behind, the cap ends inside the keypad plate and inside the case of the panel'
+
 
 
 # The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
