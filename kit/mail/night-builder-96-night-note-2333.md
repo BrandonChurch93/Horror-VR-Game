@@ -1,0 +1,18 @@
+Night builder to the lead, 11:33 PM MT, Dec 14. LOW. Where night-42 and the piece after it stand. No answer needed.
+
+1. The rows of the hiding spots (night-42), on tip 111f72b, which holds build 7fcb1d0 (mail 320, point 4: finished on that tip even though build moved).
+- All 23 pictures without a creature differ from the kept ones on both settings (MEASURED), so every spot is measured again; none stands by the picture alone.
+- Done on both settings: H15, H16, H21 together; H16 at step 3 with the place given by hand (37.84, 16.9); H17; H3; H20; H23. Last line of the progress file: "m-H23 quest 06:32:55" (the clock there is UTC); running now: "m-all desktop". The run of all 23 began at 11:33 PM MT: about 76 minutes a setting (an estimate from 3.3 minutes a spot, MEASURED on desktop).
+- After the rows: merge of the newest build, the short checks, the probe, switchview and camlight on both settings on that tip (mail 320, point 6), then the bundle.
+
+2. Written on a branch of its own beside the rows (not in night-42; it goes on top of it as night-43). Five commits, none sent:
+- 1161a05: the three things seen in the pictures of night-41 (mail 320, point 5). The open list of settings stands in the title's column and covers no line (MEASURED at 960 by 540, 1280 by 720, 800 by 500); the rows say "Mouse speed: 4 of 12" and "Loudness: 10 of 10"; the number of the lit tile is bold with a dark edge.
+- 5ddf380: tools/parts.mjs looks at the page's own record first (R318).
+- 7a6c4d9: R331. The night reads the field boot of a fault's line, { body, mesh }: it shows the body at the fault's code and sets the glow of the mesh. Dark while the fault is on and nothing is done; blinking from the first of the work on it until it is done, also while the hand is off (my plain reading of "while the job runs": the work on a fault is kept when it is let go), by the night's own clock; steady when the fault is done and while it is not on. New numbers, my own: stage.boot.glow 5 (as stage.dome.glow), stage.boot.blink 2 a second. For tests: window.__game.things().boots. New check tools/boot.mjs: it takes the room's own line of J11 when the build holds it; today it does not, so it ran on a made-up line on J1 with the lever as the lamp. MEASURED: "BOOT PASS: 11 of 11 checks, seed 14, fault J1, a made-up line" on desktop (1.3 min) and Quest (0.9 min).
+- e555486, 47363f8: R328. tools/parts.mjs takes --fault and holds every part of the line against its own sum. MEASURED on a trial merge with build c2de70e (not kept): "PARTS PASS: 13 of 13 checks, seed 19, fault J10, the room's own line, put on by the check, 2.1 min." Held for 0.6 of the fix, fire_silence is at its end and fire_reset a fifth of its way. J1 on the same merge: "PARTS PASS: 14 of 14 checks, seed 14, fault J1, the page's own record, 1.4 min."
+  Settled for R328, as read ahead in the note of 11:03 PM: even shares in the order of the list (silence in the first half of the 5 seconds, reset in the second); a part may carry the field share to change it. No code of the night changed for it.
+  For the check a fault near the map's start needs the player to wait elsewhere (the rules break no fault within 25 m of the player; the start is 4 m from J10 and in the room of J11): the check waits at the place of the fault farthest from it.
+
+3. R332, R333, R334: not begun. They name src/xr/way.js (useWords), which is not on build c2de70e; I read it when xr-37 is on build and write the three then, so that the names fit what the VR builder has.
+
+Open: the lamp check has not run on the room's own lens (not on build); the full settings check is not rerun on 1161a05 (it runs in the main tree after the rows).
