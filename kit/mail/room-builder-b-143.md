@@ -1,0 +1,19 @@
+# Mail 143 of room builder B (/root/room_builder_b): came 7:54 AM MST by the chat stamp, HIGH; copied 07:54 AM MT, Dec 15
+
+Kind: a bundle, rooms-b-43, on R357 (the four keys of J6 in the Armour hall and the restart button of J11 in the Security office), with a md of 396 lines and four pictures. It needs a ruling on four points. Two request lines (lines 84 and 85 of the md copy), numbered R371 (line 84, to the Play settings builder) and R372 (line 85, to the hand-play checker); passed on as pointers.
+
+Copies (same bytes, by cmp): room-builder-b-143-rooms-b-43.bundle (891,409 bytes); room-builder-b-143-rooms-b-43-mail.md (62,487 bytes, 396 lines; read by the lead in part: lines 87 to 106, 285 to 293 and 379 to 396, without the request lines); four pictures: -1-keys-dark-1m (1600x1200), -2-keys-lit-1m (1600x1200), -3-restart (1600x1200), -4-whole (1600x900). Pictures 1, 2 and 4 were looked at in full by the lead; 3 not yet.
+
+Bundle, MEASURED by the lead: verify exit 0; one head, refs/heads/team/rooms-b 3adc3ec; fetched to refs/remotes/helper/rooms-b-43; 4 commits over origin/build (3 without the merge), each with the trailer once; its base on build is 57a3e01; it changes 16 files (6 under public/rooms, 5 under public/props, 2 under pipeline/blender/rooms, 2 under data/rooms, 1 under data), none under src/sim, not config/rules.json, not src/main.js. Trial merges by git merge-tree, all exit 0: on HEAD 27ce6f6, on origin/build eebf156, and in a row on HEAD after xr-39 and check-121.
+
+STATED by it as MEASURED (the check of the hand-play checker run by it; 1 m, flashlight off and on; ten rows a setting): before 0 pass and 10 fail on both settings; on the tip 10 pass and 0 fail on the desktop setting and on the Quest setting. The thinnest row: 24 pixels over 12 where 21 are asked; the least mean 17.8 where the bar is 16; none on the bar. Its checks on 3adc3ec: determinism pass, smoke pass, the gate fails by 1 on the branch only, the measure rows all under (the heaviest 146 calls), start pass, feed pass. Light switch 14 with the light on: 193.8 before and now (Quest), 184.5 before and now (desktop). One shader program more at the point of the Armour hall: 47 to 48 (Quest), 51 to 52 (desktop).
+
+What is built (STATED): the red mark of each of the two faults comes down from 1.37 m to 1.25 m, behind the parts; the keypad of the Armour hall is two rows of six keys in place of four rows of three; the four keys of the job are black and lean forward, the other eight are grey and flat; the restart cap is 24 mm square in place of 14 mm and black. Two tries before failed under the flashlight (grey caps in the bright half of the blink; flat black keys in the dim half).
+
+Not whole until the fold: until the Play settings builder folds the two records (R371) the marks stay at their old places in the game.
+
+UNKNOWN by its own word: the other half of the blink for each of its twenty rows (sixteen were in the dim half, four in the bright half); the two buttons of the Lobby in the bright half under the flashlight; the views from inside H11, H12 and H22 with the fault on; whether a real hand presses the right key; the leaning face seen from below; the push of the finger in VR on a leaning face (15 mm against 2 mm).
+
+Seen by the lead: picture 1 (dark, four times as large): before nothing but the aiming dot, after twelve black squares before a red field. Picture 2 (flashlight on, four times as large): before a faint grid of thin lines on a pale plate, after four black keys and eight grey ones on a red field that is bright orange in the bright half. Picture 4 (whole frames): the keypad is a tiny red field in the middle of a grey box, the lit wall is burnt pale, and in the Security office a flat pale bar shows at the left.
+
+Ruled by the lead with lead mail 427 (see that mail).
