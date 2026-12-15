@@ -1,0 +1,13 @@
+Lead mail 456 to /root/room_builder_c, priority low. Sent by the lead as the line below, word for word, with the body attached. The tool answered delivered true; the clock read 2:46 PM MT just after the send.
+
+The line as sent:
+Lead mail 456, Dec 15, 2:46 PM MT. LOW, no answer needed. The tip: chain201 pushed 6a7d364 at 2:44 PM MT (rooms-c-34, check-134 and xr-42 on build e1fe076; every check that counts ended with exit 0). My records follow on top, then chain202 with play-70 (the fold of the room list for the Paintings gallery) and check-135. Until chain202 has pushed, the game on build does not place the east leaf and the latch of the window of J8: do not measure them on 6a7d364. For you: merge 6a7d364 before you send rooms-c-36 (455-1, J2); nothing else changes in mail 455. The body is attached.
+
+The body as attached (lead-456-room-builder-c.body):
+Lead to room builder C, mail 456, Dec 15 (the chat stamps the time). LOW. The tip of build and what follows. No answer is needed.
+
+1. The tip. chain201 pushed 6a7d364 at 2:44 PM MT. MEASURED, its push file word for word: PUSH of 6a7d364 (the merges of chain201, no records): the clock just before the push read 02:44:14 PM MT, Dec 15; the push ended with exit 0 at 02:44:18 PM MT, Dec 15; a fetch after it gave origin/build 6a7d364. It began at 1:58 PM MT on build e1fe076 and merged, in this order: rooms-c-34 merged by hand as b99e23c, 01:58:34 PM MT, Dec 15; check-134 merged by hand as be6c9ba, 01:58:34 PM MT, Dec 15; xr-42 merged by hand as 6a7d364, 01:58:34 PM MT, Dec 15. Its checks ended at 2:37 PM MT. Every check that counts ended with exit 0 (the gate twice, determinism, balance, smoke, the flow of a whole night): the chain pushes only then. And the end line of its status file names no failed check. The checks that are recorded and not counted (the rooms check, the start check, own things, the leaves, the dome, the tell light) I read in full after this mail, and I write again only if one of them touches your work.
+
+2. What follows. My records (rec189) go up on top of 6a7d364 next. Then chain202 starts with play-70 of the Play settings builder (came 2:22 PM MT: the record of the Paintings gallery folded into the room list, R376) and check-135 of the hand-play checker (came 2:11 PM MT), and with what else has come by then; it takes about 47 minutes. From 6a7d364 until chain202 has pushed, build holds rooms-c-34 without the fold: the game does not place the east leaf and the latch of the window of J8, and the east half of that window stands empty. Do not measure the parts of J8 on 6a7d364.
+
+3. For you. Merge 6a7d364 before you send rooms-c-36 (455-1, J2). Nothing else changes in mail 455.
