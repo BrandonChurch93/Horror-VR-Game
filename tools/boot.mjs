@@ -101,7 +101,7 @@ try {
     tick(); return true;
   });
   const watched = () => G(() => { const w = window.__watch; w.on = false; return w.rows; });
-  const litAt = (t) => (Math.floor(t * BT.blink * 2) % 2 === 0 ? 1 : 0);      // this check's own sum
+  const litAt = (t, blink = BT.blink) => (Math.floor(t * blink * 2) % 2 === 0 ? 1 : 0);      // this check's own sum
   const steady = (b) => !!b && b.found && b.shown && b.lit === 1 && b.strength === BT.glow;
 
   // ---- 1. at the title, and in the night before the fault: steady
@@ -146,13 +146,30 @@ try {
   const begun = await until((c) => window.__game.night().faults.find((q) => q.code === c).worked > 0, CODE, 3);
   await P.up('KeyE');
   await watch(); await P.pass(5);
-  const w3 = await watched(), s3 = await state(), worked3 = s3.faults[0].worked / secs;
-  const wrong = w3.filter((r) => r[1] !== litAt(r[0]) || r[2] !== BT.glow * r[1]), flips = w3.filter((r, i) => i && r[1] !== w3[i - 1][1]).length, span = w3.length ? w3[w3.length - 1][0] - w3[0][0] : 0;
+  let w3 = await watched(), slowed = null;
+  const s3 = await state(), worked3 = s3.faults[0].worked / secs;
+  const flipsOf = (w) => w.filter((r, i) => i && r[1] !== w[i - 1][1]).length, spanOf = (w) => (w.length ? w[w.length - 1][0] - w[0][0] : 0);
+  // A machine that draws a picture a second or slower lets a whole second of the night go by between two pictures (the clock
+  // takes no more than that for one picture), and a lamp that blinks a whole number of times a second then shows the same in
+  // every picture. Where that is so (no picture wrong, fewer than three changes, the pictures on the average no nearer than half a blink), the number is
+  // set slower for the test (as --set does elsewhere: a test's number, set back after) and the lamp is watched again by the
+  // same sum; the line says so.
+  if (w3.length >= 2 && flipsOf(w3) < 3 && w3.every((r) => r[1] === litAt(r[0])) && spanOf(w3) / (w3.length - 1) >= 0.5 / BT.blink) {
+    const gap = spanOf(w3) / (w3.length - 1), blink = +(1 / (5 * gap)).toFixed(3);
+    if (await G((v) => window.__game.set('stage.boot.blink', v), blink)) {
+      await pictures(2); await watch(); await P.pass(Math.ceil(16 * gap));      // two pictures first: the lamp is set by the picture that follows the change
+      const again = await watched();
+      slowed = { why: `the machine drew a picture every ${+gap.toFixed(2)} s of the night, so ${BT.blink} blinks a second cannot show`, blinkForTheTest: blink, firstWatch: { pictures: w3.length, seconds: +spanOf(w3).toFixed(2), flips: flipsOf(w3) } };
+      w3 = again; await G((v) => window.__game.set('stage.boot.blink', v), BT.blink);
+    }
+  }
+  const blink3 = slowed ? slowed.blinkForTheTest : BT.blink;
+  const wrong = w3.filter((r) => r[1] !== litAt(r[0], blink3) || r[2] !== BT.glow * r[1]), flips = flipsOf(w3), span = spanOf(w3);
   say('once the work has begun the lamp blinks, also with the key let go: in every picture watched it is lit or dark as this check\'s own sum has it for that second of the night (stage.boot.blink times a second), and both were seen',
     reached && begun && worked3 > 0 && worked3 < 1 && s3.faults[0].fixedAt < 0 && w3.length >= 6 && wrong.length === 0 && flips >= 3 && w3.some((r) => r[1] === 1) && w3.some((r) => r[1] === 0),
-    { words, workedOfTheFix: +worked3.toFixed(3), picturesWatched: w3.length, secondsWatched: +span.toFixed(2), flips, wrong: wrong.slice(0, 5) });
+    { words, workedOfTheFix: +worked3.toFixed(3), picturesWatched: w3.length, secondsWatched: +span.toFixed(2), flips, wrong: wrong.slice(0, 5), ...(slowed ? { slowed } : {}) });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await until(() => window.__game.things().boots[0].lit === 1, null, 2); await shot(`3 ${CODE} the work begun, the lamp blinking (lit)`); }
-  record.states.begun = { worked: worked3, watched: w3.length, flips };
+  record.states.begun = { worked: worked3, watched: w3.length, flips, ...(slowed ? { slowed } : {}) };
 
   // ---- 4. fixed: steady again
   await reach();

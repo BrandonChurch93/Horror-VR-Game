@@ -82,12 +82,14 @@ const part = line.move[0], parts = line.move;
 // every part against this check's own sum, the work on the fault being `w` of the whole (1: not broken, or fixed): part i has
 // come k = (w - lo) / (hi - lo) of its way, held to 0 and 1, and its grip is where gripAt has it. A grip is held to a tenth of
 // the part's own way, and to 2 mm at the most (the button of a panel goes in 3 mm).
+// A grip that lies on the part's own axis does not move at all (the key of the case in Antiquities, turned by the fingers): it
+// is held to 1 mm, which is what the sum's own rounding to three places can come to.
 const wayOf = (p) => { const u = gripAt(p, p.from), v = gripAt(p, p.to); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); };
 // A part that goes back by itself (`back`: a button, a key) is in only while the hand is at the work (`working`) and the work
 // is in its share; at any other time it is at `from`.
 const sumAt = (w, working = false) => parts.map((p) => { const k = !p.back || (working && w < p.hi) ? Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo))) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
 const REST = parts.map((p) => (p.back ? 0 : 1)), anyBack = parts.some((p) => p.back);
-const allAt = (g, w, working = false) => Array.isArray(g) && g.length === parts.length && sumAt(w, working).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.min(2e-3, wayOf(parts[i]) / 10)));
+const allAt = (g, w, working = false) => Array.isArray(g) && g.length === parts.length && sumAt(w, working).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.max(1e-3, Math.min(2e-3, wayOf(parts[i]) / 10))));
 const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(6), value: +q.value.toFixed(5), at: r3(q.at) }));
 
 // the field in Node: what own.js takes and what it refuses
