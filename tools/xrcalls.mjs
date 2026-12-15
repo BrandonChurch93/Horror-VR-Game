@@ -11,6 +11,13 @@
 // (their shapes are not drawn; nothing else changes). MEASURE lines only: this tool has no bar and always ends with exit 0
 // unless it could not run. The result also goes to out/work/xrcalls.json.
 // What this cannot know: what the Quest's own browser counts or how long a draw call takes there. UNKNOWN until Brandon plays.
+// And the same two counts at the view at which the probe on the setting quest counts the most draw calls (the lead's mail 285
+// of Dec 14). The probe (src/core/probe.js) walks the fixed walk of config/measure.json and draws ONE flat view a picture; its
+// line BUDGET then works out a frame for two eyes (the view twice, the shadow maps once). out/measure-probe.json holds the walk
+// of 60 pictures a lap: the most draw calls at picture 46, worked out to 185 for two eyes. Here the emulated headset is stood
+// at that picture's own place and heading (probeView), the head at the probe's eye height, in the night as it starts, and the
+// picture for two eyes is counted as it is drawn: with the hands and the flashlight's shape, and with them left out.
+//   --picture 46 --frames 60    which picture of the probe's lap, of how many a lap
 //   --width 640 --height 320    the emulator's window (each eye half of it)
 //   --seed 1                    the night's number
 //   --head 1.7                  the height of the emulated head over the play space's floor, m
@@ -18,8 +25,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { probeView } from '../src/core/probe.js';
 
-const a = args({ width: 640, height: 320, seed: 1, head: 1.7 });
+const a = args({ width: 640, height: 320, seed: 1, head: 1.7, picture: 46, frames: 60 });
+const PROBE = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/measure.json'), 'utf8')).probe;
 const HEAD = +a.head, SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 const SHOW = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/showcase.json'), 'utf8'));
 const BUDGET = SHOW.tiers.quest.budget.calls;
@@ -77,6 +86,17 @@ try {
         H.controllers.left.quaternion.copy(H.quaternion); H.controllers.right.quaternion.copy(H.quaternion); }, deg);
       await after(2); out.round.push({ deg, ...(await both()) });
     }
+    // the probe's busiest view: the body stood at that picture's place, looking its way; the head at the probe's eye height
+    const v = probeView(PROBE, +a.picture, +a.frames), look = (v.yaw * 180) / Math.PI;
+    const stood = await xr(([x, z, deg, y]) => {
+      const H = window.__headset; H.position.set(0, y, 0); H.quaternion.set(0, 0, 0, 1);
+      H.controllers.left.position.set(-0.12, y - 0.2, -0.5); H.controllers.right.position.set(0.12, y - 0.2, -0.5);
+      H.controllers.left.quaternion.set(0, 0, 0, 1); H.controllers.right.quaternion.set(0, 0, 0, 1);
+      return window.__gameXR.place(x, z, deg);
+    }, [v.pos[0], v.pos[2], look, PROBE.eye]);
+    if (!stood) out.probe = { picture: +a.picture, frames: +a.frames, at: [v.pos[0], v.pos[2]], look, stood: false };
+    else { await after(3); const q = await both(), s2 = await xr(() => window.__gameXR.state());
+      out.probe = { picture: +a.picture, frames: +a.frames, at: [v.pos[0], v.pos[2]], look, eye: PROBE.eye, stood: true, body: [s2.game.x, s2.game.z], ...q }; }
   }
 } catch (e) { stopped = `the tool stopped: ${String(e?.message ?? e).split('\n')[0]}`; }
 await browser.close(); await site.close();
@@ -85,6 +105,8 @@ const line = (name, q) => measure(`${name}: ${q.shown.calls} draw calls with the
 if (out.title) line(`the title, one picture for two eyes (setting ${out.title.tier}, both hands shown: ${out.title.hands})`, out.title);
 if (out.start) line(`the start of the night, one picture for two eyes (setting ${out.start.tier}, both hands shown: ${out.start.hands}, the flashlight ${out.start.torch ? 'on' : 'off'})`, out.start);
 for (const q of out.round ?? []) line(`the same place, the head turned ${q.deg} degrees`, q);
+if (out.probe?.stood) line(`the view of picture ${out.probe.picture} of the probe's lap of ${out.probe.frames} (the body at ${out.probe.body.map((v) => +v.toFixed(2)).join(', ')} on the map, looking ${+out.probe.look.toFixed(1)} degrees, the head at ${out.probe.eye} m), in the night as it starts, one picture for two eyes (the flashlight ${out.probe.torch ? 'on' : 'off'})`, out.probe);
+else if (out.probe) measure(`the view of picture ${out.probe.picture} of the probe's lap of ${out.probe.frames}: the game did not let the body stand at ${out.probe.at.map((v) => +v.toFixed(2)).join(', ')}`);
 if (stopped) console.log(`NOT RUN TO ITS END  ${stopped}`);
 if (errors.length) console.log(`PAGE ERRORS  ${errors.slice(0, 3).join(' | ')}`);
 out.measures = measures; out.stopped = stopped; out.errors = errors; out.seconds = Math.round((Date.now() - T0) / 1000);
