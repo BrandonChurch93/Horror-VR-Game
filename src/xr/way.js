@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
+import ROOMS from '../../data/rooms.json';
 
 // Hiding by hand (the lead's mail 249 of Dec 14, the rough pass of Phase 5).
 //
@@ -24,7 +25,8 @@ import { XR } from './numbers.js';
 // WHAT IS DRAWN is a plain shape of my own, in the headset only: a small leaf or cloth with an amber bar at its edge,
 // standing where the map puts the face of the piece (below), and inside a bar in front of the player, drawn over the
 // spot's dark. They are stand-ins. The room's own door or cloth, and the place and height of what a hand takes at each
-// spot, are asked for (R302); until they are in the room's record the edge stands:
+// spot, are asked for (R302). Where the room's record gives the place (`grip`, R354, below) the edge stands there, and
+// the plain leaf or cloth hangs from it. Until a record gives it the edge stands:
 //   outside   on the line from the spot's way in to the spot, `way.in` m from the way in (MEASURED on data/map.json,
 //             Dec 14: at 21 of the 23 spots the face of the piece the spot is in is 0.5 m from the way in along that
 //             line; the two others are in round pieces), `way.high` m over the floor, and for a spot one gets under
@@ -37,6 +39,22 @@ import { XR } from './numbers.js';
 // Numbers: `way` in numbers.js. Keyboard and mouse know nothing of this file.
 
 const AMBER = 0xe6a23c, GREY = 0x8a8f96, GREEN = 0x58c070, CLOTH = 0x5d6470;
+
+// (R354, room builder B with rooms-b-41; asked as R302) Where a room's record says what a hand takes at a spot, the edge stands
+// there and not at the stand-in place: a line `{ "code": "H22", "grip": [x, up, z] }` in the room's `own_things`
+// (data/rooms.json, the file the page holds already; map metres: x east, up from the floor, z south, as the record's `tell`).
+// Read here from the record itself: the night's ownThings() keeps a spot's code and kind and no more, and needs no more.
+// A page that draws the plain grey-box everywhere (?rooms=0) keeps the stand-in places. A grip further than `way.far` from
+// the line between its spot and the spot's way in, on the map, is a slip of the record and is left out (and named in state(),
+// for the check).
+const GRIPS = new Map(), REFUSED = [];
+if (!(typeof location !== 'undefined' && new URLSearchParams(location.search).get('rooms') === '0')) {
+  for (const [room, rec] of Object.entries(ROOMS ?? {})) for (const l of rec?.own_things ?? []) {
+    if (typeof l?.code !== 'string' || l.grip === undefined) continue;
+    if (Array.isArray(l.grip) && l.grip.length === 3 && l.grip.every(Number.isFinite) && !GRIPS.has(l.code)) GRIPS.set(l.code, { room, at: l.grip.slice() });
+    else REFUSED.push({ room, code: l.code, why: GRIPS.has(l.code) ? 'listed twice' : '`grip` is not [x, up, z]' });
+  }
+}
 
 export function makeWay({ scene, game, lookOut }) {
   const gb = game.body, W = XR.way;
@@ -65,6 +83,15 @@ export function makeWay({ scene, game, lookOut }) {
       const d = Math.hypot(h.ex - h.x, h.ez - h.z) || 1, ox = (h.ex - h.x) / d, oz = (h.ez - h.z) / d;      // from the spot toward the way in
       const lx = -oz, lz = ox;                                                                             // the left of one who faces the spot
       const px = h.ex - ox * Math.min(W.in, d * 0.9), pz = h.ez - oz * Math.min(W.in, d * 0.9);
+      const g = gripOf(h);
+      if (g) {
+        // the room's own place for the hand: the free edge of the plain leaf or cloth is there. Off the spot's middle line (the
+        // line from the way in to the spot) the leaf or cloth reaches from it toward that line, over the opening; on the line
+        // (within `way.onLine`) it lies to the side away from the hand that uses, as the stand-in's does
+        const off = (g[0] - px) * lx + (g[2] - pz) * lz, on = Math.abs(off) <= W.onLine, sd = on ? s : kind === 'soft' ? -Math.sign(off) : Math.sign(off), rest = [g[0], g[1], g[2]];
+        const mid = kind === 'shut' ? [g[0] - lx * sd * W.aside, g[1], g[2] - lz * sd * W.aside] : kind === 'soft' ? [g[0] + lx * sd * W.aside, g[1], g[2] + lz * sd * W.aside] : rest;
+        return { kind, rest, way: kind === 'shut' ? [ox, 0, oz] : kind === 'soft' ? [lx * sd, 0, lz * sd] : null, need: kind === 'take' ? 0 : W.pull, mid, out2: [ox, oz], left2: [lx * sd, lz * sd], given: true };
+      }
       const y = kind === 'take' && h.posture !== 'stand' ? Math.max(W.least, Math.min(W.high, (h.roof ?? h.eye - W.hem))) : W.high;
       if (kind === 'shut') return { kind, rest: [px + lx * s * W.aside, y, pz + lz * s * W.aside], way: [ox, 0, oz], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
       if (kind === 'soft') return { kind, rest: [px - lx * s * W.aside, y, pz - lz * s * W.aside], way: [lx * s, 0, lz * s], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
@@ -77,6 +104,13 @@ export function makeWay({ scene, game, lookOut }) {
     if (kind === 'soft') return { kind, rest, way: [lx * s, 0, lz * s], need: I.push, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
     return { kind, rest, way: null, need: 0, mid: rest, out2: [dx, dz], left2: [lx * s, lz * s] };
   }
+  // the room's place for the hand at spot h, or null (none given; or given further than `way.far` from the line between the
+  // spot and its way in, on the map)
+  const gripOf = (h) => {
+    const g = GRIPS.get(h.code); if (!g) return null;
+    const dx = h.ex - h.x, dz = h.ez - h.z, l2 = dx * dx + dz * dz, u = l2 > 0 ? Math.max(0, Math.min(1, ((g.at[0] - h.x) * dx + (g.at[2] - h.z) * dz) / l2)) : 0;
+    return Math.hypot(g.at[0] - h.x - dx * u, g.at[2] - h.z - dz * u) <= W.far ? g.at : null;
+  };
   const at = (c, d = c.d) => (c.way ? [c.rest[0] + c.way[0] * d, c.rest[1], c.rest[2] + c.way[2] * d] : c.rest);
 
   // the edge in play: of the spot the game has in front of the body (in), or of the spot the body is in (out)
@@ -174,9 +208,12 @@ export function makeWay({ scene, game, lookOut }) {
   };
 
   // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
-  const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
-  const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last,
+  const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, given: !!c.given, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
+  // grips: the spots whose place for the hand is the room's (R354): code -> [x, up, z]; refused: lines left out, and why
+  const grips = () => ({ given: Object.fromEntries(gb.hides.filter((h) => gripOf(h)).map((h) => [h.code, [...gripOf(h)]])),
+    refused: [...REFUSED, ...gb.hides.filter((h) => GRIPS.has(h.code) && !gripOf(h)).map((h) => ({ room: GRIPS.get(h.code).room, code: h.code, why: `further than ${W.far} m from the line between the spot and its way in` }))] });
+  const state = () => ({ on: W.on, shown: group.visible, cur: tell(cur), drawn: tell(shown), near, pulses, last, grips: grips(),
     panel: panel.visible ? { at: panel.position.toArray(), turn: (panel.rotation.y * 180) / Math.PI, wide: panel.scale.x } : null,
     bar: bar.visible ? bar.position.toArray() : null, inner: inner.visible ? inner.position.toArray() : null });
-  return { claims, step, holds, frame, hide, useWords, edgeOf, state, group };
+  return { claims, step, holds, frame, hide, useWords, edgeOf, grips, state, group };
 }
