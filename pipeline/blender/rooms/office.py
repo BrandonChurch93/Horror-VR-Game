@@ -28,6 +28,23 @@ MOULDINGS = ('skirting', 'surround')
 # hiding spot H22 looks at (the lockers look north; the door to the lobby lies far to the right of that view).
 LAMPS = [{'kind': 'night', 'door': 'D20'}]
 OWN_FURNITURE = ('desk', 'office_lockers', 'kettle', 'recorder')
+FRONT = 36.188                     # the plane of the fronts of the rack's units (the map's outline of the rack ends at 36.2); recorder() stops if the map says otherwise
+RESTART = (25.4, 1.25, FRONT)      # where the line the restart button slides along meets the recorder's front (x, height, z)
+LAMP = (25.44, 1.25, FRONT)        # the middle of the foot of the recorder's small light, on the recorder's front, 4 cm to the right of the button for one who faces the rack
+CAP, OUT, WAY = 0.007, 0.005, 0.002     # half the width of the button's cap, how far its face stands before the recorder's front with the button out, and how far the button goes in (metres)
+LENS = 0.003                       # how far the small light's lens stands before the recorder's front
+TELL = (25.4, 1.37, FRONT)         # the night's red tell-tale: a flat mark on the recorder's front, 12 cm over the button
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J11. `tell` and `face` as
+# for any listed fault; `move` is the field of R300, one entry: the body that moves, how (a slide along the body's own
+# z), where it is while the fault is on (`from`: out, as built) and when the job is done (`to`: pressed home, 2 mm
+# into the recorder), in metres, and the point the hand takes, in metres from the origin in the button's own space
+# with the button at `from`: the middle of the cap's face. `boot` is the field of the light that shows the boot
+# (request R331, the lead's mail 331 of Dec 14, 2026): the body that is the recorder's small light and the one mesh
+# of it that the night lets glow. The room gives the shape only; when it glows, how strongly and in what colour is
+# the night's, as with the dome of the roller door alarm (R292).
+OWN_THINGS = ({'code': 'J11', 'tell': list(TELL), 'face': [0, 1],
+               'move': [{'body': 'recorder_restart', 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, OUT]}],
+               'boot': {'body': 'recorder_lamp', 'mesh': 'recorder_lamp__lens__signyellow'}},)
 OWN = {'desk': 'rough', 'lockers': 'rough', 'shelf': 'rough', 'recorder': 'rough'}
 
 UP = (0.0, 1.0, 0.0)
@@ -366,12 +383,23 @@ def shelf(R, f):
 # The camera recorder rack of fault J11, in the room's painted metal as the map's block was (no part more, no draw
 # call more), inside the map's outline (25.0 to 25.8, 35.2 to 36.2) and height (2.0 m): a carcass whose front stands
 # 6 cm inside the outline's front, a rail down each side of that front, and seven units between the rails, each with
-# two grab handles: four under the bay of the recorder and three over it. The bay itself (1.00 to 1.50 m up) is left
-# empty and bare: there the game stands its own fault box (0.34 by 0.44 by 0.34 m, its middle on the outline's front
-# at 1.25 m) and its red tell-tale (`src/game/things.js`). The box's back 11 cm stand inside the carcass (its front
-# face is at 36.14, the box reaches from 36.03 to 36.37), so the box looks let into the bay; no unit or handle
-# comes nearer than 3 cm to it and nothing of this piece stands in front of it. In the film, which has no such box,
-# the bay is a bare stretch of the carcass's front.
+# two grab handles: four under the bay of the recorder and three over it. The record now lists J11 (OWN_THINGS
+# above), so the night leaves its box out, and in the bay (1.00 to 1.50 m up), where the box stood, the room has the
+# recorder itself: a front the width of the other units with their two grab handles, a low plate for the drawer of
+# its drive, and a low square seat round the restart button, whose middle is at the map's point of the fault, 1.25 m
+# up.
+# The restart button (request R300, the lead's mail 300 of Dec 14, 2026: the moving part of a fault for good; the
+# map's job is 'Restart the recorder and wait for it to boot', 8 seconds) is a loose shape (README, LOOSE and
+# OWN_THINGS): a model of its own, public/props/recorder_restart.glb, built by --room office --props 1, which the
+# game holds as the body recorder_restart@J11 and which starts left out. Its own space: its origin lies on the line
+# it slides along, which is its own z, at the recorder's front; y is up; z is out of the rack, south into the room
+# (its place does not turn it). It is built OUT, as it stands while the fault is on: a square cap 14 mm wide whose
+# face is 5 mm before the recorder's front. Pressed home it has slid 2 mm along its own z into the recorder.
+# The recorder's small light (the field `boot`) is a second loose shape, public/props/recorder_lamp.glb, the body
+# recorder_lamp@J11: a round lens 1 cm across that stands 3 mm before the recorder's front, 4 cm to the right of
+# the button, in the amber of the court's floor sign, as the dome of the roller door alarm. It has no lamp and no
+# glow as built: the night lets it glow. Neither shape is a part of the room's file or of a bake. The night's red
+# tell-tale is a flat mark on the recorder's front, 12 cm over the button.
 def recorder(R):
     f = R['furn']('recorder')
     x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
@@ -381,11 +409,39 @@ def recorder(R):
     blk(x0, 0.0, z0, x1, h, face, 'y')                      # the carcass
     for a in (x0, x1 - 0.05):                               # a rail down each side of the front
         blk(a, 0.0, face, a + 0.05, h, z1, 'yz')
-    lo, hi = 1.25 - 0.22 - 0.03, 1.25 + 0.22 + 0.03         # the bay of the game's box, 3 cm clear of it: 1.00 to 1.50 m
-    for u0, u1 in ((0.12, 0.30), (0.315, 0.495), (0.51, 0.69), (0.705, lo - 0.025), (hi, 1.59), (1.605, 1.785), (1.80, 1.93)):
+    lo, hi = 1.25 - 0.22 - 0.03, 1.25 + 0.22 + 0.03         # the bay of the recorder, where the game's box stood: 1.00 to 1.50 m
+    for u0, u1 in ((0.12, 0.30), (0.315, 0.495), (0.51, 0.69), (0.705, lo - 0.025), (lo + 0.005, hi - 0.005), (hi, 1.59), (1.605, 1.785), (1.80, 1.93)):
         blk(x0 + 0.07, u0, face, x1 - 0.07, u1, proud, 'z')
         for a in (x0 + 0.10, x1 - 0.115):
             blk(a, u0 + 0.03, proud, a + 0.015, u1 - 0.03, z1, 'z')
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J11')
+    assert abs(proud - FRONT) < 1e-9 and abs(j['wx'] - RESTART[0]) < 1e-9 and abs(j['wy'] - z1) < 1e-9 and RESTART[1] == 1.25, 'the restart button (LOOSE) slides along a line through the recorder\'s front at the map\'s point of fault J11 and at its height'
+    blk(x0 + 0.16, lo + 0.07, proud, x1 - 0.16, lo + 0.13, proud + 0.004, 'z')          # the drawer of the recorder's drive: a low plate
+    cx = RESTART[0]
+    blk(cx - 0.02, 1.25 - 0.02, proud, cx + 0.02, 1.25 + 0.02, proud + 0.002, 'z')      # the seat round the restart button; the button (LOOSE) comes out of its middle
+    assert proud + 0.002 < FRONT + OUT - WAY and FRONT + OUT <= z1 and FRONT + LENS <= z1, 'pressed home the button\'s face still stands before its seat; button and lens stay inside the map\'s outline of the rack'
+    assert cx + 0.02 + 0.005 < LAMP[0] - 0.005 and LAMP[0] + 0.005 < x1 - 0.115 - 0.02 and LAMP[1] == 1.25 and LAMP[2] == FRONT, 'the small light (LOOSE) stands on the recorder\'s front, clear of the button\'s seat and of the handle'
+    assert abs(TELL[0] - cx) < 1e-9 and TELL[2] == FRONT and 1.25 + 0.02 + 0.06 < TELL[1] < hi - 0.005 - 0.06, 'the tell-tale (OWN_THINGS) lies on the recorder\'s front, clear of the button\'s seat and of the unit above'
+
+
+def recorder_restart(R):
+    """The restart button of the camera recorder (fault J11), a loose shape about the line it slides along (its own z
+    through its origin, out of the rack), built out: a square cap 14 mm wide that starts 2 mm behind the recorder's
+    front and ends 5 mm before it. One part, the room's painted metal. It carries no light."""
+    R['obox']('cap__metal', (0.0, 0.0, (OUT - 0.002) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.002) / 2, 'z')
+
+
+def recorder_lamp(R):
+    """The small light of the camera recorder (fault J11; the field `boot` of OWN_THINGS), a loose shape about the
+    middle of its foot on the recorder's front: a round lens 1 cm across, 3 mm high along its own z, rounded at the
+    rim. One surface, the amber of the court's floor sign. It carries no light: the night lets it glow."""
+    R['lathe']('lens__signyellow', (0.0, 0.0, 0.0), R['AZ'], [(0.005, 0.0), (0.005, LENS - 0.001), (0.0035, LENS), (0.0, LENS)], 10)
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of the line it slides along or of its foot, and its turn about the upright.
+LOOSE = [{'name': 'recorder_restart', 'make': recorder_restart, 'place': [{'code': 'J11', 'x': RESTART[0], 'z': RESTART[2], 'rot': 0.0, 'y': RESTART[1]}], 'stand_ins': []},
+         {'name': 'recorder_lamp', 'make': recorder_lamp, 'place': [{'code': 'J11', 'x': LAMP[0], 'z': LAMP[2], 'rot': 0.0, 'y': LAMP[1]}], 'stand_ins': []}]
 
 
 def pieces(R):

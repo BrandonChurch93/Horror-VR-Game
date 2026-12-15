@@ -55,7 +55,7 @@ const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
 const CLEAR = new Set(['glass']);
 
 // the room a point of the plan lies in: the first room whose rectangle holds it, else the nearest
-function roomAt(x, z) {
+export function roomAt(x, z) {
   let best = null, d = Infinity;
   for (const r of MAP.rooms) for (const [x0, z0, x1, z1] of r.rects) {
     const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), q = dx * dx + dz * dz;
@@ -213,7 +213,12 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
         return g;
       }));
       FACES.forEach((f, i) => geo.setAttribute('copyAir' + f, light[i]));
-      const mesh = new THREE.InstancedMesh(geo, copyLit(await surface(name)), count);
+      const lit = copyLit(await surface(name));
+      // a surface that carries its wear in the model's own point colours (the scanned casts): a copy's mesh carries no
+      // point colours, and with none a point's colour reads as black. So a copy wears such a surface clean
+      // (the broken bust's lumps were drawn near black in the flashlight, Dec 14)
+      if (lit.vertexColors && !geo.getAttribute('color')) lit.vertexColors = false;
+      const mesh = new THREE.InstancedMesh(geo, lit, count);
       mesh.instanceMatrix = matrix;
       mesh.name = `copies: ${id} ${name}`;
       mesh.userData = { prop: id, part: name, copies: true };

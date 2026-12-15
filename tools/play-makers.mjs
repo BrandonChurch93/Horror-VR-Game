@@ -17,6 +17,9 @@
 // no line depends on a creature. The second half of kit/09 line 8 ("and the Listener answers it") is therefore NOT in these lines.
 // The words on the screen are read only once they name this thing (the words of the thing before can still be up for a picture).
 // How far off the body was at the knock is held to config/rules.json `hand` (bump, brush, auto): see `limit` below.
+// The rules look at the body once a step (config/rules.json dt, 0.25 s; a walk goes 0.5 m in it), so the place they find it at
+// is up to that much nearer than the limit. The walk starts on a step of the rules (P.walkFrom in play-lib.mjs) so that this
+// place is the same on the same seed every time (Dec 14: two runs on one game had given other numbers in 31 of 43 lines).
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
 
@@ -83,7 +86,8 @@ export async function run(ctx, opt = {}) {
           const land = await P.until((e, c) => [].concat(e.sounds.landed ?? []).some((k) => k.thing === c), n.code, 24 * m, s1);
           const snd = land ? list(land.sounds.landed).find((k) => k.thing === n.code) : null;
           r.landed = snd; r.handEmpty = land ? land.player.holding === null : null;
-          r.flewSeconds = land ? round(land.t - at.t) : null;
+          // How long it flew is not in the line: the click falls between two steps of the rules, and by where it falls the
+          // landing is listed 0.75 s or 1 s after the last step that had the thing in the hand (both seen on one game, Dec 14).
           r.metresFromThePlayer = snd ? round(Math.hypot(snd.x - at.x, snd.z - at.z)) : null;
           r.landedOnTheFloorPlan = snd ? snd.x >= 0 && snd.x <= map.W && snd.z >= 0 && snd.z <= map.H : null;
         }
@@ -112,12 +116,21 @@ export async function run(ctx, opt = {}) {
       const r = (res[n.code] = { seed, wait: m, how: 'W held, a walk', tried: [] });
       for (const A of As.slice(0, 2)) {
         const a0 = await P.stepNow();
-        const put = await P.put(A.x, A.z, mx, mz);
-        await P.down('KeyW');
+        // the walk starts on a step of the rules (P.walkFrom), so the same seed gives the same place at the knock every time;
+        // where the body stops after the key is let go hangs on the clock and is written only for a walk that knocked nothing.
+        // Until that step the key is already down and the body walks, at most one step's length (DT at the walk's pace). From a
+        // start that near to the limit it would knock the thing before the counted start, so there it is first stood with its
+        // back to the thing: it walks away for that moment, and is stood at the start facing the thing on the step.
+        const near = A.from - rules.player.walk * DT - 0.1 <= limit(n).configLimit;
+        const put = near ? await P.put(A.x, A.z, 2 * A.x - mx, 2 * A.z - mz) : await P.put(A.x, A.z, mx, mz);
+        const started = await P.walkFrom('KeyW', A.x, A.z, mx, mz);
         const hit = await P.until((e, c) => [].concat(e.sounds.knocked ?? []).some((k) => k.thing === c), n.code, 10 * m, a0);
         await P.up('KeyW');
         const end = await P.last(), snd = hit ? list(hit.sounds.knocked).find((k) => k.thing === n.code) : null;
-        r.tried.push({ stoodAt: [A.x, A.z], metresOff: A.from, put, knocked: !!hit, stoppedAt: [round(end.x), round(end.z)], metresOffAtTheEnd: round(Math.hypot(end.x - mx, end.z - mz)), pace: hit?.player.pace ?? end.player.pace });
+        const counted = started !== null && (!hit || hit.step > started);
+        r.tried.push({ stoodAt: [A.x, A.z], metresOff: A.from, put, ...(near ? { backToItUntilTheStart: true } : {}), startedOnAStepOfTheRules: counted, knocked: !!hit,
+          ...(hit ? { knockedAt: [round(hit.x), round(hit.z)], ...(counted ? { stepsWalked: hit.step - started } : {}) } : { stoppedAt: [round(end.x), round(end.z)], metresOffAtTheEnd: round(Math.hypot(end.x - mx, end.z - mz)) }),
+          pace: hit?.player.pace ?? end.player.pace });
         if (hit) { r.sound = snd; r.bodyWasMetresOff = round(Math.hypot(hit.x - mx, hit.z - mz)); Object.assign(r, limit(n)); r.others = list(hit.sounds.knocked).filter((k) => k.thing !== n.code).map((k) => k.thing); break; }
       }
       if (!As.length) r.noPlace = true;
