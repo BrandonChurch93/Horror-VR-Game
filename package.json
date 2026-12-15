@@ -39,6 +39,8 @@
     "parts": "node tools/parts.mjs",
     "settings": "node tools/settings.mjs",
     "tiles": "node tools/tiles.mjs",
+    "boot": "node tools/boot.mjs",
+    "words": "node tools/words.mjs",
     "camlight": "node tools/camlight.mjs",
     "switchview": "node tools/switchview.mjs",
     "leafangle": "node tools/leafangle.mjs",
