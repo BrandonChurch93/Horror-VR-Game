@@ -190,7 +190,10 @@ export async function installHand(page, headY, over = false) {
         const t1 = part(piece(code, st)), far = k === 'button' ? t1.side : k === 'wheel' ? Math.max(t1.left.far, t1.right.far) : t1.far;
         const at = st.fix.hand?.[k === 'button' ? 'tip' : 'grip'], out = at ? Math.hypot(at[0] - st.game.x, at[2] - st.game.z) : null, t0 = window.__fx.touchedAt;
         const w = await window.__fx.work({ code, most: (secs + spare) * 60 });
-        const end = await release(code, part(piece(code, w.st)).kind), f = fault(code);
+        // every part of the fault is let go, the last one last: a fixed fault names no part of its own (its count is in none), and
+        // a grip left closed on a dial (J3) closes on nothing at the next fault (a wheel is taken by a grip that closes ON its rim)
+        let end = null; for (const kind of [...new Set(piece(code, w.st).parts.map((q) => q.kind))]) end = await release(code, kind);
+        const f = fault(code);
         return { secs, kind: p.kind, fixed: f.fixedAt >= 0, took: f.fixedAt >= 0 ? f.fixedAt - t0 : null, out, far, end };
       },
     };
