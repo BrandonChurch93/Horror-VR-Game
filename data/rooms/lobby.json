@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 43819,
+  "bytes": 43807,
   "cells": [
    20,
    7,
@@ -12,8 +12,8 @@
    30
   ],
   "one": "rooms/lobby_air.exr",
-  "room_sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
-  "sha256": "848cb9ca36dc7752df98771df5472a07847d27af9a5900020c3a52c9e0de0dd7",
+  "room_sha256": "b7d8315d32de00af38c4dbea3763fa8cd8ba1bcb448adcf0ad7c432b41675761",
+  "sha256": "3753d1414f29d148c8e9f8ded1152f04859f71cf9725bc8f69203661997a3b76",
   "size": [
    20,
    6.41667,
@@ -27,15 +27,15 @@
   "settee_post",
   "ticket_desk"
  ],
- "bytes": 522680,
+ "bytes": 523196,
  "cover": 0.3,
  "file": "rooms/lobby.glb",
  "light": {
-  "bytes": 934623,
+  "bytes": 934076,
   "one": "rooms/lobby_light.exr",
-  "room_sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
+  "room_sha256": "b7d8315d32de00af38c4dbea3763fa8cd8ba1bcb448adcf0ad7c432b41675761",
   "samples": 64,
-  "sha256": "d64ac9632f978c462b2ad5cfb62071633a45712d36262e37dcc7131f96c48a5b",
+  "sha256": "8f8a190b1b0e7a18c20e530978719413bd51152beda850aad6244bd9cba0d610",
   "size": 512
  },
  "own": {
@@ -55,6 +55,46 @@
   "settee_post",
   "ticket_desk"
  ],
+ "own_things": [
+  {
+   "code": "J10",
+   "face": [
+    1,
+    0
+   ],
+   "move": [
+    {
+     "axis": "z",
+     "body": "fire_silence",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.008
+     ],
+     "kind": "slide",
+     "to": -0.003
+    },
+    {
+     "axis": "z",
+     "body": "fire_reset",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.008
+     ],
+     "kind": "slide",
+     "to": -0.003
+    }
+   ],
+   "tell": [
+    26.21,
+    1.37,
+    39.0
+   ]
+  }
+ ],
  "parts": [
   "case",
   "floor",
@@ -73,7 +113,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "915d5ac21032bd6075fa4d794097dc328f92bdc1e75ffd1802b89737f69f94ea",
+ "sha256": "b7d8315d32de00af38c4dbea3763fa8cd8ba1bcb448adcf0ad7c432b41675761",
  "shape": {
   "box": [
    20.15,
