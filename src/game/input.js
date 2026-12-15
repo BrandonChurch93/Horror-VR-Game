@@ -27,8 +27,11 @@
 // `body` (what read is given) tells the source what it may need to know: body.holding (the thing in the hand, or -1),
 // body.hidden, body.yaw, body.pitch, body.x, body.z.
 //
-// A source is { name, words, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
+// A source is { name, words, byHand, start(seed), stop(), read(body, session) }: start at the start of a night, stop at its end.
 // `words` is optional: the names of its keys or buttons for the prompts and the title (WORDS below).
+// `byHand` is optional (R301): byHand(code) says whether the fault with that code (J1 to J12) is one this source's hand fixes
+// itself, at the piece, with no button held (a headset: a lever lifted, a button pushed in). For such a fault the prompt is the
+// map's own fix words and the seconds left, and names no button: FIX_BY_HAND below. Every other fault keeps the line `hold`.
 // Three sources fill this: the keyboard and mouse (below), the scripted player (bot.js), and later the VR sticks.
 // A new source takes over with game.setSource(source) (src/game/game.js), at the title or in the middle of a night;
 // game.setSource(null) gives the intent back to the keyboard and mouse.
@@ -51,10 +54,15 @@ export const WORDS = {
   },
   headset: {
     use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night',
-    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use, and hold it to fix.  Left grip: pick up, then throw.  X: tablet.'],
+    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  Left grip: pick up, then throw.  X: tablet.'],
     tune: 'Tuning',
   },
 };
+// The prompt of a fault that is fixed by the hand itself (R301): the map's own fix words and the seconds left, no button name.
+// It is the same for every source, so it is one line here and not one in each table above.
+export const FIX_BY_HAND = (fix, left) => `${fix} (${left.toFixed(1)} s)`;
+// whether a source's hand fixes the fault `code` itself: a function the source carries, or nothing
+export const byHandOf = (source) => (typeof source?.byHand === 'function' ? (code) => !!source.byHand(code) : null);
 export const wordsOf = (source) => (typeof source?.words === 'string' ? WORDS[source.words] : source?.words) ?? WORDS.keys;
 
 export function blankIntent() {

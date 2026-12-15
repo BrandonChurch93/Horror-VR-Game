@@ -2,7 +2,7 @@ import { BODY_DT, BODY_HZ } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
-import { makeKeyboardMouse, wordsOf } from './input.js';
+import { makeKeyboardMouse, wordsOf, byHandOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
@@ -32,7 +32,7 @@ export async function makeGame(o) {
     next ??= keys;
     if (brain || !next?.read) return false;
     if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
-    body.words(wordsOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
+    body.words(wordsOf(filler), byHandOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });

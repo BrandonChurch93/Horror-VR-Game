@@ -132,6 +132,18 @@ try {
       say('once E holds a fault the fix goes on with the view turned away, and the words say what keeps it', seen && took && w2 - w1 >= 1.0 && kept.startsWith(K + ': ' + f.fix), { fault: f.code, workedBefore: w1, after: w2, words: kept });
       say('a step of the feet ends the hold; the seconds worked are kept', w4 === w3 && w3 >= w2 && w3 < secs && !after.startsWith(K), { fault: f.code, worked: w3, later: w4, of: secs, words: after });
       record.parts.hold = row; console.log(JSON.stringify(row)); }
+    // ---- R301: a fault the source's hand fixes itself (a headset: a lever lifted, a button pushed in) has the map's own fix words
+    // and the seconds left for its prompt, and names no button; every other fault keeps the source's line for a hold. Tried with a
+    // made-up source that stands still and says so of one fault (the keyboard has no such fault), and given back after.
+    { const f = things.faults.find((q) => q.code === 'J11'), g = things.faults.find((q) => q.code !== 'J11' && s0.faults.some((x) => x.code === q.code));
+      const before = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix));
+      await G((c) => window.__game.source({ name: 'a test of a hand that fixes', byHand: (code) => code === c, read: () => ({ move: [0, 0], turn: [0, 0], pace: 'walk', flashlight: true, cam: -1 }) }), f.code);
+      const byHand = await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^' + esc(f.fix) + ' \\(\\d+\\.\\d s\\)$', 2) ? await N.prompt() : null, shown = await N.prompt();
+      const other = g ? await N.stand([g.x, g.z], g.node, '^E, held: ' + esc(g.fix)) : null;
+      await G(() => window.__game.source(null));
+      const after = await N.stand([f.x, f.z], f.node, '^E, held: ' + esc(f.fix));
+      say('R301: a fault fixed by the hand itself has the map\'s own fix words and the seconds left, with no button name; another fault and the keyboard keep their line',
+        !!before && !!byHand && !!other && !!after, { fault: f.code, before, byHand: byHand ?? shown, anotherFault: g?.code ?? null, itsWords: other, givenBack: after }); }
 
     const flagOf = { J1: 'dark', J3: 'haze', J6: 'strobe', J9: 'pa', J10: 'fireDoors', J11: 'camerasOut' }, rows = [];
     for (const f of things.faults) {
