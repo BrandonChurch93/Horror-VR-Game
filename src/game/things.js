@@ -408,6 +408,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // One noise maker onto what stands for it. q: how it is in the night: { broken, inHand, fallen, knocked, home, x, y, z }.
   // (fallen: knocked, not broken and still at home; knocked: knocked at some step of this night, wherever the thing is now.)
+  // whether the page holds a broken shape for a thing (a copy under `<code>/broken`): asked once a thing, when its own copy is there
+  const secondCopy = (code) => { try { return !!copyAt(`${code}/broken`); } catch { return false; } };
   const STANDING = (v) => ({ broken: false, inHand: false, fallen: false, knocked: false, home: true, x: v.x, y: v.base, z: v.z });
   function put(v, i, q) {
     v.st = q;
@@ -450,7 +452,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     }
     if (!box) K.place(v.k, 0, 0, 0, { shown: false });
     v.box = box;
-    B.place(v.shards, q.x, (q.home ? v.low : 0) + 0.02, q.z, { shown: !!q.broken });
+    // R324 (mail 303 of Dec 14): a jar that breaks shows its broken shape where it broke (world/copies.js, the copy
+    // `<code>/broken`: the foot of the jar and its shards round it), on the floor or on the top it stood on, in place of the
+    // night's flat patch. A thing whose kind has no broken shape, or a page that holds no copies, keeps the patch.
+    if (v.as === 'copy') v.second ??= secondCopy(v.code);
+    const lies = v.as === 'copy' && v.second, low = q.home ? v.low : 0;
+    if (lies) { if (q.broken) placeCopy(`${v.code}/broken`, q.x, low, q.z); showCopy(`${v.code}/broken`, !!q.broken); }
+    v.pieces = q.broken ? { as: lies ? 'shape' : 'patch', at: [q.x, low, q.z] } : null;
+    B.place(v.shards, q.x, low + 0.02, q.z, { shown: !!q.broken && !lies });
   }
   // The Listener's crate (R293, mails 219 and 220): the Storage room builds it broken open, as a piece the game shows and leaves
   // out, and its second shape, shut, is a loose body of the night's (data/props.json, at the place the record calls by the piece's
@@ -588,7 +597,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),

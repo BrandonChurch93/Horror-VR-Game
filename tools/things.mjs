@@ -409,10 +409,25 @@ try {
       const now = await G(() => {
         const none = (m, k) => m[k * 16] === 0 && m[k * 16 + 5] === 0 && m[k * 16 + 10] === 0, mk = window.__game.boxes()[1][0];
         const cp = window.__play?.copies?.list?.() ?? [], pr = window.__play?.props?.list?.() ?? [], pc = window.__play?.shapes?.list?.() ?? [];
-        return window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, as: m.as, drawn: m.drawn, x: m.x, z: m.z, on: m.on, box: !none(mk, m.i), canThrow: m.canThrow, pieces: pc,
+        return window.__game.things().makers.map((m) => ({ code: m.code, kind: m.kind, as: m.as, drawn: m.drawn, x: m.x, z: m.z, on: m.on, box: !none(mk, m.i), canThrow: m.canThrow, pieces: pc, lies: m.pieces,
+          second: cp.filter((q) => q.code === m.code + '/broken').map((q) => ({ shown: q.shown, at: q.at }))[0] ?? null,
           copy: cp.filter((q) => q.code === m.code).map((q) => ({ shown: q.shown, at: q.at, turn: q.turn, home: q.home }))[0] ?? null, bodies: pr.filter((q) => q.code === m.code).map((q) => ({ name: q.name, shown: q.shown, night: q.night, at: q.at })) }));
       });
       const count = (as) => now.filter((m) => m.as === as).map((m) => m.code), near = (a, b) => Math.abs(a - b) < 1e-6, wrong = [];
+      // R324: a thing that has a broken shape (a copy under `<code>/broken`) shows it once it is broken, where its pieces lie, and
+      // then has no flat patch; until it is broken the shape is left out
+      {
+        const has = now.filter((m) => m.second), bad = [];
+        for (const m of has) {
+          const br = m.drawn === 'broken';
+          if (m.second.shown !== br) bad.push(`${m.code}: drawn ${m.drawn}, its broken shape ${m.second.shown ? 'shown' : 'left out'}`);
+          if (br && !(m.lies?.as === 'shape' && near(m.second.at[0], m.lies.at[0]) && near(m.second.at[1], m.lies.at[1]) && near(m.second.at[2], m.lies.at[2]))) bad.push(`${m.code}: broken, its pieces ${JSON.stringify(m.lies)}, its broken shape at ${JSON.stringify(m.second.at)}`);
+          if (!br && m.lies) bad.push(`${m.code}: not broken, and pieces ${JSON.stringify(m.lies)}`);
+        }
+        const brokeNow = has.filter((m) => m.drawn === 'broken');
+        say('R324: a thing with a broken shape shows it where its pieces lie once it is broken, in place of the flat patch, and not before', has.length > 0 && brokeNow.length > 0 && bad.length === 0,
+          { withABrokenShape: has.map((m) => m.code), broken: brokeNow.map((m) => `${m.code} at (${m.lies.at.map((v) => +v.toFixed(2)).join(', ')})`), brokenWithoutAShape: now.filter((m) => m.drawn === 'broken' && !m.second).map((m) => `${m.code}: ${m.lies?.as}`), wrong: bad });
+      }
       for (const m of now) {
         if (m.as === 'copy') {
           if (m.box) wrong.push(`${m.code}: a box beside its copy`);
