@@ -13,8 +13,12 @@
 // makers, cameras) are in no list of units: each is left out when none of the rooms it stands on or beside is seen.
 // A placed prop that the night has moved, turned or carried into another room (world/props.js) no longer stands where its
 // own unit was reckoned for: from then on it is left out with the room it is in (`userData.room`).
+// A thing of the night has no unit and goes with the room it is in, but for the bodies at a place the table names
+// (`places`, request R350: the four keys of the reset panel J6): those share the unit `place:<code>` while each stands
+// where it was placed, and go with their room as soon as one does not.
 // What a unit is, in the scene: the parts of a child of the group `rooms` (its name is the room), a child of `props`
-// (its name, `<prop>@<place>`, if the table has it, else its room), and a child of `greybox` that belongs to one room.
+// (its name, `<prop>@<place>`, if the table has it, else its place's unit, else its room), and a child of `greybox` that
+// belongs to one room.
 // The floor plan knows nothing of height, so a part that rises above its room's ceiling is never left out: the sky
 // over the court's skylights and its roof lantern can be seen from the Great Hall through the hall's glass roof.
 import * as THREE from 'three';
@@ -30,6 +34,7 @@ const packedGround = atob(TABLE.ground), ground = new Uint16Array(NX * NZ);
 for (let i = 0; i < ground.length; i++) ground[i] = packedGround.charCodeAt(i * 2) | (packedGround.charCodeAt(i * 2 + 1) << 8);
 const CEIL = TABLE.units.map((u) => (u.startsWith('room:') ? TABLE.ceil[u.slice(5)] : Infinity));
 const bitOf = new Map(TABLE.units.map((u, i) => [u, (1 << i) >>> 0]));
+const placeOf = new Map(Object.entries(TABLE.places ?? {}).flatMap(([code, names]) => names.map((n) => [n, bitOf.get('place:' + code)])));
 const GROUPS = ['rooms', 'props', 'greybox'];
 // groups of small things that stand where the night's rules put them and are in no list of units (src/game/things.js):
 // each child is left out when none of the rooms its box stands on or beside is seen
@@ -149,7 +154,7 @@ function parts(g) {
       if (b) for (const part of o.children) if (!part.isLight && low(part, o.name, ROOMS[o.name]?.cover ?? 0)) list.push([part, b]);
     } else if (g.name === 'props') {
       // its own unit while it stands where it was placed; else, and for a prop with no unit of its own, its room's now
-      const own = bitOf.get(o.name), home = o.userData.home ?? [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
+      const own = bitOf.get(o.name) ?? placeOf.get(o.name), home = o.userData.home ?? [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
       const b = own ?? bitOf.get('room:' + o.userData.room);
       const now = () => {
         const p = o.position, q = o.quaternion;
