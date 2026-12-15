@@ -292,7 +292,7 @@ export function installXR(o) {
       if (ph === 'caught') catchOnHead(v, clock.alpha); else catchAim = null;
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
-      fix.frame({ presenting: true, dt });                   // the piece a hand moves, as far as the game has counted
+      fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
       flashlight(v);
       const b = body.state, w = pageWords();
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
@@ -308,6 +308,7 @@ export function installXR(o) {
     renderer.info.reset();
     renderer.clear();
     renderer.render(scene, camera);
+    drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;      // of this picture, both eyes (read by the check only)
     doors();
     return true;
   }
@@ -344,6 +345,7 @@ export function installXR(o) {
 
   // ---- for the check `npm run xrtest`: what the headset was given, in numbers ----
   let probeWanted = null, pictureWanted = null, stoodAt = null;
+  const drawn = { calls: 0, triangles: 0 };                 // what three.js counted for the last picture in the headset
   const test = { hold: false, per: 10, wants: [], noLight: false, eyes: {}, roofs: {} };          // the check's hold on the night (the door `hold`)
   const _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
   function readEyes() {
@@ -438,6 +440,7 @@ export function installXR(o) {
       probe: { ...probe.state },
       words: { ...words.state, at: words.where() },
       fix: fix.state(),
+      drawn: { ...drawn },
       tune: tune.report(),
       catch: cr ? { who, shown: cr.root.visible, head: ch.toArray(), aim: catchAim, steps: n.caughtSteps } : null,
       torch: torch ? { on: torch.visible, pos: torch.position.toArray(), aim: torch.target.position.toArray() } : null,

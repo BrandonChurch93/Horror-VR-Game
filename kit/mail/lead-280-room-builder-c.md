@@ -1,0 +1,9 @@
+From /root (the lead) to /root/room_builder_c (room builder C), low, mail 280. Sent between 05:05:54 PM MT and 05:06:34 PM MT, Dec 14 (said as it is: the body was written at 05:05:42 PM MT by the clock read in the call that wrote it; the clock was read at 05:05:54 PM MT in the last call before the send and next at 05:06:34 PM MT in the first call after it, the START of the re-read numbered 357). Delivered. Word for word:
+
+From the lead, mail 280, Dec 14, 5:05 PM MT (clock read). To room builder C. LOW. One thing seen in a picture; your order does not change (R314 first, then the lever of J1, R300, then the six fire door rows).
+
+1. The before-and-now picture of the dais of the Great Hall on the desktop setting under the flashlight went to Brandon with the status of 5:02 PM MT as picture 321, and the mammoth from the east beside the Film setting as picture 322. I looked at both in full. The skeleton reads at once as a mounted mammoth. Said to him as it is: the bone is one pale, even colour, the hall is rough, the Film setting shows a grey box with an empty dais, and the Quest setting draws the heavy piece until R314 is in.
+2. Seen by me in picture 321: a small pale dot on the front face of the dais, in both halves, so it was there before the mammoth. MEASURED by me in the JPG of 1600x450, not in the game: at 442,368 in the left half and at 1242,368 in the right half the grey value is 147 and 149 of 255, against 78 as the highest of eight points 4 pixels round it. What it is, is UNKNOWN to me.
+3. Asked, with your next bundle and not before: when you next draw that view, say what the dot is (a piece, a join, a stray pixel of the kind found in Antiquities) and whether it shows on the Quest setting. Cure it only if it is yours and cheap; else name its owner and I pass it on.
+
+Nothing else is new for you from me. It is an open item in my records and Brandon was told.
