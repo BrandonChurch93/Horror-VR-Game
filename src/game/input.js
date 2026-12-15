@@ -16,10 +16,11 @@
 //   throw       true in the step the hand lets it fly: along the view, at the speed of config/rules.json hand.throw. Or
 //               { dir: [x, y, z], speed }: the way and the speed (m/s, cut to hand.throwMax) of the hand's own swing (R26)
 //   hand        null, or [x, y, z]: where the hand that holds a thing is, in the world. The held thing is drawn there and
-//               is thrown from there (R26)
+//               is thrown from there (R26). It is one more pusher of the leaves of the fire doors, as a walker is (R305)
 //   beam        null: the flashlight points where the view looks. Or { dir: [x, y, z], from: [x, y, z] }: the way the
 //               flashlight points and where it is held, in the world (from may be left out): a headset's right hand.
-//               The beam is drawn from there, and the rules test the Statue against it and not against the view (R27)
+//               The beam is drawn from there, and the rules test the Statue against it and not against the view (R27).
+//               `from` is the other hand: it too pushes the leaves of the fire doors as a walker does (R305)
 //               In the world: map metres, y up, as body.x and body.z; a direction may be of any length.
 //   tablet      true while the tablet is up
 //   cam         the camera the tablet should show, 0 to 8, or -1 to leave it as it is
