@@ -4,7 +4,8 @@
 // The lever of the breaker of J1 (`breaker_lever`) is measured the same way (the lead, Dec 14: 1 m, the fault on, the
 // flashlight off; J1 makes every room dark, so its red tell-tale is the light there is).
 // What should happen is not in the kit as a number; kit/02-SUBJECT.md says each fix is done with one hand at the fault, and the
-// parts and their places are data/props.json (`breaker_lever`, `hoist_button`, `fire_silence`, `fire_reset`, each with `night`: true and a place
+// parts and their places are data/props.json (`breaker_lever`, `hoist_button`, `fire_silence`, `fire_reset`, `reset_key_1`, `reset_key_5`,
+// `reset_key_9`, `reset_key_enter`, `recorder_restart`, each with `night`: true and a place
 // with the fault's code) and data/map.json (each fault's stand and wall point). Nothing is taken from the game's code.
 //
 // The night is the fault's own (out/play.json, seeds.firstFault; J5 has the night of the kind faults, seed 9): the fault is the
@@ -38,6 +39,14 @@ const PARTS = [
   { id: 'J5-hoist', job: 'J5', prop: 'hoist_button', name: 'the hoist button' },
   { id: 'J10-silence', job: 'J10', prop: 'fire_silence', name: 'the button "silence" of the fire panel' },
   { id: 'J10-reset', job: 'J10', prop: 'fire_reset', name: 'the button "reset" of the fire panel' },
+  // added Dec 15 (rooms-b-39 on build e589302): the four keys of the reset panel of J6 and the restart button of the recorder of
+  // J11. The small lens beside the restart button (`recorder_lamp`) is no part a hand takes, and kit/REQUESTS.md R331 has it dark
+  // while the fault is on: it gets no line that asks for it to be made out.
+  { id: 'J6-key1', job: 'J6', prop: 'reset_key_1', name: 'the key "1" of the reset panel' },
+  { id: 'J6-key5', job: 'J6', prop: 'reset_key_5', name: 'the key "5" of the reset panel' },
+  { id: 'J6-key9', job: 'J6', prop: 'reset_key_9', name: 'the key "9" of the reset panel' },
+  { id: 'J6-enter', job: 'J6', prop: 'reset_key_enter', name: 'the key "enter" of the reset panel' },
+  { id: 'J11-restart', job: 'J11', prop: 'recorder_restart', name: 'the restart button of the recorder' },
 ];
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
@@ -93,7 +102,7 @@ export async function run(ctx, opt = {}) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
   const FIRST = { ...all.seeds.firstFault, J5: { ...all.seeds.firstFault.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
   const TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
-  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10'];
+  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
   // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while
@@ -125,6 +134,7 @@ export async function run(ctx, opt = {}) {
           const A = { stand, free: isFree(stand[0], stand[1]), room: roomAt(stand[0], stand[1]) };
           A.put = await P.G(([x, z, fx, fz, fy]) => window.__game.put(x, z, fx, fz, fy), [stand[0], stand[1], B.x, B.z, B.y]); await C.on(0.02);
           const was = await body(P, bodyName);
+          A.inTheScene = !!was.inTheScene;
           A.drawnByTheGame = !!(was.inTheScene && was.visible && was.allOverItVisible);
           if (was.inTheScene && !was.visible) A.switchedOnByTheCheck = await setVisible(P, bodyName, true);
           await C.wait(3 * WAIT);
@@ -146,7 +156,7 @@ export async function run(ctx, opt = {}) {
             pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, greatestDifference: d12.greatestDifference, pixels16OrMore: d12.sixteenOrMore,
             itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond,
             pictures: opt.shots ? [name, name + '-without'].map((w) => `out/play/${w}${TAG}.png`) : undefined });
-          A.fair = A.phase === 'night' && !A.over && A.flashlight === lit && A.faultsBroken.includes(code) && A.free && A.room === J.room && A.partsLeftOut > 0 && A.twoPicturesOfTheSameInstantDifferIn === 0;
+          A.fair = A.phase === 'night' && !A.over && A.flashlight === lit && A.faultsBroken.includes(code) && A.free && A.room === J.room && (A.partsLeftOut > 0 || !A.inTheScene) && A.twoPicturesOfTheSameInstantDifferIn === 0;
           return A;
         };
         o.flashlightOff = await light(false);
@@ -179,7 +189,7 @@ export async function run(ctx, opt = {}) {
       const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
       const before = things.filter((t) => t.betweenTheEyesAndThePart);
       const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(A.t - r.starts.at), flashlight: k, metres: 1, bar: BAR, picturesWaitedTimes: WAIT,
-        drawnByTheGame: A.drawnByTheGame, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
+        drawnByTheGame: A.drawnByTheGame, bodyInTheScene: A.inTheScene, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
         itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
         got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
         ...(A.drawnByTheGame ? {} : { theNumbersAre: 'a look: the game left the part out and the check switched it on for the pictures' }),
@@ -188,6 +198,14 @@ export async function run(ctx, opt = {}) {
       say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose}`);
       if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut, measured); continue; }
       const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
+      if (!A.inTheScene) {
+        // the game has no such body in the scene at all: nothing to switch on, no numbers of a look
+        const why = `the game has no body ${p.prop}@${code} in its scene while the fault is on${inTheList ? ', though the list of rooms the game loads (data/rooms.json) has its move' : ': the list of rooms the game loads (data/rooms.json) has no move with the body ' + p.prop + ' for ' + code + ', so the game cannot reach it yet'}. A player cannot find it on this build.`;
+        if (inTheList) { line(id, what, false, { ...measured, why }); continue; }
+        L.lines.push({ kind, id, setting: SETTING, what, result: 'NOT TESTED', measured, why });
+        console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}  ${JSON.stringify(measured)}`);
+        continue;
+      }
       if (inTheList) { line(id, what, false, { ...measured, why: `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false), though the list of rooms the game loads has its move: only the check switched it on. ${look}` }); continue; }
       const why = `the game cannot reach ${p.name} yet: the list of rooms the game loads (data/rooms.json) has no move with the body ${p.prop} for ${code}, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. ${look}`;
       L.lines.push({ kind, id, setting: SETTING, what, result: 'NOT TESTED', measured, why });
