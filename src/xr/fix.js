@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
 import ROOMS from '../../data/rooms.json';
+import { propBody } from '../world/props.js';
 
 // A fix done by the hand itself (the lead's mails 248 and 249 of Dec 14, the rough pass of Phase 5).
 //
@@ -89,6 +90,21 @@ import ROOMS from '../../data/rooms.json';
 // A page that does not hold the bodies (the room not loaded, ?props=0, ?rooms=0) gets no grips for the fault, and the plain
 // shapes below are drawn and taken as before: they are the fallback. Nothing here decides anything: the game sees its `use`.
 //
+// (J7, J12) WHERE THE NIGHT POSES PARTS OF OTHER KINDS THAN THE ROW HAS (the room's case door and its key, both a `turn`,
+// where my row has a leaf and a knob; the room's tap handle, a `turn` about an upright line, where my row has a knob on
+// the wall), the row is set aside and the hand takes the night's parts as the room's record says they move (data/rooms.json,
+// own_things, `move`: kind, axis, from, to, grip). Nothing of mine is drawn. What the hand has to do follows from the record:
+//   a `turn` whose grip is at least `fix.wrist` from the part's own axis (the case door: 0.58 m): a handle. The left grip
+//       closes within `fix.grip` of the night's grip, and the hand goes with it along its way, a part of a circle round the
+//       part's axis: `use` is true while the hand is not behind the handle along that way by more than `fix.slack`, and the
+//       hand keeps its hold within `fix.hold` of the way still to go, as with a leaf of mine.
+//   a `turn` whose grip is nearer its axis than that (the key: on it; the tap handle: 0.06 m): turned by the wrist. The left
+//       grip closes within `fix.grip` of the night's grip and the hand turns about the part's own axis as far as the part
+//       has come since, less `fix.behind` degrees, as with a knob of mine. The axis is the body's own, as it stands in the
+//       room (src/world/props.js, propBody: read, never written).
+//   a `slide` no longer than `fix.slack`: a button, as above.
+// A fault whose row has a wheel or a handset, and a `slide` longer than that, are not taken this way: the row stays.
+//
 // The words of the prompt are the night's (R301, R326): for a fault in the table the source says `byHand(code)`, and the
 // game's line is then the map's own fix words and the seconds left, with no button's name (src/game/input.js, FIX_BY_HAND).
 // No word of a fix is kept in this file.
@@ -107,10 +123,11 @@ export function makeFix({ scene, game }) {
   const tint = (m, role) => { const c = role === 'now' ? AMBER : role === 'done' ? GREEN : GREY; m.color.setHex(c); m.emissive.setHex(c); m.emissiveIntensity = role === 'now' ? 0.55 : role === 'done' ? 0.12 : 0.03; };
   // How far a hand has turned, clockwise as one who looks at the wall sees it, between two of its turns (quaternions in the
   // world): the part of the turn from `was` to `now` that is about the line standing out from the wall (nx, 0, nz), degrees
-  const rolled = (now, was, nx, nz) => {
+  // (n: that line as [x, y, z], pointing at the one who turns: for a knob of the night's it is the part's own axis)
+  const rolled = (now, was, n) => {
     const [ax, ay, az, aw] = now, bx = -was[0], by = -was[1], bz = -was[2], bw = was[3];
-    const x = aw * bx + ax * bw + ay * bz - az * by, z = aw * bz + ax * by - ay * bx + az * bw, w = aw * bw - ax * bx - ay * by - az * bz;
-    let a = 2 * Math.atan2(x * nx + z * nz, w); if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI;
+    const x = aw * bx + ax * bw + ay * bz - az * by, y = aw * by - ax * bz + ay * bw + az * bx, z = aw * bz + ax * by - ay * bx + az * bw, w = aw * bw - ax * bx - ay * by - az * bz;
+    let a = 2 * Math.atan2(x * n[0] + y * n[1] + z * n[2], w); if (a > Math.PI) a -= 2 * Math.PI; else if (a < -Math.PI) a += 2 * Math.PI;
     return -deg(a);
   };
   const sgn = (v) => (v < 0 ? -1 : 1);
@@ -119,9 +136,12 @@ export function makeFix({ scene, game }) {
   const REAL = { lever: 'turn', button: 'slide' };
   // the share of the fault's count at which each of the night's parts ends, by the fault's code, as src/game/own.js makes them
   // from the record's line (data/rooms.json, own_things, `move`; a part's `share`, left out: 1)
-  const ENDS = new Map();
+  // MOVES: the record's own line of each part (kind, axis, from, to, grip), by the fault's code
+  const ENDS = new Map(), MOVES = new Map();
+  const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }, _sn = new THREE.Vector3(), _sv = new THREE.Vector3();
   for (const rec of Object.values(ROOMS ?? {})) for (const l of rec?.own_things ?? []) {
     if (typeof l?.code !== 'string' || !Array.isArray(l.move) || !l.move.length || ENDS.has(l.code)) continue;
+    MOVES.set(l.code, l.move);
     const w = l.move.map((m) => (Number.isFinite(m?.share) && m.share > 0 ? m.share : 1)), sum = w.reduce((v, x) => v + x, 0); let at = 0;
     ENDS.set(l.code, w.map((x) => (at += x) / sum));
   }
@@ -179,6 +199,36 @@ export function makeFix({ scene, game }) {
     state: (p, t) => ({ handle: [...t.handle], top: t.real ? lever.top(p, t) : lever.at(p, t, 1), held: t.held, far: t.far, off: t.off, under: t.under, takes: t.takes, lets: t.lets }),
   };
 
+  // The room's own button as it is built, measured on its own nodes the first time the night poses it (the room builders
+  // build these bodies again and the record's point for the hand does not always follow: since rooms-b-43 the recorder's
+  // restart button and the four reset keys stand 15 and 27 mm out in front of it). n: the way the button looks out, along
+  // its own line of travel (the record's axis, turned as the body stands in the room; out is against the push). lift: how
+  // far the body comes out in front of the night's point along n, never less than 0. across: how far it reaches from
+  // that line. The finger's face is the body's front, and the ring goes round the body there (fix.ringGap clear of it).
+  // Read, never written: nothing of the body is changed. No such body, or a part that does not slide: the night's point
+  // and the job's own ring stay.
+  const shapeOf = (p, t, g) => {
+    if (t.shape?.body === g.body) return t.shape;
+    t.shape = { body: g.body, n: null, lift: 0, across: null };
+    const m = MOVES.get(p.code)?.[p.parts.indexOf(t)], ax = AXES[m?.axis];
+    let b = null; try { b = propBody(g.body); } catch { b = null; }
+    if (!b || !ax || m.kind !== 'slide' || !Number.isFinite(m.from) || !Number.isFinite(m.to) || m.to === m.from) return t.shape;
+    b.updateWorldMatrix(true, true);
+    const sg = m.from > m.to ? 1 : -1, n = _sn.set(ax[0] * sg, ax[1] * sg, ax[2] * sg).transformDirection(b.matrixWorld).toArray();
+    let lift = -Infinity, across = 0;
+    b.traverse((q) => {
+      const pos = q.isMesh && !q.isInstancedMesh ? q.geometry?.attributes?.position : null; if (!pos) return;
+      for (let k = 0; k < pos.count; k++) {
+        _sv.fromBufferAttribute(pos, k).applyMatrix4(q.matrixWorld);
+        const d = [_sv.x - g.at[0], _sv.y - g.at[1], _sv.z - g.at[2]], along = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
+        if (along > lift) lift = along;
+        across = Math.max(across, Math.hypot(d[0] - along * n[0], d[1] - along * n[1], d[2] - along * n[2]));
+      }
+    });
+    if (Number.isFinite(lift)) Object.assign(t.shape, { n, lift: Math.max(0, lift), across });
+    return t.shape;
+  };
+
   // ---- a button (the fault's buttons see the finger together: step() below) ----
   const button = {
     build(p, t) {
@@ -191,13 +241,16 @@ export function makeFix({ scene, game }) {
     },
     place(p, t) {
       if (t.real) {      // the night's button: the middle of its face as posed. It goes in as the night counts, not under the finger
-        const g = t.real, at = [g.at[0], g.at[1], g.at[2]]; t.face = at;
+        const g = t.real, at = [g.at[0], g.at[1], g.at[2]];
         // the way it looks out, from the two ends of its own way as the night has posed it (until both are seen: the wall's)
         // (a button that goes back by itself is never seen quite at its end: the furthest in it has been seen at serves)
         if (!t.ends) t.ends = [null, null, 0];
         if (g.progress <= 1e-6) t.ends[0] = at; else if (g.progress >= t.ends[2]) { t.ends[1] = at; t.ends[2] = g.progress; }
         if (t.ends[0] && t.ends[1]) { const [a, b] = t.ends, l = far3(a, b); if (l > 2e-4) t.out = [(a[0] - b[0]) / l, (a[1] - b[1]) / l, (a[2] - b[2]) / l]; }
         t.push = t.ends[0] ? far3(at, t.ends[0]) : 0;      // how far in the night has it, m
+        // the face the finger meets: the front of the room's body where that stands out in front of the night's point (shapeOf)
+        const sh = shapeOf(p, t, g), n = sh.lift > 0 ? button.out(p, t) : null;
+        t.face = n ? [at[0] + n[0] * sh.lift, at[1] + n[1] * sh.lift, at[2] + n[2] * sh.lift] : at;
         return;
       }
       const s = t.s, push = t.role === 'done' ? F.travel : t.on ? Math.min(F.travel, Math.max(0, t.depth)) : 0;
@@ -213,9 +266,9 @@ export function makeFix({ scene, game }) {
       t.on = t.side <= F.press && t.depth >= 0 && t.depth <= F.through;
     },
     // the way the button looks out, in the world: the night's button's own, once seen; else out from the wall
-    out: (p, t) => (t.real && t.out) || [p.nx, 0, p.nz],
+    out: (p, t) => (t.real && (t.shape?.n || t.out)) || [p.nx, 0, p.nz],
     drop(p, t) { t.on = false; },
-    state: (p, t) => ({ face: [...t.face], push: t.push, side: t.side, depth: t.depth, ...(t.real ? { looks: [...button.out(p, t)], ring: !!p.ring?.visible && p.parts[p.turn] === t } : {}) }),
+    state: (p, t) => ({ face: [...t.face], push: t.push, side: t.side, depth: t.depth, ...(t.real ? { looks: [...button.out(p, t)], ring: !!p.ring?.visible && p.parts[p.turn] === t, lift: t.shape?.lift ?? 0, across: t.shape?.across ?? null, measured: !!t.shape?.n } : {}) }),
   };
 
   // ---- a knob, turned by the wrist ----
@@ -229,7 +282,12 @@ export function makeFix({ scene, game }) {
       dial.add(body, bar); (host ? host.swing : p.root).add(dial); t.dial = dial;
       Object.assign(t, { at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, was: null, takes: 0, lets: 0 });
     },
+    // the line a knob turns about, pointing at the one who turns it: out from the wall; the night's part: its own axis
+    axis: (p, t) => t.n ?? [p.nx, 0, p.nz],
+    // how far it turns in all, degrees clockwise for one who looks along that line at it
+    sweep: (t) => (t.real ? t.sweep : t.s.turn),
     place(p, t) {
+      if (t.real) { const g = t.real; t.at = [g.at[0], g.at[1], g.at[2]]; t.angle = t.cw * g.value; return; }      // the night's part: its grip as posed, its turn as the night says it
       const s = t.s; t.angle = (s.start ?? 0) + t.local * s.turn; t.dial.rotation.z = -rad(t.angle);       // clockwise for one who looks at the wall
       t.at = p.point(s.side ?? 0, s.up ?? 0, s.deep); tint(t.m, t.role === 'rest' || t.role === 'wait' ? 'rest' : t.role);
     },
@@ -239,12 +297,49 @@ export function makeFix({ scene, game }) {
       if (t.held && (!grab || !hand || !rot || t.far > F.hold || !live)) { t.held = false; t.lets++; }
       if (!t.held && closed && grab && hand && rot && !full && live && t.far <= F.grip) { t.held = true; t.takes++; t.turned = 0; t.local0 = t.local; t.was = rot; }
       if (!t.held) { t.was = null; return false; }
-      t.turned += rolled(rot, t.was, p.nx, p.nz); t.was = rot;
-      const g = sgn(t.s.turn); t.wanted = (t.local - t.local0) * t.s.turn;
+      t.turned += rolled(rot, t.was, knob.axis(p, t)); t.was = rot;
+      const sw = knob.sweep(t), g = sgn(sw); t.wanted = (t.local - t.local0) * sw;
       return g * t.turned >= g * t.wanted - F.behind;
     },
     drop(p, t) { if (t.held) { t.held = false; t.lets++; } t.was = null; },
-    state: (p, t) => ({ at: [...t.at], angle: t.angle, sweep: t.s.turn, held: t.held, far: t.far, turned: t.turned, wanted: t.wanted, takes: t.takes, lets: t.lets }),
+    state: (p, t) => ({ at: [...t.at], angle: t.angle, sweep: knob.sweep(t), axis: [...knob.axis(p, t)], ...(t.real ? { radius: t.radius } : {}), held: t.held, far: t.far, turned: t.turned, wanted: t.wanted, takes: t.takes, lets: t.lets }),
+  };
+
+  // ---- a handle of the night's that goes round its part's own axis (the room's case door): the hand takes it and goes with
+  // it along its way. t.o: a point of that axis, t.a: its direction, both in the world; t.m: the record's line of the part ----
+  const round = (at, o, a, by) => {      // a point taken `by` (radians) round the line through o along a
+    const v = [at[0] - o[0], at[1] - o[1], at[2] - o[2]], c = Math.cos(by), s = Math.sin(by), d = (v[0] * a[0] + v[1] * a[1] + v[2] * a[2]) * (1 - c);
+    return [o[0] + v[0] * c + (a[1] * v[2] - a[2] * v[1]) * s + a[0] * d, o[1] + v[1] * c + (a[2] * v[0] - a[0] * v[2]) * s + a[1] * d, o[2] + v[2] * c + (a[0] * v[1] - a[1] * v[0]) * s + a[2] * d];
+  };
+  const handle = {
+    // where the grip is at a share of its way: from where the night has it in this picture, round the part's axis
+    at: (t, share) => round(t.real.at, t.o, t.a, rad((t.m.to - t.m.from) * (share - t.real.progress))),
+    place(p, t) {
+      const g = t.real; t.handle = [g.at[0], g.at[1], g.at[2]]; t.angle = g.value;
+      if (!t.way) { t.way = []; for (let k = 0; k <= 16; k++) t.way.push(handle.at(t, k / 16)); }      // the grip's whole way, once: it does not change
+    },
+    // how far a hand is from the way the handle still has to go (from where it is to its end), m
+    fromWay(t, hand) {
+      let least = far3(hand, t.handle), a = t.handle;
+      for (let k = 0; k <= 16; k++) if (k / 16 > t.local + 1e-6) { least = Math.min(least, farLine(hand, a, t.way[k])); a = t.way[k]; }
+      return least;
+    },
+    // m the hand is ahead of the handle along its way (less than 0: behind it), no further than the way's two ends
+    ahead(t, hand) {
+      const u = (q) => { const v = [q[0] - t.o[0], q[1] - t.o[1], q[2] - t.o[2]], d = v[0] * t.a[0] + v[1] * t.a[1] + v[2] * t.a[2]; return [v[0] - t.a[0] * d, v[1] - t.a[1] * d, v[2] - t.a[2] * d]; };
+      const h = u(t.handle), q = u(hand), cr = (h[1] * q[2] - h[2] * q[1]) * t.a[0] + (h[2] * q[0] - h[0] * q[2]) * t.a[1] + (h[0] * q[1] - h[1] * q[0]) * t.a[2];
+      const by = Math.atan2(cr, h[0] * q[0] + h[1] * q[1] + h[2] * q[2]) * sgn(t.m.to - t.m.from) * t.radius;
+      return Math.min((1 - t.local) * t.length, Math.max(-t.local * t.length, by));
+    },
+    step(p, t, { left }, { closed, grab, full }, live) {
+      const hand = left?.grip ?? null;
+      t.far = hand ? far3(hand, t.handle) : null; t.off = hand ? handle.fromWay(t, hand) : null; t.ahead = hand ? handle.ahead(t, hand) : null;
+      if (t.held && (!grab || !hand || t.off > F.hold || !live)) { t.held = false; t.lets++; }
+      if (!t.held && closed && grab && hand && !full && live && t.far <= F.grip) { t.held = true; t.takes++; }
+      return t.held && t.ahead >= -F.slack;
+    },
+    drop(p, t) { if (t.held) { t.held = false; t.lets++; } },
+    state: (p, t) => ({ handle: [...t.handle], way: t.way, length: t.length, radius: t.radius, about: [...t.o], axis: [...t.a], angle: t.angle, sweep: t.m.to - t.m.from, held: t.held, far: t.far, off: t.off, ahead: t.ahead, takes: t.takes, lets: t.lets }),
   };
 
   // ---- a wheel, turned by both hands on its rim ----
@@ -385,7 +480,7 @@ export function makeFix({ scene, game }) {
     drop(p, t) { if (t.held) { t.held = false; t.lets++; } },
     state: (p, t) => ({ home: [...t.home], at: [...t.at], ear: t.ear, stage: t.stage, held: t.held, far: t.far, toEar: t.toEar, toHome: t.toHome, want: t.want, takes: t.takes, lets: t.lets }),
   };
-  const KINDS = { lever, button, knob, wheel, leaf, slide, handset };
+  const KINDS = { lever, button, knob, wheel, leaf, slide, handset, handle };
   // the parts of a fault as its row of the table gives them: { kind, s: the part's own numbers, begin, end: the shares of the fault's count it runs between }
   const partsOf = (spec) => {
     const list = spec.kind === 'buttons' ? spec.list.map((b) => ({ kind: 'button', s: { r: spec.r, deep: spec.deep, side: b.side, up: b.up }, end: b.to }))
@@ -394,6 +489,37 @@ export function makeFix({ scene, game }) {
         : [{ kind: spec.kind, s: spec, end: 1 }];
     list.forEach((t, i) => { t.begin = i ? list[i - 1].end : 0; t.local = 1; t.role = 'rest'; });
     return list;
+  };
+
+  // (J7, J12) The night's own parts of a fault whose row is of other kinds, as the hand takes them (see the top): the parts
+  // in the night's order, or null where the record and the night's list do not go together, or a part is of a kind the hand
+  // has no way with yet (the row stays then, and its plain shapes)
+  const _o = new THREE.Vector3(), _a = new THREE.Vector3();
+  const adopt = (p, list) => {
+    const mv = MOVES.get(p.code); if (!mv || mv.length !== list.length) return null;
+    const parts = [];
+    for (let i = 0; i < list.length; i++) {
+      const m = mv[i], g = list[i], ax = AXES[m?.axis];
+      if (!ax || m.kind !== g.kind || g.body !== `${m.body}@${p.code}` || !Number.isFinite(m.from) || !Number.isFinite(m.to) || m.to === m.from) return null;
+      if (m.kind === 'slide') {
+        if (Math.abs(m.to - m.from) > F.slack) return null;
+        parts.push({ kind: 'button', s: {}, push: 0, face: [0, 0, 0], side: null, depth: null, on: false }); continue;
+      }
+      if (m.kind !== 'turn') return null;
+      // the part's axis in the world: through the body's own middle, along its own x, y or z as it stands in the room
+      let b = null; try { b = propBody(g.body); } catch { b = null; }
+      if (!b) return null;
+      b.updateWorldMatrix(true, false);
+      const o = _o.setFromMatrixPosition(b.matrixWorld).toArray(), a = _a.set(ax[0], ax[1], ax[2]).transformDirection(b.matrixWorld).toArray();
+      const v = [g.at[0] - o[0], g.at[1] - o[1], g.at[2] - o[2]], d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2], radius = Math.hypot(v[0] - a[0] * d, v[1] - a[1] * d, v[2] - a[2] * d);
+      if (radius >= F.wrist) { parts.push({ kind: 'handle', s: {}, m, o, a, radius, length: rad(Math.abs(m.to - m.from)) * radius, handle: [0, 0, 0], way: null, angle: 0, held: false, far: null, off: null, ahead: null, takes: 0, lets: 0 }); continue; }
+      // turned by the wrist. The line it is seen along points at the one who turns it: out from the wall where the axis stands
+      // on the wall, else up; `cw`: what a turn the night's way round is, clockwise for one who looks along that line at it
+      const out = a[0] * p.nx + a[2] * p.nz, side = out < -0.3 ? -1 : out > 0.3 ? 1 : a[1] < 0 ? -1 : 1;
+      parts.push({ kind: 'knob', s: {}, m, n: a.map((q) => q * side), cw: -side, sweep: -side * (m.to - m.from), radius, at: [0, 0, 0], angle: 0, held: false, far: null, turned: 0, wanted: 0, local0: 0, was: null, takes: 0, lets: 0 });
+    }
+    parts.forEach((t, i) => { t.end = endOf(p, i, parts.length); t.begin = i ? parts[i - 1].end : 0; t.local = 1; t.role = 'rest'; });
+    return parts;
   };
 
   const pieces = {};
@@ -407,11 +533,13 @@ export function makeFix({ scene, game }) {
     group.add(root);
     // a point of the piece's own frame (to the right, up, out from the wall; from the root) in the world
     const point = (right, up, out) => [root.position.x + nz * right + nx * out, spec.height + up, root.position.z - nx * right + nz * out];
-    const p = pieces[code] = { code, spec, parts, o, nx, nz, root, point, share: 1, target: 1, broken: false, use: false, turn: -1, pressed: -1, real: false };
+    // mine: the row's parts; parts: the parts the hand takes now (the row's, or the night's own of other kinds: adopt)
+    const p = pieces[code] = { code, spec, parts, mine: parts, o, nx, nz, root, point, share: 1, target: 1, broken: false, use: false, turn: -1, pressed: -1, real: false,
+      night: null, nightOf: null, wide: !parts.some((t) => t.kind === 'wheel' || t.kind === 'handset') };
     for (const t of parts) { KINDS[t.kind].build(p, t); KINDS[t.kind].place(p, t); }
     // (R320) a thin lit ring of mine round the night's button that the count is in: the room's buttons have no light of their
     // own, and of two or four the hand must know which. Drawn only while the fault is on and the night poses its buttons
-    if (spec.kind === 'buttons') { p.ring = new THREE.Mesh(new THREE.TorusGeometry(spec.ring ?? spec.r, F.ring, 6, 24), mat(AMBER, 0.55)); p.ring.name = `ring ${code}`; p.ring.visible = false; group.add(p.ring); }
+    if (spec.kind === 'buttons') { p.ringR = spec.ring ?? spec.r; p.ring = new THREE.Mesh(new THREE.TorusGeometry(p.ringR, F.ring, 6, 24), mat(AMBER, 0.55)); p.ring.name = `ring ${code}`; p.ring.visible = false; group.add(p.ring); }
   }
   const _z = new THREE.Vector3(0, 0, 1), _n = new THREE.Vector3();
   const nightJob = (code) => game.session?.night.jobs.find((j) => j.code === code) ?? null;
@@ -456,8 +584,13 @@ export function makeFix({ scene, game }) {
       if (p.target < p.share) p.share = Math.max(p.target, p.share - t / F.trip);
       else p.share = Math.min(p.target, p.share + (t * F.lead) / secs);
       // (R320) the night poses this fault's parts on this page: they are what the hand takes, and my shapes are not drawn
-      const list = night.get(p.code), real = !!list && list.length === p.parts.length && p.parts.every((q, i) => REAL[q.kind] === list[i].kind);
-      if (real !== p.real) { dropAll(p); p.real = real; }
+      const list = night.get(p.code); let parts = p.mine, real = !!list && list.length === parts.length && parts.every((q, i) => REAL[q.kind] === list[i].kind);
+      // (J7, J12) the night poses parts of other kinds than the row has: the hand takes those as the record says they move
+      if (!real && list && p.wide) {
+        if (p.nightOf !== list[0]) { p.night = adopt(p, list); p.nightOf = list[0]; }
+        if (p.night) { parts = p.night; real = true; }
+      }
+      if (real !== p.real || parts !== p.parts) { dropAll(p); p.real = real; p.parts = parts; }
       p.parts.forEach((q, i) => { q.real = real ? list[i] : null; });
       if (real) {
         p.root.visible = false;
@@ -465,9 +598,14 @@ export function makeFix({ scene, game }) {
         if (p.broken && p.turn < 0) p.turn = p.parts.length - 1;
         p.parts.forEach((q, i) => { q.local = list[i].progress; q.upTo = endOf(p, i, list.length); q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait'; KINDS[q.kind].place(p, q); });
         p.share = list.some((g) => g.back) ? p.target : list.reduce((v, g) => v + g.progress, 0) / list.length;      // how far the fault's work is (parts that go back say nothing of it); else how far the night has its parts, all together
-        const now = p.ring && p.turn >= 0 ? p.parts[p.turn] : null;
+        const now = p.ring && p.turn >= 0 && p.parts[p.turn].kind === 'button' ? p.parts[p.turn] : null;
         if (p.ring) p.ring.visible = !!now && (!at || Math.hypot(at[0] - now.face[0], at[1] - now.face[2]) <= F.seen);
-        if (p.ring?.visible) { const n = button.out(p, now); p.ring.position.set(now.face[0], now.face[1], now.face[2]); p.ring.quaternion.setFromUnitVectors(_z, _n.set(n[0], n[1], n[2])); }
+        if (p.ring?.visible) {
+          const n = button.out(p, now), R = now.shape?.across != null ? now.shape.across + F.ringGap : p.spec.ring ?? p.spec.r;
+          // the ring goes round the room's body as it is built: made again only when the button in turn is of another size
+          if (Math.abs(R - p.ringR) > 1e-4) { p.ring.geometry.dispose(); p.ring.geometry = new THREE.TorusGeometry(R, F.ring, 6, 24); p.ringR = R; }
+          p.ring.position.set(now.face[0], now.face[1], now.face[2]); p.ring.quaternion.setFromUnitVectors(_z, _n.set(n[0], n[1], n[2]));
+        }
         continue;
       }
       // the part the count is in
@@ -493,7 +631,7 @@ export function makeFix({ scene, game }) {
       // `real`: the night poses the fault's parts and the hand takes those (R320); a part then names the night's body
       const parts = p.parts.map((t) => ({ kind: t.kind, to: t.real ? t.upTo ?? t.end : t.end, role: t.role, local: t.local, ...(t.real ? { body: t.real.body, value: t.real.value, back: !!t.real.back } : {}), ...KINDS[t.kind].state(p, t) }));
       return [p.code, {
-        kind: p.spec.kind, real: p.real, out: [p.nx, p.nz], drawn: p.root.visible, broken: p.broken, share: p.share, target: p.target, use: p.use,
+        kind: p.spec.kind, real: p.real, adopted: p.parts !== p.mine, out: [p.nx, p.nz], drawn: p.root.visible, ...(p.ring ? { ringR: p.ringR } : {}), broken: p.broken, share: p.share, target: p.target, use: p.use,
         ...(parts.every((t) => t.kind === 'button') ? { buttons: parts } : parts.length === 1 ? parts[0] : {}),
         kind: p.spec.kind, turn: p.turn, pressed: p.pressed, parts,
       }];

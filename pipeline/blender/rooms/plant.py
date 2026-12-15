@@ -54,13 +54,18 @@ PANEL = 0.07                       # how far the panel's face stands off the wal
 ARM = 0.36                         # from the line it turns about to the middle of the handle (metres)
 UP, SWING = 50.0, 100.0            # the arm over level with the lever up, and the turn from up to down (degrees)
 TELL = (59.78, 1.40, 2.32)         # the night's red tell-tale: a flat mark on the panel's face, 28 cm north of the lever and 15 cm over its hub
+# Where the night's small red light of the fault stands while the fault is on (request R367 of the night builder, the
+# lead's mail 418 of Dec 15, 2026; the field `light` of src/game/own.js, R356): 29 cm out into the room before the line the
+# lever turns about and 5 cm over it, so that it falls on the lever and not beside it. The mark (TELL) stays where it is.
+# It lies in the plane the arm swings in: thrown up, the arm goes through this place at about four tenths of its way.
+LIGHT = (59.45, 1.30, 2.6)
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J1. `tell` and `face`
 # as for any listed fault; `move` is the new field of R300, one part: the body that moves, how (a turn about the
 # body's own x through its origin), the degrees with the lever down as the fault leaves it (`from`) and up (`to`),
 # and the point of the handle the hand takes, in metres from the origin in the lever's own space with the lever at
 # `from`: the middle of the handle.
 import math
-OWN_THINGS = ({'code': 'J1', 'tell': list(TELL), 'face': [-1, 0],
+OWN_THINGS = ({'code': 'J1', 'tell': list(TELL), 'face': [-1, 0], 'light': list(LIGHT),
                'move': [{'body': 'breaker_lever', 'kind': 'turn', 'axis': 'x', 'from': SWING, 'to': 0.0,
                          'grip': [0.0, round(ARM * math.sin(math.radians(UP - SWING)), 4), round(ARM * math.cos(math.radians(UP - SWING)), 4)]}]},)
 

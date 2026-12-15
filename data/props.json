@@ -283,10 +283,11 @@
     -0.006
    ]
   ],
-  "bytes": 5336,
+  "bytes": 7044,
   "file": "props/case_door.glb",
   "night": true,
   "parts": [
+   "frame__boards",
    "frame__wood",
    "pane__glass"
   ],
@@ -304,7 +305,7 @@
     "z": 22.9
    }
   ],
-  "quads": 22,
+  "quads": 28,
   "recipe": {
    "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room antiq --props 1",
    "inputs": [
@@ -316,27 +317,27 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "33f5ae8db8a8f3239203b2656f548d14d7ca59c2d912e95b9a4db30eff4642b8",
+  "sha256": "5e85c2dcc27c8734787818362b000e456a9f650fbe0d8d9cd245f1a539bc10ef",
   "stand_ins": []
  },
  "case_key": {
   "box": [
    [
-    -0.003,
-    -0.011,
-    0.0
+    -0.009,
+    -0.015,
+    -0.026
    ],
    [
-    0.003,
-    0.011,
-    0.034
+    0.009,
+    0.015,
+    0.0425
    ]
   ],
-  "bytes": 3624,
+  "bytes": 1964,
   "file": "props/case_key.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -351,7 +352,7 @@
     "z": 23.545
    }
   ],
-  "quads": 17,
+  "quads": 5,
   "recipe": {
    "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room antiq --props 1",
    "inputs": [
@@ -363,7 +364,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "eb70dcf4827f58604b6009c540ba7c16eb9be2ff853d79d2c3051345ada0fd5d",
+  "sha256": "4e6779aad8ff11b2d1a2833f355030c847a4ce230d16a83b79a1eeba30e0d4f1",
   "stand_ins": []
  },
  "chairs_fallen": {
@@ -1635,11 +1636,11 @@
     0.008
    ]
   ],
-  "bytes": 3216,
+  "bytes": 3220,
   "file": "props/tap_handle.glb",
   "night": true,
   "parts": [
-   "handle__metal"
+   "handle__print"
   ],
   "pieces": [
    "handle"
@@ -1666,7 +1667,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "3e7b0c00dce5555aa77a827ed0cd97cb2d8bbec0800b3cd6cde670ee8cbc38b2",
+  "sha256": "cfe841cfa309d166005b61af0de1b14eb0eed10a86cb4b231de61b3fe3425400",
   "stand_ins": []
  },
  "torch": {
