@@ -70,7 +70,7 @@ if (real) {
   say(`the room's own line of ${CODE} (data/rooms/${job.room}.json) is one the night takes, with its parts`, got.refused.length === 0 && !!got.by.get(CODE)?.move?.length, { line: own, refused: got.refused });
   line = got.by.get(CODE);
 } else {
-  line = { code: CODE, kind: 'fault', tell, face, move: [{ name: STAND[0], kind: 'turn', axis: [1, 0, 0], from: 100, to: 0, grip: [0, -0.2758, 0.2314], lo: 0, hi: 1 }] };
+  line = { code: CODE, kind: 'fault', tell, face, move: [{ name: STAND[0], kind: 'turn', axis: [1, 0, 0], from: 100, to: 0, grip: [0, -0.2758, 0.2314], back: false, lo: 0, hi: 1 }] };
   say(`no line of ${CODE} with the field move and a body the build holds: a made-up line is tried, the lever's own numbers on the body ${STAND[0]}`, true, { roomsOwnLine: own ?? null, line });
 }
 // Is the room's line folded into data/rooms.json, which the page reads? Then the page shows the part by its own record and
@@ -83,8 +83,11 @@ const part = line.move[0], parts = line.move;
 // come k = (w - lo) / (hi - lo) of its way, held to 0 and 1, and its grip is where gripAt has it. A grip is held to a tenth of
 // the part's own way, and to 2 mm at the most (the button of a panel goes in 3 mm).
 const wayOf = (p) => { const u = gripAt(p, p.from), v = gripAt(p, p.to); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); };
-const sumAt = (w) => parts.map((p) => { const k = Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo))); return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
-const allAt = (g, w) => Array.isArray(g) && g.length === parts.length && sumAt(w).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.min(2e-3, wayOf(parts[i]) / 10)));
+// A part that goes back by itself (`back`: a button, a key) is in only while the hand is at the work (`working`) and the work
+// is in its share; at any other time it is at `from`.
+const sumAt = (w, working = false) => parts.map((p) => { const k = !p.back || (working && w < p.hi) ? Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo))) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
+const REST = parts.map((p) => (p.back ? 0 : 1)), anyBack = parts.some((p) => p.back);
+const allAt = (g, w, working = false) => Array.isArray(g) && g.length === parts.length && sumAt(w, working).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.min(2e-3, wayOf(parts[i]) / 10)));
 const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(6), value: +q.value.toFixed(5), at: r3(q.at) }));
 
 // the field in Node: what own.js takes and what it refuses
@@ -92,11 +95,13 @@ const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(
   const good = movesOf(CODE, [{ body: 'a', kind: 'slide', axis: 'y', from: 0, to: 0.1, grip: [0, 0, 0], share: 3 }, { body: 'b', kind: 'slide', axis: 'z', from: 0, to: -0.01, grip: [0, 0, 0.02] }]);
   say('the field move: two parts with shares 3 and 1 are taken in order, the first for the work from 0 to 0.75 and the second from 0.75 to 1',
     Array.isArray(good) && good.length === 2 && good[0].name === `a@${CODE}` && good[0].lo === 0 && good[0].hi === 0.75 && good[1].lo === 0.75 && good[1].hi === 1 && good[0].axis.join() === '0,1,0', { parts: good });
+  const kinds = movesOf(CODE, [{ body: 'a', kind: 'slide', axis: 'y', from: 0, to: 0.1, grip: [0, 0, 0] }, { body: 'b', kind: 'turn', axis: 'x', from: 90, to: 0, grip: [0, 0, 0] }, { body: 'c', kind: 'slide', axis: 'y', from: 0, to: 0.1, grip: [0, 0, 0], back: false }, { body: 'd', kind: 'turn', axis: 'x', from: 90, to: 0, grip: [0, 0, 0], back: true }]);
+  say('the field back: left out, a slide goes back by itself and a turn stays; a part that says true or false is taken at its word', Array.isArray(kinds) && kinds.map((k) => k.back).join() === 'true,false,false,true', { back: Array.isArray(kinds) ? kinds.map((k) => [k.name, k.kind, k.back]) : kinds });
   const ok = { body: 'a', kind: 'turn', axis: 'x', from: 0, to: 1, grip: [0, 0, 0] };
-  const bad = [[], 'lever', [{ ...ok, body: '' }], [{ ...ok, kind: 'spin' }], [{ ...ok, axis: 'w' }], [{ ...ok, from: null }], [{ ...ok, grip: [0, 0] }], [{ ...ok, share: 0 }]].map((m) => movesOf(CODE, m));
+  const bad = [[], 'lever', [{ ...ok, body: '' }], [{ ...ok, kind: 'spin' }], [{ ...ok, axis: 'w' }], [{ ...ok, from: null }], [{ ...ok, grip: [0, 0] }], [{ ...ok, share: 0 }], [{ ...ok, back: 'yes' }]].map((m) => movesOf(CODE, m));
   const cam = map.cams.find((c) => c.room !== job.room);
   const lines = ownThings({ [job.room]: { own_things: [{ code: CODE, tell, face, move: [{ ...ok, kind: 'spin' }] }] }, [cam.room]: { own_things: [{ code: cam.code, tell: [cam.x, cam.h, cam.y], face: [1, 0], move: [ok] }] } }, [job.room, cam.room], map, rules.stage.switchAt);
-  say('the field move: each of eight made-up mistakes is refused with its reason, a line with a mistaken move is not taken (the box stays), and a camera cannot have one',
+  say('the field move: each of nine made-up mistakes is refused with its reason, a line with a mistaken move is not taken (the box stays), and a camera cannot have one',
     bad.every((b) => typeof b === 'string') && movesOf(CODE, undefined) === null && lines.by.size === 0 && lines.refused.length === 2, { why: bad, refused: lines.refused });
 }
 
@@ -137,7 +142,7 @@ try {
   // browser draws few pictures a second, so a step from one picture to the next is as large as the time between them.
   const watch = () => G(() => {
     const w = window.__watch = { rows: [], on: true };
-    const tick = () => { if (!w.on) return; const g = window.__game.things().grips[0]; if (g && w.rows.length < 4000) w.rows.push([window.__game.clock().steps, g.progress]); requestAnimationFrame(tick); };
+    const tick = () => { if (!w.on) return; const g = window.__game.things().grips; if (g[0] && w.rows.length < 4000) w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]); requestAnimationFrame(tick); };
     tick(); return true;
   });
   const watched = () => G(() => { const w = window.__watch; w.on = false; return w.rows; });
@@ -151,14 +156,16 @@ try {
     return o;
   };
 
-  // ---- 1. at the title, and in the night before the fault: the part is shown and stands at `to`
+  // ---- 1. at the title, and in the night before the fault: the part is shown and stands at `to` (a part that goes back by
+  // itself: at `from`)
   if (folded) say(`the page's own record (data/rooms.json) lists ${CODE} with the parts of the room's line: the page leaves ${CODE} to the room and tells of its grip before this check has put any record on`,
     page0.things.includes(CODE) && (await grips()).some((g) => g.body === part.name), { leftToTheRooms: page0.things, grips: (await grips()).map((g) => g.body) });
   const set0 = folded ? page0 : await lines([line]);
   await pictures(3);
   const all0 = await grips(), g0 = all0[0], want0 = gripAt(part, part.to);
   let shown0 = true; if (real) for (const p of parts) if ((await shown(p.name)) !== true) shown0 = false;
-  say(`at the title ${parts.length === 1 ? 'the part is shown and stands' : `each of the ${parts.length} parts is shown and stands`} at \`to\`, its grip where this check's own sum has it`, !!g0 && g0.body === part.name && g0.value === part.to && g0.progress === 1 && near(g0.at, want0) && allAt(all0, 1) && shown0,
+  const RESTS = anyBack ? (parts.every((p) => p.back) ? 'at `from`, out, as a part does that goes back by itself' : 'at rest (`to`, or `from` for a part that goes back by itself)') : 'at `to`';
+  say(`at the title ${parts.length === 1 ? 'the part is shown and stands' : `each of the ${parts.length} parts is shown and stands`} ${RESTS}, its grip where this check's own sum has it`, !!g0 && g0.body === part.name && allAt(all0, 1) && shown0,
     { taken: set0, grips: told(all0), sum: sumAt(1) });
   await P.click();
   if (!(await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2))) throw new Error('the night did not start');
@@ -168,7 +175,7 @@ try {
   if (!(await G(() => window.__game.night().player.flashlight))) await P.tap('KeyF');
   await pictures(3);
   const all1 = await grips(), g1 = all1[0], boxes1 = await G(() => window.__game.own());
-  say('in the night, before the fault, it stands at `to` and the night\'s box of the fault is left out', !!g1 && g1.value === part.to && near(g1.at, want0) && allAt(all1, 1) && boxes1.things.includes(CODE), { stoodAt, grips: told(all1), leftToTheRooms: boxes1.things });
+  say(`in the night, before the fault, it stands ${RESTS} and the night's box of the fault is left out`, !!g1 && allAt(all1, 1) && boxes1.things.includes(CODE), { stoodAt, grips: told(all1), leftToTheRooms: boxes1.things });
   await shot(`1 ${CODE} before the fault, the part at to`);
   // back to the map's start before the fault breaks: the rules break no fault near the player, and the night was found for a player there
   const back = await put(HERE[0], HERE[1], HERE[0], HERE[1] - 3), t1 = (await state()).t;
@@ -180,8 +187,9 @@ try {
   const broke = await until((c) => window.__game.night().faults.some((q) => q.code === c && q.fixedAt < 0), CODE, FIRST + 6);
   const fell = await until(() => window.__game.things().grips.every((g) => g.progress === 0), null, MV.trip + 2);
   const w2 = pace(await watched(), 1 / MV.trip), all2 = await grips(), g2 = all2[0], want2 = gripAt(part, part.from), s2 = await state();
-  say(`the one fault of this night is ${CODE}; when it starts the part falls to \`from\` in the time config/rules.json gives (stage.move.trip), never on its way back up and never faster than that`,
-    broke && fell && s2.faults.length === 1 && g2.value === part.from && near(g2.at, want2) && allAt(all2, 0) && w2.mostOn === 0 && w2.mostBack > 0 && w2.overThePace === 0,
+  say(part.back ? `the one fault of this night is ${CODE}; when it starts every part is at \`from\`, and the first, which goes back by itself, was out before and did not move`
+    : `the one fault of this night is ${CODE}; when it starts the part falls to \`from\` in the time config/rules.json gives (stage.move.trip), never on its way back up and never faster than that`,
+    broke && fell && s2.faults.length === 1 && g2.value === part.from && near(g2.at, want2) && allAt(all2, 0) && w2.mostOn === 0 && (part.back ? w2.mostBack === 0 : w2.mostBack > 0) && w2.overThePace === 0,
     { faults: s2.faults.map((f) => f.code), grips: told(all2), sum: sumAt(0), watched: w2 });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); } await shot(`2 ${CODE} broken, the part at from`);
   record.parts.broken = { grip: g2, watched: w2 };
@@ -202,11 +210,17 @@ try {
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
   await P.pass(0.5);
-  const all3b = await grips(), w3 = pace(await watched(), 1 / (secs * (part.hi - part.lo)));
-  say(`held for half the fix and let go: ${parts.length === 1 ? 'the part stands as far along as the work has come and stays there, its grip moved with it' : 'each part stands as far along as its own share of the work has come, in the order of the list, and stays there, its grip moved with it'}`,
-    !!words && half && worked3 >= 0.5 && worked3 < 1 && allAt(all3, worked3) && all3b.every((g, i) => g.progress === all3[i].progress) && !near(g3.at, want2, Math.min(0.05, wayOf(part) / 2)),
+  const all3b = await grips(), rows3 = await watched(), w3 = pace(rows3, 1 / (secs * (part.hi - part.lo)));
+  say(`held for half the fix and let go: ${anyBack ? 'a part that goes back by itself is out again, and any other stands as far along as its own share of the work has come and stays there' : parts.length === 1 ? 'the part stands as far along as the work has come and stays there, its grip moved with it' : 'each part stands as far along as its own share of the work has come, in the order of the list, and stays there, its grip moved with it'}`,
+    !!words && half && worked3 >= 0.5 && worked3 < 1 && allAt(all3, worked3) && all3b.every((g, i) => g.progress === all3[i].progress) && (part.back || !near(g3.at, want2, Math.min(0.05, wayOf(part) / 2))),
     { words, workedOfTheFix: +worked3.toFixed(3), shares: parts.map((p) => [p.lo, p.hi]), grips: told(all3), sum: sumAt(worked3), aLittleLater: all3b.map((g) => g.progress) });
-  say('while the key was held the first part went on from picture to picture, never back and never faster than the work itself goes (its whole way in its share of the seconds of the fix)',
+  if (anyBack) {
+    // what was seen while the key was held: the most each part was in, and the most that were in at once (more than half their way)
+    const most = parts.map((p, i) => Math.max(0, ...rows3.map((r) => r[1 + i]))), atOnce = Math.max(0, ...rows3.map((r) => parts.filter((p, i) => p.back && r[1 + i] > 0.5).length));
+    const turn = parts.every((p, i) => !p.back || (p.lo < worked3 - 0.1 ? most[i] > 0 : p.lo >= worked3 ? most[i] === 0 : true));
+    say('while the key was held each part that goes back by itself went in when the work came to its share, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once',
+      rows3.length >= 3 && turn && atOnce <= 1 && most.some((m, i) => parts[i].back && m > 0), { secondsOfTheFix: secs, pictures: rows3.length, mostIn: most.map((m) => +m.toFixed(3)), shares: parts.map((p) => [p.lo, p.hi]), mostInAtOnce: atOnce });
+  } else say('while the key was held the first part went on from picture to picture, never back and never faster than the work itself goes (its whole way in its share of the seconds of the fix)',
     w3.moved >= 2 && w3.mostBack === 0 && w3.mostOn > 0 && w3.overThePace === 0, { secondsOfTheFix: secs, watched: w3 });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`3 ${CODE} half fixed, the part half way`); }
   record.parts.half = { grip: g3, watched: w3 };
@@ -217,7 +231,7 @@ try {
   // its way and more. No key is held: the fix is short, and a part of it cannot be held to the step in a slow browser.
   const two = [part.name, ...STAND].filter((n, i, l) => l.indexOf(n) === i).slice(0, 2);
   if (two.length === 2) {
-    const mk = (cut) => ({ code: CODE, kind: 'fault', tell, face, move: [{ name: two[0], kind: 'slide', axis: [0, 1, 0], from: 0, to: 0.3, grip: [0.1, 0.2, 0], lo: 0, hi: cut }, { name: two[1], kind: 'slide', axis: [0, 0, 1], from: 0, to: -0.02, grip: [0, 1, 0.05], lo: cut, hi: 1 }] });
+    const mk = (cut) => ({ code: CODE, kind: 'fault', tell, face, move: [{ name: two[0], kind: 'slide', axis: [0, 1, 0], from: 0, to: 0.3, grip: [0.1, 0.2, 0], back: false, lo: 0, hi: cut }, { name: two[1], kind: 'slide', axis: [0, 0, 1], from: 0, to: -0.02, grip: [0, 1, 0.05], back: false, lo: cut, hi: 1 }] });
     const rows = [];
     for (const cut of [0.75, 0.25]) {
       const made = mk(cut); await lines([made]); await pictures(3);
@@ -236,10 +250,10 @@ try {
   await P.down('KeyE');
   const fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE, secs + 5);
   await P.up('KeyE');
-  const up = await until(() => window.__game.things().grips.every((g) => g.progress === 1), null, 2), all5 = await grips(), g5 = all5[0];
-  say('once the fault is fixed the part stands at `to` again', fixed && up && g5.value === part.to && near(g5.at, want0) && allAt(all5, 1), { fixed, grips: told(all5), sum: sumAt(1) });
+  const up = await until((rest) => window.__game.things().grips.every((g, i) => g.progress === rest[i]), REST, 2), all5 = await grips();
+  say(`once the fault is fixed the part stands ${RESTS} again`, fixed && up && allAt(all5, 1), { fixed, grips: told(all5), sum: sumAt(1) });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`4 ${CODE} fixed, the part at to`); }
-  record.parts.fixed = g5;
+  record.parts.fixed = all5;
 
   // ---- 6. the record taken off: the part is left out, no grip is told of, the night's box is back; then the page's own again
   const off = await G(() => window.__game.own(null)); await pictures(2);

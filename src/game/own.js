@@ -23,6 +23,11 @@
 //       axis: "x", "y" or "z", of the part's own space (the body as built and placed). grip: where the hand takes the part, in the
 //             part's own space with the part at `from`; it moves with the part.
 //       share: how much of the work this part takes (any positive number; left out: all parts alike). Parts are moved in order.
+//       back: true or false, whether the part goes back to `from` by itself when nothing presses it (mail of the lead of
+//             12:22 AM, Dec 15: a key of a panel was shown pressed home with no fault on). Left out: true for a slide (a
+//             button, a key: out while no fault is on, in as far as its share of the work has come while the hand is at the
+//             work, out again when the hand is off, when its share is over and when the fault is fixed) and false for a turn
+//             (a lever: it stays where the work has brought it, and is at `to` while no fault is on).
 //   { "code": "J11", ..., "boot": { "body": "recorder_lamp", "mesh": "recorder_lamp__lens__signyellow" } }
 //     a fault whose room built a small lamp that says how the fault stands (R331, mail 333 of Dec 14). The body is a body of the
 //     night's, placed at the fault's code (`recorder_lamp@J11`); `mesh` names the mesh in it whose glow the night sets: dark
@@ -109,7 +114,8 @@ export function movesOf(code, move) {
     if (!Number.isFinite(m.from) || !Number.isFinite(m.to)) return `\`move\`: the part ${m.body} has no \`from\` and \`to\``;
     if (!three(m.grip)) return `\`move\`: the part ${m.body} has no \`grip\`: [x, y, z] in the part's own space`;
     if (m.share !== undefined && !(Number.isFinite(m.share) && m.share > 0)) return `\`move\`: the share of the part ${m.body} is not a positive number`;
-    parts.push({ name: `${m.body}@${code}`, kind: m.kind, axis: AXES[m.axis].slice(), from: m.from, to: m.to, grip: m.grip.slice(), share: m.share ?? 1 });
+    if (m.back !== undefined && typeof m.back !== 'boolean') return `\`move\`: \`back\` of the part ${m.body} is not true or false`;
+    parts.push({ name: `${m.body}@${code}`, kind: m.kind, axis: AXES[m.axis].slice(), from: m.from, to: m.to, grip: m.grip.slice(), back: m.back ?? m.kind === 'slide', share: m.share ?? 1 });
   }
   const sum = parts.reduce((a, p) => a + p.share, 0); let at = 0;
   for (const p of parts) { p.lo = at / sum; at += p.share; p.hi = at / sum; delete p.share; }

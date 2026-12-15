@@ -494,7 +494,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   function partsOf(by) {
     for (const m of moved) if (m.body) { m.body.position.copy(m.home.p); m.body.quaternion.copy(m.home.q); showProp(m.name, false); }
     moved.length = 0;
-    for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, at: [0, 0, 0], value: p.from, progress: 0 } });
+    for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, back: !!p.back, at: [0, 0, 0], value: p.from, progress: 0 } });
     moveT = null;
   }
   function partBody(m) {
@@ -523,8 +523,10 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     if (now !== undefined) { moveT = now; moveNight = night; }
     for (const m of moved) {
       const j = night?.jobs.find((q) => q.code === m.code && q.fixedAt < 0), work = j ? Math.min(1, j.prog / j.secs) : 1;
-      const want = Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo)));
-      const rate = want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
+      // a part that goes back by itself (a button, a key) is in only while the hand is at the work and the work is in its share
+      const in_ = !m.back || (!!j && night.P.fixing === j.idx && work < m.hi);
+      const want = in_ ? Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo))) : 0;
+      const rate = m.back || want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
       pose(m, m.k === null || jump ? want : m.k + Math.max(-rate * dt, Math.min(rate * dt, want - m.k)));
     }
   }
@@ -638,7 +640,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
   // does not hold both of its shapes and the room's piece stands as built (for tests)
   // grips(): R300, the parts of the faults that the fix moves, as posed in this picture: [{ code (the fault), body (its name),
-  // kind, at: [x, y, z] (where the hand takes it, in the world), value (degrees or metres), progress (0 at `from` to 1 at `to`) }].
+  // kind, back (does it go back to `from` by itself: a button, a key), at: [x, y, z] (where the hand takes it, in the world),
+  // value (degrees or metres), progress (0 at `from` to 1 at `to`) }].
   // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
