@@ -155,6 +155,81 @@ def shatter_broken(R):
         obox(c, (x, lift, z), ax, ay, az, hl, 0.0025, hw)
 
 
+def _unit(v):
+    n = math.sqrt(sum(q * q for q in v))
+    return tuple(q / n for q in v)
+
+
+def _lump(R, mat, x, z, w, profile, sides, y0=0.0, smooth=True):
+    """A rough lump of a broken thing: the profile [(r, h), ...] turned round the axis w, lying so that its lowest
+    corner is on y0 (the floor). The ring is laid out as R['lathe'] lays it, so the height is exact. smooth: the
+    old skin is shaded round and a break across it (a sharp bend of the profile) stays an edge."""
+    w = _unit(w)
+    ref = (0.0, 1.0, 0.0) if abs(w[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = _unit((w[1] * ref[2] - w[2] * ref[1], w[2] * ref[0] - w[0] * ref[2], w[0] * ref[1] - w[1] * ref[0]))
+    v = (w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0])
+    low = min(w[1] * h + (u[1] * math.cos(2 * math.pi * i / sides) + v[1] * math.sin(2 * math.pi * i / sides)) * r
+              for r, h in profile for i in range(sides))
+    o = (x, y0 - low + 0.0005, z)
+    R['lathe'](mat, o, w, profile, sides, smooth=smooth)
+    return o, w
+
+
+def _bit(R, mat, x, z, turn, tilt, roll, hx, hy, hz, y0=0.0):
+    """A small angular piece: a block turned about the upright, tilted and rolled (degrees), its lowest corner on y0."""
+    a, t, r = math.radians(turn), math.radians(tilt), math.radians(roll)
+    ax = (math.cos(a) * math.cos(t), math.sin(t), -math.sin(a) * math.cos(t))
+    side = (math.sin(a), 0.0, math.cos(a))
+    up = (side[1] * ax[2] - side[2] * ax[1], side[2] * ax[0] - side[0] * ax[2], side[0] * ax[1] - side[1] * ax[0])
+    ay = tuple(up[q] * math.cos(r) + side[q] * math.sin(r) for q in range(3))
+    az = tuple(side[q] * math.cos(r) - up[q] * math.sin(r) for q in range(3))
+    lift = abs(ax[1]) * hx + abs(ay[1]) * hy + abs(az[1]) * hz + 0.0005
+    R['obox'](mat, (x, y0 + lift, z), ax, ay, az, hx, hy, hz)
+
+
+def bust_broken(R):
+    """What is left of the court's plaster bust (N19) when it has shattered (request R303 b). It is built about the
+    foot point of the bust's pedestal on the floor and reckons with the pedestal standing there, 1.10 m tall with a
+    top 0.136 m in radius: on that top the bust's foot, broken off 4 cm up, with two splinters; on the floor round
+    the pedestal's foot (0.16 m in radius) three large lumps (the head with a stub of the neck, a shoulder, a piece
+    of the chest), five small ones, six flat shards of the hollow cast's wall and eight angular bits, the farthest
+    0.66 m from the foot point. ROUGH: lumps, plates and blocks, not the scan cut up. A lump is round where the old
+    skin is and flat where it broke. One surface, the bust's own plaster (`cast`)."""
+    c = 'pieces__cast'
+    # the foot of the bust on the pedestal's top: a low drum with a dished, uneven break
+    R['lathe'](c, (0.0, 1.100, 0.0), AY, [(0.0, 0.0), (0.082, 0.0), (0.086, 0.010), (0.078, 0.030), (0.060, 0.040), (0.034, 0.024), (0.0, 0.028)], 9, smooth=False)
+    _bit(R, c, 0.046, -0.020, 30.0, 62.0, 20.0, 0.022, 0.007, 0.013, y0=1.128)
+    _bit(R, c, -0.038, 0.030, 200.0, 48.0, -15.0, 0.017, 0.006, 0.011, y0=1.128)
+    # the large lumps: [x, z, the axis, the profile, sides]. A profile that starts out along h 0 starts with a flat break
+    for x, z, w, prof, n in (
+            (0.400, 0.110, (0.86, 0.10, 0.50), [(0.0, 0.0), (0.060, 0.018), (0.096, 0.072), (0.104, 0.132), (0.084, 0.188), (0.046, 0.224), (0.0, 0.236)], 10),   # the head, on its side
+            (0.170, -0.380, (0.50, -0.62, 0.60), [(0.0, 0.0), (0.118, 0.0), (0.126, 0.028), (0.100, 0.070), (0.052, 0.094), (0.0, 0.100)], 9),                 # a shoulder: a round cap, its break turned half up
+            (-0.310, 0.250, (-0.60, 0.30, 0.74), [(0.0, 0.0), (0.078, 0.0), (0.090, 0.050), (0.066, 0.118), (0.0, 0.142)], 8),                                 # a piece of the chest
+            # the small lumps: round on one side, broken flat on the other
+            (-0.200, -0.290, (0.70, -0.35, -0.62), [(0.0, 0.0), (0.050, 0.0), (0.054, 0.022), (0.030, 0.050), (0.0, 0.056)], 7),
+            (0.560, -0.150, (0.20, 0.50, 0.84), [(0.0, 0.0), (0.042, 0.0), (0.044, 0.024), (0.0, 0.046)], 7),
+            (0.090, 0.470, (-0.40, -0.25, 0.88), [(0.0, 0.0), (0.044, 0.0), (0.048, 0.030), (0.028, 0.060), (0.0, 0.066)], 7),
+            (-0.480, -0.060, (0.10, 0.80, -0.59), [(0.0, 0.0), (0.038, 0.0), (0.034, 0.026), (0.0, 0.038)], 6),
+            (0.330, 0.400, (0.92, -0.20, -0.33), [(0.0, 0.0), (0.032, 0.0), (0.036, 0.022), (0.0, 0.044)], 6)):
+        o, w = _lump(R, c, x, z, w, prof, n)
+        if len(prof) == 7:      # the head keeps a stub of the neck: a short piece out of its low end, broken off across
+            R['lathe'](c, tuple(o[q] + 0.030 * w[q] for q in range(3)), _unit((-w[0] + 0.30, -w[1], -w[2] - 0.20)),
+                       [(0.0, 0.0), (0.052, 0.0), (0.048, 0.058), (0.030, 0.074), (0.0, 0.060)], 8)
+    # a slab on the shoulder and a second lump in the piece of the chest, so that neither is a turned shape alone
+    _bit(R, c, 0.262, -0.330, 70.0, 12.0, 8.0, 0.074, 0.022, 0.050)
+    _lump(R, c, -0.262, 0.292, (0.30, 0.55, 0.78), [(0.0, 0.0), (0.052, 0.0), (0.062, 0.044), (0.0, 0.080)], 7)
+    # flat shards of the cast's wall, a finger thick, and the angular bits:
+    # [x, z, the turn about the upright, the tilt, the roll (degrees), half length, half thickness, half width]
+    for x, z, turn, tilt, roll, hx, hy, hz in ((0.300, -0.060, 25.0, 4.0, 6.0, 0.066, 0.007, 0.040), (-0.100, -0.430, 140.0, 16.0, -8.0, 0.058, 0.006, 0.034),
+                                               (-0.430, 0.080, 80.0, 3.0, 22.0, 0.050, 0.007, 0.030), (0.150, 0.300, 305.0, 9.0, -14.0, 0.054, 0.006, 0.026),
+                                               (0.500, 0.330, 200.0, 28.0, 10.0, 0.044, 0.006, 0.030), (-0.240, 0.480, 55.0, 6.0, 30.0, 0.040, 0.007, 0.022),
+                                               (0.250, -0.130, 15.0, 8.0, 10.0, 0.034, 0.010, 0.022), (-0.120, 0.330, 110.0, 14.0, -20.0, 0.028, 0.012, 0.018),
+                                               (0.610, 0.170, 60.0, 5.0, 30.0, 0.022, 0.008, 0.015), (-0.380, -0.330, 250.0, 18.0, 5.0, 0.026, 0.009, 0.020),
+                                               (0.020, -0.560, 330.0, 10.0, -35.0, 0.020, 0.010, 0.012), (-0.560, 0.200, 170.0, 6.0, 15.0, 0.024, 0.007, 0.016),
+                                               (0.450, -0.420, 95.0, 22.0, 0.0, 0.018, 0.008, 0.012), (-0.060, 0.640, 285.0, 9.0, 25.0, 0.016, 0.006, 0.011)):
+        _bit(R, c, x, z, turn, tilt, roll, hx, hy, hz)
+
+
 def leaf(R):
     """One leaf of a pair of fire doors, 0.675 m wide, 2.10 m high and 4.4 cm thick, the same on both faces: a frame
     of dark steel (two stiles of 8 cm, a head rail of 10 cm, a foot rail of 14 cm) round one sheet of glass that
@@ -259,4 +334,8 @@ LOOSE = [
     # of its own, so that the jar's code speaks to the jar alone (src/world/copies.js). The night puts it where the thing
     # broke; its place here is where the jar stands
     {'name': 'shatter_broken', 'make': shatter_broken, 'copies': True, 'place': [dict(pl, code=pl['code'] + '/broken') for pl in _stand('shatter')]},
+    # what is left of the court's plaster bust (R303 b): one copy under 'N19/broken', at the foot point of its pedestal
+    # and turned as the pedestal is (pipeline/blender/room.py, LOOSE, bust_pedestal). The court's own bodies stay in
+    # the court's list; this is here because it is drawn as a copy and shown by its code, as the jar's shards are
+    {'name': 'bust_broken', 'make': bust_broken, 'copies': True, 'place': [{'code': 'N19/broken', 'room': 'sculpture', 'x': 18.4, 'z': 34.8, 'y': 0.0, 'rot': -90.0}]},
 ]
