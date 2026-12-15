@@ -124,7 +124,13 @@ try {
   const litOf = (p) => p.buttons[Math.max(0, p.turn)];
   const inFrom = (p, b, depth, aside = 0) => [b.face[0] - p.out[0] * depth + p.out[1] * aside, b.face[1], b.face[2] - p.out[1] * depth - p.out[0] * aside];
   // the point of a piece that the head tips to and the flashlight is pointed at
-  const mark = (code, p) => (p.kind === 'lever' ? [p.handle[0], XR.fix.jobs[code].height, p.handle[2]] : litOf(p).face);
+  const mark = (code, p) => { const t = p.parts[Math.max(0, p.turn)]; return t.kind === 'lever' ? [t.handle[0], XR.fix.jobs[code].height, t.handle[2]] : t.face ?? t.at ?? t.centre; };
+  // a point `d` m out from the wall in front of a point of a piece, and a point of a wheel's rim `deg` degrees clockwise from its top
+  const outFrom = (p, at, d) => [at[0] + p.out[0] * d, at[1], at[2] + p.out[1] * d];
+  const rimAt = (p, w, deg) => { const q = (deg * Math.PI) / 180; return [w.centre[0] + p.out[1] * Math.sin(q) * w.r, w.centre[1] + Math.cos(q) * w.r, w.centre[2] - p.out[0] * Math.sin(q) * w.r]; };
+  const touched = () => xr(() => window.__fx.touchedAt);
+  const pieceNow = async (code) => (await state()).fix.pieces[code];
+  const SIDE = { left: -90, right: 90 };      // where the tool's hands take a wheel: 9 o'clock and 3 o'clock
   // stood at the fault as the map stands a body there, looking at its point on the wall, the head tipped toward the piece
   const standAt = async (code) => {
     const f = T.faults.find((q) => q.code === code), spec = XR.fix.jobs[code];
@@ -197,7 +203,10 @@ try {
       await fx('put', 'tip', ...inFrom(p0, b0, -0.05)); await after(1);
       // the finger pushes the lit button in and holds it, each in its turn, until the rules have it fixed
       const tPress = await nightT();
-      const w = await work({ code, depth: 0.01, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? 0.5 : null, type: TYPE });
+      // the picture: at half of the count, or, when a button's part ends just there, in the middle of the next one's part (so
+      // that the finger is on the button that is lit, not on its way to it)
+      const edge = spec.list.findIndex((q) => Math.abs(q.to - 0.5) < 0.02), shotAt = edge >= 0 && edge < n - 1 ? (spec.list[edge].to + spec.list[edge + 1].to) / 2 : 0.5;
+      const w = await work({ code, depth: 0.01, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? shotAt : null, type: TYPE });
       await fx('put', 'tip', ...inFrom(p0, b0, -0.1)); const end = await after(2);
       const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tPress : null;
       rec.press = { pressAt: tPress, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, lits: w.lits, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
@@ -213,6 +222,116 @@ try {
         + `before the push, the left trigger held 1 s with the finger ${cm(-rec.trigger.depth)} cm in front of the button: ${rec.trigger.worked} s worked; the finger pushed in ${cm(rec.beside.side)} cm beside the button's middle: ${rec.beside.worked} s worked`
         + `${n > 1 ? `; the finger pushed into button ${n}, not lit: it went in ${cm(rec.notLit.push)} cm, ${rec.notLit.worked} s worked` : ''}; the body moved ${r(rec.press.moved * 1000, 2)} mm; after the fix the cap${n > 1 ? 's are' : ' is'} out again; the game's prompt, shown on the board: "${rec.prompt}"`,
         `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
+      return took;
+    },
+
+    // a knob (a tap's head, a dial): the left grip closes on it and the wrist turns it
+    knob: async ({ code, spec, mapJob, rec, name, s }) => {
+      const p0 = s.fix.pieces[code], at = outFrom(p0, p0.at, 0.03), nm = spec.name ?? 'knob';
+      rec.down = { knob: p0.at.map(r3), angle: p0.angle, broken: p0.broken, shown: s.fix.shown };
+      // the hand at the knob, open: nothing. Then the trigger held there for a second: nothing
+      let q = await fx('hand', 'grip', ...at);
+      rec.far0 = q.fix.pieces[code].far;
+      await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
+      rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null };
+      // the grip closed 0.3 m out from the knob, then brought to it still closed: it does not take hold
+      await fx('hand', 'grip', ...outFrom(p0, p0.at, 0.33));
+      await button('left', 'squeeze', 1); await after(2);
+      await fx('hand', 'grip', ...at);
+      const carried = await wait(0.5);
+      rec.closedAway = { held: carried.st.fix.pieces[code].held, worked: (await faultNow(code)).worked, holding: carried.st.game.holding };
+      await button('left', 'squeeze', 0); await after(2);
+      // the grip closes on the knob and the wrist turns with it until the rules have it fixed
+      await fx('touch', code); const tGrip = await touched();
+      const w = await work({ code, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? 0.5 : null, type: TYPE });
+      const end = await fx('release', code, 'knob'); await after(1);
+      const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tGrip : null;
+      rec.turn = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, farMost: w.farMost, rolled: w.rolled, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      keep(code, rec, w.shot);
+      const up = await wait(0.6);
+      rec.up = { angle: up.st.fix.pieces[code].angle, broken: up.st.fix.pieces[code].broken };
+      const g = Math.sign(spec.turn);
+      const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held && rec.turn.moved < 1e-6
+        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.turn.holding < 0
+        && g * w.rolled >= Math.abs(spec.turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - ((spec.start ?? 0) + spec.turn)) < 0.01;
+      say(ok, `${name}: the left hand grips the ${nm} and the wrist turns it, and the rules have it fixed`,
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the hand turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(spec.turn)}; the grip ${cm(rec.far0)} cm from the ${nm} when it closed, never more than ${cm(w.farMost)} cm from it while it turned; `
+        + `before the grip, the left trigger held 1 s with the hand at the ${nm}: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the ${nm} closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.turn.moved * 1000, 2)} mm; the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix; the game's prompt, shown on the board: "${rec.prompt}"`,
+        `the ${nm} is ${cm(spec.r * 2)} cm across; the hand may be ${XR.fix.behind} degrees behind it; emulated hand, turned about the middle of its grip, ${PER} steps of the game a picture`);
+      return took;
+    },
+    // a wheel: both grips on its rim, going round; the right hand keeps the flashlight
+    wheel: async ({ code, spec, mapJob, rec, name, s }) => {
+      const p0 = s.fix.pieces[code];
+      rec.down = { centre: p0.centre.map(r3), r: p0.r, angle: p0.angle, broken: p0.broken, shown: s.fix.shown, torch: s.game.torch };
+      // both hands at the rim, open: nothing. Then the left trigger held for a second: nothing
+      let q = await fx('hand', 'grip', ...rimAt(p0, p0, SIDE.left)); q = await fx('hand', 'right', ...rimAt(p0, p0, SIDE.right));
+      await fx('aim', ...outFrom(p0, p0.centre, -0.2)); q = await after(1);
+      rec.far0 = { left: q.fix.pieces[code].left.far, right: q.fix.pieces[code].right.far };
+      await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
+      rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null };
+      // one hand alone on the rim, its grip closed for a second: nothing, each in its turn
+      await button('left', 'squeeze', 1); let one = await wait(1);
+      rec.leftAlone = { held: one.st.fix.pieces[code].left.held, worked: (await faultNow(code)).worked, use: one.st.intent?.use ?? null, holding: one.st.game.holding };
+      await button('left', 'squeeze', 0); await after(1);
+      await button('right', 'squeeze', 1); one = await wait(1);
+      rec.rightAlone = { held: one.st.fix.pieces[code].right.held, worked: (await faultNow(code)).worked, use: one.st.intent?.use ?? null, torch: one.st.game.torch };
+      await button('right', 'squeeze', 0); await after(1);
+      // both grips close on the rim and both hands go round with the wheel until the rules have it fixed
+      await fx('touch', code); const tGrip = await touched();
+      const w = await work({ code, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? 0.5 : null, type: TYPE });
+      const pe = w.st.fix.pieces[code];
+      const end = await fx('release', code, 'wheel'); await after(1);
+      const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tGrip : null;
+      const beamWent = w.beam0 && w.beam1 ? Math.hypot(w.beam1[0] - w.beam0[0], w.beam1[1] - w.beam0[1], w.beam1[2] - w.beam0[2]) : null;
+      rec.turn = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, farMost: w.farMost, left: pe.left.travel, right: pe.right.travel,
+        beamMost: w.beamMost, beamWent, dark: w.dark, torch: end.game.torch, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      keep(code, rec, w.shot);
+      const up = await wait(0.6);
+      rec.up = { angle: up.st.fix.pieces[code].angle, broken: up.st.fix.pieces[code].broken };
+      const g = Math.sign(spec.turn), chord = 2 * spec.r * Math.sin((Math.abs(spec.turn) * Math.PI) / 360);
+      const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false
+        && rec.leftAlone.worked === 0 && rec.leftAlone.held === true && rec.leftAlone.use === false && rec.leftAlone.holding < 0 && rec.rightAlone.worked === 0 && rec.rightAlone.held === true && rec.rightAlone.use === false
+        && rec.turn.moved < 1e-6 && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.turn.holding < 0
+        && g * rec.turn.left >= Math.abs(spec.turn) - XR.fix.behind - 1 && g * rec.turn.right >= Math.abs(spec.turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - spec.turn) < 0.01
+        && rec.down.torch === true && rec.rightAlone.torch === true && rec.turn.torch === true && w.dark === 0 && w.beamMost < 0.15 && beamWent !== null && beamWent > chord * 0.8;
+      say(ok, `${name}: both hands grip the wheel's rim and go round with it, and the rules have it fixed; the right hand keeps the flashlight`,
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the two grips to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the left hand went ${r(Math.abs(rec.turn.left))} degrees round the hub, the right ${r(Math.abs(rec.turn.right))}, the wheel ${Math.abs(spec.turn)}; the grips ${cm(rec.far0.left)} and ${cm(rec.far0.right)} cm from the rim when they closed, never more than ${cm(w.farMost)} cm from it; `
+        + `the flashlight stayed on (${w.dark} pictures dark of ${w.pictures}), its light started never more than ${cm(w.beamMost)} cm from the middle of the right grip, and went ${cm(beamWent ?? 0)} cm with that hand (the rim's way straight across: ${cm(chord)} cm); `
+        + `before the grips, the left trigger held 1 s with both hands at the rim: ${rec.trigger.worked} s worked; the left grip alone closed on the rim 1 s: ${rec.leftAlone.worked} s worked; the right grip alone 1 s: ${rec.rightAlone.worked} s worked; the body moved ${r(rec.turn.moved * 1000, 2)} mm; the wheel was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix; the game's prompt, shown on the board: "${rec.prompt}"`,
+        `the wheel is ${cm(spec.r * 2)} cm across; a hand holds within ${cm(XR.fix.rim)} cm of the rim and may be ${XR.fix.behind} degrees behind the wheel; the right grip does nothing else in the game; emulated hands, ${PER} steps of the game a picture`);
+      return took;
+    },
+    // parts in a row (a button held, then a dial turned): each as its own kind, the hand going from one to the next
+    parts: async ({ code, spec, mapJob, rec, name, s }) => {
+      const p0 = s.fix.pieces[code], n = p0.parts.length, first = p0.parts[0], kn = p0.parts.findIndex((t) => t.kind === 'knob'), knob = p0.parts[kn], nm = spec.parts[kn]?.name ?? 'knob';
+      rec.down = { parts: p0.parts.map((t) => t.kind), turn: p0.turn, face: first.face?.map(r3), knob: knob?.at.map(r3), angle: knob?.angle, broken: p0.broken, shown: s.fix.shown };
+      // the finger 2 cm in front of the lit button, the trigger held there for a second: nothing
+      await fx('hand', 'tip', ...inFrom(p0, first, -0.02));
+      await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
+      rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null };
+      // the grip closed on the dial while the count is still in the button's part: it takes no hold and counts nothing
+      await fx('hand', 'grip', ...outFrom(p0, knob.at, 0.03));
+      await button('left', 'squeeze', 1); const early = await wait(0.5);
+      rec.early = { held: early.st.fix.pieces[code].parts[kn].held, far: early.st.fix.pieces[code].parts[kn].far, worked: (await faultNow(code)).worked, use: early.st.intent?.use ?? null, holding: early.st.game.holding };
+      await button('left', 'squeeze', 0); await after(2);
+      // the finger pushes the button and holds it; when its part is done the hand lets go, grips the dial and turns it
+      await fx('touch', code); const tPress = await touched();
+      const w = await work({ code, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? 0.8 : null, type: TYPE });
+      const end = await fx('release', code, p0.parts[n - 1].kind); await after(1);
+      const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tPress : null;
+      rec.done = { pressAt: tPress, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, lits: w.lits, went: w.took, rolled: w.rolled, farMost: w.farMost, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      keep(code, rec, w.shot);
+      const up = await wait(0.6), pu = up.st.fix.pieces[code];
+      rec.up = { broken: pu.broken, push: pu.parts[0].push, angle: pu.parts[kn].angle };
+      const g = Math.sign(knob.sweep), most = mapJob.secs + 1;       // going from the button to the dial costs the time the hand takes for it
+      const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.early.worked === 0 && rec.early.held === false && rec.early.use === false
+        && w.lits.length === n && w.lits.every((v, i) => v === i) && w.took.length === n - 1 && rec.done.moved < 1e-6 && rec.done.holding < 0
+        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && g * w.rolled >= Math.abs(knob.sweep) - XR.fix.behind - 1 && rec.up.push === 0 && Math.abs(rec.up.angle - (rec.down.angle + knob.sweep)) < 0.01;
+      say(ok, `${name}: the left hand's first finger holds the button in, then its grip turns the ${nm}, and the rules have it fixed`,
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first push to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second; the hand's way from the button to the ${nm} is in it); the parts lit and worked in this order: ${w.lits.map((v) => v + 1).join(', ')}; the hand took the ${nm} when ${w.took[0] ? r(w.took[0].worked, 2) : '?'} s were worked, and turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(knob.sweep)}; `
+        + `before the push, the left trigger held 1 s with the finger in front of the button: ${rec.trigger.worked} s worked; the grip closed on the ${nm} while the button was lit: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix, the cap out again; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
+        `the button's part is the first ${r(first.to * mapJob.secs, 2)} s of the count, the ${nm}'s the rest; emulated hand, ${PER} steps of the game a picture`);
       return took;
     },
   };
@@ -314,6 +433,153 @@ try {
         + `pushed once more and held: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(mapJob.secs - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
         `the rules keep the seconds already worked${n > 1 ? '; a button whose part is done stays in, and the next one is lit' : ''}`);
     },
+
+    knob: async ({ code, spec, mapJob, rec, name, s }) => {
+      const stop = {}, S = mapJob.secs, nm = spec.name ?? 'knob', g = Math.sign(spec.turn);
+      // (a) a quarter of the fault's seconds worked, then the grip opens
+      await fx('touch', code);
+      let part = await work({ code, most: 600, upTo: S / 4 });
+      await fx('release', code, 'knob');
+      let was = await faultNow(code), angleWas = (await pieceNow(code)).angle;
+      let rest = await wait(2);
+      stop.open = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, angleBefore: angleWas, angleAfter: rest.st.fix.pieces[code].angle, use: rest.st.intent?.use, held: rest.st.fix.pieces[code].held };
+      // (b) taken again, worked on, then the hand is taken 0.4 m down from the knob with the grip still closed
+      await fx('touch', code);
+      part = await work({ code, most: 600, upTo: was.worked + S / 4 });
+      was = await faultNow(code); let pNow = part.st.fix.pieces[code];
+      await fx('put', 'grip', pNow.at[0], pNow.at[1] - 0.4, pNow.at[2]); await after(1);
+      rest = await wait(2);
+      stop.away = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, by: 0.4, grip: rest.st.wish.grab, use: rest.st.intent?.use, held: rest.st.fix.pieces[code].held };
+      await fx('release', code, 'knob');
+      // (c) taken again and the hand does not turn; then it turns 30 degrees the wrong way
+      was = await faultNow(code);
+      await fx('touch', code);
+      part = await work({ code, follow: false, most: 180 });
+      const still = await faultNow(code);
+      rest = await wait(1); const still2 = await faultNow(code), behind = rest.st.fix.pieces[code];
+      pNow = await pieceNow(code); await fx('roll', pNow, -g * 30); await after(1);
+      rest = await wait(1);
+      stop.still = { workedBefore: was.worked, workedAfter3s: still.worked, workedAfter4s: still2.worked, wanted: behind.wanted, turned: behind.turned, held: behind.held, use: rest.st.intent?.use,
+        wrong: rest.st.fix.pieces[code].turned, workedWrong: (await faultNow(code)).worked, heldWrong: rest.st.fix.pieces[code].held };
+      await fx('release', code, 'knob');
+      // (d) taken once more and turned at once the whole way that is left, faster than the knob turns: the hand keeps its
+      // hold, waits there, and the knob comes round to it in the seconds the rules still want
+      was = await faultNow(code); pNow = await pieceNow(code);
+      await fx('touch', code); const tAhead = await nightT();
+      const left = (1 - pNow.local) * spec.turn;
+      await fx('roll', pNow, left); const jumped = (await after(1)).fix.pieces[code];
+      part = await work({ code, follow: false, most: (S + 20) * 60 });
+      const lets = part.st.fix.pieces[code].lets;
+      await fx('release', code, 'knob');
+      const fin = await faultNow(code);
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: left, turnedAfterJump: jumped.turned, heldAfterJump: jumped.held, lets: lets - jumped.lets, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null };
+      rec.stop = stop;
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.angleAfter - ((spec.start ?? 0) + (stop.open.workedBefore / S) * spec.turn)) < 0.01
+        && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
+        && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.workedWrong === stop.still.workedAfter4s && stop.still.use === false
+        && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.lets === 0 && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
+      say(ok, `${name}: the fix stops when the hand lets go`,
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees; `
+        + `taken up again to ${stop.away.workedBefore} s, then the hand ${stop.away.by} m under the ${nm} with the grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
+        + `taken up again and the hand not turned, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the ${nm} went ${r(Math.abs(stop.still.wanted))} degrees on from the hand and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; then turned ${r(Math.abs(stop.still.wrong))} degrees the wrong way: ${r(stop.still.workedWrong - stop.still.workedAfter4s, 2)} s more; `
+        + `taken up once more and turned at once the ${r(Math.abs(stop.end.ahead))} degrees that were left, and kept there: it kept its hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
+        `the rules keep the seconds already worked; the ${nm} shows them; a hand that turns faster than the ${nm} is not thrown off`);
+    },
+    wheel: async ({ code, spec, mapJob, rec, name, s }) => {
+      const stop = {}, S = mapJob.secs, g = Math.sign(spec.turn);
+      const one = async (key, hand, upTo) => {
+        // worked on with both hands, then this hand's grip opens; the other keeps its hold
+        const part = await work({ code, most: 900, upTo });
+        const was = await faultNow(code), angleWas = part.st.fix.pieces[code].angle;
+        await button(hand, 'squeeze', 0); await after(1);
+        const rest = await wait(2), q = rest.st.fix.pieces[code];
+        stop[key] = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, angleBefore: angleWas, angleAfter: q.angle, use: rest.st.intent?.use, left: q.left.held, right: q.right.held, torch: rest.st.game.torch };
+        await button(hand, 'squeeze', 1); await after(1);
+      };
+      await fx('touch', code);
+      await one('left', 'left', S / 4);
+      await one('right', 'right', stop.left.workedBefore + S / 8);
+      // (c) worked on, then the left hand is taken 0.4 m down from the rim with its grip still closed
+      let part = await work({ code, most: 900, upTo: stop.right.workedBefore + S / 8 });
+      let was = await faultNow(code), pNow = part.st.fix.pieces[code];
+      const lAt = rimAt(pNow, pNow, pNow.left.at);
+      await fx('put', 'grip', lAt[0], lAt[1] - 0.4, lAt[2]); await after(1);
+      let rest = await wait(2);
+      stop.away = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, by: 0.4, grip: rest.st.wish.grab, use: rest.st.intent?.use, left: rest.st.fix.pieces[code].left.held, right: rest.st.fix.pieces[code].right.held };
+      await button('left', 'squeeze', 0); await after(1);
+      await fx('hand', 'grip', ...lAt); await button('left', 'squeeze', 1); await after(1);
+      // (d) both hold and neither goes round
+      was = await faultNow(code);
+      part = await work({ code, follow: false, most: 180 });
+      const still = await faultNow(code);
+      rest = await wait(1); pNow = rest.st.fix.pieces[code];
+      stop.still = { workedBefore: was.worked, workedAfter3s: still.worked, workedAfter4s: (await faultNow(code)).worked, wanted: pNow.left.wanted - pNow.left.travel, left: pNow.left.held, right: pNow.right.held, use: rest.st.intent?.use };
+      // (e) both hands go at once the whole way round that is left, faster than the wheel turns: they keep their hold,
+      // wait there, and the wheel comes round to them in the seconds the rules still want
+      was = await faultNow(code); const tAhead = await nightT();
+      const left = spec.turn - pNow.angle, lets0 = pNow.left.lets + pNow.right.lets;
+      await fx('put', 'grip', ...rimAt(pNow, pNow, pNow.left.at - pNow.left.travel + pNow.left.wanted + left));
+      await fx('put', 'right', ...rimAt(pNow, pNow, pNow.right.at - pNow.right.travel + pNow.right.wanted + left));
+      const jumped = (await after(1)).fix.pieces[code];
+      part = await work({ code, follow: false, most: (S + 20) * 60 });
+      const pe = part.st.fix.pieces[code];
+      await fx('release', code, 'wheel');
+      const fin = await faultNow(code);
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: left, heldAfterJump: jumped.left.held && jumped.right.held, lets: pe.left.lets + pe.right.lets - lets0, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null, torch: part.st.game.torch };
+      rec.stop = stop;
+      const stays = (o) => o.workedAfter === o.workedBefore && o.use === false;
+      const ok = stays(stop.left) && stop.left.left === false && stop.left.right === true && Math.abs(stop.left.angleAfter - (stop.left.workedBefore / S) * spec.turn) < 0.01
+        && stays(stop.right) && stop.right.right === false && stop.right.left === true && stop.right.torch === true
+        && stays(stop.away) && stop.away.left === false && stop.away.grip === true
+        && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
+        && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.lets === 0 && stop.end.seconds <= S - stop.end.workedBefore + 0.5 && stop.end.torch === true;
+      say(ok, `${name}: the fix stops when a hand lets go`,
+        `the left grip opened after ${stop.left.workedBefore} s of work, the right still holding: ${stop.left.workedAfter} s worked ${stop.left.waited} s later, the wheel still at ${r(stop.left.angleAfter)} degrees; `
+        + `both again to ${stop.right.workedBefore} s, then the right grip opened, the left still holding: ${stop.right.workedAfter} s worked ${stop.right.waited} s later (the flashlight still on); `
+        + `both again to ${stop.away.workedBefore} s, then the left hand ${stop.away.by} m under the rim with its grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
+        + `taken up again and both hands kept still, grips closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the wheel went ${r(Math.abs(stop.still.wanted))} degrees on from the hands and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
+        + `then both hands put at once the ${r(Math.abs(stop.end.ahead))} degrees round that were left, and kept there: they kept their hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
+        'the rules keep the seconds already worked; the wheel shows them; one hand alone turns nothing');
+    },
+    parts: async ({ code, spec, mapJob, rec, name, s }) => {
+      const stop = {}, S = mapJob.secs, p0 = s.fix.pieces[code], first = p0.parts[0], kn = p0.parts.findIndex((t) => t.kind === 'knob'), nm = spec.parts[kn]?.name ?? 'knob', begin = p0.parts[kn - 1].to * S;
+      // (a) the button held for a second of work, then the finger is drawn back 10 cm
+      await fx('touch', code);
+      let part = await work({ code, most: 600, upTo: Math.min(1, Math.round(first.to * S * 3) / 4) });
+      const pushWhile = part.st.fix.pieces[code].parts[0].push;
+      await fx('release', code, 'button');
+      let was = await faultNow(code), rest = await wait(2);
+      stop.back = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, use: rest.st.intent?.use, pushWhile, pushAfter: rest.st.fix.pieces[code].parts[0].push, lit: rest.st.fix.pieces[code].turn };
+      // (b) pushed again and held to the end of its part; the hand goes to the dial and turns it half a second of work; the grip opens
+      await fx('touch', code);
+      part = await work({ code, most: (S + 20) * 60, upTo: begin + 0.5 });
+      was = await faultNow(code); const angleWas = part.st.fix.pieces[code].parts[kn].angle, litWas = part.st.fix.pieces[code].turn;
+      await fx('release', code, 'knob');
+      rest = await wait(2);
+      stop.open = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, use: rest.st.intent?.use, angleBefore: angleWas, angleAfter: rest.st.fix.pieces[code].parts[kn].angle, lit: litWas, went: part.took, push: rest.st.fix.pieces[code].parts[0].push, role: rest.st.fix.pieces[code].parts[0].role };
+      // (c) the finger pushed into the button again, whose part is done: it counts nothing
+      await fx('hand', 'tip', ...inFrom(p0, first, 0.01)); rest = await wait(1);
+      stop.done = { workedAfter: (await faultNow(code)).worked, use: rest.st.intent?.use, pressed: rest.st.fix.pieces[code].pressed };
+      await fx('put', 'tip', ...inFrom(p0, first, -0.1)); await after(1);
+      // (d) the dial taken again and turned to the end
+      was = await faultNow(code);
+      await fx('touch', code); const tAgain = await touched();
+      part = await work({ code, most: (S + 20) * 60 });
+      await fx('release', code, 'knob');
+      const fin = await faultNow(code);
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null };
+      rec.stop = stop;
+      const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && stop.back.pushAfter === 0 && stop.back.lit === 0
+        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - (spec.parts[kn].start + ((stop.open.workedBefore - begin) / (S - begin)) * spec.parts[kn].turn)) < 0.01
+        && stop.done.workedAfter === stop.open.workedAfter && stop.done.use === false
+        && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
+      say(ok, `${name}: the fix stops when the hand lets go`,
+        `the finger drawn back after ${stop.back.workedBefore} s of work: ${stop.back.workedAfter} s worked ${stop.back.waited} s later, the cap out again (it was ${cm(stop.back.pushWhile)} cm in under the finger); `
+        + `pushed again to the end of the button's part (${r(begin, 2)} s), the hand to the ${nm} and turning it to ${stop.open.workedBefore} s, then the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees; `
+        + `the finger pushed into the button again, its part done: ${r(stop.done.workedAfter - stop.open.workedAfter, 2)} s more worked in 1 s; `
+        + `the ${nm} taken once more and turned on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
+        `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit`);
+    },
   };
 
   // one night, one line for each fault of the table
@@ -361,9 +627,11 @@ await browser.close(); await site.close();
 for (const [code, rec] of Object.entries(out.jobs)) {
   if (rec.down?.handle) measure(`${code}: the lever's handle when the fault is broken is at ${rec.down.handle.join(', ')} (map x, m over the floor, map y), ${r(rec.down.handle[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
   if (rec.down?.face) measure(`${code}: the middle of the face of the ${rec.down.buttons > 1 ? 'first button' : 'button'} is at ${rec.down.face.join(', ')} (map x, m over the floor, map y), ${r(rec.down.face[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
+  if (rec.down?.knob) measure(`${code}: the middle of the ${XR.fix.jobs[code].name ?? XR.fix.jobs[code].parts?.find((q) => q.kind === 'knob')?.name ?? 'knob'} is at ${rec.down.knob.join(', ')} (map x, m over the floor, map y), ${r(rec.down.knob[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
+  if (rec.down?.centre) measure(`${code}: the wheel's hub is at ${rec.down.centre.join(', ')} (map x, m over the floor, map y), ${r(rec.down.centre[1], 2)} m up, its rim ${r(rec.down.r, 2)} m from it; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
   if (rec.picture) measure(`${code}: picture ${rec.picture.file}, both eyes side by side, the piece at ${r(rec.picture.share * 100)} % of its way, ${rec.picture.worked} s worked`);
 }
-measure(`the numbers of the hand (src/xr/numbers.js, fix): grip ${XR.fix.grip} m, hold ${XR.fix.hold} m, slack ${XR.fix.slack} m; press ${XR.fix.press} m, in ${XR.fix.in} m, through ${XR.fix.through} m, travel ${XR.fix.travel} m; the headset's own word for the trigger's hold on every other fault stays "${WORDS.hold}"`);
+measure(`the numbers of the hand (src/xr/numbers.js, fix): grip ${XR.fix.grip} m, hold ${XR.fix.hold} m, slack ${XR.fix.slack} m; press ${XR.fix.press} m, in ${XR.fix.in} m, through ${XR.fix.through} m, travel ${XR.fix.travel} m; behind ${XR.fix.behind} degrees, rim ${XR.fix.rim} m; the headset's own word for the trigger's hold on every other fault stays "${WORDS.hold}"`);
 if (stoppedAt) say(false, 'the tool ran to its end', stoppedAt);
 if (errors.length) say(false, 'no error on the page', errors.slice(0, 3).join(' | '));
 const passed = lines.filter((l) => l.pass).length, failed = lines.length - passed;

@@ -80,6 +80,9 @@ export const XR = {
     through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)
     travel: 0.015,     // m: how far a button's cap goes in under the finger
     tip: [0, 0.032, -0.115],   // m: the end of the left hand's first finger, open, in the hand's own frame (to the right, up, back: hands.js draws it there)
+    behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
+                       // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
+    rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
     jobs: {            // the faults a hand does itself. Every other fault is the left trigger held within `hand.reach`, as before
       J1: {            // "Open the panel and throw the big lever back up" (data/map.json): a lever on the front of the game's fault
                        // box, which is 0.34 m deep with its middle on the wall, 1.25 m up (src/game/things.js). A plain shape of
@@ -114,6 +117,29 @@ export const XR = {
                        // pressed in turn (top left, top right, bottom left, bottom right), a quarter of the fault's seconds each
         kind: 'buttons', off: 0.2, height: 1.2, r: 0.026, deep: 0.03,
         list: [{ side: -0.04, up: 0.04, to: 0.25 }, { side: 0.04, up: 0.04, to: 0.5 }, { side: -0.04, up: -0.04, to: 0.75 }, { side: 0.04, up: -0.04, to: 1 }],
+      },
+      J12: {           // "Turn the tap off" (Restrooms): a tap's head on the front of the night's fault box (0.17 m off the wall), turned a
+                       // quarter of a turn clockwise by the wrist in the fault's 2 seconds. The room's basins and their taps are the
+                       // room's and do not move
+        kind: 'knob', name: 'tap', off: 0.17, height: 1.22, r: 0.035, deep: 0.04,
+        turn: 90,      // degrees, clockwise as one who looks at the wall sees it (less than 0: the other way)
+        start: 0,      // degrees: where the pointer stands while the fault is broken (0: upright)
+        long: 1.6,     // the pointer's length in knob widths (a tap's head is a bar)
+      },
+      J3: {            // "Hold the reset, then turn the dial back" (Workshop): on the front of the night's box a button, held for the
+                       // fault's first 3 seconds, and to its right a dial, turned back (against the clock) a quarter of a turn in the last 2
+        kind: 'parts', off: 0.2, height: 1.22,
+        parts: [
+          { kind: 'button', side: -0.07, up: 0, r: 0.03, deep: 0.03, to: 0.6 },
+          { kind: 'knob', name: 'dial', side: 0.07, up: 0, r: 0.035, deep: 0.03, turn: -90, start: 90, to: 1 },
+        ],
+      },
+      J4: {            // "Turn the wheel valve shut with both hands" (Storage): a wheel 0.32 m across, flat on the wall's plane in front of
+                       // the night's box, turned a third of a turn clockwise in the fault's 6 seconds by both hands on its rim. The right
+                       // hand keeps the flashlight (the lead's mail 249): its light goes where that hand goes
+        kind: 'wheel', off: 0.24, height: 1.25, r: 0.16, tube: 0.014,
+        stem: 0.07,    // m: the wheel's stem, from its hub back to the box's front
+        turn: 120,     // degrees, clockwise as one who looks at the wall sees it
       },
     },
   },
