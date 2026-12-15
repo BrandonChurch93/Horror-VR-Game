@@ -31,6 +31,8 @@
 //   --shot out/work/fix/x.jpg   also writes one picture a fault, both eyes side by side, with the fix half done
 //   --seat                      the visit starts seated (?xrseat=seated): with --head 1.2 the head is at a sitting height
 //   --arm 0.36                  a trial: J1's lever arm, m (the handle's way up is 1.53 times it)
+//   --late                      line 2 of a fault of several things: a proof of the tool. Before the last taking the hand lets
+//                               go and takes again until a count of the rules falls in the picture of the touch itself
 //   --boards                    with --shot: also writes each board's own drawing (the words before they are put in the room)
 //   --tell                      says on the way what was done (to stderr)
 //   --light left                the flashlight in the LEFT hand for the visit (?xrlight=left; the settings board's row): the right
@@ -753,7 +755,7 @@ try {
       part = await work({ code, most: (S + 20) * 60 });
       await fx('release', code, 'knob');
       const fin = await faultNow(code);
-      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null };
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, late: part.late };
       rec.stop = stop;
       const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && stop.back.pushAfter === 0 && stop.back.lit === 0
         && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - (spec.parts[kn].start + ((stop.open.workedBefore - begin) / (S - begin)) * spec.parts[kn].turn)) < 0.01
@@ -793,11 +795,15 @@ try {
       await button('left', 'squeeze', 0); await after(1);
       // (d) taken once more and moved to the end, each thing that is left in its turn
       was = await faultNow(code);
-      await fx('touch', code); const tAgain = await touched();
+      await fx('touch', code); let tAgain = await touched();
+      // --late (a proof of the tool, not of the game): the hand lets go and takes the thing again until one of the rules'
+      // counts falls in the picture of the touch itself, before the work begins (see xrfixdo, work)
+      if (a.late) for (let k = 0; k < 120 && (await faultNow(code)).worked === was.worked; k++) { await fx('release', code, live(await now()).kind); await after(k % 7); await fx('touch', code); tAgain = await touched(); }
+      stop.forced = a.late ? (await faultNow(code)).worked - was.worked : null;
       part = await work({ code, most: (S + 20) * 60 });
       await fx('release', code, p0.parts[n - 1].kind);
       const fin = await faultNow(code);
-      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, went: part.took.length };
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, went: part.took.length, late: part.late };      // late: the count ended a part in the picture between the touch and the work (xrfixdo, work)
       rec.stop = stop;
       const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - Math.min(1, stop.open.workedBefore / firstSecs)) < 1e-6
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
@@ -807,7 +813,7 @@ try {
         `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} still at ${r(stop.open.local * 100)} % of its way; `
         + `taken again, then the hand ${stop.away.by} m under the handle with the grip still closed: ${stop.away.workedBefore} s worked then, ${stop.away.workedAfter} s ${stop.away.waited} s later; `
         + `taken again and the hand kept still, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s, ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
-        + `taken once more and moved on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s; the hand went on to another thing ${stop.end.went} time${stop.end.went === 1 ? '' : 's'})` : 'NOT fixed'}`,
+        + `taken once more and moved on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s; the hand went on to another thing ${stop.end.went} time${stop.end.went === 1 ? '' : 's'}${stop.end.late ? '; a count of the rules ended a part in the picture between the touch and the work, and the hand let that part go for the next' : ''})` : 'NOT fixed'}`,
         'the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind');
     },
     handset: async ({ code, mapJob, rec, name, s }) => {

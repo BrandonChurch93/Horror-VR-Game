@@ -73,6 +73,7 @@ export async function installHand(page, headY, over = false) {
     // `touchedAt`: the night's clock at the touch (a grip: when it closes; a finger: when it sets out for the button)
     const touch = async (code) => {
       const st = X.state(), p = piece(code, st), t = part(p), clock = () => window.__game.night().t;
+      window.__fx.touchedFor = { code, turn: p.turn };      // the part this touch is for (see work)
       if (t.kind === 'lever') { await hand('grip', ...t.handle); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.state(); }
       if (t.kind === 'button') { window.__fx.touchedAt = clock(); return hand('tip', ...inFrom(p, t, 0.01)); }
       if (t.kind === 'knob') { rest = [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w]; await hand('grip', ...before(p, t.at, 0.03)); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.after(1); }
@@ -85,6 +86,7 @@ export async function installHand(page, headY, over = false) {
     // the hands let the part go (kind: the kind of the part they were at)
     const release = async (code, kind) => {
       const st = X.state(), p = piece(code, st), t = part(p);
+      window.__fx.touchedFor = null;
       if (kind === 'button') { const b = p.parts.find((q) => q.kind === 'button'); put('tip', ...inFrom(p, b, -0.1)); }
       else { C.setButtonValueImmediate('squeeze', 0); if (kind === 'wheel') CR.setButtonValueImmediate('squeeze', 0); if (kind === 'knob') roll(p, 0); }
       return X.after(1);
@@ -133,7 +135,12 @@ export async function installHand(page, headY, over = false) {
       //   follow false: the hands stay where they are
       work: async ({ code, lead = 0.02, depth = 0.01, ahead = LEAD, follow: go = true, most, upTo, shotAt, type }) => {
         let st = X.state(), f = fault(code), shot = null; const end = st.step + most, t0 = window.__game.night().t;
-        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [], inMost = [];
+        // the part the hand is at: the one its last touch was for. The rules count four times a second, and a count may fall
+        // in the one picture between the touch and here and end that part (seen on Dec 15: J7, the door's last quarter second):
+        // the hand is then still on the part that is done, and lets it go for the next one in the first picture below, as it
+        // does when a part ends later
+        const tf = window.__fx.touchedFor, turn0 = piece(code, st).turn;
+        let used = 0, pictures = 0, farMost = 0, turnWas = go && tf && tf.code === code && tf.turn >= 0 ? tf.turn : turn0, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [], inMost = [];
         while (st.step < end && st.phase === 'night' && f && f.fixedAt < 0 && !(upTo != null && f.worked >= upTo - 1e-9)) {
           const p = piece(code, st);
           if (go && p.turn !== turnWas && turnWas >= 0 && p.turn >= 0) {
@@ -164,7 +171,7 @@ export async function installHand(page, headY, over = false) {
           if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
           if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked, ...(window.__fxBoards ? { boards: window.__fxBoards() } : {}) };      // with xrfix --boards: the boards' own drawings too
         }
-        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried, inMost };
+        return { st, fault: f, t0, t1: window.__game.night().t, late: go && tf && tf.code === code && tf.turn >= 0 && tf.turn !== turn0, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried, inMost };
       },
       // Hiding by hand (src/xr/way.js): the hand that uses does what the edge in play asks (state().way.cur, the edge of the
       // spot the game has in front of the body, or inside a spot the edge for getting out): open to the edge, the grip closed
