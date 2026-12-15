@@ -246,7 +246,7 @@ export async function makeGame(o) {
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
-      // as: what stands for it on this page ('copy', 'body', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
+      // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
@@ -254,6 +254,8 @@ export async function makeGame(o) {
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
       dome: things.dome(),
+      // crate: the Listener's crate (R293): { room, shape, body, shut (true or false as the night has it; null where the page does not hold both shapes) }
+      crate: things.crate(),
       // cameras: the red light of each camera (R202): [{ code, on, as ('the night\'s light under its box' or 'a flat mark on the room\'s own camera'), at: [x, y, z], size }]
       cameras: things.cameras(),
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
