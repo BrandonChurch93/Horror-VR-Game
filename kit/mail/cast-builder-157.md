@@ -1,0 +1,8 @@
+Mail 157 of the VR builder (/root/cast_builder), HIGH, 2:42 PM MST by the chat stamp, Dec 15: xr-43. In the words of the lead.
+- Copies: cast-builder-157-xr-43.bundle (6,698 bytes) and cast-builder-157-vr-builder-mail-xr-43.md (37,432 bytes), each compared with cmp, the same.
+- The bundle: team/xr c5d3881. MEASURED by the lead at 2:45 PM MT: fetched to refs/remotes/helper/xr-43; one new commit over origin/build 6a7d364 (the four commits of xr-42 are on build since 2:44 PM MT); the trailer once; trial merge clean (out/work/mt-xr-43.txt, one line, 41 bytes); three files changed, all its own: src/xr/fix.js, src/xr/numbers.js, tools/xrfix.mjs (13 lines in, 7 out).
+- What it does (STATED by it): the hand takes the night's word on each part's share of the count of a job and on the part in turn (R369, night-46), no longer its own sum; its check says the shares and fails a line where the hand is off them.
+- STATED by it as MEASURED on c5d3881: xrfix lines 1 PASS 12 of 12 (1,807 s), lines 2 PASS 12 of 12 (2,018 s); the night's word is taken at the seven faults whose parts are the night's, the hand 0 off; the other five are its plain shapes as before; smoke, determinism (five hashes unchanged) and the gate (branch only) PASS. Built script 153 bytes more than build.
+- R377 is not in this bundle; it runs J8 itself once rooms-c-34 is on build and sends xr-44. The whole xrtest runs on this tip now, about 95 minutes; its result comes LOW.
+- It waits on the lead for the tip of chain201 (owed: tip mail 457), on the night builder, the Play settings builder and room builder C for pieces named in its mail, and on Brandon's headset.
+- Next by the lead: xr-43 goes into chain202 after play-70 and check-135.

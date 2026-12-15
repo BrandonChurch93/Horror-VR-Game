@@ -52,6 +52,11 @@ const THEM = [
   { id: 'listener', name: 'the Listener', tag: '-listener' },
 ];
 const LF = rules.stage?.leaf ?? null;
+// RULED by the lead, Dec 15, 1:34 PM MT (mail 441, point 2; my way b): the rows of the far place behind D3 and D4 ask at 5.25 m,
+// the farthest the place gives, and their words carry that true distance; the record says once why 6 m is not there. The rows
+// keep their names (they end in 6m: the far place of the door); they stop being NOT TESTED when they are measured.
+const FAR_OF = { D3: 5.25, D4: 5.25 };
+const WHY_NOT_6 = 'Behind D3 and D4 the far place is asked at 5.25 m, not at 6 m (the lead, Dec 15, mail 441, point 2): by the map there is no place 6 m from the player behind the leaves of these two doors that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door\'s middle, tried); 5.25 m is the distance ruled, the farthest quarter of a metre the place gives (by the map a place at 5.35 m behind them is free floor too, one at 5.5 m is not). The rows of that far place keep their names, which end in 6m, and their words carry the true distance.';
 const roomName = (id) => map.rooms.find((r) => r.id === id)?.name ?? id;
 
 // In the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true.
@@ -100,15 +105,16 @@ export async function run(ctx, opt = {}) {
   const WHO = opt.who ? opt.who.split(',') : null;
   // --metres N (a look: with --to): the far place of the corridor's night is N m from the player in place of 6 m, for a door
   // behind which the map holds no free place at 6 m (D3 and D4: the farthest is 5.35 m)
-  const FAR = Number.isFinite(opt.metres) && opt.metres > 3 ? opt.metres : 6;
+  const LOOK_FAR = Number.isFinite(opt.metres) && opt.metres > 3 ? opt.metres : null;
+  const farOf = (d) => LOOK_FAR ?? FAR_OF[d.code] ?? 6;
   const SIDES = opt.side ? [opt.side] : ['corridor', 'room'];                    // --side corridor|room: one of the two nights only (a look: with --to)
   const ALL = map.doors.filter((d) => LF?.stands?.[d.code]), DOORS = ALL.filter((d) => !WHO || WHO.includes(d.code));
   const FC = framesCtx(ctx), TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
   const seen = (d) => !!d && d.changed >= 12 && d.meanDifference >= 16;
-  const whatOf = (d, V, C, metres) => `${d.code}, the fire door between the Service corridor and the ${roomName(V.leadsTo)}, shut by the fire panel fault (J10): the player in the ${roomName(V.playerIn)} ${FRONT} m in front of the shut glazed leaves, flashlight off, both rooms dark, ${C.name} stood ${metres} m from the player behind the leaves, facing the player: it can be made out${metres > 3 ? ' (recorded, not cured in the rough pass)' : ''}`;
-  const idOf = (d, side, C, metres) => `${d.code}-${side}${C.tag}-${metres}m`;
+  const whatOf = (d, V, C, metres) => `${d.code}, the fire door between the Service corridor and the ${roomName(V.leadsTo)}, shut by the fire panel fault (J10): the player in the ${roomName(V.playerIn)} ${FRONT} m in front of the shut glazed leaves, flashlight off, both rooms dark, ${C.name} stood ${metres} m from the player behind the leaves${!LOOK_FAR && metres > 3 && metres !== 6 ? ', the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441)' : ''}, facing the player: it can be made out${metres > 3 ? ' (recorded, not cured in the rough pass)' : ''}`;
+  const idOf = (d, side, C, metres) => `${d.code}-${side}${C.tag}-${LOOK_FAR || metres <= 3 ? metres : 6}m`;   // the row of the far place keeps its name where it is asked nearer than 6 m
   const N = fireNight(all);
-  const none = (why) => { for (const side of SIDES) for (const d of DOORS) { const V = placesFor(d, side, FAR); for (const C of THEM) for (const m of side === 'corridor' ? [3, FAR] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
+  const none = (why) => { for (const side of SIDES) for (const d of DOORS) { const V = placesFor(d, side, farOf(d)); for (const C of THEM) for (const m of side === 'corridor' ? [3, farOf(d)] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
   if (!LF) { none('config/rules.json holds no stage.leaf: this game has no leaves'); return { lines: L.lines, run: {} }; }
   if (!N) { none('no seed under 400 whose first fault is J10 for a player at the stand of out/play.json'); return { lines: L.lines, run: {} }; }
   const want = Math.ceil((N.breaksAt + AFTER) * 4) / 4;
@@ -142,7 +148,7 @@ export async function run(ctx, opt = {}) {
       if (!stop && N.firstWakeAt !== null && t0 + SLOT * (ALL.length - 1) + SLOT >= N.firstWakeAt) stop = `the last door's instant (${t0 + SLOT * (ALL.length - 1)} s) is not a step before the first creature wakes (${N.firstWakeAt} s)`;
       for (const d of DOORS) {
         if (stop) break;
-        const V = placesFor(d, side, FAR); got[d.code] = { V, at: {} };
+        const V = placesFor(d, side, farOf(d)); got[d.code] = { V, at: {} };
         if (!V.eye || !V.places.length) continue;
         const K = ALL.findIndex((q) => q.code === d.code), on = await P.G(([v0, to]) => (v0 + to * 1000 - window.__frames.v) / 1000, [v0, SLOT * K + INTO]);
         got[d.code].instant = { doorOnTheList: K + 1, theNightsTime: t0 + SLOT * K, secondsIntoThatStep: INTO, clockBroughtOnBy: round(on, 3) };
@@ -204,15 +210,15 @@ export async function run(ctx, opt = {}) {
     } catch (e) { stop = 'the check stopped: ' + String(e.message ?? e).split('\n')[0]; }
     finally { errors.push(...P.errors); await P.close(); nights.push({ seed: N.seed, side }); }
     for (const d of DOORS) {
-      const V = got[d.code]?.V ?? placesFor(d, side, FAR), base = { door: d.code, between: ['Service corridor', roomName(V.leadsTo)], side, playerIn: V.playerIn, creatureIn: V.creatureIn, playerPutAt: V.eye, facing: V.faces,
+      const V = got[d.code]?.V ?? placesFor(d, side, farOf(d)), base = { door: d.code, between: ['Service corridor', roomName(V.leadsTo)], side, playerIn: V.playerIn, creatureIn: V.creatureIn, playerPutAt: V.eye, facing: V.faces,
         seed: N.seed, theNight: { firstFault: 'J10', breaksAt: N.breaksAt, forAPlayerAt: N.stand, theFirstCreatureWakesAt: N.firstWakeAt, itIs: N.wakesFirst }, theNightsTimeIsHeldAt: held, thisDoorsInstant: got[d.code]?.instant ?? null, stoodBy: 'window.__game.stand' };
-      for (const C of THEM) for (const m of side === 'corridor' ? [3, FAR] : [3]) {
+      for (const C of THEM) for (const m of side === 'corridor' ? [3, farOf(d)] : [3]) {
         const id = idOf(d, side, C, m), what = whatOf(d, V, C, m), A = got[d.code]?.at[`${C.id}-${m}`];
         if (!A || !A.differs) {
           skip(id, what, stop ?? got[d.code]?.why ?? A?.why ?? (!V.eye ? `by the map there is no free floor for the player ${FRONT} m from the door's line (its middle and 0.2, 0.4 m to each side tried)` : `by the map there is no place ${m} m from the player behind the leaves that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door's middle, tried)`));
           L.lines[L.lines.length - 1].measured = base; continue;
         }
-        const o = { ...base, at: { [m + 'm']: A }, second: A.second };
+        const o = { ...base, at: { [m + 'm']: A }, second: A.second, ...(!LOOK_FAR && m > 3 && m !== 6 ? { theFarPlaceIsAskedAtMetres: m, not6m: 'see the run of this kind: whyNot6mBehindD3AndD4' } : {}) };
         if (A.fair) { line(id, what, A.madeOut === true, o); continue; }
         skip(id, what, `not a fair pair: ${JSON.stringify({ t: A.t, theDoorsInstant: got[d.code]?.instant?.theNightsTime, over: A.over, hiddenIn: A.hiddenIn, flashlight: A.flashlight, playersRoomLit: A.playersRoomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, theLeaves: A.theLeaves, playerOff: A.metresFromWhereThePlayerWasPut, drawn: A.drawn, awake: A.theRulesHaveItAwake, fromWhereItWasStood: A.metresFromWhereItWasStood, partsLeftOut: A.partsLeftOut })}`);
         L.lines[L.lines.length - 1].measured = o;
@@ -222,5 +228,5 @@ export async function run(ctx, opt = {}) {
   line('errors', 'no page errors in the nights of this kind', errors.length === 0, { errors: errors.slice(0, 5), nights: nights.length });
   return { lines: L.lines, run: { look: 'full, 960 by 540', nights, seed: N.seed, theNight: N,
     measure: 'mine, not the kit\'s, the same as in the kind hidesee: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. ' + SECOND_WORDS,
-    rule: 'the lead, Dec 14 (mails 237, 238): a stand-in behind a shut glazed leaf is in view and must be made out. The line at 3 m from the player is the one to cure in the rough pass; the line at 6 m is recorded.' } };
+    rule: 'the lead, Dec 14 (mails 237, 238): a stand-in behind a shut glazed leaf is in view and must be made out. The line at 3 m from the player is the one to cure in the rough pass; the line at 6 m is recorded.', whyNot6mBehindD3AndD4: WHY_NOT_6 } };
 }
