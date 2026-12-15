@@ -257,6 +257,11 @@ try {
   const up = await until((rest) => window.__mine().every((g, i) => g.progress === rest[i]), REST, 2), all5 = await grips();
   say(`once the fault is fixed the part stands ${RESTS} again`, fixed && up && allAt(all5, 1), { fixed, grips: told(all5), sum: sumAt(1) });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`4 ${CODE} fixed, the part at to`); }
+  // R369: each grip tells its part's share of the fault's count, and which part the count is in
+  { const turn = (all) => all.map((g) => g.inTurn), want3 = parts.map((p) => worked3 >= p.lo && worked3 < p.hi);
+    say('each grip tells its part\'s share of the fault\'s count (lo, hi) as the record has it; before the fault and once it is fixed the count is in no part; held for half the fix it is in the one part whose share the work is in (inTurn)',
+      [all1, all3, all5].every((all) => all.length === parts.length && all.every((g, i) => g.lo === parts[i].lo && g.hi === parts[i].hi)) && turn(all1).every((t) => t === false) && turn(all5).every((t) => t === false) && turn(all3).every((t, i) => t === want3[i]) && want3.filter(Boolean).length === 1,
+      { shares: all3.map((g) => [g.lo, g.hi]), workedOfTheFix: +worked3.toFixed(3), before: turn(all1), atHalf: turn(all3), wanted: want3, fixed: turn(all5) }); }
   record.parts.fixed = all5;
 
   // ---- 6. the record taken off: the part is left out, no grip is told of, the night's box is back; then the page's own again
