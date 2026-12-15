@@ -211,13 +211,17 @@ try {
       const off = await png(`5 ${CODE} the lever, the mark ${mark}, flashlight off`); await show(false); await pictures(3); const offOut = await png(`5 ${CODE} without the lever, the mark ${mark}, flashlight off`); await show(true); await pictures(2);
       const m = await measure([on, onOut, off, offOut]);
       const judge = (m) => ({ spare: m.wanted ? +((m.over12 - m.wanted) / m.wanted * 100).toFixed(1) : null, madeOut: m.ownPixels > 0 && m.over12 >= m.wanted * (1 + SPARE / 100) && m.by >= 16 });
-      // a trial: the same held instant with the light at each strength asked for (candela set to it and low to 1, so that it
-      // is the strength of this half whichever half it is), then the numbers put back
+      // a trial: the same measure whole (the pair with the flashlight on too: the pixels that count as the lever's own
+      // move with the light) in the same half of the blink with the light at each strength and reach asked for (candela
+      // set to it and low to 1, so that it is the strength of this half whichever half it is), then the numbers put back
       const sweep = [];
       for (const [v, r] of SWEEP) {
-        await G(([v, r]) => window.__game.set('stage.tellLight.candela', v) && window.__game.set('stage.tellLight.low', 1) && window.__game.set('stage.tellLight.reach', r), [v, r]); await pictures(3);
+        await G(([v, r]) => window.__game.set('stage.tellLight.candela', v) && window.__game.set('stage.tellLight.low', 1) && window.__game.set('stage.tellLight.reach', r), [v, r]);
+        await letGo(); await flash(true); await holdNext(par); await look(); await pictures(3);
+        const oOn = await png(null); await show(false); await pictures(3); const oOnOut = await png(null); await show(true);
+        await letGo(); await flash(false); await holdNext(par); await look(); await pictures(3);
         const ls = await light(), o = await png(null); await show(false); await pictures(3); const oOut = await png(null); await show(true); await pictures(2);
-        const ms = await measure([on, onOut, o, oOut]); sweep.push({ strength: ls.strength, reach: ls.reach, over12: ms.over12, by: ms.by, ...judge(ms) });
+        const ms = await measure([oOn, oOnOut, o, oOut]); sweep.push({ strength: ls.strength, reach: ls.reach, ...ms, ...judge(ms) });
       }
       if (SWEEP.length) { await G(([c, l, r]) => window.__game.set('stage.tellLight.candela', c) && window.__game.set('stage.tellLight.low', l) && window.__game.set('stage.tellLight.reach', r), [TL.candela, TL.low, TL.reach]); await pictures(3); }
       rows.push({ mark, sameHalfWithTheFlashlightOn: markOf(lOn) === markOf(l), step: s.step, flashlight: s.player.flashlight, strength: l.strength, at: l.at, ...m, ...judge(m), ...(SWEEP.length ? { sweep, strengthPutBack: (await light()).strength } : {}), ran: fOn && fOff && h1 && h2 });
