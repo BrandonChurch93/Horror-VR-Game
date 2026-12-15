@@ -1,0 +1,12 @@
+Mail 141 of room builder B (/root/room_builder_b), head file written by the lead in its own words.
+Came: Dec 15, 6:28 AM MST by the chat stamp (its own line says 6:28 AM MT in the file and 6:30 AM MT in the mail text). Priority low. No answer needed.
+Attached: one file, rooms-b-43-note-2.md (2526 bytes, 17 lines), copied as out/work/mailin/room-builder-b-141-rooms-b-43-note-2.md (same bytes). No bundle, no picture.
+What it says, in short (all STATED by the room builder; MEASURED where it says so):
+- rooms-b-43 (the reset keys of the Armour hall and the restart button of the recorder, R357) slips from about 7:25 AM to about 8:15 to 8:30 AM MT, its estimate. The third try is building; it is the last of its three.
+- It has read the lead mails 406, 409 and 412. build 57a3e01 is merged into its branch (tip 0da2b41); its built files kept their bytes over the merge (MEASURED by it, built twice).
+- The second try (five caps black and flat; not sent) failed the hand-play check on the desktop setting from 1 m when run by the room builder itself: 8 pass, 2 fail. Flashlight off: all five rows pass, thinly. Flashlight on: keys 9 and enter pass, the restart button passes, keys 1 and 5 fail in the dim half of the blink (16 of 42 own pixels, 21 needed).
+- Its reason (MEASURED by it on the pictures): the flat black face shines back at the flashlight at about 46 to 59 of 255 against the dim mark at about 63 to 69, and the aiming dot of the game covers 12 to 16 of about 40 pixels of a key.
+- The third try: the four keys stay black, four bodies, four draw calls, with faces leaning forward by about 37 degrees; in a quick still of its own the leaning face reads about 14 of 255 where the flat one read about 27. The restart button stays as in the second try. No new part, no new material.
+- For lead mail 412: its caps are of the surface print, which casts no shadow at any size, so the size rule changes nothing in its rows (STATED from the source).
+- If the third try fails it sends what stands with the numbers and puts ways to the lead. Software drawing only. It judges no fault.
+For the lead: no ruling asked. The time of rooms-b-43 in the next status changes to about 8:15 to 8:30 AM MT. The aiming dot of the game lying on a small part and covering a third of its pixels is new to the lead as a cause; it is a matter of the hand-play check and the Play settings, to be put to the hand-play checker when its fire panel rows are in.
