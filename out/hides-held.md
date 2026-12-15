@@ -22,9 +22,9 @@ Since when, by the history of this file (`git log -- out/hides-held.md`): the fi
 - A cell reads: squares that count (squares that differ at all) by their mean difference, then the answer. A square counts when it differs by more than 12 of 255. It differs at all when it differs by more than 2.
 - The line: 12 squares or more that count, and by 16 or more. "yes": made out. "NO": something of it is in the picture, under the line. "not in the picture": no square differs at all, so the stand-in is not in view from the spot at that place.
 - At the line (ruled Dec 14, 1:38 AM and 2:58 AM MT): each answer is judged by its own numbers, with the same two margins. The line is at the line where the mean of all is within 0.2 of 16, or the squares that count are within 1 of 12. The second answer is at its line where the strongest 12 is within 0.2 of 16, or the squares that count are within 1 of 12. 0.2 and 1 are the most a cell moved when 96 cells were taken a third time.
-- The tool writes the reading for step 8 itself from this bundle on (`atTheLineSecond`, `countsForStep8` in each row it measures). The rows of the table were measured before that; the record makes their reading from each row's own numbers by the same rule. Checked on every row of this record that the changed tool measured (551 rows: the 5 of `rowsOfTheChangedToolWithItsOwnReadingForStep8` on d235f27 and the rows of night-33): the tool's own three marks and the record's agree in 551 of 551. The 5 of d235f27, beside the table as it stood then: H11 Sentry box, desktop, Statue at 6 m: 24 (237) by 15.8, strongest 12 18.4; the line NO (at the line), the second answer yes, for step 8 made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, desktop, Statue at 6 m: 12 (250) by 37.3, strongest 12 37.3; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, quest, Statue at 6 m: 12 (281) by 36.9, strongest 12 36.9; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, desktop, Statue at 3 m: 23 (1191) by 14.5, strongest 12 15.8; the line NO, the second answer NO (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, quest, Statue at 3 m: 58 (1296) by 15.7, strongest 12 19.9; the line NO, the second answer yes, for step 8 made out; the same figures as the cell of the table.
+- The tool writes the reading for step 8 itself from this bundle on (`atTheLineSecond`, `countsForStep8` in each row it measures). The rows of the table were measured before that; the record makes their reading from each row's own numbers by the same rule. Checked on every row of this record that the changed tool measured (911 rows: the 5 of `rowsOfTheChangedToolWithItsOwnReadingForStep8` on d235f27 and the rows of night-33): the tool's own three marks and the record's agree in 911 of 911. The 5 of d235f27, beside the table as it stood then: H11 Sentry box, desktop, Statue at 6 m: 24 (237) by 15.8, strongest 12 18.4; the line NO (at the line), the second answer yes, for step 8 made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, desktop, Statue at 6 m: 12 (250) by 37.3, strongest 12 37.3; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H18 Gilded shrine in the tomb, quest, Statue at 6 m: 12 (281) by 36.9, strongest 12 36.9; the line yes (at the line), the second answer yes (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, desktop, Statue at 3 m: 23 (1191) by 14.5, strongest 12 15.8; the line NO, the second answer NO (at its line), for step 8 not made out; the same figures as the cell of the table. H20 Confessional, quest, Statue at 3 m: 58 (1296) by 15.7, strongest 12 19.9; the line NO, the second answer yes, for step 8 made out; the same figures as the cell of the table.
 - For step 8 (ruled Dec 14, 2:58 AM MT): a cell counts as made out when at least one of its two answers is yes and clear of its own line. A cell whose every yes is at the line reads as not made out until a run shows it clear (14 squares or more). The cells where this reading is other than the line are named under each table.
-- The second number (ruled Dec 14, 1:38 AM MT; the line itself is not changed): the strongest 12, the mean difference of the 12 squares that differ most, with how much the twelfth of them differs; and how many squares differ by 16 or more. The second answer: 12 squares or more that count, as the line, and the strongest 12 at 16 or more. Where the line says NO and the second answer says yes, the cell counts as made out for step 8 and is named below. Of the 1662 rows of this record, 695 have the second number from the tool in the run of the row and 967 from the kept pair of pictures of the row, measured again after that measure gave the row's own three figures to the last one; 0 have none. Where the tool gave it and the pictures are kept, the measure from the pictures gives the tool's second number to the last figure in 695 of 695 rows.
+- The second number (ruled Dec 14, 1:38 AM MT; the line itself is not changed): the strongest 12, the mean difference of the 12 squares that differ most, with how much the twelfth of them differs; and how many squares differ by 16 or more. The second answer: 12 squares or more that count, as the line, and the strongest 12 at 16 or more. Where the line says NO and the second answer says yes, the cell counts as made out for step 8 and is named below. Of the 2022 rows of this record, 1055 have the second number from the tool in the run of the row and 967 from the kept pair of pictures of the row, measured again after that measure gave the row's own three figures to the last one; 0 have none. Where the tool gave it and the pictures are kept, the measure from the pictures gives the tool's second number to the last figure in 1055 of 1055 rows.
 - Both sides (ruled Dec 14, 1:38 AM MT): where the place of a cell is off the middle of the view, the tool now also asks the place as far off on the other side and measures it in the same run. The cell is the side the rule takes first (plus before minus at each step of 5 degrees); the other side stands beside it. Rows taken before the change have no other side yet; it comes when their spot is run again.
 - The tool's own places: on the middle of the view, or the nearest place to it within 40 degrees that is free floor with a clear line over free floor from the way in. Where that gives none, the same places in the same order with a clear line from the way in by the rules' sight (`data/sight.u8`); such a cell is marked "by the rules' sight". Where it finds none, or where its place is off the view, the place is given by hand and the cell is marked.
 - The builds: H5, H11, H12, H13 and H14, the spots of the three rooms that rooms-c-20, rooms-b-27 and play-36 change, on `build` 606cd11 (run on team/night 025b01a, its merge of 606cd11: the tree of 606cd11 with night-27 on it (the guard of R274 in src/sim/night.js, which changes nothing where the list is not empty; the limits of tools/bot.mjs; the two files of this record)). The eight spots of the five rooms that rooms-c-19 and rooms-b-26 change (H1, H2, H3, H4, H7, H19, H20, H21) on dd7fb4c (run on team/night 8ed1ae4, its merge of dd7fb4c: the tree of dd7fb4c and the two files of this record as they stood in night-26). H15 and H16 on b094f0d, the build that has rooms-b-25 (run on team/night 227789e, its merge of b094f0d: the tree of b094f0d and the two files of this record). The other eight (H6, H8, H9, H10, H17, H18, H22, H23) on c1d46ec. H3 at 3 m and H17 at 6 m again on 4d33d90, placed by the tool itself (run on team/night 47c366c: 4d33d90 with the tool's change and the smoke check on top; no file of the game differs between 606cd11 and 4d33d90 but the guard of R274 in src/sim/night.js). H3 and H17 at 6 m again on 042cec7, which has rooms-c-21 and rooms-b-28 in their own files (run on team/night 03d2d52, its merge of 042cec7; the first run began on 3f67705, the same merge before its message was put right, the same tree); these are kept as the rows between. H3 (all six cells) and H17 at 6 m on a7436de, the build that has the fold of Antiquities and Storage into data/rooms.json (run on team/night dcc894f, my merge of a7436de; against a7436de the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record, and in no file of the game); those rows are the table's now. H2 (all six cells) on a5a9fa5, the build that has the third night light of the Loading dock in the dock's own files (run on team/night 0248568, my merge of a5a9fa5; rooms-b-29 is in the dock's own files there (data/rooms/dock.json, public/rooms/dock.glb, dock_air.exr, dock_light.exr) and not folded into data/rooms.json); these are kept as the rows between. H2 again on 8492ef8, which has the dock folded into data/rooms.json (run on team/night a62e0a5, my merge of 8492ef8: the game's files are those of 2bfaecc (8492ef8 adds the lead's records only); against 8492ef8 the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record); those rows are the table's now. H13 (all six cells) and H17 at 3 m again on 8492ef8, the build that has the lamp of R276 (run on team/night a62e0a5, my merge of 8492ef8: the game's files are those of 2bfaecc (8492ef8 adds the lead's records only); against 8492ef8 the tip differs in tools/madeout.mjs, tools/smoke.mjs and the two files of this record); those rows are the table's now. H5, H8, H9 and H10 (all six cells each) again on 0f85955, the build that has rooms-c-22 (the Service corridor) with its fold and rooms-c-23 (the Workshop) (run on team/night 3f2eb3a, my merge of 0f85955; against 0f85955 the tip differs in tools/madeout.mjs alone (the --only option)); those rows are the table's now. H1, H4, H14 and H18 (all six cells each) again on 17502ad, after rooms-b-29, rooms-c-21, play-38 and rooms-b-28 (run on team/night 0ae2744, my merge of 17502ad; against 17502ad the tip differs in tools/madeout.mjs (the --only option) and the record alone); those rows are the table's now. H19 and H20 again on 394bc3a, the build that has rooms-b-30 (the Paintings gallery) in the room's own files, not yet folded into data/rooms.json; H5 again on it, with the Workshop folded; H4, H14 and H18 again on it with the tool that asks both sides of a step (run on team/night 0ca817c, my merge of build 394bc3a, with the changed tool (both sides of a step, the second number) in the working tree, committed right after as it ran); those rows are the table's now. Each row of the tables says its build. The rows as they were before are kept at the end.
@@ -187,6 +187,30 @@ The commands:
 - on 111f72b: `node tools/madeout.mjs --hides H20 --at 3 --place 53.2,32.2 --hold --tag m-H20-6 --tier quest`
 - on 111f72b: `node tools/madeout.mjs --hides H23 --at 3 --place 36.5,33.1 --hold --tag m-H23-6 --tier desktop`
 - on 111f72b: `node tools/madeout.mjs --hides H23 --at 3 --place 36.5,33.1 --hold --tag m-H23-6 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H15,H16,H21 --hold --tag m-hall --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H15,H16,H21 --hold --tag m-hall --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag m-H16-3 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag m-H16-3 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H17 --hold --tag m-H17 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H17 --hold --tag m-H17 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H3 --hold --tag m-H3 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H3 --hold --tag m-H3 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H20 --hold --tag m-H20 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H20 --hold --tag m-H20 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H23 --hold --tag m-H23 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H23 --hold --tag m-H23 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides all --hold --tag m-all --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides all --hold --tag m-all --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag m-H2-3 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H2 --at 3 --place 6.8,4.95 --hold --tag m-H2-3 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag m-H2-6 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H2 --at 3 --place 9.8,4.95 --hold --tag m-H2-6 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag m-H3-6 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H3 --at 3 --place 18.8,7.6 --hold --tag m-H3-6 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H20 --at 3 --place 53.2,32.2 --hold --tag m-H20-6 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H20 --at 3 --place 53.2,32.2 --hold --tag m-H20-6 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H23 --at 3 --place 36.5,33.1 --hold --tag m-H23-6 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H23 --at 3 --place 36.5,33.1 --hold --tag m-H23-6 --tier quest`
 - on b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr): `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier desktop`
 - on b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr): `node tools/madeout.mjs --hides H16 --at 3 --place 37.84,16.9 --hold --tag before-H16-3 --tier quest`
 
@@ -194,35 +218,35 @@ The commands:
 
 | spot | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | 111f72b | seed 2, step 40 | 140 (1007) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
-| H2 Under the delivery van | 111f72b | seed 1, step 40 | 28 (65) by 17.2, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 58 (185) by 17.7, yes (by hand) | 4 (10) by 19.2, NO (by hand) | 521 (3025) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
-| H3 Wardrobe | 111f72b | seed 1, step 40 | 0 (912) by 0, NO (by the rules' sight) | 740 (3127) by 32.3, yes (by the rules' sight) | 196 (601) by 33.8, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 227 (1436) by 20.1, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H4 Among the sheeted figures | 111f72b | seed 2, step 80 | 23 (538) by 19.7, yes | 150 (889) by 35.9, yes | 147 (324) by 34.1, yes | 4 (233) by 22, NO | 1036 (2585) by 28.8, yes | 15 (92) by 37.1, yes |
-| H5 Spray booth | 111f72b | seed 1, step 120 | 163 (1011) by 24.9, yes | 402 (1843) by 26.1, yes | 186 (401) by 27.1, yes | 7 (210) by 23.3, NO | 1133 (2855) by 27.5, yes | 25 (93) by 31.3, yes |
-| H6 Staff locker | 111f72b | seed 1, step 160 | 111 (948) by 22.5, yes | 475 (1084) by 39.6, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 979 (2147) by 36, yes | 15 (93) by 34.5, yes |
-| H7 Gap between the boilers | 111f72b | seed 1, step 200 | 309 (975) by 34, yes | 508 (1852) by 24.9, yes | 113 (353) by 37.3, yes | 165 (289) by 43.5, yes | 951 (1385) by 30.5, yes | 21 (69) by 25.4, yes |
-| H8 Cleaner's cupboard | 111f72b | seed 1, step 240 | 267 (945) by 47.9, yes | 630 (1891) by 53.5, yes | 151 (327) by 33.8, yes | 100 (221) by 63.1, yes | 1435 (2935) by 29.9, yes | 26 (97) by 35.3, yes |
-| H9 Trolley under a dust sheet | 111f72b | seed 1, step 280 | 92 (892) by 17, yes | 4295 (11433) by 34.3, yes | 93 (336) by 37.2, yes | 25 (169) by 21.4, yes | 1705 (4367) by 30.4, yes | 21 (88) by 27.7, yes |
-| H10 Riser cupboard | 111f72b | seed 1, step 320 | 145 (777) by 66.4, yes | 476 (1299) by 36.2, yes | 135 (406) by 35.9, yes | 96 (217) by 61.5, yes | 1384 (2917) by 37.8, yes | 22 (91) by 32.9, yes |
-| H11 Sentry box | 111f72b | seed 1, step 360 | 148 (889) by 17.9, yes | 791 (1600) by 27.3, yes | 386 (464) by 30.6, yes | 27 (236) by 15.8, NO, at the line, second answer yes; for step 8: made out | 1145 (1877) by 32.2, yes | 75 (119) by 24.3, yes |
-| H12 Campaign tent | 111f72b | seed 2, step 120 | 206 (1003) by 23.8, yes | 168 (1008) by 36.2, yes | 176 (403) by 23.8, yes | 20 (177) by 19.7, yes | 1229 (3232) by 23.3, yes | 18 (87) by 40.5, yes |
-| H13 Sheeted scaffold | 111f72b | seed 1, step 400 | 146 (483) by 20.4, yes | 1609 (2964) by 31.1, yes | 103 (190) by 32.3, yes | 14 (79) by 21.9, yes | 263 (407) by 39.3, yes | 25 (53) by 26.4, yes |
-| H14 The crate the bronze came in | 111f72b | seed 2, step 160 | 149 (652) by 17.6, yes | 182 (659) by 38.1, yes | 157 (390) by 38.7, yes | 0 (223) by 0, NO | 936 (2093) by 35.2, yes | 18 (98) by 38.6, yes |
-| H15 Hollow tree trunk | 111f72b | seed 2, step 40 | 10 (876) by 24.9, NO | 470 (2541) by 24.7, yes | 115 (420) by 35.9, yes | 4 (206) by 17.4, NO | 1790 (3466) by 29.4, yes | 16 (97) by 32.8, yes |
-| H16 Inside the wolf diorama | 111f72b | seed 1, step 40, seed 2, step 80 | 521 (951) by 19.2, yes (by hand) | 228 (1164) by 34.3, yes (by hand) | 148 (418) by 32.4, yes (by hand) | 0 (0) by 0, not in the picture | 405 (1587) by 20.7, yes | 0 (12) by 0, NO |
-| H17 Upright sarcophagus | 111f72b | seed 1, step 40, seed 1, step 520 | 0 (1463) by 0, NO | 196 (1929) by 62.3, yes | 300 (614) by 25.1, yes | 14 (267) by 24.9, yes (by the rules' sight) | 1082 (2199) by 32.5, yes (by the rules' sight) | 16 (68) by 40.5, yes (by the rules' sight) |
-| H18 Gilded shrine in the tomb | 111f72b | seed 2, step 200 | 179 (1024) by 19.4, yes | 914 (2636) by 23.4, yes | 221 (398) by 31.5, yes | 12 (264) by 37.4, yes, at the line, second answer yes, at its line; for step 8: not made out | 900 (2277) by 28.8, yes | 61 (131) by 23.6, yes |
-| H19 Curtained drawings alcove | 111f72b | seed 3, step 40 | 156 (931) by 21.7, yes | 125 (1014) by 48.2, yes | 133 (375) by 31.3, yes | 7 (217) by 23.4, NO | 1354 (2938) by 30.9, yes | 16 (91) by 41.5, yes |
-| H20 Confessional | 111f72b | seed 1, step 40 | 25 (1210) by 14.4, NO | 478 (1953) by 30, yes | 158 (427) by 41.4, yes | 0 (0) by 0, not in the picture (by hand) | 457 (1823) by 16.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H21 Cloakroom rail | 111f72b | seed 2, step 120 | 25 (804) by 23.7, yes | 241 (1023) by 33.4, yes | 118 (404) by 42.8, yes | 8 (219) by 22.5, NO | 1226 (2787) by 30.5, yes | 17 (96) by 38.5, yes |
-| H22 Office locker | 111f72b | seed 1, step 600 | 459 (1065) by 32, yes | 613 (2314) by 31.4, yes | 255 (424) by 50.6, yes | 0 (49) by 0, NO | 445 (824) by 37.2, yes | 2 (37) by 13.5, NO |
-| H23 Middle stall | 111f72b | seed 1, step 40, seed 1, step 640 | 25 (1071) by 18.1, yes | 142 (685) by 51.8, yes | 161 (484) by 36.7, yes | 0 (0) by 0, not in the picture (by hand) | 290 (1672) by 26, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H1 Crate with a loose side | afd7976 | seed 2, step 40 | 140 (1006) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
+| H2 Under the delivery van | afd7976 | seed 1, step 40 | 28 (65) by 17.1, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 59 (186) by 17.6, yes (by hand) | 4 (10) by 19.1, NO (by hand) | 521 (3024) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| H3 Wardrobe | afd7976 | seed 1, step 40 | 0 (910) by 0, NO (by the rules' sight) | 744 (3121) by 32.2, yes (by the rules' sight) | 195 (601) by 33.9, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 227 (1435) by 20.1, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H4 Among the sheeted figures | afd7976 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
+| H5 Spray booth | afd7976 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
+| H6 Staff locker | afd7976 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1084) by 39.5, yes | 191 (394) by 25.1, yes | 6 (221) by 18.4, NO | 980 (2146) by 36, yes | 15 (93) by 34.5, yes |
+| H7 Gap between the boilers | afd7976 | seed 1, step 200 | 309 (989) by 34.1, yes | 507 (1849) by 25, yes | 114 (353) by 37.1, yes | 164 (289) by 43.7, yes | 951 (1385) by 30.5, yes | 21 (69) by 25.4, yes |
+| H8 Cleaner's cupboard | afd7976 | seed 1, step 240 | 266 (945) by 48, yes | 631 (1896) by 53.4, yes | 151 (332) by 33.9, yes | 100 (221) by 63.1, yes | 1432 (2934) by 30, yes | 26 (97) by 35.3, yes |
+| H9 Trolley under a dust sheet | afd7976 | seed 1, step 280 | 92 (891) by 16.9, yes | 4296 (11433) by 34.4, yes | 91 (340) by 37.7, yes | 25 (170) by 21.3, yes | 1701 (4357) by 30.4, yes | 22 (88) by 27, yes |
+| H10 Riser cupboard | afd7976 | seed 1, step 320 | 351 (924) by 39.8, yes | 426 (1224) by 38.3, yes | 153 (372) by 23.8, yes | 114 (243) by 54.5, yes | 1269 (2899) by 34.7, yes | 22 (80) by 30.4, yes |
+| H11 Sentry box | afd7976 | seed 1, step 360 | 148 (889) by 17.9, yes | 791 (1599) by 27.3, yes | 386 (464) by 30.6, yes | 27 (236) by 15.8, NO, at the line, second answer yes; for step 8: made out | 1145 (1877) by 32.2, yes | 75 (119) by 24.3, yes |
+| H12 Campaign tent | afd7976 | seed 2, step 120 | 206 (1002) by 23.8, yes | 168 (1009) by 36.2, yes | 176 (402) by 23.8, yes | 20 (177) by 19.7, yes | 1229 (3229) by 23.4, yes | 18 (87) by 40.5, yes |
+| H13 Sheeted scaffold | afd7976 | seed 1, step 400 | 145 (483) by 20.5, yes | 1609 (2965) by 31.1, yes | 103 (190) by 32.3, yes | 14 (79) by 21.9, yes | 263 (407) by 39.3, yes | 25 (53) by 26.4, yes |
+| H14 The crate the bronze came in | afd7976 | seed 2, step 160 | 149 (651) by 17.6, yes | 182 (661) by 38.1, yes | 157 (390) by 38.7, yes | 0 (222) by 0, NO | 936 (2093) by 35.2, yes | 18 (98) by 38.6, yes |
+| H15 Hollow tree trunk | afd7976 | seed 2, step 40 | 10 (875) by 24.9, NO | 468 (2541) by 24.7, yes | 115 (422) by 35.9, yes | 4 (206) by 17.5, NO | 1787 (3472) by 29.4, yes | 16 (97) by 32.8, yes |
+| H16 Inside the wolf diorama | afd7976 | seed 1, step 40, seed 2, step 80 | 499 (944) by 19.3, yes (by hand) | 236 (1170) by 33.8, yes (by hand) | 149 (417) by 32.4, yes (by hand) | 0 (4) by 0, NO | 421 (1598) by 20.7, yes | 0 (21) by 0, NO |
+| H17 Upright sarcophagus | afd7976 | seed 1, step 40, seed 1, step 520 | 0 (1463) by 0, NO | 196 (1929) by 62.3, yes | 300 (614) by 25.1, yes | 14 (267) by 24.9, yes (by the rules' sight) | 1082 (2199) by 32.4, yes (by the rules' sight) | 16 (68) by 40.5, yes (by the rules' sight) |
+| H18 Gilded shrine in the tomb | afd7976 | seed 2, step 200 | 179 (1024) by 19.4, yes | 914 (2636) by 23.4, yes | 221 (398) by 31.5, yes | 12 (265) by 37.1, yes, at the line, second answer yes, at its line; for step 8: not made out | 900 (2277) by 28.8, yes | 61 (131) by 23.6, yes |
+| H19 Curtained drawings alcove | afd7976 | seed 3, step 40 | 156 (931) by 21.7, yes | 125 (1014) by 48.2, yes | 133 (375) by 31.3, yes | 7 (217) by 23.4, NO | 1354 (2938) by 30.9, yes | 16 (91) by 41.5, yes |
+| H20 Confessional | afd7976 | seed 1, step 40 | 25 (1210) by 14.4, NO | 478 (1953) by 30, yes | 158 (427) by 41.4, yes | 0 (0) by 0, not in the picture (by hand) | 457 (1823) by 16.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H21 Cloakroom rail | afd7976 | seed 2, step 120 | 25 (804) by 23.7, yes | 241 (1023) by 33.4, yes | 118 (404) by 42.8, yes | 8 (219) by 22.5, NO | 1226 (2786) by 30.5, yes | 17 (96) by 38.5, yes |
+| H22 Office locker | afd7976 | seed 1, step 600 | 458 (1062) by 31.9, yes | 613 (2317) by 31.3, yes | 257 (425) by 50.2, yes | 0 (49) by 0, NO | 445 (825) by 37.2, yes | 2 (37) by 13.5, NO |
+| H23 Middle stall | afd7976 | seed 1, step 40, seed 1, step 640 | 25 (1060) by 18.1, yes | 147 (684) by 50.7, yes | 161 (484) by 36.7, yes | 0 (0) by 0, not in the picture (by hand) | 290 (1666) by 25.9, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
 
-Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 114 made out, 17 in the picture and under the line, 7 not in the picture.
+Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 114 made out, 18 in the picture and under the line, 6 not in the picture.
 
 | | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 19 of 23 in the picture | 8 of 19 in the picture |
+| Statue made out | 19 of 23 in the picture | 8 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
@@ -230,19 +254,19 @@ The same 138 cells read four ways: by the line 114 made out; by the line with th
 
 | for step 8 | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 19 of 23 in the picture | 8 of 19 in the picture |
+| Statue made out | 19 of 23 in the picture | 8 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
 For step 8 other than the line:
 
 - H11 Sentry box, Statue at 6 m: 27 (236) by 15.8, NO by the line (at the line); strongest 12: 18.8, the twelfth 15.5; 16 or more: 5; second answer yes; for step 8: made out
-- H18 Gilded shrine in the tomb, Statue at 6 m: 12 (264) by 37.4, yes by the line (at the line); strongest 12: 37.4, the twelfth 13.4; 16 or more: 11; second answer yes (at its line); for step 8: not made out
+- H18 Gilded shrine in the tomb, Statue at 6 m: 12 (265) by 37.1, yes by the line (at the line); strongest 12: 37.1, the twelfth 13.4; 16 or more: 11; second answer yes (at its line); for step 8: not made out
 
 At the line, by either answer (cells with something of the stand-in in the picture):
 
 - H11 Sentry box, Statue at 6 m: 27 (236) by 15.8, NO by the line (at the line); strongest 12: 18.8, the twelfth 15.5; 16 or more: 5; second answer yes; for step 8: made out
-- H18 Gilded shrine in the tomb, Statue at 6 m: 12 (264) by 37.4, yes by the line (at the line); strongest 12: 37.4, the twelfth 13.4; 16 or more: 11; second answer yes (at its line); for step 8: not made out
+- H18 Gilded shrine in the tomb, Statue at 6 m: 12 (265) by 37.1, yes by the line (at the line); strongest 12: 37.1, the twelfth 13.4; 16 or more: 11; second answer yes (at its line); for step 8: not made out
 - H20 Confessional, Statue at 3 m: 25 (1210) by 14.4, NO by the line; strongest 12: 15.8, the twelfth 14.9; 16 or more: 4; second answer NO (at its line); for step 8: not made out
 
 The two answers differ (NO by the line, yes by the second answer):
@@ -252,16 +276,17 @@ The two answers differ (NO by the line, yes by the second answer):
 In the picture and under the line:
 
 - H1 Crate with a loose side, Statue at 6 m, at (10.9, 7.1): 4 squares count, of 12; squares that differ at all: 219; strongest 12: 11.5, the twelfth 6.5; 16 or more: 3; second answer NO
-- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 4 squares count, of 12; squares that differ at all: 10; strongest 12: 10.9, the twelfth 1.7; 16 or more: 4; second answer NO
-- H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 912; strongest 12: 6.2, the twelfth 6; 16 or more: 0; second answer NO
+- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 4 squares count, of 12; squares that differ at all: 10; strongest 12: 10.8, the twelfth 1.7; 16 or more: 4; second answer NO
+- H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 910; strongest 12: 6.2, the twelfth 6; 16 or more: 0; second answer NO
 - H4 Among the sheeted figures, Statue at 6 m, at (27.36, 7.41), 10 degrees off: 4 squares count, of 12; squares that differ at all: 233; strongest 12: 12.2, the twelfth 6.3; 16 or more: 3; second answer NO
-- H5 Spray booth, Statue at 6 m, at (31.3, 2.9): 7 squares count, of 12; squares that differ at all: 210; strongest 12: 17, the twelfth 7; 16 or more: 7; second answer NO
+- H5 Spray booth, Statue at 6 m, at (31.3, 2.9): 7 squares count, of 12; squares that differ at all: 211; strongest 12: 17, the twelfth 7; 16 or more: 7; second answer NO
 - H6 Staff locker, Statue at 6 m, at (49.2, 6.55): 6 squares count, of 12; squares that differ at all: 221; strongest 12: 12.9, the twelfth 7.1; 16 or more: 3; second answer NO
 - H11 Sentry box, Statue at 6 m, at (2.95, 19.54), -20 degrees off: by 15.8, of 16; squares that differ at all: 236; strongest 12: 18.8, the twelfth 15.5; 16 or more: 5; second answer yes
-- H14 The crate the bronze came in, Statue at 6 m, at (17.24, 33.09), 10 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 223; strongest 12: 8.1, the twelfth 7.6; 16 or more: 0; second answer NO
-- H15 Hollow tree trunk, Statue at 3 m, at (22.2, 28.4): 10 squares count, of 12; squares that differ at all: 876; strongest 12: 22.6, the twelfth 10.8; 16 or more: 8; second answer NO
+- H14 The crate the bronze came in, Statue at 6 m, at (17.24, 33.09), 10 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 222; strongest 12: 8.1, the twelfth 7.6; 16 or more: 0; second answer NO
+- H15 Hollow tree trunk, Statue at 3 m, at (22.2, 28.4): 10 squares count, of 12; squares that differ at all: 875; strongest 12: 22.6, the twelfth 10.9; 16 or more: 8; second answer NO
 - H15 Hollow tree trunk, Statue at 6 m, at (25.2, 28.4): 4 squares count, of 12; squares that differ at all: 206; strongest 12: 10.7, the twelfth 6.5; 16 or more: 2; second answer NO
-- H16 Inside the wolf diorama, Listener at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 12; strongest 12: 4.9, the twelfth 2.3; 16 or more: 0; second answer NO
+- H16 Inside the wolf diorama, Statue at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 4; strongest 12: 2, the twelfth 1.3; 16 or more: 0; second answer NO
+- H16 Inside the wolf diorama, Listener at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 21; strongest 12: 6.2, the twelfth 4.7; 16 or more: 0; second answer NO
 - H17 Upright sarcophagus, Statue at 3 m, at (48.73, 27), 40 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 1463; strongest 12: 5.6, the twelfth 5.5; 16 or more: 0; second answer NO
 - H19 Curtained drawings alcove, Statue at 6 m, at (47.6, 33.3): 7 squares count, of 12; squares that differ at all: 217; strongest 12: 17.5, the twelfth 7.6; 16 or more: 7; second answer NO
 - H20 Confessional, Statue at 3 m, at (56.6, 30.7), 30 degrees off: by 14.4, of 16; squares that differ at all: 1210; strongest 12: 15.8, the twelfth 14.9; 16 or more: 4; second answer NO
@@ -273,7 +298,6 @@ Not in the picture:
 
 - H3 Wardrobe, Statue at 6 m, at (18.8, 7.6), by hand
 - H3 Wardrobe, Listener at 6 m, at (18.8, 7.6), by hand
-- H16 Inside the wolf diorama, Statue at 6 m, at (39.67, 19.9), -25 degrees off
 - H20 Confessional, Statue at 6 m, at (53.2, 32.2), by hand
 - H20 Confessional, Listener at 6 m, at (53.2, 32.2), by hand
 - H23 Middle stall, Statue at 6 m, at (36.5, 33.1), by hand
@@ -283,35 +307,35 @@ Not in the picture:
 
 | spot | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | 111f72b | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2803) by 30.3, yes | 25 (94) by 29, yes |
-| H2 Under the delivery van | 111f72b | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9270 (10618) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (10) by 18.9, NO (by hand) | 561 (3750) by 27, yes (by hand) | 37 (71) by 18.4, yes (by hand) |
-| H3 Wardrobe | 111f72b | seed 1, step 40 | 0 (1168) by 0, NO (by the rules' sight) | 1457 (3535) by 25.5, yes (by the rules' sight) | 329 (621) by 32.1, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 331 (1788) by 20.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H4 Among the sheeted figures | 111f72b | seed 2, step 80 | 52 (546) by 17.6, yes | 185 (831) by 31.2, yes | 168 (330) by 34.3, yes | 5 (262) by 22.8, NO | 1174 (2794) by 29.7, yes | 25 (94) by 29.4, yes |
-| H5 Spray booth | 111f72b | seed 1, step 120 | 166 (1020) by 28.4, yes | 488 (1869) by 26, yes | 225 (410) by 27, yes | 7 (221) by 26.4, NO | 1225 (3013) by 28.5, yes | 40 (94) by 26, yes |
-| H6 Staff locker | 111f72b | seed 1, step 160 | 120 (970) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1035 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
-| H7 Gap between the boilers | 111f72b | seed 1, step 200 | 324 (970) by 34.3, yes | 576 (1919) by 25.5, yes | 165 (370) by 31.8, yes | 175 (276) by 44.2, yes | 1003 (1396) by 32.8, yes | 25 (71) by 25.6, yes |
-| H8 Cleaner's cupboard | 111f72b | seed 1, step 240 | 282 (968) by 46.5, yes | 646 (1751) by 54.3, yes | 163 (328) by 34.8, yes | 100 (224) by 63.2, yes | 1606 (3000) by 30.6, yes | 34 (98) by 32.2, yes |
-| H9 Trolley under a dust sheet | 111f72b | seed 1, step 280 | 99 (893) by 17.1, yes | 5393 (12195) by 32.6, yes | 106 (342) by 35.9, yes | 30 (175) by 22.5, yes | 1781 (5399) by 31.7, yes | 30 (91) by 24.9, yes |
-| H10 Riser cupboard | 111f72b | seed 1, step 320 | 144 (779) by 63, yes | 503 (1312) by 36, yes | 189 (413) by 31.6, yes | 96 (224) by 58.6, yes | 1537 (3431) by 38.6, yes | 34 (96) by 27.6, yes |
-| H11 Sentry box | 111f72b | seed 1, step 360 | 164 (949) by 20.1, yes | 846 (1659) by 28.4, yes | 394 (476) by 33.8, yes | 15 (244) by 17.7, yes | 1230 (2000) by 35, yes | 81 (120) by 27.4, yes |
-| H12 Campaign tent | 111f72b | seed 2, step 120 | 215 (998) by 26.6, yes | 201 (980) by 32.5, yes | 216 (410) by 23.9, yes | 25 (177) by 20.4, yes | 1381 (3494) by 23.8, yes | 26 (90) by 34.5, yes |
-| H13 Sheeted scaffold | 111f72b | seed 1, step 400 | 75 (423) by 27.4, yes | 1838 (3178) by 32.7, yes | 106 (205) by 35.5, yes | 16 (52) by 21.5, yes | 270 (432) by 42.8, yes | 27 (54) by 28.8, yes |
-| H14 The crate the bronze came in | 111f72b | seed 2, step 160 | 65 (649) by 21.9, yes | 203 (701) by 37.3, yes | 178 (388) by 39.1, yes | 0 (235) by 0, NO | 1020 (2250) by 36.8, yes | 24 (102) by 35, yes |
-| H15 Hollow tree trunk | 111f72b | seed 2, step 40 | 12 (893) by 26.7, yes, at the line, second answer yes, at its line; for step 8: not made out | 762 (2626) by 22.3, yes | 135 (422) by 35.4, yes | 5 (214) by 18.6, NO | 1906 (3685) by 31.4, yes | 19 (99) by 32.1, yes |
-| H16 Inside the wolf diorama | 111f72b | seed 1, step 40, seed 2, step 80 | 414 (936) by 17.1, yes (by hand) | 259 (1157) by 32.6, yes (by hand) | 172 (419) by 32.3, yes (by hand) | 0 (0) by 0, not in the picture | 471 (1817) by 22.5, yes | 0 (13) by 0, NO |
-| H17 Upright sarcophagus | 111f72b | seed 1, step 40, seed 1, step 520 | 0 (1796) by 0, NO | 327 (1885) by 45.8, yes | 351 (640) by 31.3, yes | 17 (272) by 25.7, yes (by the rules' sight) | 1155 (2266) by 32.9, yes (by the rules' sight) | 18 (75) by 41.8, yes (by the rules' sight) |
-| H18 Gilded shrine in the tomb | 111f72b | seed 2, step 200 | 242 (1036) by 19.9, yes | 1037 (2916) by 24, yes | 239 (398) by 34, yes | 12 (281) by 36.9, yes, at the line, second answer yes, at its line; for step 8: not made out | 1034 (2533) by 31.6, yes | 85 (134) by 24, yes |
-| H19 Curtained drawings alcove | 111f72b | seed 3, step 40 | 168 (946) by 24.1, yes | 126 (948) by 47, yes | 161 (383) by 30.7, yes | 8 (235) by 24.6, NO | 1438 (2989) by 32.2, yes | 24 (93) by 34.2, yes |
-| H20 Confessional | 111f72b | seed 1, step 40 | 58 (1296) by 15.7, NO, second answer yes; for step 8: made out | 525 (2002) by 30.7, yes | 195 (451) by 42.6, yes | 0 (0) by 0, not in the picture (by hand) | 634 (2254) by 17.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
-| H21 Cloakroom rail | 111f72b | seed 2, step 120 | 27 (865) by 25, yes | 249 (984) by 33.7, yes | 205 (410) by 32.2, yes | 9 (232) by 23.8, NO | 1351 (2943) by 31.9, yes | 19 (99) by 38.4, yes |
-| H22 Office locker | 111f72b | seed 1, step 600 | 482 (1052) by 33.7, yes | 814 (2442) by 29.8, yes | 278 (414) by 51.3, yes | 9 (55) by 12.8, NO | 465 (852) by 44.6, yes | 2 (47) by 17.7, NO |
-| H23 Middle stall | 111f72b | seed 1, step 40, seed 1, step 640 | 32 (1173) by 20.5, yes | 158 (683) by 47.8, yes | 182 (487) by 39.5, yes | 0 (0) by 0, not in the picture (by hand) | 331 (2301) by 25.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H1 Crate with a loose side | afd7976 | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2801) by 30.3, yes | 25 (94) by 29, yes |
+| H2 Under the delivery van | afd7976 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9271 (10620) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3751) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
+| H3 Wardrobe | afd7976 | seed 1, step 40 | 0 (1169) by 0, NO (by the rules' sight) | 1458 (3525) by 25.5, yes (by the rules' sight) | 328 (619) by 32.1, yes (by the rules' sight) | 0 (0) by 0, not in the picture (by hand) | 320 (1774) by 20.7, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H4 Among the sheeted figures | afd7976 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
+| H5 Spray booth | afd7976 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3010) by 28.5, yes | 40 (94) by 26, yes |
+| H6 Staff locker | afd7976 | seed 1, step 160 | 120 (970) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1035 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+| H7 Gap between the boilers | afd7976 | seed 1, step 200 | 325 (979) by 34.3, yes | 576 (1915) by 25.5, yes | 165 (370) by 31.8, yes | 175 (276) by 44.2, yes | 1003 (1396) by 32.8, yes | 25 (71) by 25.6, yes |
+| H8 Cleaner's cupboard | afd7976 | seed 1, step 240 | 281 (966) by 46.7, yes | 647 (1754) by 54.3, yes | 162 (327) by 35, yes | 100 (224) by 63.2, yes | 1603 (3000) by 30.7, yes | 34 (98) by 32.2, yes |
+| H9 Trolley under a dust sheet | afd7976 | seed 1, step 280 | 99 (894) by 17, yes | 5393 (12199) by 32.6, yes | 108 (344) by 35.4, yes | 30 (176) by 22.4, yes | 1778 (5398) by 31.8, yes | 30 (91) by 24.9, yes |
+| H10 Riser cupboard | afd7976 | seed 1, step 320 | 359 (912) by 39.4, yes | 448 (1258) by 38.2, yes | 181 (388) by 24.3, yes | 122 (249) by 49.7, yes | 1372 (3180) by 35.3, yes | 23 (85) by 32.3, yes |
+| H11 Sentry box | afd7976 | seed 1, step 360 | 164 (949) by 20.1, yes | 846 (1659) by 28.4, yes | 394 (476) by 33.8, yes | 16 (245) by 17.3, yes | 1230 (2000) by 35, yes | 81 (120) by 27.4, yes |
+| H12 Campaign tent | afd7976 | seed 2, step 120 | 215 (998) by 26.6, yes | 201 (981) by 32.5, yes | 215 (410) by 23.9, yes | 25 (177) by 20.4, yes | 1379 (3495) by 23.8, yes | 26 (90) by 34.5, yes |
+| H13 Sheeted scaffold | afd7976 | seed 1, step 400 | 75 (423) by 27.4, yes | 1838 (3178) by 32.7, yes | 106 (205) by 35.5, yes | 16 (52) by 21.5, yes | 269 (431) by 42.9, yes | 27 (54) by 28.8, yes |
+| H14 The crate the bronze came in | afd7976 | seed 2, step 160 | 65 (651) by 21.9, yes | 203 (701) by 37.3, yes | 178 (389) by 39.1, yes | 0 (236) by 0, NO | 1020 (2249) by 36.8, yes | 24 (102) by 34.9, yes |
+| H15 Hollow tree trunk | afd7976 | seed 2, step 40 | 12 (893) by 26.7, yes, at the line, second answer yes, at its line; for step 8: not made out | 762 (2626) by 22.2, yes | 133 (422) by 35.7, yes | 5 (216) by 18.6, NO | 1905 (3678) by 31.4, yes | 19 (98) by 32, yes |
+| H16 Inside the wolf diorama | afd7976 | seed 1, step 40, seed 2, step 80 | 397 (927) by 17.2, yes (by hand) | 268 (1157) by 32.1, yes (by hand) | 172 (420) by 32.4, yes (by hand) | 0 (7) by 0, NO | 493 (1819) by 22.5, yes | 0 (21) by 0, NO |
+| H17 Upright sarcophagus | afd7976 | seed 1, step 40, seed 1, step 520 | 0 (1796) by 0, NO | 327 (1884) by 45.8, yes | 351 (640) by 31.3, yes | 17 (272) by 25.7, yes (by the rules' sight) | 1155 (2265) by 32.9, yes (by the rules' sight) | 18 (75) by 41.8, yes (by the rules' sight) |
+| H18 Gilded shrine in the tomb | afd7976 | seed 2, step 200 | 242 (1036) by 19.9, yes | 1037 (2916) by 24, yes | 239 (398) by 34, yes | 12 (281) by 36.9, yes, at the line, second answer yes, at its line; for step 8: not made out | 1034 (2533) by 31.6, yes | 85 (134) by 24, yes |
+| H19 Curtained drawings alcove | afd7976 | seed 3, step 40 | 168 (946) by 24.1, yes | 126 (948) by 47, yes | 161 (383) by 30.7, yes | 8 (235) by 24.6, NO | 1438 (2989) by 32.2, yes | 24 (93) by 34.2, yes |
+| H20 Confessional | afd7976 | seed 1, step 40 | 59 (1296) by 15.7, NO, second answer yes; for step 8: made out | 525 (2002) by 30.7, yes | 195 (451) by 42.6, yes | 0 (0) by 0, not in the picture (by hand) | 634 (2254) by 17.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H21 Cloakroom rail | afd7976 | seed 2, step 120 | 27 (865) by 25, yes | 249 (984) by 33.7, yes | 205 (410) by 32.2, yes | 9 (232) by 23.8, NO | 1351 (2943) by 31.9, yes | 19 (99) by 38.4, yes |
+| H22 Office locker | afd7976 | seed 1, step 600 | 478 (1049) by 33.8, yes | 813 (2439) by 29.8, yes | 276 (414) by 51.6, yes | 9 (54) by 12.8, NO | 465 (852) by 44.6, yes | 2 (47) by 17.7, NO |
+| H23 Middle stall | afd7976 | seed 1, step 40, seed 1, step 640 | 32 (1165) by 20.5, yes | 164 (683) by 46.7, yes | 182 (487) by 39.5, yes | 0 (0) by 0, not in the picture (by hand) | 331 (2292) by 25.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
 
-Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 116 made out, 15 in the picture and under the line, 7 not in the picture.
+Of 138 cells: 138 taken, 0 not taken. Of the 138 taken: 116 made out, 16 in the picture and under the line, 6 not in the picture.
 
 | | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 20 of 23 in the picture | 9 of 19 in the picture |
+| Statue made out | 20 of 23 in the picture | 9 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
@@ -319,7 +343,7 @@ The same 138 cells read four ways: by the line 116 made out; by the line with th
 
 | for step 8 | 3 m | 6 m |
 | --- | --- | --- |
-| Statue made out | 20 of 23 in the picture | 8 of 19 in the picture |
+| Statue made out | 20 of 23 in the picture | 8 of 20 in the picture |
 | Lamplighter made out | 23 of 23 in the picture | 23 of 23 in the picture |
 | Listener made out | 23 of 23 in the picture | 18 of 20 in the picture |
 
@@ -327,7 +351,7 @@ For step 8 other than the line:
 
 - H15 Hollow tree trunk, Statue at 3 m: 12 (893) by 26.7, yes by the line (at the line); strongest 12: 26.7, the twelfth 13.4; 16 or more: 10; second answer yes (at its line); for step 8: not made out
 - H18 Gilded shrine in the tomb, Statue at 6 m: 12 (281) by 36.9, yes by the line (at the line); strongest 12: 36.9, the twelfth 14; 16 or more: 11; second answer yes (at its line); for step 8: not made out
-- H20 Confessional, Statue at 3 m: 58 (1296) by 15.7, NO by the line; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; second answer yes; for step 8: made out
+- H20 Confessional, Statue at 3 m: 59 (1296) by 15.7, NO by the line; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; second answer yes; for step 8: made out
 
 At the line, by either answer (cells with something of the stand-in in the picture):
 
@@ -336,31 +360,31 @@ At the line, by either answer (cells with something of the stand-in in the pictu
 
 The two answers differ (NO by the line, yes by the second answer):
 
-- H20 Confessional, Statue at 3 m: 58 (1296) by 15.7, NO by the line; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; second answer yes; for step 8: made out
+- H20 Confessional, Statue at 3 m: 59 (1296) by 15.7, NO by the line; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; second answer yes; for step 8: made out
 
 In the picture and under the line:
 
 - H1 Crate with a loose side, Statue at 6 m, at (10.9, 7.1): 5 squares count, of 12; squares that differ at all: 226; strongest 12: 13, the twelfth 7.2; 16 or more: 3; second answer NO
-- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 6 squares count, of 12; squares that differ at all: 10; strongest 12: 12.3, the twelfth 1.9; 16 or more: 4; second answer NO
-- H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 1168; strongest 12: 9, the twelfth 8.9; 16 or more: 0; second answer NO
+- H2 Under the delivery van, Statue at 6 m, at (9.8, 4.95), by hand: 6 squares count, of 12; squares that differ at all: 11; strongest 12: 12.3, the twelfth 2; 16 or more: 4; second answer NO
+- H3 Wardrobe, Statue at 3 m, at (15, 5.67), -40 degrees off, by the rules sight: 0 squares count, of 12; by 0, of 16; squares that differ at all: 1169; strongest 12: 9, the twelfth 8.9; 16 or more: 0; second answer NO
 - H4 Among the sheeted figures, Statue at 6 m, at (27.36, 7.41), 10 degrees off: 5 squares count, of 12; squares that differ at all: 262; strongest 12: 14, the twelfth 7.2; 16 or more: 4; second answer NO
 - H5 Spray booth, Statue at 6 m, at (31.3, 2.9): 7 squares count, of 12; squares that differ at all: 221; strongest 12: 19.3, the twelfth 8.3; 16 or more: 7; second answer NO
 - H6 Staff locker, Statue at 6 m, at (49.2, 6.55): 6 squares count, of 12; squares that differ at all: 228; strongest 12: 14.4, the twelfth 7.8; 16 or more: 4; second answer NO
-- H14 The crate the bronze came in, Statue at 6 m, at (17.24, 33.09), 10 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 235; strongest 12: 9.1, the twelfth 8.6; 16 or more: 0; second answer NO
-- H15 Hollow tree trunk, Statue at 6 m, at (25.2, 28.4): 5 squares count, of 12; squares that differ at all: 214; strongest 12: 12.7, the twelfth 8.2; 16 or more: 3; second answer NO
-- H16 Inside the wolf diorama, Listener at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 13; strongest 12: 6, the twelfth 2.7; 16 or more: 0; second answer NO
+- H14 The crate the bronze came in, Statue at 6 m, at (17.24, 33.09), 10 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 236; strongest 12: 9.1, the twelfth 8.6; 16 or more: 0; second answer NO
+- H15 Hollow tree trunk, Statue at 6 m, at (25.2, 28.4): 5 squares count, of 12; squares that differ at all: 216; strongest 12: 12.7, the twelfth 8.2; 16 or more: 3; second answer NO
+- H16 Inside the wolf diorama, Statue at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 7; strongest 12: 2.6, the twelfth 1.2; 16 or more: 0; second answer NO
+- H16 Inside the wolf diorama, Listener at 6 m, at (39.67, 19.9), -25 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 21; strongest 12: 7.7, the twelfth 5.8; 16 or more: 0; second answer NO
 - H17 Upright sarcophagus, Statue at 3 m, at (48.73, 27), 40 degrees off: 0 squares count, of 12; by 0, of 16; squares that differ at all: 1796; strongest 12: 7.8, the twelfth 7.6; 16 or more: 0; second answer NO
 - H19 Curtained drawings alcove, Statue at 6 m, at (47.6, 33.3): 8 squares count, of 12; squares that differ at all: 235; strongest 12: 19.8, the twelfth 8.6; 16 or more: 7; second answer NO
 - H20 Confessional, Statue at 3 m, at (56.6, 30.7), 30 degrees off: by 15.7, of 16; squares that differ at all: 1296; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; second answer yes
 - H21 Cloakroom rail, Statue at 6 m, at (27.4, 35.85): 9 squares count, of 12; squares that differ at all: 232; strongest 12: 19.9, the twelfth 8.1; 16 or more: 7; second answer NO
-- H22 Office locker, Statue at 6 m, at (17.34, 34.9), -40 degrees off: 9 squares count, of 12; by 12.8, of 16; squares that differ at all: 55; strongest 12: 12.4, the twelfth 10.3; 16 or more: 0; second answer NO
+- H22 Office locker, Statue at 6 m, at (17.34, 34.9), -40 degrees off: 9 squares count, of 12; by 12.8, of 16; squares that differ at all: 54; strongest 12: 12.4, the twelfth 10.3; 16 or more: 0; second answer NO
 - H22 Office locker, Listener at 6 m, at (17.34, 34.9), -40 degrees off: 2 squares count, of 12; squares that differ at all: 47; strongest 12: 11.8, the twelfth 10; 16 or more: 2; second answer NO
 
 Not in the picture:
 
 - H3 Wardrobe, Statue at 6 m, at (18.8, 7.6), by hand
 - H3 Wardrobe, Listener at 6 m, at (18.8, 7.6), by hand
-- H16 Inside the wolf diorama, Statue at 6 m, at (39.67, 19.9), -25 degrees off
 - H20 Confessional, Statue at 6 m, at (53.2, 32.2), by hand
 - H20 Confessional, Listener at 6 m, at (53.2, 32.2), by hand
 - H23 Middle stall, Statue at 6 m, at (36.5, 33.1), by hand
@@ -374,57 +398,57 @@ Each cell: the strongest 12 (the twelfth); how many squares differ by 16 or more
 
 | spot | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- |
-| H1 Crate with a loose side | 30.9 (26.9); 115; yes | 160.2 (159.3); 518; yes | 61.7 (56.7); 91; yes | 11.5 (6.5); 3; NO | 84.1 (61.8); 1056; yes | 41.9 (22.1); 13; yes |
-| H2 Under the delivery van | 20 (18.8); 19; yes | 81.6 (81); 6994; yes | 22.3 (19.4); 41; yes | 10.9 (1.7); 4; NO | 55.6 (54.6); 399; yes | 19.7 (17.7); 17; yes |
-| H3 Wardrobe | 6.2 (6); 0; NO | 158.7 (158.4); 450; yes | 71 (69.8); 121; yes | - | 50.7 (44.8); 107; yes | - |
-| H4 Among the sheeted figures | 25.6 (15.6); 11; yes | 155.3 (145.9); 87; yes | 77.7 (74.3); 121; yes | 12.2 (6.3); 3; NO | 89.7 (75.9); 833; yes | 42.8 (17.6); 13; yes |
-| H5 Spray booth | 40 (36.5); 147; yes | 157.7 (146.3); 256; yes | 60.1 (55.6); 137; yes | 17 (7); 7; NO | 76.7 (57.3); 903; yes | 48.5 (26.2); 16; yes |
+| H1 Crate with a loose side | 30.9 (27); 115; yes | 160.2 (159.3); 518; yes | 61.7 (56.7); 91; yes | 11.5 (6.5); 3; NO | 84.1 (61.8); 1056; yes | 41.9 (22.1); 13; yes |
+| H2 Under the delivery van | 20 (18.8); 19; yes | 81.6 (81); 6994; yes | 22.2 (19.4); 41; yes | 10.8 (1.7); 4; NO | 55.6 (54.5); 399; yes | 19.7 (17.7); 17; yes |
+| H3 Wardrobe | 6.2 (6); 0; NO | 158.7 (158.4); 449; yes | 71 (69.8); 121; yes | - | 50.7 (44.8); 109; yes | - |
+| H4 Among the sheeted figures | 25.7 (15.6); 11; yes | 155.3 (145.9); 87; yes | 77.8 (74.4); 121; yes | 12.2 (6.3); 3; NO | 89.7 (75.9); 834; yes | 42.8 (17.6); 13; yes |
+| H5 Spray booth | 40.2 (36.7); 147; yes | 157.7 (146.3); 256; yes | 60.2 (55.7); 142; yes | 17 (7); 7; NO | 76.6 (57.3); 902; yes | 48.5 (26.2); 16; yes |
 | H6 Staff locker | 30.8 (27.8); 94; yes | 162.7 (159); 351; yes | 66.4 (60.2); 129; yes | 12.9 (7.1); 3; NO | 105.8 (91.3); 819; yes | 39.9 (14.2); 11; yes |
-| H7 Gap between the boilers | 147.5 (109.3); 222; yes | 159.1 (157.3); 323; yes | 76.4 (73.3); 85; yes | 138.4 (108); 135; yes | 80.2 (65.5); 818; yes | 32.1 (22.5); 16; yes |
-| H8 Cleaner's cupboard | 83.5 (83.3); 195; yes | 161.4 (154.2); 539; yes | 69.7 (67.4); 119; yes | 82.9 (82.7); 99; yes | 92.2 (83.8); 1085; yes | 53.6 (30.4); 20; yes |
-| H9 Trolley under a dust sheet | 28.9 (17.8); 39; yes | 161.9 (161.2); 3498; yes | 73.1 (66.4); 63; yes | 26.1 (21.1); 20; yes | 112.3 (96.7); 1367; yes | 35.1 (25); 18; yes |
-| H10 Riser cupboard | 82.1 (82); 143; yes | 158.8 (148.9); 349; yes | 79 (75.4); 110; yes | 81.6 (81.4); 92; yes | 116.2 (108.5); 1153; yes | 45 (26.5); 17; yes |
+| H7 Gap between the boilers | 147.5 (109.3); 222; yes | 159.1 (157.3); 323; yes | 76.4 (73.3); 85; yes | 138.4 (108); 135; yes | 80.2 (65.5); 818; yes | 32 (22.5); 16; yes |
+| H8 Cleaner's cupboard | 83.5 (83.3); 195; yes | 161.4 (154.2); 537; yes | 69.8 (67.4); 119; yes | 82.9 (82.7); 99; yes | 92.2 (83.7); 1086; yes | 53.6 (30.4); 20; yes |
+| H9 Trolley under a dust sheet | 28.7 (17.5); 38; yes | 161.9 (161.2); 3503; yes | 73.1 (66.4); 63; yes | 25.9 (20.8); 20; yes | 111.9 (96); 1367; yes | 35.1 (25); 18; yes |
+| H10 Riser cupboard | 82.1 (82); 315; yes | 155.1 (148.3); 324; yes | 54.9 (51.1); 89; yes | 81.6 (81.3); 106; yes | 101.9 (92.7); 1029; yes | 43.3 (23.7); 15; yes |
 | H11 Sentry box | 29.5 (20.8); 116; yes | 163.9 (163.1); 652; yes | 82.7 (80.6); 358; yes | 18.8 (15.5); 5; yes | 102.1 (79.2); 979; yes | 55 (36.8); 58; yes |
-| H12 Campaign tent | 38.8 (35.3); 175; yes | 157 (144.9); 110; yes | 53.1 (49.8); 109; yes | 22.7 (17.4); 15; yes | 78.3 (57.7); 855; yes | 51.5 (33.8); 16; yes |
+| H12 Campaign tent | 38.8 (35.3); 175; yes | 157 (144.9); 110; yes | 53.1 (49.8); 110; yes | 22.7 (17.4); 15; yes | 78.3 (57.7); 854; yes | 51.5 (33.8); 16; yes |
 | H13 Sheeted scaffold | 38.4 (36.5); 73; yes | 83.4 (82.9); 1306; yes | 70 (64.2); 80; yes | 23.5 (13); 8; yes | 78.5 (58.8); 251; yes | 37.1 (19.3); 21; yes |
-| H14 The crate the bronze came in | 36.6 (26.7); 65; yes | 136.4 (120.6); 126; yes | 79 (77.3); 124; yes | 8.1 (7.6); 0; NO | 124.7 (112.4); 789; yes | 49.1 (22); 16; yes |
-| H15 Hollow tree trunk | 22.6 (10.8); 8; NO | 160.1 (157.2); 221; yes | 77.1 (72.7); 100; yes | 10.7 (6.5); 2; NO | 96.8 (80.2); 1492; yes | 39 (16.2); 12; yes |
-| H16 Inside the wolf diorama | 31.5 (30.6); 343; yes | 158.7 (156.8); 150; yes | 74.7 (71.1); 109; yes | - | 38.1 (32.3); 291; yes | 4.9 (2.3); 0; NO |
+| H14 The crate the bronze came in | 36.6 (26.7); 65; yes | 136.4 (120.6); 126; yes | 79 (77.3); 124; yes | 8.1 (7.6); 0; NO | 124.6 (112.4); 789; yes | 49.1 (22); 16; yes |
+| H15 Hollow tree trunk | 22.6 (10.9); 8; NO | 159.9 (156.5); 219; yes | 77.1 (72.7); 100; yes | 10.7 (6.5); 2; NO | 96.8 (80.1); 1489; yes | 39 (16.2); 12; yes |
+| H16 Inside the wolf diorama | 31.4 (30.6); 329; yes | 160.2 (156.7); 153; yes | 74.9 (71.3); 108; yes | 2 (1.3); 0; NO | 39.3 (34.9); 296; yes | 6.2 (4.7); 0; NO |
 | H17 Upright sarcophagus | 5.6 (5.5); 0; NO | 157.8 (157.6); 133; yes | 67.1 (65.9); 116; yes | 27 (12.8); 9; yes | 134.1 (126.8); 882; yes | 49.8 (15.5); 11; yes |
-| H18 Gilded shrine in the tomb | 36 (31.5); 101; yes | 162.8 (162.2); 609; yes | 79.1 (76); 174; yes | 37.4 (13.4); 11; yes | 85.2 (50.5); 754; yes | 52.7 (36.8); 32; yes |
+| H18 Gilded shrine in the tomb | 36 (31.5); 101; yes | 162.8 (162.2); 609; yes | 79.1 (76); 174; yes | 37.1 (13.4); 11; yes | 85.2 (50.5); 754; yes | 52.7 (36.8); 32; yes |
 | H19 Curtained drawings alcove | 34.7 (30); 125; yes | 159.8 (159); 74; yes | 62.9 (60.3); 100; yes | 17.5 (7.6); 7; NO | 83.1 (59.8); 1113; yes | 50.3 (34.1); 13; yes |
 | H20 Confessional | 15.8 (14.9); 4; NO | 163.1 (160.6); 345; yes | 68.1 (67.2); 131; yes | - | 23.7 (23.2); 221; yes | - |
 | H21 Cloakroom rail | 31.7 (22.9); 18; yes | 155.4 (145.5); 165; yes | 80.8 (78.6); 98; yes | 17.7 (6.8); 7; NO | 83.2 (65.2); 1014; yes | 47.8 (30); 13; yes |
-| H22 Office locker | 129.3 (84.4); 402; yes | 155.7 (150); 479; yes | 148.3 (147.6); 203; yes | 10.8 (9.8); 0; NO | 102 (61.2); 409; yes | 8.4 (7); 0; NO |
-| H23 Middle stall | 21.5 (18.8); 16; yes | 159.2 (157.6); 94; yes | 72.5 (70.6); 107; yes | - | 52.6 (51.3); 201; yes | - |
+| H22 Office locker | 129.3 (84.5); 399; yes | 155.7 (150); 479; yes | 148.3 (147.6); 203; yes | 10.8 (9.8); 0; NO | 102 (61.2); 409; yes | 8.4 (7); 0; NO |
+| H23 Middle stall | 21.5 (18.8); 16; yes | 159.2 (157.6); 102; yes | 72.5 (70.6); 107; yes | - | 52.6 (51.3); 201; yes | - |
 
 ### Quest setting
 
 | spot | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
 | --- | --- | --- | --- | --- | --- | --- |
 | H1 Crate with a loose side | 35.5 (31.2); 134; yes | 161.1 (158.8); 583; yes | 65.9 (60.8); 115; yes | 13 (7.2); 3; NO | 83 (65.2); 1122; yes | 45.2 (23.8); 14; yes |
-| H2 Under the delivery van | 22.7 (22); 21; yes | 85.3 (84.5); 8519; yes | 24.7 (22); 51; yes | 12.3 (1.9); 4; NO | 59 (57.4); 415; yes | 22.7 (20.7); 24; yes |
-| H3 Wardrobe | 9 (8.9); 0; NO | 166 (165.9); 678; yes | 88.5 (87.5); 212; yes | - | 56.7 (50.3); 189; yes | - |
-| H4 Among the sheeted figures | 29.5 (18.1); 17; yes | 153.3 (139.2); 95; yes | 84 (80.9); 135; yes | 14 (7.2); 4; NO | 91.1 (81.5); 932; yes | 46.3 (19.8); 13; yes |
-| H5 Spray booth | 46.1 (41.7); 154; yes | 157.5 (138.6); 332; yes | 63.8 (59.7); 159; yes | 19.3 (8.3); 7; NO | 76.4 (61.4); 989; yes | 52.3 (27.4); 17; yes |
+| H2 Under the delivery van | 22.7 (22.1); 21; yes | 85.3 (84.5); 8519; yes | 24.7 (22); 52; yes | 12.3 (2); 4; NO | 59 (57.4); 415; yes | 22.7 (20.7); 24; yes |
+| H3 Wardrobe | 9 (8.9); 0; NO | 166 (165.9); 677; yes | 88.5 (87.5); 212; yes | - | 56.7 (50.3); 189; yes | - |
+| H4 Among the sheeted figures | 29.5 (18.1); 17; yes | 153.3 (139.2); 95; yes | 84.1 (81); 136; yes | 14 (7.2); 4; NO | 91.1 (81.6); 930; yes | 46.3 (19.8); 13; yes |
+| H5 Spray booth | 46.3 (42.2); 155; yes | 157.5 (138.6); 334; yes | 63.9 (59.8); 160; yes | 19.3 (8.3); 7; NO | 76.3 (61); 982; yes | 52.3 (27.4); 17; yes |
 | H6 Staff locker | 35.5 (32.5); 106; yes | 163.2 (153.2); 378; yes | 71 (64.4); 150; yes | 14.4 (7.8); 4; NO | 104.6 (94.8); 868; yes | 43.3 (15.2); 11; yes |
-| H7 Gap between the boilers | 143.7 (114.4); 236; yes | 159.2 (155.7); 404; yes | 82.4 (79.3); 95; yes | 143.7 (114.4); 145; yes | 81.7 (70.1); 891; yes | 35.2 (24.8); 17; yes |
-| H8 Cleaner's cupboard | 82.7 (82.7); 240; yes | 160.5 (143.6); 558; yes | 74 (71.7); 135; yes | 82.7 (82.7); 97; yes | 97.7 (89.8); 1226; yes | 58.1 (33.7); 21; yes |
-| H9 Trolley under a dust sheet | 21.4 (19.4); 66; yes | 163.6 (163.3); 4163; yes | 76 (69.3); 66; yes | 29.9 (23.8); 23; yes | 111.5 (101.1); 1476; yes | 37.6 (25.6); 19; yes |
-| H10 Riser cupboard | 77.8 (77.8); 137; yes | 155.4 (135.3); 350; yes | 85.2 (81); 118; yes | 77.7 (77.7); 89; yes | 121.9 (115); 1274; yes | 48.6 (29.2); 20; yes |
+| H7 Gap between the boilers | 143.7 (114.4); 236; yes | 159.2 (155.7); 404; yes | 82.4 (79.3); 95; yes | 143.7 (114.4); 145; yes | 81.7 (70.1); 891; yes | 35.2 (24.9); 17; yes |
+| H8 Cleaner's cupboard | 82.7 (82.7); 241; yes | 160.5 (143.6); 558; yes | 74.1 (71.7); 135; yes | 82.7 (82.7); 97; yes | 97.7 (89.7); 1227; yes | 58.1 (33.7); 21; yes |
+| H9 Trolley under a dust sheet | 21.3 (19.2); 64; yes | 163.6 (163.3); 4167; yes | 75.9 (69.4); 67; yes | 29.7 (23.5); 23; yes | 111.1 (100.8); 1475; yes | 37.7 (25.7); 19; yes |
+| H10 Riser cupboard | 77.8 (77.8); 332; yes | 151.6 (132.9); 323; yes | 58.2 (54.3); 112; yes | 77.7 (77.7); 102; yes | 102.5 (95.1); 1099; yes | 46.7 (25.3); 18; yes |
 | H11 Sentry box | 34.8 (25.3); 141; yes | 166.3 (164.2); 712; yes | 90.7 (87.8); 372; yes | 19 (12.4); 4; yes | 103.6 (85.3); 1075; yes | 62.2 (42.6); 68; yes |
-| H12 Campaign tent | 44.4 (40.3); 193; yes | 156.7 (137.3); 120; yes | 56 (52.5); 140; yes | 25.7 (20.1); 18; yes | 77.9 (61.3); 975; yes | 55.9 (36.7); 16; yes |
-| H13 Sheeted scaffold | 40.8 (38.7); 61; yes | 92.2 (91.7); 1520; yes | 77.4 (70.6); 96; yes | 24.5 (13.1); 7; yes | 81.5 (63); 257; yes | 42.3 (21.2); 23; yes |
-| H14 The crate the bronze came in | 38.4 (27.6); 40; yes | 134.9 (119.7); 143; yes | 85.4 (83.2); 136; yes | 9.1 (8.6); 0; NO | 126.3 (114.4); 869; yes | 54 (25); 17; yes |
-| H15 Hollow tree trunk | 26.7 (13.4); 10; yes | 160.7 (158.2); 429; yes | 83.2 (78.9); 105; yes | 12.7 (8.2); 3; NO | 98.7 (83.6); 1634; yes | 42.4 (17.4); 13; yes |
-| H16 Inside the wolf diorama | 30.7 (25.9); 221; yes | 159.5 (156.3); 163; yes | 80.3 (76.6); 117; yes | - | 44.1 (38.5); 349; yes | 6 (2.7); 0; NO |
-| H17 Upright sarcophagus | 7.8 (7.6); 0; NO | 165.4 (165.3); 197; yes | 86.7 (84.6); 307; yes | 30.7 (16); 11; yes | 120.6 (113.4); 970; yes | 55.7 (17.5); 13; yes |
-| H18 Gilded shrine in the tomb | 40.8 (36.5); 134; yes | 164.8 (164.4); 753; yes | 87.2 (83.4); 212; yes | 36.9 (14); 11; yes | 89.1 (58.8); 846; yes | 61.1 (43.1); 57; yes |
-| H19 Curtained drawings alcove | 39.6 (34.3); 140; yes | 160.9 (158.5); 81; yes | 67.2 (64.8); 111; yes | 19.8 (8.6); 7; NO | 81.9 (64); 1186; yes | 54.4 (37.5); 13; yes |
-| H20 Confessional | 19.9 (18.4); 26; yes | 164.7 (161.4); 410; yes | 79.1 (78.2); 147; yes | - | 27.8 (27.1); 381; yes | - |
+| H12 Campaign tent | 44.4 (40.4); 193; yes | 156.7 (137.3); 120; yes | 56 (52.5); 140; yes | 25.7 (20.1); 18; yes | 77.9 (61.3); 975; yes | 55.9 (36.7); 16; yes |
+| H13 Sheeted scaffold | 40.8 (38.7); 61; yes | 92.2 (91.7); 1520; yes | 77.4 (70.6); 96; yes | 24.5 (13.2); 7; yes | 81.5 (63); 257; yes | 42.3 (21.2); 23; yes |
+| H14 The crate the bronze came in | 38.4 (27.6); 40; yes | 134.9 (119.7); 143; yes | 85.4 (83.2); 135; yes | 9.1 (8.6); 0; NO | 126.3 (114.4); 869; yes | 53.9 (25); 17; yes |
+| H15 Hollow tree trunk | 26.7 (13.4); 10; yes | 160.3 (156.5); 426; yes | 83.2 (78.9); 105; yes | 12.7 (8.2); 3; NO | 98.6 (83.6); 1635; yes | 42.3 (17.2); 13; yes |
+| H16 Inside the wolf diorama | 30.9 (25.9); 216; yes | 160.7 (157.2); 170; yes | 80.5 (76.7); 117; yes | 2.6 (1.2); 0; NO | 45.7 (40.5); 367; yes | 7.7 (5.8); 0; NO |
+| H17 Upright sarcophagus | 7.8 (7.6); 0; NO | 165.4 (165.3); 197; yes | 86.7 (84.6); 307; yes | 30.7 (16); 11; yes | 120.6 (113.4); 970; yes | 55.7 (17.5); 12; yes |
+| H18 Gilded shrine in the tomb | 40.8 (36.5); 134; yes | 164.8 (164.4); 753; yes | 87.2 (83.4); 212; yes | 36.9 (14); 11; yes | 89.1 (58.8); 847; yes | 61.1 (43.1); 57; yes |
+| H19 Curtained drawings alcove | 39.6 (34.3); 140; yes | 160.9 (158.5); 81; yes | 67.2 (64.8); 111; yes | 19.8 (8.6); 7; NO | 81.9 (64); 1187; yes | 54.4 (37.5); 13; yes |
+| H20 Confessional | 19.9 (18.4); 26; yes | 164.7 (161.4); 410; yes | 79.1 (78.1); 147; yes | - | 27.8 (27.1); 381; yes | - |
 | H21 Cloakroom rail | 34.1 (25.6); 20; yes | 154.7 (137.3); 187; yes | 86.7 (84.3); 105; yes | 19.9 (8.1); 7; NO | 84.9 (71.8); 1120; yes | 51.3 (31.5); 13; yes |
-| H22 Office locker | 133.7 (84.1); 426; yes | 158.1 (155.6); 612; yes | 154.9 (154); 222; yes | 12.4 (10.3); 0; NO | 107.2 (75.2); 439; yes | 11.8 (10); 2; NO |
-| H23 Middle stall | 26.6 (23); 23; yes | 160.4 (158.3); 107; yes | 82.9 (81.2); 149; yes | - | 55.9 (52.6); 227; yes | - |
+| H22 Office locker | 133.7 (84.1); 424; yes | 158.1 (155.6); 611; yes | 154.9 (154); 221; yes | 12.4 (10.3); 0; NO | 107.1 (75.2); 439; yes | 11.8 (10); 2; NO |
+| H23 Middle stall | 26.6 (23); 23; yes | 160.4 (158.3); 109; yes | 82.9 (81.2); 149; yes | - | 55.9 (52.5); 227; yes | - |
 
 ### Rows kept beside the table where the two answers differ
 
@@ -438,6 +462,8 @@ Not cells of the table: older rows, rows taken again and rows by hand, kept in t
 - H11, desktop, Statue at 6 m, on 9bf7b37, at (2.95, 19.54): 24 (237) by 15.8; strongest 12: 18.4, the twelfth 14.7; 16 or more: 4; in `theStatueTurnedBackWhenLetGo`
 - H11, desktop, Statue at 6 m, on 7a870e8, at (2.95, 19.54): 24 (238) by 15.8; strongest 12: 18.4, the twelfth 14.7; 16 or more: 4; in `rowsBeforeTheTipOfNight40`
 - H20, quest, Statue at 3 m, on d235f27, at (56.6, 30.7): 58 (1296) by 15.7; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; in `rowsBeforeTheTipOfNight40`
+- H20, quest, Statue at 3 m, on 111f72b, at (56.6, 30.7): 58 (1296) by 15.7; strongest 12: 19.9, the twelfth 18.4; 16 or more: 26; in `rowsAtAnotherInstantOnTheTipOfNight40`
+- H11, desktop, Statue at 6 m, on 111f72b, at (2.95, 19.54): 27 (236) by 15.8; strongest 12: 18.8, the twelfth 15.5; 16 or more: 5; in `rowsBeforeTheWholePassOnTheTipOfNight44`
 - H11, desktop, Statue at 6 m, on d235f27, at (2.95, 19.54): 24 (237) by 15.8; strongest 12: 18.4, the twelfth 14.7; 16 or more: 4; in `rowsOfTheChangedToolWithItsOwnReadingForStep8`
 
 ## Both sides of a step
@@ -446,26 +472,26 @@ Cells of the table whose place is the tool's own and off the middle of the view:
 
 | spot, setting | who, how far | the cell's side | the other side |
 | --- | --- | --- | --- |
-| H3 Wardrobe, desktop | Statue at 3 m | -40 degrees, at (15, 5.67): 0 (912) by 0, NO | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
-| H3 Wardrobe, desktop | Lamplighter at 3 m | -40 degrees, at (15, 5.67): 740 (3127) by 32.3, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
-| H3 Wardrobe, desktop | Listener at 3 m | -40 degrees, at (15, 5.67): 196 (601) by 33.8, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
-| H3 Wardrobe, quest | Statue at 3 m | -40 degrees, at (15, 5.67): 0 (1168) by 0, NO | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
-| H3 Wardrobe, quest | Lamplighter at 3 m | -40 degrees, at (15, 5.67): 1457 (3535) by 25.5, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
-| H3 Wardrobe, quest | Listener at 3 m | -40 degrees, at (15, 5.67): 329 (621) by 32.1, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, desktop | Statue at 3 m | -40 degrees, at (15, 5.67): 0 (910) by 0, NO | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, desktop | Lamplighter at 3 m | -40 degrees, at (15, 5.67): 744 (3121) by 32.2, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, desktop | Listener at 3 m | -40 degrees, at (15, 5.67): 195 (601) by 33.9, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, quest | Statue at 3 m | -40 degrees, at (15, 5.67): 0 (1169) by 0, NO | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, quest | Lamplighter at 3 m | -40 degrees, at (15, 5.67): 1458 (3525) by 25.5, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
+| H3 Wardrobe, quest | Listener at 3 m | -40 degrees, at (15, 5.67): 328 (619) by 32.1, yes | 40 degrees, at (15, 9.53): not asked: not free floor with room to stand |
 | H4 Among the sheeted figures, desktop | Statue at 6 m | 10 degrees, at (27.36, 7.41): 4 (233) by 22, NO | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
-| H4 Among the sheeted figures, desktop | Lamplighter at 6 m | 10 degrees, at (27.36, 7.41): 1036 (2585) by 28.8, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
+| H4 Among the sheeted figures, desktop | Lamplighter at 6 m | 10 degrees, at (27.36, 7.41): 1036 (2587) by 28.8, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
 | H4 Among the sheeted figures, desktop | Listener at 6 m | 10 degrees, at (27.36, 7.41): 15 (92) by 37.1, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
 | H4 Among the sheeted figures, quest | Statue at 6 m | 10 degrees, at (27.36, 7.41): 5 (262) by 22.8, NO | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
-| H4 Among the sheeted figures, quest | Lamplighter at 6 m | 10 degrees, at (27.36, 7.41): 1174 (2794) by 29.7, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
+| H4 Among the sheeted figures, quest | Lamplighter at 6 m | 10 degrees, at (27.36, 7.41): 1172 (2798) by 29.7, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
 | H4 Among the sheeted figures, quest | Listener at 6 m | 10 degrees, at (27.36, 7.41): 25 (94) by 29.4, yes | -10 degrees, at (29.44, 7.41): not asked: not free floor with room to stand |
-| H9 Trolley under a dust sheet, desktop | Statue at 6 m | -5 degrees, at (26.43, 11.77): 25 (169) by 21.4, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
-| H9 Trolley under a dust sheet, desktop | Lamplighter at 6 m | -5 degrees, at (26.43, 11.77): 1705 (4367) by 30.4, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
-| H9 Trolley under a dust sheet, desktop | Listener at 6 m | -5 degrees, at (26.43, 11.77): 21 (88) by 27.7, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
-| H9 Trolley under a dust sheet, quest | Statue at 6 m | -5 degrees, at (26.43, 11.77): 30 (175) by 22.5, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
-| H9 Trolley under a dust sheet, quest | Lamplighter at 6 m | -5 degrees, at (26.43, 11.77): 1781 (5399) by 31.7, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
+| H9 Trolley under a dust sheet, desktop | Statue at 6 m | -5 degrees, at (26.43, 11.77): 25 (170) by 21.3, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
+| H9 Trolley under a dust sheet, desktop | Lamplighter at 6 m | -5 degrees, at (26.43, 11.77): 1701 (4357) by 30.4, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
+| H9 Trolley under a dust sheet, desktop | Listener at 6 m | -5 degrees, at (26.43, 11.77): 22 (88) by 27, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
+| H9 Trolley under a dust sheet, quest | Statue at 6 m | -5 degrees, at (26.43, 11.77): 30 (176) by 22.4, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
+| H9 Trolley under a dust sheet, quest | Lamplighter at 6 m | -5 degrees, at (26.43, 11.77): 1778 (5398) by 31.8, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
 | H9 Trolley under a dust sheet, quest | Listener at 6 m | -5 degrees, at (26.43, 11.77): 30 (91) by 24.9, yes | 5 degrees, at (26.3, 10.74): not asked: not free floor with room to stand |
 | H11 Sentry box, desktop | Statue at 3 m | -15 degrees, at (1.68, 16.8): 148 (889) by 17.9, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
-| H11 Sentry box, desktop | Lamplighter at 3 m | -15 degrees, at (1.68, 16.8): 791 (1600) by 27.3, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
+| H11 Sentry box, desktop | Lamplighter at 3 m | -15 degrees, at (1.68, 16.8): 791 (1599) by 27.3, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
 | H11 Sentry box, desktop | Listener at 3 m | -15 degrees, at (1.68, 16.8): 386 (464) by 30.6, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
 | H11 Sentry box, desktop | Statue at 6 m | -20 degrees, at (2.95, 19.54): 27 (236) by 15.8, NO | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
 | H11 Sentry box, desktop | Lamplighter at 6 m | -20 degrees, at (2.95, 19.54): 1145 (1877) by 32.2, yes | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
@@ -473,43 +499,43 @@ Cells of the table whose place is the tool's own and off the middle of the view:
 | H11 Sentry box, quest | Statue at 3 m | -15 degrees, at (1.68, 16.8): 164 (949) by 20.1, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
 | H11 Sentry box, quest | Lamplighter at 3 m | -15 degrees, at (1.68, 16.8): 846 (1659) by 28.4, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
 | H11 Sentry box, quest | Listener at 3 m | -15 degrees, at (1.68, 16.8): 394 (476) by 33.8, yes | 15 degrees, at (0.12, 16.8): not asked: not free floor with room to stand |
-| H11 Sentry box, quest | Statue at 6 m | -20 degrees, at (2.95, 19.54): 15 (244) by 17.7, yes | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
+| H11 Sentry box, quest | Statue at 6 m | -20 degrees, at (2.95, 19.54): 16 (245) by 17.3, yes | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
 | H11 Sentry box, quest | Lamplighter at 6 m | -20 degrees, at (2.95, 19.54): 1230 (2000) by 35, yes | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
 | H11 Sentry box, quest | Listener at 6 m | -20 degrees, at (2.95, 19.54): 81 (120) by 27.4, yes | 20 degrees, at (-1.15, 19.54): not asked: not free floor with room to stand |
 | H13 Sheeted scaffold, desktop | Statue at 6 m | 5 degrees, at (6.66, 34.56): 14 (79) by 21.9, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
 | H13 Sheeted scaffold, desktop | Lamplighter at 6 m | 5 degrees, at (6.66, 34.56): 263 (407) by 39.3, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
 | H13 Sheeted scaffold, desktop | Listener at 6 m | 5 degrees, at (6.66, 34.56): 25 (53) by 26.4, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
 | H13 Sheeted scaffold, quest | Statue at 6 m | 5 degrees, at (6.66, 34.56): 16 (52) by 21.5, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
-| H13 Sheeted scaffold, quest | Lamplighter at 6 m | 5 degrees, at (6.66, 34.56): 270 (432) by 42.8, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
+| H13 Sheeted scaffold, quest | Lamplighter at 6 m | 5 degrees, at (6.66, 34.56): 269 (431) by 42.9, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
 | H13 Sheeted scaffold, quest | Listener at 6 m | 5 degrees, at (6.66, 34.56): 27 (54) by 28.8, yes | -5 degrees, at (7.11, 33.62): not asked: no clear line over free floor from the way in |
-| H14 The crate the bronze came in, desktop | Statue at 6 m | 10 degrees, at (17.24, 33.09): 0 (223) by 0, NO | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
+| H14 The crate the bronze came in, desktop | Statue at 6 m | 10 degrees, at (17.24, 33.09): 0 (222) by 0, NO | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
 | H14 The crate the bronze came in, desktop | Lamplighter at 6 m | 10 degrees, at (17.24, 33.09): 936 (2093) by 35.2, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
 | H14 The crate the bronze came in, desktop | Listener at 6 m | 10 degrees, at (17.24, 33.09): 18 (98) by 38.6, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
-| H14 The crate the bronze came in, quest | Statue at 6 m | 10 degrees, at (17.24, 33.09): 0 (235) by 0, NO | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
-| H14 The crate the bronze came in, quest | Lamplighter at 6 m | 10 degrees, at (17.24, 33.09): 1020 (2250) by 36.8, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
-| H14 The crate the bronze came in, quest | Listener at 6 m | 10 degrees, at (17.24, 33.09): 24 (102) by 35, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, desktop | Statue at 6 m | -25 degrees, at (39.67, 19.9): 0 (0) by 0, not in the picture | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, desktop | Lamplighter at 6 m | -25 degrees, at (39.67, 19.9): 405 (1587) by 20.7, yes | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, desktop | Listener at 6 m | -25 degrees, at (39.67, 19.9): 0 (12) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, quest | Statue at 6 m | -25 degrees, at (39.67, 19.9): 0 (0) by 0, not in the picture | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, quest | Lamplighter at 6 m | -25 degrees, at (39.67, 19.9): 471 (1817) by 22.5, yes | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H16 Inside the wolf diorama, quest | Listener at 6 m | -25 degrees, at (39.67, 19.9): 0 (13) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
-| H17 Upright sarcophagus, desktop | Statue at 3 m | 40 degrees, at (48.73, 27): 0 (1463) by 0, NO | -40 degrees, at (44.87, 27): 965 (1977) by 33, yes |
-| H17 Upright sarcophagus, desktop | Lamplighter at 3 m | 40 degrees, at (48.73, 27): 196 (1929) by 62.3, yes | -40 degrees, at (44.87, 27): 181 (792) by 49, yes |
+| H14 The crate the bronze came in, quest | Statue at 6 m | 10 degrees, at (17.24, 33.09): 0 (236) by 0, NO | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
+| H14 The crate the bronze came in, quest | Lamplighter at 6 m | 10 degrees, at (17.24, 33.09): 1020 (2249) by 36.8, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
+| H14 The crate the bronze came in, quest | Listener at 6 m | 10 degrees, at (17.24, 33.09): 24 (102) by 34.9, yes | -10 degrees, at (15.16, 33.09): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, desktop | Statue at 6 m | -25 degrees, at (39.67, 19.9): 0 (4) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, desktop | Lamplighter at 6 m | -25 degrees, at (39.67, 19.9): 421 (1598) by 20.7, yes | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, desktop | Listener at 6 m | -25 degrees, at (39.67, 19.9): 0 (21) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, quest | Statue at 6 m | -25 degrees, at (39.67, 19.9): 0 (7) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, quest | Lamplighter at 6 m | -25 degrees, at (39.67, 19.9): 493 (1819) by 22.5, yes | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H16 Inside the wolf diorama, quest | Listener at 6 m | -25 degrees, at (39.67, 19.9): 0 (21) by 0, NO | 25 degrees, at (34.76, 18.61): not asked: no clear line over free floor from the way in |
+| H17 Upright sarcophagus, desktop | Statue at 3 m | 40 degrees, at (48.73, 27): 0 (1463) by 0, NO | -40 degrees, at (44.87, 27): 965 (1978) by 33, yes |
+| H17 Upright sarcophagus, desktop | Lamplighter at 3 m | 40 degrees, at (48.73, 27): 196 (1929) by 62.3, yes | -40 degrees, at (44.87, 27): 181 (791) by 49, yes |
 | H17 Upright sarcophagus, desktop | Listener at 3 m | 40 degrees, at (48.73, 27): 300 (614) by 25.1, yes | -40 degrees, at (44.87, 27): 144 (546) by 30.2, yes |
 | H17 Upright sarcophagus, desktop | Statue at 6 m | -20 degrees, at (44.75, 23.66): 14 (267) by 24.9, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
-| H17 Upright sarcophagus, desktop | Lamplighter at 6 m | -20 degrees, at (44.75, 23.66): 1082 (2199) by 32.5, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
+| H17 Upright sarcophagus, desktop | Lamplighter at 6 m | -20 degrees, at (44.75, 23.66): 1082 (2199) by 32.4, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
 | H17 Upright sarcophagus, desktop | Listener at 6 m | -20 degrees, at (44.75, 23.66): 16 (68) by 40.5, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
 | H17 Upright sarcophagus, quest | Statue at 3 m | 40 degrees, at (48.73, 27): 0 (1796) by 0, NO | -40 degrees, at (44.87, 27): 1417 (2092) by 34, yes |
-| H17 Upright sarcophagus, quest | Lamplighter at 3 m | 40 degrees, at (48.73, 27): 327 (1885) by 45.8, yes | -40 degrees, at (44.87, 27): 247 (776) by 42.9, yes |
+| H17 Upright sarcophagus, quest | Lamplighter at 3 m | 40 degrees, at (48.73, 27): 327 (1884) by 45.8, yes | -40 degrees, at (44.87, 27): 248 (776) by 42.8, yes |
 | H17 Upright sarcophagus, quest | Listener at 3 m | 40 degrees, at (48.73, 27): 351 (640) by 31.3, yes | -40 degrees, at (44.87, 27): 251 (582) by 27.6, yes |
 | H17 Upright sarcophagus, quest | Statue at 6 m | -20 degrees, at (44.75, 23.66): 17 (272) by 25.7, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
-| H17 Upright sarcophagus, quest | Lamplighter at 6 m | -20 degrees, at (44.75, 23.66): 1155 (2266) by 32.9, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
+| H17 Upright sarcophagus, quest | Lamplighter at 6 m | -20 degrees, at (44.75, 23.66): 1155 (2265) by 32.9, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
 | H17 Upright sarcophagus, quest | Listener at 6 m | -20 degrees, at (44.75, 23.66): 18 (75) by 41.8, yes | 20 degrees, at (48.85, 23.66): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, desktop | Statue at 3 m | 15 degrees, at (56.82, 19.9): 179 (1024) by 19.4, yes | -15 degrees, at (58.38, 19.9): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, desktop | Lamplighter at 3 m | 15 degrees, at (56.82, 19.9): 914 (2636) by 23.4, yes | -15 degrees, at (58.38, 19.9): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, desktop | Listener at 3 m | 15 degrees, at (56.82, 19.9): 221 (398) by 31.5, yes | -15 degrees, at (58.38, 19.9): not asked: not free floor with room to stand |
-| H18 Gilded shrine in the tomb, desktop | Statue at 6 m | 25 degrees, at (55.06, 22.44): 12 (264) by 37.4, yes | -25 degrees, at (60.14, 22.44): not asked: not free floor with room to stand |
+| H18 Gilded shrine in the tomb, desktop | Statue at 6 m | 25 degrees, at (55.06, 22.44): 12 (265) by 37.1, yes | -25 degrees, at (60.14, 22.44): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, desktop | Lamplighter at 6 m | 25 degrees, at (55.06, 22.44): 900 (2277) by 28.8, yes | -25 degrees, at (60.14, 22.44): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, desktop | Listener at 6 m | 25 degrees, at (55.06, 22.44): 61 (131) by 23.6, yes | -25 degrees, at (60.14, 22.44): not asked: not free floor with room to stand |
 | H18 Gilded shrine in the tomb, quest | Statue at 3 m | 15 degrees, at (56.82, 19.9): 242 (1036) by 19.9, yes | -15 degrees, at (58.38, 19.9): not asked: not free floor with room to stand |
@@ -521,33 +547,33 @@ Cells of the table whose place is the tool's own and off the middle of the view:
 | H20 Confessional, desktop | Statue at 3 m | 30 degrees, at (56.6, 30.7): 25 (1210) by 14.4, NO | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
 | H20 Confessional, desktop | Lamplighter at 3 m | 30 degrees, at (56.6, 30.7): 478 (1953) by 30, yes | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
 | H20 Confessional, desktop | Listener at 3 m | 30 degrees, at (56.6, 30.7): 158 (427) by 41.4, yes | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
-| H20 Confessional, quest | Statue at 3 m | 30 degrees, at (56.6, 30.7): 58 (1296) by 15.7, NO | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
+| H20 Confessional, quest | Statue at 3 m | 30 degrees, at (56.6, 30.7): 59 (1296) by 15.7, NO | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
 | H20 Confessional, quest | Lamplighter at 3 m | 30 degrees, at (56.6, 30.7): 525 (2002) by 30.7, yes | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
 | H20 Confessional, quest | Listener at 3 m | 30 degrees, at (56.6, 30.7): 195 (451) by 42.6, yes | -30 degrees, at (56.6, 33.7): not asked: not free floor with room to stand |
 | H22 Office locker, desktop | Statue at 6 m | -40 degrees, at (17.34, 34.9): 0 (49) by 0, NO | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
-| H22 Office locker, desktop | Lamplighter at 6 m | -40 degrees, at (17.34, 34.9): 445 (824) by 37.2, yes | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
+| H22 Office locker, desktop | Lamplighter at 6 m | -40 degrees, at (17.34, 34.9): 445 (825) by 37.2, yes | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
 | H22 Office locker, desktop | Listener at 6 m | -40 degrees, at (17.34, 34.9): 2 (37) by 13.5, NO | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
-| H22 Office locker, quest | Statue at 6 m | -40 degrees, at (17.34, 34.9): 9 (55) by 12.8, NO | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
+| H22 Office locker, quest | Statue at 6 m | -40 degrees, at (17.34, 34.9): 9 (54) by 12.8, NO | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
 | H22 Office locker, quest | Lamplighter at 6 m | -40 degrees, at (17.34, 34.9): 465 (852) by 44.6, yes | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
 | H22 Office locker, quest | Listener at 6 m | -40 degrees, at (17.34, 34.9): 2 (47) by 17.7, NO | 40 degrees, at (25.06, 34.9): not asked: not free floor with room to stand |
-| H23 Middle stall, desktop | Statue at 3 m | 25 degrees, at (37.77, 36.38): 25 (1071) by 18.1, yes | -25 degrees, at (35.23, 36.38): 417 (1278) by 23.2, yes |
-| H23 Middle stall, desktop | Lamplighter at 3 m | 25 degrees, at (37.77, 36.38): 142 (685) by 51.8, yes | -25 degrees, at (35.23, 36.38): 250 (589) by 33.8, yes |
+| H23 Middle stall, desktop | Statue at 3 m | 25 degrees, at (37.77, 36.38): 25 (1060) by 18.1, yes | -25 degrees, at (35.23, 36.38): 417 (1278) by 23.2, yes |
+| H23 Middle stall, desktop | Lamplighter at 3 m | 25 degrees, at (37.77, 36.38): 147 (684) by 50.7, yes | -25 degrees, at (35.23, 36.38): 250 (589) by 33.8, yes |
 | H23 Middle stall, desktop | Listener at 3 m | 25 degrees, at (37.77, 36.38): 161 (484) by 36.7, yes | -25 degrees, at (35.23, 36.38): 259 (485) by 26.7, yes |
-| H23 Middle stall, quest | Statue at 3 m | 25 degrees, at (37.77, 36.38): 32 (1173) by 20.5, yes | -25 degrees, at (35.23, 36.38): 444 (1313) by 26.6, yes |
-| H23 Middle stall, quest | Lamplighter at 3 m | 25 degrees, at (37.77, 36.38): 158 (683) by 47.8, yes | -25 degrees, at (35.23, 36.38): 310 (603) by 32.3, yes |
+| H23 Middle stall, quest | Statue at 3 m | 25 degrees, at (37.77, 36.38): 32 (1165) by 20.5, yes | -25 degrees, at (35.23, 36.38): 444 (1313) by 26.7, yes |
+| H23 Middle stall, quest | Lamplighter at 3 m | 25 degrees, at (37.77, 36.38): 164 (683) by 46.7, yes | -25 degrees, at (35.23, 36.38): 310 (603) by 32.3, yes |
 | H23 Middle stall, quest | Listener at 3 m | 25 degrees, at (37.77, 36.38): 182 (487) by 39.5, yes | -25 degrees, at (35.23, 36.38): 296 (494) by 28.6, yes |
 
 Cells where the two sides give a different answer:
 
-- H17 Upright sarcophagus, desktop, Statue at 3 m: at 40 degrees 0 (1463) by 0, NO; at -40 degrees 965 (1977) by 33, yes
+- H17 Upright sarcophagus, desktop, Statue at 3 m: at 40 degrees 0 (1463) by 0, NO; at -40 degrees 965 (1978) by 33, yes
 - H17 Upright sarcophagus, quest, Statue at 3 m: at 40 degrees 0 (1796) by 0, NO; at -40 degrees 1417 (2092) by 34, yes
 
-H17 Upright sarcophagus at 3 m: the tool now asks the other side itself (the rows above, on 111f72b). Before the change its other side, minus 40 degrees at (44.87, 27), was taken by hand at the cell's instant (the section on the hand-play checker's place, below), with other figures for the Statue than the tool's now: desktop at plus 40 0 (1463) by 0, NO, at minus 40 973 (2004) by 32.7, yes; quest at plus 40 0 (1796) by 0, NO, at minus 40 1527 (2139) by 33.1, yes. By the ruling the cell keeps plus 40.
+H17 Upright sarcophagus at 3 m: the tool now asks the other side itself (the rows above, on afd7976). Before the change its other side, minus 40 degrees at (44.87, 27), was taken by hand at the cell's instant (the section on the hand-play checker's place, below), with other figures for the Statue than the tool's now: desktop at plus 40 0 (1463) by 0, NO, at minus 40 973 (2004) by 32.7, yes; quest at plus 40 0 (1796) by 0, NO, at minus 40 1527 (2139) by 33.1, yes. By the ruling the cell keeps plus 40.
 
 ## Where the two settings give a different answer
 
-- H11 Sentry box, Statue at 6 m: desktop 27 (236) by 15.8, NO; Quest setting 15 (244) by 17.7, yes
-- H15 Hollow tree trunk, Statue at 3 m: desktop 10 (876) by 24.9, NO; Quest setting 12 (893) by 26.7, yes
+- H11 Sentry box, Statue at 6 m: desktop 27 (236) by 15.8, NO; Quest setting 16 (245) by 17.3, yes
+- H15 Hollow tree trunk, Statue at 3 m: desktop 10 (875) by 24.9, NO; Quest setting 12 (893) by 26.7, yes
 
 ## Places the tool chose by the rules' sight
 
@@ -1659,6 +1685,309 @@ Of 276 cells, 90 are the same to the last figure before and after (place, seed, 
 Pixels of the picture without the creature that differ before and after (of 518400): H1, desktop, the cells at 3 m: 220715; H1, desktop, the cells at 6 m: 220715; H1, quest, the cells at 3 m: 3374; H1, quest, the cells at 6 m: 3374; H2, desktop, the cells at 3 m: 282337; H2, desktop, the cells at 6 m: 282337; H2, quest, the cells at 3 m: 380; H2, quest, the cells at 6 m: 380; H3, desktop, the cells at 3 m: 299804; H3, desktop, the cells at 6 m: 299804; H3, quest, the cells at 3 m: 74237; H3, quest, the cells at 6 m: 74237; H4, desktop, the cells at 3 m: 262849; H4, desktop, the cells at 6 m: 262849; H4, quest, the cells at 3 m: 34705; H4, quest, the cells at 6 m: 34705; H5, desktop, the cells at 3 m: 211633; H5, desktop, the cells at 6 m: 211633; H5, quest, the cells at 3 m: 478; H5, quest, the cells at 6 m: 478; H6, desktop, the cells at 3 m: 209027; H6, desktop, the cells at 6 m: 209027; H6, quest, the cells at 3 m: 2085; H6, quest, the cells at 6 m: 2085; H7, desktop, the cells at 3 m: 306722; H7, desktop, the cells at 6 m: 306722; H7, quest, the cells at 3 m: 1005; H7, quest, the cells at 6 m: 1005; H8, desktop, the cells at 3 m: 245038; H8, desktop, the cells at 6 m: 245038; H8, quest, the cells at 3 m: 10256; H8, quest, the cells at 6 m: 10256; H9, desktop, the cells at 3 m: 233354; H9, desktop, the cells at 6 m: 233354; H9, quest, the cells at 3 m: 65143; H9, quest, the cells at 6 m: 65143; H10, desktop, the cells at 3 m: 271251; H10, desktop, the cells at 6 m: 271251; H10, quest, the cells at 3 m: 5336; H10, quest, the cells at 6 m: 5336; H11, desktop, the cells at 3 m: 253493, 253580; H11, desktop, the cells at 6 m: 253493, 253580; H11, quest, the cells at 3 m: 105474; H11, quest, the cells at 6 m: 105474; H12, desktop, the cells at 3 m: 278372; H12, desktop, the cells at 6 m: 278372; H12, quest, the cells at 3 m: 83780; H12, quest, the cells at 6 m: 83780; H13, desktop, the cells at 3 m: 190133, 190540; H13, desktop, the cells at 6 m: 190133, 190540; H13, quest, the cells at 3 m: 158; H13, quest, the cells at 6 m: 158; H14, desktop, the cells at 3 m: 263650; H14, desktop, the cells at 6 m: 263650; H14, quest, the cells at 3 m: 2689; H14, quest, the cells at 6 m: 2689; H15, desktop, the cells at 3 m: 293504; H15, desktop, the cells at 6 m: 293504; H15, quest, the cells at 3 m: 209645; H15, quest, the cells at 6 m: 209645; H16, desktop, the cells at 3 m: 264849; H16, desktop, the cells at 6 m: 265074; H16, quest, the cells at 3 m: 190956; H16, quest, the cells at 6 m: 190870; H17, desktop, the cells at 3 m: 298111; H17, desktop, the cells at 6 m: 298392; H17, quest, the cells at 3 m: 124028; H17, quest, the cells at 6 m: 124028; H18, desktop, the cells at 3 m: 317120; H18, desktop, the cells at 6 m: 317120; H18, quest, the cells at 3 m: 209614; H18, quest, the cells at 6 m: 209614; H19, desktop, the cells at 3 m: 216590; H19, desktop, the cells at 6 m: 216590; H19, quest, the cells at 3 m: 44; H19, quest, the cells at 6 m: 44; H20, desktop, the cells at 3 m: 200361; H20, desktop, the cells at 6 m: 200361; H20, quest, the cells at 3 m: 161; H20, quest, the cells at 6 m: 161; H21, desktop, the cells at 3 m: 261289; H21, desktop, the cells at 6 m: 261289; H21, quest, the cells at 3 m: 701; H21, quest, the cells at 6 m: 701; H22, desktop, the cells at 3 m: 233174; H22, desktop, the cells at 6 m: 233174; H22, quest, the cells at 3 m: 3344; H22, quest, the cells at 6 m: 3344; H23, desktop, the cells at 3 m: 227953; H23, desktop, the cells at 6 m: 227478; H23, quest, the cells at 3 m: 4171; H23, quest, the cells at 6 m: 4171.
 
 Kept beside the table, in `rowsAtAnotherInstantOnTheTipOfNight40` of the .json: 84 rows that the same runs took at another seed and step than the table's cell, or by hand where the tool found its own place.
+
+The commands of the measured runs are in `commands` of the .json, each with the tip it was run on.
+
+## The whole pass of all 23 spots on the tip of night-44 (mail 371): the pictures, and every spot measured again
+
+Mail 371 of the lead (Dec 15): the whole pass of all 23 spots is taken at points the lead names; this is the first, after night-43 and with night-44. Made on afd7976: a merge of build 6ef84d7. The whole pass was begun at 6:41 AM MT on tip afd7976, which holds build 6ef84d7; it is finished on that tip though build moved (mail 320 point 4). Since the builds the rows name, build has taken on (STATED, from the merges of build): the hoist button of the Loading dock and the two buttons of the Lobby's fire panel as loose pieces (rooms-b-38), the cure of the stray bright dot (play-57), the parts of a fault that the fix moves (night-41), the VR pieces of xr-37 and xr-38, the gloves and a fold of the room list (play-58), six new night lights in Storage, the Workshop and the Service corridor (rooms-c-28k), the four keys in the Armour hall and the restart button and lamp lens in the Security office (rooms-b-39), what is left of the plaster bust (play-59), the Great Hall with feet and heads on its piers, the dais and the trunk (rooms-c-29), the case door and its key in Antiquities and the tap handle in the Restrooms (rooms-b-40), the fold of the Armour hall and the Security office (play-60), the visible list with fewer draw calls and the fold of Antiquities and the Restrooms (play-63), the place for the hand at nine hiding spots (rooms-b-41), the Great Hall with its four specimen cases and the jar table (rooms-c-30), the lamps of the faults that the night lights and three picture fixes (night-43), the smallest bodies of the night casting no shadow and the fold of seven room records (play-64), the two buttons of the Lobby's fire panel before the fault's tell-tale (rooms-b-42); and on the tip, sent as night-44 and not on that build: the small red light of the fault J1 while it is broken, and the place for the hand kept for a hiding spot. The picture without the creature was taken from inside all 23 spots at the seed and step of the table's rows and held against the kept picture of those rows; it is told below which are the same file on both settings. In a whole pass every spot is measured again, whether its picture differs or not. Every room of the map is covered by the 23 spots, so no joined room is left out.
+
+The commands of the pictures:
+
+- on afd7976: `node tools/madeout.mjs --hides all --empty --hold --tag em-all --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides all --empty --hold --tag em-all --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag em-s2 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H15,H16,H21 --empty --hold --tag em-s2 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H3 --empty --hold --tag em-H3 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H3 --empty --hold --tag em-H3 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H16 --empty --hold --tag em-H16 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H16 --empty --hold --tag em-H16 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H17 --empty --hold --tag em-H17 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H17 --empty --hold --tag em-H17 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H20 --empty --hold --tag em-H20 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H20 --empty --hold --tag em-H20 --tier quest`
+- on afd7976: `node tools/madeout.mjs --hides H23 --empty --hold --tag em-H23 --tier desktop`
+- on afd7976: `node tools/madeout.mjs --hides H23 --empty --hold --tag em-H23 --tier quest`
+
+| spot | room | seed, step | rows made on | desktop | Quest |
+| --- | --- | --- | --- | --- | --- |
+| H1 Crate with a loose side | Loading dock | seed 2, step 40 | 111f72b | 4270 pixels differ | 4316 pixels differ |
+| H2 Under the delivery van | Loading dock | seed 1, step 40 | 111f72b | 1425 pixels differ | 2487 pixels differ |
+| H3 Wardrobe | Storage | seed 1, step 40 | 111f72b | 68290 pixels differ | 74880 pixels differ |
+| H4 Among the sheeted figures | Storage | seed 2, step 80 | 111f72b | 50960 pixels differ | 40750 pixels differ |
+| H5 Spray booth | Workshop | seed 1, step 120 | 111f72b | 91074 pixels differ | 98743 pixels differ |
+| H6 Staff locker | Staff room | seed 1, step 160 | 111f72b | 3895 pixels differ | 2917 pixels differ |
+| H7 Gap between the boilers | Plant room | seed 1, step 200 | 111f72b | 8990 pixels differ | 5412 pixels differ |
+| H8 Cleaner's cupboard | Service corridor | seed 1, step 240 | 111f72b | 30566 pixels differ | 33674 pixels differ |
+| H9 Trolley under a dust sheet | Service corridor | seed 1, step 280 | 111f72b | 108750 pixels differ | 116224 pixels differ |
+| H10 Riser cupboard | Service corridor | seed 1, step 320 | 111f72b | 163295 pixels differ | 133662 pixels differ |
+| H11 Sentry box | Armour hall | seed 1, step 360 | 111f72b | 10368 to 10574 pixels differ | 14998 to 15261 pixels differ |
+| H12 Campaign tent | Armour hall | seed 2, step 120 | 111f72b | 11548 pixels differ | 18105 pixels differ |
+| H13 Sheeted scaffold | Sculpture court | seed 1, step 400 | 111f72b | 674 to 3391 pixels differ | 1724 to 3293 pixels differ |
+| H14 The crate the bronze came in | Sculpture court | seed 2, step 160 | 111f72b | 3904 pixels differ | 5793 pixels differ |
+| H15 Hollow tree trunk | Great Hall | seed 2, step 40 | 111f72b | 92157 pixels differ | 110079 pixels differ |
+| H16 Inside the wolf diorama | Great Hall | seed 1, step 40 | 111f72b | 117462 pixels differ | 126157 pixels differ |
+| H16 Inside the wolf diorama | Great Hall | seed 2, step 80 | 111f72b | 116741 pixels differ | 126156 pixels differ |
+| H17 Upright sarcophagus | Antiquities | seed 1, step 40 | 111f72b | 2163 pixels differ | 2809 pixels differ |
+| H17 Upright sarcophagus | Antiquities | seed 1, step 520 | 111f72b | 2113 pixels differ | 2809 pixels differ |
+| H18 Gilded shrine in the tomb | Antiquities | seed 2, step 200 | 111f72b | 3443 pixels differ | 240 pixels differ |
+| H19 Curtained drawings alcove | Paintings | seed 3, step 40 | 111f72b | 595 pixels differ | 1688 pixels differ |
+| H20 Confessional | Paintings | seed 1, step 40 | 111f72b | 199 pixels differ | 552 pixels differ |
+| H21 Cloakroom rail | Lobby | seed 2, step 120 | 111f72b | 3124 pixels differ | 3012 pixels differ |
+| H22 Office locker | Security office | seed 1, step 600 | 111f72b | 22164 pixels differ | 25057 pixels differ |
+| H23 Middle stall | Restrooms | seed 1, step 40 | 111f72b | 5050 pixels differ | 4851 pixels differ |
+| H23 Middle stall | Restrooms | seed 1, step 640 | 111f72b | 5052 pixels differ | 4851 pixels differ |
+
+Stood by the picture alone on afd7976 (the same file on both settings at every seed and step of its rows): none. The picture differs: H1, H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23. Measured again on afd7976, below: H1, H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23.
+
+Before: the table's rows as they stood, each on the build it names. After: on afd7976, the same tool, the same seed and step, the tool's own places (H16 at 3 m by hand at the same place as before, marked in the cells).
+
+| spot, setting | | made on | the night held at | Statue 3 m | Lamplighter 3 m | Listener 3 m | Statue 6 m | Lamplighter 6 m | Listener 6 m |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 Crate with a loose side, desktop | before | 111f72b | seed 2, step 40 | 140 (1007) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
+| | after | afd7976 | seed 2, step 40 | 140 (1006) by 20.4, yes | 650 (1953) by 32.3, yes | 142 (392) by 25.8, yes | 4 (219) by 18.9, NO | 1254 (2620) by 29, yes | 18 (91) by 32.7, yes |
+| H1 Crate with a loose side, quest | before | 111f72b | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2803) by 30.3, yes | 25 (94) by 29, yes |
+| | after | afd7976 | seed 2, step 40 | 150 (1032) by 22.9, yes | 708 (1931) by 34.5, yes | 175 (401) by 25.4, yes | 5 (226) by 19.9, NO | 1336 (2801) by 30.3, yes | 25 (94) by 29, yes |
+| H2 Under the delivery van, desktop | before | 111f72b | seed 1, step 40 | 28 (65) by 17.2, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 58 (185) by 17.7, yes (by hand) | 4 (10) by 19.2, NO (by hand) | 521 (3025) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| | after | afd7976 | seed 1, step 40 | 28 (65) by 17.1, yes (by hand) | 8209 (10556) by 29.5, yes (by hand) | 59 (186) by 17.6, yes (by hand) | 4 (10) by 19.1, NO (by hand) | 521 (3024) by 26.4, yes (by hand) | 31 (67) by 16.8, yes (by hand) |
+| H2 Under the delivery van, quest | before | 111f72b | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9270 (10618) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (10) by 18.9, NO (by hand) | 561 (3750) by 27, yes (by hand) | 37 (71) by 18.4, yes (by hand) |
+| | after | afd7976 | seed 1, step 40 | 29 (63) by 19, yes (by hand) | 9271 (10620) by 32, yes (by hand) | 62 (186) by 19.5, yes (by hand) | 6 (11) by 18.8, NO (by hand) | 561 (3751) by 27, yes (by hand) | 37 (69) by 18.4, yes (by hand) |
+| H3 Wardrobe, desktop | before | 111f72b | seed 1, step 40 | 0 (912) by 0, NO | 740 (3127) by 32.3, yes | 196 (601) by 33.8, yes | 0 (0) by 0, not in the picture (by hand) | 227 (1436) by 20.1, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40 | 0 (910) by 0, NO | 744 (3121) by 32.2, yes | 195 (601) by 33.9, yes | 0 (0) by 0, not in the picture (by hand) | 227 (1435) by 20.1, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H3 Wardrobe, quest | before | 111f72b | seed 1, step 40 | 0 (1168) by 0, NO | 1457 (3535) by 25.5, yes | 329 (621) by 32.1, yes | 0 (0) by 0, not in the picture (by hand) | 331 (1788) by 20.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40 | 0 (1169) by 0, NO | 1458 (3525) by 25.5, yes | 328 (619) by 32.1, yes | 0 (0) by 0, not in the picture (by hand) | 320 (1774) by 20.7, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H4 Among the sheeted figures, desktop | before | 111f72b | seed 2, step 80 | 23 (538) by 19.7, yes | 150 (889) by 35.9, yes | 147 (324) by 34.1, yes | 4 (233) by 22, NO | 1036 (2585) by 28.8, yes | 15 (92) by 37.1, yes |
+| | after | afd7976 | seed 2, step 80 | 23 (537) by 19.7, yes | 150 (889) by 35.9, yes | 148 (323) by 34, yes | 4 (233) by 22, NO | 1036 (2587) by 28.8, yes | 15 (92) by 37.1, yes |
+| H4 Among the sheeted figures, quest | before | 111f72b | seed 2, step 80 | 52 (546) by 17.6, yes | 185 (831) by 31.2, yes | 168 (330) by 34.3, yes | 5 (262) by 22.8, NO | 1174 (2794) by 29.7, yes | 25 (94) by 29.4, yes |
+| | after | afd7976 | seed 2, step 80 | 50 (546) by 17.8, yes | 186 (830) by 31.1, yes | 167 (328) by 34.5, yes | 5 (262) by 22.8, NO | 1172 (2798) by 29.7, yes | 25 (94) by 29.4, yes |
+| H5 Spray booth, desktop | before | 111f72b | seed 1, step 120 | 163 (1011) by 24.9, yes | 402 (1843) by 26.1, yes | 186 (401) by 27.1, yes | 7 (210) by 23.3, NO | 1133 (2855) by 27.5, yes | 25 (93) by 31.3, yes |
+| | after | afd7976 | seed 1, step 120 | 164 (1011) by 25, yes | 400 (1841) by 26.2, yes | 191 (401) by 26.9, yes | 7 (211) by 23.3, NO | 1131 (2853) by 27.4, yes | 25 (93) by 31.3, yes |
+| H5 Spray booth, quest | before | 111f72b | seed 1, step 120 | 166 (1020) by 28.4, yes | 488 (1869) by 26, yes | 225 (410) by 27, yes | 7 (221) by 26.4, NO | 1225 (3013) by 28.5, yes | 40 (94) by 26, yes |
+| | after | afd7976 | seed 1, step 120 | 166 (1018) by 28.6, yes | 488 (1872) by 25.9, yes | 230 (410) by 26.9, yes | 7 (221) by 26.4, NO | 1225 (3010) by 28.5, yes | 40 (94) by 26, yes |
+| H6 Staff locker, desktop | before | 111f72b | seed 1, step 160 | 111 (948) by 22.5, yes | 475 (1084) by 39.6, yes | 192 (394) by 25, yes | 6 (221) by 18.4, NO | 979 (2147) by 36, yes | 15 (93) by 34.5, yes |
+| | after | afd7976 | seed 1, step 160 | 111 (948) by 22.5, yes | 476 (1084) by 39.5, yes | 191 (394) by 25.1, yes | 6 (221) by 18.4, NO | 980 (2146) by 36, yes | 15 (93) by 34.5, yes |
+| H6 Staff locker, quest | before | 111f72b | seed 1, step 160 | 120 (970) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1035 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+| | after | afd7976 | seed 1, step 160 | 120 (970) by 25.1, yes | 483 (1083) by 42, yes | 229 (398) by 25.2, yes | 6 (228) by 20.7, NO | 1035 (2208) by 37.3, yes | 23 (96) by 28.7, yes |
+| H7 Gap between the boilers, desktop | before | 111f72b | seed 1, step 200 | 309 (975) by 34, yes | 508 (1852) by 24.9, yes | 113 (353) by 37.3, yes | 165 (289) by 43.5, yes | 951 (1385) by 30.5, yes | 21 (69) by 25.4, yes |
+| | after | afd7976 | seed 1, step 200 | 309 (989) by 34.1, yes | 507 (1849) by 25, yes | 114 (353) by 37.1, yes | 164 (289) by 43.7, yes | 951 (1385) by 30.5, yes | 21 (69) by 25.4, yes |
+| H7 Gap between the boilers, quest | before | 111f72b | seed 1, step 200 | 324 (970) by 34.3, yes | 576 (1919) by 25.5, yes | 165 (370) by 31.8, yes | 175 (276) by 44.2, yes | 1003 (1396) by 32.8, yes | 25 (71) by 25.6, yes |
+| | after | afd7976 | seed 1, step 200 | 325 (979) by 34.3, yes | 576 (1915) by 25.5, yes | 165 (370) by 31.8, yes | 175 (276) by 44.2, yes | 1003 (1396) by 32.8, yes | 25 (71) by 25.6, yes |
+| H8 Cleaner's cupboard, desktop | before | 111f72b | seed 1, step 240 | 267 (945) by 47.9, yes | 630 (1891) by 53.5, yes | 151 (327) by 33.8, yes | 100 (221) by 63.1, yes | 1435 (2935) by 29.9, yes | 26 (97) by 35.3, yes |
+| | after | afd7976 | seed 1, step 240 | 266 (945) by 48, yes | 631 (1896) by 53.4, yes | 151 (332) by 33.9, yes | 100 (221) by 63.1, yes | 1432 (2934) by 30, yes | 26 (97) by 35.3, yes |
+| H8 Cleaner's cupboard, quest | before | 111f72b | seed 1, step 240 | 282 (968) by 46.5, yes | 646 (1751) by 54.3, yes | 163 (328) by 34.8, yes | 100 (224) by 63.2, yes | 1606 (3000) by 30.6, yes | 34 (98) by 32.2, yes |
+| | after | afd7976 | seed 1, step 240 | 281 (966) by 46.7, yes | 647 (1754) by 54.3, yes | 162 (327) by 35, yes | 100 (224) by 63.2, yes | 1603 (3000) by 30.7, yes | 34 (98) by 32.2, yes |
+| H9 Trolley under a dust sheet, desktop | before | 111f72b | seed 1, step 280 | 92 (892) by 17, yes | 4295 (11433) by 34.3, yes | 93 (336) by 37.2, yes | 25 (169) by 21.4, yes | 1705 (4367) by 30.4, yes | 21 (88) by 27.7, yes |
+| | after | afd7976 | seed 1, step 280 | 92 (891) by 16.9, yes | 4296 (11433) by 34.4, yes | 91 (340) by 37.7, yes | 25 (170) by 21.3, yes | 1701 (4357) by 30.4, yes | 22 (88) by 27, yes |
+| H9 Trolley under a dust sheet, quest | before | 111f72b | seed 1, step 280 | 99 (893) by 17.1, yes | 5393 (12195) by 32.6, yes | 106 (342) by 35.9, yes | 30 (175) by 22.5, yes | 1781 (5399) by 31.7, yes | 30 (91) by 24.9, yes |
+| | after | afd7976 | seed 1, step 280 | 99 (894) by 17, yes | 5393 (12199) by 32.6, yes | 108 (344) by 35.4, yes | 30 (176) by 22.4, yes | 1778 (5398) by 31.8, yes | 30 (91) by 24.9, yes |
+| H10 Riser cupboard, desktop | before | 111f72b | seed 1, step 320 | 145 (777) by 66.4, yes | 476 (1299) by 36.2, yes | 135 (406) by 35.9, yes | 96 (217) by 61.5, yes | 1384 (2917) by 37.8, yes | 22 (91) by 32.9, yes |
+| | after | afd7976 | seed 1, step 320 | 351 (924) by 39.8, yes | 426 (1224) by 38.3, yes | 153 (372) by 23.8, yes | 114 (243) by 54.5, yes | 1269 (2899) by 34.7, yes | 22 (80) by 30.4, yes |
+| H10 Riser cupboard, quest | before | 111f72b | seed 1, step 320 | 144 (779) by 63, yes | 503 (1312) by 36, yes | 189 (413) by 31.6, yes | 96 (224) by 58.6, yes | 1537 (3431) by 38.6, yes | 34 (96) by 27.6, yes |
+| | after | afd7976 | seed 1, step 320 | 359 (912) by 39.4, yes | 448 (1258) by 38.2, yes | 181 (388) by 24.3, yes | 122 (249) by 49.7, yes | 1372 (3180) by 35.3, yes | 23 (85) by 32.3, yes |
+| H11 Sentry box, desktop | before | 111f72b | seed 1, step 360 | 148 (889) by 17.9, yes | 791 (1600) by 27.3, yes | 386 (464) by 30.6, yes | 27 (236) by 15.8, NO | 1145 (1877) by 32.2, yes | 75 (119) by 24.3, yes |
+| | after | afd7976 | seed 1, step 360 | 148 (889) by 17.9, yes | 791 (1599) by 27.3, yes | 386 (464) by 30.6, yes | 27 (236) by 15.8, NO | 1145 (1877) by 32.2, yes | 75 (119) by 24.3, yes |
+| H11 Sentry box, quest | before | 111f72b | seed 1, step 360 | 164 (949) by 20.1, yes | 846 (1659) by 28.4, yes | 394 (476) by 33.8, yes | 15 (244) by 17.7, yes | 1230 (2000) by 35, yes | 81 (120) by 27.4, yes |
+| | after | afd7976 | seed 1, step 360 | 164 (949) by 20.1, yes | 846 (1659) by 28.4, yes | 394 (476) by 33.8, yes | 16 (245) by 17.3, yes | 1230 (2000) by 35, yes | 81 (120) by 27.4, yes |
+| H12 Campaign tent, desktop | before | 111f72b | seed 2, step 120 | 206 (1003) by 23.8, yes | 168 (1008) by 36.2, yes | 176 (403) by 23.8, yes | 20 (177) by 19.7, yes | 1229 (3232) by 23.3, yes | 18 (87) by 40.5, yes |
+| | after | afd7976 | seed 2, step 120 | 206 (1002) by 23.8, yes | 168 (1009) by 36.2, yes | 176 (402) by 23.8, yes | 20 (177) by 19.7, yes | 1229 (3229) by 23.4, yes | 18 (87) by 40.5, yes |
+| H12 Campaign tent, quest | before | 111f72b | seed 2, step 120 | 215 (998) by 26.6, yes | 201 (980) by 32.5, yes | 216 (410) by 23.9, yes | 25 (177) by 20.4, yes | 1381 (3494) by 23.8, yes | 26 (90) by 34.5, yes |
+| | after | afd7976 | seed 2, step 120 | 215 (998) by 26.6, yes | 201 (981) by 32.5, yes | 215 (410) by 23.9, yes | 25 (177) by 20.4, yes | 1379 (3495) by 23.8, yes | 26 (90) by 34.5, yes |
+| H13 Sheeted scaffold, desktop | before | 111f72b | seed 1, step 400 | 146 (483) by 20.4, yes | 1609 (2964) by 31.1, yes | 103 (190) by 32.3, yes | 14 (79) by 21.9, yes | 263 (407) by 39.3, yes | 25 (53) by 26.4, yes |
+| | after | afd7976 | seed 1, step 400 | 145 (483) by 20.5, yes | 1609 (2965) by 31.1, yes | 103 (190) by 32.3, yes | 14 (79) by 21.9, yes | 263 (407) by 39.3, yes | 25 (53) by 26.4, yes |
+| H13 Sheeted scaffold, quest | before | 111f72b | seed 1, step 400 | 75 (423) by 27.4, yes | 1838 (3178) by 32.7, yes | 106 (205) by 35.5, yes | 16 (52) by 21.5, yes | 270 (432) by 42.8, yes | 27 (54) by 28.8, yes |
+| | after | afd7976 | seed 1, step 400 | 75 (423) by 27.4, yes | 1838 (3178) by 32.7, yes | 106 (205) by 35.5, yes | 16 (52) by 21.5, yes | 269 (431) by 42.9, yes | 27 (54) by 28.8, yes |
+| H14 The crate the bronze came in, desktop | before | 111f72b | seed 2, step 160 | 149 (652) by 17.6, yes | 182 (659) by 38.1, yes | 157 (390) by 38.7, yes | 0 (223) by 0, NO | 936 (2093) by 35.2, yes | 18 (98) by 38.6, yes |
+| | after | afd7976 | seed 2, step 160 | 149 (651) by 17.6, yes | 182 (661) by 38.1, yes | 157 (390) by 38.7, yes | 0 (222) by 0, NO | 936 (2093) by 35.2, yes | 18 (98) by 38.6, yes |
+| H14 The crate the bronze came in, quest | before | 111f72b | seed 2, step 160 | 65 (649) by 21.9, yes | 203 (701) by 37.3, yes | 178 (388) by 39.1, yes | 0 (235) by 0, NO | 1020 (2250) by 36.8, yes | 24 (102) by 35, yes |
+| | after | afd7976 | seed 2, step 160 | 65 (651) by 21.9, yes | 203 (701) by 37.3, yes | 178 (389) by 39.1, yes | 0 (236) by 0, NO | 1020 (2249) by 36.8, yes | 24 (102) by 34.9, yes |
+| H15 Hollow tree trunk, desktop | before | 111f72b | seed 2, step 40 | 10 (876) by 24.9, NO | 470 (2541) by 24.7, yes | 115 (420) by 35.9, yes | 4 (206) by 17.4, NO | 1790 (3466) by 29.4, yes | 16 (97) by 32.8, yes |
+| | after | afd7976 | seed 2, step 40 | 10 (875) by 24.9, NO | 468 (2541) by 24.7, yes | 115 (422) by 35.9, yes | 4 (206) by 17.5, NO | 1787 (3472) by 29.4, yes | 16 (97) by 32.8, yes |
+| H15 Hollow tree trunk, quest | before | 111f72b | seed 2, step 40 | 12 (893) by 26.7, yes | 762 (2626) by 22.3, yes | 135 (422) by 35.4, yes | 5 (214) by 18.6, NO | 1906 (3685) by 31.4, yes | 19 (99) by 32.1, yes |
+| | after | afd7976 | seed 2, step 40 | 12 (893) by 26.7, yes | 762 (2626) by 22.2, yes | 133 (422) by 35.7, yes | 5 (216) by 18.6, NO | 1905 (3678) by 31.4, yes | 19 (98) by 32, yes |
+| H16 Inside the wolf diorama, desktop | before | 111f72b | seed 1, step 40; seed 2, step 80 | 521 (951) by 19.2, yes (by hand) | 228 (1164) by 34.3, yes (by hand) | 148 (418) by 32.4, yes (by hand) | 0 (0) by 0, not in the picture | 405 (1587) by 20.7, yes | 0 (12) by 0, NO |
+| | after | afd7976 | seed 1, step 40; seed 2, step 80 | 499 (944) by 19.3, yes (by hand) | 236 (1170) by 33.8, yes (by hand) | 149 (417) by 32.4, yes (by hand) | 0 (4) by 0, NO | 421 (1598) by 20.7, yes | 0 (21) by 0, NO |
+| H16 Inside the wolf diorama, quest | before | 111f72b | seed 1, step 40; seed 2, step 80 | 414 (936) by 17.1, yes (by hand) | 259 (1157) by 32.6, yes (by hand) | 172 (419) by 32.3, yes (by hand) | 0 (0) by 0, not in the picture | 471 (1817) by 22.5, yes | 0 (13) by 0, NO |
+| | after | afd7976 | seed 1, step 40; seed 2, step 80 | 397 (927) by 17.2, yes (by hand) | 268 (1157) by 32.1, yes (by hand) | 172 (420) by 32.4, yes (by hand) | 0 (7) by 0, NO | 493 (1819) by 22.5, yes | 0 (21) by 0, NO |
+| H17 Upright sarcophagus, desktop | before | 111f72b | seed 1, step 40; seed 1, step 520 | 0 (1463) by 0, NO | 196 (1929) by 62.3, yes | 300 (614) by 25.1, yes | 14 (267) by 24.9, yes | 1082 (2199) by 32.5, yes | 16 (68) by 40.5, yes |
+| | after | afd7976 | seed 1, step 40; seed 1, step 520 | 0 (1463) by 0, NO | 196 (1929) by 62.3, yes | 300 (614) by 25.1, yes | 14 (267) by 24.9, yes | 1082 (2199) by 32.4, yes | 16 (68) by 40.5, yes |
+| H17 Upright sarcophagus, quest | before | 111f72b | seed 1, step 40; seed 1, step 520 | 0 (1796) by 0, NO | 327 (1885) by 45.8, yes | 351 (640) by 31.3, yes | 17 (272) by 25.7, yes | 1155 (2266) by 32.9, yes | 18 (75) by 41.8, yes |
+| | after | afd7976 | seed 1, step 40; seed 1, step 520 | 0 (1796) by 0, NO | 327 (1884) by 45.8, yes | 351 (640) by 31.3, yes | 17 (272) by 25.7, yes | 1155 (2265) by 32.9, yes | 18 (75) by 41.8, yes |
+| H18 Gilded shrine in the tomb, desktop | before | 111f72b | seed 2, step 200 | 179 (1024) by 19.4, yes | 914 (2636) by 23.4, yes | 221 (398) by 31.5, yes | 12 (264) by 37.4, yes | 900 (2277) by 28.8, yes | 61 (131) by 23.6, yes |
+| | after | afd7976 | seed 2, step 200 | 179 (1024) by 19.4, yes | 914 (2636) by 23.4, yes | 221 (398) by 31.5, yes | 12 (265) by 37.1, yes | 900 (2277) by 28.8, yes | 61 (131) by 23.6, yes |
+| H18 Gilded shrine in the tomb, quest | before | 111f72b | seed 2, step 200 | 242 (1036) by 19.9, yes | 1037 (2916) by 24, yes | 239 (398) by 34, yes | 12 (281) by 36.9, yes | 1034 (2533) by 31.6, yes | 85 (134) by 24, yes |
+| | after | afd7976 | seed 2, step 200 | 242 (1036) by 19.9, yes | 1037 (2916) by 24, yes | 239 (398) by 34, yes | 12 (281) by 36.9, yes | 1034 (2533) by 31.6, yes | 85 (134) by 24, yes |
+| H19 Curtained drawings alcove, desktop | before | 111f72b | seed 3, step 40 | 156 (931) by 21.7, yes | 125 (1014) by 48.2, yes | 133 (375) by 31.3, yes | 7 (217) by 23.4, NO | 1354 (2938) by 30.9, yes | 16 (91) by 41.5, yes |
+| | after | afd7976 | seed 3, step 40 | 156 (931) by 21.7, yes | 125 (1014) by 48.2, yes | 133 (375) by 31.3, yes | 7 (217) by 23.4, NO | 1354 (2938) by 30.9, yes | 16 (91) by 41.5, yes |
+| H19 Curtained drawings alcove, quest | before | 111f72b | seed 3, step 40 | 168 (946) by 24.1, yes | 126 (948) by 47, yes | 161 (383) by 30.7, yes | 8 (235) by 24.6, NO | 1438 (2989) by 32.2, yes | 24 (93) by 34.2, yes |
+| | after | afd7976 | seed 3, step 40 | 168 (946) by 24.1, yes | 126 (948) by 47, yes | 161 (383) by 30.7, yes | 8 (235) by 24.6, NO | 1438 (2989) by 32.2, yes | 24 (93) by 34.2, yes |
+| H20 Confessional, desktop | before | 111f72b | seed 1, step 40 | 25 (1210) by 14.4, NO | 478 (1953) by 30, yes | 158 (427) by 41.4, yes | 0 (0) by 0, not in the picture (by hand) | 457 (1823) by 16.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40 | 25 (1210) by 14.4, NO | 478 (1953) by 30, yes | 158 (427) by 41.4, yes | 0 (0) by 0, not in the picture (by hand) | 457 (1823) by 16.4, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H20 Confessional, quest | before | 111f72b | seed 1, step 40 | 58 (1296) by 15.7, NO | 525 (2002) by 30.7, yes | 195 (451) by 42.6, yes | 0 (0) by 0, not in the picture (by hand) | 634 (2254) by 17.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40 | 59 (1296) by 15.7, NO | 525 (2002) by 30.7, yes | 195 (451) by 42.6, yes | 0 (0) by 0, not in the picture (by hand) | 634 (2254) by 17.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H21 Cloakroom rail, desktop | before | 111f72b | seed 2, step 120 | 25 (804) by 23.7, yes | 241 (1023) by 33.4, yes | 118 (404) by 42.8, yes | 8 (219) by 22.5, NO | 1226 (2787) by 30.5, yes | 17 (96) by 38.5, yes |
+| | after | afd7976 | seed 2, step 120 | 25 (804) by 23.7, yes | 241 (1023) by 33.4, yes | 118 (404) by 42.8, yes | 8 (219) by 22.5, NO | 1226 (2786) by 30.5, yes | 17 (96) by 38.5, yes |
+| H21 Cloakroom rail, quest | before | 111f72b | seed 2, step 120 | 27 (865) by 25, yes | 249 (984) by 33.7, yes | 205 (410) by 32.2, yes | 9 (232) by 23.8, NO | 1351 (2943) by 31.9, yes | 19 (99) by 38.4, yes |
+| | after | afd7976 | seed 2, step 120 | 27 (865) by 25, yes | 249 (984) by 33.7, yes | 205 (410) by 32.2, yes | 9 (232) by 23.8, NO | 1351 (2943) by 31.9, yes | 19 (99) by 38.4, yes |
+| H22 Office locker, desktop | before | 111f72b | seed 1, step 600 | 459 (1065) by 32, yes | 613 (2314) by 31.4, yes | 255 (424) by 50.6, yes | 0 (49) by 0, NO | 445 (824) by 37.2, yes | 2 (37) by 13.5, NO |
+| | after | afd7976 | seed 1, step 600 | 458 (1062) by 31.9, yes | 613 (2317) by 31.3, yes | 257 (425) by 50.2, yes | 0 (49) by 0, NO | 445 (825) by 37.2, yes | 2 (37) by 13.5, NO |
+| H22 Office locker, quest | before | 111f72b | seed 1, step 600 | 482 (1052) by 33.7, yes | 814 (2442) by 29.8, yes | 278 (414) by 51.3, yes | 9 (55) by 12.8, NO | 465 (852) by 44.6, yes | 2 (47) by 17.7, NO |
+| | after | afd7976 | seed 1, step 600 | 478 (1049) by 33.8, yes | 813 (2439) by 29.8, yes | 276 (414) by 51.6, yes | 9 (54) by 12.8, NO | 465 (852) by 44.6, yes | 2 (47) by 17.7, NO |
+| H23 Middle stall, desktop | before | 111f72b | seed 1, step 40; seed 1, step 640 | 25 (1071) by 18.1, yes | 142 (685) by 51.8, yes | 161 (484) by 36.7, yes | 0 (0) by 0, not in the picture (by hand) | 290 (1672) by 26, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40; seed 1, step 640 | 25 (1060) by 18.1, yes | 147 (684) by 50.7, yes | 161 (484) by 36.7, yes | 0 (0) by 0, not in the picture (by hand) | 290 (1666) by 25.9, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| H23 Middle stall, quest | before | 111f72b | seed 1, step 40; seed 1, step 640 | 32 (1173) by 20.5, yes | 158 (683) by 47.8, yes | 182 (487) by 39.5, yes | 0 (0) by 0, not in the picture (by hand) | 331 (2301) by 25.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+| | after | afd7976 | seed 1, step 40; seed 1, step 640 | 32 (1165) by 20.5, yes | 164 (683) by 46.7, yes | 182 (487) by 39.5, yes | 0 (0) by 0, not in the picture (by hand) | 331 (2292) by 25.8, yes (by hand) | 0 (0) by 0, not in the picture (by hand) |
+
+Cells whose answer by the line changes:
+
+- H16 Inside the wolf diorama, desktop, Statue at 6 m: before 0 (0) by 0, not in the picture on 111f72b; after 0 (4) by 0, NO on afd7976
+- H16 Inside the wolf diorama, quest, Statue at 6 m: before 0 (0) by 0, not in the picture on 111f72b; after 0 (7) by 0, NO on afd7976
+
+Cells whose reading for step 8 changes:
+
+None.
+
+Of 276 cells, 140 are the same to the last figure before and after (place, seed, step, squares that count, squares that differ at all, mean). Not the same:
+
+- H7, desktop, Statue at 6 m: 165 (289) by 43.5 on 111f72b; 164 (289) by 43.7 on afd7976
+- H7, desktop, Statue at 3 m: 309 (975) by 34 on 111f72b; 309 (989) by 34.1 on afd7976
+- H7, desktop, Lamplighter at 3 m: 508 (1852) by 24.9 on 111f72b; 507 (1849) by 25 on afd7976
+- H7, desktop, Listener at 3 m: 113 (353) by 37.3 on 111f72b; 114 (353) by 37.1 on afd7976
+- H3, desktop, Statue at 3 m: 0 (912) by 0 on 111f72b; 0 (910) by 0 on afd7976
+- H3, desktop, Lamplighter at 3 m: 740 (3127) by 32.3 on 111f72b; 744 (3121) by 32.2 on afd7976
+- H3, desktop, Listener at 3 m: 196 (601) by 33.8 on 111f72b; 195 (601) by 33.9 on afd7976
+- H3, desktop, Lamplighter at 6 m: 227 (1436) by 20.1 on 111f72b; 227 (1435) by 20.1 on afd7976
+- H2, desktop, Statue at 3 m: 28 (65) by 17.2 on 111f72b; 28 (65) by 17.1 on afd7976
+- H2, desktop, Listener at 3 m: 58 (185) by 17.7 on 111f72b; 59 (186) by 17.6 on afd7976
+- H2, desktop, Statue at 6 m: 4 (10) by 19.2 on 111f72b; 4 (10) by 19.1 on afd7976
+- H2, desktop, Lamplighter at 6 m: 521 (3025) by 26.4 on 111f72b; 521 (3024) by 26.4 on afd7976
+- H9, desktop, Statue at 6 m: 25 (169) by 21.4 on 111f72b; 25 (170) by 21.3 on afd7976
+- H9, desktop, Lamplighter at 6 m: 1705 (4367) by 30.4 on 111f72b; 1701 (4357) by 30.4 on afd7976
+- H9, desktop, Listener at 6 m: 21 (88) by 27.7 on 111f72b; 22 (88) by 27 on afd7976
+- H9, desktop, Statue at 3 m: 92 (892) by 17 on 111f72b; 92 (891) by 16.9 on afd7976
+- H9, desktop, Lamplighter at 3 m: 4295 (11433) by 34.3 on 111f72b; 4296 (11433) by 34.4 on afd7976
+- H9, desktop, Listener at 3 m: 93 (336) by 37.2 on 111f72b; 91 (340) by 37.7 on afd7976
+- H10, desktop, Statue at 6 m: 96 (217) by 61.5 on 111f72b; 114 (243) by 54.5 on afd7976
+- H10, desktop, Lamplighter at 6 m: 1384 (2917) by 37.8 on 111f72b; 1269 (2899) by 34.7 on afd7976
+- H10, desktop, Listener at 6 m: 22 (91) by 32.9 on 111f72b; 22 (80) by 30.4 on afd7976
+- H10, desktop, Statue at 3 m: 145 (777) by 66.4 on 111f72b; 351 (924) by 39.8 on afd7976
+- H10, desktop, Lamplighter at 3 m: 476 (1299) by 36.2 on 111f72b; 426 (1224) by 38.3 on afd7976
+- H10, desktop, Listener at 3 m: 135 (406) by 35.9 on 111f72b; 153 (372) by 23.8 on afd7976
+- H1, desktop, Statue at 3 m: 140 (1007) by 20.4 on 111f72b; 140 (1006) by 20.4 on afd7976
+- H4, desktop, Lamplighter at 6 m: 1036 (2585) by 28.8 on 111f72b; 1036 (2587) by 28.8 on afd7976
+- H4, desktop, Statue at 3 m: 23 (538) by 19.7 on 111f72b; 23 (537) by 19.7 on afd7976
+- H4, desktop, Listener at 3 m: 147 (324) by 34.1 on 111f72b; 148 (323) by 34 on afd7976
+- H18, desktop, Statue at 6 m: 12 (264) by 37.4 on 111f72b; 12 (265) by 37.1 on afd7976
+- H5, desktop, Statue at 6 m: 7 (210) by 23.3 on 111f72b; 7 (211) by 23.3 on afd7976
+- H5, desktop, Lamplighter at 6 m: 1133 (2855) by 27.5 on 111f72b; 1131 (2853) by 27.4 on afd7976
+- H5, desktop, Statue at 3 m: 163 (1011) by 24.9 on 111f72b; 164 (1011) by 25 on afd7976
+- H5, desktop, Lamplighter at 3 m: 402 (1843) by 26.1 on 111f72b; 400 (1841) by 26.2 on afd7976
+- H5, desktop, Listener at 3 m: 186 (401) by 27.1 on 111f72b; 191 (401) by 26.9 on afd7976
+- H21, desktop, Lamplighter at 6 m: 1226 (2787) by 30.5 on 111f72b; 1226 (2786) by 30.5 on afd7976
+- H17, desktop, Lamplighter at 6 m: 1082 (2199) by 32.5 on 111f72b; 1082 (2199) by 32.4 on afd7976
+- H6, desktop, Lamplighter at 6 m: 979 (2147) by 36 on 111f72b; 980 (2146) by 36 on afd7976
+- H6, desktop, Lamplighter at 3 m: 475 (1084) by 39.6 on 111f72b; 476 (1084) by 39.5 on afd7976
+- H6, desktop, Listener at 3 m: 192 (394) by 25 on 111f72b; 191 (394) by 25.1 on afd7976
+- H15, desktop, Statue at 6 m: 4 (206) by 17.4 on 111f72b; 4 (206) by 17.5 on afd7976
+- H15, desktop, Lamplighter at 6 m: 1790 (3466) by 29.4 on 111f72b; 1787 (3472) by 29.4 on afd7976
+- H15, desktop, Statue at 3 m: 10 (876) by 24.9 on 111f72b; 10 (875) by 24.9 on afd7976
+- H15, desktop, Lamplighter at 3 m: 470 (2541) by 24.7 on 111f72b; 468 (2541) by 24.7 on afd7976
+- H15, desktop, Listener at 3 m: 115 (420) by 35.9 on 111f72b; 115 (422) by 35.9 on afd7976
+- H22, desktop, Lamplighter at 6 m: 445 (824) by 37.2 on 111f72b; 445 (825) by 37.2 on afd7976
+- H22, desktop, Statue at 3 m: 459 (1065) by 32 on 111f72b; 458 (1062) by 31.9 on afd7976
+- H22, desktop, Lamplighter at 3 m: 613 (2314) by 31.4 on 111f72b; 613 (2317) by 31.3 on afd7976
+- H22, desktop, Listener at 3 m: 255 (424) by 50.6 on 111f72b; 257 (425) by 50.2 on afd7976
+- H23, desktop, Lamplighter at 6 m: 290 (1672) by 26 on 111f72b; 290 (1666) by 25.9 on afd7976
+- H23, desktop, Statue at 3 m: 25 (1071) by 18.1 on 111f72b; 25 (1060) by 18.1 on afd7976
+- H23, desktop, Lamplighter at 3 m: 142 (685) by 51.8 on 111f72b; 147 (684) by 50.7 on afd7976
+- H12, desktop, Lamplighter at 6 m: 1229 (3232) by 23.3 on 111f72b; 1229 (3229) by 23.4 on afd7976
+- H12, desktop, Statue at 3 m: 206 (1003) by 23.8 on 111f72b; 206 (1002) by 23.8 on afd7976
+- H12, desktop, Lamplighter at 3 m: 168 (1008) by 36.2 on 111f72b; 168 (1009) by 36.2 on afd7976
+- H12, desktop, Listener at 3 m: 176 (403) by 23.8 on 111f72b; 176 (402) by 23.8 on afd7976
+- H8, desktop, Lamplighter at 6 m: 1435 (2935) by 29.9 on 111f72b; 1432 (2934) by 30 on afd7976
+- H8, desktop, Statue at 3 m: 267 (945) by 47.9 on 111f72b; 266 (945) by 48 on afd7976
+- H8, desktop, Lamplighter at 3 m: 630 (1891) by 53.5 on 111f72b; 631 (1896) by 53.4 on afd7976
+- H8, desktop, Listener at 3 m: 151 (327) by 33.8 on 111f72b; 151 (332) by 33.9 on afd7976
+- H14, desktop, Statue at 6 m: 0 (223) by 0 on 111f72b; 0 (222) by 0 on afd7976
+- H14, desktop, Statue at 3 m: 149 (652) by 17.6 on 111f72b; 149 (651) by 17.6 on afd7976
+- H14, desktop, Lamplighter at 3 m: 182 (659) by 38.1 on 111f72b; 182 (661) by 38.1 on afd7976
+- H16, desktop, Statue at 6 m: 0 (0) by 0 on 111f72b; 0 (4) by 0 on afd7976
+- H16, desktop, Lamplighter at 6 m: 405 (1587) by 20.7 on 111f72b; 421 (1598) by 20.7 on afd7976
+- H16, desktop, Listener at 6 m: 0 (12) by 0 on 111f72b; 0 (21) by 0 on afd7976
+- H16, desktop, Statue at 3 m: 521 (951) by 19.2 on 111f72b; 499 (944) by 19.3 on afd7976
+- H16, desktop, Lamplighter at 3 m: 228 (1164) by 34.3 on 111f72b; 236 (1170) by 33.8 on afd7976
+- H16, desktop, Listener at 3 m: 148 (418) by 32.4 on 111f72b; 149 (417) by 32.4 on afd7976
+- H11, desktop, Lamplighter at 3 m: 791 (1600) by 27.3 on 111f72b; 791 (1599) by 27.3 on afd7976
+- H13, desktop, Statue at 3 m: 146 (483) by 20.4 on 111f72b; 145 (483) by 20.5 on afd7976
+- H13, desktop, Lamplighter at 3 m: 1609 (2964) by 31.1 on 111f72b; 1609 (2965) by 31.1 on afd7976
+- H7, quest, Statue at 3 m: 324 (970) by 34.3 on 111f72b; 325 (979) by 34.3 on afd7976
+- H7, quest, Lamplighter at 3 m: 576 (1919) by 25.5 on 111f72b; 576 (1915) by 25.5 on afd7976
+- H3, quest, Statue at 3 m: 0 (1168) by 0 on 111f72b; 0 (1169) by 0 on afd7976
+- H3, quest, Lamplighter at 3 m: 1457 (3535) by 25.5 on 111f72b; 1458 (3525) by 25.5 on afd7976
+- H3, quest, Listener at 3 m: 329 (621) by 32.1 on 111f72b; 328 (619) by 32.1 on afd7976
+- H3, quest, Lamplighter at 6 m: 331 (1788) by 20.4 on 111f72b; 320 (1774) by 20.7 on afd7976
+- H2, quest, Lamplighter at 3 m: 9270 (10618) by 32 on 111f72b; 9271 (10620) by 32 on afd7976
+- H2, quest, Statue at 6 m: 6 (10) by 18.9 on 111f72b; 6 (11) by 18.8 on afd7976
+- H2, quest, Lamplighter at 6 m: 561 (3750) by 27 on 111f72b; 561 (3751) by 27 on afd7976
+- H2, quest, Listener at 6 m: 37 (71) by 18.4 on 111f72b; 37 (69) by 18.4 on afd7976
+- H9, quest, Statue at 6 m: 30 (175) by 22.5 on 111f72b; 30 (176) by 22.4 on afd7976
+- H9, quest, Lamplighter at 6 m: 1781 (5399) by 31.7 on 111f72b; 1778 (5398) by 31.8 on afd7976
+- H9, quest, Statue at 3 m: 99 (893) by 17.1 on 111f72b; 99 (894) by 17 on afd7976
+- H9, quest, Lamplighter at 3 m: 5393 (12195) by 32.6 on 111f72b; 5393 (12199) by 32.6 on afd7976
+- H9, quest, Listener at 3 m: 106 (342) by 35.9 on 111f72b; 108 (344) by 35.4 on afd7976
+- H10, quest, Statue at 6 m: 96 (224) by 58.6 on 111f72b; 122 (249) by 49.7 on afd7976
+- H10, quest, Lamplighter at 6 m: 1537 (3431) by 38.6 on 111f72b; 1372 (3180) by 35.3 on afd7976
+- H10, quest, Listener at 6 m: 34 (96) by 27.6 on 111f72b; 23 (85) by 32.3 on afd7976
+- H10, quest, Statue at 3 m: 144 (779) by 63 on 111f72b; 359 (912) by 39.4 on afd7976
+- H10, quest, Lamplighter at 3 m: 503 (1312) by 36 on 111f72b; 448 (1258) by 38.2 on afd7976
+- H10, quest, Listener at 3 m: 189 (413) by 31.6 on 111f72b; 181 (388) by 24.3 on afd7976
+- H1, quest, Lamplighter at 6 m: 1336 (2803) by 30.3 on 111f72b; 1336 (2801) by 30.3 on afd7976
+- H4, quest, Lamplighter at 6 m: 1174 (2794) by 29.7 on 111f72b; 1172 (2798) by 29.7 on afd7976
+- H4, quest, Statue at 3 m: 52 (546) by 17.6 on 111f72b; 50 (546) by 17.8 on afd7976
+- H4, quest, Lamplighter at 3 m: 185 (831) by 31.2 on 111f72b; 186 (830) by 31.1 on afd7976
+- H4, quest, Listener at 3 m: 168 (330) by 34.3 on 111f72b; 167 (328) by 34.5 on afd7976
+- H5, quest, Lamplighter at 6 m: 1225 (3013) by 28.5 on 111f72b; 1225 (3010) by 28.5 on afd7976
+- H5, quest, Statue at 3 m: 166 (1020) by 28.4 on 111f72b; 166 (1018) by 28.6 on afd7976
+- H5, quest, Lamplighter at 3 m: 488 (1869) by 26 on 111f72b; 488 (1872) by 25.9 on afd7976
+- H5, quest, Listener at 3 m: 225 (410) by 27 on 111f72b; 230 (410) by 26.9 on afd7976
+- H20, quest, Statue at 3 m: 58 (1296) by 15.7 on 111f72b; 59 (1296) by 15.7 on afd7976
+- H17, quest, Lamplighter at 6 m: 1155 (2266) by 32.9 on 111f72b; 1155 (2265) by 32.9 on afd7976
+- H17, quest, Lamplighter at 3 m: 327 (1885) by 45.8 on 111f72b; 327 (1884) by 45.8 on afd7976
+- H15, quest, Statue at 6 m: 5 (214) by 18.6 on 111f72b; 5 (216) by 18.6 on afd7976
+- H15, quest, Lamplighter at 6 m: 1906 (3685) by 31.4 on 111f72b; 1905 (3678) by 31.4 on afd7976
+- H15, quest, Listener at 6 m: 19 (99) by 32.1 on 111f72b; 19 (98) by 32 on afd7976
+- H15, quest, Lamplighter at 3 m: 762 (2626) by 22.3 on 111f72b; 762 (2626) by 22.2 on afd7976
+- H15, quest, Listener at 3 m: 135 (422) by 35.4 on 111f72b; 133 (422) by 35.7 on afd7976
+- H22, quest, Statue at 6 m: 9 (55) by 12.8 on 111f72b; 9 (54) by 12.8 on afd7976
+- H22, quest, Statue at 3 m: 482 (1052) by 33.7 on 111f72b; 478 (1049) by 33.8 on afd7976
+- H22, quest, Lamplighter at 3 m: 814 (2442) by 29.8 on 111f72b; 813 (2439) by 29.8 on afd7976
+- H22, quest, Listener at 3 m: 278 (414) by 51.3 on 111f72b; 276 (414) by 51.6 on afd7976
+- H23, quest, Lamplighter at 6 m: 331 (2301) by 25.8 on 111f72b; 331 (2292) by 25.8 on afd7976
+- H23, quest, Statue at 3 m: 32 (1173) by 20.5 on 111f72b; 32 (1165) by 20.5 on afd7976
+- H23, quest, Lamplighter at 3 m: 158 (683) by 47.8 on 111f72b; 164 (683) by 46.7 on afd7976
+- H12, quest, Lamplighter at 6 m: 1381 (3494) by 23.8 on 111f72b; 1379 (3495) by 23.8 on afd7976
+- H12, quest, Lamplighter at 3 m: 201 (980) by 32.5 on 111f72b; 201 (981) by 32.5 on afd7976
+- H12, quest, Listener at 3 m: 216 (410) by 23.9 on 111f72b; 215 (410) by 23.9 on afd7976
+- H8, quest, Lamplighter at 6 m: 1606 (3000) by 30.6 on 111f72b; 1603 (3000) by 30.7 on afd7976
+- H8, quest, Statue at 3 m: 282 (968) by 46.5 on 111f72b; 281 (966) by 46.7 on afd7976
+- H8, quest, Lamplighter at 3 m: 646 (1751) by 54.3 on 111f72b; 647 (1754) by 54.3 on afd7976
+- H8, quest, Listener at 3 m: 163 (328) by 34.8 on 111f72b; 162 (327) by 35 on afd7976
+- H14, quest, Statue at 6 m: 0 (235) by 0 on 111f72b; 0 (236) by 0 on afd7976
+- H14, quest, Lamplighter at 6 m: 1020 (2250) by 36.8 on 111f72b; 1020 (2249) by 36.8 on afd7976
+- H14, quest, Listener at 6 m: 24 (102) by 35 on 111f72b; 24 (102) by 34.9 on afd7976
+- H14, quest, Statue at 3 m: 65 (649) by 21.9 on 111f72b; 65 (651) by 21.9 on afd7976
+- H14, quest, Listener at 3 m: 178 (388) by 39.1 on 111f72b; 178 (389) by 39.1 on afd7976
+- H16, quest, Statue at 6 m: 0 (0) by 0 on 111f72b; 0 (7) by 0 on afd7976
+- H16, quest, Lamplighter at 6 m: 471 (1817) by 22.5 on 111f72b; 493 (1819) by 22.5 on afd7976
+- H16, quest, Listener at 6 m: 0 (13) by 0 on 111f72b; 0 (21) by 0 on afd7976
+- H16, quest, Statue at 3 m: 414 (936) by 17.1 on 111f72b; 397 (927) by 17.2 on afd7976
+- H16, quest, Lamplighter at 3 m: 259 (1157) by 32.6 on 111f72b; 268 (1157) by 32.1 on afd7976
+- H16, quest, Listener at 3 m: 172 (419) by 32.3 on 111f72b; 172 (420) by 32.4 on afd7976
+- H11, quest, Statue at 6 m: 15 (244) by 17.7 on 111f72b; 16 (245) by 17.3 on afd7976
+- H13, quest, Lamplighter at 6 m: 270 (432) by 42.8 on 111f72b; 269 (431) by 42.9 on afd7976
+
+Pixels of the picture without the creature that differ before and after (of 518400): H1, desktop, the cells at 3 m: 4270; H1, desktop, the cells at 6 m: 4270; H1, quest, the cells at 3 m: 4316; H1, quest, the cells at 6 m: 4316; H2, desktop, the cells at 3 m: 1425; H2, desktop, the cells at 6 m: 1425; H2, quest, the cells at 3 m: 2487; H2, quest, the cells at 6 m: 2487; H3, desktop, the cells at 3 m: 68290; H3, desktop, the cells at 6 m: 68290; H3, quest, the cells at 3 m: 74880; H3, quest, the cells at 6 m: 74880; H4, desktop, the cells at 3 m: 50960; H4, desktop, the cells at 6 m: 50960; H4, quest, the cells at 3 m: 40750; H4, quest, the cells at 6 m: 40750; H5, desktop, the cells at 3 m: 91074; H5, desktop, the cells at 6 m: 91074; H5, quest, the cells at 3 m: 98743; H5, quest, the cells at 6 m: 98743; H6, desktop, the cells at 3 m: 3895; H6, desktop, the cells at 6 m: 3895; H6, quest, the cells at 3 m: 2917; H6, quest, the cells at 6 m: 2917; H7, desktop, the cells at 3 m: 8990; H7, desktop, the cells at 6 m: 8990; H7, quest, the cells at 3 m: 5412; H7, quest, the cells at 6 m: 5412; H8, desktop, the cells at 3 m: 30566; H8, desktop, the cells at 6 m: 30566; H8, quest, the cells at 3 m: 33674; H8, quest, the cells at 6 m: 33674; H9, desktop, the cells at 3 m: 108750; H9, desktop, the cells at 6 m: 108750; H9, quest, the cells at 3 m: 116224; H9, quest, the cells at 6 m: 116224; H10, desktop, the cells at 3 m: 163295; H10, desktop, the cells at 6 m: 163295; H10, quest, the cells at 3 m: 133662; H10, quest, the cells at 6 m: 133662; H11, desktop, the cells at 3 m: 10368, 10405; H11, desktop, the cells at 6 m: 10368, 10405; H11, quest, the cells at 3 m: 14998, 15013; H11, quest, the cells at 6 m: 14998, 15013; H12, desktop, the cells at 3 m: 11548; H12, desktop, the cells at 6 m: 11548; H12, quest, the cells at 3 m: 18105; H12, quest, the cells at 6 m: 18105; H13, desktop, the cells at 3 m: 674, 702; H13, desktop, the cells at 6 m: 674, 702; H13, quest, the cells at 3 m: 1724, 1795; H13, quest, the cells at 6 m: 1724, 1795; H14, desktop, the cells at 3 m: 3904; H14, desktop, the cells at 6 m: 3904; H14, quest, the cells at 3 m: 5793; H14, quest, the cells at 6 m: 5793; H15, desktop, the cells at 3 m: 92157; H15, desktop, the cells at 6 m: 92157; H15, quest, the cells at 3 m: 110079; H15, quest, the cells at 6 m: 110079; H16, desktop, the cells at 3 m: 117462; H16, desktop, the cells at 6 m: 116741; H16, quest, the cells at 3 m: 126157; H16, quest, the cells at 6 m: 126156; H17, desktop, the cells at 3 m: 2113; H17, desktop, the cells at 6 m: 2163; H17, quest, the cells at 3 m: 2809; H17, quest, the cells at 6 m: 2809; H18, desktop, the cells at 3 m: 3443; H18, desktop, the cells at 6 m: 3443; H18, quest, the cells at 3 m: 240; H18, quest, the cells at 6 m: 240; H19, desktop, the cells at 3 m: 595; H19, desktop, the cells at 6 m: 595; H19, quest, the cells at 3 m: 1688; H19, quest, the cells at 6 m: 1688; H20, desktop, the cells at 3 m: 199; H20, desktop, the cells at 6 m: 199; H20, quest, the cells at 3 m: 552; H20, quest, the cells at 6 m: 552; H21, desktop, the cells at 3 m: 3124; H21, desktop, the cells at 6 m: 3124; H21, quest, the cells at 3 m: 3012; H21, quest, the cells at 6 m: 3012; H22, desktop, the cells at 3 m: 22164; H22, desktop, the cells at 6 m: 22164; H22, quest, the cells at 3 m: 25057; H22, quest, the cells at 6 m: 25057; H23, desktop, the cells at 3 m: 5052; H23, desktop, the cells at 6 m: 5050; H23, quest, the cells at 3 m: 4851; H23, quest, the cells at 6 m: 4851.
+
+Kept beside the table, in `rowsAtAnotherInstantOnTheTipOfNight44` of the .json: 84 rows that the same runs took at another seed and step than the table's cell, or by hand where the tool found its own place.
 
 The commands of the measured runs are in `commands` of the .json, each with the tip it was run on.
 
