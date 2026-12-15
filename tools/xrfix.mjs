@@ -152,12 +152,17 @@ try {
   const apart3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const nightParts = async (code, p) => {
     const g = (await xr(() => window.__game.things().grips)).filter((q) => q.code === code); if (!g.length) return null;
-    const mine = p.parts.map((t) => t.handle ?? t.face), apart = g.length === mine.length ? Math.max(...g.map((q, i) => apart3(q.at, mine[i]))) : null;
-    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), back: g.map((q) => !!q.back), apart, progress: g.map((q) => q.progress) };
+    // a button's face is the front of the room's own body where that stands out in front of the night's point (the page
+    // measures it on the body's nodes: lift, along the way the button looks): the point set against the night's is the
+    // face taken back by that much, so `apart` is how far the face is OFF the button's own line; `lift` is said beside it
+    const back = (t) => (t.face && t.lift > 0 && t.looks ? t.face.map((v, k) => v - t.looks[k] * t.lift) : t.face);
+    const mine = p.parts.map((t) => t.handle ?? back(t) ?? t.at), apart = g.length === mine.length ? Math.max(...g.map((q, i) => apart3(q.at, mine[i]))) : null;
+    const lift = Math.max(0, ...p.parts.map((t) => t.lift ?? 0));
+    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), back: g.map((q) => !!q.back), apart, lift, progress: g.map((q) => q.progress) };
   };
   // what a line says of it, and whether it is as it must be: the hand takes the night's parts, no shape of mine is drawn
-  const realOk = (p, np) => (np ? p.real === true && p.drawn === false && np.apart !== null && np.apart < 1e-6 : p.real === false);
-  const realSays = (p, np) => (np ? `; the hand takes the night's own ${np.bodies.join(', ')} (R320): taken by the hand: ${p.real}, a shape of mine drawn over it: ${p.drawn}, the hand's place ${np.apart === null ? 'NOT counted' : `${r(np.apart * 1000, 3)} mm`} from where the night says the part is taken` : '; the night poses no part for this fault on this page: the plain shape of mine is drawn and taken');
+  const realOk = (p, np) => (np ? p.real === true && p.drawn === false && np.apart !== null && np.apart < 1e-6 && np.lift <= XR.fix.through / 2 : p.real === false);
+  const realSays = (p, np) => (np ? `; the hand takes the night's own ${np.bodies.join(', ')} (R320): taken by the hand: ${p.real}, a shape of mine drawn over it: ${p.drawn}, the hand's place ${np.apart === null ? 'NOT counted' : `${r(np.apart * 1000, 3)} mm`} from where the night says the part is taken${np.lift > 0 ? ` once the face is taken back the ${r(np.lift * 1000, 1)} mm that the room's own body stands out in front of that point (the finger meets the body's front)` : ''}` : '; the night poses no part for this fault on this page: the plain shape of mine is drawn and taken');
   // a point `aside` m off a fault's lit button, to the side that is away from its other buttons (as the buttons lie now)
   const asideOf = (p, by = 0.1) => {
     const b = litOf(p), c = p.buttons.reduce((v, q) => [v[0] + q.face[0] / p.buttons.length, v[1] + q.face[2] / p.buttons.length], [0, 0]);
@@ -179,11 +184,28 @@ try {
   const pieceNow = async (code) => (await state()).fix.pieces[code];
   const SIDE = { left: -90, right: 90 };      // where the tool's hands take a wheel: 9 o'clock and 3 o'clock
   // stood at the fault as the map stands a body there, looking at its point on the wall, the head tipped toward the piece
+  // (J7, J12) A fault whose parts are the night's own of another kind than the row (`adopted`): they are where the room built
+  // them, not where the row has its shape. Where the part in turn is more than NEAR m (on the map) from the map's standing
+  // place, the body is stood nearer it: 5 cm at a time along the straight line to it, as far as the game lets a body stand
+  // and still has the fault as the thing in front; the head tips toward the part itself
+  const NEAR = 0.6;
   const standAt = async (code) => {
     const f = T.faults.find((q) => q.code === code), spec = XR.fix.jobs[code];
     const pitch = degOf(Math.atan2(spec.height - HEAD, Math.max(0.2, Math.hypot(f.node[0] - f.x, f.node[1] - f.z) - spec.off))) * 0.65;
-    const s = await fx('stand', f.node[0], f.node[1], lookAt(f.node[0], f.node[1], f.x, f.z), pitch);
+    let s = await fx('stand', f.node[0], f.node[1], lookAt(f.node[0], f.node[1], f.x, f.z), pitch);
     if (!s) return { f, s };
+    if (s.fix.pieces[code].adopted) {
+      const m = mark(code, s.fix.pieces[code]), flat = (x, z) => Math.hypot(m[0] - x, m[2] - z), tip = (x, z) => degOf(Math.atan2(m[1] - HEAD, Math.max(0.2, flat(x, z)))) * 0.65;
+      let at = [f.node[0], f.node[1]];
+      for (let k = 0; k < 40 && flat(at[0], at[1]) > NEAR; k++) {
+        const d = flat(at[0], at[1]), to = [at[0] + ((m[0] - at[0]) / d) * 0.05, at[1] + ((m[2] - at[1]) / d) * 0.05];
+        const q = await fx('stand', to[0], to[1], lookAt(to[0], to[1], f.x, f.z), tip(to[0], to[1]));
+        if (!q || q.game.focus?.kind !== 'job' || q.game.focus.o?.code !== code) break;
+        at = to;
+      }
+      s = await fx('stand', at[0], at[1], lookAt(at[0], at[1], f.x, f.z), tip(at[0], at[1]));
+      if (!s) return { f, s };
+    }
     await fx('light', ...mark(code, s.fix.pieces[code]));
     return { f, s: await after(2) };
   };
@@ -283,14 +305,16 @@ try {
         + `before the push, the left trigger held 1 s with the finger ${cm(-rec.trigger.depth)} cm in front of the button: ${rec.trigger.worked} s worked; the finger pushed in ${cm(rec.beside.side)} cm beside the button's middle: ${rec.beside.worked} s worked`
         + `${n > 1 ? `; the finger pushed into button ${n}, not ${p0.real ? 'the one with the ring' : 'lit'}: ${p0.real ? `the night has it ${r(rec.notLit.push * 1000, 2)} mm in` : `it went in ${cm(rec.notLit.push)} cm`}, ${rec.notLit.worked} s worked` : ''}; the body moved ${r(rec.press.moved * 1000, 2)} mm; after the fix ${p0.real ? `the night has the button${n > 1 ? 's' : ''} ${rec.up.pushes.map((v) => r(v * 1000, 2)).join(', ')} mm in${backs ? ` (out again: the night's button goes back by itself; under the finger ${n > 1 ? 'they were' : 'it was'} seen ${w.inMost.map((v) => r(v * 1000, 2)).join(', ')} mm in at most)` : ''}, and no ring is drawn` : `the cap${n > 1 ? 's are' : ' is'} out again`}; the game's prompt, shown on the board: "${rec.prompt}"`
         + `${realSays(p0, np)}${p0.real ? `; my lit ring is round the button in turn and no other; the button looks out along ${b0.looks.map((v) => r(v, 3)).join(', ')} (the wall on the map: ${r(p0.out[0], 3)}, 0, ${r(p0.out[1], 3)})` : ''}`,
-        `${p0.real ? `the night's button goes in as the night counts, not under the finger; my ring is ${cm((spec.ring ?? spec.r) * 2)} cm across` : `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm`}; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
+        `${p0.real ? `the night's button goes in as the night counts, not under the finger; my ring is ${cm((p0.ringR ?? spec.ring ?? spec.r) * 2)} cm across${b0.measured ? ` round a body that reaches ${r(b0.across * 1000, 1)} mm from its middle line` : ''}` : `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm`}; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
       return took;
     },
 
     // a knob (a tap's head, a dial): the left grip closes on it and the wrist turns it
     knob: async ({ code, spec, mapJob, rec, name, s }) => {
-      const p0 = s.fix.pieces[code], at = outFrom(p0, p0.at, 0.03), nm = spec.name ?? 'knob';
-      rec.down = { knob: p0.at.map(r3), angle: p0.angle, broken: p0.broken, shown: s.fix.shown };
+      const p0 = s.fix.pieces[code], at = outFrom(p0, p0.at, 0.03), nm = spec.name ?? 'knob', np = await nightParts(code, p0);
+      // (J12) the night's own part (a room's tap handle): how far it turns and about which line is the part's own
+      const turn = p0.real ? p0.sweep : spec.turn, start = p0.real ? p0.angle : spec.start ?? 0;
+      rec.down = { knob: p0.at.map(r3), angle: p0.angle, broken: p0.broken, shown: s.fix.shown, ...(p0.real ? { axis: p0.axis.map(r3), radius: p0.radius, head: s.fix.head ?? [s.game.x, HEAD, s.game.z] } : {}) };
       // the hand at the knob, open: nothing. Then the trigger held there for a second: nothing
       let q = await fx('hand', 'grip', ...at);
       rec.far0 = q.fix.pieces[code].far;
@@ -311,15 +335,18 @@ try {
       rec.turn = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, farMost: w.farMost, rolled: w.rolled, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
       keep(code, rec, w.shot);
       const up = await wait(0.6);
-      rec.up = { angle: up.st.fix.pieces[code].angle, broken: up.st.fix.pieces[code].broken };
-      const g = Math.sign(spec.turn);
+      rec.up = { angle: up.st.fix.pieces[code].angle, broken: up.st.fix.pieces[code].broken, knob: up.st.fix.pieces[code].at.map(r3) };
+      const g = Math.sign(turn), headFar = rec.down.head ? Math.hypot(rec.down.head[0] - p0.at[0], rec.down.head[1] - p0.at[1], rec.down.head[2] - p0.at[2]) : null;
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held && rec.turn.moved < 1e-6
-        && byHandLine(rec.prompt, mapJob.fix) && rec.turn.holding < 0
-        && g * w.rolled >= Math.abs(spec.turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - ((spec.start ?? 0) + spec.turn)) < 0.01;
+        && byHandLine(rec.prompt, mapJob.fix) && rec.turn.holding < 0 && realOk(p0, np)
+        && g * w.rolled >= Math.abs(turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - (start + turn)) < 0.01;
       say(ok, `${name}: the left hand grips the ${nm} and the wrist turns it, and the rules have it fixed`,
-        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the hand turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(spec.turn)}; the grip ${cm(rec.far0)} cm from the ${nm} when it closed, never more than ${cm(w.farMost)} cm from it while it turned; `
-        + `before the grip, the left trigger held 1 s with the hand at the ${nm}: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the ${nm} closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.turn.moved * 1000, 2)} mm; the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix; the game's prompt, shown on the board: "${rec.prompt}"`,
-        `the ${nm} is ${cm(spec.r * 2)} cm across; the hand may be ${XR.fix.behind} degrees behind it; emulated hand, turned about the middle of its grip, ${PER} steps of the game a picture`);
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the hand turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(turn)}; the grip ${cm(rec.far0)} cm from the ${nm} when it closed, never more than ${cm(w.farMost)} cm from it while it turned; `
+        + `before the grip, the left trigger held 1 s with the hand at the ${nm}: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the ${nm} closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.turn.moved * 1000, 2)} mm; `
+        + (p0.real ? `the night had its ${np?.bodies.join(', ')} at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix (with the clock for one who looks along ${rec.down.axis.join(', ')} at it), its grip then ${cm(Math.hypot(...rec.up.knob.map((v, i) => v - rec.down.knob[i])))} cm from where it was taken; the grip was ${r(headFar, 3)} m from the emulated head, ${r(rec.down.head[1] - p0.at[1], 3)} m under it`
+          : `the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix`)
+        + `; the game's prompt, shown on the board: "${rec.prompt}"${realSays(p0, np)}`,
+        `${p0.real ? `the grip is ${cm(p0.radius)} cm from the part's own axis (under fix.wrist, ${XR.fix.wrist} m: turned by the wrist)` : `the ${nm} is ${cm(spec.r * 2)} cm across`}; the hand may be ${XR.fix.behind} degrees behind it; emulated hand, turned about the middle of its grip, ${PER} steps of the game a picture`);
       return took;
     },
     // a wheel: both grips on its rim, going round; the right hand keeps the flashlight
@@ -399,9 +426,9 @@ try {
 
     // things the left grip takes and moves, one after the other (a leaf swung, a key turned; a rail pulled, a latch pushed; a door opened, a plug pulled)
     moves: async ({ code, spec, mapJob, rec, name, s }) => {
-      const p0 = s.fix.pieces[code], n = p0.parts.length, first = p0.parts[0], S = mapJob.secs;
+      const p0 = s.fix.pieces[code], n = p0.parts.length, first = p0.parts[0], S = mapJob.secs, np = await nightParts(code, p0);
       const grab = (p, t) => (t.kind === 'knob' ? outFrom(p, t.at, 0.03) : t.handle), nm = (i) => spec.parts[i].name;
-      rec.down = { parts: p0.parts.map((t) => ({ kind: t.kind, at: grab(p0, t).map(r3), local: t.local, angle: t.angle ?? null })), broken: p0.broken, shown: s.fix.shown };
+      rec.down = { parts: p0.parts.map((t) => ({ kind: t.kind, at: grab(p0, t).map(r3), local: t.local, angle: t.angle ?? null })), broken: p0.broken, shown: s.fix.shown, head: s.fix.head ?? [s.game.x, HEAD, s.game.z] };
       // the hand at the first thing's handle, open: nothing. Then the trigger held there for a second: nothing
       const g0 = grab(p0, first);
       let q = await fx('hand', 'grip', ...g0);
@@ -430,18 +457,27 @@ try {
       const up = await wait(0.6), pu = up.st.fix.pieces[code];
       rec.up = { broken: pu.broken, parts: pu.parts.map((t) => ({ at: grab(pu, t).map(r3), local: t.local, angle: t.angle ?? null })) };
       const wentOf = (i) => { const a0 = rec.down.parts[i], a1 = rec.up.parts[i]; return Math.hypot(a1.at[0] - a0.at[0], a1.at[1] - a0.at[1], a1.at[2] - a0.at[2]); };
+      // (J7) a handle of the night's own: the way src/xr/fix.js has for its grip (round the body's own axis) beside where the
+      // night had the grip when the fault was broken and has it now: how far apart at most, m; how far from the emulated head
+      // the hand had to go at most along that way
+      const far3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      const ways = p0.parts.map((t, i) => (t.kind === 'handle' ? { apart: Math.max(far3(t.way[0], p0.parts[i].handle), far3(t.way[16], pu.parts[i].handle)), length: t.length, radius: t.radius,
+        headMost: Math.max(...t.way.map((q) => far3(q, rec.down.head))), headAt: [far3(t.way[0], rec.down.head), far3(t.way[16], rec.down.head)] } : null));
+      rec.ways = ways;
       const most = S + 0.5 + 0.5 * (n - 1);          // the hand's way from one thing to the next is in it
       const ok = took !== null && took >= S - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held
         && rec.early.worked === 0 && rec.early.held === false && rec.early.use === false
         && w.lits.length === n && w.lits.every((v, i) => v === i) && w.took.length === n - 1 && rec.done.moved < 1e-6 && rec.done.holding < 0
         && byHandLine(rec.prompt, mapJob.fix) && rec.down.parts.every((t) => t.local === 0) && rec.up.parts.every((t) => t.local === 1) && rec.up.broken === false
-        && p0.parts.every((t, i) => (t.kind === 'knob' ? Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle - t.sweep) < 0.01 : wentOf(i) > 0.05));
-      const told = p0.parts.map((t, i) => (t.kind === 'knob' ? `the ${nm(i)} turned ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees (the hand ${r(Math.abs(w.rolled))})`
+        && p0.parts.every((t, i) => (t.kind === 'knob' ? Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle - t.sweep) < 0.01 : wentOf(i) > 0.05))
+        && (!np || realOk(p0, np)) && ways.every((q) => !q || q.apart < 1e-3);
+      const told = p0.parts.map((t, i) => (t.kind === 'knob' ? `the ${nm(i)} turned ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees${p0.real ? ` ${t.sweep > 0 ? 'with' : 'against'} the clock for one who looks along ${t.axis.map(r3).join(', ')} at it` : ''} (the hand ${r(Math.abs(w.rolled))})`
+        : t.kind === 'handle' ? `the ${nm(i)} turned ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees about its own hinge, its handle ${cm(ways[i].length)} cm along its way (${cm(wentOf(i))} cm straight across, ${cm(ways[i].radius)} cm from the hinge); the way counted for it is ${r(ways[i].apart * 1000, 3)} mm at most from where the night had the handle at its two ends; the handle was ${r(ways[i].headAt[0], 3)} m from the emulated head when taken, ${r(ways[i].headAt[1], 3)} m at its end, never more than ${r(ways[i].headMost, 3)} m`
         : t.kind === 'leaf' ? `the ${nm(i)} swung ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees, its handle ${cm(wentOf(i))} cm straight across` : `the ${nm(i)} went ${cm(wentOf(i))} cm`)).join(', then ');
       say(ok, `${name}: the left grip takes ${n > 1 ? 'each thing in its turn' : 'the thing'} and moves it, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first grip to fixed`}, beside the rules' ${S} s for this fault (the rules count four times a second; the hand's way from one thing to the next is in it); the things lit and worked in this order: ${w.lits.map((v) => v + 1).join(', ')}; ${told}; `
         + `the grip ${cm(rec.far0)} cm from the first handle when it closed, never more than ${cm(w.farMost)} cm from a handle while it held; ${w.took.map((k) => `the hand took the ${nm(k.part)} when ${r(k.worked, 2)} s were worked`).join('; ')}; `
-        + `before the grip, the left trigger held 1 s with the hand at the ${nm(0)}: ${rec.trigger.worked} s worked; a grip closed 0.3 m over the handle and brought to it closed: ${rec.closedAway.worked} s worked; the grip closed on the ${nm(n - 1)} while the ${nm(0)} was lit: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
+        + `before the grip, the left trigger held 1 s with the hand at the ${nm(0)}: ${rec.trigger.worked} s worked; a grip closed 0.3 m over the handle and brought to it closed: ${rec.closedAway.worked} s worked; the grip closed on the ${nm(n - 1)} while the ${nm(0)} was ${p0.real ? 'in turn' : 'lit'}: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the game's prompt at the start, shown on the board: "${rec.prompt}"${np ? realSays(p0, np) : ''}`,
         `${p0.parts.map((t, i) => `the ${nm(i)}'s part ends at ${r(t.to * S, 2)} s of the count`).join(', ')}; the hand may be ${cm(XR.fix.slack)} cm behind a handle; emulated hand, ${PER} steps of the game a picture`);
       return took;
     },
@@ -583,7 +619,9 @@ try {
     },
 
     knob: async ({ code, spec, mapJob, rec, name, s }) => {
-      const stop = {}, S = mapJob.secs, nm = spec.name ?? 'knob', g = Math.sign(spec.turn);
+      // (J12) the night's own part: how far it turns, and where it stands with nothing worked, are the part's own
+      const p0 = s.fix.pieces[code], turn = p0.real ? p0.sweep : spec.turn, start = p0.real ? p0.angle - p0.local * p0.sweep : spec.start ?? 0;
+      const stop = {}, S = mapJob.secs, nm = spec.name ?? 'knob', g = Math.sign(turn);
       // (a) a quarter of the fault's seconds worked, then the grip opens
       await fx('touch', code);
       let part = await work({ code, most: 600, upTo: S / 4 });
@@ -614,7 +652,7 @@ try {
       // hold, waits there, and the knob comes round to it in the seconds the rules still want
       was = await faultNow(code); pNow = await pieceNow(code);
       await fx('touch', code); const tAhead = await nightT();
-      const left = (1 - pNow.local) * spec.turn;
+      const left = (1 - pNow.local) * turn;
       await fx('roll', pNow, left); const jumped = (await after(1)).fix.pieces[code];
       part = await work({ code, follow: false, most: (S + 20) * 60 });
       const lets = part.st.fix.pieces[code].lets;
@@ -622,12 +660,12 @@ try {
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: left, turnedAfterJump: jumped.turned, heldAfterJump: jumped.held, lets: lets - jumped.lets, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null };
       rec.stop = stop;
-      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.angleAfter - ((spec.start ?? 0) + (stop.open.workedBefore / S) * spec.turn)) < 0.01
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.angleAfter - (start + (stop.open.workedBefore / S) * turn)) < 0.01
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.workedWrong === stop.still.workedAfter4s && stop.still.use === false
         && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.lets === 0 && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees; `
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}${p0.real ? '' : "'s pointer"} still at ${r(stop.open.angleAfter)} degrees; `
         + `taken up again to ${stop.away.workedBefore} s, then the hand ${stop.away.by} m under the ${nm} with the grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
         + `taken up again and the hand not turned, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the ${nm} went ${r(Math.abs(stop.still.wanted))} degrees on from the hand and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; then turned ${r(Math.abs(stop.still.wrong))} degrees the wrong way: ${r(stop.still.workedWrong - stop.still.workedAfter4s, 2)} s more; `
         + `taken up once more and turned at once the ${r(Math.abs(stop.end.ahead))} degrees that were left, and kept there: it kept its hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,

@@ -148,17 +148,22 @@ async function besideTheDot(ctx, pngA, pngB) {
 // The red of the fault's mark in a picture, to tell which half of its blink the picture fell in (the lead's mail 423, Dec 15:
 // both halves count). MEASURED in the check's own pictures: the mark is the red in the view while the fault is on; a pixel is
 // taken as red where red is over 60 of 255 and over three times its green and three times its blue. Dull red (about 90 to 125)
-// is the dim half, bright red-orange (about 245 to 255) the bright half.
+// is the dim half, bright red-orange (about 245 to 255) the bright half. Beside it a wider count: red over 60 and over one and
+// a half times its green and its blue. MEASURED Dec 15 on the Quest setting at J6: in a flash of the room's strobe the bright
+// mark is washed to pale orange and not one pixel is red by the first rule, so the picture was named the dim half, wrongly
+// (the answer was not touched: the worse picture decides, whatever its name). Where one picture of a row has no pixel red by
+// the first rule and the other has, both are read by the wider count.
 async function redOf(ctx, png) {
   if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
   return ctx.eye.evaluate(async (b64) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, img.width, img.height).data; let n = 0, R = 0, G = 0, B = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-    for (let k = 0; k < img.width * img.height; k++) { const r = d[4 * k], gg = d[4 * k + 1], b = d[4 * k + 2]; if (r > 60 && r > 3 * gg && r > 3 * b) { n++; R += r; G += gg; B += b; const x = k % img.width, y = (k - x) / img.width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    const d = g.getImageData(0, 0, img.width, img.height).data; let n = 0, R = 0, G = 0, B = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, wn = 0, wR = 0;
+    for (let k = 0; k < img.width * img.height; k++) { const r = d[4 * k], gg = d[4 * k + 1], b = d[4 * k + 2]; if (r > 60 && r > 1.5 * gg && r > 1.5 * b) { wn++; wR += r; } if (r > 60 && r > 3 * gg && r > 3 * b) { n++; R += r; G += gg; B += b; const x = k % img.width, y = (k - x) / img.width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     const r1 = (v) => +v.toFixed(1);
-    return n ? { redPixels: n, red: r1(R / n), green: r1(G / n), blue: r1(B / n), box: [x0, y0, x1, y1] } : { redPixels: 0 };
+    const wider = wn ? { redPixels: wn, red: r1(wR / wn) } : { redPixels: 0 };
+    return n ? { redPixels: n, red: r1(R / n), green: r1(G / n), blue: r1(B / n), box: [x0, y0, x1, y1], wider } : { redPixels: 0, wider };
   }, png.toString('base64'));
 }
 
@@ -192,7 +197,11 @@ export async function run(ctx, opt = {}) {
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt };
         if (first.code !== code) return { ok: false, ...o, error: `the first fault to break was ${first.code}, not ${code}` };
         await C.toTime(round(broke.t + AFTER));
-        const clock = () => P.G(() => Math.round(window.__frames.v));          // the check's own clock, in thousandths of a second
+        // the check's own clock, in thousandths of a second, counted from the picture in which the check stopped it after the
+        // break. (Until the check takes the clock in hand the page's clock runs with the machine's, so a reading counted from
+        // the page's start is not the same from run to run: 47.703 s and 47.521 s in two runs whose pictures were the same bytes.)
+        const pageClock = () => P.G(() => Math.round(window.__frames.v)), CLOCK0 = await pageClock();
+        const clock = async () => (await pageClock()) - CLOCK0;
         const V0 = await clock(), litAtFirst = (await P.night()).player.flashlight;
         o.nightThings = await nightThings(P, [J.wx, J.wy]);
         // the two places: 1 m in front of the part, and the fault's own stand of the map
@@ -327,6 +336,9 @@ export async function run(ctx, opt = {}) {
         const A2 = Q2[k]['1m'], S2 = Q2[k].stand, on2 = Q2.on['1m'], own2 = on2.pixelsOver2, ownS2 = Q2.on.stand.pixelsOver2, madeOut2 = made(A2, own2);
         const share = (X, n) => (n > 0 ? X.pixelsOver12 / n : 0);
         const secondIsWorse = madeOut !== madeOut2 ? madeOut : share(A2, own2) !== share(A, own) ? share(A2, own2) < share(A, own) : A2.meanDifferenceOfThose < A.meanDifferenceOfThose;
+        const washed = ((A.theMarksRed?.redPixels ?? 0) > 0) !== ((A2.theMarksRed?.redPixels ?? 0) > 0) && (A.theMarksRed?.wider?.redPixels ?? 0) > 0 && (A2.theMarksRed?.wider?.redPixels ?? 0) > 0;
+        const wide = (X) => ({ redPixels: X.wider.redPixels, red: X.wider.red, readBy: 'the wider count (red over 60 and over one and a half times its green and blue): one picture of this row has no pixel red by the first rule', byTheFirstRule: { redPixels: X.redPixels, ...(X.redPixels ? { red: X.red } : {}) } });
+        if (washed) { A.theMarksRed = wide(A.theMarksRed); A2.theMarksRed = wide(A2.theMarksRed); }
         const red1 = A.theMarksRed, red2 = A2.theMarksRed, seen = (red1?.redPixels ?? 0) > 0 || (red2?.redPixels ?? 0) > 0;
         // which half: by the mean red of the red pixels where it differs by more than 30 of 255 (a mark alone in the view); else by
         // the red of all the red pixels together (pixels times mean) where one picture has more than 1.25 times the other's: a red
@@ -339,7 +351,7 @@ export async function run(ctx, opt = {}) {
         const O = secondIsWorse ? { A, S, on, own, ownS, madeOut, onS: Q.on.stand } : { A: A2, S: S2, on: on2, own: own2, ownS: ownS2, madeOut: madeOut2, onS: Q2.on.stand };
         blink = { ruled: 'both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)',
           thisRowIsOf: nameOf(!secondIsWorse), theOtherIs: nameOf(secondIsWorse), theMarkBlinksBetweenTheTwoPictures: blinks,
-          theHalfIsReadBy: !blinks ? 'not told apart' : byMean ? 'the mean red of the red pixels (the two differ by more than 30 of 255)' : 'the red of all the red pixels together (one picture has more than 1.25 times the other\'s)',
+          theHalfIsReadBy: !blinks ? 'not told apart' : byMean ? (washed ? 'the mean red of the pixels of the wider count (red over 60 and over one and a half times its green and blue; the two differ by more than 30 of 255): in one picture the mark is washed pale and no pixel is red by the first rule' : 'the mean red of the red pixels (the two differ by more than 30 of 255)') : 'the red of all the red pixels together (one picture has more than 1.25 times the other\'s)',
           theMarksRedInThisRowsPicture: secondIsWorse ? red2 : red1, theMarksRedInTheOtherPicture: secondIsWorse ? red1 : red2,
           secondsOfTheChecksClockBetweenTheTwo: apart, aQuarterOfASecondAndWholeHalfSeconds: quarter,
           madeOutInThisHalf: secondIsWorse ? madeOut2 : madeOut, madeOutInTheOtherHalf: O.madeOut, madeOutInBoth: madeOut && madeOut2 };

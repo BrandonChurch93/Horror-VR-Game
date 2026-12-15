@@ -96,7 +96,7 @@ try {
     const ringOn = (on) => xr(([v]) => { window.__gameXR.numbers.fix.seen = v; }, [on ? N.fix.seen : -1]);
     const lit = () => xr(() => window.__game.night().lit);
     // the night's own beacon over the hoist button pulses while J5 is broken: its strength as each picture is taken
-    const lamp = () => xr(() => { try { return window.__game.things().dome().light; } catch { return null; } });
+    const lamp = () => xr(() => { try { const d = window.__game.things().dome; return (typeof d === 'function' ? d() : d)?.light ?? null; } catch { return null; } });
     // a pair of pictures that differ in the ring alone, and a third without it (what else differs from one picture to the next)
     const pair = async () => {
       await ringOn(true); let q = await after(3); const p = q.fix.pieces;
@@ -122,12 +122,16 @@ try {
         const wholeOf = (d) => { let t = 0; for (let i = 0; i < N2; i++) if (i % W < half) t += lev(d.data, i); return t / (N2 / 2); };
         return { W, H, N2, half, points: n, noise, mostUnlike: most, box: n ? [x0, y0, x1, y1] : null, mask, wholes: [wholeOf(wa), wholeOf(wo), wholeOf(ag)], wa, wo };
       };
-      // other: the other pair at the same button. Where this pair differs in far more than a ring (a light of the night's that
-      // pulses: the beacon over the hoist button, the strobe of the Armour hall), the ring's points are those of the other pair:
+      // other: the other pair at the same button. Where this pair is spoiled by a light of the night's that pulses (the beacon
+      // over the hoist button, the strobe of the Armour hall, a tell-tale that blinks): it differs in far more points than a
+      // ring has (the light changed between the picture with the ring and the one without), or far more points than that
+      // change by themselves from one picture without the ring to the next (and are left out of the count, the ring's own
+      // among them), and the other pair is not so, the ring's points are those of the other pair:
       // the head has not moved between them. The level of the ring is then set against what is round it in the same picture.
       const levels = (o, other) => {
         const { W, H, N2, half, wa, wo } = o; let mask = o.mask, n = o.points, from = 'pair'; const unlikeAll = n;
-        if (other.points && n > 4 * other.points + 50) { mask = other.mask; n = other.points; o.box = other.box; o.mostUnlike = null; from = 'other'; }
+        const MOST = 4000, spoiled = (q) => q.points > MOST || q.noise > MOST;      // picture points: no ring is near that large (the largest measured: 197)
+        if (spoiled(o) && other.points && !spoiled(other)) { mask = other.mask; n = other.points; o.box = other.box; o.mostUnlike = null; from = 'other'; }
         const [x0, y0, x1, y1] = o.box ?? [0, 0, -1, -1];
         const R = Math.max(3, Math.round(W / 260)), round = new Uint8Array(N2);
         if (n) for (let y = Math.max(0, y0 - R); y <= Math.min(H - 1, y1 + R); y++) for (let x = Math.max(0, x0 - R); x <= Math.min(half - 1, x1 + R); x++) { const i = y * W + x; if (mask[i]) continue; let near = false; for (let v = -R; v <= R && !near; v++) for (let u = -R; u <= R && !near; u++) { const xx = x + u, yy = y + v; if (xx >= 0 && yy >= 0 && xx < half && yy < H && mask[yy * W + xx]) near = true; } if (near) round[i] = 1; }
@@ -157,6 +161,8 @@ try {
       if (!s) { rec.why = 'the body could not be stood at the map\'s place'; continue; }
       const p = s.fix.pieces[code], b = p.buttons?.[Math.max(0, p.turn)];
       rec.real = !!p.real; rec.stood = [r(s.game.x), r(s.game.z)];
+      // the ring as the page has it at this button: its radius, and the room's body it goes round (measured by the page on the body's own nodes)
+      rec.ringR = p.ringR ?? null; rec.body = b ? { lift: b.lift ?? null, across: b.across ?? null, measured: !!b.measured } : null;
       if (!p.real || !b) { rec.why = 'the night poses no button for this fault on this page: no ring is drawn'; continue; }
       rec.face = b.face.map((v) => r(v, 3)); rec.far = r(Math.hypot(b.face[0] - s.game.x, b.face[1] - HEAD, b.face[2] - s.game.z), 3);
       // the left hand low at the body's side, out of the way of the button
@@ -173,10 +179,12 @@ try {
         measure(`${code} (${job.room}), ${what} (the flashlight on: ${o.torch}; room lights on: ${o.rooms.join(', ') || 'none'}; the ring drawn: ${o.drawn}): the ring is ${o.points} picture points of the left eye (${o.W / 2} by ${o.H})`
           + (o.points ? ` in a box ${o.box[2] - o.box[0] + 1} wide and ${o.box[3] - o.box[1] + 1} high; their level with the ring ${r(o.ring.mean, 1)} of 255 (the brightest ${r(o.ring.most, 1)}; colour ${o.ring.rgb.map((v) => Math.round(v)).join(', ')}); what is round it within ${o.around} picture points in the same picture: ${r(o.roundWith.mean, 1)}`
             + (o.from === 'pair' ? `; the same points without the ring: ${r(o.behind.mean, 1)}; the most one point changes with the ring: ${o.mostUnlike} of 255`
-              : `; (this pair differs in ${o.unlikeAll} points, far more than a ring: a light of the night's changed between its two pictures, so the ring's points are those of the other pair at this button, the head not having moved)`) : '')
+              : `; (a light of the night's changed between this pair's pictures: they differ in ${o.unlikeAll} points beside ${o.noise} that change by themselves, so the ring's points are those of the other pair at this button, the head not having moved)`) : '')
           + (o.beacon?.some((v) => v > 0) ? `; the night's beacon over the button as the three pictures were taken: ${o.beacon.map((v) => r(v, 2)).join(', ')} (it pulses between 1 and 10 while J5 is broken)` : '')
           + `; the whole left eye in the three pictures (with the ring, without, without again): ${o.wholes.map((v) => r(v, 1)).join(', ')} of 255; points that change by themselves from one picture to the next: ${o.noise}; the button's face ${rec.far} m from the head${rec.files[tag] ? `; picture ${rec.files[tag]}` : ''}`);
       }
+      { const q = (await state()).fix.pieces[code], bq = q.buttons?.[Math.max(0, q.turn)]; rec.ringR = q.ringR ?? rec.ringR; if (bq) rec.body = { lift: bq.lift ?? null, across: bq.across ?? null, measured: !!bq.measured }; }
+      measure(`${code}: the ring's radius is ${r(rec.ringR * 1000, 1)} mm` + (rec.body?.measured ? `, round a body of the room's that reaches ${r(rec.body.across * 1000, 1)} mm from its line of travel (measured by the page on the body's own nodes); the face the finger meets and the ring lies at is the body's front, ${r(rec.body.lift * 1000, 1)} mm in front of the point the night gives for the hand` : ' (the job\'s own number: the page could not measure the room\'s body)'));
       if (rec.files.near) measure(`${code}: ${rec.files.near}: the ring's place in the left eye six times as large, from the left: flashlight on with the ring, without it, flashlight off with the ring, without it`);
     }
   }
