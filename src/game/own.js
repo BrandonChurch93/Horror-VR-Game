@@ -14,6 +14,17 @@
 //     a fault, a camera or a switch by its code alone, with neither `tell` nor `face`: the room shows the state of the thing itself
 //     (the dome of the roller door alarm, which the night lights). The night leaves its box out and draws no tell-tale for it.
 //     tools/ownthings.mjs names every such line, so that none is left without a tell-tale by mistake.
+//   { "code": "J1", "tell": [x, up, z], "face": [dx, dz], "move": [ { "body": "breaker_lever", "kind": "turn", "axis": "x", "from": 100, "to": 0, "grip": [x, y, z] } ] }
+//     a fault whose room built the parts that the fix moves (R300, mail 250 of Dec 14). Each part is a body of the night's
+//     (data/props.json, placed at the fault's code: `breaker_lever@J1`), in the order they are worked.
+//       kind: `turn`  degrees about `axis` through the part's origin; `slide`  metres along `axis`. Both follow the work on the
+//             fault: at `from` while the fault is on and nothing is done yet, at `to` when it is fixed and while it is not on.
+//             The form has these two kinds and no other (ruled in mail 303 of Dec 14): a button that is pressed is a slide.
+//       axis: "x", "y" or "z", of the part's own space (the body as built and placed). grip: where the hand takes the part, in the
+//             part's own space with the part at `from`; it moves with the part.
+//       share: how much of the work this part takes (any positive number; left out: all parts alike). Parts are moved in order.
+//     The night shows the parts and poses them, leaves its box out and keeps the tell-tale (or none, by the code alone), and tells
+//     where each grip is in the world (things.grips(), src/game/things.js).
 //   { "code": "N11" }
 //     a noise maker that never moves (the two lures and the two that go off by themselves): the night's box is left out, no more.
 //   { "code": "N13" }
@@ -68,6 +79,28 @@ const WHY = {
 };
 const PLAIN = new Set(['still noise maker', 'noise maker', 'hide']);       // named by the code alone: no tell-tale to place
 const three = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x));
+const KINDS = new Set(['turn', 'slide']), AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+
+// The parts of a fault that move (the field `move` of a line): null when the line has none, a string that says what is wrong, or
+// [{ name (the body, `breaker_lever@J1`), kind, axis: [x, y, z], from, to, grip: [x, y, z], lo, hi }]: lo to hi is the part of
+// the work, 0 to 1, in which this part moves.
+export function movesOf(code, move) {
+  if (move === undefined) return null;
+  if (!Array.isArray(move) || !move.length) return '`move` is not a list of parts';
+  const parts = [];
+  for (const m of move) {
+    if (typeof m?.body !== 'string' || !m.body) return '`move`: a part has no body';
+    if (!KINDS.has(m.kind)) return `\`move\`: the part ${m.body} has no kind (turn or slide; a button that is pressed is a slide)`;
+    if (!AXES[m.axis]) return `\`move\`: the part ${m.body} has no axis (x, y or z)`;
+    if (!Number.isFinite(m.from) || !Number.isFinite(m.to)) return `\`move\`: the part ${m.body} has no \`from\` and \`to\``;
+    if (!three(m.grip)) return `\`move\`: the part ${m.body} has no \`grip\`: [x, y, z] in the part's own space`;
+    if (m.share !== undefined && !(Number.isFinite(m.share) && m.share > 0)) return `\`move\`: the share of the part ${m.body} is not a positive number`;
+    parts.push({ name: `${m.body}@${code}`, kind: m.kind, axis: AXES[m.axis].slice(), from: m.from, to: m.to, grip: m.grip.slice(), share: m.share ?? 1 });
+  }
+  const sum = parts.reduce((a, p) => a + p.share, 0); let at = 0;
+  for (const p of parts) { p.lo = at / sum; at += p.share; p.hi = at / sum; delete p.share; }
+  return parts;
+}
 
 // rooms: the contents of data/rooms.json. loaded: the ids of the rooms this page draws as finished rooms.
 // Gives { by: code -> line, for the things the night leaves to the room on this page; fittings: room -> under;
@@ -90,12 +123,17 @@ export function ownThings(rooms, loaded, map, switchAt) {
         if (by.has(code) || waiting.some((w) => w.code === code)) { no('listed twice'); continue; }
         if (PLAIN.has(k.kind)) take = () => by.set(code, { code, kind: k.kind });
         else {
+          // the parts the fix moves (R300): a fault's only
+          const move = movesOf(code, line.move);
+          if (typeof move === 'string') { no(move); continue; }
+          if (move && k.kind !== 'fault') { no('`move` is for a fault'); continue; }
+          const more = move ? { move } : {};
           // by the code alone: the room shows the state of the thing itself (the dome of J5); the night draws no box and no tell-tale
-          if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
+          if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null, ...more }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
           if (!three(line.tell)) { no('`tell` is missing: [x, up, z], where the tell-tale goes'); continue; }
           const f = line.face, len = Array.isArray(f) && f.length === 2 && f.every((x) => Number.isFinite(x)) ? Math.hypot(f[0], f[1]) : 0;
           if (!(len > 0)) { no('`face` is missing: [dx, dz], the way the wall faces there'); continue; }
-          take = () => by.set(code, { code, kind: k.kind, tell: line.tell.slice(), face: [f[0] / len, f[1] / len] });
+          take = () => by.set(code, { code, kind: k.kind, tell: line.tell.slice(), face: [f[0] / len, f[1] / len], ...more });
         }
       }
       if (loaded.includes(room)) take(); else waiting.push({ room, code });

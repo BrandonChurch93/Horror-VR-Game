@@ -321,6 +321,7 @@ async function boot() {
   const game = await makeGame({
     scene, camera, renderer, canvas, map: MAP, rules: RULES, free, navUrl, sightUrl, seed, project: SHOW.project.name, commit: app.info().commit,
     rooms: ROOMS, finished: Object.keys(finished),              // what the finished rooms draw of the night's things themselves (src/game/own.js)
+    settings: tierName !== 'film',                              // R308: the player's own settings are never read on the Film setting
     bot, tune: params.get('tune') === '1' ? true : params.get('tune') === '0' ? false : undefined, nights: Number(params.get('nights')) || 1,
     // What a camera's picture on the tablet leaves out (kit/REQUESTS.md R15): the dust, the rooms the camera cannot see into,
     // and the loose things and casts in the other rooms that no straight line from the camera reaches (src/game/tablet.js: sees).
@@ -381,7 +382,14 @@ async function boot() {
   //     the instant from game.frame(clock.alpha), and the sticks reach the body through game.setSource(source), never by moving it.
   if (mode === 'live') xr = installXR({ renderer, scene, camera, clock, setTier, tier: () => tierName, applyView, drawView, game,
     player: game.body, free, grid: { NX: 600, NY: 400, res: 0.1 }, speeds: RULES.player, note });
-  attachSound(game);                                         // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
+  const sound = attachSound(game);                           // sound: plays each rules step's list (src/game/SOUNDS.md); off in capture mode and with ?sound=0
+  // R308: the loudness the player set, as a share of the level the page starts with (1, or ?level=). Nothing is called while it
+  // stands at its first value, so a player who never opens the settings hears the game as it was.
+  if (game.settings && sound.on) {
+    const base = sound.facts().level, loud = () => sound.level(base * game.settings.get().loud);
+    if (game.settings.get().loud !== game.settings.first().loud) loud();
+    game.settings.onChange((name) => { if (name === 'loud') loud(); });
+  }
   //   Play settings:       the loading step behind its screen, then holding the pace; on a probe page (?mode=live&probe=1) the
   //     fixed walk and its words instead of the game's loop (src/core/start.js). Last of the hooks, so that what the others put
   //     in the scene is drawn once too.
