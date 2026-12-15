@@ -12,7 +12,7 @@
    13
   ],
   "one": "rooms/antiq_air.exr",
-  "room_sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
+  "room_sha256": "167edeb6cedce7ad97807c318cc4f781be43ebe65e75e1151ad5965a627db9b6",
   "sha256": "9f94dcc1bb06c0be781d92f389e7956edc65d90cda57076fee8973afb8bbb2ac",
   "size": [
    17,
@@ -43,6 +43,9 @@
  "bytes": 570080,
  "cover": 0.3,
  "file": "rooms/antiq.glb",
+ "lamp_walls": [
+  "tomb3"
+ ],
  "lamps": [
   {
    "at": [
@@ -79,7 +82,7 @@
  "light": {
   "bytes": 988908,
   "one": "rooms/antiq_light.exr",
-  "room_sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
+  "room_sha256": "167edeb6cedce7ad97807c318cc4f781be43ebe65e75e1151ad5965a627db9b6",
   "samples": 64,
   "sha256": "e8055b520d0b3cc78763da80d81442cd605f5ce57b939caaa146ec73850941c3",
   "size": 512
@@ -115,10 +118,52 @@
   "shrine",
   "tomb0",
   "tomb1",
+  "tomb2",
+  "tomb3",
   "tomb4",
   "tomb5",
   "tomb_roof",
   "wall_cases"
+ ],
+ "own_things": [
+  {
+   "code": "J7",
+   "face": [
+    -1,
+    0
+   ],
+   "move": [
+    {
+     "axis": "y",
+     "body": "case_door",
+     "from": -100.0,
+     "grip": [
+      -0.0945,
+      0.368,
+      0.5703
+     ],
+     "kind": "turn",
+     "to": 0.0
+    },
+    {
+     "axis": "z",
+     "body": "case_key",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.025
+     ],
+     "kind": "turn",
+     "to": 90.0
+    }
+   ],
+   "tell": [
+    59.2,
+    1.37,
+    23.545
+   ]
+  }
  ],
  "parts": [
   "case",
@@ -139,7 +184,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "9b87c57360401ccca7f892e26400395ca0a7974ddf354017ac603e793bec2e27",
+ "sha256": "167edeb6cedce7ad97807c318cc4f781be43ebe65e75e1151ad5965a627db9b6",
  "shape": {
   "box": [
    43.15,
