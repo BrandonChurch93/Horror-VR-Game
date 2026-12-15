@@ -54,10 +54,34 @@ A headset only allows VR on a page that is either on `https` or on `localhost`. 
 | Next camera on the tablet | Y on the left controller, while the tablet is up. |
 | Start the night | Either trigger, at the title. |
 | Tuning panel up and away | Hold A and B on the right controller together for about half a second. |
+| Settings up and away | Y on the left controller, at the title. See "Your settings" below. |
 
 The words on the boards are the game's own. With the headset on they name the headset's buttons: "Pull a trigger to start the night", "Left trigger: light on", "Left trigger, held: ..." at a fault ("Left grip on the lever, held and lifted: ..." at the Plant room's breaker, "Left finger on the button, pushed in and held: ..." or "Left finger on the lit button, pushed in and held: ..." at the four faults with buttons, "Left grip on the tap, held and turned: ..." at the Restrooms' tap, the button's words and then "Left grip on the dial, held and turned: ..." at the Workshop's climate alarm, "Both grips on the wheel, held and turned: ..." at the wheel valve in Storage, "Left grip on the handset, lifted to the ear: ...", then "held at the ear", then "hung up again" at the Staff room's phone, "Left grip on the case door, held and swung shut: ..." and then the key's words in Antiquities, "Left grip on the window, held and pulled down: ..." and then the latch's in Paintings, "Left grip on the cupboard door, held and pulled open: ..." and then the plug's in the Sculpture court), "Left grip: pick up" and "Left grip: throw". Back on the flat page they name the keys again.
 
 Your hands are plain shapes for now: a palm, four fingers, a thumb and a stub of wrist, and in the right hand a flashlight with its lens at a right angle to its grip. The first finger closes as you pull the trigger and the other three as you pull the grip. The left hand lights a little when it is near enough to something to take it or use it, and the left controller gives one short buzz at that moment, so that you know it without looking at the hand. They are stand-ins and will be replaced. Whether they sit where your own hands are is UNKNOWN until you look.
+
+## Your settings
+
+At the title, press Y on the left controller and a board called Settings comes up in front of you. It is the place for what you set for yourself, and it is kept in this browser for your next visit. Nothing on it changes a rule of the night, and there is no teleport on it or anywhere else.
+
+| Row | What it does |
+|---|---|
+| "The right stick turns the view" | "smoothly" or "in steps". |
+| "One step of the turn, degrees" | The size of one step: 30 at first, from 15 to 90 in steps of 15. |
+| "Smooth turn, degrees a second" | How fast the smooth turn is with the stick fully over: 90 at first, from 30 to 180 in steps of 15. |
+| "Darkened edge while a stick moves the view" | "off" at first. On, the edge of the view goes dark while a stick walks or turns you. |
+| "Buzz in the hand when it reaches a thing" | "on" at first. |
+| "The flashlight is in" | "the right hand" at first, or "the left hand". The other hand then uses, takes, throws, fixes and carries the tablet. With the flashlight in the left hand the two controllers change places for all of that: the left trigger is the flashlight, the right trigger uses, the right grip takes and throws, A is the tablet and B the next camera, X and Y held together bring the tuning panel, and B at the title brings this board. The sticks stay as they are: the left one walks, the right one turns. The hands are drawn the other way round, and the words on the boards name the hands as they then are. Everything in "The controls" above is written for the flashlight in the right hand. |
+| "You play" | "standing" at first: your eyes are at your own height. "seated": sit as you will play and set the row; the view goes black for a moment and comes up with your eyes at the height of a standing guard (1.62 m), and stays that much higher. The board says under its rows how high your head was and by how much the view is raised. If it is wrong (you moved in your seat, or the headset was in your hand), set the row to "standing" and to "seated" again. A click of the right stick still crouches. |
+| "Done" | Puts the board away. |
+
+| What | How |
+|---|---|
+| To the row above or below | Left stick up or down. Hold it to go on. |
+| The row's other value; a number down or up | Left stick left or right. Either trigger changes a row of two values as well. |
+| Away with it | Y again (B with the flashlight in the left hand), or a trigger on "Done". A trigger pulled while the board is up starts no night. |
+
+Whether the height of "seated" feels right, and whether a left-handed player finds everything where he wants it, is UNKNOWN: nobody on the build has a headset. A browser that keeps nothing (private browsing) forgets the settings when the page is closed.
 
 ## The tuning panel
 
@@ -73,7 +97,7 @@ Five rows are the headset's own and are not on the flat page. They stand under t
 | "Darkened edge while a stick moves the view" | A switch. On, the edge of the view goes dark while a stick walks or turns you, and clears when you stop; the middle stays clear. Some people feel less ill with it. |
 | "Buzz in the left hand when it reaches a thing" | A switch, on at the start. The left controller gives one short buzz when your left hand comes near enough to something to take it or use it, and none while the hand stays there. Off, it never buzzes; the hand still lights. |
 
-They hold until the page is loaded again: every visit starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
+They are the same five numbers as the first five rows of "Your settings", and a change made here is kept in the browser in the same way. A browser that has kept nothing starts with smooth turn at 90 degrees a second, steps of 30 degrees, no darkened edge and the buzz on. They are not rules of the game, so they are not written in the night's log. Which values are comfortable is UNKNOWN until you try them.
 
 | What | How |
 |---|---|
@@ -108,6 +132,8 @@ Add these to the end of the address:
 | `?xrturnspeed=120` | Smooth turning speed, in degrees a second (it is 90). In the headset: the row "Smooth turn, degrees a second". |
 | `?xredge=1` | Darkens the edge of the view while a stick moves you. Off unless you ask for it. In the headset: the row "Darkened edge while a stick moves the view". |
 | `?xrbuzz=0` | The left controller does not buzz when the left hand comes within reach of a thing. In the headset: the row "Buzz in the left hand when it reaches a thing". |
+| `?xrlight=left` | The flashlight is in the left hand for this visit, whatever "Your settings" has kept (`?xrlight=right`: in the right). |
+| `?xrseat=seated` | You play seated for this visit, whatever is kept (`?xrseat=standing`: standing). |
 | `?xrhideturn=0` | You are not turned to the opening when you get into a hiding spot, whatever the tuning panel's row "Turn to the way out on hiding" says. |
 | `?xrhideeye=0` | Your eyes are not brought to the hiding spot's own height when you get in: you look out from your own height in a standing spot, and from the game's crouch lower in a low one. |
 | `?probe=1` | Not the game: the measuring page. On the screen it walks a fixed walk through the museum and shows its result in words. Press Enter VR on that page and a board tells you what will happen; pull a trigger to start. Your view is then stood at 9 places of that walk, one after the other, twice round: about 3 seconds at each, about 50 seconds in all if the headset draws 72 pictures a second. The picture goes black for a moment each time the place changes. Nothing glides: while you can see, only your own head moves the view. Keep your head still. If you let the page finish its own walk on the screen before Enter VR, the two places it found heaviest to draw are among the nine. The result is on a board at the end and on the page when the headset is off. How a change of place every few seconds feels is UNKNOWN (nobody on the build has a headset): take the headset off if it makes you feel ill. |

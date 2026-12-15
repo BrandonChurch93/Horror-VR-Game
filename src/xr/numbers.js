@@ -3,7 +3,9 @@
 // and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
-// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0
+// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0  ?xrlight=left  ?xrseat=seated
+// What the player sets for himself (how the view turns, the darkened edge, the buzz, which hand holds the flashlight, seated or
+// standing) is on the settings board of the title (settings.js) and is kept in the browser from one visit to the next.
 // In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
 // "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
 export const XR = {
@@ -55,6 +57,31 @@ export const XR = {
     time: 40,          // ms
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
                        // emulated controller only says that it was asked
+  },
+  hands: {             // which hand does what (the settings board of the title, settings.js; the lead's mail 249)
+    light: 'right',    // 'right' or 'left': the hand that holds the flashlight. The other hand takes, throws, uses and fixes, and
+                       // carries the tablet. Everywhere else in src/xr/ "the right hand" is the hand of the flashlight and "the
+                       // left hand" the hand that uses: with 'left' here input.js hands the two controllers over the other way
+                       // round (the trigger, the grip and the two face buttons of each; the sticks stay: left walks, right turns),
+                       // and hands.js draws each shape as its mirror picture. In the address: ?xrlight=left
+  },
+  seat: {              // seated or standing (the settings board; the lead's mail 249)
+    mode: 'standing',  // 'standing': the eye is at the player's own height (1 unit is 1 metre), as it has been.
+                       // 'seated': the floor of the headset is raised once, under black, by what the head lacks to the rules' own
+                       // standing eye (config/rules.json, hand.eye: 1.62 m) at the moment the row is pressed, or at the first
+                       // picture of a visit that starts seated. After that the head moves the eye as it does standing. A stick
+                       // crouch lowers the view by the same share as standing. In the address: ?xrseat=seated
+                       // Whether that height feels right to a seated player is UNKNOWN: nobody on the build has a headset
+    most: 1.2,         // m: the floor is never raised by more than this (a headset lying on a table at the moment of the choice)
+  },
+  settings: {          // the settings board of the title (settings.js)
+    key: 'horror-vr-game.vr.settings',   // the one key it is kept under in the browser (localStorage). Read when a headset comes
+                       // on and never else: a recording (capture) and a flat page, whatever its Play setting, never read it
+    width: 1.1, height: 0.62, far: 1.3, up: -0.08,   // m: the board; `far` in front of the head, `up` above the eyes
+    turnAway: 60, walkAway: 0.8,                     // put down again after the head has turned this far (degrees) or gone this far (m)
+    snap: { step: 15, min: 15, max: 90 },            // degrees: one step of the row, the least and the most it sets
+    smooth: { step: 15, min: 30, max: 180 },         // degrees a second: the same (as the tuning board's rows have them)
+                       // the stick's tilt and its going on while held are the tuning board's (`tune.tilt`, `tune.again`, `tune.every`)
   },
   swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
@@ -291,13 +318,17 @@ export const XR = {
 export const handReach = (take, use) => XR.hand.reach + Math.max(0, take - use);
 
 // options for one visit, from the page's address
+// (`asked`: which of the player's own settings the address named. Those hold for the visit, whatever the browser has kept: settings.js)
+export const asked = new Set();
 export function readOptions(search = (typeof location !== 'undefined' ? location.search : '')) {
   const p = new URLSearchParams(search);
-  if (p.get('xrturn') === 'snap' || p.get('xrturn') === 'smooth') XR.turn.mode = p.get('xrturn');
-  if (+p.get('xrturnspeed') > 0) XR.turn.smooth = +p.get('xrturnspeed');
-  if (+p.get('xrsnap') > 0) XR.turn.snap = +p.get('xrsnap');
-  if (p.get('xredge') === '1') XR.edge.on = true;
-  if (p.get('xrbuzz') === '0') XR.buzz.on = false;
+  if (p.get('xrturn') === 'snap' || p.get('xrturn') === 'smooth') { XR.turn.mode = p.get('xrturn'); asked.add('turn'); }
+  if (+p.get('xrturnspeed') > 0) { XR.turn.smooth = +p.get('xrturnspeed'); asked.add('smooth'); }
+  if (+p.get('xrsnap') > 0) { XR.turn.snap = +p.get('xrsnap'); asked.add('snap'); }
+  if (p.get('xredge') === '1') { XR.edge.on = true; asked.add('edge'); }
+  if (p.get('xrbuzz') === '0') { XR.buzz.on = false; asked.add('buzz'); }
+  if (p.get('xrlight') === 'left' || p.get('xrlight') === 'right') { XR.hands.light = p.get('xrlight'); asked.add('light'); }
+  if (p.get('xrseat') === 'seated' || p.get('xrseat') === 'standing') { XR.seat.mode = p.get('xrseat'); asked.add('seat'); }
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
   if (p.get('xrhideeye') === '0') XR.hide.eye = false;
   if (p.get('xrprobeglide') === '1') XR.probe.glide = true;

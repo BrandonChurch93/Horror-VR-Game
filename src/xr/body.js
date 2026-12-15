@@ -44,6 +44,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
     head: { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0 },   // the head in the headset's floor space, from the last frame
     hx: 0, hz: 0,                        // the head on the map
     eye: 1.6, standing: 0, crouched: false, low: false,
+    seat: 0,                             // m the rig is raised for a seated player (numbers.js `seat`): 0 standing. Set by seat(), under black
     hideEye: null, lift: 0, rise: 0,     // in a hiding spot (R250): the spot's eye height the rig was set for, by how much it was raised (less than 0: lowered), how far the eye is over that height now
     look: 0,                             // which way the head faces on the map
     pace: 'still',                       // what the body was last asked for
@@ -66,7 +67,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   }
   // stand the rig so that the head is over a place on the map, facing `look`
   function place(x, z, look) {
-    s.yaw = look - s.head.yaw; s.ry = 0; s.lift = 0; s.hideEye = null; s.rise = 0;
+    s.yaw = look - s.head.yaw; s.ry = s.seat; s.lift = 0; s.hideEye = null; s.rise = 0;
     const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     s.rx = x - (c * s.head.x + n * s.head.z); s.rz = z - (-n * s.head.x + c * s.head.z);
     s.x = x; s.z = z; s.lean = 0; s.following = false; s.asked = null;
@@ -87,7 +88,15 @@ export function makeBody({ free, sight, grid, speeds, share }) {
       s.prx = s.rx; s.prz = s.rz; s.pyaw = s.yaw;   // a snap is one cut, not blended
     }
   }
-  const realCrouch = () => s.head.y < XR.crouch.share * Math.max(s.standing, XR.crouch.standingFloor);
+  // (a seated player's eye is the head with the rig's rise for the seat, and so is the standing eye it is held against)
+  const realCrouch = () => s.head.y + s.seat < XR.crouch.share * Math.max(s.standing + s.seat, XR.crouch.standingFloor);
+  // Seated or standing (the settings board): the rig is raised by `by` metres from now on (0: standing). At one go and not
+  // blended: index.js makes the picture black for it. In a hiding spot the rig stays at the spot's height and takes it on getting out.
+  function seat(by) {
+    const d = by - s.seat; s.seat = by;
+    s.standing = s.head.y;             // the player's full height is counted anew from here (he may have stood before he sat down)
+    if (s.hideEye === null) { s.ry += d; s.pry = s.ry; s.eye = s.head.y + s.ry; }
+  }
 
   // One step of a night, before the game's body steps: what to ask of it. b: the game's body state.
   // Answers { move: [right, forward], turn: [yaw, pitch], pace, crouch } for the intent.
@@ -164,7 +173,7 @@ export function makeBody({ free, sight, grid, speeds, share }) {
 
   function settle(inNight, lowered, inHide = false, spot = null) {
     headOnMap();
-    const stand = Math.max(s.standing, XR.crouch.standingFloor);
+    const stand = Math.max(s.standing + s.seat, XR.crouch.standingFloor);
     const H = XR.hide, held = H.eye !== false && !!spot && Number.isFinite(spot.eye) && spot.phase !== 'exiting';
     if (held) {
       // In a hiding spot (R250): the rig is raised or lowered once, so that the eye is at the spot's own height. The head's height is
@@ -175,9 +184,9 @@ export function makeBody({ free, sight, grid, speeds, share }) {
       if (s.ry !== s.lift) { s.ry = s.lift; s.pry = s.ry; }           // at one go, not blended
     } else {
       // out of it (or getting out, under that cut's black): the rig goes back at one go
-      if (s.hideEye !== null) { s.hideEye = null; s.lift = 0; s.ry = 0; s.pry = 0; }
+      if (s.hideEye !== null) { s.hideEye = null; s.lift = 0; s.ry = s.seat; s.pry = s.seat; }
       // a stick crouch (or, with `hide.eye` off, a low hiding spot) lowers the rig; a real crouch needs nothing done here
-      const drop = lowered ? -(1 - share) * stand : 0, most = (stand * (1 - share) * BODY_DT) / XR.crouch.time;
+      const drop = s.seat + (lowered ? -(1 - share) * stand : 0), most = (stand * (1 - share) * BODY_DT) / XR.crouch.time;
       s.ry += Math.max(-most, Math.min(most, drop - s.ry));
     }
     s.low = !!lowered;
@@ -232,5 +241,5 @@ export function makeBody({ free, sight, grid, speeds, share }) {
   function rig(alpha) {
     return { x: s.prx + (s.rx - s.prx) * alpha, y: s.pry + (s.ry - s.pry) * alpha, z: s.prz + (s.rz - s.prz) * alpha, yaw: s.pyaw + (s.yaw - s.pyaw) * alpha };
   }
-  return { state: s, setHead, place, face, ask, after, idle, carry, rig, realCrouch, solid, setSight: (g) => { seeGrid = g; } };
+  return { state: s, setHead, place, face, ask, after, idle, carry, rig, realCrouch, seat, solid, setSight: (g) => { seeGrid = g; } };
 }

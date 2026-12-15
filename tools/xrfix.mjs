@@ -30,6 +30,9 @@
 //   --head 1.7                  the height of the emulated head over the play space's floor, m
 //   --shot out/work/fix/x.jpg   also writes one picture a fault, both eyes side by side, with the fix half done
 //   --tell                      says on the way what was done (to stderr)
+//   --light left                the flashlight in the LEFT hand for the visit (?xrlight=left; the settings board's row): the right
+//                               controller then does everything the lines below call the left hand's, and the left controller what
+//                               they call the right's. The lines keep their words; the last line says which way round it was
 //   --dist                      draws from dist/ (after npm run build) and not from the dev server; --dist <folder>: from that folder
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,6 +40,7 @@ import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { installHand } from './xrfixdo.mjs';
 
 const a = args({ width: 640, height: 320, seed: 1, per: 3, head: 1.7 });
+const OVER = a.light === 'left', ctl = (hand) => (OVER ? (hand === 'left' ? 'right' : 'left') : hand);
 const HEAD = +a.head, PER = Math.min(60, Math.max(1, Math.round(+a.per) || 3)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 if (!(HEAD > 0.2 && HEAD < 2.5)) throw new Error('--head wants metres, as --head 1.7');
 const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, degOf = (v) => (v * 180) / Math.PI;
@@ -78,7 +82,7 @@ const withHeadset = {
 };
 let errors = [], stoppedAt = null;
 try {
-  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED }, size);
+  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED, ...(OVER ? { xrlight: 'left' } : {}) }, size);
   const page = opened.page; errors = opened.errors; out.commit = opened.info.commit;
   const xr = (f, arg) => page.evaluate(f, arg);
   const state = () => xr(() => window.__gameXR.state());
@@ -90,10 +94,10 @@ try {
     d.position.set(x, y, z);
     d.quaternion.set(Math.cos(h) * Math.sin(p), Math.sin(h) * Math.cos(p), -Math.sin(h) * Math.sin(p), Math.cos(h) * Math.cos(p));
   }, [x, y, z, yawDeg, pitchDeg]);
-  const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [hand, id, v]);
+  const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [ctl(hand), id, v]);
   const lookAt = (x, z, tx, tz) => degOf(Math.atan2(-(tx - x), -(tz - z)));
 
-  await installHand(page, HEAD);            // window.__fx: the emulated left hand (tools/xrfixdo.mjs)
+  await installHand(page, HEAD, OVER);      // window.__fx: the emulated left hand (tools/xrfixdo.mjs)
 
   // ---- into the headset ----
   await page.click('#enter-vr');
@@ -817,5 +821,6 @@ out.lines = lines; out.measures = measures; out.passed = passed; out.failed = fa
 fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'out/work/xrfix.json'), JSON.stringify(out, null, 1));
 console.log(`${passed} of ${lines.length} lines passed, ${failed} failed${ONE_NIGHT ? ', the first night alone' : TWO_ALONE ? ', line 2 of each fault alone' : ''}${ONLY ? `, of the table only ${CODES.join(', ')}` : ''} (${out.emulator}; commit ${out.commit ?? '?'}; ${out.seconds} s)`);
+if (OVER) console.log('HANDS    the flashlight was in the LEFT hand (?xrlight=left): in every line above "the left hand" was the RIGHT controller and "the right hand" the LEFT controller');
 console.log(`XRFIX ${ONE_NIGHT ? 'LINES 1 ' : TWO_ALONE ? 'LINES 2 ' : ''}${failed ? 'FAIL' : 'PASS'}`);
 process.exit(failed ? 1 : 0);

@@ -20,6 +20,12 @@ import { XR } from './numbers.js';
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
+//   Y at the title  the settings board (settings.js); while it is up the left stick and either trigger are the board's
+// Which hand holds the flashlight is the player's to set (the settings board; `hands.light` in numbers.js). With the flashlight
+// in the LEFT hand the two controllers change places for everything a hand does: the left trigger is the flashlight, the right
+// trigger uses, the right grip takes and throws, A is the tablet and B the next camera, X and Y held together the tuning panel,
+// B at the title the settings board. The sticks stay as they are: the left one walks, the right one turns. Below, and in every
+// other file of src/xr/, "left" is then the hand that uses and "right" the hand of the flashlight.
 // The words for these buttons on the title and in the prompts are the game's own (src/game/input.js, WORDS.headset).
 // What the source tells the game of the hands, in the world (map metres, y up): `hand` (the left hand), `beam` (the way the
 // right hand points the flashlight and where it holds it) and, when the left hand opens, `throw` (the hand's own swing).
@@ -35,7 +41,8 @@ export function makeInput() {
     grabR: false,              // the right grip, held (a wheel's rim, fix.js)
     tablet: false,
     tune: false,               // the held pair of buttons
-    panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
+    settings: false,           // a fresh press of the upper button of the hand that uses (Y): the title's settings board (index.js asks at the title only)
+    panel: { on: false, x: 0, y: 0, press: false, any: false },   // while the tuning panel or the settings board is up (index.js sets `on`): the left stick, a fresh pull of the left trigger, and of either trigger (`any`)
     trigger: false,            // either trigger, held (the title's way to start)
     pads: { left: null, right: null },    // the two controllers' own gamepads at this picture (hands.js asks the left one for its buzz)
     hands: { left: null, right: null },   // each: { pos, aim (a unit vector), turn (the pointing ray's turn, x y z w), grip, rot (the grip's turn) } in the headset's floor space
@@ -46,7 +53,7 @@ export function makeInput() {
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
-  let running = false, snapArmed = true, now = 0, modeWas = XR.turn.mode;
+  let running = false, snapArmed = true, now = 0, modeWas = XR.turn.mode, lightWas = XR.hands.light;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -54,12 +61,15 @@ export function makeInput() {
 
   // dt: seconds since the last picture, as the game's clock counts them (no more than 1)
   function read(session, frame, space, dt = 0) {
-    let L = null, R = null;
+    // SL, SR: the left and the right controller as they are held (the sticks). L, R: the controller of the hand that uses and of
+    // the hand of the flashlight (the triggers, the grips, the face buttons, where the hands are): the same two, or the other way round
+    let SL = null, SR = null;
+    const over = XR.hands.light === 'left', roleOf = (h) => (over ? (h === 'left' ? 'right' : 'left') : h);
     now += Math.min(Math.max(dt, 0), 1);
     wish.hands.left = wish.hands.right = null;
     for (const src of session.inputSources) {
       if (!src.gamepad) continue;
-      if (src.handedness === 'left') L = src.gamepad; else if (src.handedness === 'right') R = src.gamepad;
+      if (src.handedness === 'left') SL = src.gamepad; else if (src.handedness === 'right') SR = src.gamepad;
       if (frame && space && (src.handedness === 'left' || src.handedness === 'right')) {
         const ray = src.targetRaySpace && frame.getPose(src.targetRaySpace, space), grip = src.gripSpace && frame.getPose(src.gripSpace, space);
         if (ray) {
@@ -67,11 +77,15 @@ export function makeInput() {
           // the way the controller points: -z turned by its orientation
           const ax = -2 * (q.x * q.z + q.w * q.y), ay = -2 * (q.y * q.z - q.w * q.x), az = -(1 - 2 * (q.x * q.x + q.y * q.y));
           const g = grip ? grip.transform.position : p, o = grip ? grip.transform.orientation : q;
-          wish.hands[src.handedness] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], turn: [q.x, q.y, q.z, q.w], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
+          wish.hands[roleOf(src.handedness)] = { pos: [p.x, p.y, p.z], aim: [ax, ay, az], turn: [q.x, q.y, q.z, q.w], grip: [g.x, g.y, g.z], rot: [o.x, o.y, o.z, o.w] };
         }
       }
     }
+    const L = over ? SR : SL, R = over ? SL : SR;
     wish.pads.left = L; wish.pads.right = R;
+    // the hands were changed over at this picture (the settings board): a button that is held now is not a fresh press for the
+    // hand it has just become, and nothing that was held goes on being held
+    if (XR.hands.light !== lightWas) { lightWas = XR.hands.light; for (const k of ['panel', 'any', 'flashlight', 'tablet', 'cam', 'settings']) was[k] = true; trail.length = 0; }
     for (const [name, pad] of [['left', L], ['right', R]]) { wish.curl[name].index = pad?.buttons[0]?.value ?? 0; wish.curl[name].rest = pad?.buttons[1]?.value ?? 0; }
     // The left hand's swing: from where it was `swing.over` seconds ago to where it is now. Read at every picture; kept at the
     // picture the hand opens, for the throw.
@@ -91,15 +105,16 @@ export function makeInput() {
       S.speed = Math.hypot(S.v[0], S.v[1], S.v[2]);
     } else { trail.length = 0; S.v = [0, 0, 0]; S.speed = S.far = S.over = 0; }
     // left stick: move
-    const mx = dead(L?.axes[2] ?? 0), my = dead(-(L?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
+    const mx = dead(SL?.axes[2] ?? 0), my = dead(-(SL?.axes[3] ?? 0)), tilt = Math.min(1, Math.hypot(mx, my));
     // while the tuning panel is up the left hand is the panel's: the body stands still and uses nothing
     const P = wish.panel;
     P.x = mx; P.y = my; { const pulled = edge('panel', pressed(L, 0)); P.press = P.on && pulled; }   // a trigger already held when the panel comes up is not a press
+    { const pulled = edge('any', pressed(L, 0) || pressed(R, 0)); P.any = P.on && pulled; }
     wish.move.x = P.on ? 0 : mx; wish.move.y = P.on ? 0 : my;
-    if (P.on || !tilt) { running = false; was.run = pressed(L, 3); } else if (edge('run', pressed(L, 3))) running = true;
+    if (P.on || !tilt) { running = false; was.run = pressed(SL, 3); } else if (edge('run', pressed(SL, 3))) running = true;
     wish.pace = P.on || !tilt ? 'still' : running ? 'run' : tilt >= XR.stick.walkAt ? 'walk' : 'sneak';
     // right stick: turn
-    const tx = dead(R?.axes[2] ?? 0);
+    const tx = dead(SR?.axes[2] ?? 0);
     // the way of turning was changed (the row "Snap turn" of the board, tune.js): a stick that is pushed at that moment makes
     // no snap of its own; it must come back to rest first
     if (XR.turn.mode !== modeWas) { modeWas = XR.turn.mode; snapArmed = false; wish.snaps = 0; }
@@ -108,7 +123,7 @@ export function makeInput() {
       if (snapArmed && Math.abs(tx) >= XR.turn.snapAt) { wish.snaps += Math.sign(tx); snapArmed = false; }
       else if (Math.abs(tx) < XR.turn.snapAgain) snapArmed = true;
     } else wish.turn = tx;
-    if (edge('crouch', pressed(R, 3))) wish.crouch = !wish.crouch;
+    if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
     if (grab && !wish.grab) wish.fresh.closed = true;
@@ -119,14 +134,15 @@ export function makeInput() {
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
     if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
+    wish.settings = edge('settings', pressed(L, 5));
     wish.trigger = !P.on && (pressed(L, 0) || pressed(R, 0));
     wish.pictures++;
     return wish;
   }
   function reset() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
-    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = false;
-    Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
+    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
+    Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];

@@ -417,8 +417,16 @@ export function makeFix({ scene, game }) {
   // the words for the hold at a piece: those of the part the count is in
   const holdOf = (p) => { const t = p.parts[Math.max(0, p.turn)]; return KINDS[t.kind].hold(p, t); };
   // the source's words: the game's own lines for a headset, and for a fault of the table its own name for the hold
+  // CARRIED HERE UNTIL R308, TO BE TAKEN OUT: with the flashlight in the left hand (the settings board, `hands.light`) the game's
+  // lines for a headset name the wrong hand for the triggers, the grip, the finger and the tablet's button. Until the night's
+  // table has the lines for both ways round, the hand's name is changed over here, in the source's own words (R23), and only
+  // while the hands are changed over: with the flashlight in the right hand every line is the game's, letter for letter.
+  const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
+  const over = (t) => (XR.hands.light !== 'left' ? t : String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet'));
   const words = { ...WORDS.headset };
-  Object.defineProperty(words, 'hold', { enumerable: true, get() { const p = claims(gb.state); return p ? holdOf(p) : WORDS.headset.hold; } });
+  for (const k of ['use', 'grab']) Object.defineProperty(words, k, { enumerable: true, get() { return over(WORDS.headset[k]); } });
+  Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.map(over); } });
+  Object.defineProperty(words, 'hold', { enumerable: true, get() { const p = claims(gb.state); return over(p ? holdOf(p) : WORDS.headset.hold); } });
   // for the check: every piece as it is now. `parts`: every part with its kind, the share its part ends at, its role and
   // its own numbers. A fault of buttons alone also has them as `buttons`; a fault that is one lever, one knob or one wheel
   // has that part's numbers beside its own

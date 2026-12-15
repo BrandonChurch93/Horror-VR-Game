@@ -6,9 +6,11 @@
 // (the controller's place and turn in the play space), the game is asked where it then HAS the hand (state().fix.hand: the
 // middle of the left grip, the end of its first finger; state().fix.right: the middle of the right grip), and the
 // difference is put right. Nothing reaches into the game.
-export async function installHand(page, headY) {
-  await page.evaluate((headY) => {
-    const X = window.__gameXR, H = window.__headset, C = H.controllers.left, CR = H.controllers.right;
+// over: the flashlight is in the left hand (the settings board, `hands.light`): the RIGHT controller is then the hand that
+// uses and fixes, and the left the hand of the flashlight. Below "left" is the hand that fixes, as it is in src/xr/.
+export async function installHand(page, headY, over = false) {
+  await page.evaluate(([headY, over]) => {
+    const X = window.__gameXR, H = window.__headset, C = over ? H.controllers.right : H.controllers.left, CR = over ? H.controllers.left : H.controllers.right;
     const fault = (code) => window.__game.night().faults.find((q) => q.code === code) ?? null;
     const piece = (code, st = X.state()) => st.fix.pieces[code];
     // the part of a piece the count is in (a fault that is not broken: its first)
@@ -107,7 +109,7 @@ export async function installHand(page, headY) {
       fault, piece, part, put, hand, lit, inFrom, before, roll, rim, aim, touch, release, TOOK, LEAD, wayAt, earOf,
       touched: () => window.__fx.touchedAt,
       // the right hand, held low at the right, points the flashlight at a point of the world, so that the piece is seen in the picture
-      light: (x, y, z) => { CR.position.set(0.24, headY - 0.42, -0.26); aim(x, y, z); },
+      light: (x, y, z) => { CR.position.set(over ? -0.24 : 0.24, headY - 0.42, -0.26); aim(x, y, z); },
       // the body stood at a place (the game's own test door), the head over it looking `look` degrees, tipped `pitch` degrees
       stand: async (x, z, look, pitch) => {
         const p = ((pitch ?? 0) * Math.PI) / 360;
@@ -169,5 +171,5 @@ export async function installHand(page, headY) {
         return { secs, kind: p.kind, fixed: f.fixedAt >= 0, took: f.fixedAt >= 0 ? f.fixedAt - t0 : null, out, far, end };
       },
     };
-  }, headY);
+  }, [headY, over]);
 }

@@ -23,6 +23,11 @@ import { XR, handReach } from './numbers.js';
 //                every step and stands it on the hand; here it hangs from the hand (its top at the hand, as a crate is
 //                carried), and is put there again at every picture, so that it does not lag behind a hand that moves between two steps
 //
+// Which hand holds the flashlight is the player's to set (the settings board; `hands.light` in numbers.js). With it in the left
+// hand input.js gives this file the two controllers the other way round, so "the right hand" below is still the hand of the
+// flashlight and "the left hand" the hand that uses; each shape is then drawn as its mirror picture (a left hand on the torch,
+// a right hand that takes). The tablet and a thing held are not mirrored: they are the game's own.
+//
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
 // game: src/game/game.js (body.makers, body.hides, tablet, things); rig: the headset's floor in the world
@@ -93,7 +98,8 @@ export function makeHands({ rig, game }) {
   function under(side, turn) {
     const B = BOX[side]; let low = 0;
     _bq.set(turn[0], turn[1], turn[2], turn[3]);
-    for (let k = 0; k < 8; k++) low = Math.min(low, _b.set(k & 1 ? B.max.x : B.min.x, k & 2 ? B.max.y : B.min.y, k & 4 ? B.max.z : B.min.z).applyQuaternion(_bq).y);
+    const mx = XR.hands.light === 'left' ? -1 : 1;                  // the mirror picture of a shape lies in the mirrored box
+    for (let k = 0; k < 8; k++) low = Math.min(low, _b.set(mx * (k & 1 ? B.max.x : B.min.x), k & 2 ? B.max.y : B.min.y, k & 4 ? B.max.z : B.min.z).applyQuaternion(_bq).y);
     return -low;
   }
   // (The lead's ruling of Dec 13, 2:37 PM MT) While a hiding spot has lowered the rig, a hand rests on the game's floor and does
@@ -169,6 +175,7 @@ export function makeHands({ rig, game }) {
   function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
     left.visible = !!L; right.visible = !!Rr;
+    left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
     if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]); rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1); }
     if (L) {
