@@ -36,6 +36,7 @@
     "leaves": "node tools/leaves.mjs",
     "dome": "node tools/dome.mjs",
     "camlight": "node tools/camlight.mjs",
+    "switchview": "node tools/switchview.mjs",
     "leafangle": "node tools/leafangle.mjs",
     "things": "node tools/things.mjs",
     "draws": "node tools/draws.mjs",
