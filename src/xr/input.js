@@ -29,6 +29,7 @@ import { XR } from './numbers.js';
 // The words for these buttons on the title and in the prompts are the game's own (src/game/input.js, WORDS.headset).
 // What the source tells the game of the hands, in the world (map metres, y up): `hand` (the left hand), `beam` (the way the
 // right hand points the flashlight and where it holds it) and, when the left hand opens, `throw` (the hand's own swing).
+// And `hands`: the middle of each grip in the picture, as { x, y, z }, for whatever the night lets a hand push (the leaves, R305).
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -212,6 +213,10 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
         // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
         beam: R ? { dir: way(R.aim), from: place(R.pos) } : null,
+        // The two hands for the leaves of the fire doors (the lead's mail 249, ruling 3: "a hand pushes a leaf as a walker does,
+        // and no more"; the night's part is R305): the middle of each grip that is in the picture, on the map, each step. A leaf
+        // is the night's (src/game/things.js): nothing here turns one, and no rule reads this
+        hands: [L, R].filter(Boolean).map((h) => { const p = place(h.grip); return { x: p[0], y: p[1], z: p[2] }; }),
       };
       // The throw is the hand's own swing (R26): the thing leaves the way the hand was moving and as fast (times `swing.gain`),
       // and the game cuts the speed to the rules' own most (hand.throwMax). A hand that opens without moving lets the thing fall.
