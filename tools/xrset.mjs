@@ -58,7 +58,8 @@ try {
   const press = async (hand, id) => { await button(hand, id, 1); await after(2); await button(hand, id, 0); return after(2); };
   const stick = (hand, x, y) => xr(([hand, x, y]) => window.__headset.controllers[hand].updateAxes('thumbstick', x, y), [hand, x, y]);
   const flick = async (x, y) => { await stick('left', x, y); await after(2); await stick('left', 0, 0); return after(2); };
-  const rowTo = async (key) => { let t = await state(); const want = t.settings.rows.findIndex((x) => x.key === key); for (let i = 0; i < 12 && t.settings.sel !== want; i++) t = await flick(0, t.settings.sel < want ? -1 : 1); return t; };
+  // to a row: the stick pulled back (y +1) is the row below; forward is -1, as for walking
+  const rowTo = async (key) => { let t = await state(); const want = t.settings.rows.findIndex((x) => x.key === key); for (let i = 0; i < 12 && t.settings.sel !== want; i++) t = await flick(0, t.settings.sel < want ? 1 : -1); return t; };
   const numbers = () => xr(() => { const X = window.__gameXR.numbers; return { turn: X.turn.mode, snap: X.turn.snap, smooth: X.turn.smooth, edge: X.edge.on, buzz: X.buzz.on, light: X.hands.light, seat: X.seat.mode, key: X.settings.key, far: X.settings.far, share: X.crouch.share, most: X.seat.most, startAfter: X.words.startAfter }; });
   const kept = (key) => xr((k) => window.localStorage.getItem.call(window.localStorage, k), key);
   const pageWords = () => xr(() => { const t = window.__game.screen(); return { start: t.start, help: t.help, prompt: t.prompt }; });
