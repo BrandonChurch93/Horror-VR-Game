@@ -21,6 +21,7 @@
 //   --width 640 --height 320    the emulator's window (each eye half of it)
 //   --seed 1                    the night's number
 //   --head 1.7                  the height of the emulated head over the play space's floor, m
+//   --shot <file>               writes the picture of the start of the night, both eyes side by side, the flashlight seen from its side
 //   --dist                      draws from dist/ (after npm run build) and not from the dev server; --dist <folder>: from that folder
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,6 +78,21 @@ try {
   if (st.phase !== 'night') stopped = `the night did not start on the trigger (the game is at: ${st.phase}; the title was at: ${title.phase})`;
   else {
     out.start = await both();
+    // (R325) is the flashlight in the hand the model itself (the copy 'torch' of src/world/copies.js) or the two plain cylinders
+    { const h = (await xr(() => window.__gameXR.state())).hands; out.model = h.torch ?? null; }
+    // --shot: the picture of the start of the night, both eyes side by side, the hands tipped a little so that the flashlight is seen from its side
+    if (a.shot) {
+      await xr(() => { const H = window.__headset, q = (ax, deg) => { const h = (deg * Math.PI) / 360; return [ax[0] * Math.sin(h), ax[1] * Math.sin(h), ax[2] * Math.sin(h), Math.cos(h)]; };
+        H.controllers.right.position.set(0.1, H.position.y - 0.12, -0.34); H.controllers.right.quaternion.set(...q([0, 1, 0], 35));
+        H.controllers.left.position.set(-0.14, H.position.y - 0.14, -0.38); });
+      await after(3);
+      const got = await xr(([t]) => window.__gameXR.picture(t, 0.88), [/\.png$/i.test(String(a.shot)) ? 'image/png' : 'image/jpeg']); await after(1);
+      fs.mkdirSync(path.dirname(path.resolve(String(a.shot))), { recursive: true });
+      fs.writeFileSync(path.resolve(String(a.shot)), Buffer.from(got.url.split(',')[1], 'base64'));
+      out.shot = { file: String(a.shot), torch: got.state.hands.torch ?? null };
+      await xr(() => { const H = window.__headset; H.controllers.left.position.set(-0.12, H.position.y - 0.2, -0.5); H.controllers.right.position.set(0.12, H.position.y - 0.2, -0.5); H.controllers.right.quaternion.set(0, 0, 0, 1); });
+      await after(2);
+    }
     // the same from the place the night starts at, the head turned a quarter each time
     out.round = [];
     for (const deg of [90, 180, 270]) {
@@ -102,6 +118,7 @@ try {
 await browser.close(); await site.close();
 
 const line = (name, q) => measure(`${name}: ${q.shown.calls} draw calls with the two hands and the flashlight's shape drawn (${q.shown.triangles.toLocaleString('en-US')} triangles), ${q.out.calls} with them left out (${q.out.triangles.toLocaleString('en-US')} triangles): the hands are ${q.shown.calls - q.out.calls} draw calls; drawn again with the hands: ${q.again.calls}; the budget of the setting quest is ${BUDGET}: ${q.shown.calls > BUDGET ? 'OVER' : 'within'} with the hands, ${q.out.calls > BUDGET ? 'OVER' : 'within'} without`);
+if (out.start) measure(`the flashlight in the hand at the start of the night: ${out.model ? `the model (the copy torch of src/world/copies.js), its foot point at ${out.model.at.map((v) => +v.toFixed(3)).join(', ')} in the world` : 'the two plain cylinders (the page holds no copy of the torch)'}`);
 if (out.title) line(`the title, one picture for two eyes (setting ${out.title.tier}, both hands shown: ${out.title.hands})`, out.title);
 if (out.start) line(`the start of the night, one picture for two eyes (setting ${out.start.tier}, both hands shown: ${out.start.hands}, the flashlight ${out.start.torch ? 'on' : 'off'})`, out.start);
 for (const q of out.round ?? []) line(`the same place, the head turned ${q.deg} degrees`, q);
