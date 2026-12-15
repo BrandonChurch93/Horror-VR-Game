@@ -46,7 +46,8 @@ const [tall, half] = SIZE[a.kind];
 // everything a creature cannot stand in: furniture, props and casts of this room (a box each, with a margin)
 const blocks = MAP.furn.filter((f) => f.room === roomId).map((f) => (f.r ? [f.cx - f.r, f.cy - f.r, f.cx + f.r, f.cy + f.r] : [f.x0, f.y0, f.x1, f.y1]));   // round things by the square around them
 for (const file of ['data/props.json', 'data/statues.json']) {
-  for (const p of Object.values(read(file))) for (const at of p.place ?? []) if (at.room === roomId) blocks.push([at.x - 0.5, at.z - 0.5, at.x + 0.5, at.z + 0.5]);
+  // (the flashlight is in the hand, its place 'torch' stands for nothing on the floor)
+  for (const p of Object.values(read(file))) for (const at of p.place ?? []) if (at.room === roomId && at.code !== 'torch') blocks.push([at.x - 0.5, at.z - 0.5, at.x + 0.5, at.z + 0.5]);
 }
 const free = (x, z) => blocks.every(([x0, z0, x1, z1]) => x < x0 - 0.45 || x > x1 + 0.45 || z < z0 - 0.45 || z > z1 + 0.45);
 

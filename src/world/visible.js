@@ -35,7 +35,7 @@ const GROUPS = ['rooms', 'props', 'greybox'];
 // each child is left out when none of the rooms its box stands on or beside is seen
 const LOOSE = ['night things'];
 
-const state = { on: false, test: true, last: null, keep: -1, list: null, scene: null, camera: null, unlit: null };
+const state = { on: false, test: true, last: null, keep: -1, list: null, scene: null, camera: null, unlit: null, drop: -1, dropped: null, seen: 0, force: 0, renderer: null };
 // the setting says whether (pipeline.configure)
 export function setUnseen(draw) { state.on = !!draw?.hideUnseen; }
 // tests only: draw everything again without changing the setting, to show the picture is the same (tools/measure.mjs --same)
@@ -44,16 +44,67 @@ export function setUnseen(draw) { state.on = !!draw?.hideUnseen; }
 export const unseenFacts = { test(on) { state.test = !!on; return state.test; }, last: () => state.last, units: TABLE.units.length, cell: CELL,
   keep(i) { state.keep = i | 0; return state.keep; },
   names: () => (state.list ?? []).map(nameOf),
+  // drop(i): the i-th unit of the table is left out although it is seen (-1: none), to find where in a picture that
+  // unit is drawn (tools/measure.mjs --through); seen(): the units seen from the eye of the last drawing, [index, name]
+  drop(i) { state.drop = i | 0; return state.drop; },
+  // force(name): the unit of that name counts as seen from everywhere until force(null) (the control of --through:
+  // a thing that is known to be drawn through a wall, made one of the seen); gives the unit's index, -1 for none
+  force(name) { const i = name ? TABLE.units.indexOf(name) : -1; state.force = i < 0 ? 0 : (1 << i) >>> 0; return i; },
+  seen: () => TABLE.units.map((u, i) => [i, u]).filter(([i]) => state.seen & (1 << i)),
+  // units(eye): one more drawing of the last scene from the last eye, into a picture of its own with one sample a
+  // pixel, every solid thing flat in the number of its unit (red: the unit's index + 1; 250 for a solid thing of no
+  // unit; 0 where nothing solid is) and every pane of glass in front of the solid things likewise in green (the highest
+  // number where panes of several units lie over each other); points, lines and sprites are left out. A loose thing
+  // has the number of the one unit it stands on. The joined meshes wear their parts' materials: draw
+  // it with the joins apart (__play.joined.test(false)). Gives { w, h, px } with px as the graphics card reads it
+  // (4 bytes a pixel, rows from the bottom), or null if the last drawing was not from `eye`.
+  units(eye) {
+    const s = state.scene, cam = state.camera, r = state.renderer, e = cam?.matrixWorld.elements;
+    if (!s || !cam || !r || (eye && Math.hypot(e[12] - eye[0], e[13] - eye[1], e[14] - eye[2]) > 1e-3)) return null;
+    const size = r.getDrawingBufferSize(new THREE.Vector2()), rt = new THREE.WebGLRenderTarget(size.x, size.y, { depthBuffer: true, samples: 0 });
+    const unitOf = new Map(), made = new Map(), was = [], off = [], gone = new THREE.MeshBasicMaterial({ visible: false });
+    for (const g of s.children) {
+      if (GROUPS.includes(g.name)) for (const [o, b, now] of parts(g)) { const id = 32 - Math.clz32(now ? now() : b); o.traverse((c) => unitOf.set(c, id)); }
+      else if (LOOSE.includes(g.name)) for (const o of g.children) { const b = roomsOf(o); if (b && !(b & (b - 1))) { const id = 32 - Math.clz32(b); o.traverse((c) => unitOf.set(c, id)); } }
+    }
+    const flat = (id, m, glass) => {
+      const key = `${id}|${glass}|${m.side}|${m.polygonOffset}|${m.polygonOffsetFactor}|${m.polygonOffsetUnits}|${m.depthTest}|${m.depthWrite}`;
+      if (!made.has(key)) made.set(key, new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(glass ? 0 : id / 255, glass ? id / 255 : 0, 0, THREE.LinearSRGBColorSpace), side: m.side, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, depthTest: m.depthTest, depthWrite: glass ? false : m.depthWrite, toneMapped: false, fog: false,
+        ...(glass ? { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } : {}) }));
+      return made.get(key);
+    };
+    s.traverse((o) => {
+      if (o.isMesh) {
+        const ms = [].concat(o.material), shown = ms.every((m) => m && m.visible && m.colorWrite), glass = shown && ms.every((m) => m.transparent), solid = shown && ms.every((m) => !m.transparent);
+        was.push([o, o.material]); o.material = solid || glass ? flat(unitOf.get(o) ?? 250, ms[0], glass) : gone;
+      } else if ((o.isPoints || o.isLine || o.isSprite) && o.visible) { o.visible = false; off.push(o); }
+    });
+    const target = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, colour = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), px = new Uint8Array(size.x * size.y * 4), back = s.background;
+    try {
+      r.shadowMap.autoUpdate = false; s.background = null;
+      r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear();
+      r.render(s, cam);
+      r.readRenderTargetPixels(rt, 0, 0, size.x, size.y, px);
+    } finally {
+      r.setRenderTarget(target); r.setClearColor(colour, alpha); r.shadowMap.autoUpdate = auto; s.background = back;
+      for (const [o, m] of was) o.material = m;
+      for (const o of off) o.visible = true;
+      for (const m of made.values()) m.dispose();
+      gone.dispose(); rt.dispose();
+    }
+    return { w: size.x, h: size.y, px };
+  },
   // sight(points, size, eye): the lines of sight of the last picture through the window points [x, y] (pixels, y down;
   // size: the picture's [w, h]), against every solid thing that stands in the scene with nothing left out. For each
   // point: the thing met first, whether it is one that was left out, and the first left-out thing met behind it, with
   // their distances. null if the last drawing was not from `eye`. It tells a thing that is left out though it is seen
   // (it is met first) from one that the drawing let through a wall (it is met behind). Glass and air are passed through.
-  sight(points, size, eye) {
+  sight(points, size, eye, dropped = false) {
     const s = state.scene, cam = state.camera, e = cam?.matrixWorld.elements;
     if (!s || !cam || (eye && Math.hypot(e[12] - eye[0], e[13] - eye[1], e[14] - eye[2]) > 1e-3)) return null;
     const out = new Set(), solid = [];
-    for (const o of state.list ?? []) o.traverse((c) => out.add(c));
+    // dropped: against what was left out for the dropped unit alone in the last drawing with one dropped (drop)
+    for (const o of (dropped ? state.dropped : state.list) ?? []) o.traverse((c) => out.add(c));
     const walk = (o) => {
       if (!o.visible) return;
       if (o.isMesh && !o.userData.joined && [].concat(o.material).every((m) => m && m.visible && !m.transparent && m.colorWrite)) solid.push(o);
@@ -144,24 +195,27 @@ export function watchUnseen(scene) {
     before.call(this, renderer, s, camera, target);
     const hidden = [];
     stack.push(hidden);
-    if (!target?.isWebGLCubeRenderTarget) { state.scene = s; state.camera = camera; }   // tests only (sight)
+    if (!target?.isWebGLCubeRenderTarget) { state.scene = s; state.camera = camera; state.renderer = renderer; }   // tests only (sight, units)
     if (!state.on || !state.test || target?.isWebGLCubeRenderTarget) return;
     const e = camera.matrixWorld.elements, cx = Math.floor(e[12] / CELL), cz = Math.floor(e[14] / CELL);
     if (!(cx >= 0 && cz >= 0 && cx < NX && cz < NZ)) return;
     for (const o of s.children) if (o.isDirectionalLight && o.castShadow && o.visible && (o.shadow.autoUpdate || o.shadow.needsUpdate)) return;
-    const seen = table[cz * NX + cx];
+    state.seen = (table[cz * NX + cx] | state.force) >>> 0;
+    const seen = state.drop < 0 ? state.seen : (state.seen & ~(1 << state.drop)) >>> 0;   // tests only: a seen unit left out
     let n = 0;
     const out = state.keep < 0 ? null : [];   // tests only: every thing that would be left out, the kept one too
-    const hide = (o) => { if (out) out.push(o); if (n++ === state.keep) return; o.visible = false; hidden.push(o); };
+    const dropped = state.drop < 0 ? null : [];   // tests only: what is left out for the dropped unit alone
+    const hide = (o, b) => { if (out) out.push(o); if (n++ === state.keep) return; o.visible = false; hidden.push(o); if (dropped && (state.seen & b)) dropped.push(o); };
     for (const g of s.children) {
       if (LOOSE.includes(g.name)) {
-        for (const o of g.children) { if (!o.visible) continue; const b = roomsOf(o); if (b && !(seen & b)) hide(o); }
+        for (const o of g.children) { if (!o.visible) continue; const b = roomsOf(o); if (b && !(seen & b)) hide(o, b); }
         continue;
       }
       if (!GROUPS.includes(g.name)) continue;
-      for (const [o, b, now] of parts(g)) { const bit = now ? now() : b; if (bit && !(seen & bit) && o.visible) hide(o); }
+      for (const [o, b, now] of parts(g)) { const bit = now ? now() : b; if (bit && !(seen & bit) && o.visible) hide(o, bit); }
     }
     state.list = out ?? hidden;
+    if (dropped) state.dropped = dropped;
     state.last = { cell: [cx, cz], hidden: hidden.length };
   };
   scene.onAfterRender = function (renderer, s, camera) {

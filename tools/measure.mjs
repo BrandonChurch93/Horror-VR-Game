@@ -39,7 +39,18 @@
 //                                         every body of the night)
 //   --copies all                          the counts with the copies shown (request R286; src/world/copies.js): all, or a
 //                                         list by code as written there (N7=1,D2=swing:90). With --probe too.
-//   --jobs 3                              pages open at once
+//   --through                             things drawn through what stands in front of them, in the rooms that are seen
+//                                         (ruled in mail 231: a recorded figure and no gate; exit 0 always). For each unit
+//                                         seen from a standing point (a room, a placed prop or cast): the pixels where it
+//                                         is drawn although every line of sight through the pixel meets it only behind
+//                                         another thing. Both settings, flashlight on, the air, the glow and the fringe
+//                                         off. Written to out/measure-through.json. --cap 300: at most so many pixels of
+//                                         one unit are asked at a point (the rest are said as not asked). --force room:x:
+//                                         the control, a unit the table leaves out made one of the seen (written to
+//                                         out/work/measure-through-control.json instead). One page at a time: with three
+//                                         at once the opening of a page ran out of its 30 s in two runs of two (why is
+//                                         not measured; a page of this check works for minutes without a pause).
+//   --jobs 3                              pages open at once (--through: 1 when not given)
 //   --start                               the loading step (src/core/loading.js): the same two pictures with it and without it,
 //                                         byte for byte, and one scripted night with it: how many programs are built when
 //                                         the page says ready and how many by dawn (the same number: nothing was built in
@@ -446,6 +457,82 @@ try {
       }
       // the first frame from a new point also draws what is drawn once (the moon's shadow map): count the second
       const [first, f] = await page.evaluate(() => { const g = window.__game; g.renderFrame(0); const one = g.info().gl.frame; g.renderFrame(0); return [one, g.info().gl.frame]; });
+      if (a.through) {
+        // Where in the picture is a thing drawn THROUGH what stands in front of it? (RULING 2 of mail 231 of the lead: a
+        // count, recorded and no gate.) For each unit that is seen from the point (a room, a placed prop or cast): the
+        // picture with it left out against the picture with it drawn, casting no shadow in either, the air, the glow and
+        // the fringe off in both (they spread a thing's light over the pixels beside it). A pixel that differs is one
+        // where the unit is drawn. It is asked further only if the unit is at none of the nine pixel middles round it
+        // in a flat picture of the units (world/visible.js, units): then lines of sight every 1/8 pixel through it and
+        // half a pixel round it say whether the unit is met first on one of them (it is seen there: a thing thinner than
+        // a pixel), only behind something else on them (DRAWN THROUGH), or on none (neither: said, not counted).
+        const r = await page.evaluate(([eye, cap, force]) => {
+          const g = window.__game, c = document.getElementById('view'), gl = c.getContext('webgl2'), play = globalThis.__play?.unseen, join = globalThis.__play?.joined, bare = globalThis.__play?.bare;
+          if (!play?.drop || !play.units || !bare) return null;
+          // --force <unit>: the control. A unit that the table leaves out here is made one of the seen
+          if (force && play.force(force) < 0) return { error: `there is no unit "${force}"` };
+          const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+          const shot = () => { g.renderFrame(0); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+          bare(true); join?.test(false);
+          try {
+            const plain = shot();
+            const seen = play.seen(), ids = play.units(eye);
+            if (!ids || ids.w !== w || ids.h !== h) return { error: 'no flat picture of the units from this eye' };
+            const near = new Uint32Array(w * h);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+              const id = ids.px[(y * w + x) * 4], gid = ids.px[(y * w + x) * 4 + 1];
+              const bit = ((id >= 1 && id <= 32 ? 1 << (id - 1) : 0) | (gid >= 1 && gid <= 32 ? 1 << (gid - 1) : 0)) >>> 0;
+              if (!bit) continue;
+              for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let k = Math.max(0, x - 1); k <= Math.min(w - 1, x + 1); k++) near[j * w + k] |= bit;
+            }
+            const res = { seen: seen.length, drawn: 0, through: 0, seenThin: 0, inner: 0, neither: 0, candidates: 0, notAsked: 0, units: [], backBytes: 0 };
+            for (const [i, name] of seen) {
+              play.drop(i); const without = shot();
+              const casters = play.shade(false);
+              play.drop(-1); const withIt = shot();
+              play.shade(true);
+              const bit = (1 << i) >>> 0, cand = [];
+              let drawn = 0;
+              for (let p = 0; p < w * h; p++) { const q = p * 4; if (without[q] !== withIt[q] || without[q + 1] !== withIt[q + 1] || without[q + 2] !== withIt[q + 2]) { drawn++; if (!(near[p] & bit)) cand.push([p % w, h - 1 - ((p / w) | 0)]); } }
+              res.drawn += drawn; res.candidates += cand.length;
+              if (!cand.length) { if (drawn) res.units.push({ unit: name, pixelsDrawn: drawn, asked: 0 }); continue; }
+              const ask = cand.slice(0, cap), key = new Map(), pts = [];
+              for (const [x, y] of ask) for (let j = -4; j <= 12; j++) for (let k = -4; k <= 12; k++) { const id = (y * 8 + j) * (w * 8 + 16) + (x * 8 + k + 8); if (!key.has(id)) { key.set(id, pts.length); pts.push([x + k / 8, y + j / 8]); } }
+              const lines = play.sight(pts, [w, h], eye, true);
+              const u = { unit: name, pixelsDrawn: drawn, castersOff: casters, asked: ask.length, notAsked: cand.length - ask.length, seenThin: 0, inner: 0, through: 0, neither: 0, first: {}, behind: {}, nearestGap: null, at: [], thinAt: [] };
+              if (!lines) { u.error = 'no lines of sight from this eye'; res.units.push(u); continue; }
+              for (const [x, y] of ask) {
+                let first = false, inner = false, behind = false, gap = Infinity; const f = {}, b = {};
+                for (let j = -4; j <= 12; j++) for (let k = -4; k <= 12; k++) {
+                  const q = lines[key.get((y * 8 + j) * (w * 8 + 16) + (x * 8 + k + 8))];
+                  if (!q) continue;
+                  if (q.firstOut) first = true;
+                  else if (q.inner) inner = true;
+                  else if (q.behind) { behind = true; f[q.first] = 1; b[q.behind] = 1; if (q.behindAt - q.firstAt < gap) gap = q.behindAt - q.firstAt; }
+                }
+                if (first) { u.seenThin++; if (u.thinAt.length < 12) u.thinAt.push([x, y]); }
+                else if (inner) u.inner++;   // a picture inside the picture (a mirror, a screen): drawn from another eye, not judged
+                else if (behind) { u.through++; for (const n of Object.keys(f)) u.first[n] = (u.first[n] ?? 0) + 1; for (const n of Object.keys(b)) u.behind[n] = (u.behind[n] ?? 0) + 1; if (u.nearestGap === null || gap < u.nearestGap) u.nearestGap = +gap.toFixed(3); if (u.at.length < 12) u.at.push([x, y]); }
+                else u.neither++;
+              }
+              res.through += u.through; res.seenThin += u.seenThin; res.inner += u.inner; res.neither += u.neither; res.notAsked += u.notAsked;
+              res.units.push(u);
+            }
+            // and the page is as it was: the same bytes as the first picture
+            const back = shot();
+            for (let q = 0; q < plain.length; q++) if (plain[q] !== back[q]) res.backBytes++;
+            return res;
+          } finally { play.drop(-1); play.shade(true); play.force(null); join?.test(true); bare(false); }
+        }, [p.eye, Number(a.cap) || 300, a.force ? String(a.force) : null]);
+        await page.close();
+        if (!r) throw new Error('this build has no switch for dropping a seen unit (globalThis.__play.unseen.drop, .units; __play.bare)');
+        if (r.error) throw new Error(r.error);
+        const row = { tier, point: p.id, unitsSeen: r.seen, pixelsDrawnThrough: r.through, pixelsOfThinThings: r.seenThin, pixelsInAMirror: r.inner, pixelsNeither: r.neither, pixelsAsked: r.candidates - r.notAsked, pixelsNotAsked: r.notAsked, backBytes: r.backBytes,
+          through: r.units.filter((u) => u.through).map((u) => `${u.unit}: ${u.through} px behind ${Object.keys(u.first).join(', ')} (nearest ${u.nearestGap} m)`).join('; '), units: r.units };
+        if (errors.length) row.errors = errors;
+        rows.set(p.id, row); console.log(JSON.stringify({ ...row, units: undefined }));
+        return;
+      }
       if (a.same) {
         // the picture with what is behind walls left out against the picture with everything drawn: every byte, and the counts of each
         const r = await page.evaluate(([why, eye]) => {
@@ -596,7 +683,7 @@ try {
       console.log(JSON.stringify(row));
     };
     // a few pages at a time: counts do not depend on how long a frame took
-    await Promise.all(Array.from({ length: Math.max(1, Number(a.jobs ?? 3)) }, async () => { while (todo.length) await one(todo.shift()); }));
+    await Promise.all(Array.from({ length: Math.max(1, Number(a.jobs ?? (a.through ? 1 : 3))) }, async () => { while (todo.length) await one(todo.shift()); }));
     for (const p of points) out.rows.push(rows.get(p.id));
   }
   if (a.search) out.rows.sort((x, y) => y.triangles - x.triangles);
@@ -621,6 +708,18 @@ try {
     await page.close();
   }
 
+  if (a.through) {
+    out.what = 'things drawn through what stands in front of them, in the rooms that are seen: for each unit seen from a standing point, the pixels where it is drawn although it is met only behind another thing on every line of sight through the pixel; live mode, flashlight on, the air, the glow and the fringe off; a recorded figure, no gate. Not counted: a piece drawn through another piece of the same unit';
+    const file = path.join(ROOT, a.force ? 'out/work/measure-through-control.json' : 'out/measure-through.json');
+    if (a.force) { out.control = `the unit ${a.force} made one of the seen`; fs.mkdirSync(path.dirname(file), { recursive: true }); }
+    out.total = { rows: out.rows.length, pixelsDrawnThrough: out.rows.reduce((n, r) => n + r.pixelsDrawnThrough, 0), points: out.rows.filter((r) => r.pixelsDrawnThrough).map((r) => `${r.tier} ${r.point} ${r.pixelsDrawnThrough}`), pixelsNeither: out.rows.reduce((n, r) => n + r.pixelsNeither, 0), pixelsNotAsked: out.rows.reduce((n, r) => n + r.pixelsNotAsked, 0) };
+    fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
+    console.table(out.rows.map(({ units, through, ...r }) => r));
+    for (const r of out.rows) if (r.through) console.log(`${r.tier} ${r.point}: ${r.through}`);
+    console.log('wrote', path.relative(ROOT, file));
+    console.log(`${out.total.rows} rows: ${out.total.pixelsDrawnThrough} pixels drawn through what stands in front${out.total.points.length ? ' (' + out.total.points.join(', ') + ')' : ''}; ${out.total.pixelsNeither} pixels differ with the unit on no line of sight; ${out.total.pixelsNotAsked} not asked`);
+    await browser.close(); await site.close(); process.exit(0);
+  }
   if (a.same) {
     out.what = 'what is behind walls left out (tiers.<setting>.draw.hideUnseen) against everything drawn, and the parts of each body joined (tiers.<setting>.draw.join) against every part drawn by itself; live mode, flashlight on: the same picture byte for byte, and the counts of each';
     const file = path.join(ROOT, a.why ? 'out/measure-same-why.json' : a.grid ? 'out/measure-same-grid.json' : 'out/measure-same.json');
