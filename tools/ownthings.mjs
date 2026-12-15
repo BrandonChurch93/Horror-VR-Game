@@ -82,6 +82,13 @@ const madeUp = () => {
   const wrong = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0], move: [{ ...mv, kind: 'spin' }] }] } }, [job.room], map, st.switchAt);
   say('a fault\'s line with the field move (R300) is taken with its parts; one with a mistaken move is refused and the box stays',
     moves.refused.length === 0 && ml?.move?.length === 1 && ml.move[0].name === `breaker_lever@${job.code}` && ml.move[0].lo === 0 && ml.move[0].hi === 1 && wrong.by.size === 0 && wrong.refused.length === 1, { part: ml?.move?.[0], refused: wrong.refused });
+  // R359: the place for the hand at a hiding spot (`grip`) is kept as written; one that is not three numbers is refused with its line
+  const hg = ownThings({ [hid.room]: { own_things: [{ code: hid.code, grip: [1.5, 0.9, 2.25] }] } }, [hid.room], map, st.switchAt), hl = hg.by.get(hid.code);
+  const hn = ownThings({ [hid.room]: { own_things: [{ code: hid.code }] } }, [hid.room], map, st.switchAt), hb = [[1, 2], [1, 2, 'x'], [1, 2, null], 'here', [1, 2, 3, 4], [1, NaN, 3]].map((g) => ownThings({ [hid.room]: { own_things: [{ code: hid.code, grip: g }] } }, [hid.room], map, st.switchAt));
+  const ng = ownThings({ [still.room]: { own_things: [{ code: still.code, grip: [1, 2, 3] }] } }, [still.room], map, st.switchAt);
+  say('a hiding spot\'s line with the field grip (R359) is taken with it as written; without it none is told; a grip that is not three numbers is refused with its line; on a noise maker\'s line it is not read',
+    hg.refused.length === 0 && hl?.kind === 'hide' && JSON.stringify(hl.grip) === '[1.5,0.9,2.25]' && hn.refused.length === 0 && hn.by.get(hid.code)?.grip === undefined && hb.every((r) => r.by.size === 0 && r.refused.length === 1 && /grip/.test(r.refused[0].why))
+    && ng.refused.length === 0 && ng.by.get(still.code)?.grip === undefined, { code: hid.code, grip: hl?.grip, refused: hb.map((r) => r.refused[0]?.why) });
   say('a thing listed twice is taken once', twice.by.size === 1 && twice.refused.length === 1 && twice.by.get(job.code).tell[0] === 1);
 }
 

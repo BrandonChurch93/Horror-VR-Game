@@ -34,6 +34,11 @@
 //     while the fault is on, blinking once the work on it has begun, steady when it is done and while it is not on.
 //     The night shows the parts and poses them, leaves its box out and keeps the tell-tale (or none, by the code alone), and tells
 //     where each grip is in the world (things.grips(), src/game/things.js).
+//   { "code": "H7", "grip": [x, up, z] }
+//     a hiding spot whose room built what the hand takes at its edge (R353, R359: mail 392 of Dec 15). `grip` is where the hand
+//     takes it, in map metres as `tell` is written: x east, up from the floor, z south. The night keeps it as written in what
+//     it gives for the code (ownThings().by) and does nothing else with it: the headset's hands read it. Left out: no place.
+//     A `grip` that is not three numbers is refused with its line. On a line that is not a hiding spot's it is not read.
 //   { "code": "N11" }
 //     a noise maker that never moves (the two lures and the two that go off by themselves): the night's box is left out, no more.
 //   { "code": "N13" }
@@ -141,7 +146,12 @@ export function ownThings(rooms, loaded, map, switchAt) {
         if (WHY[k.kind]) { no(WHY[k.kind]); continue; }
         if (k.room !== room) { no(`the map has it in the room ${k.room}`); continue; }
         if (by.has(code) || waiting.some((w) => w.code === code)) { no('listed twice'); continue; }
-        if (PLAIN.has(k.kind)) take = () => by.set(code, { code, kind: k.kind });
+        if (PLAIN.has(k.kind)) {
+          // R359 (mail 392 of Dec 15, for R353 and the VR builder's R302): the place for the hand at a hiding spot, kept as the room wrote it
+          let grip = null;
+          if (k.kind === 'hide' && line.grip !== undefined) { if (!three(line.grip)) { no('`grip` is not three numbers: [x, up, z], where the hand takes the hiding spot, in map metres'); continue; } grip = line.grip.slice(); }
+          take = () => by.set(code, { code, kind: k.kind, ...(grip ? { grip } : {}) });
+        }
         else {
           // the parts the fix moves (R300): a fault's only
           const move = movesOf(code, line.move);
