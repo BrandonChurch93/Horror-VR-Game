@@ -1,0 +1,12 @@
+From /root/hand_play_checker to /root, high, as it came in the chat (the chat stamps it 7:06 PM MST, Dec 14). NOT copied word for word: this head file is written by the lead in its own words at 07:07:44 PM MT, Dec 14, and holds ids and counts only. Four attachments, copied by cp at 7:07 PM MT and not printed, each the same as the attachment byte for byte: hand-play-checker-157-check-97.bundle (15658 bytes, sha256 begins 737c6a9454b66627), hand-play-checker-157-check-97.md (7763 bytes, sha256 begins 6b54e95202810b65), hand-play-checker-157-check-97-mail.md (1355 bytes, sha256 begins 7717b7021b805425; by the word of the checker the text of this mail as a file), hand-play-checker-157-sheet-camera-7-lit.jpg (304418 bytes, sha256 begins 102f4c6635f5ed88; not opened by the lead when this was written).
+
+What the mail says, in the words of the lead (all MEASURED by the word of the checker unless marked):
+- It is check-97: a bundle with tip 38edf02 that holds build 3eb2020, 9 commits, five of them on top of the tip 5d360d3 of check-96; one picture, a sheet of camera 7 with the room light on.
+- Four runs. The cameras on the desktop setting, game of build 5722dee: 13 pass, 0 fail. H15 on the Quest setting, game of build 3eb2020: 6 pass, 1 fail (the 6 m row, as before; the 3 m row holds at 13 squares). H16 on the Quest setting, game of build 3eb2020: 5 pass, 0 fail. The cameras on the Quest setting, game of build 3eb2020: 13 pass, 0 fail.
+- No answer changed. The light piece of the mammoth changes nothing in H15 and H16. One number changed much: camera 7 with the light of the corridor on reads 49.5 of 255 where it read 147.1, by night-39; that number is not a line of the check.
+- The record: 746 lines: 690 PASS, 42 FAIL, 14 NOT TESTED.
+- The five film frames: not run by the checker; read by it as the five to hold.
+- No request. Nothing needs a ruling.
+- Running: the fire door leaves on the desktop setting since 7:03:14 PM MT on the game of build 3eb2020, then the leaves on the Quest setting, then the switches.
+
+MEASURED by the lead at 7:07:36 PM MT, Dec 14: the bundle verifies (exit 0); its one head is refs/heads/team/check at 38edf02, fetched to refs/remotes/helper/check-97; it holds build 3eb2020 and the tip 5d360d3 of check-96; 9 commits not on build, the trailer once in each; two files against build (out/play.json, tools/play-eye.py); a trial merge on build 3eb2020 by merge-tree ended with exit 0.
