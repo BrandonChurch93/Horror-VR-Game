@@ -106,6 +106,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { installHand } from './xrfixdo.mjs';
 
 const a = args({ width: 1600, height: 800, seed: 1, per: 10, bright: 1, heads: '1.7', held: 12 });
 const PER = Math.min(60, Math.max(1, Math.round(+a.per) || 10)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
@@ -322,6 +323,10 @@ try {
   await page.click('#enter-vr');
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  // hiding by hand (src/xr/way.js, from xr-38 on): the left hand takes the edge in play and does what the spot asks, getting in or
+  // out, and is put back where it was held; with ?xrway=0 the left trigger as before
+  await installHand(page, HEADS[0]);
+  const byEdge = async () => (N.way?.on ? xr(async () => { const g = await window.__fx.hide(); return { did: g.did, kind: g.kind ?? null, far: g.far ?? null, why: g.why ?? null }; }) : (await press('left', 'trigger'), { did: true, byTrigger: true }));
   await holdAt(PER);
   const setUp = (head) => xr(([y, rest]) => window.__t.set(y, rest), [head, RIGHT_REST]);
   await setUp(HEADS[0]);
@@ -378,7 +383,7 @@ try {
       const [tx, tz] = onLine(s.game.x, s.game.z, h.x, h.z, h.spot[0], h.spot[1]);
       const hand = await handFor(s, tx, tz, XR.hand.reach, (q) => q.hands.near?.kind === 'hide' && q.hands.near.i === h.i);
       if (!hand) { rec.why = 'the hand was not taken as at it'; continue; }
-      await press('left', 'trigger');
+      rec.wentIn = await byEdge();
       const inside = await untilGame('hidden');
       // the left hand back at the side, and half a second for the flashlight to go off and the black of getting in to lift
       await xr(() => window.__headset.controllers.left.position.set(-0.2, 1.0, -0.1));
@@ -474,7 +479,7 @@ try {
         tell(`night ${nightNo}: ${h.code}, head ${head} m, the hands: ${rec.hands.map((g) => `${g.name}: lowest ${r(g.lowest.left ?? NaN, 3)} and ${r(g.lowest.right ?? NaN, 3)} m, the light ${r(g.light ?? NaN, 3)} m, ${g.eyes.map((e) => e.changed).join(' | ')} squares`).join('; ')}`);
       }
       await holdAt(PER);
-      await press('left', 'trigger');
+      rec.wentOut = await byEdge();
       const outSt = await untilGame('free');
       rec.out = outSt.game.phase;
       if (a.hands) { const o2 = outSt.phase === 'night' ? await after(30) : outSt; rec.handsOut = { drawnOverTheController: o2.hands.rest ?? null, floor: o2.hands.floor ?? null, lowest: o2.hands.lowest ?? null, lightUnder: o2.counts.lightUnder ?? null, beamUnder: o2.counts.beamUnder ?? null }; }

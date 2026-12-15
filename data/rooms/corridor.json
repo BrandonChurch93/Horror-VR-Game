@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 21960,
+  "bytes": 22470,
   "cells": [
    60,
    4,
@@ -12,8 +12,8 @@
    10
   ],
   "one": "rooms/corridor_air.exr",
-  "room_sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
-  "sha256": "bfcfd7cac545ed45f3fcdd53cb62a4a2212a9b5dec5f2d803bad0125473e5985",
+  "room_sha256": "dea3a729a361881bdd15c4a0b4151d85b288d4197303f2d31642d69609c8f8e5",
+  "sha256": "ae7554cd205c6189581a741f0093f5f87e0ec5d8c306e2d9b35d9b7d7c9dea5f",
   "size": [
    60,
    3.33333,
@@ -28,7 +28,7 @@
   "cupboard_w",
   "trolley"
  ],
- "bytes": 329856,
+ "bytes": 342932,
  "cover": 0.3,
  "file": "rooms/corridor.glb",
  "lamps": [
@@ -64,14 +64,58 @@
    "fitting": true,
    "kind": "night",
    "outside": false
+  },
+  {
+   "at": [
+    37.2104,
+    2.71,
+    10.31
+   ],
+   "door": "D3",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  },
+  {
+   "at": [
+    47.2104,
+    2.71,
+    10.31
+   ],
+   "door": "D4",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  },
+  {
+   "at": [
+    56.2104,
+    2.71,
+    10.31
+   ],
+   "door": "D5",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  },
+  {
+   "at": [
+    52.7104,
+    2.71,
+    12.69
+   ],
+   "door": "D12",
+   "fitting": true,
+   "kind": "night",
+   "outside": false
   }
  ],
  "light": {
-  "bytes": 583594,
+  "bytes": 598710,
   "one": "rooms/corridor_light.exr",
-  "room_sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
+  "room_sha256": "dea3a729a361881bdd15c4a0b4151d85b288d4197303f2d31642d69609c8f8e5",
   "samples": 64,
-  "sha256": "5fb5cd056c59d312df730d0d06a0606decb2fb5cce36f428fe1c8421cb8dd47e",
+  "sha256": "6acea1fc5fdb0baf1f3972c622c58027f2d017c4305251cf60f799b04cd0472c",
   "size": 512
  },
  "outside_windows": 2,
@@ -124,7 +168,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "bdb639634686d042194745dfa86dd16695f591c1fcda1887d9b3a630bc500cac",
+ "sha256": "dea3a729a361881bdd15c4a0b4151d85b288d4197303f2d31642d69609c8f8e5",
  "shape": {
   "box": [
    0.15,
