@@ -131241,1770 +131241,6 @@
   },
   {
    "kind": "buttons",
-   "id": "J6-key1-dark-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"1\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 22,
-    "wanted": "11 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.322
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.32
-     ],
-     "eye": 1.62,
-     "pitch": -0.325,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.322
-     ],
-     "partAt": [
-      0.214,
-      1.283,
-      23.322
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.1
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1,
-     "box": [
-      0.5,
-      0.504,
-      0.501,
-      0.506
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 5.7,
-     "behindIt": 7.7,
-     "pictures": [
-      "out/play/buttons-J6-key1-1m-off-quest.png",
-      "out/play/buttons-J6-key1-1m-off-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.456,
-     "metresFromTheEyesToThePart": 0.76,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.283,
-      23.322
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 2,
-     "box": [
-      0.497,
-      0.494,
-      0.503,
-      0.504
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 5.7,
-     "behindIt": 7.7,
-     "pictures": [
-      "out/play/buttons-J6-key1-stand-off-quest.png",
-      "out/play/buttons-J6-key1-stand-off-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 52,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-key1-lit-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"1\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 22,
-    "wanted": "11 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "6 pixels over 12 of 255, differing by 31.8 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.322
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.32
-     ],
-     "eye": 1.62,
-     "pitch": -0.325,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.322
-     ],
-     "partAt": [
-      0.214,
-      1.283,
-      23.322
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.3
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 22,
-     "box": [
-      0.497,
-      0.494,
-      0.503,
-      0.506
-     ],
-     "pixelsOver12": 6,
-     "meanDifferenceOfThose": 31.8,
-     "greatestDifference": 37.7,
-     "pixels16OrMore": 6,
-     "itsBrightness": 131.2,
-     "behindIt": 137,
-     "pictures": [
-      "out/play/buttons-J6-key1-1m-on-quest.png",
-      "out/play/buttons-J6-key1-1m-on-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.456,
-     "metresFromTheEyesToThePart": 0.76,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.283,
-      23.322
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.5
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 52,
-     "box": [
-      0.496,
-      0.493,
-      0.504,
-      0.509
-     ],
-     "pixelsOver12": 17,
-     "meanDifferenceOfThose": 22.5,
-     "greatestDifference": 44.6,
-     "pixels16OrMore": 9,
-     "itsBrightness": 107.2,
-     "behindIt": 113.3,
-     "pictures": [
-      "out/play/buttons-J6-key1-stand-on-quest.png",
-      "out/play/buttons-J6-key1-stand-on-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 52,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-key5-dark-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"5\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 33,
-    "wanted": "17 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.345,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.261,
-      23.3
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.1
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J6-key5-1m-off-quest.png",
-      "out/play/buttons-J6-key5-1m-off-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.482,
-     "metresFromTheEyesToThePart": 0.77,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.261,
-      23.3
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J6-key5-stand-off-quest.png",
-      "out/play/buttons-J6-key5-stand-off-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 63,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-key5-lit-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"5\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 33,
-    "wanted": "17 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "6 pixels over 12 of 255, differing by 28.6 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.345,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.261,
-      23.3
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.3
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 33,
-     "box": [
-      0.497,
-      0.494,
-      0.503,
-      0.506
-     ],
-     "pixelsOver12": 6,
-     "meanDifferenceOfThose": 28.6,
-     "greatestDifference": 32.1,
-     "pixels16OrMore": 5,
-     "itsBrightness": 134.2,
-     "behindIt": 134.9,
-     "pictures": [
-      "out/play/buttons-J6-key5-1m-on-quest.png",
-      "out/play/buttons-J6-key5-1m-on-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.482,
-     "metresFromTheEyesToThePart": 0.77,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.261,
-      23.3
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.5
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 63,
-     "box": [
-      0.496,
-      0.493,
-      0.504,
-      0.509
-     ],
-     "pixelsOver12": 9,
-     "meanDifferenceOfThose": 27,
-     "greatestDifference": 32.4,
-     "pixels16OrMore": 8,
-     "itsBrightness": 110.2,
-     "behindIt": 110.5,
-     "pictures": [
-      "out/play/buttons-J6-key5-stand-on-quest.png",
-      "out/play/buttons-J6-key5-stand-on-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 63,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-key9-dark-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"9\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 24,
-    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.278
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.28
-     ],
-     "eye": 1.62,
-     "pitch": -0.364,
-     "metresFromTheEyesToThePart": 1.07,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.278
-     ],
-     "partAt": [
-      0.214,
-      1.239,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J6-key9-1m-off-quest.png",
-      "out/play/buttons-J6-key9-1m-off-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.507,
-     "metresFromTheEyesToThePart": 0.79,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.239,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1,
-     "box": [
-      0.502,
-      0.494,
-      0.503,
-      0.496
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 5,
-     "behindIt": 7,
-     "pictures": [
-      "out/play/buttons-J6-key9-stand-off-quest.png",
-      "out/play/buttons-J6-key9-stand-off-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 49,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-key9-lit-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"9\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 2.25,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 24,
-    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "10 pixels over 12 of 255, differing by 25.3 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.278
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.28
-     ],
-     "eye": 1.62,
-     "pitch": -0.364,
-     "metresFromTheEyesToThePart": 1.07,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.278
-     ],
-     "partAt": [
-      0.214,
-      1.239,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.3
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 24,
-     "box": [
-      0.497,
-      0.494,
-      0.503,
-      0.506
-     ],
-     "pixelsOver12": 10,
-     "meanDifferenceOfThose": 25.3,
-     "greatestDifference": 35.5,
-     "pixels16OrMore": 8,
-     "itsBrightness": 124,
-     "behindIt": 135.6,
-     "pictures": [
-      "out/play/buttons-J6-key9-1m-on-quest.png",
-      "out/play/buttons-J6-key9-1m-on-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.507,
-     "metresFromTheEyesToThePart": 0.79,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.239,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.5
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 49,
-     "box": [
-      0.496,
-      0.493,
-      0.504,
-      0.507
-     ],
-     "pixelsOver12": 23,
-     "meanDifferenceOfThose": 29.5,
-     "greatestDifference": 65.5,
-     "pixels16OrMore": 15,
-     "itsBrightness": 98.3,
-     "behindIt": 111.8,
-     "pictures": [
-      "out/play/buttons-J6-key9-stand-on-quest.png",
-      "out/play/buttons-J6-key9-stand-on-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 49,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-enter-dark-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"enter\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 29,
-    "wanted": "15 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.278
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.28
-     ],
-     "eye": 1.62,
-     "pitch": -0.383,
-     "metresFromTheEyesToThePart": 1.08,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.278
-     ],
-     "partAt": [
-      0.214,
-      1.217,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J6-enter-1m-off-quest.png",
-      "out/play/buttons-J6-enter-1m-off-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 41.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.531,
-     "metresFromTheEyesToThePart": 0.8,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.217,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 2,
-     "box": [
-      0.5,
-      0.494,
-      0.503,
-      0.506
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 5,
-     "behindIt": 7,
-     "pictures": [
-      "out/play/buttons-J6-enter-stand-off-quest.png",
-      "out/play/buttons-J6-enter-stand-off-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 45,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J6-enter-lit-1m",
-   "setting": "quest",
-   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"enter\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "FAIL",
-   "measured": {
-    "seed": 11,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J6",
-     "at": 40.25,
-     "searchSaid": 40.25
-    },
-    "picturesAtSecondsAfterTheBreak": 2.25,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 75,
-      "drawn": true,
-      "at": [
-       0.22,
-       1.37,
-       23.3
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 29,
-    "wanted": "15 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "7 pixels over 12 of 255, differing by 26.2 in the mean",
-    "madeOut": false,
-    "at1m": {
-     "stand": [
-      1.214,
-      23.278
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      1.21,
-      23.28
-     ],
-     "eye": 1.62,
-     "pitch": -0.383,
-     "metresFromTheEyesToThePart": 1.08,
-     "eyesAt": [
-      1.214,
-      1.62,
-      23.278
-     ],
-     "partAt": [
-      0.214,
-      1.217,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.3
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 29,
-     "box": [
-      0.497,
-      0.494,
-      0.503,
-      0.506
-     ],
-     "pixelsOver12": 7,
-     "meanDifferenceOfThose": 26.2,
-     "greatestDifference": 32.7,
-     "pixels16OrMore": 6,
-     "itsBrightness": 127.6,
-     "behindIt": 133.7,
-     "pictures": [
-      "out/play/buttons-J6-enter-1m-on-quest.png",
-      "out/play/buttons-J6-enter-1m-on-without-quest.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      0.9,
-      23.3
-     ],
-     "free": true,
-     "room": "armour",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 42.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": true,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "lamp",
-        "rooms": [
-         "armour",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J6"
-     ],
-     "player": [
-      0.9,
-      23.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.531,
-     "metresFromTheEyesToThePart": 0.8,
-     "eyesAt": [
-      0.9,
-      1.62,
-      23.3
-     ],
-     "partAt": [
-      0.214,
-      1.217,
-      23.278
-     ],
-     "creaturesAwake": [
-      {
-       "id": "lamp",
-       "room": "storage",
-       "metres": 28.5
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 45,
-     "box": [
-      0.496,
-      0.493,
-      0.504,
-      0.509
-     ],
-     "pixelsOver12": 8,
-     "meanDifferenceOfThose": 39,
-     "greatestDifference": 49.6,
-     "pixels16OrMore": 7,
-     "itsBrightness": 102.7,
-     "behindIt": 107.9,
-     "pictures": [
-      "out/play/buttons-J6-enter-stand-on-quest.png",
-      "out/play/buttons-J6-enter-stand-on-without-quest.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 45,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
    "id": "J11-restart-dark-1m",
    "setting": "quest",
    "what": "J11, Security office, quest setting: the fault on (The cameras drop out), flashlight off, the room as the night leaves it, the player 1 m in front of the restart button of the recorder, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
@@ -152538,6 +150774,4702 @@
     "tries": 1
    },
    "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key1-dark-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"1\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 42,
+    "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "26 pixels over 12 of 255, differing by 18.9 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 16,
+     "itsOwnPixelsBesideTheDot": 26,
+     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "22 pixels over 12 of 255, differing by 19.6 in the mean",
+     "underTheDot": "4 pixels over 12 of 255, differing by 15.4 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "42 pixels over 12 of 255 in red, green or blue, differing by 69.2 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "75 pixels over 12 of 255 in red, green or blue, differing by 83.9 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the dim half",
+     "theOtherIs": "the bright half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 258,
+      "red": 101.2,
+      "green": 7.3,
+      "blue": 16.5,
+      "box": [
+       477,
+       266,
+       516,
+       282
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 13,
+      "red": 255,
+      "green": 84,
+      "blue": 60,
+      "box": [
+       480,
+       266,
+       514,
+       266
+      ]
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the bright half",
+     "picturesAtSecondsAfterTheBreak": 3.25,
+     "itsOwnPixels": 42,
+     "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "42 pixels over 12 of 255, differing by 71.6 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 26,
+      "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "26 pixels over 12 of 255, differing by 85.9 in the mean",
+      "underTheDot": "16 pixels over 12 of 255, differing by 48.5 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "42 pixels over 12 of 255 in red, green or blue, differing by 159.6 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.35
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.35
+      ],
+      "eye": 1.62,
+      "pitch": -0.344,
+      "metresFromTheEyesToThePart": 1.06,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.35
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.35
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 42,
+      "box": [
+       0.497,
+       0.496,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 42,
+      "meanDifferenceOfThose": 71.6,
+      "greatestDifference": 112.6,
+      "pixels16OrMore": 40,
+      "itsBrightness": 64.9,
+      "behindIt": 136.5,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 112.4,
+       "theDotsBrightnessWithoutThePart": 160.9,
+       "around": 80.4,
+       "aroundWithoutThePart": 107,
+       "pixelsOver2UnderTheDot": 16,
+       "pixelsOver12UnderTheDot": 16,
+       "meanDifferenceOfThoseUnderTheDot": 48.5,
+       "pixelsOver2BesideTheDot": 26,
+       "pixelsOver12BesideTheDot": 26,
+       "meanDifferenceOfThoseBesideTheDot": 85.9,
+       "pixelsOver12InRedGreenOrBlue": 42,
+       "meanGreatestDifferenceOfThoseInAColour": 159.6
+      },
+      "theChecksClock": 49.453,
+      "theMarksRed": {
+       "redPixels": 13,
+       "red": 255,
+       "green": 84,
+       "blue": 60,
+       "box": [
+        480,
+        266,
+        514,
+        266
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key1-1m-off-b-quest.png",
+       "out/play/buttons-J6-key1-1m-off-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.48,
+      "metresFromTheEyesToThePart": 0.78,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.35
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 75,
+      "box": [
+       0.495,
+       0.496,
+       0.504,
+       0.515
+      ],
+      "pixelsOver12": 75,
+      "meanDifferenceOfThose": 86.4,
+      "greatestDifference": 111.8,
+      "pixels16OrMore": 75,
+      "itsBrightness": 41.3,
+      "behindIt": 127.8,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 119.9,
+       "theDotsBrightnessWithoutThePart": 160.6,
+       "around": 76.4,
+       "aroundWithoutThePart": 120.4,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 54.2,
+       "pixelsOver2BesideTheDot": 63,
+       "pixelsOver12BesideTheDot": 63,
+       "meanDifferenceOfThoseBesideTheDot": 92.6,
+       "pixelsOver12InRedGreenOrBlue": 75,
+       "meanGreatestDifferenceOfThoseInAColour": 193.3
+      },
+      "theChecksClock": 49.473,
+      "theMarksRed": {
+       "redPixels": 77,
+       "red": 255,
+       "green": 84,
+       "blue": 59.2,
+       "box": [
+        475,
+        265,
+        530,
+        268
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key1-stand-off-b-quest.png",
+       "out/play/buttons-J6-key1-stand-off-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 75,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 63,
+       "wanted": "32 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "63 pixels over 12 of 255, differing by 92.6 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 54.2 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.35
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.35
+     ],
+     "eye": 1.62,
+     "pitch": -0.344,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.35
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.35
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.1
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 42,
+     "box": [
+      0.497,
+      0.496,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 26,
+     "meanDifferenceOfThose": 18.9,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 24,
+     "itsBrightness": 44.5,
+     "behindIt": 59.6,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 98.9,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 15.8,
+      "aroundWithoutThePart": 21.4,
+      "pixelsOver2UnderTheDot": 16,
+      "pixelsOver12UnderTheDot": 4,
+      "meanDifferenceOfThoseUnderTheDot": 15.4,
+      "pixelsOver2BesideTheDot": 26,
+      "pixelsOver12BesideTheDot": 22,
+      "meanDifferenceOfThoseBesideTheDot": 19.6,
+      "pixelsOver12InRedGreenOrBlue": 42,
+      "meanGreatestDifferenceOfThoseInAColour": 69.2
+     },
+     "theChecksClock": 47.703,
+     "theMarksRed": {
+      "redPixels": 258,
+      "red": 101.2,
+      "green": 7.3,
+      "blue": 16.5,
+      "box": [
+       477,
+       266,
+       516,
+       282
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key1-1m-off-quest.png",
+      "out/play/buttons-J6-key1-1m-off-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.48,
+     "metresFromTheEyesToThePart": 0.78,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.35
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 75,
+     "box": [
+      0.495,
+      0.496,
+      0.504,
+      0.515
+     ],
+     "pixelsOver12": 51,
+     "meanDifferenceOfThose": 22.3,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 50,
+     "itsBrightness": 24.2,
+     "behindIt": 42.5,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 100.7,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 20.7,
+      "aroundWithoutThePart": 30,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 3,
+      "meanDifferenceOfThoseUnderTheDot": 16.4,
+      "pixelsOver2BesideTheDot": 63,
+      "pixelsOver12BesideTheDot": 48,
+      "meanDifferenceOfThoseBesideTheDot": 22.7,
+      "pixelsOver12InRedGreenOrBlue": 75,
+      "meanGreatestDifferenceOfThoseInAColour": 83.9
+     },
+     "theChecksClock": 47.723,
+     "theMarksRed": {
+      "redPixels": 452,
+      "red": 105.2,
+      "green": 7.6,
+      "blue": 16.9,
+      "box": [
+       475,
+       265,
+       530,
+       288
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key1-stand-off-quest.png",
+      "out/play/buttons-J6-key1-stand-off-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 75,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 63,
+      "wanted": "32 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "48 pixels over 12 of 255, differing by 22.7 in the mean",
+      "underTheDot": "3 pixels over 12 of 255, differing by 16.4 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key1-lit-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"1\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 42,
+    "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "36 pixels over 12 of 255, differing by 31.7 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 16,
+     "itsOwnPixelsBesideTheDot": 26,
+     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 35.6 in the mean",
+     "underTheDot": "12 pixels over 12 of 255, differing by 24 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "42 pixels over 12 of 255 in red, green or blue, differing by 85.2 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "75 pixels over 12 of 255 in red, green or blue, differing by 99.8 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the dim half",
+     "theOtherIs": "the bright half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 188,
+      "red": 141.4,
+      "green": 35.1,
+      "blue": 37.2,
+      "box": [
+       477,
+       266,
+       516,
+       282
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 64,
+      "red": 253.9,
+      "green": 80.3,
+      "blue": 52.1,
+      "box": [
+       477,
+       266,
+       515,
+       275
+      ]
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the bright half",
+     "picturesAtSecondsAfterTheBreak": 3.75,
+     "itsOwnPixels": 42,
+     "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "42 pixels over 12 of 255, differing by 70 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 26,
+      "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "26 pixels over 12 of 255, differing by 83.5 in the mean",
+      "underTheDot": "16 pixels over 12 of 255, differing by 48 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "42 pixels over 12 of 255 in red, green or blue, differing by 159.6 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.35
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 44,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.35
+      ],
+      "eye": 1.62,
+      "pitch": -0.344,
+      "metresFromTheEyesToThePart": 1.06,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.35
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.35
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 42,
+      "box": [
+       0.497,
+       0.496,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 42,
+      "meanDifferenceOfThose": 70,
+      "greatestDifference": 108.7,
+      "pixels16OrMore": 40,
+      "itsBrightness": 63.3,
+      "behindIt": 133.3,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 110.6,
+       "theDotsBrightnessWithoutThePart": 158.6,
+       "around": 74.1,
+       "aroundWithoutThePart": 100,
+       "pixelsOver2UnderTheDot": 16,
+       "pixelsOver12UnderTheDot": 16,
+       "meanDifferenceOfThoseUnderTheDot": 48,
+       "pixelsOver2BesideTheDot": 26,
+       "pixelsOver12BesideTheDot": 26,
+       "meanDifferenceOfThoseBesideTheDot": 83.5,
+       "pixelsOver12InRedGreenOrBlue": 42,
+       "meanGreatestDifferenceOfThoseInAColour": 159.6
+      },
+      "theChecksClock": 50.113,
+      "theMarksRed": {
+       "redPixels": 64,
+       "red": 253.9,
+       "green": 80.3,
+       "blue": 52.1,
+       "box": [
+        477,
+        266,
+        515,
+        275
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key1-1m-on-b-quest.png",
+       "out/play/buttons-J6-key1-1m-on-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 44,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.48,
+      "metresFromTheEyesToThePart": 0.78,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.35
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 75,
+      "box": [
+       0.495,
+       0.496,
+       0.504,
+       0.515
+      ],
+      "pixelsOver12": 75,
+      "meanDifferenceOfThose": 83.1,
+      "greatestDifference": 108.4,
+      "pixels16OrMore": 75,
+      "itsBrightness": 37.7,
+      "behindIt": 120.8,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 117,
+       "theDotsBrightnessWithoutThePart": 156.4,
+       "around": 70.9,
+       "aroundWithoutThePart": 113.2,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 52.5,
+       "pixelsOver2BesideTheDot": 63,
+       "pixelsOver12BesideTheDot": 63,
+       "meanDifferenceOfThoseBesideTheDot": 88.9,
+       "pixelsOver12InRedGreenOrBlue": 75,
+       "meanGreatestDifferenceOfThoseInAColour": 195.4
+      },
+      "theChecksClock": 50.133,
+      "theMarksRed": {
+       "redPixels": 379,
+       "red": 248.6,
+       "green": 78.4,
+       "blue": 48.9,
+       "box": [
+        475,
+        265,
+        530,
+        287
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key1-stand-on-b-quest.png",
+       "out/play/buttons-J6-key1-stand-on-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 75,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 63,
+       "wanted": "32 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "63 pixels over 12 of 255, differing by 88.9 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 52.5 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.35
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.35
+     ],
+     "eye": 1.62,
+     "pitch": -0.344,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.35
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.35
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.3
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 42,
+     "box": [
+      0.497,
+      0.496,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 36,
+     "meanDifferenceOfThose": 31.7,
+     "greatestDifference": 44.1,
+     "pixels16OrMore": 36,
+     "itsBrightness": 55.8,
+     "behindIt": 84.2,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 106,
+      "theDotsBrightnessWithoutThePart": 125.8,
+      "around": 70.3,
+      "aroundWithoutThePart": 80.8,
+      "pixelsOver2UnderTheDot": 16,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 24,
+      "pixelsOver2BesideTheDot": 26,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 35.6,
+      "pixelsOver12InRedGreenOrBlue": 42,
+      "meanGreatestDifferenceOfThoseInAColour": 85.2
+     },
+     "theChecksClock": 48.363,
+     "theMarksRed": {
+      "redPixels": 188,
+      "red": 141.4,
+      "green": 35.1,
+      "blue": 37.2,
+      "box": [
+       477,
+       266,
+       516,
+       282
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key1-1m-on-quest.png",
+      "out/play/buttons-J6-key1-1m-on-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.48,
+     "metresFromTheEyesToThePart": 0.78,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.35
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.5
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 75,
+     "box": [
+      0.495,
+      0.496,
+      0.504,
+      0.515
+     ],
+     "pixelsOver12": 70,
+     "meanDifferenceOfThose": 32.2,
+     "greatestDifference": 41,
+     "pixels16OrMore": 66,
+     "itsBrightness": 32.6,
+     "behindIt": 63.4,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 106.9,
+      "theDotsBrightnessWithoutThePart": 121.8,
+      "around": 33.5,
+      "aroundWithoutThePart": 49.2,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 19.8,
+      "pixelsOver2BesideTheDot": 63,
+      "pixelsOver12BesideTheDot": 58,
+      "meanDifferenceOfThoseBesideTheDot": 34.8,
+      "pixelsOver12InRedGreenOrBlue": 75,
+      "meanGreatestDifferenceOfThoseInAColour": 99.8
+     },
+     "theChecksClock": 48.383,
+     "theMarksRed": {
+      "redPixels": 379,
+      "red": 134.1,
+      "green": 27.2,
+      "blue": 32,
+      "box": [
+       475,
+       265,
+       530,
+       287
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key1-stand-on-quest.png",
+      "out/play/buttons-J6-key1-stand-on-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 75,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 63,
+      "wanted": "32 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "58 pixels over 12 of 255, differing by 34.8 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 19.8 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key5-dark-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"5\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 42,
+    "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "26 pixels over 12 of 255, differing by 18.9 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 16,
+     "itsOwnPixelsBesideTheDot": 26,
+     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "22 pixels over 12 of 255, differing by 19.6 in the mean",
+     "underTheDot": "4 pixels over 12 of 255, differing by 15.4 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "42 pixels over 12 of 255 in red, green or blue, differing by 69.2 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "80 pixels over 12 of 255 in red, green or blue, differing by 78.6 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the dim half",
+     "theOtherIs": "the bright half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 260,
+      "red": 102,
+      "green": 7.3,
+      "blue": 16.6,
+      "box": [
+       450,
+       266,
+       489,
+       282
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 11,
+      "red": 255,
+      "green": 84,
+      "blue": 60,
+      "box": [
+       453,
+       266,
+       489,
+       266
+      ]
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the bright half",
+     "picturesAtSecondsAfterTheBreak": 3.25,
+     "itsOwnPixels": 42,
+     "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "42 pixels over 12 of 255, differing by 71.7 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 26,
+      "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "26 pixels over 12 of 255, differing by 86 in the mean",
+      "underTheDot": "16 pixels over 12 of 255, differing by 48.5 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "42 pixels over 12 of 255 in red, green or blue, differing by 159.6 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.27
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.27
+      ],
+      "eye": 1.62,
+      "pitch": -0.344,
+      "metresFromTheEyesToThePart": 1.06,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.27
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.27
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 42,
+      "box": [
+       0.497,
+       0.496,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 42,
+      "meanDifferenceOfThose": 71.7,
+      "greatestDifference": 112.6,
+      "pixels16OrMore": 40,
+      "itsBrightness": 64.9,
+      "behindIt": 136.6,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 112.4,
+       "theDotsBrightnessWithoutThePart": 160.9,
+       "around": 84,
+       "aroundWithoutThePart": 110.6,
+       "pixelsOver2UnderTheDot": 16,
+       "pixelsOver12UnderTheDot": 16,
+       "meanDifferenceOfThoseUnderTheDot": 48.5,
+       "pixelsOver2BesideTheDot": 26,
+       "pixelsOver12BesideTheDot": 26,
+       "meanDifferenceOfThoseBesideTheDot": 86,
+       "pixelsOver12InRedGreenOrBlue": 42,
+       "meanGreatestDifferenceOfThoseInAColour": 159.6
+      },
+      "theChecksClock": 49.493,
+      "theMarksRed": {
+       "redPixels": 11,
+       "red": 255,
+       "green": 84,
+       "blue": 60,
+       "box": [
+        453,
+        266,
+        489,
+        266
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key5-1m-off-b-quest.png",
+       "out/play/buttons-J6-key5-1m-off-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.481,
+      "metresFromTheEyesToThePart": 0.77,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.27
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 80,
+      "box": [
+       0.496,
+       0.494,
+       0.505,
+       0.515
+      ],
+      "pixelsOver12": 80,
+      "meanDifferenceOfThose": 81.3,
+      "greatestDifference": 111.8,
+      "pixels16OrMore": 80,
+      "itsBrightness": 46.2,
+      "behindIt": 127.5,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 119.9,
+       "theDotsBrightnessWithoutThePart": 160.6,
+       "around": 75.8,
+       "aroundWithoutThePart": 120.6,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 54.2,
+       "pixelsOver2BesideTheDot": 68,
+       "pixelsOver12BesideTheDot": 68,
+       "meanDifferenceOfThoseBesideTheDot": 86,
+       "pixelsOver12InRedGreenOrBlue": 80,
+       "meanGreatestDifferenceOfThoseInAColour": 181.4
+      },
+      "theChecksClock": 49.513,
+      "theMarksRed": {
+       "redPixels": 67,
+       "red": 255,
+       "green": 84,
+       "blue": 59.2,
+       "box": [
+        439,
+        265,
+        493,
+        267
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key5-stand-off-b-quest.png",
+       "out/play/buttons-J6-key5-stand-off-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 80,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 68,
+       "wanted": "34 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "68 pixels over 12 of 255, differing by 86 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 54.2 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.27
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.27
+     ],
+     "eye": 1.62,
+     "pitch": -0.344,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.27
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.27
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 42,
+     "box": [
+      0.497,
+      0.496,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 26,
+     "meanDifferenceOfThose": 18.9,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 24,
+     "itsBrightness": 44.5,
+     "behindIt": 59.6,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 98.9,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 18.4,
+      "aroundWithoutThePart": 24,
+      "pixelsOver2UnderTheDot": 16,
+      "pixelsOver12UnderTheDot": 4,
+      "meanDifferenceOfThoseUnderTheDot": 15.4,
+      "pixelsOver2BesideTheDot": 26,
+      "pixelsOver12BesideTheDot": 22,
+      "meanDifferenceOfThoseBesideTheDot": 19.6,
+      "pixelsOver12InRedGreenOrBlue": 42,
+      "meanGreatestDifferenceOfThoseInAColour": 69.2
+     },
+     "theChecksClock": 47.743,
+     "theMarksRed": {
+      "redPixels": 260,
+      "red": 102,
+      "green": 7.3,
+      "blue": 16.6,
+      "box": [
+       450,
+       266,
+       489,
+       282
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key5-1m-off-quest.png",
+      "out/play/buttons-J6-key5-1m-off-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.481,
+     "metresFromTheEyesToThePart": 0.77,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.27
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 80,
+     "box": [
+      0.496,
+      0.494,
+      0.505,
+      0.515
+     ],
+     "pixelsOver12": 48,
+     "meanDifferenceOfThose": 22.7,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 47,
+     "itsBrightness": 24.6,
+     "behindIt": 41.7,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 100.7,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 20.6,
+      "aroundWithoutThePart": 30.1,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 3,
+      "meanDifferenceOfThoseUnderTheDot": 16.4,
+      "pixelsOver2BesideTheDot": 68,
+      "pixelsOver12BesideTheDot": 45,
+      "meanDifferenceOfThoseBesideTheDot": 23.1,
+      "pixelsOver12InRedGreenOrBlue": 80,
+      "meanGreatestDifferenceOfThoseInAColour": 78.6
+     },
+     "theChecksClock": 47.763,
+     "theMarksRed": {
+      "redPixels": 439,
+      "red": 105.2,
+      "green": 7.6,
+      "blue": 16.9,
+      "box": [
+       438,
+       265,
+       493,
+       287
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key5-stand-off-quest.png",
+      "out/play/buttons-J6-key5-stand-off-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 80,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 68,
+      "wanted": "34 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "45 pixels over 12 of 255, differing by 23.1 in the mean",
+      "underTheDot": "3 pixels over 12 of 255, differing by 16.4 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key5-lit-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"5\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 42,
+    "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "36 pixels over 12 of 255, differing by 31.8 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 16,
+     "itsOwnPixelsBesideTheDot": 26,
+     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 35.6 in the mean",
+     "underTheDot": "12 pixels over 12 of 255, differing by 24 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "42 pixels over 12 of 255 in red, green or blue, differing by 85.3 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "80 pixels over 12 of 255 in red, green or blue, differing by 94.2 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the dim half",
+     "theOtherIs": "the bright half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 198,
+      "red": 136.2,
+      "green": 30.8,
+      "blue": 34.4,
+      "box": [
+       450,
+       266,
+       489,
+       282
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 161,
+      "red": 250.7,
+      "green": 80.3,
+      "blue": 50.1,
+      "box": [
+       450,
+       266,
+       489,
+       282
+      ]
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the bright half",
+     "picturesAtSecondsAfterTheBreak": 3.75,
+     "itsOwnPixels": 42,
+     "wanted": "21 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "42 pixels over 12 of 255, differing by 70 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 26,
+      "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "26 pixels over 12 of 255, differing by 83.5 in the mean",
+      "underTheDot": "16 pixels over 12 of 255, differing by 48 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "42 pixels over 12 of 255 in red, green or blue, differing by 159.6 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.27
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 44,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.27
+      ],
+      "eye": 1.62,
+      "pitch": -0.344,
+      "metresFromTheEyesToThePart": 1.06,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.27
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.27
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 42,
+      "box": [
+       0.497,
+       0.496,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 42,
+      "meanDifferenceOfThose": 70,
+      "greatestDifference": 108.7,
+      "pixels16OrMore": 40,
+      "itsBrightness": 63.3,
+      "behindIt": 133.3,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 110.6,
+       "theDotsBrightnessWithoutThePart": 158.6,
+       "around": 78.4,
+       "aroundWithoutThePart": 104.2,
+       "pixelsOver2UnderTheDot": 16,
+       "pixelsOver12UnderTheDot": 16,
+       "meanDifferenceOfThoseUnderTheDot": 48,
+       "pixelsOver2BesideTheDot": 26,
+       "pixelsOver12BesideTheDot": 26,
+       "meanDifferenceOfThoseBesideTheDot": 83.5,
+       "pixelsOver12InRedGreenOrBlue": 42,
+       "meanGreatestDifferenceOfThoseInAColour": 159.6
+      },
+      "theChecksClock": 50.153,
+      "theMarksRed": {
+       "redPixels": 161,
+       "red": 250.7,
+       "green": 80.3,
+       "blue": 50.1,
+       "box": [
+        450,
+        266,
+        489,
+        282
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key5-1m-on-b-quest.png",
+       "out/play/buttons-J6-key5-1m-on-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 44,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.481,
+      "metresFromTheEyesToThePart": 0.77,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.262,
+       23.27
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 80,
+      "box": [
+       0.496,
+       0.494,
+       0.505,
+       0.515
+      ],
+      "pixelsOver12": 80,
+      "meanDifferenceOfThose": 78.2,
+      "greatestDifference": 109,
+      "pixels16OrMore": 80,
+      "itsBrightness": 42.6,
+      "behindIt": 120.8,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 117.1,
+       "theDotsBrightnessWithoutThePart": 156.6,
+       "around": 70.5,
+       "aroundWithoutThePart": 113.7,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 52.6,
+       "pixelsOver2BesideTheDot": 68,
+       "pixelsOver12BesideTheDot": 68,
+       "meanDifferenceOfThoseBesideTheDot": 82.7,
+       "pixelsOver12InRedGreenOrBlue": 80,
+       "meanGreatestDifferenceOfThoseInAColour": 183.1
+      },
+      "theChecksClock": 50.173,
+      "theMarksRed": {
+       "redPixels": 455,
+       "red": 234.9,
+       "green": 71.4,
+       "blue": 45.4,
+       "box": [
+        438,
+        265,
+        493,
+        287
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key5-stand-on-b-quest.png",
+       "out/play/buttons-J6-key5-stand-on-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 80,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 68,
+       "wanted": "34 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "68 pixels over 12 of 255, differing by 82.7 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 52.6 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.27
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.27
+     ],
+     "eye": 1.62,
+     "pitch": -0.344,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.27
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.27
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.3
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 42,
+     "box": [
+      0.497,
+      0.496,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 36,
+     "meanDifferenceOfThose": 31.8,
+     "greatestDifference": 43.6,
+     "pixels16OrMore": 36,
+     "itsBrightness": 55.9,
+     "behindIt": 84.3,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 106,
+      "theDotsBrightnessWithoutThePart": 125.8,
+      "around": 61.4,
+      "aroundWithoutThePart": 71.9,
+      "pixelsOver2UnderTheDot": 16,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 24,
+      "pixelsOver2BesideTheDot": 26,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 35.6,
+      "pixelsOver12InRedGreenOrBlue": 42,
+      "meanGreatestDifferenceOfThoseInAColour": 85.3
+     },
+     "theChecksClock": 48.403,
+     "theMarksRed": {
+      "redPixels": 198,
+      "red": 136.2,
+      "green": 30.8,
+      "blue": 34.4,
+      "box": [
+       450,
+       266,
+       489,
+       282
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key5-1m-on-quest.png",
+      "out/play/buttons-J6-key5-1m-on-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.481,
+     "metresFromTheEyesToThePart": 0.77,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.262,
+      23.27
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.5
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 80,
+     "box": [
+      0.496,
+      0.494,
+      0.505,
+      0.515
+     ],
+     "pixelsOver12": 68,
+     "meanDifferenceOfThose": 33,
+     "greatestDifference": 42.5,
+     "pixels16OrMore": 64,
+     "itsBrightness": 34,
+     "behindIt": 63.5,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 107.1,
+      "theDotsBrightnessWithoutThePart": 122.3,
+      "around": 33.1,
+      "aroundWithoutThePart": 49.6,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 20.2,
+      "pixelsOver2BesideTheDot": 68,
+      "pixelsOver12BesideTheDot": 56,
+      "meanDifferenceOfThoseBesideTheDot": 35.8,
+      "pixelsOver12InRedGreenOrBlue": 80,
+      "meanGreatestDifferenceOfThoseInAColour": 94.2
+     },
+     "theChecksClock": 48.423,
+     "theMarksRed": {
+      "redPixels": 366,
+      "red": 129.7,
+      "green": 24,
+      "blue": 30.2,
+      "box": [
+       439,
+       265,
+       493,
+       287
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key5-stand-on-quest.png",
+      "out/play/buttons-J6-key5-stand-on-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 80,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 68,
+      "wanted": "34 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "56 pixels over 12 of 255, differing by 35.8 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 20.2 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key9-dark-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"9\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 36,
+    "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "28 pixels over 12 of 255, differing by 19.8 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 12,
+     "itsOwnPixelsBesideTheDot": 24,
+     "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 20.5 in the mean",
+     "underTheDot": "4 pixels over 12 of 255, differing by 15.4 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "36 pixels over 12 of 255 in red, green or blue, differing by 81.9 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "72 pixels over 12 of 255 in red, green or blue, differing by 83.3 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 203,
+      "red": 104,
+      "green": 7.1,
+      "blue": 16.1,
+      "box": [
+       463,
+       259,
+       502,
+       274
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 0
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 3.25,
+     "itsOwnPixels": 36,
+     "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "36 pixels over 12 of 255, differing by 84.7 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 24,
+      "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "24 pixels over 12 of 255, differing by 97.7 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 58.8 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "36 pixels over 12 of 255 in red, green or blue, differing by 188.7 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.31
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.31
+      ],
+      "eye": 1.62,
+      "pitch": -0.365,
+      "metresFromTheEyesToThePart": 1.07,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.31
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.31
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 36,
+      "box": [
+       0.497,
+       0.498,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 36,
+      "meanDifferenceOfThose": 84.7,
+      "greatestDifference": 112.6,
+      "pixels16OrMore": 36,
+      "itsBrightness": 50.7,
+      "behindIt": 135.4,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 116.7,
+       "theDotsBrightnessWithoutThePart": 160.8,
+       "around": 80.3,
+       "aroundWithoutThePart": 108.2,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 58.8,
+       "pixelsOver2BesideTheDot": 24,
+       "pixelsOver12BesideTheDot": 24,
+       "meanDifferenceOfThoseBesideTheDot": 97.7,
+       "pixelsOver12InRedGreenOrBlue": 36,
+       "meanGreatestDifferenceOfThoseInAColour": 188.7
+      },
+      "theChecksClock": 49.533,
+      "theMarksRed": {
+       "redPixels": 0
+      },
+      "pictures": [
+       "out/play/buttons-J6-key9-1m-off-b-quest.png",
+       "out/play/buttons-J6-key9-1m-off-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.508,
+      "metresFromTheEyesToThePart": 0.79,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.31
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 72,
+      "box": [
+       0.496,
+       0.498,
+       0.504,
+       0.515
+      ],
+      "pixelsOver12": 72,
+      "meanDifferenceOfThose": 85.9,
+      "greatestDifference": 111.8,
+      "pixels16OrMore": 72,
+      "itsBrightness": 41,
+      "behindIt": 126.9,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 123.2,
+       "theDotsBrightnessWithoutThePart": 160.5,
+       "around": 70.5,
+       "aroundWithoutThePart": 110.9,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 49.7,
+       "pixelsOver2BesideTheDot": 60,
+       "pixelsOver12BesideTheDot": 60,
+       "meanDifferenceOfThoseBesideTheDot": 93.1,
+       "pixelsOver12InRedGreenOrBlue": 72,
+       "meanGreatestDifferenceOfThoseInAColour": 192.1
+      },
+      "theChecksClock": 49.553,
+      "theMarksRed": {
+       "redPixels": 53,
+       "red": 255,
+       "green": 84,
+       "blue": 59.2,
+       "box": [
+        457,
+        255,
+        510,
+        256
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key9-stand-off-b-quest.png",
+       "out/play/buttons-J6-key9-stand-off-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 72,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 60,
+       "wanted": "30 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "60 pixels over 12 of 255, differing by 93.1 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 49.7 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.31
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.31
+     ],
+     "eye": 1.62,
+     "pitch": -0.365,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.31
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.31
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.1
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 36,
+     "box": [
+      0.497,
+      0.498,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 28,
+     "meanDifferenceOfThose": 19.8,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 26,
+     "itsBrightness": 39.5,
+     "behindIt": 57.4,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 99.8,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 15.2,
+      "aroundWithoutThePart": 21.1,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 4,
+      "meanDifferenceOfThoseUnderTheDot": 15.4,
+      "pixelsOver2BesideTheDot": 24,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 20.5,
+      "pixelsOver12InRedGreenOrBlue": 36,
+      "meanGreatestDifferenceOfThoseInAColour": 81.9
+     },
+     "theChecksClock": 47.783,
+     "theMarksRed": {
+      "redPixels": 203,
+      "red": 104,
+      "green": 7.1,
+      "blue": 16.1,
+      "box": [
+       463,
+       259,
+       502,
+       274
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key9-1m-off-quest.png",
+      "out/play/buttons-J6-key9-1m-off-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.508,
+     "metresFromTheEyesToThePart": 0.79,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.31
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 72,
+     "box": [
+      0.496,
+      0.498,
+      0.504,
+      0.515
+     ],
+     "pixelsOver12": 51,
+     "meanDifferenceOfThose": 21.7,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 49,
+     "itsBrightness": 24.4,
+     "behindIt": 42.6,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 101.4,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 14.7,
+      "aroundWithoutThePart": 23.2,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 3,
+      "meanDifferenceOfThoseUnderTheDot": 16.4,
+      "pixelsOver2BesideTheDot": 60,
+      "pixelsOver12BesideTheDot": 48,
+      "meanDifferenceOfThoseBesideTheDot": 22,
+      "pixelsOver12InRedGreenOrBlue": 72,
+      "meanGreatestDifferenceOfThoseInAColour": 83.3
+     },
+     "theChecksClock": 47.803,
+     "theMarksRed": {
+      "redPixels": 465,
+      "red": 103.5,
+      "green": 7.6,
+      "blue": 17,
+      "box": [
+       457,
+       255,
+       511,
+       277
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key9-stand-off-quest.png",
+      "out/play/buttons-J6-key9-stand-off-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 72,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 60,
+      "wanted": "30 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "48 pixels over 12 of 255, differing by 22 in the mean",
+      "underTheDot": "3 pixels over 12 of 255, differing by 16.4 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-key9-lit-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"9\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 4,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 36,
+    "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "36 pixels over 12 of 255, differing by 26.1 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 12,
+     "itsOwnPixelsBesideTheDot": 24,
+     "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 29.8 in the mean",
+     "underTheDot": "12 pixels over 12 of 255, differing by 18.7 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "36 pixels over 12 of 255 in red, green or blue, differing by 92.9 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "72 pixels over 12 of 255 in red, green or blue, differing by 90.6 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 242,
+      "red": 115.1,
+      "green": 20.7,
+      "blue": 23.1,
+      "box": [
+       463,
+       259,
+       502,
+       274
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 0
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 2.25,
+     "itsOwnPixels": 36,
+     "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "36 pixels over 12 of 255, differing by 86.8 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 24,
+      "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "24 pixels over 12 of 255, differing by 99.7 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 61.2 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "36 pixels over 12 of 255 in red, green or blue, differing by 183.9 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.31
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 42.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.31
+      ],
+      "eye": 1.62,
+      "pitch": -0.365,
+      "metresFromTheEyesToThePart": 1.07,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.31
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.31
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 36,
+      "box": [
+       0.497,
+       0.498,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 36,
+      "meanDifferenceOfThose": 86.8,
+      "greatestDifference": 113.9,
+      "pixels16OrMore": 36,
+      "itsBrightness": 54.8,
+      "behindIt": 141.7,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 119,
+       "theDotsBrightnessWithoutThePart": 164.9,
+       "around": 97.7,
+       "aroundWithoutThePart": 126.1,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 61.2,
+       "pixelsOver2BesideTheDot": 24,
+       "pixelsOver12BesideTheDot": 24,
+       "meanDifferenceOfThoseBesideTheDot": 99.7,
+       "pixelsOver12InRedGreenOrBlue": 36,
+       "meanGreatestDifferenceOfThoseInAColour": 183.9
+      },
+      "theChecksClock": 48.443,
+      "theMarksRed": {
+       "redPixels": 0
+      },
+      "pictures": [
+       "out/play/buttons-J6-key9-1m-on-quest.png",
+       "out/play/buttons-J6-key9-1m-on-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 42.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.508,
+      "metresFromTheEyesToThePart": 0.79,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.31
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 72,
+      "box": [
+       0.496,
+       0.498,
+       0.504,
+       0.515
+      ],
+      "pixelsOver12": 72,
+      "meanDifferenceOfThose": 87.5,
+      "greatestDifference": 115.3,
+      "pixels16OrMore": 72,
+      "itsBrightness": 43.8,
+      "behindIt": 131.3,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 124.2,
+       "theDotsBrightnessWithoutThePart": 162.7,
+       "around": 77.3,
+       "aroundWithoutThePart": 118.6,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 51.3,
+       "pixelsOver2BesideTheDot": 60,
+       "pixelsOver12BesideTheDot": 60,
+       "meanDifferenceOfThoseBesideTheDot": 94.8,
+       "pixelsOver12InRedGreenOrBlue": 72,
+       "meanGreatestDifferenceOfThoseInAColour": 189.9
+      },
+      "theChecksClock": 48.463,
+      "theMarksRed": {
+       "redPixels": 15,
+       "red": 255,
+       "green": 84,
+       "blue": 59.8,
+       "box": [
+        458,
+        255,
+        473,
+        256
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-key9-stand-on-quest.png",
+       "out/play/buttons-J6-key9-stand-on-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 72,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 60,
+       "wanted": "30 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "60 pixels over 12 of 255, differing by 94.8 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 51.3 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.31
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.31
+     ],
+     "eye": 1.62,
+     "pitch": -0.365,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.31
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.31
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.3
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 36,
+     "box": [
+      0.497,
+      0.498,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 36,
+     "meanDifferenceOfThose": 26.1,
+     "greatestDifference": 34.3,
+     "pixels16OrMore": 36,
+     "itsBrightness": 43.4,
+     "behindIt": 69.5,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 103.1,
+      "theDotsBrightnessWithoutThePart": 117.1,
+      "around": 44.7,
+      "aroundWithoutThePart": 53.2,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 18.7,
+      "pixelsOver2BesideTheDot": 24,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 29.8,
+      "pixelsOver12InRedGreenOrBlue": 36,
+      "meanGreatestDifferenceOfThoseInAColour": 92.9
+     },
+     "theChecksClock": 50.193,
+     "theMarksRed": {
+      "redPixels": 242,
+      "red": 115.1,
+      "green": 20.7,
+      "blue": 23.1,
+      "box": [
+       463,
+       259,
+       502,
+       274
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key9-1m-on-b-quest.png",
+      "out/play/buttons-J6-key9-1m-on-b-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.508,
+     "metresFromTheEyesToThePart": 0.79,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.31
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.5
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 72,
+     "box": [
+      0.496,
+      0.498,
+      0.504,
+      0.515
+     ],
+     "pixelsOver12": 66,
+     "meanDifferenceOfThose": 24.5,
+     "greatestDifference": 31.1,
+     "pixels16OrMore": 49,
+     "itsBrightness": 27.5,
+     "behindIt": 50.6,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 103.3,
+      "theDotsBrightnessWithoutThePart": 113.3,
+      "around": 25.8,
+      "aroundWithoutThePart": 36.7,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 8,
+      "meanDifferenceOfThoseUnderTheDot": 16.7,
+      "pixelsOver2BesideTheDot": 60,
+      "pixelsOver12BesideTheDot": 58,
+      "meanDifferenceOfThoseBesideTheDot": 25.6,
+      "pixelsOver12InRedGreenOrBlue": 72,
+      "meanGreatestDifferenceOfThoseInAColour": 90.6
+     },
+     "theChecksClock": 50.213,
+     "theMarksRed": {
+      "redPixels": 503,
+      "red": 108.8,
+      "green": 13.6,
+      "blue": 19.8,
+      "box": [
+       457,
+       255,
+       511,
+       277
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-key9-stand-on-b-quest.png",
+      "out/play/buttons-J6-key9-stand-on-b-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 72,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 60,
+      "wanted": "30 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "58 pixels over 12 of 255, differing by 25.6 in the mean",
+      "underTheDot": "8 pixels over 12 of 255, differing by 16.7 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-enter-dark-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"enter\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 36,
+    "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "28 pixels over 12 of 255, differing by 19.8 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 12,
+     "itsOwnPixelsBesideTheDot": 24,
+     "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 20.5 in the mean",
+     "underTheDot": "4 pixels over 12 of 255, differing by 15.4 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "36 pixels over 12 of 255 in red, green or blue, differing by 81.9 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "73 pixels over 12 of 255 in red, green or blue, differing by 85.1 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 191,
+      "red": 105.5,
+      "green": 7.1,
+      "blue": 16.2,
+      "box": [
+       443,
+       259,
+       482,
+       274
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 0
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 3.25,
+     "itsOwnPixels": 36,
+     "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "36 pixels over 12 of 255, differing by 84.8 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 24,
+      "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "24 pixels over 12 of 255, differing by 97.8 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 58.8 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "36 pixels over 12 of 255 in red, green or blue, differing by 188.7 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.25
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.25
+      ],
+      "eye": 1.62,
+      "pitch": -0.365,
+      "metresFromTheEyesToThePart": 1.07,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.25
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.25
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 36,
+      "box": [
+       0.497,
+       0.498,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 36,
+      "meanDifferenceOfThose": 84.8,
+      "greatestDifference": 112.5,
+      "pixels16OrMore": 36,
+      "itsBrightness": 50.7,
+      "behindIt": 135.4,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 116.8,
+       "theDotsBrightnessWithoutThePart": 160.8,
+       "around": 73.1,
+       "aroundWithoutThePart": 101,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 58.8,
+       "pixelsOver2BesideTheDot": 24,
+       "pixelsOver12BesideTheDot": 24,
+       "meanDifferenceOfThoseBesideTheDot": 97.8,
+       "pixelsOver12InRedGreenOrBlue": 36,
+       "meanGreatestDifferenceOfThoseInAColour": 188.7
+      },
+      "theChecksClock": 49.573,
+      "theMarksRed": {
+       "redPixels": 0
+      },
+      "pictures": [
+       "out/play/buttons-J6-enter-1m-off-b-quest.png",
+       "out/play/buttons-J6-enter-1m-off-b-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 43.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.507,
+      "metresFromTheEyesToThePart": 0.79,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.25
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 73,
+      "box": [
+       0.496,
+       0.498,
+       0.505,
+       0.515
+      ],
+      "pixelsOver12": 73,
+      "meanDifferenceOfThose": 87.9,
+      "greatestDifference": 112.8,
+      "pixels16OrMore": 73,
+      "itsBrightness": 38.7,
+      "behindIt": 126.7,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 123.2,
+       "theDotsBrightnessWithoutThePart": 160.6,
+       "around": 66.4,
+       "aroundWithoutThePart": 109.6,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 49.9,
+       "pixelsOver2BesideTheDot": 61,
+       "pixelsOver12BesideTheDot": 61,
+       "meanDifferenceOfThoseBesideTheDot": 95.4,
+       "pixelsOver12InRedGreenOrBlue": 73,
+       "meanGreatestDifferenceOfThoseInAColour": 196.3
+      },
+      "theChecksClock": 49.593,
+      "theMarksRed": {
+       "redPixels": 73,
+       "red": 255,
+       "green": 84,
+       "blue": 59.2,
+       "box": [
+        429,
+        255,
+        483,
+        258
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-enter-stand-off-b-quest.png",
+       "out/play/buttons-J6-enter-stand-off-b-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 73,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 61,
+       "wanted": "31 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "61 pixels over 12 of 255, differing by 95.4 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 49.9 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.25
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.25
+     ],
+     "eye": 1.62,
+     "pitch": -0.365,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.25
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.25
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 36,
+     "box": [
+      0.497,
+      0.498,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 28,
+     "meanDifferenceOfThose": 19.8,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 26,
+     "itsBrightness": 39.5,
+     "behindIt": 57.4,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 99.8,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 12.8,
+      "aroundWithoutThePart": 18.6,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 4,
+      "meanDifferenceOfThoseUnderTheDot": 15.4,
+      "pixelsOver2BesideTheDot": 24,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 20.5,
+      "pixelsOver12InRedGreenOrBlue": 36,
+      "meanGreatestDifferenceOfThoseInAColour": 81.9
+     },
+     "theChecksClock": 47.823,
+     "theMarksRed": {
+      "redPixels": 191,
+      "red": 105.5,
+      "green": 7.1,
+      "blue": 16.2,
+      "box": [
+       443,
+       259,
+       482,
+       274
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-enter-1m-off-quest.png",
+      "out/play/buttons-J6-enter-1m-off-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.507,
+     "metresFromTheEyesToThePart": 0.79,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.25
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 73,
+     "box": [
+      0.496,
+      0.498,
+      0.505,
+      0.515
+     ],
+     "pixelsOver12": 54,
+     "meanDifferenceOfThose": 21.9,
+     "greatestDifference": 23.8,
+     "pixels16OrMore": 51,
+     "itsBrightness": 23.6,
+     "behindIt": 42.2,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 101.4,
+      "theDotsBrightnessWithoutThePart": 109.4,
+      "around": 13.7,
+      "aroundWithoutThePart": 22.8,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 3,
+      "meanDifferenceOfThoseUnderTheDot": 16.4,
+      "pixelsOver2BesideTheDot": 61,
+      "pixelsOver12BesideTheDot": 51,
+      "meanDifferenceOfThoseBesideTheDot": 22.2,
+      "pixelsOver12InRedGreenOrBlue": 73,
+      "meanGreatestDifferenceOfThoseInAColour": 85.1
+     },
+     "theChecksClock": 47.843,
+     "theMarksRed": {
+      "redPixels": 452,
+      "red": 104.9,
+      "green": 7.6,
+      "blue": 16.9,
+      "box": [
+       429,
+       255,
+       484,
+       278
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-enter-stand-off-quest.png",
+      "out/play/buttons-J6-enter-stand-off-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 73,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 61,
+      "wanted": "31 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "51 pixels over 12 of 255, differing by 22.2 in the mean",
+      "underTheDot": "3 pixels over 12 of 255, differing by 16.4 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
+  },
+  {
+   "kind": "buttons",
+   "id": "J6-enter-lit-1m",
+   "setting": "quest",
+   "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight on, the room as the night leaves it, the player 1 m in front of the key \"enter\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "PASS",
+   "measured": {
+    "seed": 11,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J6",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 4,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 75,
+      "drawn": true,
+      "at": [
+       0.22,
+       1.25,
+       23.3
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": true
+     }
+    ],
+    "itsOwnPixels": 36,
+    "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "36 pixels over 12 of 255, differing by 26.1 in the mean",
+    "madeOut": true,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 12,
+     "itsOwnPixelsBesideTheDot": 24,
+     "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "24 pixels over 12 of 255, differing by 29.8 in the mean",
+     "underTheDot": "12 pixels over 12 of 255, differing by 18.7 in the mean",
+     "madeOut": true
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "36 pixels over 12 of 255 in red, green or blue, differing by 92.9 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "73 pixels over 12 of 255 in red, green or blue, differing by 93 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 235,
+      "red": 111.7,
+      "green": 18.1,
+      "blue": 21.7,
+      "box": [
+       443,
+       259,
+       482,
+       274
+      ]
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 0
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.75,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": true,
+     "madeOutInTheOtherHalf": true,
+     "madeOutInBoth": true
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 2.25,
+     "itsOwnPixels": 36,
+     "wanted": "18 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "36 pixels over 12 of 255, differing by 86.8 in the mean",
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 24,
+      "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "24 pixels over 12 of 255, differing by 99.7 in the mean",
+      "underTheDot": "12 pixels over 12 of 255, differing by 61.1 in the mean",
+      "madeOut": true
+     },
+     "colourBesideBrightness": "36 pixels over 12 of 255 in red, green or blue, differing by 183.8 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       1.214,
+       23.25
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 42.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       1.21,
+       23.25
+      ],
+      "eye": 1.62,
+      "pitch": -0.365,
+      "metresFromTheEyesToThePart": 1.07,
+      "eyesAt": [
+       1.214,
+       1.62,
+       23.25
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.25
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 36,
+      "box": [
+       0.497,
+       0.498,
+       0.503,
+       0.509
+      ],
+      "pixelsOver12": 36,
+      "meanDifferenceOfThose": 86.8,
+      "greatestDifference": 113.9,
+      "pixels16OrMore": 36,
+      "itsBrightness": 54.9,
+      "behindIt": 141.7,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 119.1,
+       "theDotsBrightnessWithoutThePart": 164.9,
+       "around": 93.5,
+       "aroundWithoutThePart": 122,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 61.1,
+       "pixelsOver2BesideTheDot": 24,
+       "pixelsOver12BesideTheDot": 24,
+       "meanDifferenceOfThoseBesideTheDot": 99.7,
+       "pixelsOver12InRedGreenOrBlue": 36,
+       "meanGreatestDifferenceOfThoseInAColour": 183.8
+      },
+      "theChecksClock": 48.483,
+      "theMarksRed": {
+       "redPixels": 0
+      },
+      "pictures": [
+       "out/play/buttons-J6-enter-1m-on-quest.png",
+       "out/play/buttons-J6-enter-1m-on-without-quest.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       0.9,
+       23.3
+      ],
+      "free": true,
+      "room": "armour",
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 42.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": true,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "armour",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J6"
+      ],
+      "player": [
+       0.9,
+       23.3
+      ],
+      "eye": 1.62,
+      "pitch": -0.507,
+      "metresFromTheEyesToThePart": 0.79,
+      "eyesAt": [
+       0.9,
+       1.62,
+       23.3
+      ],
+      "partAt": [
+       0.214,
+       1.238,
+       23.25
+      ],
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 28.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 73,
+      "box": [
+       0.496,
+       0.498,
+       0.505,
+       0.515
+      ],
+      "pixelsOver12": 73,
+      "meanDifferenceOfThose": 89.8,
+      "greatestDifference": 116.1,
+      "pixels16OrMore": 73,
+      "itsBrightness": 41.8,
+      "behindIt": 131.6,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 124.4,
+       "theDotsBrightnessWithoutThePart": 163,
+       "around": 73.8,
+       "aroundWithoutThePart": 118,
+       "pixelsOver2UnderTheDot": 12,
+       "pixelsOver12UnderTheDot": 12,
+       "meanDifferenceOfThoseUnderTheDot": 51.5,
+       "pixelsOver2BesideTheDot": 61,
+       "pixelsOver12BesideTheDot": 61,
+       "meanDifferenceOfThoseBesideTheDot": 97.3,
+       "pixelsOver12InRedGreenOrBlue": 73,
+       "meanGreatestDifferenceOfThoseInAColour": 194
+      },
+      "theChecksClock": 48.503,
+      "theMarksRed": {
+       "redPixels": 47,
+       "red": 255,
+       "green": 84,
+       "blue": 59.4,
+       "box": [
+        429,
+        256,
+        472,
+        258
+       ]
+      },
+      "pictures": [
+       "out/play/buttons-J6-enter-stand-on-quest.png",
+       "out/play/buttons-J6-enter-stand-on-without-quest.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 73,
+      "madeOut": true,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 12,
+       "itsOwnPixelsBesideTheDot": 61,
+       "wanted": "31 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "61 pixels over 12 of 255, differing by 97.3 in the mean",
+       "underTheDot": "12 pixels over 12 of 255, differing by 51.5 in the mean",
+       "madeOut": true
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      1.214,
+      23.25
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      1.21,
+      23.25
+     ],
+     "eye": 1.62,
+     "pitch": -0.365,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      1.214,
+      1.62,
+      23.25
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.25
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.3
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 36,
+     "box": [
+      0.497,
+      0.498,
+      0.503,
+      0.509
+     ],
+     "pixelsOver12": 36,
+     "meanDifferenceOfThose": 26.1,
+     "greatestDifference": 34.3,
+     "pixels16OrMore": 36,
+     "itsBrightness": 43.4,
+     "behindIt": 69.5,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 103.1,
+      "theDotsBrightnessWithoutThePart": 117.1,
+      "around": 46.5,
+      "aroundWithoutThePart": 55,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 12,
+      "meanDifferenceOfThoseUnderTheDot": 18.7,
+      "pixelsOver2BesideTheDot": 24,
+      "pixelsOver12BesideTheDot": 24,
+      "meanDifferenceOfThoseBesideTheDot": 29.8,
+      "pixelsOver12InRedGreenOrBlue": 36,
+      "meanGreatestDifferenceOfThoseInAColour": 92.9
+     },
+     "theChecksClock": 50.233,
+     "theMarksRed": {
+      "redPixels": 235,
+      "red": 111.7,
+      "green": 18.1,
+      "blue": 21.7,
+      "box": [
+       443,
+       259,
+       482,
+       274
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-enter-1m-on-b-quest.png",
+      "out/play/buttons-J6-enter-1m-on-b-without-quest.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      0.9,
+      23.3
+     ],
+     "free": true,
+     "room": "armour",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": true,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "armour",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J6"
+     ],
+     "player": [
+      0.9,
+      23.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.507,
+     "metresFromTheEyesToThePart": 0.79,
+     "eyesAt": [
+      0.9,
+      1.62,
+      23.3
+     ],
+     "partAt": [
+      0.214,
+      1.238,
+      23.25
+     ],
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 28.5
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 73,
+     "box": [
+      0.496,
+      0.498,
+      0.505,
+      0.515
+     ],
+     "pixelsOver12": 66,
+     "meanDifferenceOfThose": 25.8,
+     "greatestDifference": 32,
+     "pixels16OrMore": 51,
+     "itsBrightness": 27.1,
+     "behindIt": 51,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 103.4,
+      "theDotsBrightnessWithoutThePart": 113.6,
+      "around": 25.7,
+      "aroundWithoutThePart": 37.5,
+      "pixelsOver2UnderTheDot": 12,
+      "pixelsOver12UnderTheDot": 8,
+      "meanDifferenceOfThoseUnderTheDot": 17,
+      "pixelsOver2BesideTheDot": 61,
+      "pixelsOver12BesideTheDot": 58,
+      "meanDifferenceOfThoseBesideTheDot": 27,
+      "pixelsOver12InRedGreenOrBlue": 73,
+      "meanGreatestDifferenceOfThoseInAColour": 93
+     },
+     "theChecksClock": 50.253,
+     "theMarksRed": {
+      "redPixels": 479,
+      "red": 106.3,
+      "green": 10.3,
+      "blue": 18.2,
+      "box": [
+       429,
+       255,
+       484,
+       278
+      ]
+     },
+     "pictures": [
+      "out/play/buttons-J6-enter-stand-on-b-quest.png",
+      "out/play/buttons-J6-enter-stand-on-b-without-quest.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 73,
+     "madeOut": true,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 12,
+      "itsOwnPixelsBesideTheDot": 61,
+      "wanted": "31 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "58 pixels over 12 of 255, differing by 27 in the mean",
+      "underTheDot": "8 pixels over 12 of 255, differing by 17 in the mean",
+      "madeOut": true
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "ad12804"
   }
  ],
  "run": {
@@ -153679,22 +156611,22 @@
    "setting": "quest",
    "look": "full, 960 by 540",
    "nights": {
-    "J1": 7
+    "J6": 11
    },
    "putSecondsAfterTheBreak": 1,
    "picturesOfEachRow": "two, a quarter of a second (and whole half seconds) of the check's clock apart: the two halves of the blink",
    "theSecondRound": {
-    "J1": {
-     "theFirstRoundBeganAt": 55.168,
-     "wantedFrom": 56.418,
-     "from": 56.418
+    "J6": {
+     "theFirstRoundBeganAt": 47.183,
+     "wantedFrom": 48.933,
+     "from": 48.933
     }
    },
    "errors": [],
    "measure": "mine, not the kit's: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part's own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean",
-   "commit": "3159230",
-   "pass": 9,
-   "fail": 15,
+   "commit": "ad12804",
+   "pass": 17,
+   "fail": 7,
    "notTested": 0,
    "inPart": true
   }
