@@ -29,6 +29,9 @@
 //   --per 3                     steps of the game with each picture asked for while a hand works (1 to 60)
 //   --head 1.7                  the height of the emulated head over the play space's floor, m
 //   --shot out/work/fix/x.jpg   also writes one picture a fault, both eyes side by side, with the fix half done
+//   --seat                      the visit starts seated (?xrseat=seated): with --head 1.2 the head is at a sitting height
+//   --arm 0.36                  a trial: J1's lever arm, m (the handle's way up is 1.53 times it)
+//   --boards                    with --shot: also writes each board's own drawing (the words before they are put in the room)
 //   --tell                      says on the way what was done (to stderr)
 //   --light left                the flashlight in the LEFT hand for the visit (?xrlight=left; the settings board's row): the right
 //                               controller then does everything the lines below call the left hand's, and the left controller what
@@ -77,12 +80,22 @@ const withHeadset = {
     const page = await browser.newPage(o);
     await page.addInitScript({ path: emulator });
     await page.addInitScript(() => { const d = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: true }); d.installRuntime({ forceInstall: true }); window.__headset = d; });
+    // --boards: every flat drawing the page makes for itself is kept by the page, so that a board's own drawing (the words before
+    // they are put in the room) can be written beside the picture, with the faces the page holds and each drawing's own face
+    if (a.boards) await page.addInitScript(() => {
+      const made = new Map(), get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { const g = get.call(this, kind, ...rest); if (kind === '2d' && g) made.set(this, g); return g; };
+      window.__fxBoards = () => ({
+        faces: [...document.fonts].map((f) => `${f.family} ${f.style} ${f.weight} ${f.status}`),
+        list: [...made].map(([c, g], i) => ({ i, w: c.width, h: c.height, font: g.font, align: g.textAlign, url: c.toDataURL('image/png') })),
+      });
+    });
     return page;
   },
 };
 let errors = [], stoppedAt = null;
 try {
-  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED, ...(OVER ? { xrlight: 'left' } : {}) }, size);
+  const opened = await openGame(withHeadset, site.url, { mode: 'live', seed: SEED, ...(OVER ? { xrlight: 'left' } : {}), ...(a.seat ? { xrseat: 'seated' } : {}) }, size);
   const page = opened.page; errors = opened.errors; out.commit = opened.info.commit;
   const xr = (f, arg) => page.evaluate(f, arg);
   const state = () => xr(() => window.__gameXR.state());
@@ -100,9 +113,14 @@ try {
   await installHand(page, HEAD, OVER);      // window.__fx: the emulated left hand (tools/xrfixdo.mjs)
 
   // ---- into the headset ----
+  if (a.seat) await headTo(0, HEAD, 0);      // a visit that starts seated takes its rise at the first picture: the head is at its height before it
   await page.click('#enter-vr');
   await page.waitForFunction(() => window.__gameXR.state().presenting, null, { timeout: 240000 });
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  // --arm: a trial of another length of J1's lever arm, here and in the page (the handle's way is read from the table each picture)
+  if (a.arm != null && XR.fix.jobs.J1) { XR.fix.jobs.J1.arm = +a.arm; await xr((v) => { window.__gameXR.numbers.fix.jobs.J1.arm = v; }, +a.arm); }
+  // where the left controller and the head are in the play space (the room of the player: its floor is the real floor)
+  const real = () => xr(() => { const d = window.__headset, c = d.controllers.left.position, h = d.position; return { hand: [c.x, c.y, c.z], head: [h.x, h.y, h.z], level: Math.hypot(c.x - h.x, c.z - h.z), line: Math.hypot(c.x - h.x, c.y - h.y, c.z - h.z) }; });
   await holdAt(10);
   await headTo(0, HEAD, 0);
   const startNight = async (length) => {
@@ -150,6 +168,10 @@ try {
     const file = path.resolve(ROOT, String(a.shot).replace(/(\.\w+)$/, `-${code}$1`));
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(shot.url.split(',')[1], 'base64'));
     rec.picture = { file: path.relative(ROOT, file), share: shot.share, worked: shot.worked };
+    if (shot.boards) {
+      rec.boards = { faces: shot.boards.faces, list: shot.boards.list.map((b) => { const f = file.replace(/(\.\w+)$/, `-board${b.i}.png`); fs.writeFileSync(f, Buffer.from(b.url.split(',')[1], 'base64')); return { file: path.relative(ROOT, f), w: b.w, h: b.h, font: b.font, align: b.align }; }) };
+      measure(`${code}: the boards' own drawings: ${rec.boards.list.map((b) => `${b.file} ${b.w}x${b.h} "${b.font}"`).join('; ')}; faces the page holds: ${rec.boards.faces.join(', ') || 'none'}`);
+    }
   };
 
   // ================= line 1: from the first touch to fixed =================
@@ -170,11 +192,14 @@ try {
       rec.closedAway = { held: carried.st.fix.pieces[code].held, worked: (await faultNow(code)).worked, holding: carried.st.game.holding };
       await button('left', 'squeeze', 0); await after(2);
       // the grip closes on the handle and the hand lifts with the lever until the rules have it fixed
-      const tGrip = await nightT();
+      const tGrip = await nightT(), real0 = await real();
       await button('left', 'squeeze', 1);
       const w = await work({ code, lead: 0.02, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? 0.5 : null, type: TYPE });
+      const real1 = await real(), seat = (await state()).settings?.seat ?? null;
       await button('left', 'squeeze', 0); const end = await after(2);
       const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tGrip : null;
+      rec.real = { down: real0, up: real1, seat, handle: { down: p0.handle.map(r3), up: w.st.fix.pieces[code].handle.map(r3) }, body: [r(s.game.x), r(s.game.z)] };
+      measure(`${code}: the hand's way in the player's own room${a.seat ? ' (seated' + (seat ? `: the view raised ${r(seat.by, 3)} m` : '') + ')' : ' (standing)'}, head ${r(real0.head[1], 2)} m over the real floor: the controller ${r(real0.hand[1], 3)} m over the floor at the grip and ${r(real1.hand[1], 3)} m when fixed (${r(real1.hand[1] - real0.hand[1], 3)} m up); level with the floor it is ${r(real0.level, 3)} m from the head at the grip and ${r(real1.level, 3)} m when fixed; in a straight line ${r(real0.line, 3)} and ${r(real1.line, 3)} m; the handle in the game ${r(p0.handle[1], 3)} to ${r(w.st.fix.pieces[code].handle[1], 3)} m over its floor`);
       rec.lift = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, farMost: w.farMost, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), shareAtEnd: end.fix.pieces[code].share, holding: end.game.holding };
       keep(code, rec, w.shot);
       const up = await wait(0.6);

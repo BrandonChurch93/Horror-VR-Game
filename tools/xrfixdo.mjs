@@ -156,7 +156,7 @@ export async function installHand(page, headY, over = false) {
           }
           { const b = st.intent?.beam?.from, g = st.fix.right?.grip; if (b && g) { beamMost = Math.max(beamMost, Math.hypot(b[0] - g[0], b[1] - g[1], b[2] - g[2])); beam0 ??= [...b]; beam1 = [...b]; } if (!st.game.torch) dark++; }      // the flashlight: how far its light starts from the right grip; pictures with it off
           if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
-          if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked };
+          if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked, ...(window.__fxBoards ? { boards: window.__fxBoards() } : {}) };      // with xrfix --boards: the boards' own drawings too
         }
         return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried };
       },
