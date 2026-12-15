@@ -76,6 +76,12 @@ const madeUp = () => {
   const twice = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0] }, { code: job.code, tell: [2, 1, 1], face: [1, 0] }] } }, [job.room], map, st.switchAt);
   const alone = ownThings({ [job.room]: { own_things: [{ code: job.code }] } }, [job.room], map, st.switchAt), al = alone.by.get(job.code);
   say('a fault named by its code alone is taken, with no tell-tale of the night\'s', alone.refused.length === 0 && !!al && al.tell === null && al.face === null, { code: job.code });
+  // R300: the field `move` of a fault's line (the parts the fix moves) passes, and a mistaken one is refused with the whole line
+  const mv = { body: 'breaker_lever', kind: 'turn', axis: 'x', from: 100, to: 0, grip: [0, -0.2758, 0.2314] };
+  const moves = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0], move: [mv] }] } }, [job.room], map, st.switchAt), ml = moves.by.get(job.code);
+  const wrong = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0], move: [{ ...mv, kind: 'spin' }] }] } }, [job.room], map, st.switchAt);
+  say('a fault\'s line with the field move (R300) is taken with its parts; one with a mistaken move is refused and the box stays',
+    moves.refused.length === 0 && ml?.move?.length === 1 && ml.move[0].name === `breaker_lever@${job.code}` && ml.move[0].lo === 0 && ml.move[0].hi === 1 && wrong.by.size === 0 && wrong.refused.length === 1, { part: ml?.move?.[0], refused: wrong.refused });
   say('a thing listed twice is taken once', twice.by.size === 1 && twice.refused.length === 1 && twice.by.get(job.code).tell[0] === 1);
 }
 
@@ -96,6 +102,10 @@ if (a.picture) {
       if (!(await P.within(() => window.__game.night().step >= 40, null, 30)).ok) throw new Error('the night did not come to step 40');
       // every number of the boxes: where each copy is, its colour, its glow
       const boxes = () => G(() => JSON.stringify(window.__game.boxes()));
+      // The page's own record (data/rooms.json: the dock lists J5 since its fold) is taken off first, so that the made-up record
+      // is tried against a night that leaves nothing to the rooms, and `taken off again` is that same night.
+      await G(() => window.__game.own(null));
+      await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const before = await boxes();
       const shot = async (name) => { await G(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.screenshot({ path: path.join(dir, `${tier}-${name}.png`) }); };
       await G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [sw.x, sw.y - 1.2, sw.x, sw.y]); await shot('switch-box');
