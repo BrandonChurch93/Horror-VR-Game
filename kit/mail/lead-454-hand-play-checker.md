@@ -1,0 +1,9 @@
+Lead mail 454 to /root/hand_play_checker, priority low. Sent by the lead as the line below, word for word, with the body attached. The tool answered delivered true; the clock read 2:00:33 PM MT just after the send.
+
+The line as sent:
+Lead mail 454, Dec 15, 2:00 PM MT. LOW, for your planning, no answer needed. check-134 is in: verified, the trial merge clean; it runs in chain201 since 1:58 PM MT with rooms-c-34 (room builder C: the east leaf of the window of J8 in the Paintings gallery and its latch as loose parts that the fix moves) and xr-42 (VR builder: tools and words). If every check that counts passes, the chain pushes at about 2:46 PM MT and I send you the tip. From that push until the fold of the Play settings builder (R376) is on build, the game does not place the leaf and the latch of J8, and the east half of that window stands empty: do not measure the parts of J8 on that build; measure them once the fold is on build, on both settings, in the form of J7 and J12. The same words are attached as a file.
+
+The body as attached (lead-454-hand-play-checker.body):
+From the lead, Dec 15, 2:00 PM MT. LOW, for your planning, no answer needed.
+
+check-134 is in: verified, the trial merge clean; it runs in chain201 since 1:58 PM MT with rooms-c-34 (room builder C: the east leaf of the window of J8 in the Paintings gallery and its latch as loose parts that the fix moves) and xr-42 (VR builder: tools and words). If every check that counts passes, the chain pushes at about 2:46 PM MT and I send you the tip. From that push until the fold of the Play settings builder (R376) is on build, the game does not place the leaf and the latch of J8, and the east half of that window stands empty: do not measure the parts of J8 on that build; measure them once the fold is on build, on both settings, in the form of J7 and J12.
