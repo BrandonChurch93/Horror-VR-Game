@@ -65,7 +65,11 @@ if (real) {
   line = { code: CODE, kind: 'fault', tell, face, move: [{ name: STAND[0], kind: 'turn', axis: [1, 0, 0], from: 100, to: 0, grip: [0, -0.2758, 0.2314], lo: 0, hi: 1 }] };
   say(`no line of ${CODE} with the field move and a body the build holds: a made-up line is tried, the lever's own numbers on the body ${STAND[0]}`, true, { roomsOwnLine: own ?? null, line });
 }
-record.line = { roomsOwn: real, line };
+// Is the room's line folded into data/rooms.json, which the page reads? Then the page shows the part by its own record and
+// this check puts no record on before it has looked (R318, the fold of the Play settings builder).
+const foldedLine = real ? ownThings(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rooms.json'), 'utf8')), [job.room], map, rules.stage.switchAt).by.get(CODE) : null;
+const folded = !!foldedLine?.move && JSON.stringify(foldedLine.move) === JSON.stringify(line.move);
+record.line = { roomsOwn: real, pagesOwnRecord: folded, line };
 const part = line.move[0];
 
 // the field in Node: what own.js takes and what it refuses
@@ -132,7 +136,9 @@ try {
   };
 
   // ---- 1. at the title, and in the night before the fault: the part is shown and stands at `to`
-  const set0 = await lines([line]);
+  if (folded) say(`the page's own record (data/rooms.json) lists ${CODE} with the parts of the room's line: the page leaves ${CODE} to the room and tells of its grip before this check has put any record on`,
+    page0.things.includes(CODE) && (await grips()).some((g) => g.body === part.name), { leftToTheRooms: page0.things, grips: (await grips()).map((g) => g.body) });
+  const set0 = folded ? page0 : await lines([line]);
   await pictures(3);
   const g0 = (await grips())[0], want0 = gripAt(part, part.to);
   say('at the title the part is shown and stands at `to`, its grip where this check\'s own sum has it', !!g0 && g0.body === part.name && g0.value === part.to && g0.progress === 1 && near(g0.at, want0) && (!real || (await shown(part.name)) === true),
@@ -230,5 +236,5 @@ finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
 fs.writeFileSync(path.join(ROOT, 'out/parts.json'), JSON.stringify(record, null, 1));
-console.log(`PARTS ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${real ? 'the room\'s own line' : 'a made-up line'}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/parts.json. Pictures: out/work/parts/.`);
+console.log(`PARTS ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${folded ? 'the page\'s own record' : real ? 'the room\'s own line, put on by the check' : 'a made-up line'}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/parts.json. Pictures: out/work/parts/.`);
 process.exit(pass ? 0 : 1);
