@@ -34,6 +34,13 @@
 //     while the fault is on, blinking once the work on it has begun, steady when it is done and while it is not on.
 //     The night shows the parts and poses them, leaves its box out and keeps the tell-tale (or none, by the code alone), and tells
 //     where each grip is in the world (things.grips(), src/game/things.js).
+//   { "code": "J1", "tell": [x, up, z], "face": [dx, dz], ..., "light": [x, up, z] }
+//     a fault that has a small light of its own while it is broken (R356, mail 385 of Dec 15: the faults named in
+//     config/rules.json stage.tellLight.codes; the breaker lever of the Plant room could not be found in the dark). Left out,
+//     the light stands stage.tellLight.out before the mark (`tell`), out into the room along `face`. `light` is for a room that
+//     wants it elsewhere, so that it falls on the part the hand takes: where it stands, in map metres as `tell` is written.
+//     On the line of a fault that is not named there it is kept and not used. A `light` that is not three numbers is refused
+//     with its line; on the line of a switch or a camera it is refused, on a hiding spot's or a noise maker's it is not read.
 //   { "code": "H7", "grip": [x, up, z] }
 //     a hiding spot whose room built what the hand takes at its edge (R353, R359: mail 392 of Dec 15). `grip` is where the hand
 //     takes it, in map metres as `tell` is written: x east, up from the floor, z south. The night keeps it as written in what
@@ -161,7 +168,10 @@ export function ownThings(rooms, loaded, map, switchAt) {
           const boot = bootOf(code, line.boot);
           if (typeof boot === 'string') { no(boot); continue; }
           if (boot && k.kind !== 'fault') { no('`boot` is for a fault'); continue; }
-          const more = { ...(move ? { move } : {}), ...(boot ? { boot } : {}) };
+          // where the small light of the fault stands (R356), when the room wants it elsewhere than before its mark: a fault's only
+          if (line.light !== undefined && k.kind !== 'fault') { no('`light` is for a fault'); continue; }
+          if (line.light !== undefined && !three(line.light)) { no('`light` is not three numbers: [x, up, z], where the small light of the fault stands, in map metres'); continue; }
+          const more = { ...(move ? { move } : {}), ...(boot ? { boot } : {}), ...(line.light ? { light: line.light.slice() } : {}) };
           // by the code alone: the room shows the state of the thing itself (the dome of J5); the night draws no box and no tell-tale
           if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null, ...more }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
           if (!three(line.tell)) { no('`tell` is missing: [x, up, z], where the tell-tale goes'); continue; }

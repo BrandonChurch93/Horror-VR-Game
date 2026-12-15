@@ -89,6 +89,13 @@ const madeUp = () => {
   say('a hiding spot\'s line with the field grip (R359) is taken with it as written; without it none is told; a grip that is not three numbers is refused with its line; on a noise maker\'s line it is not read',
     hg.refused.length === 0 && hl?.kind === 'hide' && JSON.stringify(hl.grip) === '[1.5,0.9,2.25]' && hn.refused.length === 0 && hn.by.get(hid.code)?.grip === undefined && hb.every((r) => r.by.size === 0 && r.refused.length === 1 && /grip/.test(r.refused[0].why))
     && ng.refused.length === 0 && ng.by.get(still.code)?.grip === undefined, { code: hid.code, grip: hl?.grip, refused: hb.map((r) => r.refused[0]?.why) });
+  // R356: the place of a fault's small light (`light`) is kept as written; one that is not three numbers, or on a line that is not a fault's, is refused with its line
+  const lg = ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0], light: [1.5, 1.3, 2.25] }] } }, [job.room], map, st.switchAt), ll = lg.by.get(job.code);
+  const lb = [[1, 2], [1, 2, 'x'], 'here', [1, NaN, 3], null].map((g) => ownThings({ [job.room]: { own_things: [{ code: job.code, tell: [1, 1, 1], face: [1, 0], light: g }] } }, [job.room], map, st.switchAt));
+  const lh = ownThings({ [hid.room]: { own_things: [{ code: hid.code, light: [1, 2, 3] }] } }, [hid.room], map, st.switchAt), ls = ownThings({ [still.room]: { own_things: [{ code: still.code, light: [1, 2, 3] }] } }, [still.room], map, st.switchAt);
+  say('a fault\'s line with the field light (R356) is taken with it as written; without it none is told; a light that is not three numbers is refused with its line; on a hiding spot\'s line it is not read',
+    lg.refused.length === 0 && JSON.stringify(ll?.light) === '[1.5,1.3,2.25]' && moves.by.get(job.code).light === undefined && lb.every((r) => r.by.size === 0 && r.refused.length === 1) && lh.refused.length === 0 && lh.by.get(hid.code)?.light === undefined,
+    { code: job.code, light: ll?.light, refused: lb.map((r) => r.refused[0]?.why), onAnotherLine: ls.refused[0]?.why ?? (ls.by.get(still.code)?.light === undefined ? 'not read' : 'kept') });
   say('a thing listed twice is taken once', twice.by.size === 1 && twice.refused.length === 1 && twice.by.get(job.code).tell[0] === 1);
 }
 
