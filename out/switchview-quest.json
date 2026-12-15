@@ -36,7 +36,7 @@
     "aColourAt250OrMoreIn100": 0.2
    },
    "on": {
-    "step": 26,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 150.2,
@@ -57,13 +57,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 6.28,
    "off": {
-    "step": 14,
+    "step": 13,
     "mean": 15.3,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.2
    },
    "on": {
-    "step": 30,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 153.1,
@@ -84,13 +84,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 5.22,
    "off": {
-    "step": 14,
+    "step": 17,
     "mean": 13.9,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.2
    },
    "on": {
-    "step": 30,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 146.6,
@@ -111,13 +111,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 5.04,
    "off": {
-    "step": 13,
+    "step": 17,
     "mean": 19.7,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.2
    },
    "on": {
-    "step": 27,
+    "step": 31,
     "flashlight": false,
     "lit": true,
     "mean": 162.5,
@@ -138,13 +138,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 5.22,
    "off": {
-    "step": 14,
+    "step": 13,
     "mean": 13.4,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.2
    },
    "on": {
-    "step": 26,
+    "step": 24,
     "flashlight": false,
     "lit": true,
     "mean": 135.3,
@@ -165,13 +165,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 2.17,
    "off": {
-    "step": 13,
+    "step": 16,
     "mean": 68.1,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0
    },
    "on": {
-    "step": 28,
+    "step": 31,
     "flashlight": false,
     "lit": true,
     "mean": 190.5,
@@ -192,13 +192,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 2.06,
    "off": {
-    "step": 17,
+    "step": 13,
     "mean": 16.5,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.7
    },
    "on": {
-    "step": 32,
+    "step": 28,
     "flashlight": false,
     "lit": true,
     "mean": 126.8,
@@ -219,13 +219,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 2.28,
    "off": {
-    "step": 14,
+    "step": 13,
     "mean": 13.5,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0
    },
    "on": {
-    "step": 30,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 149.4,
@@ -252,7 +252,7 @@
     "aColourAt250OrMoreIn100": 0
    },
    "on": {
-    "step": 26,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 190.4,
@@ -274,7 +274,7 @@
    "metresFromThePlateToTheNearestLamp": 7.25,
    "off": {
     "step": 13,
-    "mean": 24.6,
+    "mean": 24.7,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0
    },
@@ -282,7 +282,7 @@
     "step": 28,
     "flashlight": false,
     "lit": true,
-    "mean": 148.4,
+    "mean": 148.5,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0
    }
@@ -360,7 +360,7 @@
     "aColourAt250OrMoreIn100": 0
    },
    "on": {
-    "step": 27,
+    "step": 29,
     "flashlight": false,
     "lit": true,
     "mean": 182.4,
@@ -408,13 +408,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 3.23,
    "off": {
-    "step": 13,
+    "step": 15,
     "mean": 13.7,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0.7
    },
    "on": {
-    "step": 25,
+    "step": 27,
     "flashlight": false,
     "lit": true,
     "mean": 150.2,
@@ -435,13 +435,13 @@
    ],
    "metresFromThePlateToTheNearestLamp": 6.13,
    "off": {
-    "step": 17,
+    "step": 14,
     "mean": 14.2,
     "at250OrMoreIn100": 0,
     "aColourAt250OrMoreIn100": 0
    },
    "on": {
-    "step": 33,
+    "step": 30,
     "flashlight": false,
     "lit": true,
     "mean": 182.3,
@@ -468,13 +468,13 @@
   "litAt": "corridor switch 6",
   "lit": true,
   "off": {
-   "step": 17,
+   "step": 13,
    "mean": 14.2,
    "at250OrMoreIn100": 0,
    "aColourAt250OrMoreIn100": 0
   },
   "on": {
-   "step": 41,
+   "step": 36,
    "flashlight": false,
    "mean": 79.6,
    "at250OrMoreIn100": 0,
@@ -493,7 +493,7 @@
   {
    "check": "with the room light on and the flashlight off, no switch measured reads higher than the bar (193.8 of 255 on this setting)",
    "ok": true,
-   "means": "switch 1 150.2; switch 2 153.1; switch 3 146.6; switch 4 162.5; switch 5 135.3; switch 6 190.5; switch 7 126.8; switch 8 149.4; switch 9 190.4; switch 10 148.4; switch 11 190.4; switch 12 163.9; switch 13 182.4; switch 14 193.8; switch 15 150.2; switch 16 182.3"
+   "means": "switch 1 150.2; switch 2 153.1; switch 3 146.6; switch 4 162.5; switch 5 135.3; switch 6 190.5; switch 7 126.8; switch 8 149.4; switch 9 190.4; switch 10 148.5; switch 11 190.4; switch 12 163.9; switch 13 182.4; switch 14 193.8; switch 15 150.2; switch 16 182.3"
   },
   {
    "check": "from the corridor's measure point the light still reads as on (the mean rises by 10 or more and 25 in 100 of the view or more changes by more than 12)",
