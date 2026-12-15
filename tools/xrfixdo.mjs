@@ -56,6 +56,14 @@ export async function installHand(page, headY) {
     // where the hands took a wheel (degrees clockwise from its top): the left at 9 o'clock, the right at 3
     const TOOK = { left: -90, right: 90 };
     const LEAD = 6;       // degrees a following hand is ahead of a knob or a wheel
+    // a thing on a way of its own (a leaf, a thing that slides): the handle's place at a share of its way, from the 17 places the game gives
+    const wayAt = (t, share) => { const n = t.way.length - 1, k = Math.min(n, Math.max(0, share * n)), i = Math.min(n - 1, Math.floor(k)), f = k - i; return t.way[i].map((v, j) => v + (t.way[i + 1][j] - v) * f); };
+    const moves = (k) => k === 'leaf' || k === 'slide';
+    // a handset: the place at the ear the emulated hand holds it at (0.12 m to the left of the middle of the head, as one who looks at
+    // the wall has left), and the place a share of the way from one point to another
+    const earOf = (p, t) => [t.ear[0] - p.out[1] * 0.12, t.ear[1] - 0.03, t.ear[2] + p.out[0] * 0.12];
+    const between = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, k)));
+    const AHEAD = 0.34;   // the share of its way a hand with a handset is ahead of the count
     // The first touch of the part the count is in, as a player makes it. Says the state after it.
     // `touchedAt`: the night's clock at the touch (a grip: when it closes; a finger: when it sets out for the button)
     const touch = async (code) => {
@@ -63,6 +71,8 @@ export async function installHand(page, headY) {
       if (t.kind === 'lever') { await hand('grip', ...t.handle); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.state(); }
       if (t.kind === 'button') { window.__fx.touchedAt = clock(); return hand('tip', ...inFrom(p, t, 0.01)); }
       if (t.kind === 'knob') { rest = [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w]; await hand('grip', ...before(p, t.at, 0.03)); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.after(1); }
+      if (moves(t.kind)) { await hand('grip', ...t.handle); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.after(1); }
+      if (t.kind === 'handset') { await hand('grip', ...t.home); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.after(1); }
       await hand('grip', ...rim(p, t, TOOK.left)); await hand('right', ...rim(p, t, TOOK.right)); aim(...before(p, t.centre, -0.2));
       window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); CR.setButtonValueImmediate('squeeze', 1);
       return X.after(1);
@@ -85,9 +95,16 @@ export async function installHand(page, headY) {
         for (const [which, h] of [['grip', t.left], ['right', t.right]]) if (h.held) put(which, ...rim(p, t, h.at - h.travel + h.wanted + g * ahead));      // a hand that does not hold stays where it is
         aim(...before(p, t.centre, -0.2));
       }
+      // a leaf, a thing that slides: the grip `lead` m further along the way than the handle was drawn
+      else if (moves(t.kind)) put('grip', ...wayAt(t, Math.min(1, t.local + lead / t.length)));
+      // a handset: on the way to the ear, at the ear, on the way back to the hook, as the count's stage says, a third of the way ahead of it
+      else if (t.kind === 'handset' && t.held && t.ear) {
+        const ear = earOf(p, t);
+        put('grip', ...(t.stage === 'listen' ? ear : t.stage === 'lift' ? between(t.home, ear, (t.want ?? 0) + AHEAD) : between(ear, t.home, (t.want ?? 0) + AHEAD)));
+      }
     };
     window.__fx = {
-      fault, piece, part, put, hand, lit, inFrom, before, roll, rim, aim, touch, release, TOOK, LEAD,
+      fault, piece, part, put, hand, lit, inFrom, before, roll, rim, aim, touch, release, TOOK, LEAD, wayAt, earOf,
       touched: () => window.__fx.touchedAt,
       // the right hand, held low at the right, points the flashlight at a point of the world, so that the piece is seen in the picture
       light: (x, y, z) => { CR.position.set(0.24, headY - 0.42, -0.26); aim(x, y, z); },
@@ -105,11 +122,13 @@ export async function installHand(page, headY) {
       //   buttons: the tip of the first finger is put `depth` m into the lit button, as it was lit in the picture before
       //   a knob: the grip stays at it and the hand is turned as far as the knob has come since it was taken, and `ahead` degrees more
       //   a wheel: each hand goes round the rim as far as the wheel has come since it took it, and `ahead` degrees more
+      //   a leaf, a thing that slides: the grip is put `lead` m further along the handle's way than the handle was drawn in the picture before
+      //   a handset: the grip is put on the way from the hook to the ear, at the ear, or on the way back, as the count's stage says
       //   when the count goes over into a part of another kind (a button, then a dial), the hand lets go and takes the new part
       //   follow false: the hands stay where they are
       work: async ({ code, lead = 0.02, depth = 0.01, ahead = LEAD, follow: go = true, most, upTo, shotAt, type }) => {
         let st = X.state(), f = fault(code), shot = null; const end = st.step + most, t0 = window.__game.night().t;
-        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null; const lits = [], took = [];
+        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [];
         while (st.step < end && st.phase === 'night' && f && f.fixedAt < 0 && !(upTo != null && f.worked >= upTo - 1e-9)) {
           const p = piece(code, st);
           if (go && p.turn !== turnWas && turnWas >= 0 && p.turn >= 0) {
@@ -126,11 +145,17 @@ export async function installHand(page, headY) {
           // a knob: the hand turns about the middle of its own grip, as a wrist does: the controller's place is put right for the turn it now has
           if (go && t.kind === 'knob' && st.fix.hand) { const w = before(q, t.at, 0.03), g = st.fix.hand.grip; off.grip = off.grip.map((v, i) => v + g[i] - w[i]); }
           if (t.turned != null) rolled = Math.abs(t.turned) > Math.abs(rolled) ? t.turned : rolled;
+          // a handset: the stages in which the hand's doing counted, in their order; how near the head the hand came; how far from its hook the handset was drawn
+          if (t.kind === 'handset') {
+            if (st.intent?.use && !stages.includes(t.stage)) stages.push(t.stage);
+            if (t.held && t.toEar != null) earLeast = earLeast == null ? t.toEar : Math.min(earLeast, t.toEar);
+            carried = Math.max(carried, Math.hypot(t.at[0] - t.home[0], t.at[1] - t.home[1], t.at[2] - t.home[2]));
+          }
           { const b = st.intent?.beam?.from, g = st.fix.right?.grip; if (b && g) { beamMost = Math.max(beamMost, Math.hypot(b[0] - g[0], b[1] - g[1], b[2] - g[2])); beam0 ??= [...b]; beam1 = [...b]; } if (!st.game.torch) dark++; }      // the flashlight: how far its light starts from the right grip; pictures with it off
           if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
           if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked };
         }
-        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1 };
+        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried };
       },
       // The whole fix as a player has to do it, whatever the kind (tools/xrhands.mjs: one of the twelve). `spare`: seconds over
       // the fault's own before it gives up. Says: fixed, the seconds from the first touch to fixed, how far out the hand was held

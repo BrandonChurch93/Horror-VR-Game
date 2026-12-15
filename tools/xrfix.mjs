@@ -1,7 +1,8 @@
 // node tools/xrfix.mjs        (npm run xrfix once the lead has put the script into package.json, R304)
 // A fix done by the hand itself, on the emulated Meta Quest 3 (iwer), end to end, for every fault of the table `fix.jobs` in
 // src/xr/numbers.js (src/xr/fix.js; the lead's mails 248 and 249 of Dec 14). A lever is gripped and lifted (J1); a button is
-// pushed in with the first finger and held, several in turn (J5, J10, J11, J6).
+// pushed in with the first finger and held, several in turn (J5, J10, J11, J6); a tap, a dial and a wheel are gripped and
+// turned (J12, J3, J4); a handset is taken to the ear and hung up (J2); a leaf is swung, a rail pulled, a plug drawn (J7, J8, J9).
 //
 // The rules are not touched and not asked to change: the nights are the game's own, with every fault told to break in the
 // first seconds and no creature awake (as tools/xrhands.mjs does), and the seconds are the rules' own clock (the night's `t`).
@@ -124,7 +125,7 @@ try {
   const litOf = (p) => p.buttons[Math.max(0, p.turn)];
   const inFrom = (p, b, depth, aside = 0) => [b.face[0] - p.out[0] * depth + p.out[1] * aside, b.face[1], b.face[2] - p.out[1] * depth - p.out[0] * aside];
   // the point of a piece that the head tips to and the flashlight is pointed at
-  const mark = (code, p) => { const t = p.parts[Math.max(0, p.turn)]; return t.kind === 'lever' ? [t.handle[0], XR.fix.jobs[code].height, t.handle[2]] : t.face ?? t.at ?? t.centre; };
+  const mark = (code, p) => { const t = p.parts[Math.max(0, p.turn)]; return t.kind === 'lever' ? [t.handle[0], XR.fix.jobs[code].height, t.handle[2]] : t.face ?? t.at ?? t.centre ?? t.handle; };
   // a point `d` m out from the wall in front of a point of a piece, and a point of a wheel's rim `deg` degrees clockwise from its top
   const outFrom = (p, at, d) => [at[0] + p.out[0] * d, at[1], at[2] + p.out[1] * d];
   const rimAt = (p, w, deg) => { const q = (deg * Math.PI) / 180; return [w.centre[0] + p.out[1] * Math.sin(q) * w.r, w.centre[1] + Math.cos(q) * w.r, w.centre[2] - p.out[0] * Math.sin(q) * w.r]; };
@@ -332,6 +333,89 @@ try {
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first push to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second; the hand's way from the button to the ${nm} is in it); the parts lit and worked in this order: ${w.lits.map((v) => v + 1).join(', ')}; the hand took the ${nm} when ${w.took[0] ? r(w.took[0].worked, 2) : '?'} s were worked, and turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(knob.sweep)}; `
         + `before the push, the left trigger held 1 s with the finger in front of the button: ${rec.trigger.worked} s worked; the grip closed on the ${nm} while the button was lit: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix, the cap out again; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
         `the button's part is the first ${r(first.to * mapJob.secs, 2)} s of the count, the ${nm}'s the rest; emulated hand, ${PER} steps of the game a picture`);
+      return took;
+    },
+
+    // things the left grip takes and moves, one after the other (a leaf swung, a key turned; a rail pulled, a latch pushed; a door opened, a plug pulled)
+    moves: async ({ code, spec, mapJob, rec, name, s }) => {
+      const p0 = s.fix.pieces[code], n = p0.parts.length, first = p0.parts[0], S = mapJob.secs;
+      const grab = (p, t) => (t.kind === 'knob' ? outFrom(p, t.at, 0.03) : t.handle), nm = (i) => spec.parts[i].name;
+      rec.down = { parts: p0.parts.map((t) => ({ kind: t.kind, at: grab(p0, t).map(r3), local: t.local, angle: t.angle ?? null })), broken: p0.broken, shown: s.fix.shown };
+      // the hand at the first thing's handle, open: nothing. Then the trigger held there for a second: nothing
+      const g0 = grab(p0, first);
+      let q = await fx('hand', 'grip', ...g0);
+      rec.far0 = q.fix.pieces[code].parts[0].far;
+      await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
+      rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null };
+      // the grip closed 0.3 m over the handle, then brought to it still closed: it does not take hold
+      await fx('hand', 'grip', g0[0], g0[1] + 0.3, g0[2]);
+      await button('left', 'squeeze', 1); await after(2);
+      await fx('hand', 'grip', ...g0);
+      const carried = await wait(0.5);
+      rec.closedAway = { held: carried.st.fix.pieces[code].parts[0].held, worked: (await faultNow(code)).worked, holding: carried.st.game.holding };
+      await button('left', 'squeeze', 0); await after(2);
+      // the grip closed on the last thing while the count is still in the first: no hold, nothing counted
+      await fx('hand', 'grip', ...grab(p0, p0.parts[n - 1]));
+      await button('left', 'squeeze', 1); const early = await wait(0.5);
+      rec.early = { held: early.st.fix.pieces[code].parts[n - 1].held, worked: (await faultNow(code)).worked, use: early.st.intent?.use ?? null, holding: early.st.game.holding };
+      await button('left', 'squeeze', 0); await after(2);
+      // the grip closes on each thing in its turn and the hand takes it along its way until the rules have the fault fixed
+      await fx('touch', code); const tGrip = await touched();
+      const w = await work({ code, most: (S + 20) * 60, shotAt: a.shot ? first.to / 2 : null, type: TYPE });
+      const end = await fx('release', code, p0.parts[n - 1].kind); await after(1);
+      const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tGrip : null;
+      rec.done = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, lits: w.lits, went: w.took, rolled: w.rolled, farMost: w.farMost, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      keep(code, rec, w.shot);
+      const up = await wait(0.6), pu = up.st.fix.pieces[code];
+      rec.up = { broken: pu.broken, parts: pu.parts.map((t) => ({ at: grab(pu, t).map(r3), local: t.local, angle: t.angle ?? null })) };
+      const wentOf = (i) => { const a0 = rec.down.parts[i], a1 = rec.up.parts[i]; return Math.hypot(a1.at[0] - a0.at[0], a1.at[1] - a0.at[1], a1.at[2] - a0.at[2]); };
+      const most = S + 0.5 + 0.5 * (n - 1);          // the hand's way from one thing to the next is in it
+      const ok = took !== null && took >= S - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held
+        && rec.early.worked === 0 && rec.early.held === false && rec.early.use === false
+        && w.lits.length === n && w.lits.every((v, i) => v === i) && w.took.length === n - 1 && rec.done.moved < 1e-6 && rec.done.holding < 0
+        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.down.parts.every((t) => t.local === 0) && rec.up.parts.every((t) => t.local === 1) && rec.up.broken === false
+        && p0.parts.every((t, i) => (t.kind === 'knob' ? Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle - t.sweep) < 0.01 : wentOf(i) > 0.05));
+      const told = p0.parts.map((t, i) => (t.kind === 'knob' ? `the ${nm(i)} turned ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees (the hand ${r(Math.abs(w.rolled))})`
+        : t.kind === 'leaf' ? `the ${nm(i)} swung ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees, its handle ${cm(wentOf(i))} cm straight across` : `the ${nm(i)} went ${cm(wentOf(i))} cm`)).join(', then ');
+      say(ok, `${name}: the left grip takes ${n > 1 ? 'each thing in its turn' : 'the thing'} and moves it, and the rules have it fixed`,
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first grip to fixed`}, beside the rules' ${S} s for this fault (the rules count four times a second; the hand's way from one thing to the next is in it); the things lit and worked in this order: ${w.lits.map((v) => v + 1).join(', ')}; ${told}; `
+        + `the grip ${cm(rec.far0)} cm from the first handle when it closed, never more than ${cm(w.farMost)} cm from a handle while it held; ${w.took.map((k) => `the hand took the ${nm(k.part)} when ${r(k.worked, 2)} s were worked`).join('; ')}; `
+        + `before the grip, the left trigger held 1 s with the hand at the ${nm(0)}: ${rec.trigger.worked} s worked; a grip closed 0.3 m over the handle and brought to it closed: ${rec.closedAway.worked} s worked; the grip closed on the ${nm(n - 1)} while the ${nm(0)} was lit: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
+        `${p0.parts.map((t, i) => `the ${nm(i)}'s part ends at ${r(t.to * S, 2)} s of the count`).join(', ')}; the hand may be ${cm(XR.fix.slack)} cm behind a handle; emulated hand, ${PER} steps of the game a picture`);
+      return took;
+    },
+    // a handset: taken from its hook, to the ear, held there, hung up
+    handset: async ({ code, spec, mapJob, rec, name, s }) => {
+      const p0 = s.fix.pieces[code], S = mapJob.secs, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      rec.down = { home: p0.home.map(r3), at: p0.at.map(r3), stage: p0.stage, broken: p0.broken, shown: s.fix.shown };
+      // the hand at the handset, open: nothing. Then the trigger held there for a second: nothing
+      let q = await fx('hand', 'grip', ...p0.home);
+      rec.far0 = q.fix.pieces[code].far;
+      await button('left', 'trigger', 1); const tr = await wait(1); await button('left', 'trigger', 0); await after(1);
+      rec.trigger = { held: 1, worked: (await faultNow(code)).worked, use: tr.st.intent?.use ?? null };
+      // the grip closed 0.3 m out from the handset, then brought to it still closed: it does not take it
+      await fx('hand', 'grip', ...outFrom(p0, p0.home, 0.3));
+      await button('left', 'squeeze', 1); await after(2);
+      await fx('hand', 'grip', ...p0.home);
+      const carried = await wait(0.5);
+      rec.closedAway = { held: carried.st.fix.pieces[code].held, worked: (await faultNow(code)).worked, holding: carried.st.game.holding };
+      await button('left', 'squeeze', 0); await after(2);
+      // the grip closes on the handset; the hand takes it to the ear, holds it there, and hangs it up, until the rules have the fault fixed
+      await fx('touch', code); const tGrip = await touched();
+      const w = await work({ code, most: (S + 20) * 60, shotAt: a.shot ? 0.05 : null, type: TYPE });      // the picture: on the way up, while the hand with the handset is still before the eyes
+      const end = await fx('release', code, 'handset'); await after(1);
+      const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tGrip : null;
+      rec.done = { gripAt: tGrip, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, stages: w.stages, earLeast: w.earLeast, carried: w.carried, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      keep(code, rec, w.shot);
+      const up = await wait(0.6), pu = up.st.fix.pieces[code];
+      rec.up = { broken: pu.broken, held: pu.held, fromHook: far(pu.at, pu.home) };
+      const ok = took !== null && took >= S - 1e-6 && took <= S + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held
+        && w.stages.join(',') === 'lift,listen,back' && w.earLeast !== null && w.earLeast <= XR.fix.ear && w.carried > 0.3 && rec.done.moved < 1e-6 && rec.done.holding < 0
+        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.down.stage === 'lift' && rec.up.broken === false && rec.up.held === false && rec.up.fromHook < 1e-6;
+      say(ok, `${name}: the left grip takes the handset to the ear, holds it there and hangs it up, and the rules have it fixed`,
+        `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${S} s for this fault (the rules count four times a second); the stages in which the hand's doing counted, in their order: ${w.stages.join(', ')}; the hand came within ${cm(w.earLeast ?? 0)} cm of the middle of the head (the ear: within ${cm(XR.fix.ear)} cm), and the handset was drawn with it up to ${cm(w.carried)} cm from its hook; `
+        + `the grip ${cm(rec.far0)} cm from the handset when it closed; before the grip, the left trigger held 1 s with the hand at the handset: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the handset closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; after the fix the handset is on its hook; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
+        `lifting is the first ${r(spec.lift * S, 2)} s of the count, listening to ${r(spec.back * S, 2)} s, hanging up the rest; emulated hand, held ${cm(0.12)} cm beside the middle of the head, ${PER} steps of the game a picture`);
       return took;
     },
   };
@@ -580,6 +664,98 @@ try {
         + `the ${nm} taken once more and turned on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
         `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit`);
     },
+
+    moves: async ({ code, spec, mapJob, rec, name, s }) => {
+      const stop = {}, S = mapJob.secs, p0 = s.fix.pieces[code], n = p0.parts.length, firstSecs = p0.parts[0].to * S, nm = (i) => spec.parts[i].name;
+      const now = async () => (await state()).fix.pieces[code], live = (p) => p.parts[Math.max(0, p.turn)], grab = (p, t) => (t.kind === 'knob' ? outFrom(p, t.at, 0.03) : t.handle);
+      // (a) the first thing taken and moved for a while, then the grip opens
+      await fx('touch', code);
+      let part = await work({ code, most: 600, upTo: Math.min(1, Math.round(firstSecs * 3) / 4) });
+      await fx('release', code, live(part.st.fix.pieces[code]).kind);
+      let was = await faultNow(code), rest = await wait(2);
+      stop.open = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, use: rest.st.intent?.use, local: rest.st.fix.pieces[code].parts[0].local, held: rest.st.fix.pieces[code].parts[0].held };
+      // (b) taken again, and at once the hand is 0.4 m under the handle with the grip still closed
+      await fx('touch', code);
+      let pn = await now(), h = grab(pn, live(pn));
+      await fx('put', 'grip', h[0], h[1] - 0.4, h[2]); await after(2);
+      was = await faultNow(code); rest = await wait(2);
+      stop.away = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, by: 0.4, grip: rest.st.wish.grab, use: rest.st.intent?.use, held: live(rest.st.fix.pieces[code]).held };
+      await button('left', 'squeeze', 0); await after(1);
+      // (c) taken again, and the hand kept still with the grip closed
+      was = await faultNow(code);
+      await fx('touch', code);
+      part = await work({ code, follow: false, most: 180 });
+      const still = await faultNow(code);
+      rest = await wait(1);
+      stop.still = { workedBefore: was.worked, workedAfter3s: still.worked, workedAfter4s: (await faultNow(code)).worked, use: rest.st.intent?.use };
+      await button('left', 'squeeze', 0); await after(1);
+      // (d) taken once more and moved to the end, each thing that is left in its turn
+      was = await faultNow(code);
+      await fx('touch', code); const tAgain = await touched();
+      part = await work({ code, most: (S + 20) * 60 });
+      await fx('release', code, p0.parts[n - 1].kind);
+      const fin = await faultNow(code);
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, went: part.took.length };
+      rec.stop = stop;
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - Math.min(1, stop.open.workedBefore / firstSecs)) < 1e-6
+        && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
+        && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
+        && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5 + 0.5 * stop.end.went;
+      say(ok, `${name}: the fix stops when the hand lets go`,
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} still at ${r(stop.open.local * 100)} % of its way; `
+        + `taken again, then the hand ${stop.away.by} m under the handle with the grip still closed: ${stop.away.workedBefore} s worked then, ${stop.away.workedAfter} s ${stop.away.waited} s later; `
+        + `taken again and the hand kept still, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s, ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
+        + `taken once more and moved on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s; the hand went on to another thing ${stop.end.went} time${stop.end.went === 1 ? '' : 's'})` : 'NOT fixed'}`,
+        'the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind');
+    },
+    handset: async ({ code, mapJob, rec, name, s }) => {
+      const stop = {}, S = mapJob.secs, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      const now = async () => (await state()).fix.pieces[code];
+      // (a) taken from its hook and not lifted: the hand stays at the hook, grip closed
+      let was = await faultNow(code);
+      await fx('touch', code);
+      let part = await work({ code, follow: false, most: 120 });
+      stop.kept = { workedBefore: was.worked, workedAfter2s: (await faultNow(code)).worked, use: part.st.intent?.use, held: part.st.fix.pieces[code].held };
+      // (b) from there to the ear, and held there to 2 s of work; then the grip opens
+      part = await work({ code, most: (S + 20) * 60, upTo: 2 });
+      const stageWas = part.st.fix.pieces[code].stage, carriedTo = part.carried;
+      await fx('release', code, 'handset');
+      was = await faultNow(code); let rest = await wait(2);
+      stop.open = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, use: rest.st.intent?.use, stage: stageWas, carried: carriedTo, fromHook: far(rest.st.fix.pieces[code].at, rest.st.fix.pieces[code].home), held: rest.st.fix.pieces[code].held };
+      // (c) taken again from the hook, to the ear, on to 2.5 s; then the hand 0.5 m under the ear with the grip still closed
+      await fx('touch', code);
+      part = await work({ code, most: (S + 20) * 60, upTo: 2.5 });
+      let pn = await now(), ear = await xr(([c]) => { const st = window.__gameXR.state(), p = st.fix.pieces[c]; return window.__fx.earOf(p, p); }, [code]);
+      await fx('put', 'grip', ear[0], ear[1] - 0.5, ear[2]); await after(2);
+      was = await faultNow(code); rest = await wait(2);
+      stop.away = { workedBefore: was.worked, workedAfter: (await faultNow(code)).worked, waited: 2, by: 0.5, use: rest.st.intent?.use, held: rest.st.fix.pieces[code].held, toEar: rest.st.fix.pieces[code].toEar };
+      // (d) back to the ear and on to 3 s, where the listening is done; then the hand stays at the ear and does not hang up
+      part = await work({ code, most: (S + 20) * 60, upTo: 3 });
+      was = await faultNow(code);
+      part = await work({ code, follow: false, most: 180 });
+      const still = await faultNow(code);
+      rest = await wait(1);
+      stop.still = { workedBefore: was.worked, workedAfter3s: still.worked, workedAfter4s: (await faultNow(code)).worked, use: rest.st.intent?.use, stage: rest.st.fix.pieces[code].stage };
+      // (e) and it is hung up
+      was = await faultNow(code); const tAgain = await nightT();
+      part = await work({ code, most: (S + 20) * 60 });
+      await fx('release', code, 'handset');
+      const fin = await faultNow(code); pn = await now();
+      stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null };
+      rec.stop = stop;
+      const ok = stop.kept.workedAfter2s - stop.kept.workedBefore <= 0.5 + 1e-9 && stop.kept.use === false && stop.kept.held === true
+        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && stop.open.stage === 'listen' && stop.open.fromHook < 1e-6
+        && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === true
+        && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.5 + 1e-9 && stop.still.use === false && stop.still.stage === 'back'
+        && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
+      say(ok, `${name}: the fix stops when the hand lets go, or does not do what the count is at`,
+        `taken from its hook and kept there, grip closed: ${r(stop.kept.workedAfter2s - stop.kept.workedBefore, 2)} s worked in 2 s; `
+        + `then to the ear and held there to ${stop.open.workedBefore} s of work, and the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the handset back on its hook (it had been ${cm(stop.open.carried)} cm from it); `
+        + `taken again, to the ear, to ${stop.away.workedBefore} s, then the hand ${stop.away.by} m under the ear with the grip still closed (${cm(stop.away.toEar ?? 0)} cm from the head): ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
+        + `back at the ear to ${stop.still.workedBefore} s, where the listening is done, and kept at the ear: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s, ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
+        + `then hung up: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
+        'the rules keep the seconds already worked; a handset let go is back on its hook at once');
+    },
   };
 
   // one night, one line for each fault of the table
@@ -629,9 +805,11 @@ for (const [code, rec] of Object.entries(out.jobs)) {
   if (rec.down?.face) measure(`${code}: the middle of the face of the ${rec.down.buttons > 1 ? 'first button' : 'button'} is at ${rec.down.face.join(', ')} (map x, m over the floor, map y), ${r(rec.down.face[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
   if (rec.down?.knob) measure(`${code}: the middle of the ${XR.fix.jobs[code].name ?? XR.fix.jobs[code].parts?.find((q) => q.kind === 'knob')?.name ?? 'knob'} is at ${rec.down.knob.join(', ')} (map x, m over the floor, map y), ${r(rec.down.knob[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
   if (rec.down?.centre) measure(`${code}: the wheel's hub is at ${rec.down.centre.join(', ')} (map x, m over the floor, map y), ${r(rec.down.centre[1], 2)} m up, its rim ${r(rec.down.r, 2)} m from it; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
+  if (typeof rec.down?.parts?.[0] === 'object') measure(`${code}: ${rec.down.parts.map((t, i) => `the ${XR.fix.jobs[code].parts[i].name ?? t.kind} is taken at ${t.at.join(', ')}`).join('; ')} (map x, m over the floor, map y) when the fault is broken; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
+  if (rec.down?.home) measure(`${code}: the handset hangs at ${rec.down.home.join(', ')} (map x, m over the floor, map y), ${r(rec.down.home[1], 2)} m up; the body stood at ${rec.stood?.join(', ')}; the head at ${HEAD} m`);
   if (rec.picture) measure(`${code}: picture ${rec.picture.file}, both eyes side by side, the piece at ${r(rec.picture.share * 100)} % of its way, ${rec.picture.worked} s worked`);
 }
-measure(`the numbers of the hand (src/xr/numbers.js, fix): grip ${XR.fix.grip} m, hold ${XR.fix.hold} m, slack ${XR.fix.slack} m; press ${XR.fix.press} m, in ${XR.fix.in} m, through ${XR.fix.through} m, travel ${XR.fix.travel} m; behind ${XR.fix.behind} degrees, rim ${XR.fix.rim} m; the headset's own word for the trigger's hold on every other fault stays "${WORDS.hold}"`);
+measure(`the numbers of the hand (src/xr/numbers.js, fix): grip ${XR.fix.grip} m, hold ${XR.fix.hold} m, slack ${XR.fix.slack} m; press ${XR.fix.press} m, in ${XR.fix.in} m, through ${XR.fix.through} m, travel ${XR.fix.travel} m; behind ${XR.fix.behind} degrees, rim ${XR.fix.rim} m, ear ${XR.fix.ear} m; the headset's own word for the trigger's hold on every other fault stays "${WORDS.hold}"`);
 if (stoppedAt) say(false, 'the tool ran to its end', stoppedAt);
 if (errors.length) say(false, 'no error on the page', errors.slice(0, 3).join(' | '));
 const passed = lines.filter((l) => l.pass).length, failed = lines.length - passed;

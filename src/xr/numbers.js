@@ -83,6 +83,8 @@ export const XR = {
     behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
                        // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
     rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
+    ear: 0.25,         // m, in space: a handset is at the ear while the left grip is this near the middle of the head (the eyes'
+                       // middle: a hand that holds a thing to the ear is about 0.1 to 0.15 m beside it). STATED, not measured on a person
     jobs: {            // the faults a hand does itself. Every other fault is the left trigger held within `hand.reach`, as before
       J1: {            // "Open the panel and throw the big lever back up" (data/map.json): a lever on the front of the game's fault
                        // box, which is 0.34 m deep with its middle on the wall, 1.25 m up (src/game/things.js). A plain shape of
@@ -140,6 +142,59 @@ export const XR = {
         kind: 'wheel', off: 0.24, height: 1.25, r: 0.16, tube: 0.014,
         stem: 0.07,    // m: the wheel's stem, from its hub back to the box's front
         turn: 120,     // degrees, clockwise as one who looks at the wall sees it
+      },
+      // The four below are things the left grip takes and moves (batch 2c). Their shapes are plain ones of mine, in the headset
+      // only, over what the rooms and the night draw standing still; they go when the owners draw the moving parts (R300).
+      J2: {            // "Lift the handset, listen, hang up" (Staff room): a handset hangs on the front of the night's fault box (the room
+                       // names no phone). The left grip takes it; the first second of the fault's 4 it is lifted to the ear, the next
+                       // two it is held there, the last it is hung up again
+        kind: 'handset', off: 0.2, height: 1.3,
+        size: [0.05, 0.2, 0.045],   // m: the handset, hanging upright (across, tall, deep)
+        lift: 0.25,    // the share of the fault's count at which the lifting ends and the listening begins
+        back: 0.75,    // the share at which the listening ends and the hanging up begins
+      },
+      J7: {            // "Swing the case door shut and turn the key" (Antiquities). The room leaves a doorway in the wall cases' front for
+                       // it, 0.60 m wide between a stile on its north side and a post on its south, from the base (0.88 m) to the top
+                       // rail (2.14 m), and says the leaf and the key are not its own (pipeline/blender/rooms/antiq.py). The night's box
+                       // stands in that doorway and comes 0.17 m out of the cases' front, so my leaf hangs 0.19 m out, clear of it: a
+                       // pane of glass hinged at the post, standing 30 degrees open while the fault is broken, swung shut in the
+                       // fault's first 2 seconds; then the key on it, a quarter of a turn in the last. At 30 degrees the leaf's
+                       // free edge is 0.49 m from the wall, 0.21 m in front of the middle of a body stood where the map stands it
+                       // (0.70 m from the wall); at 40 it would be 0.12 m from it
+        kind: 'moves', off: 0.19, height: 1.25,
+        parts: [
+          { kind: 'leaf', name: 'case door', verb: 'swung shut', hinge: 0.3, dir: -1, w: 0.6, tall: 1.22, up: 0.26, glass: true,
+            from: 30, to: 0,     // degrees out from the cases' front: open, and shut
+            grip: 0.52,          // m from the hinge to the handle (at the piece's height, 1.25 m)
+            ends: 2 / 3 },       // the share of the fault's count at which this part ends (`to` is the leaf's angle here)
+          { kind: 'knob', name: 'key', rides: 0, side: -0.22, up: -0.13, r: 0.018, deep: 0.035, long: 1.8, turn: 90, start: 0, ends: 1 },
+        ],
+      },
+      J8: {            // "Reach up, pull it shut, drop the latch" (Paintings). The room draws the window's two leaves shut and still, with
+                       // their bolt and its lever at 1.61 m (pipeline/blender/rooms/paintings.py: "a window standing open or banging is
+                       // a state of the night"). Mine, 6 cm in front of the wall: a rail across the window at 1.78 m, which the hand
+                       // reaches up for and pulls down to 1.52 m in the fault's first 2 seconds (the night's box ends at 1.47 m); then
+                       // a latch beside the room's lever, pushed 8 cm down in the last. The room's window is a casement and a rail
+                       // that comes down is a sash: this stand-in says what the hand does, not how the window is built.
+                       // Whether a seated player reaches 1.78 m is UNKNOWN (the grip takes it from 1.66 m)
+        kind: 'moves', off: 0.06, height: 1.52,
+        parts: [
+          { kind: 'slide', name: 'window', verb: 'pulled down', a: [0, 0.26, 0], b: [0, 0, 0], size: [0.7, 0.05, 0.05], ends: 2 / 3 },
+          { kind: 'slide', name: 'latch', verb: 'pushed down', a: [-0.045, 0.14, 0.045], b: [-0.045, 0.06, 0.045], size: [0.09, 0.022, 0.03], ends: 1 },
+        ],
+      },
+      J9: {            // "Open the amp cupboard and pull the plug" (Sculpture court). The room draws the cupboard on the west wall, shut
+                       // and still: 0.60 m wide, 0.26 m deep, from 1.16 to 1.94 m, its door's face 0.28 m off the wall, its knob at
+                       // 1.55 m (pipeline/blender/room.py, amp_cupboard). Mine, in front of that door: a small door 0.30 m wide and
+                       // 0.40 m high, hinged on its left, pulled open a quarter of a turn in the fault's first second; behind it a
+                       // plug, pulled 12 cm out in the second. The door is small so that its handle, pulled open, ends 0.58 m from
+                       // the wall: 0.17 m in front of the middle of a body stood where the map stands it (0.75 m from the wall)
+        kind: 'moves', off: 0.33, height: 1.55,
+        parts: [
+          { kind: 'leaf', name: 'cupboard door', verb: 'pulled open', hinge: -0.15, dir: 1, w: 0.3, tall: 0.4, up: 0, from: 0, to: 90, grip: 0.25, ends: 0.5 },
+          { kind: 'slide', name: 'plug', verb: 'pulled out', a: [-0.05, 0, -0.05], b: [-0.05, 0, 0.07], size: [0.05, 0.05, 0.06],      // 5 cm left of the middle: 16 cm from the shut door's handle, so a grip at the plug does not take the door
+            plate: { size: [0.1, 0.1, 0.01], at: [-0.05, 0, -0.045] }, ends: 1 },
+        ],
       },
     },
   },

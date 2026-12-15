@@ -178,8 +178,8 @@ export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
       const byHand = fix?.claims(b) ?? null;
       // a hand's turn in the world: the body's turn about the upright, then the grip's own
       const hy = Math.sin(s.yaw / 2), hw = Math.cos(s.yaw / 2), turned = (q) => [hw * q[0] + hy * q[2], hw * q[1] + hy * q[3], hw * q[2] - hy * q[0], hw * q[3] - hy * q[1]];
-      // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger
-      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L)), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null } : null;
+      // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger; and the head (a handset is held to the ear)
+      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L)), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
       const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full: b.holding >= 0, closedR: f.closedR, grabR: wish.grabR })
         : (fix?.step(b, hs, {}), (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
       const i = {
