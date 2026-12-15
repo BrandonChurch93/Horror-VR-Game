@@ -4,7 +4,7 @@ import { GRADE_GLSL, TORCH_PROFILE_GLSL } from './look.js';
 import { installCounts } from './counts.js';
 import { setPlay } from './play.js';
 import { setUnseen, watchUnseen } from '../world/visible.js';
-import { lightCopies, setCopies } from '../world/props.js';
+import { lightCopies, setCopies, setSmall } from '../world/props.js';
 import { setJoined, watchJoined, joinedShadows } from '../world/joined.js';
 
 // The drawing path. Three settings share it:
@@ -311,6 +311,7 @@ export function makePipeline(renderer) {
       draw = d; look = l;
       setPlay(d);   // the Play settings' floor light and creature glow (play.js); the Film setting names neither
       setCopies(d);   // a setting that names lightCopies shows the casts' light copies where both were loaded (world/props.js)
+      setSmall(d);    // the Play settings: the smallest bodies of the night cast no shadow (world/props.js, R351)
       setUnseen(d);   // the Play settings leave out what is behind walls (world/visible.js); the Film setting does not
       setJoined(d);   // the Play settings join the parts of a body where the picture stays the same (world/joined.js)
       build();

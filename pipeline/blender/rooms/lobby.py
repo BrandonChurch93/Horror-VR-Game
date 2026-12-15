@@ -24,16 +24,25 @@ ROUGH = True
 # now lists J10 (OWN_THINGS below), so the night leaves its box out, and where the box stood the room has the
 # panel's control plate: the wall between the panel and the battery box is closed by a plate 0.6 m wide, 6 cm off
 # the wall and so 2 cm behind the faces of the two parts, from 1.00 to 1.50 m. On it the two buttons, 1.25 m up (the
-# height of the map's point of the fault) and 20 cm apart: `silence` to the left of one who faces the panel (the
+# height of the map's point of the fault) and 7 cm apart (20 until R349, below): `silence` to the left of one who faces the panel (the
 # south one), `reset` to the right. Each is a loose shape (README, LOOSE and OWN_THINGS): a model of its own,
 # public/props/fire_silence.glb and public/props/fire_reset.glb, built by --room lobby --props 1, which the game
 # holds as the bodies fire_silence@J10 and fire_reset@J10 and which start left out. They are no part of the room's
 # file and of no bake, and they have no lamp and no glow. A button's own space: its origin lies on the line it
 # slides along, which is its own z, at the face of the control plate; y is up; z is out of the wall. Its place
 # turns it +90 degrees about the upright, so that its z points east into the room. It is built OUT, as it stands
-# while the fault is on: a square cap 2.4 cm wide whose face is 8 mm before the plate. Pressed home it has slid
+# while the fault is on: a square cap 2.4 cm wide whose face is 2 cm before the plate (8 mm until R349). Pressed home it has slid
 # 3 mm along its own z toward the wall (the true way of a panel's push button). The night's red tell-tale is a flat
-# mark on the control plate, 12 cm over the buttons and between them.
+# mark on the control plate, behind the two buttons (12 cm over them until R349).
+# The two buttons in the dark (request R349, the lead's mail of Dec 15, 2026, from the hand-play checker's check-108:
+# with the flashlight off the two buttons were not found; they are to be found while the fault is on by the light of
+# the fault's own tell-tale, with no new lamp and the room's level unchanged). The night's tell-tale of a listed
+# fault is a flat mark that glows and throws no light (MARK below), so a button can only be seen AGAINST it. So the
+# tell-tale now lies at the buttons' own height, behind them, and the buttons stand together in front of it: 7 cm
+# apart in place of 20 (3.5 cm to each side of the map's point of the fault), each cap wholly before the mark with
+# 1.3 cm of the mark showing round its three outer sides, and long enough to stand 8 mm before the mark's face (5 mm
+# pressed home). A cap is then a dark square on the glowing mark. Still no lamp and no glow of the room's or of a
+# button's; the control plate and the panel are as they were, so the room's file and bake hold.
 # The bracket of camera C1 (the same order): a plate on the north wall and an arm from it to the BACK of the box the
 # game draws for the camera (0.2 by 0.14 by 0.2 m at 25.5, 5.0, 30.5; `src/game/things.js`), 3 cm over the box's
 # middle so that it stays clear of the camera's red light. Nothing of it is in front of the box or of the feed's lens
@@ -72,9 +81,10 @@ ROUGH = True
 # three board legs with a rail between them.
 OWN_FURNITURE = ('coats', 'settee', 'settee_post', 'ticket_desk', 'bench_l')
 PLATE = 0.06                       # how far the control plate's face stands off the wall (the panel's face: 0.08)
-BUTTONS = {'fire_silence': (26.21, 1.25, 39.10), 'fire_reset': (26.21, 1.25, 38.90)}     # where the line each button slides along meets the control plate's face (x, height, z); pieces() stops if the map or the plate say otherwise
-CAP, OUT, WAY = 0.012, 0.008, 0.003     # half the width of a button's cap, how far its face stands before the plate with the button out, and how far the button goes in (metres)
-TELL = (26.21, 1.37, 39.0)         # the night's red tell-tale: a flat mark on the control plate's face, over the middle between the two buttons
+BUTTONS = {'fire_silence': (26.21, 1.25, 39.035), 'fire_reset': (26.21, 1.25, 38.965)}     # where the line each button slides along meets the control plate's face (x, height, z); pieces() stops if the map or the plate say otherwise
+CAP, OUT, WAY = 0.012, 0.020, 0.003     # half the width of a button's cap, how far its face stands before the plate with the button out, and how far the button goes in (metres)
+TELL = (26.21, 1.25, 39.0)         # the night's red tell-tale: a flat mark on the control plate's face, at the buttons' height and behind the two of them (R349)
+MARK = (0.12, 0.05, 0.012)         # the night's flat mark of a listed fault: along the wall, upright, off the wall (metres). The game's own numbers, read from src/game/things.js (MARK.fault) on Dec 15, 2026; pieces() holds the buttons to them
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J10. `tell` and `face`
 # as for any listed fault; `move` is the field of R300, one entry a button: the body that moves, how (a slide along
 # the body's own z), where it is while the fault is on (`from`: out, as built) and when the job is done (`to`:
@@ -309,7 +319,7 @@ def ends(R, f, rx, za, zb):
 def panel_button(R):
     """A push button of the fire panel (fault J10), a loose shape about the line it slides along (its own z through its
     origin, out of the wall), built out: a square cap 2.4 cm wide that starts 4 mm behind the control plate's face
-    and ends 8 mm before it. One part, the painted metal of the rough rooms. It carries no light."""
+    and ends 2 cm before it, 8 mm before the face of the night's tell-tale (R349). One part, the painted metal of the rough rooms. It carries no light."""
     R['obox']('cap__metal', (0.0, 0.0, (OUT - 0.004) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.004) / 2, 'z')
 
 
@@ -335,8 +345,11 @@ def pieces(R):
     # and are left out, as is the back of every block of the panel
     plate = x + PLATE
     blk(x, lo, z - 0.30, plate, hi, z + 0.30, 'xyY')
-    assert all(max(abs(p - q) for p, q in zip(BUTTONS[n], (plate, 1.25, z + d))) < 1e-9 for n, d in (('fire_silence', 0.10), ('fire_reset', -0.10))), 'the two buttons (LOOSE) slide along lines through the control plate\'s face, 10 cm to each side of the map\'s point of fault J10 and at its height'
-    assert abs(TELL[0] - plate) < 1e-9 and abs(TELL[2] - z) < 1e-9 and 1.25 + CAP + 0.07 < TELL[1] < hi - 0.06, 'the tell-tale (OWN_THINGS) lies on the control plate\'s face, clear of the buttons and of the panel'
+    assert all(max(abs(p - q) for p, q in zip(BUTTONS[n], (plate, 1.25, z + d))) < 1e-9 for n, d in (('fire_silence', 0.035), ('fire_reset', -0.035))), 'the two buttons (LOOSE) slide along lines through the control plate\'s face, 3.5 cm to each side of the map\'s point of fault J10 and at its height'
+    assert abs(TELL[0] - plate) < 1e-9 and abs(TELL[2] - z) < 1e-9 and abs(TELL[1] - 1.25) < 1e-9 and lo + 0.06 < TELL[1] - MARK[1] / 2 and TELL[1] + MARK[1] / 2 < hi - 0.06, \
+        'the tell-tale (OWN_THINGS) lies on the control plate\'s face at the buttons\' height, behind them, clear of the panel and of the battery box'
+    assert all(abs(at[2] - TELL[2]) + CAP + 0.01 < MARK[0] / 2 + 1e-9 and CAP + 0.01 < MARK[1] / 2 + 1e-9 for at in BUTTONS.values()) and OUT - WAY > MARK[2] + 0.004, \
+        'each cap lies wholly before the night\'s tell-tale, with 1 cm or more of the mark round its outer sides, and stands before the mark\'s face pressed home too (R349)'
     bell = 2.45                                             # the fire bell: a gong on the wall, and the conduit up to it
     R['lathe'](W, (x, bell, z), R['AX'], [(0.11, 0.0), (0.11, 0.05), (0.085, 0.085), (0.0, 0.095)], 16)
     tube(W, (x + 0.02, 1.95, z), (x + 0.02, bell - 0.11, z), 0.012, 8, '')
