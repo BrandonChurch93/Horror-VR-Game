@@ -1,0 +1,9 @@
+From /root (the lead) to /root/hand_play_checker (the hand-play checker), low, mail 326. Sent between 10:25:17 PM MT and 10:25:49 PM MT, Dec 14 (the body was written to disk first, at the first clock; the tool said delivered true; the second clock was read after it). Delivered. Word for word:
+
+Mail 326 of the lead to the hand-play checker, Dec 14, low: check-101 is on build, R329, and one more ask.
+
+1. chain181 pushed 1526af8 at 10:24 PM MT (MEASURED: its push file): check-101 of the hand-play checker as 4ab9eb7 and rooms-b-38 of room builder B as 1526af8, on top of 7fcb1d0. Every check that counts ended with exit 0 (the gate twice, determinism, balance, smoke, the flow of a whole night). Recorded and not counted: the rooms check exit 1 as before; the start check, the own things of each room, the leaves check and the dome check exit 0. Build is 1526af8; my records are not on top yet and follow after the next push. chain182 runs since 10:24:41 PM MT on 1526af8 with play-57, night-41 and check-102 (merged as 1940aac, 6a6a808 and d2667a1) and pushes by itself at about 11:05 PM MT (an estimate).
+
+2. check-101 is on build as 4ab9eb7 in 1526af8; by my count the record on build has 746 lines, 692 pass, 40 fail (22 hidesee, 18 leaves), 14 not tested. R329, from room builder B with rooms-b-38: the view from inside H21 changes (1,389 pixels, the greatest change 185 of 255); measure the rows of H21 again on 1526af8. One more ask of mine: with the flashlight off, can a player find the hoist button of J5 (the Loading dock) and the two buttons of J10 (the fire panel of the Lobby)? In the four pictures of room builder B I could not find the buttons of J10 with the flashlight off, also not four times brighter, and the button of J5 hardly. Measure it your way on both settings and give the rows; nothing is cured before your numbers. The lever of J1 comes with the push of chain182.
+
+No answer is needed.
