@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 13744,
+  "bytes": 13736,
   "cells": [
    10,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/plant_air.exr",
-  "room_sha256": "b3a87329236a2ce63f07f33e5f2338ea30b48ebecd0befae51efae83126b4080",
-  "sha256": "72103fe1f86fe7276f863f5b59232531a3579335b8c94df65d8e778709043916",
+  "room_sha256": "ccc86e5537f9b46329b669ab8e888c061671d474b5a17ec5201012bb15c7235d",
+  "sha256": "756a981ec334db867cf57365f2e4b66a1f2e16026feee13b56307c9cb07184d4",
   "size": [
    10,
    4.13333,
@@ -28,7 +28,7 @@
   "plant_bench",
   "tank"
  ],
- "bytes": 221948,
+ "bytes": 224184,
  "cover": 0.3,
  "file": "rooms/plant.glb",
  "lamps": [
@@ -54,11 +54,11 @@
   }
  ],
  "light": {
-  "bytes": 895575,
+  "bytes": 895947,
   "one": "rooms/plant_light.exr",
-  "room_sha256": "b3a87329236a2ce63f07f33e5f2338ea30b48ebecd0befae51efae83126b4080",
+  "room_sha256": "ccc86e5537f9b46329b669ab8e888c061671d474b5a17ec5201012bb15c7235d",
   "samples": 64,
-  "sha256": "f8d5d1dabeaf1fbff1e7aa4348de144eeeeb9e34c604a25ee3b8082a39175d2f",
+  "sha256": "63a4475a245ce315b1f70b4a772302f59b8d7988a178d47ceca3c87911036923",
   "size": 512
  },
  "own": {
@@ -74,6 +74,34 @@
   "grating",
   "plant_bench",
   "tank"
+ ],
+ "own_things": [
+  {
+   "code": "J1",
+   "face": [
+    -1,
+    0
+   ],
+   "move": [
+    {
+     "axis": "x",
+     "body": "breaker_lever",
+     "from": 100.0,
+     "grip": [
+      0.0,
+      -0.2758,
+      0.2314
+     ],
+     "kind": "turn",
+     "to": 0.0
+    }
+   ],
+   "tell": [
+    59.78,
+    1.4,
+    2.32
+   ]
+  }
  ],
  "parts": [
   "floor",
@@ -93,7 +121,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "b3a87329236a2ce63f07f33e5f2338ea30b48ebecd0befae51efae83126b4080",
+ "sha256": "ccc86e5537f9b46329b669ab8e888c061671d474b5a17ec5201012bb15c7235d",
  "shape": {
   "box": [
    50.15,
