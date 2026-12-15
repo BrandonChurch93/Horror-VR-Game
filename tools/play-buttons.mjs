@@ -23,6 +23,10 @@
 // are a line of their own, and the same from the fault's own stand is given beside each line; that is not the line.
 //
 // Two lines a part: flashlight off (`-dark-1m`) and flashlight on (`-lit-1m`), each on its own pixels of the flashlight-on pair.
+// Since Dec 15 (the lead's mail 423) each line is taken in both halves of the blink of the fault's mark: the same pairs twice,
+// the second round a quarter of a second (and whole half seconds) of the check's clock after the first. The line is PASS only
+// when the part is made out in both; the worse of the two is the row and names its half (read from the mark's red in its own
+// picture), the other stands beside it. Colour does not count; it stands beside the brightness as a second number.
 // A part the game itself leaves out of the drawing while its fault is on (the body's `visible` false) cannot be found by a
 // player on that build: its lines are FAIL, or NOT TESTED where the game cannot reach it yet (ruling below, before the lines).
 // The numbers are then those of a look: the check switches the body's `visible` on for the pictures and off again.
@@ -101,6 +105,63 @@ const between = (thing, eye, part) => {
   return true;
 };
 
+// The game's aiming dot (the lead's mail 420, Dec 15: "give each row of a small part a second count in its words: its own
+// pixels beside the dot alone, against the same limit"; the answer of the row stays as it is until ruled). MEASURED in the
+// check's own pictures of 960 by 540 on both settings: the dot is the pale block of 4 by 4 pixels in the middle of the picture,
+// 478 to 481 across and 268 to 271 down. The eyes are on the part, so the dot lies on it. This counts the pixels of two
+// pictures that differ by more than 2 and by more than 12 of 255 (brightness, Rec. 709 weights, as `differ`), under the dot
+// and beside it, and gives the mean difference of those over 12 beside it.
+const DOT = [478, 268, 482, 272];
+async function besideTheDot(ctx, pngA, pngB) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ a, b, dot }) => {
+    const lum = async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data, v = new Float64Array(img.width * img.height);
+      for (let k = 0; k < v.length; k++) v[k] = 0.2126 * d[4 * k] + 0.7152 * d[4 * k + 1] + 0.0722 * d[4 * k + 2];
+      return { W: img.width, H: img.height, v, d };
+    };
+    const A = await lum(a), B = await lum(b), r = (v) => +v.toFixed(1);
+    if (A.W !== 960 || A.H !== 540) return { error: `the picture is ${A.W} by ${A.H}, not 960 by 540: the dot's place is not known` };
+    const o = { under: { over2: 0, over12: 0, sum12: 0, col12: 0, colSum: 0 }, beside: { over2: 0, over12: 0, sum12: 0, col12: 0, colSum: 0 } };
+    let dotA = 0, dotB = 0, ringA = 0, ringB = 0, ring = 0;
+    for (let y = 0; y < A.H; y++) for (let x = 0; x < A.W; x++) {
+      const k = y * A.W + x, dif = Math.abs(A.v[k] - B.v[k]), inDot = x >= dot[0] && x < dot[2] && y >= dot[1] && y < dot[3], q = inDot ? o.under : o.beside;
+      if (dif > 2) q.over2++;
+      if (dif > 12) { q.over12++; q.sum12 += dif; }
+      const col = Math.max(Math.abs(A.d[4 * k] - B.d[4 * k]), Math.abs(A.d[4 * k + 1] - B.d[4 * k + 1]), Math.abs(A.d[4 * k + 2] - B.d[4 * k + 2]));
+      if (col > 12) { q.col12++; q.colSum += col; }
+      if (inDot) { dotA += A.v[k] / 16; dotB += B.v[k] / 16; } else if (x >= dot[0] - 3 && x < dot[2] + 3 && y >= dot[1] - 3 && y < dot[3] + 3) { ringA += A.v[k]; ringB += B.v[k]; ring++; }
+    }
+    return { theDot: 'the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down',
+      theDotsBrightness: r(dotA), theDotsBrightnessWithoutThePart: r(dotB), around: r(ringA / ring), aroundWithoutThePart: r(ringB / ring),
+      pixelsOver2UnderTheDot: o.under.over2, pixelsOver12UnderTheDot: o.under.over12, meanDifferenceOfThoseUnderTheDot: o.under.over12 ? r(o.under.sum12 / o.under.over12) : 0,
+      pixelsOver2BesideTheDot: o.beside.over2, pixelsOver12BesideTheDot: o.beside.over12, meanDifferenceOfThoseBesideTheDot: o.beside.over12 ? r(o.beside.sum12 / o.beside.over12) : 0,
+      // colour beside brightness (the lead's mail 423: it does not count; a second number beside the answer): the pixels of the
+      // whole picture, the dot's included, of which red, green or blue differs by more than 12 of 255, and the mean of the greatest
+      pixelsOver12InRedGreenOrBlue: o.under.col12 + o.beside.col12, meanGreatestDifferenceOfThoseInAColour: o.under.col12 + o.beside.col12 ? r((o.under.colSum + o.beside.colSum) / (o.under.col12 + o.beside.col12)) : 0 };
+  }, { a: pngA.toString('base64'), b: pngB.toString('base64'), dot: DOT });
+}
+
+// The red of the fault's mark in a picture, to tell which half of its blink the picture fell in (the lead's mail 423, Dec 15:
+// both halves count). MEASURED in the check's own pictures: the mark is the red in the view while the fault is on; a pixel is
+// taken as red where red is over 60 of 255 and over three times its green and three times its blue. Dull red (about 90 to 125)
+// is the dim half, bright red-orange (about 245 to 255) the bright half.
+async function redOf(ctx, png) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async (b64) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, img.width, img.height).data; let n = 0, R = 0, G = 0, B = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let k = 0; k < img.width * img.height; k++) { const r = d[4 * k], gg = d[4 * k + 1], b = d[4 * k + 2]; if (r > 60 && r > 3 * gg && r > 3 * b) { n++; R += r; G += gg; B += b; const x = k % img.width, y = (k - x) / img.width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    const r1 = (v) => +v.toFixed(1);
+    return n ? { redPixels: n, red: r1(R / n), green: r1(G / n), blue: r1(B / n), box: [x0, y0, x1, y1] } : { redPixels: 0 };
+  }, png.toString('base64'));
+}
+
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
@@ -131,6 +192,8 @@ export async function run(ctx, opt = {}) {
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt };
         if (first.code !== code) return { ok: false, ...o, error: `the first fault to break was ${first.code}, not ${code}` };
         await C.toTime(round(broke.t + AFTER));
+        const clock = () => P.G(() => Math.round(window.__frames.v));          // the check's own clock, in thousandths of a second
+        const V0 = await clock(), litAtFirst = (await P.night()).player.flashlight;
         o.nightThings = await nightThings(P, [J.wx, J.wy]);
         // the two places: 1 m in front of the part, and the fault's own stand of the map
         const ux = J.x - J.wx, uz = J.y - J.wy, ul = Math.hypot(ux, uz);
@@ -161,7 +224,8 @@ export async function run(ctx, opt = {}) {
             creaturesAwake: n.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, room: c.room, metres: round(Math.hypot(c.x - b.x, c.z - b.z), 1) })),
             twoPicturesOfTheSameInstantDifferIn: same.changed,
             pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, greatestDifference: d12.greatestDifference, pixels16OrMore: d12.sixteenOrMore,
-            itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond,
+            itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond, aimingDot: await besideTheDot(ctx, pA, pB),
+            theChecksClock: (await clock()) / 1000, theMarksRed: await redOf(ctx, pA),
             pictures: opt.shots ? [name, name + '-without'].map((w) => `out/play/${w}${TAG}.png`) : undefined });
           A.fair = A.phase === 'night' && !A.over && A.flashlight === lit && A.faultsBroken.includes(code) && A.free && A.room === J.room && (A.partsLeftOut > 0 || !A.inTheScene) && A.twoPicturesOfTheSameInstantDifferIn === 0;
           return A;
@@ -170,6 +234,25 @@ export async function run(ctx, opt = {}) {
         for (const p of parts) { const Q = (o.parts[p.id] = { off: {}, on: {} }); for (const at of ['1m', 'stand']) Q.off[at] = await pair(p, at, false, `buttons-${p.id}-${at}-off`); }
         o.flashlightOn = await light(true);
         for (const p of parts) for (const at of ['1m', 'stand']) o.parts[p.id].on[at] = await pair(p, at, true, `buttons-${p.id}-${at}-on`);
+        // The other half of the blink (the lead's ruling of Dec 15, mail 423: both halves count, the worse half decides). The same
+        // pairs once more, each a quarter of a second plus whole half seconds of the check's clock after its first: the flashlight
+        // is set as it was when the first round began, the clock is brought to the first round's beginning plus 0.25 s plus whole
+        // half seconds, and the round is gone through again in the same order, so every pair falls 0.25 s (and whole half
+        // seconds) after its first. Which half a picture fell in is not taken from that: it is read from the red of the mark in
+        // the picture itself. `--one` with `--to file` leaves the second round out (a look in the old form).
+        if (!opt.one) {
+          const S2 = (o.second = { parts: {} });
+          S2.flashlightAsAtFirst = await light(litAtFirst);
+          const nowMs = await clock(), k = Math.max(0, Math.ceil((nowMs - V0 - 250) / 500)), need = V0 + 250 + 500 * k - nowMs, n = Math.floor(need / 250), rem = need - 250 * n;
+          if (n > 0) await C.go(n, 0.25);
+          if (rem > 0) await C.on(rem / 1000);
+          await C.wait(2);
+          S2.from = (await clock()) / 1000; S2.wantedFrom = (V0 + 250 + 500 * k) / 1000; S2.firstFrom = V0 / 1000;
+          S2.flashlightOff = await light(false);
+          for (const p of parts) { const Q = (S2.parts[p.id] = { off: {}, on: {} }); for (const at of ['1m', 'stand']) Q.off[at] = await pair(p, at, false, `buttons-${p.id}-${at}-off-b`); }
+          S2.flashlightOn = await light(true);
+          for (const p of parts) for (const at of ['1m', 'stand']) S2.parts[p.id].on[at] = await pair(p, at, true, `buttons-${p.id}-${at}-on-b`);
+        }
         // `--at H21` with `--to file`, a look (never a line of the record): the view from inside that hiding spot while the fault
         // is on. The player is put at the spot's way in, E, the clock on a quarter of a second a picture until the player is
         // inside; then two instants a quarter of a second apart (a tell-tale that blinks is seen in both halves), and at each the
@@ -198,7 +281,7 @@ export async function run(ctx, opt = {}) {
                 const pB = await P.png(opt.shots ? `${name}-without-${p.id}` : null);
                 await C.show('props', bodyName, true); await C.wait(1);
                 const d2 = await differ(ctx, pA, pB, WHOLE, 1, 2), d12 = await differ(ctx, pA, pB, WHOLE, 1, 12);
-                Object.assign(Q, { pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond });
+                Object.assign(Q, { pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond , aimingDot: await besideTheDot(ctx, pA, pB) });
               }
               const m = await P.now(), b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: b.eye }; });
               Object.assign(H, { t: m.t, phase: m.screen.phase, over: m.over, hiddenIn: m.player.hidden ?? null, flashlight: m.player.flashlight, roomLit: m.lit.includes(J.room),
@@ -208,6 +291,7 @@ export async function run(ctx, opt = {}) {
           }
         }
         o.ok = o.flashlightOff && o.flashlightOn && parts.every((p) => ['off', 'on'].every((k) => ['1m', 'stand'].every((at) => o.parts[p.id][k][at].fair)));
+        if (o.second) o.ok = o.ok && o.second.flashlightOff && o.second.flashlightOn && parts.every((p) => ['off', 'on'].every((k) => ['1m', 'stand'].every((at) => o.second.parts[p.id][k][at].fair)));
         return o;
       } finally { errors.push(...P.errors.map((e) => `${code}: ${e}`)); await P.close(); }
     });
@@ -221,14 +305,49 @@ export async function run(ctx, opt = {}) {
   // with this body for this fault, so the night has nothing to show.
   const rooms = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rooms.json'), 'utf8'));
   const BAR = 'half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean';
+  // RULED by the lead, Dec 15, 7:28 AM MT (mail 423): both halves of the blink count. A row is PASS only when the part is made
+  // out in the bright half and in the dim half; the worse half decides: the row carries the numbers of the worse half and names
+  // it, and the numbers of the other half stand beside it; a part made out in one half only is FAIL and its line says so.
+  // Colour does not count: brightness alone decides; the colour difference stands beside it as a second number. The view from
+  // the fault's own stand stays information beside the line.
+  // My reading, said in my mail: every part of this kind is the part of a fault that has its mark, so every row of the kind is
+  // taken in two pictures a quarter of a second apart; which half each fell in is read from the mark's red in the picture.
+  const BOTH = ', in the bright half and in the dim half of the blink of the fault\'s mark: the worse half decides';
   for (const { code, J, parts, r } of results) for (const p of parts) {
     const Q = r.parts?.[p.id], inTheList = [].concat(rooms[J.room]?.own_things ?? []).some((t) => t.code === code && [].concat(t.move ?? []).some((v) => v.body === p.prop));
     for (const [tag, k, words] of [['dark', 'off', 'flashlight off'], ['lit', 'on', 'flashlight on']]) {
-      const id = `${p.id}-${tag}-1m`, A = Q?.[k]?.['1m'], S = Q?.[k]?.stand, on = Q?.on?.['1m'];
-      const what = `${code}, ${J.place}, ${SETTING} setting: the fault on (${J.what}), ${words}, the room as the night leaves it, the player 1 m in front of ${p.name}, the eyes on it: the game draws it and it can be made out (${BAR})`;
+      const id = `${p.id}-${tag}-1m`; let A = Q?.[k]?.['1m'], S = Q?.[k]?.stand, on = Q?.on?.['1m'];
+      const Q2 = r.second?.parts?.[p.id], two = !!(Q2?.[k]?.['1m'] && Q2?.[k]?.stand && Q2?.on?.['1m'] && Q2?.on?.stand);
+      const what = `${code}, ${J.place}, ${SETTING} setting: the fault on (${J.what}), ${words}, the room as the night leaves it, the player 1 m in front of ${p.name}, the eyes on it: the game draws it and it can be made out (${BAR})${two ? BOTH : ''}`;
       if (!A || !on || !S) { line(id, what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
-      const own = on.pixelsOver2, ownS = Q.on.stand.pixelsOver2, made = (X, n) => n > 0 && X.pixelsOver12 >= n / 2 && X.meanDifferenceOfThose >= 16;
-      const madeOut = made(A, own);
+      const made = (X, n) => n > 0 && X.pixelsOver12 >= n / 2 && X.meanDifferenceOfThose >= 16;
+      // the two pictures of the row, a quarter of a second apart: the worse one decides and is the row; the other stands beside it
+      let own = on.pixelsOver2, ownS = Q.on.stand.pixelsOver2, madeOut = made(A, own), other = null, blink = null;
+      if (two) {
+        const A2 = Q2[k]['1m'], S2 = Q2[k].stand, on2 = Q2.on['1m'], own2 = on2.pixelsOver2, ownS2 = Q2.on.stand.pixelsOver2, madeOut2 = made(A2, own2);
+        const share = (X, n) => (n > 0 ? X.pixelsOver12 / n : 0);
+        const secondIsWorse = madeOut !== madeOut2 ? madeOut : share(A2, own2) !== share(A, own) ? share(A2, own2) < share(A, own) : A2.meanDifferenceOfThose < A.meanDifferenceOfThose;
+        const red1 = A.theMarksRed, red2 = A2.theMarksRed, seen = (red1?.redPixels ?? 0) > 0 || (red2?.redPixels ?? 0) > 0;
+        const blinks = seen && Math.abs((red1?.red ?? 0) - (red2?.red ?? 0)) > 30, firstIsDim = (red1?.red ?? 0) < (red2?.red ?? 0);
+        const nameOf = (first) => (blinks ? (first === firstIsDim ? 'the dim half' : 'the bright half') : first ? 'the first picture' : 'the second picture, a quarter of a second later');
+        const apart = round(A2.theChecksClock - A.theChecksClock, 3), quarter = Math.abs(((apart - 0.25) % 0.5 + 0.5) % 0.5) < 0.002 || Math.abs(((apart - 0.25) % 0.5 + 0.5) % 0.5 - 0.5) < 0.002;
+        const O = secondIsWorse ? { A, S, on, own, ownS, madeOut, onS: Q.on.stand } : { A: A2, S: S2, on: on2, own: own2, ownS: ownS2, madeOut: madeOut2, onS: Q2.on.stand };
+        blink = { ruled: 'both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)',
+          thisRowIsOf: nameOf(!secondIsWorse), theOtherIs: nameOf(secondIsWorse), theMarkBlinksBetweenTheTwoPictures: blinks,
+          theMarksRedInThisRowsPicture: secondIsWorse ? red2 : red1, theMarksRedInTheOtherPicture: secondIsWorse ? red1 : red2,
+          secondsOfTheChecksClockBetweenTheTwo: apart, aQuarterOfASecondAndWholeHalfSeconds: quarter,
+          madeOutInThisHalf: secondIsWorse ? madeOut2 : madeOut, madeOutInTheOtherHalf: O.madeOut, madeOutInBoth: madeOut && madeOut2 };
+        other = O;
+        if (secondIsWorse) { A = A2; S = S2; on = on2; own = own2; ownS = ownS2; madeOut = madeOut2; }
+      }
+      const onS = other && A === Q2[k]['1m'] ? Q2.on.stand : Q.on.stand;
+      // the second count (the lead's mail 420): the part's own pixels beside the aiming dot alone, against the same limit; it does not change the line
+      const beside = (X, O) => { const n = O?.aimingDot?.pixelsOver2BesideTheDot, d = X?.aimingDot; if (!(n >= 0) || !d || d.error) return { error: d?.error ?? O?.aimingDot?.error ?? 'not counted' };
+        return { theDot: d.theDot, itsOwnPixelsUnderTheDot: O.aimingDot.pixelsOver2UnderTheDot, itsOwnPixelsBesideTheDot: n, wanted: `${Math.ceil(n / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
+          got: `${d.pixelsOver12BesideTheDot} pixels over 12 of 255, differing by ${d.meanDifferenceOfThoseBesideTheDot} in the mean`, underTheDot: `${d.pixelsOver12UnderTheDot} pixels over 12 of 255, differing by ${d.meanDifferenceOfThoseUnderTheDot} in the mean`,
+          madeOut: n > 0 && d.pixelsOver12BesideTheDot >= n / 2 && d.meanDifferenceOfThoseBesideTheDot >= 16 }; };
+      const second = beside(A, on), secondS = beside(S, onS);
+      const colour = (X) => (X?.aimingDot && !X.aimingDot.error ? `${X.aimingDot.pixelsOver12InRedGreenOrBlue} pixels over 12 of 255 in red, green or blue, differing by ${X.aimingDot.meanGreatestDifferenceOfThoseInAColour} in the mean of the greatest` : 'not counted');
       // what the night draws within 0.7 m of the fault's wall point, and whether each stands between the eyes and the part
       const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
       const before = things.filter((t) => t.betweenTheEyesAndThePart);
@@ -236,11 +355,18 @@ export async function run(ctx, opt = {}) {
         drawnByTheGame: A.drawnByTheGame, bodyInTheScene: A.inTheScene, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
         itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
         got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
+        besideTheAimingDot: { said: 'a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part\'s own pixels beside the game\'s aiming dot alone, against the same limit', ...second },
+        colourBesideBrightness: { said: 'colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer', got: colour(A), fromTheFaultsOwnStand: colour(S) },
+        ...(blink ? { theBlink: blink, theOtherHalf: { half: blink.theOtherIs, picturesAtSecondsAfterTheBreak: round(other.A.t - r.starts.at), itsOwnPixels: other.own, wanted: `${Math.ceil(other.own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
+          got: `${other.A.pixelsOver12} pixels over 12 of 255, differing by ${other.A.meanDifferenceOfThose} in the mean`, madeOut: other.madeOut, besideTheAimingDot: beside(other.A, other.on), colourBesideBrightness: colour(other.A),
+          at1m: other.A, fromTheFaultsOwnStand: { ...other.S, itsOwnPixels: other.ownS, madeOut: made(other.S, other.ownS), besideTheAimingDot: beside(other.S, other.onS) } },
+          ...(madeOut !== other.madeOut ? { why: `made out in one half only: in ${blink.theOtherIs} and not in ${blink.thisRowIsOf}` } : {}) } : {}),
         ...(A.drawnByTheGame ? {} : { theNumbersAre: 'a look: the game left the part out and the check switched it on for the pictures' }),
-        at1m: A, fromTheFaultsOwnStand: { ...S, itsOwnPixels: ownS, madeOut: made(S, ownS) },
+        at1m: A, fromTheFaultsOwnStand: { ...S, itsOwnPixels: ownS, madeOut: made(S, ownS), besideTheAimingDot: secondS },
         fair: r.ok === true, tries: r.tries, slow: r.slow };
-      say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose}`);
-      if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut, measured); continue; }
+      say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose};`, `beside the aiming dot ${second.error ?? `${second.got.split(' pixels')[0]} of ${second.itsOwnPixelsBesideTheDot} by ${A.aimingDot.meanDifferenceOfThoseBesideTheDot}: ${second.madeOut ? 'made out' : 'NOT made out'}`}`);
+      if (blink) say(SETTING, id, `this row is of ${blink.thisRowIsOf} (the mark's red ${blink.theMarksRedInThisRowsPicture?.red ?? 'none'}); ${blink.theOtherIs} (the mark's red ${blink.theMarksRedInTheOtherPicture?.red ?? 'none'}): ${other.A.pixelsOver12} of ${other.own} by ${other.A.meanDifferenceOfThose}: ${other.madeOut ? 'made out' : 'NOT made out'}; ${blink.secondsOfTheChecksClockBetweenTheTwo} s apart`);
+      if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut && (!blink || blink.aQuarterOfASecondAndWholeHalfSeconds), measured); continue; }
       const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
       if (!A.inTheScene) {
         // the game has no such body in the scene at all: nothing to switch on, no numbers of a look
@@ -256,6 +382,6 @@ export async function run(ctx, opt = {}) {
       console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}  ${JSON.stringify(measured)}`);
     }
   }
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: AFTER, fromInside: typeof opt.at === 'string' ? Object.fromEntries(results.map((x) => [x.code, x.r.fromInside ?? { error: x.r.error ?? 'not reached' }])) : undefined, errors: [...new Set(errors)].slice(0, 8),
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: AFTER, picturesOfEachRow: opt.one ? 'one' : 'two, a quarter of a second (and whole half seconds) of the check\'s clock apart: the two halves of the blink', theSecondRound: opt.one ? undefined : Object.fromEntries(results.map((x) => [x.code, x.r.second ? { theFirstRoundBeganAt: x.r.second.firstFrom, wantedFrom: x.r.second.wantedFrom, from: x.r.second.from } : null])), fromInside: typeof opt.at === 'string' ? Object.fromEntries(results.map((x) => [x.code, x.r.fromInside ?? { error: x.r.error ?? 'not reached' }])) : undefined, errors: [...new Set(errors)].slice(0, 8),
     measure: 'mine, not the kit\'s: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part\'s own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean' } };
 }

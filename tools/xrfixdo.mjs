@@ -131,7 +131,7 @@ export async function installHand(page, headY, over = false) {
       //   follow false: the hands stay where they are
       work: async ({ code, lead = 0.02, depth = 0.01, ahead = LEAD, follow: go = true, most, upTo, shotAt, type }) => {
         let st = X.state(), f = fault(code), shot = null; const end = st.step + most, t0 = window.__game.night().t;
-        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [];
+        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [], inMost = [];
         while (st.step < end && st.phase === 'night' && f && f.fixedAt < 0 && !(upTo != null && f.worked >= upTo - 1e-9)) {
           const p = piece(code, st);
           if (go && p.turn !== turnWas && turnWas >= 0 && p.turn >= 0) {
@@ -155,10 +155,11 @@ export async function installHand(page, headY, over = false) {
             carried = Math.max(carried, Math.hypot(t.at[0] - t.home[0], t.at[1] - t.home[1], t.at[2] - t.home[2]));
           }
           { const b = st.intent?.beam?.from, g = st.fix.right?.grip; if (b && g) { beamMost = Math.max(beamMost, Math.hypot(b[0] - g[0], b[1] - g[1], b[2] - g[2])); beam0 ??= [...b]; beam1 = [...b]; } if (!st.game.torch) dark++; }      // the flashlight: how far its light starts from the right grip; pictures with it off
+          q.parts.forEach((b, i) => { if (b.kind === 'button') inMost[i] = Math.max(inMost[i] ?? 0, b.push ?? 0); });      // how far in each button was seen at most, m
           if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
           if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked, ...(window.__fxBoards ? { boards: window.__fxBoards() } : {}) };      // with xrfix --boards: the boards' own drawings too
         }
-        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried };
+        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried, inMost };
       },
       // Hiding by hand (src/xr/way.js): the hand that uses does what the edge in play asks (state().way.cur, the edge of the
       // spot the game has in front of the body, or inside a spot the edge for getting out): open to the edge, the grip closed
@@ -179,7 +180,7 @@ export async function installHand(page, headY, over = false) {
         if (w.way) for (let k = 1; k <= per && !done(st); k++) { const d = ((w.need + 0.03) * k) / per; put('grip', w.rest[0] + w.way[0] * d, w.rest[1], w.rest[2] + w.way[2] * d); st = await X.after(1); }
         for (let k = 0; k < 3 && !done(st); k++) st = await X.after(1);
         if (open) { C.setButtonValueImmediate(id, 0); await X.after(1); st = await window.__fx.handBack(); }
-        return { did: done(st), code: w.code, mode: w.mode, kind: w.kind, far, st };
+        return { did: done(st), code: w.code, mode: w.mode, kind: w.kind, given: !!w.given, at: [...w.rest], far, st };      // given: the edge stands at the room's own place for the hand (R354)
       },
       handBack: async () => { if (home) { C.position.set(...home.p); C.quaternion.set(...home.q); home = null; } return X.after(1); },
       // The whole fix as a player has to do it, whatever the kind (tools/xrhands.mjs: one of the twelve). `spare`: seconds over
