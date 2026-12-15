@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-15T01:30:28.159Z",
-  "commit": "f13daaf",
+  "when": "2026-12-15T05:39:24.148Z",
+  "commit": "d368cda",
   "gpu": false,
   "rows": [
     {
@@ -11,14 +11,14 @@
       "programsBefore": 12,
       "programsAtReady": 341,
       "programsAtDawn": 341,
-      "geometriesAtReady": 167,
-      "geometriesAtDawn": 167,
-      "texturesAtReady": 59,
-      "texturesAtDawn": 59,
+      "geometriesAtReady": 171,
+      "geometriesAtDawn": 171,
+      "texturesAtReady": 60,
+      "texturesAtDawn": 60,
       "nightEnded": true,
-      "loadingStepMs": 54448,
-      "readyMsWith": 71526,
-      "readyMsWithout": 8372,
+      "loadingStepMs": 54381,
+      "readyMsWith": 68460,
+      "readyMsWithout": 7527,
       "errors": 0,
       "cubeFacesByReady": 102,
       "underTheLoadingScreen": 102,
@@ -31,8 +31,8 @@
       "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "5f83ec2b6291c80e",
-        "15599ae5862c2bb4"
+        "aaaf4e55540bfee5",
+        "a6e7a2b664ce9a9d"
       ],
       "night": {
         "night": 1,
@@ -74,14 +74,14 @@
       "programsBefore": 12,
       "programsAtReady": 198,
       "programsAtDawn": 198,
-      "geometriesAtReady": 177,
-      "geometriesAtDawn": 177,
-      "texturesAtReady": 76,
-      "texturesAtDawn": 76,
+      "geometriesAtReady": 181,
+      "geometriesAtDawn": 181,
+      "texturesAtReady": 77,
+      "texturesAtDawn": 77,
       "nightEnded": true,
-      "loadingStepMs": 39265,
-      "readyMsWith": 52747,
-      "readyMsWithout": 8425,
+      "loadingStepMs": 34132,
+      "readyMsWith": 50021,
+      "readyMsWithout": 7729,
       "errors": 0,
       "cubeFacesByReady": 102,
       "underTheLoadingScreen": 102,
@@ -94,8 +94,8 @@
       "mirrorOk": true,
       "ok": true,
       "pictures": [
-        "6ec9141b11daf390",
-        "6210dd1c48158bac"
+        "6f139aca7d6f74ce",
+        "aac1ed81d78b5e76"
       ],
       "night": {
         "night": 1,

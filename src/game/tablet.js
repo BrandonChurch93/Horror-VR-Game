@@ -6,8 +6,13 @@ import * as THREE from 'three';
 export function buildTablet({ map, rules, renderer, camera }) {
   const feed = rules.stage.feed, AWAY = 0.26, W = 0.24, H = W * feed.height / feed.width;   // nearer than the grid lets a wall come to the eyes
   const group = new THREE.Group(); group.name = 'tablet'; group.visible = false;
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + 0.05, 0.008), new THREE.MeshBasicMaterial({ color: '#050506' }));
-  slab.position.z = -0.005; group.add(slab);
+  // R306 (mail 250 of Dec 14, ruled in mail 303): a row of nine numbered tiles above the picture, one a camera, so that a finger
+  // can pick a camera. The slab is grown upwards by as much as the row needs and is still the first thing of the group.
+  // config/rules.json, stage.feed.tiles: tall (how high a tile is) and gap (between the picture and the row, and the row and the
+  // slab's edge), metres. A row needs tall + gap more than the 16 mm the slab had above the picture.
+  const TL = feed.tiles ?? null, more = TL ? Math.max(0, TL.tall + 2 * TL.gap - 0.016) : 0;
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, H + 0.05 + more, 0.008), new THREE.MeshBasicMaterial({ color: '#050506' }));
+  slab.position.set(0, more / 2, -0.005); group.add(slab);
   // The picture keeps its own small copies down to one dot, which is its mean: the camera's gain reads it (below).
   const target = new THREE.WebGLRenderTarget(feed.width, feed.height, { type: THREE.HalfFloatType, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   // The camera's own gain, as a security camera has in low light (R50): a picture whose mean is under `feed.level` is shown
@@ -31,10 +36,38 @@ export function buildTablet({ map, rules, renderer, camera }) {
   blank.position.set(0, 0.009, 0.0005); blank.visible = false; group.add(blank);
   // The tablet is in the hand, in front of everything: it is drawn after the building and over it, so a wall the player stands
   // against does not cut through it (R51). Its own parts keep their order: slab, picture and words, the card.
-  [slab, screen, bar, blank].forEach((m, k) => { m.material.depthFunc = THREE.AlwaysDepth; m.renderOrder = 1000 + (m === slab ? 0 : m === blank ? 2 : 1); });
+  // the row of tiles: one plane and one small picture of nine numbers, written again only when another camera is shown
+  const N = map.cams.length, PX = 128, tilesCanvas = TL ? canvasFor(N * PX, Math.round(PX * TL.tall / (W / N))) : null;
+  const row = TL ? new THREE.Mesh(new THREE.PlaneGeometry(W, TL.tall), new THREE.MeshBasicMaterial({ map: tilesCanvas.t, color: new THREE.Color(0.35, 0.35, 0.35) })) : null;
+  if (row) { row.name = 'camera tiles'; row.position.set(0, 0.009 + H / 2 + TL.gap + TL.tall / 2, 0); group.add(row); }
+  let tilesShow = -2;
+  function drawTiles(now) {
+    if (!row || now === tilesShow) return; tilesShow = now;
+    const g = tilesCanvas.g, w = PX, h = tilesCanvas.c.height;
+    g.fillStyle = '#020403'; g.fillRect(0, 0, N * w, h);
+    g.font = `${Math.round(h * 0.6)}px ui-monospace, Menlo, Consolas, monospace`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineWidth = 4;
+    for (let i = 0; i < N; i++) {
+      const on = i === now;
+      if (on) { g.fillStyle = '#bfe8c8'; g.fillRect(i * w + 6, 6, w - 12, h - 12); }
+      g.strokeStyle = '#5f8068'; g.strokeRect(i * w + 6, 6, w - 12, h - 12);
+      g.fillStyle = on ? '#020403' : '#bfe8c8'; g.fillText(String(i + 1), i * w + w / 2, h / 2 + 2);
+    }
+    tilesCanvas.t.needsUpdate = true;
+  }
+  drawTiles(-1);
+  // tiles(): where each camera's tile lies on the face of the tablet: [{ cam (0 to 8, as the hand's `cam` takes it), number (1 to 9),
+  // name, at: [x, y] (its middle), size: [w, h], shown }], metres in the space of tablet.group (x to the right, y up, the face at z 0,
+  // towards the eyes). tileAt(x, y): the camera whose tile holds that point of the face, or -1. A finger's place in the world is
+  // brought into that space with tablet.group.worldToLocal(point). [] and -1 where the rules give the row no numbers.
+  const tiles = () => (row ? map.cams.map((c, i) => ({ cam: i, number: i + 1, name: c.name, at: [(i + 0.5) * W / N - W / 2, row.position.y], size: [W / N, TL.tall], shown: i === shown })) : []);
+  const tileAt = (x, y) => (row && Math.abs(y - row.position.y) <= TL.tall / 2 && Math.abs(x) < W / 2 ? Math.min(N - 1, Math.floor((x + W / 2) / (W / N))) : -1);
+  // face(): the parts of the tablet's face in the same space, each { at: [x, y] (its middle), size: [w, h] }: the slab, the picture, the strip of words, the row of tiles (null without one)
+  const part = (m) => ({ at: [m.position.x, m.position.y], size: [m.geometry.parameters.width, m.geometry.parameters.height] });
+  const face = () => ({ slab: part(slab), picture: part(screen), strip: part(bar), tiles: row ? part(row) : null });
+  [slab, screen, bar, blank, ...(row ? [row] : [])].forEach((m, k) => { m.material.depthFunc = THREE.AlwaysDepth; m.renderOrder = 1000 + (m === slab ? 0 : m === blank ? 2 : 1); });
   camera.add(group);
   // made now, not at the first picture in the middle of a night
-  renderer.initRenderTarget?.(target); renderer.initTexture?.(strip.t); renderer.initTexture?.(card.t);
+  renderer.initRenderTarget?.(target); renderer.initTexture?.(strip.t); renderer.initTexture?.(card.t); if (row) renderer.initTexture?.(tilesCanvas.t);
 
   // the nine cameras: where each stands and looks (map.cams: x, y, h, dir in degrees on the map; all aim at a point `cam_target` m up)
   const lens = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(map.cam_fov * Math.PI / 360) * feed.height / feed.width) * 180 / Math.PI, feed.width / feed.height, 0.1, 80);
@@ -96,6 +129,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
     group.visible = up > 0;
     group.position.set(0, -0.02 - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
     if (!on) { since = 1e9; due = false; shown = -1; said = null; return; }
+    drawTiles(cam);
     const night = session.night, F = night.F, c = map.cams[cam];
     const left = night.jobs.filter((j) => j.fixedAt < 0), mine = (j) => session.body.jobs.find((q) => q.code === j.code);
     const sheet = left.length ? 'Broken: ' + left.map((j) => `${mine(j).what} (${session.roomName(mine(j))})`).join('; ') : night.jobs.length ? 'Nothing broken right now.' : 'Nothing broken yet.';
@@ -138,5 +172,5 @@ export function buildTablet({ map, rules, renderer, camera }) {
   // (tools/feed.mjs). false with the tablet down. A player has no key for it.
   function again() { if (shown < 0) return false; due = true; lastAt = -1e9; return true; }
   // words(): null with the tablet down; else { clock, camera (1 to 9), cameras, name, sheet (the whole job sheet), lines (the two lines as drawn), noPicture (null, or the two lines of the card) }
-  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, words: () => (said ? { ...said } : null), get shown() { return shown; } };
+  return { group, sight, step, draw, reset, again, lens, aim, sees, cost, tiles, tileAt, face, words: () => (said ? { ...said } : null), get shown() { return shown; } };
 }

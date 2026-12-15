@@ -6,7 +6,8 @@ import { WORDS } from './input.js';
 // hideView (config/rules.json, stage.hide): what the eyes get inside a hiding spot. dim: how much black lies over the open band
 // (0 none, 1 all); band: the band's four heights in hundredths of the view's height, from the top: black down to, clear from,
 // clear to, black from. The headset reads the same numbers.
-export function buildScreens(projectName, hideView) {
+// settings: the player's own settings (settings.js, R308), or null: then the title has no line for them.
+export function buildScreens(projectName, hideView, settings = null) {
   const el = (tag, css, text = '') => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = text; return e; };
   const root = el('div', 'position:fixed;inset:0;pointer-events:none;font:16px/1.5 system-ui,sans-serif;color:#d8d2c4;user-select:none');
   root.id = 'screens';
@@ -50,9 +51,34 @@ export function buildScreens(projectName, hideView) {
   const start = el('div', 'font-size:20px;margin-bottom:26px');
   const help = el('div', 'max-width:76ch;color:#9a958a;font-size:14px;white-space:pre-line');
   // the start line and the help name the keys or buttons of whatever the player holds (input.js, WORDS)
-  const source = (w) => { start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
-  source(WORDS.keys);
+  const source = (w) => { setFor = w === WORDS.keys; setDraw(); start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
   title.append(name, last, start, help);
+  // R308: the settings of a player at a keyboard and mouse, reached from the title: one line at the foot of the title, clear of
+  // the lines in its middle, which opens a short list above it. A click on the line or in the list does not start the night.
+  let setLine = null, setList = null, setOpen = false, setFor = true;
+  const setDraw = () => {
+    if (!settings) return;
+    setLine.style.display = setFor ? 'block' : 'none'; setLine.textContent = setOpen ? 'Settings (click to close)' : 'Settings';
+    setList.style.display = setFor && setOpen ? 'block' : 'none';
+    if (!setOpen) return;
+    setList.replaceChildren(...settings.rows().map((r) => {
+      const row = el('div', 'display:flex;gap:14px;justify-content:space-between;align-items:center;padding:3px 0');
+      const btn = (text, dir) => { const b = el('span', 'cursor:pointer;padding:1px 10px;border:1px solid #6a665c;border-radius:4px;color:#d8d2c4', text); b.dataset.row = r.name; b.dataset.dir = dir; b.addEventListener('click', (e) => { e.stopPropagation(); settings.step(r.name, dir); setDraw(); }); return b; };
+      const steps = el('span', 'display:flex;gap:8px');
+      if (r.less) steps.append(btn(r.less, -1)); steps.append(btn(r.more, 1));
+      row.append(el('span', '', r.words), steps);
+      return row;
+    }));
+  };
+  if (settings) {
+    setLine = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline');
+    setList = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:10%;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
+    setLine.id = 'settings-line'; setList.id = 'settings-list';
+    setLine.addEventListener('click', (e) => { e.stopPropagation(); setOpen = !setOpen; setDraw(); });
+    setList.addEventListener('click', (e) => e.stopPropagation());
+    title.append(setList, setLine);
+  }
+  source(WORDS.keys);
   root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
   let onStart = null;
@@ -61,7 +87,9 @@ export function buildScreens(projectName, hideView) {
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source,
-    title(line, fn) { onStart = fn; set(last, line ?? ''); title.style.display = 'flex'; show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
+    // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
+    settingsOpen(on) { if (settings && setFor && on !== undefined) { setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
+    title(line, fn) { onStart = fn; setOpen = false; setDraw(); set(last, line ?? ''); title.style.display = 'flex'; show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
@@ -71,11 +99,13 @@ export function buildScreens(projectName, hideView) {
     // night before, '' on the first); prompt, said: the two lines under the view; words: the closing words at dawn ('' when
     // they are not showing) and closing: are they showing; black: 0 to 1; hidden: 0 to 1, how dark the hiding slit is; dot: 0 to 1
     // promptAt, saidAt: where the two lines stand, top and bottom in hundredths of the view's height (null while not shown)
+    // settings (R308): null where the title has no settings (a scripted player, the Film setting) or the player holds no keyboard;
+    // else { line (its words), open, rows: [{ name, words, less, more }] } (the rows of the list, shown while it is open)
     text() {
       const up = title.style.display !== 'none', closing = Number(words.style.opacity) > 0;
       return { title: up, name: name.textContent, last: last.textContent, start: start.textContent, help: help.textContent.split('\n'), prompt: prompt.textContent, said: said.textContent,
         words: closing ? words.textContent : '', closing, black: Number(black.style.opacity), hidden: Number(hide.style.opacity), dot: Number(dot.style.opacity),
-        promptAt: span(prompt), saidAt: span(said) };
+        promptAt: span(prompt), saidAt: span(said), settings: settings && setFor ? { line: setLine.textContent, open: setOpen, rows: settings.rows() } : null };
     },
   };
 }
