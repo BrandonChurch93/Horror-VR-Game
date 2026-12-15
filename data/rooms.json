@@ -162,7 +162,7 @@
  },
  "armour": {
   "air": {
-   "bytes": 63847,
+   "bytes": 63795,
    "cells": [
     17,
     7,
@@ -174,8 +174,8 @@
     13
    ],
    "one": "rooms/armour_air.exr",
-   "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
-   "sha256": "12b179926b01c0495e07124cfc15e7b5842681627baf4c12e729cad240cbcd98",
+   "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
+   "sha256": "4c82aad87877c3811ccc2a44c1b76f734ba8f59ef407a4f15176fb208309e031",
    "size": [
     17,
     6.41667,
@@ -202,7 +202,7 @@
    "wsuit3",
    "wsuit4"
   ],
-  "bytes": 718460,
+  "bytes": 715880,
   "cover": 0.3,
   "file": "rooms/armour.glb",
   "lamps": [
@@ -239,11 +239,11 @@
    }
   ],
   "light": {
-   "bytes": 1011276,
+   "bytes": 1007985,
    "one": "rooms/armour_light.exr",
-   "room_sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
+   "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
    "samples": 64,
-   "sha256": "237241b213ee3a94f3c12af83b590d1d35b3f8d2481037ffcb0740bce8ab05fa",
+   "sha256": "5a272aae41e412301f6472a8ec46a715fbfe1d35cde24b1f8e6aa8df270784cc",
    "size": 512
   },
   "own": {
@@ -279,6 +279,70 @@
    "wsuit3",
    "wsuit4"
   ],
+  "own_things": [
+   {
+    "code": "J6",
+    "face": [
+     1,
+     0
+    ],
+    "move": [
+     {
+      "axis": "z",
+      "body": "reset_key_1",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.005
+      ],
+      "kind": "slide",
+      "to": -0.002
+     },
+     {
+      "axis": "z",
+      "body": "reset_key_5",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.005
+      ],
+      "kind": "slide",
+      "to": -0.002
+     },
+     {
+      "axis": "z",
+      "body": "reset_key_9",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.005
+      ],
+      "kind": "slide",
+      "to": -0.002
+     },
+     {
+      "axis": "z",
+      "body": "reset_key_enter",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.005
+      ],
+      "kind": "slide",
+      "to": -0.002
+     }
+    ],
+    "tell": [
+     0.21,
+     1.37,
+     23.3
+    ]
+   }
+  ],
   "parts": [
    "case",
    "floor",
@@ -298,7 +362,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "6821635308b2ec0556c231a4c69b65a39613dd5e6eb7b7c8c7622c394a4a09d7",
+  "sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
   "shape": {
    "box": [
     0.15,
@@ -675,7 +739,7 @@
  },
  "hall": {
   "air": {
-   "bytes": 169706,
+   "bytes": 169363,
    "cells": [
     26,
     14,
@@ -687,8 +751,8 @@
     13
    ],
    "one": "rooms/hall_air.exr",
-   "room_sha256": "b0f9fdc51628d2585cec8fb83a1204991b692a02bc93b52b653d291da10c8e4c",
-   "sha256": "3b6346db208f1b9909d89b3f03fd224ae236d824d167bcecea15048223f15e01",
+   "room_sha256": "710da4100d73851a5ac24237f163db31fe768a6f27c9da268ad707f534f111f5",
+   "sha256": "35060f3bcf253c15845e3d9d018b8b537edf86f6be9bd717b482efe898d7a6ff",
    "size": [
     26,
     12.38462,
@@ -715,7 +779,7 @@
    "pier7",
    "trunk"
   ],
-  "bytes": 707292,
+  "bytes": 760272,
   "cover": 0.3,
   "file": "rooms/hall.glb",
   "joined": {
@@ -723,28 +787,39 @@
    "metal": "wood"
   },
   "light": {
-   "bytes": 967533,
+   "bytes": 967037,
    "one": "rooms/hall_light.exr",
-   "room_sha256": "b0f9fdc51628d2585cec8fb83a1204991b692a02bc93b52b653d291da10c8e4c",
+   "room_sha256": "710da4100d73851a5ac24237f163db31fe768a6f27c9da268ad707f534f111f5",
    "samples": 64,
-   "sha256": "bb158aa1ad40ed17654778c25db88077722d71da81956fc722b665fac33ba59a",
+   "sha256": "45e594b937446f2ce7869789e5cac6f435a1dafbb00abb4367fc7582c9ba40f5",
    "size": 512
   },
   "own": {
    "camera_bracket": "rough",
+   "dais": "rough",
    "dais_ropes": "rough",
    "diorama_ground": "rough",
    "dioramas": "rough",
    "globe": "rough",
+   "piers": "rough",
    "specimens": "stand-in",
    "stags": "stand-in",
    "trunk": "rough",
    "wolves": "stand-in"
   },
   "own_furniture": [
+   "dais",
    "diorama_e",
    "diorama_w",
    "globe",
+   "pier0",
+   "pier1",
+   "pier2",
+   "pier3",
+   "pier4",
+   "pier5",
+   "pier6",
+   "pier7",
    "trunk"
   ],
   "parts": [
@@ -766,7 +841,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "b0f9fdc51628d2585cec8fb83a1204991b692a02bc93b52b653d291da10c8e4c",
+  "sha256": "710da4100d73851a5ac24237f163db31fe768a6f27c9da268ad707f534f111f5",
   "shape": {
    "box": [
     17.15,
@@ -921,7 +996,7 @@
  },
  "office": {
   "air": {
-   "bytes": 4698,
+   "bytes": 4697,
    "cells": [
     6,
     4,
@@ -933,8 +1008,8 @@
     35
    ],
    "one": "rooms/office_air.exr",
-   "room_sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
-   "sha256": "b09701cc220240bd3d856724591803e6ad774fa762f19968040a4c3f75a5c965",
+   "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
+   "sha256": "e242d11e9a6c8d30ef37379547857e5a271cdfa3c7cebe33a265c39df1f51aef",
    "size": [
     6,
     3.33333,
@@ -947,7 +1022,7 @@
    "office_lockers",
    "recorder"
   ],
-  "bytes": 249308,
+  "bytes": 253608,
   "cover": 0.3,
   "file": "rooms/office.glb",
   "lamps": [
@@ -964,11 +1039,11 @@
    }
   ],
   "light": {
-   "bytes": 781199,
+   "bytes": 785952,
    "one": "rooms/office_light.exr",
-   "room_sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
+   "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
    "samples": 64,
-   "sha256": "d9c5dcbbf5679e488b6c328b788cb179a1bdf35e74a08561c9c53810887bc572",
+   "sha256": "41c31edc32aa892801dcfeb8860099191a2b0121a7e0334b4cc72779a6e8f7ea",
    "size": 512
   },
   "own": {
@@ -982,6 +1057,38 @@
    "kettle",
    "office_lockers",
    "recorder"
+  ],
+  "own_things": [
+   {
+    "boot": {
+     "body": "recorder_lamp",
+     "mesh": "recorder_lamp__lens__signyellow"
+    },
+    "code": "J11",
+    "face": [
+     0,
+     1
+    ],
+    "move": [
+     {
+      "axis": "z",
+      "body": "recorder_restart",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.005
+      ],
+      "kind": "slide",
+      "to": -0.002
+     }
+    ],
+    "tell": [
+     25.4,
+     1.37,
+     36.188
+    ]
+   }
   ],
   "parts": [
    "case",
@@ -1003,7 +1110,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "431eba533aa6fa609e09179282b4abc42bec2f071714b83147c3040db8b48147",
+  "sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
   "shape": {
    "box": [
     20.15,
