@@ -261,6 +261,8 @@ export async function makeGame(o) {
       leaves: things.leaves(),
       // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress }]
       grips: things.grips().map((g) => ({ ...g, at: g.at.slice() })),
+      // boots: R331, the lamps of the faults that the night lights: [{ code, body, mesh, shown, found, lit (0 dark, 1 lit), glows, strength, built, alsoWornBy }]
+      boots: things.boots(),
       // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }

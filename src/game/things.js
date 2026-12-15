@@ -307,6 +307,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       else { B.size[f.tell] = BAND.fault; B.place(f.b, f.x, 1.25, f.z); B.place(f.tell, f.x, 1.37, f.z); }
     }
     partsOf(left.by);
+    bootsOf(left.by);
     for (const c of cams) {
       const l = left.by.get(c.code);
       // the light: with a body of the room's, one flat mark where the record says; else the one box under the night's box
@@ -529,11 +530,54 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   }
   const grips = () => moved.filter((m) => m.body).map((m) => m.out);
 
+  // ---- the lamp of a fault (R331, mail 333 of Dec 14): a line may carry `boot`: { name: a body of the night's, placed at the
+  // fault's code (recorder_lamp@J11), mesh: the mesh in it whose glow is set }. The room built the lens with no lamp and no glow
+  // of its own; the night shows the body and sets the glow of that mesh: dark while the fault is on and nothing is done, blinking
+  // from the first of the work on it until it is done (stage.boot.blink times a second, by the night's own clock), steady when it
+  // is done and while the fault is not on. The glow is the mesh's own colour, stage.boot.glow strong, set on the mesh's own
+  // material object, found through the body and the mesh as for the dome. A picture only: no rule reads it and it lights nothing.
+  // A body the page does not hold is asked for again each picture: a false is no error.
+  const BT = st.boot, boots = [];
+  function bootsOf(by) {
+    for (const b of boots) if (b.mat) { b.mat.emissive.copy(b.built.color); b.mat.emissiveIntensity = b.built.k; showProp(b.name, false); }
+    boots.length = 0;
+    for (const f of faults) { const b = by.get(f.code)?.boot; if (b) boots.push({ code: f.code, name: b.name, meshName: b.mesh, body: null, mesh: null, mat: null, built: null, k: null }); }
+  }
+  function bootGlow(b, k) {           // k: 0 dark, 1 lit
+    if (!b.mat) {
+      let body = null; try { body = propBody(b.name); } catch { /* the records of this build hold no such body */ }
+      let mesh = null; body?.traverse((m) => { if (!mesh && m.isMesh && m.name === b.meshName) mesh = m; });
+      if (!body) return;
+      if (!b.body) { b.body = body; showProp(b.name, true); }
+      if (!mesh?.material?.emissive) return;
+      Object.assign(b, { mesh, mat: mesh.material, built: { color: mesh.material.emissive.clone(), k: mesh.material.emissiveIntensity }, k: null });
+    }
+    if (k === b.k) return; b.k = k;
+    b.mat.emissive.copy(b.mat.color); b.mat.emissiveIntensity = BT.glow * k;
+  }
+  // night: the rules' night, or null before one (nothing is broken: steady). t: seconds of the night
+  function bootGlows(night, t) {
+    for (const b of boots) {
+      const j = night?.jobs.find((q) => q.code === b.code && q.fixedAt < 0);
+      bootGlow(b, !j ? 1 : j.prog > 0 ? (Math.floor(t * BT.blink * 2) % 2 === 0 ? 1 : 0) : 0);
+    }
+  }
+  // for tests: each lamp as it is now, and who else wears its material object
+  function bootsNow() {
+    return boots.map((b) => {
+      if (!b.mat) return { code: b.code, body: b.name, mesh: b.meshName, shown: !!b.body?.visible, found: false };
+      let root = b.body; while (root.parent) root = root.parent;
+      const same = []; root.traverse((m) => { if (m.isMesh && m !== b.mesh && (Array.isArray(m.material) ? m.material : [m.material]).includes(b.mat)) same.push(m.name); });
+      return { code: b.code, body: b.name, mesh: b.meshName, shown: b.body.visible, found: true, lit: b.k, glows: '#' + b.mat.emissive.getHexString(), strength: +b.mat.emissiveIntensity.toFixed(4), built: { glows: '#' + b.built.color.getHexString(), strength: b.built.k }, alsoWornBy: same };
+    });
+  }
+
   // every noise maker written again as it last stood (before a night: standing at home)
   function settle() {
     fit();
     crateAs(false);
     moveParts(null, undefined);
+    bootGlows(null, 0);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
     swing(null, 0, []);
@@ -564,6 +608,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     moveParts(night, now);
+    bootGlows(night, t);
     let wrote = false;
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
@@ -597,7 +642,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, boots: bootsNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, pieces: (i) => makers[i].pieces ?? null, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
