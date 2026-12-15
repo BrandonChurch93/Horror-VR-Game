@@ -19,11 +19,12 @@
 // the same place. The line, flashlight OFF: the pixels that differ by more than 12 of 255 are half of its own pixels or more,
 // and they differ by 16 or more in the mean (12 and 16 are the numbers of the stand-in lines; the count of 12 squares of those
 // lines does not fit a part of 2.4 cm, so here it is a share of the part's own pixels). The same numbers with the flashlight on
-// are given beside it, and the same from the fault's own stand; they are not the line.
+// are a line of their own, and the same from the fault's own stand is given beside each line; that is not the line.
 //
-// A part the game itself leaves out of the drawing while its fault is on (the body's `visible` false: the night does not yet
-// show it) cannot be found by a player on that build. Its line is then NOT TESTED, and the numbers are those of a look: the
-// check switches the body's `visible` on for the pictures and off again. The line says so in `drawnByTheGame`.
+// Two lines a part: flashlight off (`-dark-1m`) and flashlight on (`-lit-1m`), each on its own pixels of the flashlight-on pair.
+// A part the game itself leaves out of the drawing while its fault is on (the body's `visible` false) cannot be found by a
+// player on that build: its lines are FAIL, or NOT TESTED where the game cannot reach it yet (ruling below, before the lines).
+// The numbers are then those of a look: the check switches the body's `visible` on for the pictures and off again.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openPage, makeLines, tries, round, map, DT, stepsFor, differ, pool, say, SETTING, framesCtx, framesOf, isFree, roomAt, OUT, ROOT } from './play-lib.mjs';
@@ -55,7 +56,37 @@ const body = (P, name) => P.G((name) => { for (const sc of window.__frames.scene
 const setVisible = (P, name, on) => P.G(([name, on]) => { let n = 0; for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (o) { o.visible = on; n++; } } return n; }, [name, on]);
 // what the night itself draws at the fault (its own box, lamp or mark): what stands under `night things` within 0.7 m of the
 // fault's wall point, by name, with whether it is drawn
-const nightThings = (P, at) => P.G(([wx, wz]) => { const out = []; for (const sc of window.__frames.scenes) for (const g of sc.children) { if (g.name !== 'night things') continue; for (const q of g.children) { const p = q.getWorldPosition(q.position.clone()); if (Math.hypot(p.x - wx, p.z - wz) <= 0.7) out.push({ name: q.name || q.type, drawn: q.visible, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)) }); } } return out.slice(0, 12); }, at);
+const nightThings = (P, at) => P.G(([wx, wz]) => {
+  // the night draws its boxes as copies of one box in one mesh (the scene says so: a mesh under `night things` with a count of
+  // copies), so a copy's place is read from its own matrix; a thing that is no such mesh is read by its own place
+  const out = [], r2 = (v) => +v.toFixed(2);
+  for (const sc of window.__frames.scenes) for (const g of sc.children) {
+    if (g.name !== 'night things') continue;
+    g.updateWorldMatrix(true, true);
+    for (const q of g.children) {
+      if (q.isInstancedMesh) {
+        const m = q.matrixWorld.clone();
+        for (let i = 0; i < q.count; i++) {
+          q.getMatrixAt(i, m); m.premultiply(q.matrixWorld); const e = m.elements;
+          const size = [Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])];
+          if (size[0] * size[1] * size[2] === 0 || Math.hypot(e[12] - wx, e[14] - wz) > 0.7) continue;
+          out.push({ mesh: q.name, copy: i, drawn: q.visible, at: [e[12], e[13], e[14]].map(r2), size: size.map(r2), matrix: Array.from(e) });
+        }
+      } else { const p = q.getWorldPosition(q.position.clone()); if (Math.hypot(p.x - wx, p.z - wz) <= 0.7) out.push({ name: q.name || q.type, drawn: q.visible, at: [p.x, p.y, p.z].map(r2) }); }
+    }
+  }
+  return out.slice(0, 16);
+}, at);
+// does the straight line from the eyes to the part pass through this copy of the night's box? (the box is 1 by 1 by 1 in its
+// own frame; its matrix puts it into the room)
+const between = (thing, eye, part) => {
+  if (!thing.matrix) return null;
+  const e = thing.matrix, o = [e[12], e[13], e[14]], ax = [[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]];
+  const local = (p) => ax.map((a) => { const d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], l2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2]; return (d[0] * a[0] + d[1] * a[1] + d[2] * a[2]) / l2; });   // right for a box that is turned and sized, not sheared
+  const A = local(eye), B = local(part); let t0 = 0, t1 = 1;
+  for (let k = 0; k < 3; k++) { const d = B[k] - A[k]; if (Math.abs(d) < 1e-9) { if (Math.abs(A[k]) > 0.5) return false; continue; } let a = (-0.5 - A[k]) / d, b = (0.5 - A[k]) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false; }
+  return true;
+};
 
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
@@ -65,6 +96,9 @@ export async function run(ctx, opt = {}) {
   const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
+  // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while
+  // they pass). The brief's three tries of a failing line with the wait lengthened in steps, to tell a slow machine from a fault.
+  const WAIT = opt.wait > 1 ? Math.round(opt.wait) : 1;
   const results = await pool(jobs, opt.jobs ?? 3, async (code) => {
     const J = map.jobs.find((j) => j.code === code), F = FIRST[code], parts = PARTS.filter((p) => p.job === code && (want.includes(p.job) || want.includes(p.id)));
     const r = await tries(async (m) => {
@@ -93,9 +127,10 @@ export async function run(ctx, opt = {}) {
           const was = await body(P, bodyName);
           A.drawnByTheGame = !!(was.inTheScene && was.visible && was.allOverItVisible);
           if (was.inTheScene && !was.visible) A.switchedOnByTheCheck = await setVisible(P, bodyName, true);
-          await C.wait(3);
+          await C.wait(3 * WAIT);
           const pA = await P.png(opt.shots ? name : null), pA2 = await P.png(null);
-          A.partsLeftOut = await C.show('props', bodyName, false); await C.wait(2);
+          A.partsLeftOut = await C.show('props', bodyName, false); await C.wait(2 * WAIT);
+          A.picturesWaited = [3 * WAIT, 2 * WAIT];
           const pB = await P.png(opt.shots ? name + '-without' : null);
           await C.show('props', bodyName, true);
           if (was.inTheScene && !was.visible) await setVisible(P, bodyName, false);
@@ -105,6 +140,7 @@ export async function run(ctx, opt = {}) {
           Object.assign(A, { t: n.t, phase: n.screen.phase, over: n.over, flashlight: n.player.flashlight, roomLit: n.lit.includes(J.room), effects: n.effects,
             faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code), player: [round(b.x), round(b.z)], eye: round(b.eye), pitch: round(b.pitch, 3),
             metresFromTheEyesToThePart: round(Math.hypot(b.x - B.x, b.z - B.z, b.eye - B.y)),
+            eyesAt: [round(b.x, 3), round(b.eye, 3), round(b.z, 3)], partAt: [B.x, B.y, B.z],
             creaturesAwake: n.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, room: c.room, metres: round(Math.hypot(c.x - b.x, c.z - b.z), 1) })),
             twoPicturesOfTheSameInstantDifferIn: same.changed,
             pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, greatestDifference: d12.greatestDifference, pixels16OrMore: d12.sixteenOrMore,
@@ -123,23 +159,40 @@ export async function run(ctx, opt = {}) {
     });
     return { code, J, parts, r };
   });
+  // RULED by the lead, Dec 14, 11:20 PM MT (mail 338): the bar stands as set, for the rough pass. Each row names the bar, the
+  // distance, the setting and whether the flashlight is on. A row answers for the part as the game draws it by itself while its
+  // fault is on: a part that only the check switches on is a FAIL with that reason (or NOT TESTED where the game cannot reach it
+  // yet), never a PASS; its numbers with the part switched on go into the row as information.
+  // "Cannot reach it yet" is read from the list of rooms the game loads (data/rooms.json): the room's own_things have no `move`
+  // with this body for this fault, so the night has nothing to show.
+  const rooms = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rooms.json'), 'utf8'));
+  const BAR = 'half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean';
   for (const { code, J, parts, r } of results) for (const p of parts) {
-    const Q = r.parts?.[p.id], off = Q?.off?.['1m'], on = Q?.on?.['1m'];
-    const what = `${p.id.split('-')[0]}, ${J.place}: the fault on (${J.what}), flashlight off, the room as the night leaves it, the player 1 m in front of ${p.name}, the eyes on it: it can be made out`;
-    if (!off || !on) { line(p.id + '-dark-1m', what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
-    const own = on.pixelsOver2, madeOut = own > 0 && off.pixelsOver12 >= own / 2 && off.meanDifferenceOfThose >= 16;
-    const litToo = own > 0 && on.pixelsOver12 >= own / 2 && on.meanDifferenceOfThose >= 16;
-    const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(off.t - r.starts.at), drawnByTheGame: off.drawnByTheGame, whatTheNightDrawsAtTheFault: r.nightThings,
-      itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
-      flashlightOff: off, madeOutFlashlightOff: madeOut, flashlightOn: on, madeOutFlashlightOn: litToo,
-      fromTheFaultsOwnStand: { flashlightOff: Q.off.stand, flashlightOn: Q.on.stand, madeOutFlashlightOff: Q.on.stand.pixelsOver2 > 0 && Q.off.stand.pixelsOver12 >= Q.on.stand.pixelsOver2 / 2 && Q.off.stand.meanDifferenceOfThose >= 16 },
-      fair: r.ok === true, tries: r.tries, slow: r.slow };
-    say(SETTING, p.id, `drawn by the game ${off.drawnByTheGame};`, `own ${own} px;`, `off: ${off.pixelsOver12} px over 12 by ${off.meanDifferenceOfThose} (it ${off.itsBrightness}, behind ${off.behindIt});`, `on: ${on.pixelsOver12} by ${on.meanDifferenceOfThose} (it ${on.itsBrightness}, behind ${on.behindIt})`);
-    if (!off.drawnByTheGame) {
-      const why = `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. ${own === 0 ? 'With the body switched on no pixel of the picture changes, flashlight on or off: something stands before it (what the night draws at the fault: whatTheNightDrawsAtTheFault).' : `With it switched on, flashlight off: ${madeOut ? 'made out' : 'NOT made out'}; flashlight on: ${litToo ? 'made out' : 'NOT made out'}.`}`;
-      L.lines.push({ kind, id: p.id + '-dark-1m', setting: SETTING, what, result: 'NOT TESTED', measured, why });
-      console.log(`NOT TESTED  ${kind}/${p.id}-dark-1m  ${what}  ${why}  ${JSON.stringify(measured)}`);
-    } else line(p.id + '-dark-1m', what, r.ok === true && madeOut, measured);
+    const Q = r.parts?.[p.id], inTheList = [].concat(rooms[J.room]?.own_things ?? []).some((t) => t.code === code && [].concat(t.move ?? []).some((v) => v.body === p.prop));
+    for (const [tag, k, words] of [['dark', 'off', 'flashlight off'], ['lit', 'on', 'flashlight on']]) {
+      const id = `${p.id}-${tag}-1m`, A = Q?.[k]?.['1m'], S = Q?.[k]?.stand, on = Q?.on?.['1m'];
+      const what = `${code}, ${J.place}, ${SETTING} setting: the fault on (${J.what}), ${words}, the room as the night leaves it, the player 1 m in front of ${p.name}, the eyes on it: the game draws it and it can be made out (${BAR})`;
+      if (!A || !on || !S) { line(id, what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
+      const own = on.pixelsOver2, ownS = Q.on.stand.pixelsOver2, made = (X, n) => n > 0 && X.pixelsOver12 >= n / 2 && X.meanDifferenceOfThose >= 16;
+      const madeOut = made(A, own);
+      // what the night draws within 0.7 m of the fault's wall point, and whether each stands between the eyes and the part
+      const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
+      const before = things.filter((t) => t.betweenTheEyesAndThePart);
+      const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(A.t - r.starts.at), flashlight: k, metres: 1, bar: BAR, picturesWaitedTimes: WAIT,
+        drawnByTheGame: A.drawnByTheGame, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
+        itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
+        got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
+        ...(A.drawnByTheGame ? {} : { theNumbersAre: 'a look: the game left the part out and the check switched it on for the pictures' }),
+        at1m: A, fromTheFaultsOwnStand: { ...S, itsOwnPixels: ownS, madeOut: made(S, ownS) },
+        fair: r.ok === true, tries: r.tries, slow: r.slow };
+      say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose}`);
+      if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut, measured); continue; }
+      const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
+      if (inTheList) { line(id, what, false, { ...measured, why: `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false), though the list of rooms the game loads has its move: only the check switched it on. ${look}` }); continue; }
+      const why = `the game cannot reach ${p.name} yet: the list of rooms the game loads (data/rooms.json) has no move with the body ${p.prop} for ${code}, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. ${look}`;
+      L.lines.push({ kind, id, setting: SETTING, what, result: 'NOT TESTED', measured, why });
+      console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}  ${JSON.stringify(measured)}`);
+    }
   }
   return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: PUT, errors: [...new Set(errors)].slice(0, 8),
     measure: 'mine, not the kit\'s: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part\'s own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean' } };
