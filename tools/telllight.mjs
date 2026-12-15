@@ -41,6 +41,21 @@ let pass = true; const checks = [];
 const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ check, ok, ...more }); console.log(JSON.stringify({ check, ok, ...more })); };
 const near = (p, q, e = 1e-3) => Array.isArray(p) && Array.isArray(q) && p.length === q.length && p.every((v, i) => Math.abs(v - q[i]) <= e);
 
+// ---- a held night stands still (mail 432 of Dec 15), in Node: the clock of src/core/time.js, held, is fed pictures that come
+// sooner and later than one body step; no step is taken and every picture is drawn at alpha 0. Not held, it goes on as before.
+{
+  const { Clock, BODY_DT } = await import('../src/core/time.js');
+  const c = new Clock(), dts = [BODY_DT * 0.4, BODY_DT * 0.999, BODY_DT * 1.6, 0.004, 0.1, BODY_DT * 0.5], alphas = [];
+  c.feed(0.25, () => {}, null, () => c.step >= 8);
+  const at = c.step; alphas.push(c.alpha);
+  for (const dt of dts) { c.feed(dt, () => {}, null, () => c.step >= 8); alphas.push(c.alpha); }
+  const free = new Clock(); let n = 0; for (const dt of dts) n += free.feed(dt, () => {}, null, null);
+  const sum = dts.reduce((x, y) => x + y, 0), wantN = Math.floor(sum / BODY_DT + 1e-9);
+  say('a held night stands still: the clock, held at a step, takes no step more and gives alpha 0 in every picture, whether the picture comes sooner or later than one body step; not held, it takes the steps of the time fed and keeps the rest',
+    at === 8 && c.step === 8 && alphas.every((x) => x === 0) && n === wantN && free.step === wantN && free.alpha > 0 && free.alpha < 1,
+    { heldAt: at, stepAfter: c.step, alphas, notHeld: { secondsFed: +sum.toFixed(5), steps: n, alpha: +free.alpha.toFixed(3) } });
+}
+
 // ---- the numbers and the line, in Node
 const CODE = a.fault ?? TL.codes[0], job = map.jobs.find((j) => j.code === CODE);
 const finite = ['candela', 'low', 'reach', 'out'].every((k) => Number.isFinite(TL[k]) && TL[k] >= 0);
@@ -107,16 +122,25 @@ try {
   const B = PROPS[pageLine?.move?.[0]?.name?.split('@')[0]]?.place?.find((p) => p.code === CODE) ?? { x: WX, y: 1.25, z: WZ };
   const ux = job.x - WX, uz = job.y - WZ, ul = Math.hypot(ux, uz) || 1, eye = [B.x + ux / ul, B.z + uz / ul];
   const look = async () => (await put(eye[0], eye[1], B.x, B.z, B.y)) || (await put(fault.node[0], fault.node[1], B.x, B.z, B.y));
-  if (await G(() => window.__game.night().player.flashlight)) await P.tap('KeyF');
-  const stood = await look(), held1 = await holdAt(8);
+  // the flashlight off before the night is held: asked of the rules' own night, which takes the key in at its next step, so the
+  // answer is waited for after each tap and the key is pressed again (three times at most) if it did not take (mail 432, 3a)
+  const flash = async (on) => {
+    const is = () => G(() => window.__game.night().player.flashlight);
+    for (let k = 0; k < 3 && (await is()) !== on; k++) { await P.tap('KeyF'); await until((on) => window.__game.night().player.flashlight === on, on, 1); }
+    return (await is()) === on;
+  };
+  // held at step 8; if the flashlight is found on at the held step after all, the night is let go, the key pressed again and the
+  // night held four steps on (twice at most): every such step is before the fault, which breaks at 12 s
+  let off1 = await flash(false), stood = await look(), held1 = await holdAt(8), tries1 = 1;
+  while (tries1 < 3 && (await state()).player.flashlight) { await letGo(); await pictures(2); off1 = await flash(false); stood = await look(); held1 = await holdAt(8 + 4 * tries1); tries1++; }
   const l1 = await light(), n1 = await state();
   const p1 = await png(`1 ${CODE} before the fault, flashlight off`), p1b = await png(null);
   await G((v) => window.__game.set('stage.tellLight.candela', v), 1000); await pictures(3);
   const l1x = await light(), p1x = await png(null);
   await G((v) => window.__game.set('stage.tellLight.candela', v), TL.candela); await pictures(2);
   say(`in the night before the fault, 1 m in front of the lever with the flashlight off, the light gives nothing; with its strength set to 1000 for the test the picture of the same instant is the same byte for byte, so with no fault on nothing of it is in the room`,
-    stood && held1 && dark(l1) && dark(l1x) && n1.faults.length === 0 && !n1.player.flashlight && p1.equals(p1b) && p1.equals(p1x),
-    { stoodAt: eye, eyesOn: [B.x, B.y, B.z], step: n1.step, flashlight: n1.player.flashlight, light: l1, twoPicturesOfTheSameInstantAreTheSame: p1.equals(p1b), withStrength1000TheSame: p1.equals(p1x) });
+    off1 && stood && held1 && dark(l1) && dark(l1x) && n1.faults.length === 0 && !n1.player.flashlight && p1.equals(p1b) && p1.equals(p1x),
+    { stoodAt: eye, eyesOn: [B.x, B.y, B.z], step: n1.step, flashlight: n1.player.flashlight, triesToPutItOff: tries1, light: l1, twoPicturesOfTheSameInstantAreTheSame: p1.equals(p1b), withStrength1000TheSame: p1.equals(p1x) });
   await letGo();
   const back = await put(map.start.x, map.start.y, map.start.x, map.start.y - 3), t1 = (await state()).t;
   say('the player waits at the map\'s start before the fault breaks', back && t1 < FIRST - 1, { secondsOfTheNight: t1, theFaultBreaksAt: FIRST });
@@ -161,7 +185,6 @@ try {
     const ROOMS = read('data/rooms.json'), mine = [...ownThings(ROOMS, Object.keys(ROOMS), map, rules.stage.switchAt).by.entries()].filter(([c]) => page0.things.includes(c));
     if (PLACE) { await G((l) => window.__game.own(l), { by: mine.map(([c, l]) => [c, c === CODE ? { ...l, light: PLACE } : l]), fittings: page0.fittings }); await pictures(3); }
     const show = (on) => G(([b, on]) => window.__play.props.show(b, on), [body, on]);
-    const flash = async (on) => { for (let k = 0; k < 3 && (await G(() => window.__game.night().player.flashlight)) !== on; k++) { await P.tap('KeyF'); await pictures(2); } return (await G(() => window.__game.night().player.flashlight)) === on; };
     const holdNext = async (par) => { await letGo(); await pictures(2); let t = (await state()).step + 3; if (t % 2 !== par) t++; return holdAt(t); };
     const measure = (pics) => page.evaluate(async (pics) => {
       const px = async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, g = new Float32Array(c.width * c.height); for (let i = 0; i < g.length; i++) g[i] = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]; return g; };
