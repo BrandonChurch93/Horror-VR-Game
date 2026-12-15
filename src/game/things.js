@@ -306,6 +306,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       if (l) { B.place(f.b, 0, 0, 0, { shown: false }); flat(f.tell, MARK.fault, l); }
       else { B.size[f.tell] = BAND.fault; B.place(f.b, f.x, 1.25, f.z); B.place(f.tell, f.x, 1.37, f.z); }
     }
+    partsOf(left.by);
     for (const c of cams) {
       const l = left.by.get(c.code);
       // the light: with a body of the room's, one flat mark where the record says; else the one box under the night's box
@@ -465,10 +466,65 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     crate.shut = has ? !open : null;
     if (has) { showShape(...CRATE, open); showProp(crate.body, !open); }
   }
+  // ---- R300 (mail 250 of Dec 14): the parts of a fault that the fix moves, where the fault's room built them and lists them in
+  // the field `move` of its line (own.js): a lever, a wheel, a button. Each is a body of the night's (data/props.json); the night
+  // shows it and poses it from the work on the fault:
+  //   turn, slide   at `from` while the fault is on and nothing is done, at `to` when it is fixed and while it is not on; between
+  //                 the two as far as the work on the fault has come (the rules' own seconds, night.jobs: prog of secs). The work
+  //                 is the rules' and goes on in quarter seconds; the part follows it at the pace of the work itself, so it does
+  //                 not move in jerks, and falls back to `from` in stage.move.trip seconds when the fault starts;
+  //   press         at `to` while the fix is held (the rules' P.fixing), else at `from`, in stage.move.press seconds either way.
+  // A picture only: no rule reads a part, and the fix is the rules' as before. grips() tells where the hand takes each part, in
+  // the world (map metres, y up), as it is posed in this picture: the grip is given in the part's own space with the part at
+  // `from` and moves with it. A body the page does not hold (the room not loaded, ?props=0) is asked for again each picture and
+  // nothing is called for it: a false is no error.
+  const MV = st.move, moved = [];
+  const _mq = new THREE.Quaternion(), _ma = new THREE.Vector3(), _mg = new THREE.Vector3();
+  let moveT = null, moveNight = null;
+  function partsOf(by) {
+    for (const m of moved) if (m.body) { m.body.position.copy(m.home.p); m.body.quaternion.copy(m.home.q); showProp(m.name, false); }
+    moved.length = 0;
+    for (const f of faults) for (const p of by.get(f.code)?.move ?? []) moved.push({ ...p, code: f.code, body: null, home: null, k: null, out: { code: f.code, body: p.name, kind: p.kind, at: [0, 0, 0], value: p.from, progress: 0 } });
+    moveT = null;
+  }
+  function partBody(m) {
+    if (m.body) return m.body;
+    let b = null; try { b = propBody(m.name); } catch { /* the records of this build hold no such body */ }
+    if (!b) return null;
+    m.body = b; m.home = { p: b.position.clone(), q: b.quaternion.clone() }; m.k = null; showProp(m.name, true);
+    return b;
+  }
+  function pose(m, k) {
+    const b = partBody(m); if (!b || k === m.k) return;
+    m.k = k;
+    const v = m.from + (m.to - m.from) * k, d = v - m.from;
+    b.position.copy(m.home.p); b.quaternion.copy(m.home.q);
+    _ma.set(m.axis[0], m.axis[1], m.axis[2]); _mg.set(m.grip[0], m.grip[1], m.grip[2]);
+    if (m.kind === 'turn') { b.quaternion.multiply(_mq.setFromAxisAngle(_ma, v * RAD)); _mg.applyAxisAngle(_ma, d * RAD); }
+    else { _mg.addScaledVector(_ma, d); b.position.add(_ma.multiplyScalar(v).applyQuaternion(m.home.q)); }
+    _mg.applyQuaternion(m.home.q).add(m.home.p);
+    if (b.parent) { b.parent.updateWorldMatrix(true, false); _mg.applyMatrix4(b.parent.matrixWorld); }
+    m.out.at[0] = _mg.x; m.out.at[1] = _mg.y; m.out.at[2] = _mg.z; m.out.value = v; m.out.progress = k;
+  }
+  // night: the rules' night, or null before one (every part at `to`: nothing is broken). now: the game's own seconds
+  function moveParts(night, now) {
+    if (!moved.length) return;
+    const jump = night !== moveNight || moveT === null || now === undefined || now < moveT, dt = jump ? 0 : now - moveT;
+    if (now !== undefined) { moveT = now; moveNight = night; }
+    for (const m of moved) {
+      const j = night?.jobs.find((q) => q.code === m.code && q.fixedAt < 0), work = j ? Math.min(1, j.prog / j.secs) : 1;
+      const want = m.kind === 'press' ? (j && night.P.fixing === j.idx ? 1 : 0) : Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo)));
+      const rate = m.kind === 'press' ? 1 / MV.press : want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
+      pose(m, m.k === null || jump ? want : m.k + Math.max(-rate * dt, Math.min(rate * dt, want - m.k)));
+    }
+  }
+  const grips = () => moved.filter((m) => m.body).map((m) => m.out);
+
   // every noise maker written again as it last stood (before a night: standing at home)
   function settle() {
     fit();
     crateAs(false);
+    moveParts(null, undefined);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
     swing(null, 0, []);
@@ -498,6 +554,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
+    moveParts(night, now);
     let wrote = false;
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
@@ -526,9 +583,12 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // as(i): what stands for it on this page: 'copy', 'body', 'shape', 'room' or 'box' (for tests). before(): the things as they stand before a night
   // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
   // does not hold both of its shapes and the room's piece stands as built (for tests)
+  // grips(): R300, the parts of the faults that the fix moves, as posed in this picture: [{ code (the fault), body (its name),
+  // kind, at: [x, y, z] (where the hand takes it, in the world), value (degrees or metres), progress (0 at `from` to 1 at `to`) }].
+  // The same objects from one picture to the next, written again each picture; only parts whose body the page holds.
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, grips, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
