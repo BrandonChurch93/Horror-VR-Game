@@ -122,13 +122,22 @@ export const XR = {
     through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)
     travel: 0.015,     // m: how far a button's cap goes in under the finger
     ring: 0.0015,      // m: how thick the lit ring is that is drawn round the night's own button while the count is in it (R320: a
-                       // room's button has no light of its own; of two or four, the ring says which). A job's `ring` is its radius
+                       // room's button has no light of its own; of two or four, the ring says which). Its radius is taken from
+                       // the room's own body as it is built (how far the body reaches from its line of travel) and `ringGap`
+                       // more; a job's `ring` is the radius used only where that body cannot be measured
+    ringGap: 0.004,    // m: how far the ring stands clear of the room's button all round (STATED: a first value; the round
+                       // buttons had 4 mm from xr-39 on, a square key is measured to its corner)
     tip: [0, 0.032, -0.115],   // m: the end of the left hand's first finger, open, in the hand's own frame (to the right, up, back: hands.js draws it there)
                        // That is the stand-in's finger (the blocks, drawn until the gloves have come and if they do not come).
     tipGlove: [0.021, 0.032, -0.110],   // m: the same end on the glove (R336), open: 21 mm to the palm's side, 5 mm shorter. MEASURED from
                        // the glove's own file with the fingers as the open hand has them (tools/xrglove.mjs: 0.0207, 0.0321, -0.1101)
     behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
                        // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
+    wrist: 0.12,       // m: a part of the night's own that turns (a room built it; data/rooms.json, own_things, `move`), whose grip is
+                       // nearer the part's own axis than this, is turned by the wrist as a knob is (the case key: on its axis; the
+                       // tap handle: 0.06 m); one whose grip is this far out or further is a handle the hand goes with along its
+                       // way (the case door: 0.578 m; the breaker lever: 0.36 m; as the record had them on Dec 15). The same length as `grip`: a hand that takes such
+                       // a grip is at the axis itself. STATED: chosen Dec 15, not measured on a person
     rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
     ear: 0.25,         // m, in space: a handset is at the ear while the left grip is this near the middle of the head (the eyes'
                        // middle: a hand that holds a thing to the ear is about 0.1 to 0.15 m beside it). STATED, not measured on a person
@@ -153,31 +162,36 @@ export const XR = {
                        // the station's face 0.09 m off the wall, its two buttons 4 cm in radius and 2.5 cm proud at 1.61 and 1.75 m). The
                        // room's buttons do not move: a cap of mine sits over the lower one (the door goes DOWN) and goes in under the finger
         kind: 'buttons', off: 0.145, height: 1.61, r: 0.044, deep: 0.03,
-        ring: 0.024,   // m: the room's own button (hoist_button) is 0.02 m in radius (MEASURED in public/props/hoist_button.glb, Dec 15), and 4 mm more
+        ring: 0.024,   // m: used only where the page cannot measure the room's button (fix.ringGap): hoist_button was 0.02 m in radius (MEASURED in public/props/hoist_button.glb, Dec 15), and 4 mm more
         list: [{ side: 0, up: 0, to: 1 }],
       },
       J10: {           // "Hold silence, then reset" (Lobby): two buttons side by side on the front of the night's fault box
                        // (0.17 m off the wall, 1.03 to 1.47 m up, the tell-tale band from 1.32 m): the left one, silence, for the
                        // fault's seconds but the last; the right one, reset, for the last
         kind: 'buttons', off: 0.2, height: 1.22, r: 0.03, deep: 0.03,
-        ring: 0.016,   // m: the room's own buttons (fire_silence, fire_reset) are 0.012 m in radius (MEASURED in their files, Dec 15), and 4 mm more
+        ring: 0.016,   // m: used only where the page cannot measure the room's buttons: fire_silence, fire_reset were 0.012 m in radius (MEASURED in their files, Dec 15), and 4 mm more
         list: [{ side: -0.07, up: 0, to: 0.8 }, { side: 0.07, up: 0, to: 1 }],
       },
       J11: {           // "Restart the recorder and wait for it to boot" (Security office): one button on the front of the night's box,
                        // held while it boots (the game wants the hold for all of the fault's seconds, by keys as well)
         kind: 'buttons', off: 0.2, height: 1.22, r: 0.035, deep: 0.03,
-        ring: 0.011,   // m: the room's own button (recorder_restart) is 0.007 m in radius (MEASURED in its file, Dec 15), and 4 mm more
+        ring: 0.011,   // m: used only where the page cannot measure the room's button: recorder_restart was 0.007 m in radius until rooms-b-43 built it again larger (Dec 15), which is why the ring is measured now
         list: [{ side: 0, up: 0, to: 1 }],
       },
       J6: {            // "Key in the reset on the wall panel" (Armour hall): four keys, two by two, on the front of the night's box,
                        // pressed in turn (top left, top right, bottom left, bottom right), a quarter of the fault's seconds each
         kind: 'buttons', off: 0.2, height: 1.2, r: 0.026, deep: 0.03,
-        ring: 0.012,   // m: the room's own keys (reset_key_1, _5, _9, _enter) are 0.016 m square (MEASURED in their files, Dec 15): the ring goes just round one
+        ring: 0.012,   // m: used only where the page cannot measure the room's keys (reset_key_1, _5, _9, _enter; built again by rooms-b-43, Dec 15)
         list: [{ side: -0.04, up: 0.04, to: 0.25 }, { side: 0.04, up: 0.04, to: 0.5 }, { side: -0.04, up: -0.04, to: 0.75 }, { side: 0.04, up: -0.04, to: 1 }],
       },
-      J12: {           // "Turn the tap off" (Restrooms): a tap's head on the front of the night's fault box (0.17 m off the wall), turned a
-                       // quarter of a turn clockwise by the wrist in the fault's 2 seconds. The room's basins and their taps are the
-                       // room's and do not move
+      J12: {           // "Turn the tap off" (Restrooms). The hand takes the room's own tap handle (tap_handle, room builder B) wherever
+                       // the night poses it, and nothing of mine is drawn there: a quarter of a turn about its upright axis, against
+                       // the clock for one who looks down on it, in the fault's 2 seconds (data/rooms.json, rest, own_things J12,
+                       // `move`: on Dec 15 a turn about y from -90 to 0 degrees, the grip 0.06 m from the axis: turned by the wrist,
+                       // fix.wrist). Axis, ends and grip are read from that record and the body's own node each time, not kept here:
+                       // the room may build the handle again and the hand follows.
+                       // These numbers are the plain tap's head of mine that stands in on a page that holds no such body (?props=0,
+                       // ?rooms=0): on the front of the night's fault box (0.17 m off the wall), a quarter of a turn with the clock
         kind: 'knob', name: 'tap', off: 0.17, height: 1.22, r: 0.035, deep: 0.04,
         turn: 90,      // degrees, clockwise as one who looks at the wall sees it (less than 0: the other way)
         start: 0,      // degrees: where the pointer stands while the fault is broken (0: upright)
@@ -208,7 +222,16 @@ export const XR = {
         lift: 0.25,    // the share of the fault's count at which the lifting ends and the listening begins
         back: 0.75,    // the share at which the listening ends and the hanging up begins
       },
-      J7: {            // "Swing the case door shut and turn the key" (Antiquities). The room leaves a doorway in the wall cases' front for
+      J7: {            // "Swing the case door shut and turn the key" (Antiquities). The hand takes the room's own case door and key
+                       // (case_door, case_key, room builder B) wherever the night poses them, and nothing of mine is drawn there
+                       // (data/rooms.json, antiq, own_things J7, `move`: on Dec 15 before rooms-b-44 the door a turn about y from
+                       // -100 to 0 degrees, its grip 0.578 m from the hinge: a handle the hand goes with, 1.01 m of way; the key a
+                       // turn about z from 0 to 90, its grip on the axis: turned by the wrist, against the clock for one who looks
+                       // at it). Axis, ends and grip are read from that record and the bodies' own nodes each time, not kept here:
+                       // the room may build them again (another opening angle, another key) and the hand follows. Each has half of
+                       // the fault's 3 seconds (the record gives no shares). What follows is the plain leaf and key of mine that
+                       // stand in on a page that holds no such body (?props=0, ?rooms=0).
+                       // The room leaves a doorway in the wall cases' front for
                        // it, 0.60 m wide between a stile on its north side and a post on its south, from the base (0.88 m) to the top
                        // rail (2.14 m), and says the leaf and the key are not its own (pipeline/blender/rooms/antiq.py). The night's box
                        // stands in that doorway and comes 0.17 m out of the cases' front, so my leaf hangs 0.19 m out, clear of it: a
