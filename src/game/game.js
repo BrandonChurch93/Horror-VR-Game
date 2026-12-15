@@ -244,7 +244,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({

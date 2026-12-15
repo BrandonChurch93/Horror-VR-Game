@@ -34,6 +34,7 @@ export function installInterface(app) {
     things: () => app.game?.places() ?? null,          // where every switch, hiding spot, fault and noise maker is
     put: (x, z, faceX, faceZ, faceY) => app.game?.put(x, z, faceX, faceZ, faceY) ?? false,   // for tests only: stands the player at a place, facing a point (faceY: the point's height, to look up or down at it)
     leaveOut: (i, out = true) => app.game?.leaveOut(i, out) ?? false,          // for tests only: leaves a creature out of every picture, or puts it back
+    tileAt: (x, y) => app.game?.tablet?.tileAt(x, y) ?? -1,   // for tests only (R306): the camera whose tile holds a point of the tablet's face, or -1
     feedAgain: () => app.game?.feedAgain() ?? false,   // for tests only: the tablet's camera picture is drawn again with the next picture, in a held night too
     // for tests only (R111): stands a creature's stand-in (0, 1, 2 or 'statue', 'lamp', 'listener') at a place, facing a point, drawn as in the
     // night; it does not hunt or catch. Only one the rules have not woken yet can be stood. stand(id) alone lets it go. true when done.
