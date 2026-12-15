@@ -14,7 +14,9 @@ import { XR } from './numbers.js';
 //   right trigger  flashlight on and off (it goes off by itself once you are in a hiding spot, R86)
 //   left trigger use, and hold it to fix a fault      left grip    take a thing; let go and it flies the way the hand was swinging
 //                (a fault of the table `fix.jobs` in numbers.js is not the trigger's: the left hand does what the map's words
-//                say at its piece, fix.js. A lever is gripped and lifted; a button is pushed in with the first finger and held)
+//                say at its piece, fix.js. A lever is gripped and lifted; a button is pushed in with the first finger and held;
+//                a tap or a dial is gripped and turned by the wrist; a wheel is gripped by both hands on its rim and turned)
+//   right grip   takes the rim of a wheel beside the left hand (fault J4); the flashlight stays in that hand. Nothing else
 //   X            tablet up and down                     Y            the next camera, while the tablet is up
 //   A and B held together  the tuning panel (tune.js); while it is up the left stick and the left trigger are the panel's
 //   either trigger at the title starts the night (index.js)
@@ -30,6 +32,7 @@ export function makeInput() {
     crouch: false,             // the stick-click crouch (a real crouch is read from the head, in body.js)
     flashlight: true,
     grab: false, use: false,   // held
+    grabR: false,              // the right grip, held (a wheel's rim, fix.js)
     tablet: false,
     tune: false,               // the held pair of buttons
     panel: { on: false, x: 0, y: 0, press: false },   // while the tuning panel is up (index.js sets `on`): the left stick and a fresh pull of the left trigger
@@ -39,7 +42,7 @@ export function makeInput() {
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
-    fresh: { use: false, closed: false, opened: false, cam: false, swing: null },   // swing: the left hand's swing at the picture it opened
+    fresh: { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
@@ -112,6 +115,7 @@ export function makeInput() {
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
     if (use) wish.fresh.use = true;
     wish.grab = grab; wish.use = use;
+    { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
     if (edge('cam', pressed(L, 5)) && wish.tablet) wish.fresh.cam = true;
     wish.tune = pressed(R, 4) && pressed(R, 5);
@@ -121,9 +125,9 @@ export function makeInput() {
   }
   function reset() {
     running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
-    wish.crouch = false; wish.grab = wish.use = wish.tablet = wish.tune = wish.trigger = false;
+    wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false });
-    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null });
+    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];
   }
@@ -154,7 +158,7 @@ export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
     // itself, the same lines in a table of this source's own, whose line for a hold names the grip and the piece (fix.js)
     words: fix ? fix.words : 'headset',
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false }); onStart?.(seed); },
     stop() {},
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
@@ -172,9 +176,12 @@ export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
       // A fault the hand does itself (fix.js): the game's `use` is the hand at the piece, gripping it and doing what the map's
       // words say, and the trigger does nothing there. A grip that closed on the piece takes up no thing.
       const byHand = fix?.claims(b) ?? null;
-      const lh = L && fix ? { grip: place(L.grip), tip: place(tipOf(L)) } : null;      // the left hand in the world: the middle of its grip, the end of its first finger
-      const use = byHand ? fix.step(b, lh, { closed: f.closed, grab: wish.grab, full: b.holding >= 0 })
-        : (fix?.step(b, lh, {}), (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
+      // a hand's turn in the world: the body's turn about the upright, then the grip's own
+      const hy = Math.sin(s.yaw / 2), hw = Math.cos(s.yaw / 2), turned = (q) => [hw * q[0] + hy * q[2], hw * q[1] + hy * q[3], hw * q[2] - hy * q[0], hw * q[3] - hy * q[1]];
+      // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger
+      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L)), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null } : null;
+      const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full: b.holding >= 0, closedR: f.closedR, grabR: wish.grabR })
+        : (fix?.step(b, hs, {}), (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
         use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)), throw: false,
@@ -195,7 +202,7 @@ export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
         i.throw = speed > 1e-3 ? { dir: way(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
         thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
       }
-      f.use = f.closed = f.opened = f.cam = false; f.swing = null;
+      f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = null;
       asked++; last = i;
       return i;
     },

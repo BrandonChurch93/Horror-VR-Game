@@ -1,42 +1,96 @@
-// The emulated left hand doing a fix by hand (src/xr/fix.js), for tools/xrfix.mjs and tools/xrhands.mjs.
+// The emulated hands doing a fix by hand (src/xr/fix.js), for tools/xrfix.mjs and tools/xrhands.mjs.
 // Not a check of its own: `installHand(page, headY)` puts `window.__fx` on a page that carries the emulated headset
 // (window.__headset) and the game's test door (window.__gameXR), and the two tools ask it.
 //
-// Everything here goes through the emulator's controller and the game's own state: the hand is PUT where the tool wants it
-// (the controller's place in the play space), the game is asked where it then HAS the hand (state().fix.hand: the middle of
-// the grip, the end of the first finger), and the difference is put right. Nothing reaches into the game.
+// Everything here goes through the emulator's controllers and the game's own state: a hand is PUT where the tool wants it
+// (the controller's place and turn in the play space), the game is asked where it then HAS the hand (state().fix.hand: the
+// middle of the left grip, the end of its first finger; state().fix.right: the middle of the right grip), and the
+// difference is put right. Nothing reaches into the game.
 export async function installHand(page, headY) {
   await page.evaluate((headY) => {
-    const X = window.__gameXR, H = window.__headset, C = H.controllers.left;
+    const X = window.__gameXR, H = window.__headset, C = H.controllers.left, CR = H.controllers.right;
     const fault = (code) => window.__game.night().faults.find((q) => q.code === code) ?? null;
     const piece = (code, st = X.state()) => st.fix.pieces[code];
-    // from the place the controller is put at to where the game has the hand's point (found once a point, hand())
-    const off = { grip: [0, 0, 0], tip: [0, 0, 0] };
+    // the part of a piece the count is in (a fault that is not broken: its first)
+    const part = (p) => p.parts[Math.max(0, p.turn)];
+    // from the place a controller is put at to where the game has the hand's point (found once a point, hand())
+    const off = { grip: [0, 0, 0], tip: [0, 0, 0], right: [0, 0, 0] };
+    const rig = () => { const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180; return { st, c: Math.cos(ry), s: Math.sin(ry) }; };
+    // which: 'grip' (the middle of the left grip), 'tip' (the end of the left first finger), 'right' (the middle of the right grip)
     const put = (which, x, y, z) => {
-      const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180, c = Math.cos(ry), s = Math.sin(ry), o = off[which], dx = x - o[0] - st.rig.x, dz = z - o[2] - st.rig.z;
-      C.position.set(c * dx - s * dz, y - o[1] - st.rig.y, s * dx + c * dz);
+      const { st, c, s } = rig(), o = off[which], dx = x - o[0] - st.rig.x, dz = z - o[2] - st.rig.z;
+      (which === 'right' ? CR : C).position.set(c * dx - s * dz, y - o[1] - st.rig.y, s * dx + c * dz);
     };
-    // a point of the left hand ('grip': the middle of its grip, 'tip': the end of its first finger) at a point of the world: put, read back, put right
+    const has = (q, which) => (which === 'right' ? q.fix.right?.grip : q.fix.hand?.[which]);
+    // a point of a hand at a point of the world: put, read back, put right
     const hand = async (which, x, y, z) => {
       put(which, x, y, z); let q = await X.after(1);
-      for (let k = 0; k < 3 && q.fix.hand; k++) {
-        const g = q.fix.hand[which], e = [g[0] - x, g[1] - y, g[2] - z]; if (Math.hypot(...e) < 5e-4) break;
+      for (let k = 0; k < 3 && has(q, which); k++) {
+        const g = has(q, which), e = [g[0] - x, g[1] - y, g[2] - z]; if (Math.hypot(...e) < 5e-4) break;
         off[which] = off[which].map((v, i) => v + e[i]); put(which, x, y, z); q = await X.after(1);
       }
       return q;
     };
     // the lit button of a fault with buttons, and a point `depth` m in from the middle of its face (less than 0: in front of it), `aside` m to its right
-    const lit = (code, st) => { const p = piece(code, st); return p.buttons[Math.max(0, p.turn)]; };
+    const lit = (code, st) => part(piece(code, st));
     const inFrom = (p, b, depth, aside = 0) => [b.face[0] - p.out[0] * depth + p.out[1] * aside, b.face[1], b.face[2] - p.out[1] * depth - p.out[0] * aside];
+    // a point `out` m out from the wall in front of a point of a piece
+    const before = (p, at, out) => [at[0] + p.out[0] * out, at[1], at[2] + p.out[1] * out];
+    // The left hand's turn: `cw` degrees clockwise, as one who looks at the wall of piece p sees it, from the turn it had
+    // when it last took a knob (`rest`): a turn about the line that stands out from the wall
+    let rest = [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w];
+    const roll = (p, cw) => {
+      const { c, s } = rig(), ax = c * p.out[0] - s * p.out[1], az = s * p.out[0] + c * p.out[1], h = (-cw * Math.PI) / 360, q = [ax * Math.sin(h), 0, az * Math.sin(h), Math.cos(h)], b = rest;
+      C.quaternion.set(q[3] * b[0] + q[0] * b[3] + q[1] * b[2] - q[2] * b[1], q[3] * b[1] - q[0] * b[2] + q[1] * b[3] + q[2] * b[0], q[3] * b[2] + q[0] * b[1] - q[1] * b[0] + q[2] * b[3], q[3] * b[3] - q[0] * b[0] - q[1] * b[1] - q[2] * b[2]);
+      return cw;
+    };
+    // a point of a wheel's rim: `a` degrees clockwise from its top, `more` m outside the rim
+    const rim = (p, w, a, more = 0) => { const q = (a * Math.PI) / 180, right = Math.sin(q) * (w.r + more), up = Math.cos(q) * (w.r + more); return [w.centre[0] + p.out[1] * right, w.centre[1] + up, w.centre[2] - p.out[0] * right]; };
+    // the right hand, wherever it is held, points the flashlight at a point of the world
+    const aim = (x, y, z) => {
+      const { st, c, s } = rig(), dx = x - st.rig.x, dz = z - st.rig.z, at = [CR.position.x, CR.position.y, CR.position.z];
+      const d = [c * dx - s * dz - at[0], y - st.rig.y - at[1], s * dx + c * dz - at[2]];
+      const yw = Math.atan2(-d[0], -d[2]) / 2, pt = Math.atan2(d[1], Math.hypot(d[0], d[2])) / 2;
+      CR.quaternion.set(Math.cos(yw) * Math.sin(pt), Math.sin(yw) * Math.cos(pt), -Math.sin(yw) * Math.sin(pt), Math.cos(yw) * Math.cos(pt));
+    };
+    // where the hands took a wheel (degrees clockwise from its top): the left at 9 o'clock, the right at 3
+    const TOOK = { left: -90, right: 90 };
+    const LEAD = 6;       // degrees a following hand is ahead of a knob or a wheel
+    // The first touch of the part the count is in, as a player makes it. Says the state after it.
+    // `touchedAt`: the night's clock at the touch (a grip: when it closes; a finger: when it sets out for the button)
+    const touch = async (code) => {
+      const st = X.state(), p = piece(code, st), t = part(p), clock = () => window.__game.night().t;
+      if (t.kind === 'lever') { await hand('grip', ...t.handle); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.state(); }
+      if (t.kind === 'button') { window.__fx.touchedAt = clock(); return hand('tip', ...inFrom(p, t, 0.01)); }
+      if (t.kind === 'knob') { rest = [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w]; await hand('grip', ...before(p, t.at, 0.03)); window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); return X.after(1); }
+      await hand('grip', ...rim(p, t, TOOK.left)); await hand('right', ...rim(p, t, TOOK.right)); aim(...before(p, t.centre, -0.2));
+      window.__fx.touchedAt = clock(); C.setButtonValueImmediate('squeeze', 1); CR.setButtonValueImmediate('squeeze', 1);
+      return X.after(1);
+    };
+    // the hands let the part go (kind: the kind of the part they were at)
+    const release = async (code, kind) => {
+      const st = X.state(), p = piece(code, st), t = part(p);
+      if (kind === 'button') { const b = p.parts.find((q) => q.kind === 'button'); put('tip', ...inFrom(p, b, -0.1)); }
+      else { C.setButtonValueImmediate('squeeze', 0); if (kind === 'wheel') CR.setButtonValueImmediate('squeeze', 0); if (kind === 'knob') roll(p, 0); }
+      return X.after(1);
+    };
+    // the hands go on with the part the count is in, as it was drawn in the picture before
+    const follow = (p, { lead = 0.02, depth = 0.01, ahead = LEAD } = {}) => {
+      const t = part(p), g = t.sweep < 0 ? -1 : 1;
+      if (t.kind === 'lever') put('grip', t.handle[0], t.handle[1] + lead, t.handle[2]);
+      else if (t.kind === 'button') put('tip', ...inFrom(p, t, depth));
+      else if (t.kind === 'knob') { put('grip', ...before(p, t.at, 0.03)); roll(p, t.wanted + g * ahead); }
+      else if (t.kind === 'wheel') {
+        // each hand from where it took the rim (where it is, less the way it has gone since), as far as the wheel has come since
+        for (const [which, h] of [['grip', t.left], ['right', t.right]]) if (h.held) put(which, ...rim(p, t, h.at - h.travel + h.wanted + g * ahead));      // a hand that does not hold stays where it is
+        aim(...before(p, t.centre, -0.2));
+      }
+    };
     window.__fx = {
-      fault, piece, put, hand, lit, inFrom,
+      fault, piece, part, put, hand, lit, inFrom, before, roll, rim, aim, touch, release, TOOK, LEAD,
+      touched: () => window.__fx.touchedAt,
       // the right hand, held low at the right, points the flashlight at a point of the world, so that the piece is seen in the picture
-      light: (x, y, z) => {
-        const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180, c = Math.cos(ry), s = Math.sin(ry), dx = x - st.rig.x, dz = z - st.rig.z;
-        const at = [0.24, headY - 0.42, -0.26], d = [c * dx - s * dz - at[0], y - st.rig.y - at[1], s * dx + c * dz - at[2]];
-        const yw = Math.atan2(-d[0], -d[2]) / 2, pt = Math.atan2(d[1], Math.hypot(d[0], d[2])) / 2, R = H.controllers.right;
-        R.position.set(...at); R.quaternion.set(Math.cos(yw) * Math.sin(pt), Math.sin(yw) * Math.cos(pt), -Math.sin(yw) * Math.sin(pt), Math.cos(yw) * Math.cos(pt));
-      },
+      light: (x, y, z) => { CR.position.set(0.24, headY - 0.42, -0.26); aim(x, y, z); },
       // the body stood at a place (the game's own test door), the head over it looking `look` degrees, tipped `pitch` degrees
       stand: async (x, z, look, pitch) => {
         const p = ((pitch ?? 0) * Math.PI) / 360;
@@ -45,39 +99,51 @@ export async function installHand(page, headY) {
       },
       // waits `secs` of the night with nothing changed
       wait: async (secs) => { let st = X.state(); const end = st.step + Math.round(secs * 60); while (st.step < end && st.phase === 'night') st = await X.after(1); return { st, t: window.__game.night().t }; },
-      // The hand works the piece, a picture at a time, until the fault is fixed, or the rules have counted `upTo` seconds of
+      // The hands work the piece, a picture at a time, until the fault is fixed, or the rules have counted `upTo` seconds of
       // work on it, or `most` steps have gone. `shotAt`: the share of the count at which one picture is taken.
       //   a lever: the grip is put `lead` m over the middle of the handle as the lever was drawn in the picture before
       //   buttons: the tip of the first finger is put `depth` m into the lit button, as it was lit in the picture before
-      //   follow false: the hand stays where it is
-      work: async ({ code, lead = 0.02, depth = 0.01, follow = true, most, upTo, shotAt, type }) => {
+      //   a knob: the grip stays at it and the hand is turned as far as the knob has come since it was taken, and `ahead` degrees more
+      //   a wheel: each hand goes round the rim as far as the wheel has come since it took it, and `ahead` degrees more
+      //   when the count goes over into a part of another kind (a button, then a dial), the hand lets go and takes the new part
+      //   follow false: the hands stay where they are
+      work: async ({ code, lead = 0.02, depth = 0.01, ahead = LEAD, follow: go = true, most, upTo, shotAt, type }) => {
         let st = X.state(), f = fault(code), shot = null; const end = st.step + most, t0 = window.__game.night().t;
-        let used = 0, pictures = 0, farMost = 0; const lits = [];
+        let used = 0, pictures = 0, farMost = 0, turnWas = piece(code, st).turn, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null; const lits = [], took = [];
         while (st.step < end && st.phase === 'night' && f && f.fixedAt < 0 && !(upTo != null && f.worked >= upTo - 1e-9)) {
           const p = piece(code, st);
-          if (follow && p.kind === 'lever') put('grip', p.handle[0], p.handle[1] + lead, p.handle[2]);
-          if (follow && p.kind === 'buttons') put('tip', ...inFrom(p, lit(code, st), depth));
+          if (go && p.turn !== turnWas && turnWas >= 0 && p.turn >= 0) {
+            const was = p.parts[turnWas].kind, now = part(p).kind;
+            if (was !== 'button' || now !== 'button') { await release(code, was); st = await touch(code); took.push({ part: p.turn, kind: now, t: window.__game.night().t, worked: fault(code).worked }); }
+          }
+          turnWas = p.turn;
+          if (go) follow(piece(code, st), { lead, depth, ahead });
           st = await X.after(1); f = fault(code); pictures++;
-          const q = piece(code, st);
+          const q = piece(code, st), t = part(q);
           if (st.intent?.use) used++;
-          if (q.far != null) farMost = Math.max(farMost, q.far);
-          if (q.turn >= 0 && q.pressed === q.turn && !lits.includes(q.turn)) lits.push(q.turn);          // the buttons that were lit and pressed, in their order
-          if (shotAt != null && !shot && (q.kind === 'lever' ? q.share : q.target) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked };
+          if (t.far != null) farMost = Math.max(farMost, t.far);
+          if (t.kind === 'wheel') farMost = Math.max(farMost, t.left.far ?? 0, t.right.far ?? 0);
+          // a knob: the hand turns about the middle of its own grip, as a wrist does: the controller's place is put right for the turn it now has
+          if (go && t.kind === 'knob' && st.fix.hand) { const w = before(q, t.at, 0.03), g = st.fix.hand.grip; off.grip = off.grip.map((v, i) => v + g[i] - w[i]); }
+          if (t.turned != null) rolled = Math.abs(t.turned) > Math.abs(rolled) ? t.turned : rolled;
+          { const b = st.intent?.beam?.from, g = st.fix.right?.grip; if (b && g) { beamMost = Math.max(beamMost, Math.hypot(b[0] - g[0], b[1] - g[1], b[2] - g[2])); beam0 ??= [...b]; beam1 = [...b]; } if (!st.game.torch) dark++; }      // the flashlight: how far its light starts from the right grip; pictures with it off
+          if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
+          if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked };
         }
-        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits };
+        return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1 };
       },
       // The whole fix as a player has to do it, whatever the kind (tools/xrhands.mjs: one of the twelve). `spare`: seconds over
       // the fault's own before it gives up. Says: fixed, the seconds from the first touch to fixed, how far out the hand was held
       doFix: async (code, spare) => {
-        let st = X.state(); const p = piece(code, st), secs = fault(code).secs, tTouch = window.__game.night().t;
-        if (p.kind === 'lever') { st = await hand('grip', ...p.handle); C.setButtonValueImmediate('squeeze', 1); }
-        else st = await hand('tip', ...inFrom(p, lit(code, st), 0.01));
-        const p1 = piece(code, st), far = p.kind === 'lever' ? p1.far : p1.buttons[Math.max(0, p1.turn)].side;
-        const at = st.fix.hand?.[p.kind === 'lever' ? 'grip' : 'tip'], out = at ? Math.hypot(at[0] - st.game.x, at[2] - st.game.z) : null, t0 = p.kind === 'lever' ? window.__game.night().t : tTouch;
+        let st = X.state(); const p = piece(code, st), k = part(p).kind, secs = fault(code).secs;
+        st = await touch(code);
+        const t1 = part(piece(code, st)), far = k === 'button' ? t1.side : k === 'wheel' ? Math.max(t1.left.far, t1.right.far) : t1.far;
+        const at = st.fix.hand?.[k === 'button' ? 'tip' : 'grip'], out = at ? Math.hypot(at[0] - st.game.x, at[2] - st.game.z) : null, t0 = window.__fx.touchedAt;
         const w = await window.__fx.work({ code, most: (secs + spare) * 60 });
-        if (p.kind === 'lever') C.setButtonValueImmediate('squeeze', 0);
-        else put('tip', ...inFrom(p, lit(code, w.st), -0.1));
-        const end = await X.after(1), f = fault(code);
+        // every part of the fault is let go, the last one last: a fixed fault names no part of its own (its count is in none), and
+        // a grip left closed on a dial (J3) closes on nothing at the next fault (a wheel is taken by a grip that closes ON its rim)
+        let end = null; for (const kind of [...new Set(piece(code, w.st).parts.map((q) => q.kind))]) end = await release(code, kind);
+        const f = fault(code);
         return { secs, kind: p.kind, fixed: f.fixedAt >= 0, took: f.fixedAt >= 0 ? f.fixedAt - t0 : null, out, far, end };
       },
     };
