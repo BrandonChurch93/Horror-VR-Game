@@ -41,7 +41,7 @@ try {
   // the emulated Quest 3, and a count of every reading of the browser's store, by key (kept across nothing: a page starts at none)
   await page.addInitScript(() => {
     const d = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: true }); d.installRuntime({ forceInstall: true }); window.__headset = d;
-    window.__reads = {}; const get = Storage.prototype.getItem;
+    window.__reads = {}; const get = Storage.prototype.getItem; window.__rawGet = get;   // (the tool's own look at the store goes by __rawGet and is not counted)
     Storage.prototype.getItem = function (k) { window.__reads[k] = (window.__reads[k] ?? 0) + 1; return get.call(this, k); };
   });
   const open = async (q, wait = true) => {
@@ -61,7 +61,7 @@ try {
   // to a row: the stick pulled back (y +1) is the row below; forward is -1, as for walking
   const rowTo = async (key) => { let t = await state(); const want = t.settings.rows.findIndex((x) => x.key === key); for (let i = 0; i < 12 && t.settings.sel !== want; i++) t = await flick(0, t.settings.sel < want ? 1 : -1); return t; };
   const numbers = () => xr(() => { const X = window.__gameXR.numbers; return { turn: X.turn.mode, snap: X.turn.snap, smooth: X.turn.smooth, edge: X.edge.on, buzz: X.buzz.on, light: X.hands.light, seat: X.seat.mode, key: X.settings.key, far: X.settings.far, share: X.crouch.share, most: X.seat.most, startAfter: X.words.startAfter }; });
-  const kept = (key) => xr((k) => window.localStorage.getItem.call(window.localStorage, k), key);
+  const kept = (key) => xr((k) => window.__rawGet.call(window.localStorage, k), key);
   const pageWords = () => xr(() => { const t = window.__game.screen(); return { start: t.start, help: t.help, prompt: t.prompt }; });
   const pose = (y) => xr((y) => {
     const H = window.__headset; H.position.set(0, y, 0); H.quaternion.set(0, 0, 0, 1);
@@ -120,10 +120,15 @@ try {
 
   // seated
   await pose(SIT); const sat0 = await after(2); await rowTo('seat');
-  await button('left', 'trigger', 1); const cut0 = sat0.counts.cuts; const sat1 = await after(2); await button('left', 'trigger', 0); const sat2 = await until((s) => s.veil.cut === 0, 120);
-  const ns = await numbers(), eyeWant = RULES.hand.eye;
-  check('seated: the view is raised to the rules\' standing eye at one go, under black', ns.seat === 'seated' && Math.abs(sat0.body.eye - SIT) < 0.005 && sat1.counts.cuts === cut0 + 1 && sat1.veil.dark >= 0.99 && Math.abs(sat1.body.eye - eyeWant) < 0.005 && Math.abs(sat1.rig.y - (eyeWant - SIT)) < 0.005 && Math.abs(sat2.body.eye - eyeWant) < 0.005 && sat2.veil.dark < 0.01 && sat2.settings.open,
-    `the head put at ${SIT} m over the floor: the eye at ${r(sat0.body.eye, 3)} m; a trigger on the row: ${sat1.settings.row?.value}; in the picture of the change the darkness was ${r(sat1.veil.dark, 2)} (1 is black) and the eye at ${r(sat1.body.eye, 3)} m (the rules' standing eye: ${eyeWant} m), the headset's floor raised by ${r(sat1.rig.y, 3)} m; `
+  // (the board sets the seat late in a picture, so the rig takes the rise in the picture after it. The game itself counts each
+  // picture in which that rise changed, and whether that picture was wholly black: a reading of the tool's own comes a picture
+  // or two late on a slow machine, when the black has begun to lift, and proves nothing)
+  await button('left', 'trigger', 1); const seats0 = sat0.counts.seats ?? 0, seen0 = sat0.counts.seatsSeen ?? 0;
+  const sat1 = await xr(async (c0) => { const X = window.__gameXR; let s = X.state(); for (let i = 0; i < 60 && (s.counts.seats ?? 0) === c0; i++) s = await X.after(0); return s; }, seats0);
+  await button('left', 'trigger', 0); const sat2 = await until((s) => s.veil.cut === 0, 120);
+  const ns = await numbers(), eyeWant = RULES.hand.eye, rose = (sat2.counts.seats ?? 0) - seats0, roseSeen = (sat2.counts.seatsSeen ?? 0) - seen0;
+  check('seated: the view is raised to the rules\' standing eye at one go, under black', ns.seat === 'seated' && Math.abs(sat0.body.eye - SIT) < 0.005 && rose === 1 && roseSeen === 0 && Math.abs(sat1.body.eye - eyeWant) < 0.005 && Math.abs(sat1.rig.y - (eyeWant - SIT)) < 0.005 && Math.abs(sat2.body.eye - eyeWant) < 0.005 && sat2.veil.dark < 0.01 && sat2.settings.open,
+    `the head put at ${SIT} m over the floor: the eye at ${r(sat0.body.eye, 3)} m; a trigger on the row: ${sat1.settings.row?.value}; the headset's floor raised by ${r(sat1.rig.y, 3)} m in ${rose} picture, of which ${roseSeen} not wholly black (the game's own count, taken in that picture); the eye then at ${r(sat1.body.eye, 3)} m (the rules' standing eye: ${eyeWant} m); as the tool read it, the darkness was ${r(sat1.veil.dark, 2)} (1 is black); `
       + `${sat2.step - sat1.step} steps later the picture is clear again (darkness ${r(sat2.veil.dark, 2)}), the eye at ${r(sat2.body.eye, 3)} m; the board's line: "${sat2.settings.notes[1] ?? ''}"`);
 
   // Done, with the trigger held on: no night; then a fresh trigger starts it

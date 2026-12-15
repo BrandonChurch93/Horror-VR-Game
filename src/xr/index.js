@@ -75,9 +75,10 @@ export function installXR(o) {
 
   // counts, for the check and for the cuts
   const n = { pictures: 0, steps: 0, nightSteps: 0, titleSteps: 0, caughtSteps: 0, cuts: 0, started: 0,
+    seats: 0, seatsSeen: 0,     // pictures in which the rig's rise for a seated player changed (the settings board), and those of them that were not wholly black
     lifts: 0, liftsSeen: 0,     // (R250) pictures in which the rig's height for a hiding spot changed, and those of them that were not wholly black
     lightUnder: 0, beamUnder: 0 };   // in a hiding spot: pictures in which the flashlight's light was put under the game's floor, and steps in which the rules were given a beam from under it
-  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0;
+  let placed = false, phaseWas = null, cut = 0, triggerWas = false, mine = false, caughtFrom = null, flatView = null, hidWas = 'free', liftWas = 0, seatWas = 0;
 
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
@@ -130,7 +131,7 @@ export function installXR(o) {
     button.textContent = 'Enter VR';
     probe.stop();
     veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); visibility(null);
-    body.seat(0); seatHead = null;
+    body.seat(0); seatHead = null; seatWas = 0;
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
     session.rig.position.set(0, 0, 0); session.rig.rotation.set(0, 0, 0);
@@ -298,7 +299,10 @@ export function installXR(o) {
       const hiding = ph === 'night' && (gb.state.phase === 'entering' || gb.state.phase === 'exiting');
       // (R250) the rig's height for a hiding spot changes under black only: a picture in which it changed is black, whatever else
       const lifted = body.state.lift !== liftWas; liftWas = body.state.lift;
-      if (hiding || lifted) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
+      // the same for the rise of a seated player: the board sets it late in a picture (below), when the rig of that picture is
+      // already placed, so the rig takes it in the picture after. That picture is black too, and not a step lighter.
+      const sat = body.state.seat !== seatWas; seatWas = body.state.seat;
+      if (hiding || lifted || sat) cut = 1; else cut = Math.max(0, cut - dt / XR.dark.cut);
       // Getting into a hiding spot: under the black of that cut the head is turned to where the eye looks from inside (the
       // spot's look point where the map gives one, R141; else the way out), as a person turns round getting into a cupboard.
       // The player used the spot facing it, and would else stand in there looking at its back.
@@ -328,6 +332,7 @@ export function installXR(o) {
       const eye = renderer.xr.getCamera().cameras[0];
       const black = Math.max(b.dark, cut, w.black);
       if (lifted) { n.lifts++; if (black < 1) n.liftsSeen++; }
+      if (sat) { n.seats++; if (black < 1) n.seatsSeen++; }
       veil.frame({ dark: black, moving: wish.pace !== 'still' || wish.turn !== 0, tanHalf: eye ? 1 / eye.projectionMatrix.elements[5] : 1, dt });
     }
     renderer.info.reset();
