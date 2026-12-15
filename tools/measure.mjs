@@ -431,7 +431,8 @@ if (a.pace || a.start || a.probe || a.cull) {
         globalThis.__cull = {
           state(things, copies) { cp.cull(true); cp.blank(false); if (things) globalThis.__play.props.say(things); cp.say(copies); return cp.kinds().map((k) => k.kind + ' ' + k.shown + ' of ' + k.copies).join(', '); },
           three(draw, blank = false) {
-            cp.cull(true); draw(); const on = read(), fOn = frame();
+            cp.cull(true); draw();                                   // once unmeasured: a first picture also draws shadow maps that the next ones keep
+            draw(); const on = read(), fOn = frame();
             cp.cull(false); draw(); const off = read(), fOff = frame();
             cp.cull(true);
             const r = { on: fOn, off: fOff, pixelsThatDiffer: differ(on, off), control: 0 };
@@ -532,6 +533,12 @@ if (a.pace || a.start || a.probe || a.cull) {
           await P.tap('Tab'); await hold(at + 8);
           if ((await G(() => window.__game.night().player.tablet)) !== true) throw new Error('the tablet did not come up');
           const shown = await G(([c]) => { const cp = globalThis.__play.copies; cp.say(c); return cp.kinds().map((k) => k.kind + ' ' + k.shown + ' of ' + k.copies).join(', '); }, [STATES[2][2]]);
+          // The dust in the flashlight's beam is not drawn in this test. It is in the player's own view only (a camera's
+          // picture leaves it out), and in a held night one speck of it changed one pixel beside the tablet from picture
+          // to picture by itself (found Dec 15: 11 of 33 pictures taken with nothing switched differed from the first of their camera in
+          // one pixel; none of 18 without the specks), which made the picture with the bound differ from itself.
+          const dustOff = await G(() => { let n = 0; globalThis.__play.copies.group.parent.traverse((o) => { if (o.name === 'dust') { o.geometry.setDrawRange(0, 0); n++; } }); return n; });
+          if (dustOff !== 1) throw new Error(`the dust of the player's view was not found (${dustOff})`);
           const r = [];
           for (let k = 1; k <= cams.length; k++) {
             await P.tap('Digit' + k); await hold(at + 8);
@@ -541,10 +548,21 @@ if (a.pace || a.start || a.probe || a.cull) {
             await G(() => { globalThis.__play.copies.cull(true); globalThis.__play.copies.blank(true); }); const none = await shot();
             await G(() => globalThis.__play.copies.blank(false));
             const one = { camera: k, name: cams[k - 1].name, same: on.png.equals(off.png), control: on.png.equals(twice.png), aCopyInThePicture: !on.png.equals(none.png), cameraCallsWith: on.feed.calls, cameraCallsWithout: off.feed.calls, cameraCallsWithNoCopy: none.feed.calls };
+            if (!one.same) {
+              // a camera whose picture differs: both pictures kept (out/work), and the kinds that
+              // make the difference (the bound taken off one kind at a time: the picture is then that without the bound)
+              fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
+              fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}-camera${k}-with.png`), on.png); fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}-camera${k}-without.png`), off.png);
+              one.kinds = [];
+              for (const kind of await G(() => globalThis.__play.copies.kinds().filter((q) => q.shown).map((q) => q.kind))) {
+                await G((kind) => globalThis.__play.copies.cull(false, kind), kind); const s = await shot(); await G((kind) => globalThis.__play.copies.cull(true, kind), kind);
+                if (!s.png.equals(on.png)) one.kinds.push({ kind, asWithout: s.png.equals(off.png), cameraCalls: s.feed.calls, bound: await G((kind) => globalThis.__play.copies.kinds().find((q) => q.kind === kind).bound, kind) });
+              }
+            }
             r.push(one); console.log(`${tier}, tablet, ` + JSON.stringify(one));
             if (k === 4) { fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true }); fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}.png`), on.png); }
           }
-          const part = { state: STATES[2][0] + ' in a held night', shown, window: '960x540', places: r.length, differ: r.filter((x) => !x.same).map((x) => x.camera), controlDiffers: r.filter((x) => !x.control).map((x) => x.camera), camerasWithACopyInThePicture: r.filter((x) => x.aCopyInThePicture).length, rows: r };
+          const part = { state: STATES[2][0] + ' in a held night', shown, window: '960x540', dust: 'the specks in the flashlight beam of the player\'s own view are not drawn in this test', places: r.length, differ: r.filter((x) => !x.same).map((x) => x.camera), controlDiffers: r.filter((x) => !x.control).map((x) => x.camera), camerasWithACopyInThePicture: r.filter((x) => x.aCopyInThePicture).length, rows: r };
           part.ok = !part.differ.length && !part.controlDiffers.length && part.camerasWithACopyInThePicture > 0;
           row.parts.tablet = part; good &&= part.ok;
           if (errors.length) { good = false; row.errors = [...(row.errors ?? []), ...errors]; console.log(tier, 'errors', errors); }

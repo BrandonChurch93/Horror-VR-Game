@@ -204,7 +204,7 @@ const rad = THREE.MathUtils.degToRad;
 const TOOLS = {
   list: copies, kinds: copyKinds, show: showCopy, at: copyAt, home: homeCopy,
   // cull(false): every shown kind drawn in every picture, as before the bound; cull(true): the renderer's test again
-  cull(on = true) { for (const k of KINDS) for (const m of k.meshes) m.frustumCulled = !!on; return KINDS.length > 0; },
+  cull(on = true, kind = null) { for (const k of KINDS) if (kind === null || k.id === kind) for (const m of k.meshes) m.frustumCulled = !!on; return KINDS.length > 0; },   // kind: that kind alone
   // blank(true): no copy is drawn at all, to learn where the copies lie in a picture; blank(false): as they are shown
   blank(on = true) { for (const k of KINDS) { if (on) for (const m of k.meshes) m.visible = false; else shown(k); } return KINDS.length > 0; },
   all(on = true) { for (const code of BY.keys()) if (/^[A-Z]\d+$/.test(code)) showCopy(code, on); return BY.size > 0; },
@@ -236,6 +236,7 @@ const TOOLS = {
 export async function makeCopies(kinds, { surface, air = null } = {}) {
   const group = new THREE.Group();
   group.name = 'copies';
+  TOOLS.group = group;      // tests only: the group itself (its parent is the scene, once it is in one)
   BY.clear(); KINDS.length = 0; AIR = air;
   for (const { id, record, parts } of kinds) {
     const count = record.place.length;
