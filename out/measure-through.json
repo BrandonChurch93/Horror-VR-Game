@@ -1,0 +1,4062 @@
+{
+  "what": "things drawn through what stands in front of them, in the rooms that are seen: for each unit seen from a standing point, the pixels where it is drawn although it is met only behind another thing on every line of sight through the pixel; live mode, flashlight on, the air, the glow and the fringe off; a recorded figure, no gate. Not counted: a piece drawn through another piece of the same unit",
+  "when": "2026-12-14T21:17:42.008Z",
+  "commit": "4d4d23d",
+  "gpu": false,
+  "window": "1280x720",
+  "rows": [
+    {
+      "tier": "quest",
+      "point": "start",
+      "unitsSeen": 14,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 7,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 7,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 66759,
+          "castersOff": 46,
+          "asked": 7,
+          "notAsked": 0,
+          "seenThin": 7,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              726,
+              342
+            ],
+            [
+              731,
+              336
+            ],
+            [
+              731,
+              335
+            ],
+            [
+              731,
+              334
+            ],
+            [
+              731,
+              333
+            ],
+            [
+              632,
+              327
+            ],
+            [
+              651,
+              324
+            ]
+          ]
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 817797,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 282,
+          "asked": 0
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 456,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 240,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 952,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "court-arch",
+      "unitsSeen": 19,
+      "pixelsDrawnThrough": 2,
+      "pixelsOfThinThings": 9,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 11,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 2 px behind rooms / sculpture / sculpture_trim, rooms / sculpture / sculpture_reveal, rooms / sculpture / sculpture_wall (nearest 4.885 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 4014,
+          "castersOff": 27,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 2,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_trim": 1,
+            "rooms / sculpture / sculpture_reveal": 1,
+            "rooms / sculpture / sculpture_wall": 1
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 2
+          },
+          "nearestGap": 4.885,
+          "at": [
+            [
+              822,
+              377
+            ],
+            [
+              821,
+              238
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 868336,
+          "castersOff": 35,
+          "asked": 8,
+          "notAsked": 0,
+          "seenThin": 8,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              811,
+              449
+            ],
+            [
+              388,
+              371
+            ],
+            [
+              388,
+              370
+            ],
+            [
+              388,
+              369
+            ],
+            [
+              388,
+              368
+            ],
+            [
+              579,
+              351
+            ],
+            [
+              579,
+              350
+            ],
+            [
+              579,
+              349
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 88,
+          "castersOff": 25,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              780,
+              432
+            ]
+          ]
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 797,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 4851,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 674,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 597,
+          "asked": 0
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 660,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 723,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 2625,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 10804,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "court-nw",
+      "unitsSeen": 16,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 3,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 3,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 918295,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 1596,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 3,
+          "castersOff": 31,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              557,
+              379
+            ],
+            [
+              557,
+              378
+            ],
+            [
+              557,
+              377
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "court-se",
+      "unitsSeen": 17,
+      "pixelsDrawnThrough": 9,
+      "pixelsOfThinThings": 15,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 24,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 9 px behind rooms / sculpture / sculpture_wall (nearest 5.095 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 7995,
+          "castersOff": 33,
+          "asked": 10,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 9,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_wall": 9
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 9
+          },
+          "nearestGap": 5.095,
+          "at": [
+            [
+              803,
+              242
+            ],
+            [
+              803,
+              241
+            ],
+            [
+              803,
+              240
+            ],
+            [
+              803,
+              239
+            ],
+            [
+              803,
+              238
+            ],
+            [
+              803,
+              237
+            ],
+            [
+              803,
+              236
+            ],
+            [
+              803,
+              235
+            ],
+            [
+              803,
+              234
+            ]
+          ],
+          "thinAt": [
+            [
+              776,
+              415
+            ]
+          ]
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 884410,
+          "castersOff": 41,
+          "asked": 7,
+          "notAsked": 0,
+          "seenThin": 7,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              811,
+              383
+            ],
+            [
+              812,
+              383
+            ],
+            [
+              811,
+              382
+            ],
+            [
+              812,
+              382
+            ],
+            [
+              811,
+              381
+            ],
+            [
+              811,
+              380
+            ],
+            [
+              811,
+              379
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 318,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 704,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 2383,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 26,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 41,
+          "castersOff": 35,
+          "asked": 7,
+          "notAsked": 0,
+          "seenThin": 7,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              810,
+              369
+            ],
+            [
+              811,
+              369
+            ],
+            [
+              811,
+              368
+            ],
+            [
+              811,
+              367
+            ],
+            [
+              811,
+              366
+            ],
+            [
+              811,
+              365
+            ],
+            [
+              811,
+              364
+            ]
+          ]
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 32,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 21,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 105,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 7347,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "court-west",
+      "unitsSeen": 19,
+      "pixelsDrawnThrough": 64,
+      "pixelsOfThinThings": 5,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 69,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 2 px behind rooms / sculpture / sculpture_wall, rooms / sculpture / sculpture_trim (nearest 0.544 m); room:lobby: 62 px behind rooms / sculpture / sculpture_wall, props / polyhymnia@plinth0 / polyhymnia__figure__cast, rooms / sculpture / sculpture_trim (nearest 0.363 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 21981,
+          "castersOff": 27,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 2,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_wall": 2,
+            "rooms / sculpture / sculpture_trim": 2
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 2
+          },
+          "nearestGap": 0.544,
+          "at": [
+            [
+              227,
+              189
+            ],
+            [
+              227,
+              188
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 121,
+          "asked": 0
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 830329,
+          "castersOff": 35,
+          "asked": 5,
+          "notAsked": 0,
+          "seenThin": 5,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              521,
+              349
+            ],
+            [
+              854,
+              308
+            ],
+            [
+              855,
+              308
+            ],
+            [
+              855,
+              307
+            ],
+            [
+              855,
+              305
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 795,
+          "castersOff": 27,
+          "asked": 62,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 62,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_wall": 62,
+            "props / polyhymnia@plinth0 / polyhymnia__figure__cast": 2,
+            "rooms / sculpture / sculpture_trim": 4
+          },
+          "behind": {
+            "rooms / lobby / lobby_plaster": 62
+          },
+          "nearestGap": 0.363,
+          "at": [
+            [
+              643,
+              329
+            ],
+            [
+              643,
+              328
+            ],
+            [
+              643,
+              327
+            ],
+            [
+              643,
+              326
+            ],
+            [
+              643,
+              325
+            ],
+            [
+              643,
+              324
+            ],
+            [
+              643,
+              323
+            ],
+            [
+              643,
+              322
+            ],
+            [
+              643,
+              321
+            ],
+            [
+              643,
+              320
+            ],
+            [
+              643,
+              319
+            ],
+            [
+              643,
+              318
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 1175,
+          "asked": 0
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 51,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 235,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 5508,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 1542,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 3052,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 133,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 27880,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 618,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 11,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "hall-arch",
+      "unitsSeen": 20,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 1,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 1,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 2467,
+          "asked": 0
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 260291,
+          "castersOff": 19,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              309,
+              453
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "hall-corner",
+      "unitsSeen": 6,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 3,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 3,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 156496,
+          "castersOff": 49,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              701,
+              432
+            ],
+            [
+              636,
+              392
+            ],
+            [
+              636,
+              391
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "corridor",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 2,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 4,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:workshop: 1 px behind rooms / corridor / corridor_plaster (nearest 0.153 m); room:staff: 1 px behind rooms / corridor / corridor_plaster (nearest 0.003 m)",
+      "units": [
+        {
+          "unit": "room:dock",
+          "pixelsDrawn": 1987,
+          "asked": 0
+        },
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 1,
+          "castersOff": 42,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "behind": {
+            "rooms / workshop / workshop_plaster": 1
+          },
+          "nearestGap": 0.153,
+          "at": [
+            [
+              624,
+              343
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 1,
+          "castersOff": 41,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "behind": {
+            "rooms / staff / staff_plaster": 1
+          },
+          "nearestGap": 0.003,
+          "at": [
+            [
+              625,
+              344
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 909262,
+          "castersOff": 44,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              727,
+              382
+            ],
+            [
+              728,
+              382
+            ]
+          ]
+        },
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 572,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "dock",
+      "unitsSeen": 3,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:dock",
+          "pixelsDrawn": 896530,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 1892,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "armour",
+      "unitsSeen": 10,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 2,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 844967,
+          "asked": 0
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 6988,
+          "castersOff": 43,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              843,
+              381
+            ],
+            [
+              844,
+              381
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 144,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 113,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 192,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "antiq",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 5,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 5,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 92,
+          "asked": 0
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 901873,
+          "castersOff": 58,
+          "asked": 5,
+          "notAsked": 0,
+          "seenThin": 5,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              106,
+              434
+            ],
+            [
+              106,
+              433
+            ],
+            [
+              106,
+              432
+            ],
+            [
+              106,
+              431
+            ],
+            [
+              106,
+              319
+            ]
+          ]
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 2070,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "rest",
+      "unitsSeen": 8,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 25479,
+          "asked": 0
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 795756,
+          "asked": 0
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 22823,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "paintings",
+      "unitsSeen": 8,
+      "pixelsDrawnThrough": 2,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 4,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:antiq: 1 px behind rooms / paintings / paintings_plaster (nearest 0.817 m); room:lobby: 1 px behind rooms / paintings / paintings_plaster (nearest 7.523 m)",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 19,
+          "castersOff": 41,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              668,
+              386
+            ]
+          ]
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 2619,
+          "castersOff": 44,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / paintings / paintings_plaster": 1
+          },
+          "behind": {
+            "rooms / antiq / antiq_plaster": 1
+          },
+          "nearestGap": 0.817,
+          "at": [
+            [
+              1167,
+              58
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 33,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 1044,
+          "castersOff": 44,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / paintings / paintings_plaster": 1
+          },
+          "behind": {
+            "rooms / lobby / lobby_plaster": 1
+          },
+          "nearestGap": 7.523,
+          "at": [
+            [
+              214,
+              256
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 371,
+          "castersOff": 44,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              280,
+              380
+            ]
+          ]
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 1837,
+          "asked": 0
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 876353,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "staff",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 8329,
+          "asked": 0
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 882286,
+          "asked": 0
+        },
+        {
+          "unit": "room:plant",
+          "pixelsDrawn": 11971,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 7554,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "office",
+      "unitsSeen": 7,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 33747,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 36220,
+          "asked": 0
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 815952,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "storage",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 1,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 1,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:workshop: 1 px behind rooms / storage / storage_plaster (nearest 0.002 m)",
+      "units": [
+        {
+          "unit": "room:storage",
+          "pixelsDrawn": 905805,
+          "asked": 0
+        },
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 1,
+          "castersOff": 54,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / storage / storage_plaster": 1
+          },
+          "behind": {
+            "rooms / workshop / workshop_plaster": 1
+          },
+          "nearestGap": 0.002,
+          "at": [
+            [
+              121,
+              270
+            ]
+          ],
+          "thinAt": []
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "workshop",
+      "unitsSeen": 5,
+      "pixelsDrawnThrough": 21,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 21,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:workshop: 20 px behind night things / night things: boxes (nearest 0.03 m); room:corridor: 1 px behind rooms / workshop / workshop_plaster (nearest 0.153 m)",
+      "units": [
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 901789,
+          "castersOff": 51,
+          "asked": 20,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 20,
+          "neither": 0,
+          "first": {
+            "night things / night things: boxes": 20
+          },
+          "behind": {
+            "rooms / workshop / workshop_metal": 20
+          },
+          "nearestGap": 0.03,
+          "at": [
+            [
+              905,
+              422
+            ],
+            [
+              905,
+              421
+            ],
+            [
+              905,
+              420
+            ],
+            [
+              905,
+              419
+            ],
+            [
+              905,
+              418
+            ],
+            [
+              905,
+              417
+            ],
+            [
+              905,
+              416
+            ],
+            [
+              905,
+              415
+            ],
+            [
+              905,
+              414
+            ],
+            [
+              905,
+              413
+            ],
+            [
+              906,
+              342
+            ],
+            [
+              906,
+              341
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 8025,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 4629,
+          "castersOff": 53,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / workshop / workshop_plaster": 1
+          },
+          "behind": {
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "nearestGap": 0.153,
+          "at": [
+            [
+              978,
+              256
+            ]
+          ],
+          "thinAt": []
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "lobby",
+      "unitsSeen": 13,
+      "pixelsDrawnThrough": 95,
+      "pixelsOfThinThings": 22,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 117,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:sculpture: 95 px behind rooms / lobby / lobby_plaster (nearest 0.301 m)",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 5696,
+          "castersOff": 43,
+          "asked": 113,
+          "notAsked": 0,
+          "seenThin": 18,
+          "inner": 0,
+          "through": 95,
+          "neither": 0,
+          "first": {
+            "rooms / lobby / lobby_plaster": 95
+          },
+          "behind": {
+            "rooms / sculpture / sculpture_floor": 6,
+            "rooms / sculpture / sculpture_trim": 94,
+            "rooms / sculpture / sculpture_wall": 95,
+            "rooms / sculpture / sculpture_dark": 1,
+            "rooms / sculpture / sculpture_ceiling": 3
+          },
+          "nearestGap": 0.301,
+          "at": [
+            [
+              868,
+              408
+            ],
+            [
+              868,
+              407
+            ],
+            [
+              868,
+              406
+            ],
+            [
+              868,
+              405
+            ],
+            [
+              868,
+              404
+            ],
+            [
+              868,
+              403
+            ],
+            [
+              869,
+              387
+            ],
+            [
+              868,
+              381
+            ],
+            [
+              869,
+              372
+            ],
+            [
+              869,
+              354
+            ],
+            [
+              869,
+              353
+            ],
+            [
+              869,
+              352
+            ]
+          ],
+          "thinAt": [
+            [
+              769,
+              376
+            ],
+            [
+              769,
+              375
+            ],
+            [
+              769,
+              374
+            ],
+            [
+              769,
+              373
+            ],
+            [
+              769,
+              369
+            ],
+            [
+              775,
+              369
+            ],
+            [
+              769,
+              368
+            ],
+            [
+              775,
+              368
+            ],
+            [
+              769,
+              367
+            ],
+            [
+              775,
+              367
+            ],
+            [
+              769,
+              366
+            ],
+            [
+              775,
+              366
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 906187,
+          "castersOff": 35,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              527,
+              477
+            ]
+          ]
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 2844,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 24,
+          "castersOff": 33,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              839,
+              391
+            ]
+          ]
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 3,
+          "castersOff": 33,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              819,
+              377
+            ],
+            [
+              820,
+              377
+            ]
+          ]
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 363,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 168,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 111,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "plant",
+      "unitsSeen": 3,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:plant",
+          "pixelsDrawn": 909089,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "hall-air",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 7,
+      "pixelsOfThinThings": 11,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 18,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 7 px behind rooms / hall / hall_plaster (nearest 0.308 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 2132,
+          "castersOff": 41,
+          "asked": 7,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 7,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 7
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 7
+          },
+          "nearestGap": 0.308,
+          "at": [
+            [
+              323,
+              349
+            ],
+            [
+              316,
+              314
+            ],
+            [
+              315,
+              309
+            ],
+            [
+              314,
+              304
+            ],
+            [
+              313,
+              299
+            ],
+            [
+              308,
+              270
+            ],
+            [
+              314,
+              256
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 143681,
+          "castersOff": 38,
+          "asked": 11,
+          "notAsked": 0,
+          "seenThin": 11,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              1190,
+              571
+            ],
+            [
+              1191,
+              570
+            ],
+            [
+              666,
+              409
+            ],
+            [
+              640,
+              394
+            ],
+            [
+              627,
+              379
+            ],
+            [
+              628,
+              379
+            ],
+            [
+              627,
+              378
+            ],
+            [
+              615,
+              375
+            ],
+            [
+              615,
+              374
+            ],
+            [
+              616,
+              374
+            ],
+            [
+              622,
+              369
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 1213,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "line-galleries",
+      "unitsSeen": 11,
+      "pixelsDrawnThrough": 5,
+      "pixelsOfThinThings": 7,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 12,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:antiq: 5 px behind rooms / hall / hall_plaster (nearest 0.341 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 873376,
+          "asked": 0
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 115,
+          "castersOff": 35,
+          "asked": 5,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 5,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 5
+          },
+          "behind": {
+            "rooms / antiq / antiq_plaster": 5,
+            "rooms / antiq / antiq_metal": 5
+          },
+          "nearestGap": 0.341,
+          "at": [
+            [
+              675,
+              332
+            ],
+            [
+              675,
+              331
+            ],
+            [
+              675,
+              330
+            ],
+            [
+              675,
+              329
+            ],
+            [
+              675,
+              328
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 39299,
+          "castersOff": 43,
+          "asked": 4,
+          "notAsked": 0,
+          "seenThin": 4,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              1242,
+              435
+            ],
+            [
+              1243,
+              435
+            ],
+            [
+              1251,
+              378
+            ],
+            [
+              1240,
+              354
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 400,
+          "castersOff": 33,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              1130,
+              434
+            ],
+            [
+              1127,
+              433
+            ],
+            [
+              1129,
+              433
+            ]
+          ]
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 4,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 1113,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "line-court",
+      "unitsSeen": 12,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 785889,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "quest",
+      "point": "line-north",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 1,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 1,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:corridor: 1 px behind rooms / hall / hall_plaster (nearest 0.431 m)",
+      "units": [
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 1,
+          "castersOff": 43,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 1
+          },
+          "behind": {
+            "rooms / corridor / corridor_metal": 1,
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "nearestGap": 0.431,
+          "at": [
+            [
+              622,
+              340
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 1906,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 873477,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "start",
+      "unitsSeen": 14,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 6,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 6,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 66755,
+          "castersOff": 47,
+          "asked": 6,
+          "notAsked": 0,
+          "seenThin": 6,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              726,
+              342
+            ],
+            [
+              731,
+              336
+            ],
+            [
+              731,
+              335
+            ],
+            [
+              731,
+              334
+            ],
+            [
+              731,
+              333
+            ],
+            [
+              651,
+              324
+            ]
+          ]
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 812384,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 280,
+          "asked": 0
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 459,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 247,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 954,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "court-arch",
+      "unitsSeen": 19,
+      "pixelsDrawnThrough": 3,
+      "pixelsOfThinThings": 10,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 13,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 2 px behind rooms / sculpture / sculpture_trim, rooms / sculpture / sculpture_reveal, rooms / sculpture / sculpture_wall (nearest 4.885 m); room:sculpture: 1 px behind props / venus_milo@plinth5 / venus_milo__figure__cast (nearest 0.015 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 3932,
+          "castersOff": 27,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 2,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_trim": 1,
+            "rooms / sculpture / sculpture_reveal": 1,
+            "rooms / sculpture / sculpture_wall": 1
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 2
+          },
+          "nearestGap": 4.885,
+          "at": [
+            [
+              822,
+              377
+            ],
+            [
+              821,
+              238
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 867744,
+          "castersOff": 35,
+          "asked": 10,
+          "notAsked": 0,
+          "seenThin": 9,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "props / venus_milo@plinth5 / venus_milo__figure__cast": 1
+          },
+          "behind": {
+            "rooms / sculpture / sculpture_plinth": 1
+          },
+          "nearestGap": 0.015,
+          "at": [
+            [
+              420,
+              457
+            ]
+          ],
+          "thinAt": [
+            [
+              811,
+              449
+            ],
+            [
+              388,
+              372
+            ],
+            [
+              388,
+              371
+            ],
+            [
+              388,
+              370
+            ],
+            [
+              388,
+              369
+            ],
+            [
+              388,
+              368
+            ],
+            [
+              579,
+              351
+            ],
+            [
+              579,
+              350
+            ],
+            [
+              579,
+              349
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 88,
+          "castersOff": 25,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              780,
+              432
+            ]
+          ]
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 797,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 4856,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 673,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 601,
+          "asked": 0
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 658,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 723,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 2634,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 10826,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "court-nw",
+      "unitsSeen": 16,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 3,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 3,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 918147,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 1600,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 3,
+          "castersOff": 32,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              557,
+              379
+            ],
+            [
+              557,
+              378
+            ],
+            [
+              557,
+              377
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "court-se",
+      "unitsSeen": 17,
+      "pixelsDrawnThrough": 9,
+      "pixelsOfThinThings": 19,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 1,
+      "pixelsAsked": 29,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 9 px behind rooms / sculpture / sculpture_wall (nearest 5.095 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 7990,
+          "castersOff": 33,
+          "asked": 10,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 9,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_wall": 9
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 9
+          },
+          "nearestGap": 5.095,
+          "at": [
+            [
+              803,
+              242
+            ],
+            [
+              803,
+              241
+            ],
+            [
+              803,
+              240
+            ],
+            [
+              803,
+              239
+            ],
+            [
+              803,
+              238
+            ],
+            [
+              803,
+              237
+            ],
+            [
+              803,
+              236
+            ],
+            [
+              803,
+              235
+            ],
+            [
+              803,
+              234
+            ]
+          ],
+          "thinAt": [
+            [
+              776,
+              415
+            ]
+          ]
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 878558,
+          "castersOff": 41,
+          "asked": 7,
+          "notAsked": 0,
+          "seenThin": 6,
+          "inner": 0,
+          "through": 0,
+          "neither": 1,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              811,
+              383
+            ],
+            [
+              812,
+              383
+            ],
+            [
+              811,
+              382
+            ],
+            [
+              812,
+              382
+            ],
+            [
+              811,
+              381
+            ],
+            [
+              811,
+              380
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 318,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 710,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 2383,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 27,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 48,
+          "castersOff": 35,
+          "asked": 12,
+          "notAsked": 0,
+          "seenThin": 12,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              810,
+              369
+            ],
+            [
+              811,
+              369
+            ],
+            [
+              811,
+              368
+            ],
+            [
+              811,
+              367
+            ],
+            [
+              810,
+              366
+            ],
+            [
+              811,
+              366
+            ],
+            [
+              811,
+              365
+            ],
+            [
+              810,
+              364
+            ],
+            [
+              811,
+              364
+            ],
+            [
+              810,
+              363
+            ],
+            [
+              810,
+              362
+            ],
+            [
+              810,
+              361
+            ]
+          ]
+        },
+        {
+          "unit": "niobid@plinth6",
+          "pixelsDrawn": 33,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 21,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 106,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 7346,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "court-west",
+      "unitsSeen": 19,
+      "pixelsDrawnThrough": 64,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 66,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 2 px behind rooms / sculpture / sculpture_wall, rooms / sculpture / sculpture_trim (nearest 0.544 m); room:lobby: 62 px behind props / polyhymnia@plinth0 / polyhymnia__figure__cast, rooms / sculpture / sculpture_wall, rooms / sculpture / sculpture_trim (nearest 0.363 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 21973,
+          "castersOff": 27,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 2,
+          "neither": 0,
+          "first": {
+            "rooms / sculpture / sculpture_wall": 2,
+            "rooms / sculpture / sculpture_trim": 2
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 2
+          },
+          "nearestGap": 0.544,
+          "at": [
+            [
+              227,
+              189
+            ],
+            [
+              227,
+              188
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 121,
+          "asked": 0
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 830102,
+          "castersOff": 35,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              854,
+              308
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 797,
+          "castersOff": 27,
+          "asked": 62,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 62,
+          "neither": 0,
+          "first": {
+            "props / polyhymnia@plinth0 / polyhymnia__figure__cast": 3,
+            "rooms / sculpture / sculpture_wall": 62,
+            "rooms / sculpture / sculpture_trim": 4
+          },
+          "behind": {
+            "rooms / lobby / lobby_plaster": 62
+          },
+          "nearestGap": 0.363,
+          "at": [
+            [
+              643,
+              329
+            ],
+            [
+              643,
+              328
+            ],
+            [
+              643,
+              327
+            ],
+            [
+              643,
+              326
+            ],
+            [
+              643,
+              325
+            ],
+            [
+              643,
+              324
+            ],
+            [
+              643,
+              323
+            ],
+            [
+              643,
+              322
+            ],
+            [
+              643,
+              321
+            ],
+            [
+              643,
+              320
+            ],
+            [
+              643,
+              319
+            ],
+            [
+              643,
+              318
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 1188,
+          "asked": 0
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 55,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 235,
+          "asked": 0
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 5513,
+          "asked": 0
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 1536,
+          "asked": 0
+        },
+        {
+          "unit": "john_baptist@plinth2",
+          "pixelsDrawn": 3063,
+          "asked": 0
+        },
+        {
+          "unit": "mop_bucket@N18",
+          "pixelsDrawn": 132,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 27916,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 617,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 12,
+          "castersOff": 26,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              640,
+              341
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "hall-arch",
+      "unitsSeen": 20,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 1,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 1,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 2467,
+          "asked": 0
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 260278,
+          "castersOff": 19,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              309,
+              453
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "hall-corner",
+      "unitsSeen": 6,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 3,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 3,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 156491,
+          "castersOff": 57,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              701,
+              432
+            ],
+            [
+              636,
+              392
+            ],
+            [
+              636,
+              391
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "corridor",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 3,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 5,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:workshop: 1 px behind rooms / corridor / corridor_plaster (nearest 0.153 m); room:staff: 2 px behind rooms / corridor / corridor_plaster (nearest 0.003 m)",
+      "units": [
+        {
+          "unit": "room:dock",
+          "pixelsDrawn": 1987,
+          "asked": 0
+        },
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 1,
+          "castersOff": 50,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "behind": {
+            "rooms / workshop / workshop_plaster": 1
+          },
+          "nearestGap": 0.153,
+          "at": [
+            [
+              624,
+              343
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 2,
+          "castersOff": 49,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 2,
+          "neither": 0,
+          "first": {
+            "rooms / corridor / corridor_plaster": 2
+          },
+          "behind": {
+            "rooms / staff / staff_plaster": 2
+          },
+          "nearestGap": 0.003,
+          "at": [
+            [
+              626,
+              345
+            ],
+            [
+              625,
+              344
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 907574,
+          "castersOff": 52,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              727,
+              382
+            ],
+            [
+              728,
+              382
+            ]
+          ]
+        },
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 572,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "dock",
+      "unitsSeen": 3,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:dock",
+          "pixelsDrawn": 896005,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 1892,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "armour",
+      "unitsSeen": 10,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 2,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 840630,
+          "asked": 0
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 6986,
+          "castersOff": 49,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              843,
+              381
+            ],
+            [
+              844,
+              381
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 144,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 113,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 190,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "antiq",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 9,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 9,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 92,
+          "asked": 0
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 893379,
+          "castersOff": 66,
+          "asked": 9,
+          "notAsked": 0,
+          "seenThin": 9,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              106,
+              434
+            ],
+            [
+              106,
+              433
+            ],
+            [
+              106,
+              432
+            ],
+            [
+              106,
+              431
+            ],
+            [
+              106,
+              336
+            ],
+            [
+              106,
+              326
+            ],
+            [
+              106,
+              322
+            ],
+            [
+              105,
+              321
+            ],
+            [
+              106,
+              321
+            ]
+          ]
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 2074,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "rest",
+      "unitsSeen": 8,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 25027,
+          "asked": 0
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 780623,
+          "asked": 0
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 22822,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "paintings",
+      "unitsSeen": 8,
+      "pixelsDrawnThrough": 1,
+      "pixelsOfThinThings": 2,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 3,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:lobby: 1 px behind rooms / paintings / paintings_plaster (nearest 7.523 m)",
+      "units": [
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 20,
+          "castersOff": 48,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              668,
+              386
+            ]
+          ]
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 2574,
+          "asked": 0
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 33,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 1004,
+          "castersOff": 51,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / paintings / paintings_plaster": 1
+          },
+          "behind": {
+            "rooms / lobby / lobby_plaster": 1
+          },
+          "nearestGap": 7.523,
+          "at": [
+            [
+              214,
+              256
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 370,
+          "castersOff": 51,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              280,
+              380
+            ]
+          ]
+        },
+        {
+          "unit": "room:rest",
+          "pixelsDrawn": 1813,
+          "asked": 0
+        },
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 863649,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "staff",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 8135,
+          "asked": 0
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 876775,
+          "asked": 0
+        },
+        {
+          "unit": "room:plant",
+          "pixelsDrawn": 11963,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 7555,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "office",
+      "unitsSeen": 7,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 33551,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 35646,
+          "asked": 0
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 808689,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "storage",
+      "unitsSeen": 4,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:storage",
+          "pixelsDrawn": 895443,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "workshop",
+      "unitsSeen": 5,
+      "pixelsDrawnThrough": 22,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 22,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:workshop: 21 px behind night things / night things: boxes (nearest 0.03 m); room:corridor: 1 px behind rooms / workshop / workshop_plaster (nearest 0.153 m)",
+      "units": [
+        {
+          "unit": "room:workshop",
+          "pixelsDrawn": 897697,
+          "castersOff": 59,
+          "asked": 21,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 21,
+          "neither": 0,
+          "first": {
+            "night things / night things: boxes": 21
+          },
+          "behind": {
+            "rooms / workshop / workshop_metal": 21
+          },
+          "nearestGap": 0.03,
+          "at": [
+            [
+              905,
+              422
+            ],
+            [
+              905,
+              421
+            ],
+            [
+              905,
+              420
+            ],
+            [
+              905,
+              419
+            ],
+            [
+              905,
+              418
+            ],
+            [
+              905,
+              417
+            ],
+            [
+              905,
+              416
+            ],
+            [
+              905,
+              415
+            ],
+            [
+              905,
+              414
+            ],
+            [
+              905,
+              413
+            ],
+            [
+              906,
+              342
+            ],
+            [
+              906,
+              341
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:staff",
+          "pixelsDrawn": 7772,
+          "asked": 0
+        },
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 4630,
+          "castersOff": 61,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / workshop / workshop_plaster": 1
+          },
+          "behind": {
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "nearestGap": 0.153,
+          "at": [
+            [
+              978,
+              256
+            ]
+          ],
+          "thinAt": []
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "lobby",
+      "unitsSeen": 13,
+      "pixelsDrawnThrough": 95,
+      "pixelsOfThinThings": 22,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 117,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:sculpture: 95 px behind rooms / lobby / lobby_plaster (nearest 0.301 m)",
+      "units": [
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 5691,
+          "castersOff": 47,
+          "asked": 113,
+          "notAsked": 0,
+          "seenThin": 18,
+          "inner": 0,
+          "through": 95,
+          "neither": 0,
+          "first": {
+            "rooms / lobby / lobby_plaster": 95
+          },
+          "behind": {
+            "rooms / sculpture / sculpture_floor": 6,
+            "rooms / sculpture / sculpture_trim": 94,
+            "rooms / sculpture / sculpture_wall": 95,
+            "rooms / sculpture / sculpture_dark": 1,
+            "rooms / sculpture / sculpture_ceiling": 3
+          },
+          "nearestGap": 0.301,
+          "at": [
+            [
+              868,
+              408
+            ],
+            [
+              868,
+              407
+            ],
+            [
+              868,
+              406
+            ],
+            [
+              868,
+              405
+            ],
+            [
+              868,
+              404
+            ],
+            [
+              868,
+              403
+            ],
+            [
+              869,
+              387
+            ],
+            [
+              868,
+              381
+            ],
+            [
+              869,
+              372
+            ],
+            [
+              869,
+              354
+            ],
+            [
+              869,
+              353
+            ],
+            [
+              869,
+              352
+            ]
+          ],
+          "thinAt": [
+            [
+              769,
+              376
+            ],
+            [
+              769,
+              375
+            ],
+            [
+              769,
+              374
+            ],
+            [
+              769,
+              373
+            ],
+            [
+              769,
+              369
+            ],
+            [
+              775,
+              369
+            ],
+            [
+              769,
+              368
+            ],
+            [
+              775,
+              368
+            ],
+            [
+              769,
+              367
+            ],
+            [
+              775,
+              367
+            ],
+            [
+              769,
+              366
+            ],
+            [
+              775,
+              366
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 899009,
+          "castersOff": 39,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              527,
+              477
+            ]
+          ]
+        },
+        {
+          "unit": "room:office",
+          "pixelsDrawn": 2845,
+          "asked": 0
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 24,
+          "castersOff": 37,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 1,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              839,
+              391
+            ]
+          ]
+        },
+        {
+          "unit": "francis@plinth1",
+          "pixelsDrawn": 3,
+          "castersOff": 38,
+          "asked": 2,
+          "notAsked": 0,
+          "seenThin": 2,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              819,
+              377
+            ],
+            [
+              820,
+              377
+            ]
+          ]
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 365,
+          "asked": 0
+        },
+        {
+          "unit": "polyhymnia@plinth0",
+          "pixelsDrawn": 167,
+          "asked": 0
+        },
+        {
+          "unit": "venus_milo@plinth5",
+          "pixelsDrawn": 111,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "plant",
+      "unitsSeen": 3,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:plant",
+          "pixelsDrawn": 906460,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "hall-air",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 17,
+      "pixelsOfThinThings": 11,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 28,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:armour: 16 px behind rooms / hall / hall_plaster (nearest 0.301 m); room:hall: 1 px behind rooms / hall / hall_plaster (nearest 5.021 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 2142,
+          "castersOff": 46,
+          "asked": 16,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 16,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 16
+          },
+          "behind": {
+            "rooms / armour / armour_plaster": 16
+          },
+          "nearestGap": 0.301,
+          "at": [
+            [
+              325,
+              359
+            ],
+            [
+              324,
+              354
+            ],
+            [
+              314,
+              304
+            ],
+            [
+              313,
+              299
+            ],
+            [
+              312,
+              294
+            ],
+            [
+              311,
+              290
+            ],
+            [
+              310,
+              285
+            ],
+            [
+              310,
+              284
+            ],
+            [
+              309,
+              280
+            ],
+            [
+              308,
+              275
+            ],
+            [
+              307,
+              270
+            ],
+            [
+              308,
+              270
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 143672,
+          "castersOff": 43,
+          "asked": 12,
+          "notAsked": 0,
+          "seenThin": 11,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 1
+          },
+          "behind": {
+            "rooms / hall / hall_floor": 1
+          },
+          "nearestGap": 5.021,
+          "at": [
+            [
+              844,
+              705
+            ]
+          ],
+          "thinAt": [
+            [
+              1190,
+              571
+            ],
+            [
+              1191,
+              570
+            ],
+            [
+              666,
+              409
+            ],
+            [
+              640,
+              394
+            ],
+            [
+              627,
+              379
+            ],
+            [
+              628,
+              379
+            ],
+            [
+              627,
+              378
+            ],
+            [
+              615,
+              375
+            ],
+            [
+              615,
+              374
+            ],
+            [
+              616,
+              374
+            ],
+            [
+              622,
+              369
+            ]
+          ]
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 1213,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "line-galleries",
+      "unitsSeen": 11,
+      "pixelsDrawnThrough": 5,
+      "pixelsOfThinThings": 7,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 12,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:antiq: 5 px behind rooms / hall / hall_plaster (nearest 0.341 m)",
+      "units": [
+        {
+          "unit": "room:armour",
+          "pixelsDrawn": 822299,
+          "asked": 0
+        },
+        {
+          "unit": "room:antiq",
+          "pixelsDrawn": 115,
+          "castersOff": 40,
+          "asked": 5,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 5,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 5
+          },
+          "behind": {
+            "rooms / antiq / antiq_plaster": 5,
+            "rooms / antiq / antiq_metal": 5
+          },
+          "nearestGap": 0.341,
+          "at": [
+            [
+              675,
+              332
+            ],
+            [
+              675,
+              331
+            ],
+            [
+              675,
+              330
+            ],
+            [
+              675,
+              329
+            ],
+            [
+              675,
+              328
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:sculpture",
+          "pixelsDrawn": 39244,
+          "castersOff": 48,
+          "asked": 4,
+          "notAsked": 0,
+          "seenThin": 4,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              1242,
+              435
+            ],
+            [
+              1243,
+              435
+            ],
+            [
+              1251,
+              378
+            ],
+            [
+              1240,
+              354
+            ]
+          ]
+        },
+        {
+          "unit": "floor_sign@N18",
+          "pixelsDrawn": 400,
+          "castersOff": 38,
+          "asked": 3,
+          "notAsked": 0,
+          "seenThin": 3,
+          "inner": 0,
+          "through": 0,
+          "neither": 0,
+          "first": {},
+          "behind": {},
+          "nearestGap": null,
+          "at": [],
+          "thinAt": [
+            [
+              1130,
+              434
+            ],
+            [
+              1127,
+              433
+            ],
+            [
+              1129,
+              433
+            ]
+          ]
+        },
+        {
+          "unit": "gabriel@plinth3",
+          "pixelsDrawn": 4,
+          "asked": 0
+        },
+        {
+          "unit": "runner@plinth4",
+          "pixelsDrawn": 1081,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "line-court",
+      "unitsSeen": 12,
+      "pixelsDrawnThrough": 0,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 0,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "",
+      "units": [
+        {
+          "unit": "room:paintings",
+          "pixelsDrawn": 783633,
+          "asked": 0
+        }
+      ]
+    },
+    {
+      "tier": "desktop",
+      "point": "line-north",
+      "unitsSeen": 9,
+      "pixelsDrawnThrough": 1,
+      "pixelsOfThinThings": 0,
+      "pixelsInAMirror": 0,
+      "pixelsNeither": 0,
+      "pixelsAsked": 1,
+      "pixelsNotAsked": 0,
+      "backBytes": 0,
+      "through": "room:corridor: 1 px behind rooms / hall / hall_plaster (nearest 0.431 m)",
+      "units": [
+        {
+          "unit": "room:corridor",
+          "pixelsDrawn": 1,
+          "castersOff": 49,
+          "asked": 1,
+          "notAsked": 0,
+          "seenThin": 0,
+          "inner": 0,
+          "through": 1,
+          "neither": 0,
+          "first": {
+            "rooms / hall / hall_plaster": 1
+          },
+          "behind": {
+            "rooms / corridor / corridor_metal": 1,
+            "rooms / corridor / corridor_plaster": 1
+          },
+          "nearestGap": 0.431,
+          "at": [
+            [
+              622,
+              340
+            ]
+          ],
+          "thinAt": []
+        },
+        {
+          "unit": "room:hall",
+          "pixelsDrawn": 1906,
+          "asked": 0
+        },
+        {
+          "unit": "room:lobby",
+          "pixelsDrawn": 857794,
+          "asked": 0
+        }
+      ]
+    }
+  ],
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "total": {
+    "rows": 46,
+    "pixelsDrawnThrough": 429,
+    "points": [
+      "quest court-arch 2",
+      "quest court-se 9",
+      "quest court-west 64",
+      "quest corridor 2",
+      "quest paintings 2",
+      "quest storage 1",
+      "quest workshop 21",
+      "quest lobby 95",
+      "quest hall-air 7",
+      "quest line-galleries 5",
+      "quest line-north 1",
+      "desktop court-arch 3",
+      "desktop court-se 9",
+      "desktop court-west 64",
+      "desktop corridor 3",
+      "desktop paintings 1",
+      "desktop workshop 22",
+      "desktop lobby 95",
+      "desktop hall-air 17",
+      "desktop line-galleries 5",
+      "desktop line-north 1"
+    ],
+    "pixelsNeither": 1,
+    "pixelsNotAsked": 0
+  }
+}

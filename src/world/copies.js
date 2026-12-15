@@ -206,7 +206,11 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
       mesh.name = `copies: ${id} ${name}`;
       mesh.userData = { prop: id, part: name, copies: true };
       mesh.castShadow = mesh.receiveShadow = !CLEAR.has(name);
-      mesh.renderOrder = CLEAR.has(name) ? 2 : 0;      // glass after the solid things, as a room's glass is
+      // glass after the solid things, as a room's glass is, and after every pane of the rooms' cases (world/rooms.js gives
+      // those 2): the panes are drawn as one mesh before every other glass (world/joined.js, across the rooms), so a
+      // leaf's glass that is sorted in among them by its distance is drawn in another order with the join than without
+      // it, and where a pane and a leaf's glass lie over each other the two pictures differ (measure --same, Dec 14)
+      mesh.renderOrder = CLEAR.has(name) ? 2.001 : 0;
       mesh.frustumCulled = false;                      // its copies stand all over the building
       mesh.visible = false;
       kind.meshes.push(mesh);
