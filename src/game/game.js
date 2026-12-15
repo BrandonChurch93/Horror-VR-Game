@@ -9,6 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildScreens } from './screens.js';
+import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
 
 // The game: title, start, the night, caught or dawn, and back to the title with one line on how the night went.
@@ -25,7 +26,11 @@ export async function makeGame(o) {
   const body = makeBody({ nav, map, free: o.free, sight, rules: live });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
-  const keys = brain ? null : makeKeyboardMouse(canvas, { hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  // R308: the player's own settings (mouse speed, up and down swapped, loudness), kept in the browser. None for a scripted player
+  // and none where the page says so (o.settings === false: the Film setting); then nothing is read and the game is as it was.
+  let store = null; try { store = globalThis.localStorage ?? null; } catch { /* a page that may keep nothing */ }
+  const settings = brain || o.settings === false || !live.stage.settings ? null : makeSettings(live.stage.settings, store);
+  const keys = brain ? null : makeKeyboardMouse(canvas, { set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
   function setSource(next) {
@@ -36,7 +41,7 @@ export async function makeGame(o) {
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
-  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
+  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
@@ -239,7 +244,7 @@ export async function makeGame(o) {
     state() { return session ? { phase, night: nightNo, caught: caught(), ...session.state() } : { phase, night: 0 }; },
     caught,
     // what is on the screen in words, for tests
-    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), feed: { ...tablet.cost } }; },
+    screen() { return { phase, night: nightNo, nights, ...screens.text(), creatures: creatures.rigs.map((r) => ({ name: r.root.name, shown: r.root.visible, at: r.root.position.toArray().map((x) => +x.toFixed(2)) })), tablet: tablet.group.visible, tabletWords: tablet.words(), tabletTiles: tablet.group.visible ? tablet.tiles() : null, tabletFace: tablet.face(), feed: { ...tablet.cost } }; },
     log: () => tuning?.log() ?? null,
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
@@ -248,11 +253,14 @@ export async function makeGame(o) {
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
+      // pieces (R324): null until it is broken; then { as: 'shape' (its kind's broken shape, a copy under `<code>/broken`) or 'patch' (the night's flat patch), at: [x, y, z] }
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
+      // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress }]
+      grips: things.grips().map((g) => ({ ...g, at: g.at.slice() })),
       // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
@@ -261,7 +269,7 @@ export async function makeGame(o) {
       crate: things.crate(),
       // cameras: the red light of each camera (R202): [{ code, on, as ('the night\'s light under its box' or 'a flat mark on the room\'s own camera'), at: [x, y, z], size }]
       cameras: things.cameras(),
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards, pieces: things.pieces(o.i) })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     // for tests only. One rules number; or `hide.H2.eye`: a hiding spot's own eye height (R251), which is the map's and not a rules number
@@ -291,5 +299,7 @@ export async function makeGame(o) {
     // save() saves the night's log as the panel's button does and gives back the line under the button (R77)
     get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, hideLightOff: tuning.setHideLightOff, show: tuning.show, save: tuning.save } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
+    // R308: the player's own settings, or null (a scripted player, the Film setting): { get(), first(), set(name, value), step(name, dir), onChange(fn), rows() }
+    settings,
   };
 }

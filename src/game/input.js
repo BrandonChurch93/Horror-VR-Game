@@ -81,7 +81,8 @@ export function blankIntent() {
 // hide.lightOff() (config/rules.json, stage.hide.lightOff): once the body is in, the flashlight is switched off, as a person hiding
 // would. Not at the start of getting in: the rules' own test of who saw the getting-in is made with the flashlight as the player had
 // it. F switches it on again inside, at the player's own risk, and getting out leaves it as it is.
-export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
+// set(): the player's own settings (settings.js, R308): { mouse (a share of the look speed), swap (up and down swapped) }, or nothing
+export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null, set = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
@@ -103,7 +104,7 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null } = {}) {
     const d = /^Digit([1-9])$/.exec(e.code); if (d) { cam = Number(d[1]) - 1; tablet = true; }
   };
   const up = (e) => { keys.delete(e.code); held.delete(e.code); };
-  const move = (e) => { if (on && document.pointerLockElement === canvas) { yaw -= e.movementX * look; pitch -= e.movementY * look; } };
+  const move = (e) => { if (on && document.pointerLockElement === canvas) { const s = set?.(), k = look * (s?.mouse ?? 1); yaw -= e.movementX * k; pitch -= e.movementY * k * (s?.swap ? -1 : 1); } };
   const press = (e) => {
     if (!on) return;
     if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.(); return; }
