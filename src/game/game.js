@@ -263,7 +263,7 @@ export async function makeGame(o) {
       grips: things.grips().map((g) => ({ ...g, at: g.at.slice() })),
       // boots: R331, the lamps of the faults that the night lights: [{ code, body, mesh, shown, found, lit (0 dark, 1 lit), glows, strength, built, alsoWornBy }]
       boots: things.boots(),
-      // tellLight: R356, the small light at the tell-tale of a fault named in stage.tellLight.codes: { code (the fault it is at, or null), at, strength (0 with none broken), colour, reach, marks: [{ code, colour of its tell-tale now }] }
+      // tellLight: R356, the small light at the tell-tale of a fault named in stage.tellLight.codes: { code (the fault it is at, or null), at, strength (0 with none broken), colour, reach, marks: [{ code, colour of its tell-tale now }] }; hand (R368): null, or, for a fault of stage.tellLight.hand.codes, the name of the part it is at while a hand is at the fix and that part's turn it is
       tellLight: things.tellLight(),
       // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
       glass: things.glass(),
