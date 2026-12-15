@@ -62,6 +62,9 @@ try {
   const rowTo = async (key) => { let t = await state(); const want = t.settings.rows.findIndex((x) => x.key === key); for (let i = 0; i < 12 && t.settings.sel !== want; i++) t = await flick(0, t.settings.sel < want ? 1 : -1); return t; };
   const numbers = () => xr(() => { const X = window.__gameXR.numbers; return { turn: X.turn.mode, snap: X.turn.snap, smooth: X.turn.smooth, edge: X.edge.on, buzz: X.buzz.on, light: X.hands.light, seat: X.seat.mode, key: X.settings.key, far: X.settings.far, share: X.crouch.share, most: X.seat.most, startAfter: X.words.startAfter }; });
   const kept = (key) => xr((k) => window.__rawGet.call(window.localStorage, k), key);
+  // the line of the title's board that names the settings board: the night's third line of help (R334); the page's own last
+  // line ("Grey-box stand-ins: nothing here is final.") comes after it
+  const setLine = (q) => q.words.screenLines.find((l) => /: settings \(/.test(l)) ?? '';
   const pageWords = () => xr(() => { const t = window.__game.screen(); return { start: t.start, help: t.help, prompt: t.prompt }; });
   const pose = (y) => xr((y) => {
     const H = window.__headset; H.position.set(0, y, 0); H.quaternion.set(0, 0, 0, 1);
@@ -82,9 +85,9 @@ try {
   const N0 = await numbers();
   await pose(HEAD); await enter();
   let st = await until((s) => s.phase === 'title' && s.counts.titleSteps >= 60 * N0.startAfter + 4, 3600);
-  const own0 = st.words.screenLines.at(-1) ?? '', reads1 = st.settings.reads;
+  const own0 = setLine(st), reads1 = st.settings.reads;
   check('the title has one line for the settings board, and the board is not up', st.phase === 'title' && own0.startsWith('Y: settings') && st.words.screenLines.filter((l) => /: settings \(/.test(l)).length === 1 && st.words.at.screen?.fits === true && !st.settings.open && reads1 === 1 && Object.keys(st.settings.kept).length === 0 && st.settings.took.length === 0,
-    `the title's last line: "${own0}" (lines that name the settings: ${st.words.screenLines.filter((l) => /: settings \(/.test(l)).length}); every line of the title inside its board: ${st.words.at.screen?.fits}; the browser's key "${N0.key}" was read ${reads1} time as the headset came on and held ${Object.keys(st.settings.kept).length} rows`);
+    `the title's line for the settings: "${own0}" (lines that name the settings: ${st.words.screenLines.filter((l) => /: settings \(/.test(l)).length}); every line of the title inside its board: ${st.words.at.screen?.fits}; the browser's key "${N0.key}" was read ${reads1} time as the headset came on and held ${Object.keys(st.settings.kept).length} rows`);
   st = await press('left', 'y-button');
   const rows0 = st.settings.rows, want0 = { turn: 'smooth', snap: 30, smooth: 90, edge: false, buzz: true, light: 'right', seat: 'standing' };
   const firstSame = Object.keys(want0).every((k) => st.settings.now[k] === want0[k]) && Object.keys(want0).every((k) => st.settings.now[k] === N0[k]);
@@ -111,12 +114,12 @@ try {
   // the flashlight to the left hand
   await rowTo('light'); const pw0 = await pageWords(); const h1 = await press('left', 'trigger'), nh1 = await numbers(), pw1 = await pageWords();
   const yNow = await press('left', 'y-button'), bAway = await press('right', 'b-button'), bBack = await press('right', 'b-button');
-  const helpOver = pw1.help.join(' '), own1 = bAway.words.screenLines.at(-1) ?? '';
+  const helpOver = pw1.help.join(' '), own1 = setLine(bAway);
   check('the flashlight goes to the left hand: mirrored shapes, the words name the hands as they are, B is the board\'s button', nh1.light === 'left' && h1.settings.mirrored.every((v) => v === -1) && h1.settings.open
       && helpOver.includes('Left trigger: flashlight') && helpOver.includes('Right trigger: use') && helpOver.includes('Right grip: pick up') && helpOver.includes('A: tablet') && helpOver.includes('Left stick: walk') && helpOver.includes('Right stick: turn')
       && pw0.help.join(' ').includes('Right trigger: flashlight') && yNow.settings.open && !bAway.settings.open && own1.startsWith('B: settings') && bBack.settings.open && bBack.phase === 'title',
     `a trigger on the row: ${h1.settings.row.value}; each hand's shape is drawn at ${h1.settings.mirrored.join(' and ')} of itself across (-1: its mirror picture); the title's help before: "${pw0.help[1] ?? ''} | ${pw0.help[2] ?? ''}"; after: "${pw1.help[1] ?? ''} | ${pw1.help[2] ?? ''}"; `
-      + `Y now: the board stays up (${yNow.settings.open}); B: it goes (${!bAway.settings.open}) and the title's own line reads "${own1}"; B again: up (${bBack.settings.open})`);
+      + `Y now: the board stays up (${yNow.settings.open}); B: it goes (${!bAway.settings.open}) and the title's line for the settings reads "${own1}"; B again: up (${bBack.settings.open})`);
 
   // seated
   await pose(SIT); const sat0 = await after(2); await rowTo('seat');
@@ -167,7 +170,7 @@ try {
   await pose(SIT); await enter(); const v2 = await until((s) => s.phase === 'title' && s.counts.titleSteps >= 10, 1200), n2b = await numbers(), reads2 = await xr((k) => window.__reads[k] ?? 0, N0.key);
   check('the page loaded again: what was kept is in force once the headset is on, read once', before2.turn === 'smooth' && before2.light === 'right' && readsFlat2 === 0 && reads2 === 1
       && n2b.turn === 'snap' && n2b.snap === 90 && n2b.smooth === 75 && n2b.edge === true && n2b.buzz === false && n2b.light === 'left' && n2b.seat === 'seated' && v2.settings.took.length === 7
-      && Math.abs(v2.body.eye - eyeWant) < 0.005 && v2.settings.mirrored.every((x) => x === -1) && (v2.words.screenLines.at(-1) ?? '').startsWith('B: settings'),
+      && Math.abs(v2.body.eye - eyeWant) < 0.005 && v2.settings.mirrored.every((x) => x === -1) && setLine(v2).startsWith('B: settings'),
     `before the headset: ${before2.turn} turn, the flashlight in the ${before2.light} hand, the key read ${readsFlat2} times; with it on: read ${reads2} time; in force: ${n2b.turn}, step ${n2b.snap}, speed ${n2b.smooth}, edge ${n2b.edge}, buzz ${n2b.buzz}, the flashlight in the ${n2b.light} hand, ${n2b.seat} (${v2.settings.took.length} rows taken); `
       + `the head at ${SIT} m, the eye at ${r(v2.body.eye, 3)} m from the first picture; shapes mirrored: ${v2.settings.mirrored.join(', ')}`);
 

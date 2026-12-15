@@ -345,13 +345,13 @@ try {
   await shot('title');
   const WORDS = (await import('../src/game/input.js')).WORDS.headset;      // the game's own words for a headset's buttons (R23)
   const KEYS = (await import('../src/game/input.js')).WORDS.keys;          // and for the keyboard's keys, which a headset must not be shown (R143)
-  // (the board has the page's lines, word for word, and no line of VR's own: the way to the settings board is the last of the
-  // night's lines of help since night-43, R334, and it is on the board once)
-  const ownLine = st.words.screenLines.at(-1) ?? '';
+  // (the board has the page's lines, word for word, and no line of VR's own: the way to the settings board is the third of the
+  // night's lines of help since night-43, R334, and it is on the board once; the page's own last line comes after it)
+  const ownLine = st.words.screenLines.find((l) => /: settings \(/.test(l)) ?? '';      // the night's third line of help (R334); the page's own last line comes after it
   const titleSame = JSON.stringify(st.words.screenLines) === JSON.stringify([pageNow.name, pageNow.last, pageNow.start, ...pageNow.help].filter((l) => l)) && ownLine.startsWith('Y: settings') && st.words.screenLines.filter((l) => /: settings \(/.test(l)).length === 1;
   check('the title is seen in the headset', pageNow.title === true && st.words.screen === 'title' && st.words.screenLines[0] === info.name && st.words.screenLines.length >= 3 && st.words.at.screen.fits && tv.off < 10 && Math.abs(tv.far - N.words.screen.far) < 0.2
     && titleSame && pageNow.start === WORDS.start && st.words.screenLines.includes(WORDS.start),
-    `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${pageNow.help.length} lines of help, the last of them the way to the settings board, on the board once: \"${ownLine}\"; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
+    `a board ${N.words.screen.width} m wide, ${r(tv.far, 2)} m in front of the head, ${r(tv.off, 1)} degrees off the middle of the view; its lines, as the page has them: ${st.words.screenLines.slice(0, 3).map((l) => `"${l}"`).join(', ')} and ${pageNow.help.length} lines of help, one of them the way to the settings board, on the board once: \"${ownLine}\"; mean level of the picture ${r(Math.max(...titlePic.eyes.map((e) => e.mean)), 2)} of 255`,
     `every line is the game's own, as the page has it now: ${titleSame}; with the headset on, the game's words name the headset's buttons (src/game/input.js, WORDS.headset): the way to start reads "${pageNow.start}"`);
   // the check's night: nothing wakes until the check asks, and the first fault comes 2 s in. These are the numbers in force
   // (the ones the tuning panel changes), set for this page only; config/rules.json is not touched.
