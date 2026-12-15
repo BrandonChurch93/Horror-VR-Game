@@ -35,6 +35,7 @@
     "ownthings": "node tools/ownthings.mjs",
     "leaves": "node tools/leaves.mjs",
     "dome": "node tools/dome.mjs",
+    "camlight": "node tools/camlight.mjs",
     "leafangle": "node tools/leafangle.mjs",
     "things": "node tools/things.mjs",
     "draws": "node tools/draws.mjs",
