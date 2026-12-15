@@ -23,7 +23,8 @@
 # - The pallet stack: six pallets, each a deck on three bearers on three foot boards; the top one's deck is seven
 #   boards with gaps.
 # - The packing bench: a top, four legs, a low shelf.
-# Not on the map: the shade and stem of the hung night light (LAMPS below), in the room's metal.
+# Not on the map: the shade and stem of the hung night light and the hood round the night light over the packing
+# bench (LAMPS below), in the room's metal.
 # - The roller door alarm of fault J5 (the lead's ruling R191: the room draws what never changes, in rough form and
 #   joined into a part it has; what moves, lights or changes with the night stays the game's): on the west wall the
 #   hoist's button station, a conduit up to the siren, and the bracket whose round base stands under the game's
@@ -76,7 +77,21 @@ SURFACES = {'wood': 'boards'}
 HUNG = (5.2, 3.4, 7.3)             # the hung light itself (x, height, z)
 SHADE = (0.09, 0.09, 0.21, 0.12)   # its shade: half its width at the top, how far its top stands over the light, half its width at the mouth, how far the mouth hangs under the light (metres)
 CEIL = 4.5                         # the room's ceiling, the map's `ceil` (data/map.json)
-LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}]
+# A fourth, over the packing bench (the lead's mail 449 of Dec 15, 2026, piece 449-1: the Statue's stand-in 6 m south
+# of the crate with a loose side, hiding spot H1, could not be made out from inside with the flashlight off; the cure
+# a light with a reason in the room, dark first, no even fill). The stand-in is all but black, and what stood behind
+# it was the dark south wall over the bench. MEASURED Dec 15 on the build machine, Quest setting, the checker's own
+# row (12 squares of 4 by 4 pixels or more that differ by more than 12 of 255, by 16 or more in the mean): 4 squares
+# by 22.7 as it was. The builder's night light on the south wall over the middle of the bench, 2.4 m up, lights the
+# wall under it from 1.8 m down and the bench's top: 92 squares by 46.6. Bare, its pool lies on the floor north of the
+# bench, in front of the room's measure point (the picture there, flashlight off, rose from 19.19 to 20.58 of 255 in
+# the mean), and its lens is a white bar in the view from the crate. So this file makes a hood round it (bench_hood
+# below): a front and two sides that hang as low as the scoop's wall side, 0.45 m under the light. The front cuts the
+# light off where the bench's top ends and the sides where the bench ends, so it falls on the bench's top and on the
+# wall behind the bench and on no floor. With it: 69 squares by 38.0, and 19.42 in the mean from the measure point.
+BENCH_LIGHT = (10.65, 2.4, 9.69)    # the night light over the packing bench (x, height, z): the builder's scoop on the south wall, 0.16 m before its face
+BENCH_HOOD = (0.30, 0.13, 0.45, 0.09)   # the hood round it: half its width, how far its front stands before the light, how far it hangs under the light, how far it stands over it (metres)
+LAMPS = [{'kind': 'night', 'door': 'D1'}, {'kind': 'night', 'at': (11.69, 3.5, 5.0)}, {'kind': 'night', 'at': HUNG}, {'kind': 'night', 'at': BENCH_LIGHT}]
 BEACON = (0.9, 2.52, 7.7)          # where the beacon's dome stands: the map's point of fault J5 and the top of the bracket's base (x, height, z); alarm() stops if the map or the base say otherwise
 BUTTON = (0.24, 1.25, 7.7)         # the line the hoist button slides along meets the station's face here (x, height, z): 9 cm before the wall's face, at the height of the map's point of fault J5; alarm() stops if the map or the station say otherwise
 SEAT, HEAD, WAY = 0.006, 0.028, 0.005     # the button's seat on the station (how far it stands off the face), the head's face before the station's face with the button out, and how far the button goes in (metres)
@@ -98,7 +113,7 @@ GRIP_H1 = (10.9, 1.05, 1.8)
 GRIP_H2 = (3.8, 0.5, 6.0)
 OWN_THINGS += ({'code': 'H1', 'grip': list(GRIP_H1)}, {'code': 'H2', 'grip': list(GRIP_H2)})
 OWN_FURNITURE = ('van', 'crate_tall', 'crate_a', 'crate_b', 'crate_c', 'crate_hide', 'pallets', 'dock_bench')
-OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough',
+OWN = {'delivery_van': 'rough', 'crates': 'rough', 'pallet_stack': 'rough', 'packing_bench': 'rough', 'hung_light_shade': 'rough', 'bench_light_hood': 'rough',
        'hoist_buttons_J5': 'rough', 'siren_J5': 'rough', 'beacon_bracket_J5': 'rough'}
 
 import math
@@ -457,6 +472,44 @@ def hung_light(R):
     rod(R, 'metal', 'hung', (x, top, z), (x, CEIL, z), 0.012, sides=6, keep=keep)
 
 
+def bench_hood(R):
+    """The hood round the night light over the packing bench (LAMPS, the fourth): a front and two sides of sheet
+    metal on the south wall, open below and above, hanging as low as the wall side of the builder's scoop inside it.
+    It keeps that light on the bench's top and on the wall behind the bench: the front cuts it off where the bench's
+    top ends, the sides where the bench ends. Made as the hung light's shade is: the inside is a skin of its own
+    8 mm inside the outer one in a patch of the light sheet of its own (`hood_lit`), the rims take the light of
+    the outside."""
+    x, y, z = BENCH_LIGHT
+    b, front, down, up = BENCH_HOOD
+    wall = z + 0.16                                            # the face of the south wall
+    top, foot, zf, t = y + up, y - down, z - front, 0.008
+    keep = (x - b - 0.001, x + b + 0.001, top, zf - 0.001, wall + 0.001)
+    f = R['furn']('dock_bench')
+    assert f['x0'] <= x - b * (y - f['h']) / down and x + b * (y - f['h']) / down <= f['x1'] and z - front * (y - f['h']) / down >= f['y0'], \
+        'the hood round the bench light lets light past the bench\'s top'
+    def face(pts, w, h, want, line=None, patch='hood'):
+        held(pts, keep, 'hood')
+        if line is None:
+            u, v, off = place(patch, 'metal', w, h)
+            lay = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
+        else:
+            u, v, off = line
+            lay = [(u, v + 0.03), (u + w, v + 0.03), (u + w, v + 0.03), (u, v + 0.03)]
+        R['S'].quad('metal', pts, [(p + off[0], q + off[1]) for p, q in lay], want, lay=lay, patch=patch)
+        return lay[0][0], lay[0][1], off
+    def sheet(a, c, want):
+        """One standing sheet from a to c (x, z): its outside, its inside, its lower and its upper rim."""
+        ia = (a[0] - want[0] * t, a[1] - want[2] * t); ic = (c[0] - want[0] * t, c[1] - want[2] * t)
+        w = math.dist(a, c)
+        at = face([(a[0], foot, a[1]), (c[0], foot, c[1]), (c[0], top, c[1]), (a[0], top, a[1])], w, top - foot, want)
+        face([(ia[0], foot, ia[1]), (ic[0], foot, ic[1]), (ic[0], top, ic[1]), (ia[0], top, ia[1])], w, top - foot, (-want[0], 0.0, -want[2]), patch='hood_lit')
+        face([(a[0], foot, a[1]), (c[0], foot, c[1]), (ic[0], foot, ic[1]), (ia[0], foot, ia[1])], w, t, (0.0, -1.0, 0.0), line=at)
+        face([(a[0], top, a[1]), (c[0], top, c[1]), (ic[0], top, ic[1]), (ia[0], top, ia[1])], w, t, UP, line=at)
+    sheet((x - b, zf), (x + b, zf), (0.0, 0.0, -1.0))          # the front
+    sheet((x - b, zf), (x - b, wall), (-1.0, 0.0, 0.0))        # the west side
+    sheet((x + b, zf), (x + b, wall), (1.0, 0.0, 0.0))         # the east side
+
+
 def alarm(R):
     """The roller door alarm of fault J5: the hoist's button station where the game's box stood, the siren, and the
     bracket under the game's beacon light (see the top of this file). The lower button of the station is a loose
@@ -522,6 +575,7 @@ def grip_is(a, b):
 
 def pieces(R):
     hung_light(R)
+    bench_hood(R)
     van(R, R['furn']('van'))
     open_crate(R, R['furn']('crate_tall'))
     crate(R, R['furn']('crate_b'), mids=(1.0,))
