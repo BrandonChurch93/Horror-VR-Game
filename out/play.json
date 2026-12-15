@@ -133392,6 +133392,1149 @@
     "nights": 2
    },
    "commit": "14ab8ff"
+  },
+  {
+   "kind": "buttons",
+   "id": "J1-lever-dark-1m",
+   "setting": "desktop",
+   "what": "J1, Plant room: the fault on (The breaker trips), flashlight off, the room as the night leaves it, the player 1 m in front of the lever of the breaker, the eyes on it: it can be made out",
+   "result": "FAIL",
+   "measured": {
+    "seed": 7,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J1",
+     "at": 48.5,
+     "searchSaid": 48.5
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "drawnByTheGame": true,
+    "whatTheNightDrawsAtTheFault": [],
+    "itsOwnPixels": 4185,
+    "wanted": "2093 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "flashlightOff": {
+     "stand": [
+      58.74,
+      2.6
+     ],
+     "free": true,
+     "room": "plant",
+     "put": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "t": 50,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": true,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J1"
+     ],
+     "player": [
+      58.74,
+      2.6
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 30.5
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 624,
+     "box": [
+      0.473,
+      0.483,
+      0.527,
+      0.746
+     ],
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": 7.5,
+     "behindIt": 9.9,
+     "pictures": [
+      "out/play/buttons-J1-lever-1m-off.png",
+      "out/play/buttons-J1-lever-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOff": false,
+    "flashlightOn": {
+     "stand": [
+      58.74,
+      2.6
+     ],
+     "free": true,
+     "room": "plant",
+     "put": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "t": 50.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": true,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J1"
+     ],
+     "player": [
+      58.74,
+      2.6
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "lamp",
+       "room": "storage",
+       "metres": 29.8
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 4185,
+     "box": [
+      0.454,
+      0.476,
+      0.528,
+      0.748
+     ],
+     "pixelsOver12": 3222,
+     "meanDifferenceOfThose": 41.5,
+     "greatestDifference": 102.6,
+     "pixels16OrMore": 2966,
+     "itsBrightness": 52.6,
+     "behindIt": 78.3,
+     "pictures": [
+      "out/play/buttons-J1-lever-1m-on.png",
+      "out/play/buttons-J1-lever-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOn": true,
+    "fromTheFaultsOwnStand": {
+     "flashlightOff": {
+      "stand": [
+       59.1,
+       2.6
+      ],
+      "free": true,
+      "room": "plant",
+      "put": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "t": 50,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": true,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J1"
+      ],
+      "player": [
+       59.1,
+       2.6
+      ],
+      "eye": 1.62,
+      "pitch": -0.524,
+      "metresFromTheEyesToThePart": 0.74,
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 30.8
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 2253,
+      "box": [
+       0.46,
+       0.474,
+       0.54,
+       0.861
+      ],
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": 5.4,
+      "behindIt": 9.9,
+      "pictures": [
+       "out/play/buttons-J1-lever-stand-off.png",
+       "out/play/buttons-J1-lever-stand-off-without.png"
+      ],
+      "fair": true
+     },
+     "flashlightOn": {
+      "stand": [
+       59.1,
+       2.6
+      ],
+      "free": true,
+      "room": "plant",
+      "put": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "t": 50.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": true,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J1"
+      ],
+      "player": [
+       59.1,
+       2.6
+      ],
+      "eye": 1.62,
+      "pitch": -0.524,
+      "metresFromTheEyesToThePart": 0.74,
+      "creaturesAwake": [
+       {
+        "id": "lamp",
+        "room": "storage",
+        "metres": 30.1
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 8449,
+      "box": [
+       0.422,
+       0.463,
+       0.54,
+       0.861
+      ],
+      "pixelsOver12": 6172,
+      "meanDifferenceOfThose": 29.6,
+      "greatestDifference": 78.1,
+      "pixels16OrMore": 5219,
+      "itsBrightness": 27.8,
+      "behindIt": 44,
+      "pictures": [
+       "out/play/buttons-J1-lever-stand-on.png",
+       "out/play/buttons-J1-lever-stand-on-without.png"
+      ],
+      "fair": true
+     },
+     "madeOutFlashlightOff": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "a56f95f"
+  },
+  {
+   "kind": "buttons",
+   "id": "J5-hoist-dark-1m",
+   "setting": "desktop",
+   "what": "J5, Loading dock: the fault on (The roller door alarm goes off), flashlight off, the room as the night leaves it, the player 1 m in front of the hoist button, the eyes on it: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "seed": 9,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J5",
+     "at": 26.5,
+     "searchSaid": 26.5
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "drawnByTheGame": false,
+    "whatTheNightDrawsAtTheFault": [],
+    "itsOwnPixels": 149,
+    "wanted": "75 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "flashlightOff": {
+     "stand": [
+      1.24,
+      7.7
+     ],
+     "free": true,
+     "room": "dock",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 28,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       },
+       {
+        "who": "listener",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J5"
+     ],
+     "player": [
+      1.24,
+      7.7
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 155,
+     "box": [
+      0.493,
+      0.491,
+      0.507,
+      0.517
+     ],
+     "pixelsOver12": 116,
+     "meanDifferenceOfThose": 27,
+     "greatestDifference": 79.9,
+     "pixels16OrMore": 73,
+     "itsBrightness": 91.3,
+     "behindIt": 73.4,
+     "pictures": [
+      "out/play/buttons-J5-hoist-1m-off.png",
+      "out/play/buttons-J5-hoist-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOff": true,
+    "flashlightOn": {
+     "stand": [
+      1.24,
+      7.7
+     ],
+     "free": true,
+     "room": "dock",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 28.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "lamp",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       },
+       {
+        "who": "listener",
+        "rooms": [
+         "dock",
+         "storage",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J5"
+     ],
+     "player": [
+      1.24,
+      7.7
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 149,
+     "box": [
+      0.493,
+      0.493,
+      0.507,
+      0.517
+     ],
+     "pixelsOver12": 91,
+     "meanDifferenceOfThose": 16.9,
+     "greatestDifference": 40.2,
+     "pixels16OrMore": 39,
+     "itsBrightness": 106.6,
+     "behindIt": 98.5,
+     "pictures": [
+      "out/play/buttons-J5-hoist-1m-on.png",
+      "out/play/buttons-J5-hoist-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOn": true,
+    "fromTheFaultsOwnStand": {
+     "flashlightOff": {
+      "stand": [
+       0.9,
+       7.7
+      ],
+      "free": true,
+      "room": "dock",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 28,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "dock",
+          "storage",
+          "corridor"
+         ]
+        },
+        {
+         "who": "listener",
+         "rooms": [
+          "dock",
+          "storage",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J5"
+      ],
+      "player": [
+       0.9,
+       7.7
+      ],
+      "eye": 1.62,
+      "pitch": -0.511,
+      "metresFromTheEyesToThePart": 0.76,
+      "creaturesAwake": [],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 300,
+      "box": [
+       0.49,
+       0.491,
+       0.51,
+       0.526
+      ],
+      "pixelsOver12": 250,
+      "meanDifferenceOfThose": 27.8,
+      "greatestDifference": 76.3,
+      "pixels16OrMore": 165,
+      "itsBrightness": 90.8,
+      "behindIt": 69.6,
+      "pictures": [
+       "out/play/buttons-J5-hoist-stand-off.png",
+       "out/play/buttons-J5-hoist-stand-off-without.png"
+      ],
+      "fair": true
+     },
+     "flashlightOn": {
+      "stand": [
+       0.9,
+       7.7
+      ],
+      "free": true,
+      "room": "dock",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 28.5,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "lamp",
+         "rooms": [
+          "dock",
+          "storage",
+          "corridor"
+         ]
+        },
+        {
+         "who": "listener",
+         "rooms": [
+          "dock",
+          "storage",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J5"
+      ],
+      "player": [
+       0.9,
+       7.7
+      ],
+      "eye": 1.62,
+      "pitch": -0.511,
+      "metresFromTheEyesToThePart": 0.76,
+      "creaturesAwake": [],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 295,
+      "box": [
+       0.49,
+       0.491,
+       0.51,
+       0.526
+      ],
+      "pixelsOver12": 158,
+      "meanDifferenceOfThose": 19.8,
+      "greatestDifference": 45.8,
+      "pixels16OrMore": 82,
+      "itsBrightness": 81.4,
+      "behindIt": 69.8,
+      "pictures": [
+       "out/play/buttons-J5-hoist-stand-on.png",
+       "out/play/buttons-J5-hoist-stand-on-without.png"
+      ],
+      "fair": true
+     },
+     "madeOutFlashlightOff": true
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "why": "the game leaves the hoist button out of the drawing while the fault is on (the body hoist_button@J5 is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. With it switched on, flashlight off: made out; flashlight on: made out.",
+   "commit": "a56f95f"
+  },
+  {
+   "kind": "buttons",
+   "id": "J10-silence-dark-1m",
+   "setting": "desktop",
+   "what": "J10, Lobby: the fault on (The fire panel faults), flashlight off, the room as the night leaves it, the player 1 m in front of the button \"silence\" of the fire panel, the eyes on it: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "seed": 22,
+    "stoodFor": "the Plant room breaker (J1)",
+    "starts": {
+     "fault": "J10",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "drawnByTheGame": false,
+    "whatTheNightDrawsAtTheFault": [],
+    "itsOwnPixels": 0,
+    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "flashlightOff": {
+     "stand": [
+      27.21,
+      39.1
+     ],
+     "free": true,
+     "room": "lobby",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": true,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J10"
+     ],
+     "player": [
+      27.21,
+      39.1
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "listener",
+       "room": "corridor",
+       "metres": 32
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J10-silence-1m-off.png",
+      "out/play/buttons-J10-silence-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOff": false,
+    "flashlightOn": {
+     "stand": [
+      27.21,
+      39.1
+     ],
+     "free": true,
+     "room": "lobby",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": true,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J10"
+     ],
+     "player": [
+      27.21,
+      39.1
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "listener",
+       "room": "corridor",
+       "metres": 32.4
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J10-silence-1m-on.png",
+      "out/play/buttons-J10-silence-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOn": false,
+    "fromTheFaultsOwnStand": {
+     "flashlightOff": {
+      "stand": [
+       26.9,
+       39
+      ],
+      "free": true,
+      "room": "lobby",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 41.75,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": true,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       26.9,
+       39
+      ],
+      "eye": 1.62,
+      "pitch": -0.488,
+      "metresFromTheEyesToThePart": 0.79,
+      "creaturesAwake": [
+       {
+        "id": "listener",
+        "room": "corridor",
+        "metres": 32
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 0,
+      "box": null,
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": null,
+      "behindIt": null,
+      "pictures": [
+       "out/play/buttons-J10-silence-stand-off.png",
+       "out/play/buttons-J10-silence-stand-off-without.png"
+      ],
+      "fair": true
+     },
+     "flashlightOn": {
+      "stand": [
+       26.9,
+       39
+      ],
+      "free": true,
+      "room": "lobby",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 42.25,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": true,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       26.9,
+       39
+      ],
+      "eye": 1.62,
+      "pitch": -0.488,
+      "metresFromTheEyesToThePart": 0.79,
+      "creaturesAwake": [
+       {
+        "id": "listener",
+        "room": "corridor",
+        "metres": 32.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 0,
+      "box": null,
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": null,
+      "behindIt": null,
+      "pictures": [
+       "out/play/buttons-J10-silence-stand-on.png",
+       "out/play/buttons-J10-silence-stand-on-without.png"
+      ],
+      "fair": true
+     },
+     "madeOutFlashlightOff": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "why": "the game leaves the button \"silence\" of the fire panel out of the drawing while the fault is on (the body fire_silence@J10 is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. With the body switched on no pixel of the picture changes, flashlight on or off: something stands before it (what the night draws at the fault: whatTheNightDrawsAtTheFault).",
+   "commit": "a56f95f"
+  },
+  {
+   "kind": "buttons",
+   "id": "J10-reset-dark-1m",
+   "setting": "desktop",
+   "what": "J10, Lobby: the fault on (The fire panel faults), flashlight off, the room as the night leaves it, the player 1 m in front of the button \"reset\" of the fire panel, the eyes on it: it can be made out",
+   "result": "NOT TESTED",
+   "measured": {
+    "seed": 22,
+    "stoodFor": "the Plant room breaker (J1)",
+    "starts": {
+     "fault": "J10",
+     "at": 40.25,
+     "searchSaid": 40.25
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "drawnByTheGame": false,
+    "whatTheNightDrawsAtTheFault": [],
+    "itsOwnPixels": 0,
+    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "flashlightOff": {
+     "stand": [
+      27.21,
+      38.9
+     ],
+     "free": true,
+     "room": "lobby",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 41.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": true,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J10"
+     ],
+     "player": [
+      27.21,
+      38.9
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "listener",
+       "room": "corridor",
+       "metres": 31.8
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J10-reset-1m-off.png",
+      "out/play/buttons-J10-reset-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOff": false,
+    "flashlightOn": {
+     "stand": [
+      27.21,
+      38.9
+     ],
+     "free": true,
+     "room": "lobby",
+     "put": true,
+     "drawnByTheGame": false,
+     "switchedOnByTheCheck": 1,
+     "partsLeftOut": 2,
+     "t": 42.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": true,
+      "water": [],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J10"
+     ],
+     "player": [
+      27.21,
+      38.9
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "creaturesAwake": [
+      {
+       "id": "listener",
+       "room": "corridor",
+       "metres": 32.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J10-reset-1m-on.png",
+      "out/play/buttons-J10-reset-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "madeOutFlashlightOn": false,
+    "fromTheFaultsOwnStand": {
+     "flashlightOff": {
+      "stand": [
+       26.9,
+       39
+      ],
+      "free": true,
+      "room": "lobby",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 41.75,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": true,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       26.9,
+       39
+      ],
+      "eye": 1.62,
+      "pitch": -0.488,
+      "metresFromTheEyesToThePart": 0.79,
+      "creaturesAwake": [
+       {
+        "id": "listener",
+        "room": "corridor",
+        "metres": 32
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 0,
+      "box": null,
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": null,
+      "behindIt": null,
+      "pictures": [
+       "out/play/buttons-J10-reset-stand-off.png",
+       "out/play/buttons-J10-reset-stand-off-without.png"
+      ],
+      "fair": true
+     },
+     "flashlightOn": {
+      "stand": [
+       26.9,
+       39
+      ],
+      "free": true,
+      "room": "lobby",
+      "put": true,
+      "drawnByTheGame": false,
+      "switchedOnByTheCheck": 1,
+      "partsLeftOut": 2,
+      "t": 42.25,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": false,
+       "strobe": false,
+       "fireDoors": true,
+       "water": [],
+       "pull": []
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       26.9,
+       39
+      ],
+      "eye": 1.62,
+      "pitch": -0.488,
+      "metresFromTheEyesToThePart": 0.79,
+      "creaturesAwake": [
+       {
+        "id": "listener",
+        "room": "corridor",
+        "metres": 32.5
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 0,
+      "box": null,
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": null,
+      "behindIt": null,
+      "pictures": [
+       "out/play/buttons-J10-reset-stand-on.png",
+       "out/play/buttons-J10-reset-stand-on-without.png"
+      ],
+      "fair": true
+     },
+     "madeOutFlashlightOff": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "why": "the game leaves the button \"reset\" of the fire panel out of the drawing while the fault is on (the body fire_reset@J10 is in the scene with visible false): a player cannot find it on this build. The numbers are a look: the check switched the body on for the pictures. With the body switched on no pixel of the picture changes, flashlight on or off: something stands before it (what the night draws at the fault: whatTheNightDrawsAtTheFault).",
+   "commit": "a56f95f"
   }
  ],
  "run": {
@@ -134503,6 +135646,22 @@
    "fail": 9,
    "notTested": 0,
    "inPart": true
+  },
+  "buttons": {
+   "setting": "desktop",
+   "look": "full, 960 by 540",
+   "nights": {
+    "J1": 7,
+    "J5": 9,
+    "J10": 22
+   },
+   "putSecondsAfterTheBreak": 1,
+   "errors": [],
+   "measure": "mine, not the kit's: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part's own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean",
+   "commit": "a56f95f",
+   "pass": 0,
+   "fail": 1,
+   "notTested": 3
   }
  }
 }
