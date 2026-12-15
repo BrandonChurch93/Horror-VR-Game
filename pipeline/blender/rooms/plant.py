@@ -38,18 +38,64 @@ OWN_FURNITURE = ('grating', 'boiler_a', 'boiler_b', 'chiller', 'tank', 'plant_be
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'breaker_cabinet': 'rough', 'grating': 'rough', 'flues': 'rough', 'pipes': 'rough'}
+# The big lever of the fault J1 (request R300, the lead's mail 251 of Dec 14, 2026: the moving part of a fault for
+# good, on both Play settings; J1 is the trial of the way). It is a loose shape (README, LOOSE and OWN_THINGS): a
+# model of its own, public/props/breaker_lever.glb, built by --room plant --props 1, which the game holds as the body
+# breaker_lever@J1 and which starts left out. It is no part of the room's file and of no bake. The night shows it
+# and turns it with the job's own progress. What stands behind it for good is the room's (pieces(R) below): a panel
+# face between the cabinet's two parts and two lugs on it that the lever's hub turns between.
+# The lever's own space: its origin lies on the line it turns about, which is its own x; y is up; z is out of the
+# wall. Its place turns it -90 degrees about the upright, so that its z points west into the room and its x south
+# along the wall. It is built with the lever UP (the breaker in, no fault): the arm rises 50 degrees over level.
+# A turn of +100 degrees about its own x (right-handed: the handle comes toward the room and goes down) is the
+# lever DOWN, as the fault leaves it, 50 degrees under level.
+PIVOT = (59.74, 1.25, 2.6)         # the line the lever turns about (x, height, z): 4 cm before the panel's face, at the height of the map's point of J1; pieces() stops if the map or the panel say otherwise
+PANEL = 0.07                       # how far the panel's face stands off the wall (the cabinet's face: 0.10)
+ARM = 0.36                         # from the line it turns about to the middle of the handle (metres)
+UP, SWING = 50.0, 100.0            # the arm over level with the lever up, and the turn from up to down (degrees)
+TELL = (59.78, 1.40, 2.32)         # the night's red tell-tale: a flat mark on the panel's face, 28 cm north of the lever and 15 cm over its hub
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J1. `tell` and `face`
+# as for any listed fault; `move` is the new field of R300, one part: the body that moves, how (a turn about the
+# body's own x through its origin), the degrees with the lever down as the fault leaves it (`from`) and up (`to`),
+# and the point of the handle the hand takes, in metres from the origin in the lever's own space with the lever at
+# `from`: the middle of the handle.
+import math
+OWN_THINGS = ({'code': 'J1', 'tell': list(TELL), 'face': [-1, 0],
+               'move': [{'body': 'breaker_lever', 'kind': 'turn', 'axis': 'x', 'from': SWING, 'to': 0.0,
+                         'grip': [0.0, round(ARM * math.sin(math.radians(UP - SWING)), 4), round(ARM * math.cos(math.radians(UP - SWING)), 4)]}]},)
+
+
+def breaker_lever(R):
+    """The big lever of the breaker cabinet (fault J1), a loose shape about the line it turns about (its own x through
+    its origin), built with the lever up: a hub 6 cm across and 8 cm long on that line, a flat arm 3 cm wide and
+    1.6 cm thick rising 50 degrees over level out of the wall (+z), and across its end a round handle 3.6 cm thick
+    and 14 cm long, its middle 36 cm from the line. One part, the room's painted metal. It carries no light."""
+    M = 'lever__metal'
+    a = math.radians(UP)
+    d = (0.0, math.sin(a), math.cos(a))                            # along the arm
+    n = (0.0, -math.cos(a), math.sin(a))                       # across it, in the plane it swings in (x, d, n: right-handed)
+    end = (0.0, d[1] * ARM, d[2] * ARM)
+    R['tube'](M, (-0.04, 0.0, 0.0), (0.04, 0.0, 0.0), 0.03, 12, 'ab')
+    R['obox'](M, (0.0, d[1] * ARM / 2, d[2] * ARM / 2), (1.0, 0.0, 0.0), d, n, 0.015, ARM / 2, 0.008, 'yY')
+    R['tube'](M, (-0.07, end[1], end[2]), (0.07, end[1], end[2]), 0.018, 10, 'ab')
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of the line it turns about, and its turn about the upright.
+LOOSE = [{'name': 'breaker_lever', 'make': breaker_lever, 'place': [{'code': 'J1', 'x': PIVOT[0], 'z': PIVOT[2], 'rot': -90.0, 'y': PIVOT[1]}], 'stand_ins': []}]
 
 
 def pieces(R):
     """The breaker cabinet of the fault J1 (the map's job: 'Open the panel and throw the big lever back up'), on the
     east wall where the game stands its fault box (0.34 by 0.44 by 0.34 m, middle on the wall's face at 1.25 m, with
-    its tell-tale): a steel cabinet in two parts, one over that box and one under it, each with a row of eight
-    breakers on its face, and three conduits from the upper part to the ceiling, held by two straps. All of it is
-    the room's painted metal: no part more. The lever, the tell-tale and whatever moves or lights stay the game's.
-    The wall to the left and the right of the game's box is left bare: on this wall the game's tell-tale shows only
-    at the two sides of its box, 5 cm off the wall, and a cabinet standing round the box hid it from the side
-    (measured in live play). The cabinet's face stands 10 cm off the wall and the game's box 17 cm, and each part
-    ends 3 cm clear of the box, so that no face of mine lies in a face of the game's."""
+    its tell-tale) until the room's record lists J1: a steel cabinet in two parts, one over that box and one under
+    it, each with a row of eight breakers on its face, and three conduits from the upper part to the ceiling, held by
+    two straps. Between the two parts, where the game's box stood (request R300, the lead's mail 251 of Dec 14): a
+    panel face 0.9 m wide and 0.5 m high, 7 cm off the wall and so 3 cm behind the cabinet's face, and on it two lugs
+    8 cm high, 2 cm thick and 6.5 cm deep, 9 cm apart, which the hub of the lever turns between. All of it is the
+    room's painted metal: no part more. The lever is a loose shape of this file (LOOSE above); the red tell-tale
+    and whatever lights stay the game's, the tell-tale as a flat mark on the panel's face at TELL (OWN_THINGS).
+    The wall to the left and the right of the cabinet is left bare."""
     S, tube = R['S'], R['tube']
     import math
 
@@ -75,6 +121,14 @@ def pieces(R):
     ys = (yc - 0.55, yc - 0.25, yc + 0.25, yc + 0.65)       # the lower part, the game's box between, the upper part
     block(face, ys[0], zs[0], wall, ys[1], zs[1], 'X')
     block(face, ys[2], zs[0], wall, ys[3], zs[1], 'X')
+    # the panel between the two parts and the two lugs of the lever's hub (R300); the panel's top and foot lie against
+    # the two parts and are left out, as is the back of every block of the cabinet
+    panel = wall - PANEL
+    block(panel, ys[1], zs[0], wall, ys[2], zs[1], 'XyY')
+    for z in (zc - 0.065, zc + 0.045):
+        block(panel - 0.065, yc - 0.04, z, panel, yc + 0.04, z + 0.02, 'X')
+    assert max(abs(p - q) for p, q in zip(PIVOT, (panel - 0.04, yc, zc))) < 1e-9, 'the lever (LOOSE) turns about a line 4 cm before the panel\'s face, at the map\'s point of fault J1'
+    assert abs(TELL[0] - panel) < 1e-9 and ys[1] + 0.03 < TELL[1] < ys[2] - 0.03 and zs[0] + 0.07 < TELL[2] < zc - 0.14, 'the tell-tale (OWN_THINGS) lies on the panel\'s face, clear of the lever'
     # two rows of eight breakers: small blocks standing 2.5 cm off the cabinet's face, one row on each part
     for y in (ys[2] + 0.14, ys[0] + 0.10):
         for n in range(8):
