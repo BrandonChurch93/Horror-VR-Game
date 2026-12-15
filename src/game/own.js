@@ -19,7 +19,7 @@
 //     (data/props.json, placed at the fault's code: `breaker_lever@J1`), in the order they are worked.
 //       kind: `turn`  degrees about `axis` through the part's origin; `slide`  metres along `axis`. Both follow the work on the
 //             fault: at `from` while the fault is on and nothing is done yet, at `to` when it is fixed and while it is not on.
-//             `press`  metres along `axis`: at `to` while the fix is held, else at `from`.
+//             The form has these two kinds and no other (ruled in mail 303 of Dec 14): a button that is pressed is a slide.
 //       axis: "x", "y" or "z", of the part's own space (the body as built and placed). grip: where the hand takes the part, in the
 //             part's own space with the part at `from`; it moves with the part.
 //       share: how much of the work this part takes (any positive number; left out: all parts alike). Parts are moved in order.
@@ -79,7 +79,7 @@ const WHY = {
 };
 const PLAIN = new Set(['still noise maker', 'noise maker', 'hide']);       // named by the code alone: no tell-tale to place
 const three = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(x));
-const KINDS = new Set(['turn', 'slide', 'press']), AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+const KINDS = new Set(['turn', 'slide']), AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
 // The parts of a fault that move (the field `move` of a line): null when the line has none, a string that says what is wrong, or
 // [{ name (the body, `breaker_lever@J1`), kind, axis: [x, y, z], from, to, grip: [x, y, z], lo, hi }]: lo to hi is the part of
@@ -90,7 +90,7 @@ export function movesOf(code, move) {
   const parts = [];
   for (const m of move) {
     if (typeof m?.body !== 'string' || !m.body) return '`move`: a part has no body';
-    if (!KINDS.has(m.kind)) return `\`move\`: the part ${m.body} has no kind (turn, slide or press)`;
+    if (!KINDS.has(m.kind)) return `\`move\`: the part ${m.body} has no kind (turn or slide; a button that is pressed is a slide)`;
     if (!AXES[m.axis]) return `\`move\`: the part ${m.body} has no axis (x, y or z)`;
     if (!Number.isFinite(m.from) || !Number.isFinite(m.to)) return `\`move\`: the part ${m.body} has no \`from\` and \`to\``;
     if (!three(m.grip)) return `\`move\`: the part ${m.body} has no \`grip\`: [x, y, z] in the part's own space`;

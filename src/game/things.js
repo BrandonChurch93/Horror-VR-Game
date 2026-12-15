@@ -472,8 +472,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   //   turn, slide   at `from` while the fault is on and nothing is done, at `to` when it is fixed and while it is not on; between
   //                 the two as far as the work on the fault has come (the rules' own seconds, night.jobs: prog of secs). The work
   //                 is the rules' and goes on in quarter seconds; the part follows it at the pace of the work itself, so it does
-  //                 not move in jerks, and falls back to `from` in stage.move.trip seconds when the fault starts;
-  //   press         at `to` while the fix is held (the rules' P.fixing), else at `from`, in stage.move.press seconds either way.
+  //                 not move in jerks, and falls back to `from` in stage.move.trip seconds when the fault starts.
+  //                 Two kinds and no other (mail 303 of Dec 14): a button that is pressed is a slide.
   // A picture only: no rule reads a part, and the fix is the rules' as before. grips() tells where the hand takes each part, in
   // the world (map metres, y up), as it is posed in this picture: the grip is given in the part's own space with the part at
   // `from` and moves with it. A body the page does not hold (the room not loaded, ?props=0) is asked for again each picture and
@@ -513,8 +513,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     if (now !== undefined) { moveT = now; moveNight = night; }
     for (const m of moved) {
       const j = night?.jobs.find((q) => q.code === m.code && q.fixedAt < 0), work = j ? Math.min(1, j.prog / j.secs) : 1;
-      const want = m.kind === 'press' ? (j && night.P.fixing === j.idx ? 1 : 0) : Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo)));
-      const rate = m.kind === 'press' ? 1 / MV.press : want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
+      const want = Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo)));
+      const rate = want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
       pose(m, m.k === null || jump ? want : m.k + Math.max(-rate * dt, Math.min(rate * dt, want - m.k)));
     }
   }
