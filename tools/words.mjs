@@ -1,0 +1,116 @@
+// node tools/words.mjs           R332, R333, R334 (mail 333 of Dec 14, 2026): the headset's words in the night's one table.
+//                                In Node: the lines for both ways round of the hands, held against the change-over the VR
+//                                builder carried (src/xr/fix.js of xr-37) and against its words at a hiding spot (src/xr/way.js,
+//                                useWords), both written out here again. In the real game in the test browser: a made-up
+//                                source that says the bare word headset, which hand holds the flashlight, and that its hand
+//                                gets in and out at the edge; the title and the prompts at one hiding spot of each kind.
+//   --tier quest | desktop       the setting (else the page's own)
+//   --dist                       the built game in dist/ (else the dev server)
+// Ends `WORDS PASS` or `WORDS FAIL`, exit 0 or 1. Record: out/words.json.
+//
+// What a test may do that a player cannot, and nothing else: `put` stands the player at a place, `set` puts the three wakes off,
+// and `source` gives the intent to a made-up source as a headset's is given. These are not balanced nights.
+import fs from 'node:fs';
+import path from 'node:path';
+import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { playing } from './lib/play.mjs';
+import { WORDS, wordsOf, lightOf, AT_EDGE, atEdgeOf } from '../src/game/input.js';
+
+const a = args({});
+const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
+const size = { width: 960, height: 540 }, T0 = Date.now();
+let pass = true; const checks = [];
+const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ check, ok, ...more }); console.log(JSON.stringify({ check, ok, ...more })); };
+
+// ---- in Node
+const R = WORDS.headset, L = WORDS['headset, flashlight left'];
+{
+  // the lines of the headset as they were before R332 (night-41), letter for letter, and the line of R334 in the VR builder's words
+  const was = { use: 'Left trigger', hold: 'Left trigger, held', grab: 'Left grip', start: 'Pull a trigger to start the night', tune: 'Tuning',
+    help: ['Left stick: walk; press it to run.  Right stick: turn; press it to crouch.  Right trigger: flashlight.', 'Left trigger: use; hold it to fix, or fix by hand where there is a lever or a button.  Left grip: pick up, then throw.  X: tablet.'] };
+  const board = (light) => `${light === 'left' ? 'B' : 'Y'}: settings (turning, which hand holds the flashlight, seated or standing).`;
+  say('with the flashlight in the right hand the headset\'s lines are the lines they were, letter for letter, and one more line of help: the way to the settings board (R334)',
+    ['use', 'hold', 'grab', 'start', 'tune'].every((k) => R[k] === was[k]) && R.help.length === 3 && R.help[0] === was.help[0] && R.help[1] === was.help[1] && R.help[2] === board('right'), { help: R.help });
+  // the change-over as the VR builder carried it (src/xr/fix.js of xr-37, `over`), written out here again
+  const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
+  const over = (t) => String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet');
+  const same = ['use', 'hold', 'grab', 'start', 'tune', 'edge', 'edgeFull'].filter((k) => L[k] !== over(R[k]));
+  say('with the flashlight in the left hand every line is what the VR builder\'s own change-over made of the first (the triggers, the grips, A for the tablet; the sticks stay), and the settings board is on B (R332)',
+    same.length === 0 && L.help.length === 3 && L.help[0] === over(R.help[0]) && L.help[1] === over(R.help[1]) && L.help[2] === board('left') && L.use === 'Right trigger' && L.help[0].includes('Left trigger: flashlight'), { differ: same, lines: L });
+  say('a source that says the bare word headset gets the lines for the hand its `light` names (a word, or a function that gives it); with none, the flashlight is in the right hand; keys and a table of the source\'s own are as before',
+    wordsOf({ words: 'headset' }) === R && wordsOf({ words: 'headset', light: 'right' }) === R && wordsOf({ words: 'headset', light: 'left' }) === L && wordsOf({ words: 'headset', light: () => 'left' }) === L && wordsOf({ words: 'headset', light: () => 'both' }) === R
+    && wordsOf({}) === WORDS.keys && wordsOf(null) === WORDS.keys && wordsOf({ words: 'keys', light: 'left' }) === WORDS.keys && wordsOf({ words: R }) === R && lightOf({ light: 'left' }) === 'left' && lightOf({}) === 'right');
+  // the words at a hiding spot as the VR builder carried them (src/xr/way.js of xr-37, useWords), written out here again
+  const kindOf = (k) => (k === 'shut' || k === 'soft' ? k : 'take');
+  const carried = (W, kind, inside, full) => { const k = kindOf(kind), by = over2(W, full ? 'Left trigger at the edge' : 'Left grip on the edge'); return k === 'take' ? by : `${by}, ${k === 'soft' ? 'drawn aside' : inside ? 'pushed open' : 'pulled open'}`; };
+  const over2 = (W, t) => (W === L ? over(t) : t);
+  const kinds = [...new Set(map.hides.map((h) => h.kind))], rows = [];
+  for (const W of [R, L]) for (const kind of kinds) for (const inside of [false, true]) for (const full of [false, true]) rows.push({ light: W === L ? 'left' : 'right', kind, inside, full, says: AT_EDGE(W, kind, inside, full), carried: carried(W, kind, inside, full) });
+  say(`the words at a hiding spot whose edge the hand takes (R333): for each of the map's ${kinds.length} kinds of spot, outside and inside, with the hand empty and with a thing in it, both ways round of the hands, they are the words the VR builder carried`,
+    rows.length === kinds.length * 8 && rows.every((r) => r.says === r.carried), { kinds, differ: rows.filter((r) => r.says !== r.carried), examples: rows.filter((r) => r.light === 'right' && !r.full).map((r) => `${r.kind}, ${r.inside ? 'inside' : 'outside'}: ${r.says}`) });
+  say('a table without the line edge (the keyboard\'s) keeps its word for use, and a source without atEdge has none', AT_EDGE(WORDS.keys, 'shut', false, false) === 'E' && atEdgeOf({}) === null && atEdgeOf({ atEdge: (c) => c === 'H1' })('H1') === true && atEdgeOf({ atEdge: (c) => c === 'H1' })('H2') === false);
+}
+
+// ---- in the game
+const site = await serve({ dist: !!a.dist }), browser = await launch();
+const record = { spots: [] };
+try {
+  const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: 7, ...(a.tier ? { tier: a.tier } : {}) }, size);
+  const P = await playing(page), { G } = P;
+  const until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
+  for (const [p, v] of [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6], ['jobs.first', 1e5]]) await G(([p, v]) => window.__game.set(p, v), [p, v]);
+  // the made-up source: the bare word, the hand of the flashlight and the spots its hand does at the edge are the page's to change
+  const source = (light, edge) => G(([light, edge]) => {
+    window.__w = { light, edge, use: false };
+    return window.__game.source({ name: 'a made-up headset', words: 'headset', light: () => window.__w.light, atEdge: (code) => window.__w.edge === 'all' || window.__w.edge === code,
+      read: () => ({ move: [0, 0], turn: [0, 0], pace: 'still', flashlight: true, cam: -1, use: window.__w.use }) });
+  }, [light, edge]);
+  const text = () => G(() => window.__game.screen());
+  const help = async () => (await text()).help;
+
+  // 1. the title
+  const keys0 = await help();
+  const t1 = (await source('right', 'all')) && await help(), t2 = (await source('left', 'all')) && await help();
+  say('at the title, with the made-up headset as the source, the help is the headset\'s three lines for the hand its `light` names, set again after a change (game.setSource), and the keyboard\'s lines hold no line of the settings board',
+    Array.isArray(t1) && Array.isArray(t2) && R.help.every((l) => t1.includes(l)) && L.help.every((l) => t2.includes(l)) && !t2.includes(R.help[2]) && !keys0.some((l) => /settings \(turning/.test(l)), { right: t1, left: t2, keys: keys0 });
+
+  // 2. in a night: one spot of each kind
+  await source('right', 'all');
+  await G(() => window.__game.start());
+  if (!(await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20))) throw new Error('the night did not start');
+    const kinds = [...new Set(map.hides.map((h) => h.kind))];
+  const put = (x, z, fx, fz) => G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [x, z, fx, fz]);
+  const prompt = async () => (await text()).prompt;
+  const at = async (h) => { for (const [x, z] of [[h.ex, h.ey], [(h.ex + h.x) / 2, (h.ey + h.y) / 2]]) { if (!(await put(x, z, h.x, h.y))) continue; if (await until((n) => window.__game.screen().prompt.includes(n), h.name, 1)) return true; } return false; };
+  for (const kind of kinds) {
+    const row = { kind, tried: [] };
+    for (const h of map.hides.filter((q) => q.kind === kind)) {
+      row.tried.push(h.code);
+      if (!(await at(h))) continue;
+      const p0 = await prompt(); if (!p0.includes('hide in here')) continue;          // shut for this night: the game says its own line
+      Object.assign(row, { code: h.code, name: h.name, outside: p0, wantOutside: `${AT_EDGE(R, kind, false, false)}: hide in here (${h.name})` });
+      await source('right', 'none'); row.notAtEdge = await prompt(); row.wantNotAtEdge = `${R.use}: hide in here (${h.name})`;
+      await source('left', h.code); row.otherWay = await prompt(); row.wantOtherWay = `${AT_EDGE(L, kind, false, false)}: hide in here (${h.name})`;
+      await source('right', 'all');
+      await G(() => { window.__w.use = true; }); row.gotIn = await until(() => window.__game.screen().prompt.endsWith(': get out'), null, 8); await G(() => { window.__w.use = false; });
+      row.inside = await prompt(); row.wantInside = `${AT_EDGE(R, kind, true, false)}: get out`;
+      await P.pass(0.3);
+      await G(() => { window.__w.use = true; }); row.gotOut = await until(() => window.__game.night().player.hidden === null && !window.__game.night().player.gettingOut, null, 8); await G(() => { window.__w.use = false; });
+      await P.pass(0.5);
+      break;
+    }
+    row.ok = !!row.code && row.outside === row.wantOutside && row.notAtEdge === row.wantNotAtEdge && row.otherWay === row.wantOtherWay && row.gotIn && row.inside === row.wantInside;
+    record.spots.push(row);
+  }
+  say(`at one open hiding spot of each of the ${kinds.length} kinds the prompt names what the hand does at the edge, outside and inside; for a source that does not say the spot is its hand's it names the trigger as before; with the hands the other way round it names the right hand`,
+    record.spots.length === kinds.length && record.spots.every((r) => r.ok), { spots: record.spots });
+  const backToKeys = await G(() => window.__game.source(null)), k1 = await help();
+  say('given back to the keyboard and mouse, the title\'s lines are the keyboard\'s again', backToKeys === true && JSON.stringify(k1) === JSON.stringify(keys0), { keys: k1 });
+  say('the page gave no error', errors.length === 0, { errors: errors.slice(0, 5) });
+} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e) }); }
+finally { await browser.close(); await site.close(); }
+
+record.checks = checks; record.pass = pass;
+fs.writeFileSync(path.join(ROOT, 'out/words.json'), JSON.stringify(record, null, 1));
+console.log(`WORDS ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/words.json.`);
+process.exit(pass ? 0 : 1);
