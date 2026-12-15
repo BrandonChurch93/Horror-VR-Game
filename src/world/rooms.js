@@ -44,6 +44,19 @@ function materialFor(part, sky) {
 // Puts a room's baked light on one of its surfaces. The sheet holds irradiance / pi, so the level is pi times the
 // look number. A baked surface takes its soft light from the bake alone: the flat fill light that stands in for
 // bounce on unfinished rooms is switched off for it, or it would be counted twice.
+// Where a face covers only part of a pixel, the smoothing of the Play settings still works the face's colour out
+// once, at the pixel's middle, and that middle can lie off the face. The place in the light sheet worked out for it
+// then lies off the face's own patch, 20 texels and more away, and can be the inside of a lamp's fitting, the
+// brightest thing in the sheet: one pale pixel at the end of a moulding seen edge on, 10.8 m away (MEASURED by room
+// builder B in Antiquities, rooms-b-36; request R312). `centroid` has the place worked out inside the part of the
+// pixel that the face covers. Without smoothing (the Film setting) that is the pixel's middle, as before.
+// The room's wear sheet is read at the same place (world/wear.js), so it follows.
+const INSIDE = Object.fromEntries(['uv_pars_vertex', 'uv_pars_fragment'].map((chunk) => {
+  const from = 'varying vec2 vLightMapUv;', text = THREE.ShaderChunk[chunk];
+  if (!text.includes(from)) throw new Error(`the baked light found no "${from}" in ${chunk}`);
+  return [chunk, text.replace(from, 'centroid ' + from)];
+}));
+
 function bakedLight(material, sheet, look) {
   if (material.lightMap === sheet) return;
   material.lightMap = sheet;
@@ -58,6 +71,10 @@ function bakedLight(material, sheet, look) {
       '#include <lights_fragment_maps>',
       '#if defined( RE_IndirectDiffuse )\n\tirradiance = vec3( 0.0 );\n#endif\n#include <lights_fragment_maps>',
     );
+    for (const [key, chunk] of [['vertexShader', 'uv_pars_vertex'], ['fragmentShader', 'uv_pars_fragment']]) {
+      if (!shader[key].includes(`#include <${chunk}>`)) throw new Error(`the baked light found no ${chunk} in the shader of ${material.name}`);
+      shader[key] = shader[key].replace(`#include <${chunk}>`, INSIDE[chunk]);
+    }
   };
   material.customProgramCacheKey = () => (ownKey ? `baked-light-only+${ownKey}` : 'baked-light-only');
 }
