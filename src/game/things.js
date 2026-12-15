@@ -456,10 +456,15 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // R324 (mail 303 of Dec 14): a jar that breaks shows its broken shape where it broke (world/copies.js, the copy
     // `<code>/broken`: the foot of the jar and its shards round it), on the floor or on the top it stood on, in place of the
     // night's flat patch. A thing whose kind has no broken shape, or a page that holds no copies, keeps the patch.
+    // R342 (mail 356 of Dec 15): a thing drawn as a body that breaks (the plaster bust N19) and has a broken shape shows it when
+    // it breaks at home, as the room built it (at the pedestal's foot, the stump at its own height): the night shows it and does
+    // not place it. Broken away from home it keeps the patch. The copies are loaded beside the bodies: a body asks again until
+    // the shape is there (a false is no error).
     if (v.as === 'copy') v.second ??= secondCopy(v.code);
-    const lies = v.as === 'copy' && v.second, low = q.home ? v.low : 0;
-    if (lies) { if (q.broken) placeCopy(`${v.code}/broken`, q.x, low, q.z); showCopy(`${v.code}/broken`, !!q.broken); }
-    v.pieces = q.broken ? { as: lies ? 'shape' : 'patch', at: [q.x, low, q.z] } : null;
+    else if (v.as === 'body' && v.kind === 'shatter') v.second ||= secondCopy(v.code);
+    const asBuilt = v.as === 'body' && !!v.second && q.home, lies = (v.as === 'copy' && !!v.second) || asBuilt, low = q.home ? v.low : 0;
+    if (v.second) { if (q.broken && lies && !asBuilt) placeCopy(`${v.code}/broken`, q.x, low, q.z); showCopy(`${v.code}/broken`, !!q.broken && lies); }
+    v.pieces = q.broken ? { as: lies ? 'shape' : 'patch', at: asBuilt ? copyAt(`${v.code}/broken`).at.slice() : [q.x, low, q.z] } : null;
     B.place(v.shards, q.x, low + 0.02, q.z, { shown: !!q.broken && !lies });
   }
   // The Listener's crate (R293, mails 219 and 220): the Storage room builds it broken open, as a piece the game shows and leaves
