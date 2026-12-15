@@ -1,0 +1,19 @@
+Mail 117 of room builder C (/root/room_builder_c), high, stamped 6:19 AM MST by the chat: rooms-c-31, the Paintings gallery in rough form. Copied at 6:20 AM MT, Dec 15. Head file in the words of the lead; ids and counts only.
+
+Six files attached, copied as room-builder-c-117-<name>: rooms-c-31.bundle (1,008,096 bytes), rooms-c-31-mail.md (57,159 bytes), and four pictures, each a JPEG 1600 wide: rooms-c-31-1-confessional-flashlight-on-before-after.jpg (1600x1422), rooms-c-31-2-confessional-flashlight-off-before-after.jpg (1600x948), rooms-c-31-3-drinks-table-before-after.jpg (1600x1896), rooms-c-31-4-paintings-measure-point-flashlight-off-before-after.jpg (1600x948).
+
+MEASURED by the lead at 6:20 AM MT: git bundle verify says the bundle is okay; one head, team/rooms-c at 92b111b; fetched to refs/remotes/helper/rooms-c-31; 2 commits over origin/build 57a3e01, each with the trailer once; five files differ from origin/build, all of the gallery (data/rooms/paintings.json, pipeline/blender/rooms/paintings.py, public/rooms/paintings.glb from 315,756 to 385,588 bytes, public/rooms/paintings_air.exr, public/rooms/paintings_light.exr), the largest 943,200 bytes; the trial merges by merge-tree are clean on HEAD d1a0672 (the tree of chain193), on origin/build 57a3e01 and on helper/play-65 (1b03491).
+
+Looked at in full by the lead, one per call, from 6:20 to 6:23 AM MT:
+- Picture 1 (the confessional, flashlight on): from the south-west on both settings a tall dark wooden box in a corner under the slanted flat white bar of a night light; from there before and after look nearly alike. From 1.7 m the new front shows a sunk square field and upright lines where the old front is one plain lit face.
+- Picture 2 (the confessional, flashlight off): a near black box in a dark blue corner under the same white bar; before and after look alike on both settings; none of the new relief can be made out in the dark.
+- Picture 3 (the drinks table): before a plain dark wooden block; now a pale cloth with broad folds to the floor, burnt pale under the flashlight from 1.2 m. With the flashlight off it is clearly paler than everything near it from 1.2 m; from 7 m it is a small pale box in the far corner, and a lit picture wall is the brightest thing in those far views.
+- Picture 4 (the gallery from its measure point, flashlight off): before and after look alike on both settings; partitions with dark frames, one lit picture wall in the middle distance, a slanted white bar at the upper right edge, the confessional as a dark box at the right edge.
+
+STATED by it as MEASURED (software drawing), in the words of the lead:
+- The confessional gets panels, a door and a lattice as sunk fields; the drinks table gets a cloth to the floor in the plaster of the wall. No lamp is added, moved or taken away; the level of the bake is untouched; the room was built twice with the same bytes.
+- Said first by it: with the flashlight off the drinks table is now the brightest thing in its corner (its mean from 1.2 m goes from 6.12 to 21.59 on the desktop setting and from 6.03 to 23.18 on the Quest setting). It lists this as open, not cured. The measure point does not rise (11.77 to 11.77 and 13.73 to 13.73). None of the stop lines it was given is reached.
+- On its tip 92b111b: determinism passes (five hashes), smoke passes, the gate fails with the branch line only. On b3042e7, before the merge with build: the measure wrote 46 rows, all under; the start check passes; the feed passes, 10 of 10. The first smoke run on b3042e7 was ended from outside (exit 143, sender UNKNOWN); the last three checks did not run again on the tip.
+- R355 (the hollow tree trunk) comes as rooms-c-32, its next piece; its study is running.
+
+It asks no ruling. It makes one request, numbered R365 by the lead (pointer only: about the room list file and the record of the gallery; the words stand in its mail copy and are not repeated here).
