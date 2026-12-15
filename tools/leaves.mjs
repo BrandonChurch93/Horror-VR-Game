@@ -1,7 +1,8 @@
 // node tools/leaves.mjs          The leaves of the eight fire doors of the Service corridor, in the real 3D game in the test browser,
 //                                on real keys: they stand open as config/rules.json has them (stage.leaf), shut when the fire panel
 //                                fault (J10) starts, swing away from the player who walks through (with the bang the rules have) and
-//                                shut again behind, swing for a creature with no sound, and open again once J10 is fixed.
+//                                shut again behind, swing for a creature with no sound, swing for a hand held out to them as for
+//                                a walker (R305), and open again once J10 is fixed.
 //                                Pictures in out/work/leaves/; the record is out/leaves.json.
 //   --seed N                     the night (else the first one, found in Node, whose only fault is J10 for a player at the east end
 //                                of the corridor: the rules break no fault within jobs.minWalk of the player)
@@ -185,6 +186,31 @@ try {
   say('a creature that comes to a shut pair swings it the same way, and it shuts again when the creature is gone', stoodOk && swung && l4.push === -1 && back, { stood: stoodOk, degreesWithTheCreatureThere: l4.degrees, shutAgain: back });
   say('no sound is made for it', sounds4.length === 0, { heard: sounds4 });
   record.parts.creature = { stoodAt: [door.x, +(d4.z + 0.6).toFixed(3)], degrees: l4.degrees, shutAgain: back, heard: sounds4 };
+
+  // ---- 4b. R305: a hand at a shut door pushes the leaves as a walker does and no more. A made-up source that stands still and
+  // tells where its two hands are (as a headset's does: `hand` the left, `beam.from` the right), the body 2.2 m off the plane,
+  // further than a walker pushes from: each hand alone within stage.leaf.near swings them away, and they shut when it is drawn back
+  {
+    await put(door.x, door.y + 2.2, door.x, door.y); await pictures(3);
+    const m5 = await G(() => window.__heard.length), d5 = await one(), far = +(d5.z + 2.0).toFixed(3), near = +(d5.z + LF.near - 0.4).toFixed(3);
+    const hands = (left, right) => G(([l, r]) => { window.__hands = { l, r }; return window.__game.source(window.__handSource ??= { name: 'a test of two hands',
+      read: () => ({ move: [0, 0], turn: [0, 0], pace: 'walk', crouch: false, flashlight: false, use: false, grab: false, throw: false, tablet: false, cam: -1,
+        hand: window.__hands.l, beam: window.__hands.r ? { dir: [0, 0, -1], from: window.__hands.r } : null }) }); }, [left, right]);
+    const isShut = () => until((c) => { const d = window.__game.things().leaves.find((q) => q.code === c); return d.degrees[0] === 0 && d.degrees[1] === 0 && d.push === 0; }, door.code, 3);
+    const isOpen = () => until(([c, to]) => { const d = window.__game.things().leaves.find((q) => q.code === c); return d.degrees[0] === to && d.degrees[1] === to; }, [door.code, -LF.pushed], 3);
+    const rows = [];
+    for (const [name, l, r] of [['both hands held back', [door.x - 0.2, 1.2, far], [door.x + 0.2, 1.2, far]], ['the left hand held out', [door.x - 0.2, 1.2, near], [door.x + 0.2, 1.2, far]],
+      ['both hands held back again', [door.x - 0.2, 1.2, far], [door.x + 0.2, 1.2, far]], ['the right hand held out', [door.x - 0.2, 1.2, far], [door.x + 0.2, 1.2, near]], ['no hands told of', null, null]]) {
+      const set = await hands(l, r), out = /held out/.test(name), ok = set && (out ? await isOpen() : await isShut()), d = await one();
+      rows.push({ hands: name, left: l, right: r, degrees: d.degrees, push: d.push, ok });
+      if (out) { await pictures(2); await shot(`5b ${door.code}, ${name}, the body 2.2 m off`); }
+    }
+    const given = await G(() => window.__game.source(null)), me5 = (await state()).player, sounds5 = await G((m) => window.__heard.slice(m).map((e) => e.what), m5);
+    say('R305: each hand alone, held within stage.leaf.near of a shut pair while the body stands further off, swings the leaves away as a walker does; they shut when it is drawn back, and with no hand told of',
+      rows.every((q) => q.ok) && given && Math.abs(me5.z - (d5.z + 2.2)) < 0.3, { bodyOffThePlane: +(me5.z - d5.z).toFixed(2), handOffThePlane: +(near - d5.z).toFixed(2), rows });
+    say('no sound is made for a hand', sounds5.length === 0, { heard: sounds5 });
+    record.parts.hands = { rows, heard: sounds5 };
+  }
 
   // ---- 5. J10 fixed: they stand open again
   const things = await G(() => window.__game.things()), f = things.faults.find((q) => q.code === 'J10');

@@ -38,6 +38,9 @@ export function installInterface(app) {
     // for tests only (R111): stands a creature's stand-in (0, 1, 2 or 'statue', 'lamp', 'listener') at a place, facing a point, drawn as in the
     // night; it does not hunt or catch. Only one the rules have not woken yet can be stood. stand(id) alone lets it go. true when done.
     stand: (id, x, z, faceX, faceZ) => app.game?.stand(id, x, z, faceX, faceZ) ?? false,
+    // for tests only (R301, R305): a made-up source takes the intent as a headset's does (game.setSource: it may carry byHand and tell
+    // where its hands are); source(null) gives the intent back to the keyboard and mouse. true when taken.
+    source: (next) => app.game?.setSource(next) ?? false,
     boxes: () => app.game?.boxes() ?? null,            // for tests only: every number of the night's boxes as drawn now (place, colour and glow of each copy)
     own: (lines) => app.game?.own(lines) ?? null,      // for tests only: what the night leaves to the rooms to draw (src/game/own.js); own(lines) sets it, own(null) to nothing
     set: (path, value) => app.game?.set(path, value) ?? false,   // for tests only: one rules number, before or during a night (written in the tuning log)
