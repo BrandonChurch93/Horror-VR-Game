@@ -9,6 +9,7 @@ import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
 import { buildScreens } from './screens.js';
+import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
 
 // The game: title, start, the night, caught or dawn, and back to the title with one line on how the night went.
@@ -25,7 +26,11 @@ export async function makeGame(o) {
   const body = makeBody({ nav, map, free: o.free, sight, rules: live });
   const brain = o.bot && SKILLS[o.bot] ? o.bot : null;
   // Whatever fills the intent (input.js). It can be changed while the game runs: game.setSource(vrSticks) is how a headset takes over.
-  const keys = brain ? null : makeKeyboardMouse(canvas, { hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  // R308: the player's own settings (mouse speed, up and down swapped, loudness), kept in the browser. None for a scripted player
+  // and none where the page says so (o.settings === false: the Film setting); then nothing is read and the game is as it was.
+  let store = null; try { store = globalThis.localStorage ?? null; } catch { /* a page that may keep nothing */ }
+  const settings = brain || o.settings === false || !live.stage.settings ? null : makeSettings(live.stage.settings, store);
+  const keys = brain ? null : makeKeyboardMouse(canvas, { set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
   function setSource(next) {
@@ -36,7 +41,7 @@ export async function makeGame(o) {
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
-  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide);
+  const tablet = buildTablet({ map, rules: live, renderer, camera }), screens = buildScreens(o.project, live.stage.hide, settings);
   scene.add(creatures.group, things.group, tablet.sight);
   const names = map.creatures.map((c) => c.name), wakeAt = map.creatures.map((c) => ({ id: c.id, awake: false, mode: 'dormant', lit: false, x: c.wake.x, z: c.wake.y, vx: 0, vz: 0, heard: -1 }));
   const doors = things.group.getObjectByName('front door chain').position;
@@ -293,5 +298,7 @@ export async function makeGame(o) {
     // save() saves the night's log as the panel's button does and gives back the line under the button (R77)
     get tuning() { return tuning ? { rows: tuning.rows, apply: (path, value) => tuning.apply(path, value), preset: tuning.usePreset, firstNight: tuning.setFirstNight, hideTurn: tuning.setHideTurn, hideLightOff: tuning.setHideLightOff, show: tuning.show, save: tuning.save } : null; },
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
+    // R308: the player's own settings, or null (a scripted player, the Film setting): { get(), first(), set(name, value), step(name, dir), onChange(fn), rows() }
+    settings,
   };
 }
