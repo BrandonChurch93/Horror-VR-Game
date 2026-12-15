@@ -25,7 +25,14 @@ MOULDINGS = ('skirting', 'surround')
 # hiding spot H8), whose view looks west past that door; and beside D11, the door to the Great Hall, on its west:
 # 4.11 m from the eyes under the trolley's sheet (the hiding spot H9), whose view looks west down the corridor.
 # Each lights its door and the floor in front of it. Their colour and strength are the kind's own as well.
-LAMPS = [{'kind': 'night', 'door': 'D2'}, {'kind': 'night', 'door': 'D10', 'side': 'lo'}, {'kind': 'night', 'door': 'D11', 'side': 'lo'}]
+# Four more of the same kind (ruled by the lead Dec 14, 2026, mail 315, on the order of mail 262: a creature that
+# stands 3 m off in the corridor, seen from inside a room through its open fire door, must be made out; its stand-in
+# read against nothing lit, 0 squares of the checker's rows D3-room, D4-room, D5-room and D12-room at 3 m on both
+# settings, MEASURED Dec 14): beside D3 (the Workshop), D4 (the Staff room) and D5 (the Plant room) on the north
+# wall and beside D12 (Antiquities) on the south wall, each on the door's east side. Each lights its door and the
+# floor before it, where the stand-in stands: the cure is the light of the room where it stands. Seven night lights
+# in all; whether fewer would do was not tried (the lead's open item for the quality round of the corridor).
+LAMPS = [{'kind': 'night', 'door': 'D2'}, {'kind': 'night', 'door': 'D10', 'side': 'lo'}, {'kind': 'night', 'door': 'D11', 'side': 'lo'}, {'kind': 'night', 'door': 'D3', 'side': 'hi'}, {'kind': 'night', 'door': 'D4', 'side': 'hi'}, {'kind': 'night', 'door': 'D5', 'side': 'hi'}, {'kind': 'night', 'door': 'D12', 'side': 'hi'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'camera_bracket': 'rough', 'window_frames': 'rough', 'ceiling_services': 'rough', 'trolley': 'rough', 'cart': 'rough', 'chairs': 'rough'}

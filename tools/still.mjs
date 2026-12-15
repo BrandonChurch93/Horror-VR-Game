@@ -13,6 +13,8 @@
 // =room:lobby changes its room; several, split by a comma, done in the order written. A thing of the night starts left out.
 // --copies all shows every copy where its record has it (request R286; src/world/copies.js: the kinds of noise maker, the
 // leaves of the fire doors), --copies N7=1,D2=swing:90,N9=at:x:y:z:turn[:tip:roll] one by its code; the list is written there.
+// --hands left=x:y:z:ry:rx:rz:index:rest[:thumb],right=… stands a hand of the VR player in the scene with no headset
+// (request R303 c; src/world/hands.js, pose): metres, degrees in the order YXZ, the fingers 0 open to 1 closed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -33,6 +35,10 @@ try {
   if (a.shapes) {
     const set = await page.evaluate((list) => list.map(([room, shape, on]) => [room, shape, on, window.__play.shapes.show(room, shape, on)]), String(a.shapes).split(',').map((s) => { const [k, v] = s.split('='), [room, shape] = k.split('/'); return [room, shape, v !== '0']; }));
     for (const [room, shape, on, there] of set) if (!there) throw new Error(`--shapes: the room ${room} is not loaded on this setting, so its piece ${shape} is neither shown nor left out`);
+  }
+  if (a.hands) {      // --hands left=x:y:z:ry:rx:rz:index:rest:thumb,right=…   a hand stood in the scene (world/hands.js, pose; degrees)
+    const said = await page.evaluate((list) => Promise.all(list.map(([side, n]) => window.__play.hands.pose(side, ...n))), String(a.hands).split(',').map((s) => { const i = s.indexOf('='); return [s.slice(0, i), s.slice(i + 1).split(':').map(Number)]; }));
+    if (said.some((ok) => !ok)) throw new Error('--hands: this setting holds no props, so a hand has nowhere to stand');
   }
   if (a.things) {
     const said = await page.evaluate((list) => list.map(([name, what]) => {

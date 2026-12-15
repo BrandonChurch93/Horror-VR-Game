@@ -30,7 +30,13 @@ MOULDINGS = ('skirting', 'surround')
 # hangs at 3.0 m on the east wall, 3.8 m along: beside D7 on its north side and not over it, 2.3 m ahead of the
 # place among the figures and to its left. Over the door the cone falls into the door's opening and the line
 # stayed short (MEASURED Dec 13 on a first try).
-LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}, {'kind': 'night', 'at': (14.8, 3.0, 9.70)}, {'kind': 'night', 'at': (29.69, 3.0, 3.8)}]
+# A fifth of the same kind (ruled by the lead Dec 14, 2026, mail 315, on the order of mail 262: a creature that
+# stands 3 m inside this room, seen from the corridor through the open fire door D2, must be made out; its stand-in
+# read against nothing lit there, 0 squares of the checker's row D2-corridor-3m on both settings, MEASURED Dec 14).
+# It stands over D2, the door to the corridor, at the kind's usual height: the cure is the light of the room where
+# the stand-in stands. No lamp was moved for it: with the one over D6 moved here the views from the wardrobe (H3)
+# and from among the figures (H4) fell (MEASURED Dec 14), so that one stays where it was.
+LAMPS = [{'kind': 'night', 'door': 'D6'}, {'kind': 'night', 'at': (15.35, 1.3, 9.70)}, {'kind': 'night', 'at': (14.8, 3.0, 9.70)}, {'kind': 'night', 'at': (29.69, 3.0, 3.8)}, {'kind': 'night', 'door': 'D2'}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'water_pipe': 'rough', 'camera_bracket': 'rough', 'crate_listener': 'rough'}

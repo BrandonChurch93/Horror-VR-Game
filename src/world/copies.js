@@ -55,7 +55,7 @@ const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
 const CLEAR = new Set(['glass']);
 
 // the room a point of the plan lies in: the first room whose rectangle holds it, else the nearest
-function roomAt(x, z) {
+export function roomAt(x, z) {
   let best = null, d = Infinity;
   for (const r of MAP.rooms) for (const [x0, z0, x1, z1] of r.rects) {
     const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), q = dx * dx + dz * dz;

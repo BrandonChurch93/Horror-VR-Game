@@ -134,6 +134,9 @@ try {
   }, [x, y, z, yawDeg, pitchDeg]);
   const button = (hand, id, v) => xr(([hand, id, v]) => window.__headset.controllers[hand].setButtonValueImmediate(id, v), [hand, id, v]);
   const press = (hand, id) => xr(([h, i]) => window.__t.press(h, i), [hand, id]);
+  // hiding by hand (src/xr/way.js, from xr-38 on): the left hand takes the edge in play and does what the spot asks, getting in or
+  // out, and is put back where it was held; with ?xrway=0 the left trigger as before. Answers what the hand did
+  const byEdge = async () => (N_XR.way?.on ? xr(async () => { const g = await window.__fx.hide(); return { did: g.did, kind: g.kind ?? null, far: g.far ?? null, why: g.why ?? null }; }) : (await press('left', 'trigger'), { did: true, byTrigger: true }));
   const place = (x, z, lookDeg) => xr(([x, z, l]) => window.__gameXR.place(x, z, l), [x, z, lookDeg]);
   // a point of the map, in the headset's own floor space (where a controller or the head must be put to be there)
   const local = (st, x, z) => { const ry = rad(st.rig.yaw), c = Math.cos(ry), s = Math.sin(ry), dx = x - st.rig.x, dz = z - st.rig.z; return [c * dx - s * dz, s * dx + c * dz]; };
@@ -252,21 +255,23 @@ try {
       const said = board(hand.st), from = await heardSoFar();
       if (!isOpen) {
         // shut for the night: the board says so, and the trigger takes nobody in
-        const [q, inNow, toldSince] = await xr(async ([per, back, from]) => { const X = window.__gameXR; await window.__t.press('left', 'trigger'); X.hold(true, per); const q = await X.after(per); X.hold(true, back); return [q, window.__game.night().player.hidden, window.__heard.slice(from)]; }, [30, PER, from]);
+        const [q, inNow, toldSince] = await xr(async ([per, back, from, edge]) => { const X = window.__gameXR; await window.__t.press('left', 'trigger'); if (edge) await window.__fx.hide(); X.hold(true, per); const q = await X.after(per); X.hold(true, back); return [q, window.__game.night().player.hidden, window.__heard.slice(from)]; }, [30, PER, from, !!N_XR.way?.on]);
         const good = q.game.phase === 'free' && inNow === null && said.startsWith(`${h.name}:`) && !said.includes('hide in here') && !toldSince.some((e) => e.what === 'in hiding');
         done.shut.push({ code: h.code, name: h.name, night: nightNo, ok: good, board: said, phase: q.game.phase, out: hand.out });
         rec.tried.push(h.code); tell(`night ${nightNo}: ${h.code} shut, tried: ${good ? 'as it should be' : 'NOT as it should be'}`);
         continue;
       }
       if (!done.hide.length && nightNo === 1) await shot('hide');
-      await press('left', 'trigger');
+      // (from xr-38 on) the trigger with the hand at the spot takes nobody in; then the hand on the spot's edge
+      let trigAt = null; if (N_XR.way?.on) { await press('left', 'trigger'); trigAt = (await after(20)).game.phase; }
+      const wentIn = await byEdge();
       const inside = await untilGame('hidden');
       const wIn = await waitHeard(from, { what: ['in hiding'] }, 60), tellIn = wIn.got, rulesIn = wIn.night.player.hidden;
       // (R250) half a second in, for the black of getting in to lift: how high the eye is in there, and where the hands are
       const in2 = await after(30), saidIn = board(in2), from2 = wIn.heard;
       // the head's own 10 cm in there: the eye must go with it one to one (how dark it then is under a low roof is said, not judged)
       await headTo(0, HEAD + 0.1, 0); const up2 = await after(3); await headTo(0, HEAD, 0); const back2 = await after(12);
-      await press('left', 'trigger');
+      const wentOut = await byEdge();
       const outSt = await untilGame('free');
       const wOut = await waitHeard(from2, { what: ['out of hiding'] }, 60), tellOut = wOut.got, rulesOut = wOut.night.player.hidden;
       const out2 = outSt.phase === 'night' ? await after(30) : outSt, c0 = hand.st.counts;
@@ -278,9 +283,9 @@ try {
         lightUnder: (out2.counts.lightUnder ?? 0) - (c0.lightUnder ?? 0), beamUnder: (out2.counts.beamUnder ?? 0) - (c0.beamUnder ?? 0),
         out: out2.body.eye, outRig: out2.rig.y, changed: (out2.counts.lifts ?? 0) - (c0.lifts ?? 0), changedSeen: (out2.counts.liftsSeen ?? 0) - (c0.liftsSeen ?? 0), posture: (MAP_HIDES.find((q) => q.code === h.code) ?? nav.hides.find((q) => q.code === h.code)).posture };
       const good = inside.game.phase === 'hidden' && tellIn?.spot === h.code && rulesIn === h.code && outSt.game.phase === 'free' && !!tellOut && rulesOut === null && ok(outSt.game.x, outSt.game.z)
-        && said.includes('hide in here') && said.includes(h.name);
+        && said.includes('hide in here') && said.includes(h.name) && (!N_XR.way?.on || (trigAt === 'free' && wentIn.did && wentOut.did));
       const was = done.hide.findIndex((q) => q.code === h.code); if (was >= 0) done.hide.splice(was, 1);
-      done.hide.push({ code: h.code, name: h.name, night: nightNo, ok: good, board: said, boardInside: saidIn, in: inside.game.phase, told: tellIn?.spot ?? null, rules: rulesIn, outPhase: outSt.game.phase, toldOut: !!tellOut, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)], eye });
+      done.hide.push({ code: h.code, name: h.name, night: nightNo, ok: good, byEdge: !!N_XR.way?.on, trigAt, wentIn, wentOut, board: said, boardInside: saidIn, in: inside.game.phase, told: tellIn?.spot ?? null, rules: rulesIn, outPhase: outSt.game.phase, toldOut: !!tellOut, out: hand.out, far: hand.far, nth: hand.nth, bodyFar: hand.bodyFar, stood: [r(s.game.x), r(s.game.z)], eye });
       rec.in.push(h.code); tell(`night ${nightNo}: ${h.code} in and out: ${good ? 'yes' : 'NO'}; the eye in there ${r(eye.in, 4)} m (the spot's ${eye.spot}), with the head 0.1 m higher ${r(eye.up, 4)} m (darkness ${r(eye.upDark, 2)}), the hands ${r(eye.left ?? NaN, 3)} and ${r(eye.right ?? NaN, 3)} m over the floor (their lowest points ${r(eye.low?.left ?? NaN, 3)} and ${r(eye.low?.right ?? NaN, 3)} m), the rig at ${r(eye.rig, 4)} m, out again ${r(eye.out, 4)} m`);
       if (outSt.phase !== 'night') break;
     }
@@ -492,7 +497,7 @@ if (!HIDES_ONLY) { const k = done.knock;
     : `${k?.why ?? (k ? `${k.name} (${k.code}): the head stepped ${r(k.headStep)} m toward it from ${r(k.bodyFar)} m; the body walked ${r(k.walked)} m and ended ${r(k.endFar)} m from it; the game told no knock of it (it knocks within ${r(k.knockWithin)} m, at a walk or a run)` : 'not reached')}${why}`,
     'no stick is touched: only the head moves, and the body follows it (src/xr/body.js); the rules knock a thing at a walk or a run, never at a sneak'); }
 { const L = done.hide, good = L.filter((q) => q.ok), miss = missing(L, ALL_HIDES), by = done.nights.filter((n) => n.hides).map((n) => `night ${n.night}: ${n.hides.in.length} got into (${n.hides.open} open, shut: ${n.hides.shut.join(' ')})`);
-  say(good.length === ALL_HIDES.length, 'every hiding spot is got into and out of by the left trigger with the hand at it', `${count(L, ALL_HIDES.length)} over ${done.nights.filter((n) => n.hides).length} nights; ${by.join('; ')}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}`,
+  say(good.length === ALL_HIDES.length, N_XR.way?.on ? 'every hiding spot is got into and out of by the left hand on its edge' : 'every hiding spot is got into and out of by the left trigger with the hand at it', `${N_XR.way?.on ? `the trigger with the hand at the spot took nobody in at ${L.filter((q) => q.trigAt === 'free').length} of ${L.length}; the grip closed on the edge at most ${r(Math.max(0, ...L.map((q) => Math.max(q.wentIn?.far ?? 0, q.wentOut?.far ?? 0))) * 100, 1)} cm from it; by kind getting in: ${['shut', 'soft', 'take'].map((k) => `${k} ${L.filter((q) => q.wentIn?.kind === k).length}`).join(', ')}; ` : ''}${count(L, ALL_HIDES.length)} over ${done.nights.filter((n) => n.hides).length} nights; ${by.join('; ')}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}`,
     `a spot is used in the first night that has it open; in: the game's body is hidden, the rules have it in that spot and the game tells it once (in hiding); out: the body is free on open floor, the rules have it in no spot and the game tells it once (out of hiding); which spots a night shuts was worked out beforehand from the rules: ${done.nights.filter((n) => n.hides).every((n) => n.hides.asPlanned) ? 'the page had the same in every night' : 'THE PAGE HAD OTHERS in a night'}`); }
 // (R250) the eye in each spot, at the head's height this run was given
 { const L = done.hide.filter((q) => q.eye), near = (v, w) => Math.abs(v - w) < 0.001, mm = (v) => r(v * 1000, 1);

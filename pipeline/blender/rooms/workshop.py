@@ -24,7 +24,18 @@ MOULDINGS = ('skirting', 'surround')
 # the west wall under it and on the floor before the booth; in that view most of what it adds is the wall
 # (MEASURED Dec 13). No door's place lies in that view (D8 is far to its right, D3 behind it). Its colour and
 # strength are the kind's own (config/showcase.json, look.lamps.night); nothing is set here.
-LAMPS = [{'kind': 'night', 'door': 'D7'}, {'kind': 'night', 'at': (30.31, 3.0, 7.0)}]
+# A third of the same kind (ruled by the lead Dec 14, 2026, mail 315, on the order of mail 262: a creature that
+# stands 3 m inside this room, seen from the corridor through the open fire door D3, must be made out; its stand-in
+# read against nothing lit there, 0 squares of the checker's row D3-corridor-3m on both settings, MEASURED Dec 14).
+# It stands over D3, the door to the corridor: the cure is the light of the room where the stand-in stands. No lamp
+# was moved for it: with the one over D7 moved here the view from the spray booth (H5) fell by more than a quarter
+# (MEASURED Dec 14), so that one stays where it was.
+# It hangs as high as this room's ceiling of 3.6 m lets it, 3.31 m (its wall plate's top 0.1 m under the ceiling,
+# as the builder keeps it for a lamp by a door), and not at the kind's usual 3.0 m: a night light's strength goes
+# with the square of its height (config/showcase.json, look.lamps.night), and at 3.0 m the row stayed under the
+# lead's line of 16.5 on the mean on the desktop setting (MEASURED Dec 14; the numbers are in the mail of
+# rooms-c-28k). The place is written by hand because the builder's own form for a door gives 3.0 m here.
+LAMPS = [{'kind': 'night', 'door': 'D7'}, {'kind': 'night', 'at': (30.31, 3.0, 7.0)}, {'kind': 'night', 'at': (36.0, 3.31, 9.69)}]
 # What the room's own pieces are (request R170; the lead's word of Dec 12, 5:07 PM MT): `rough` is a piece of the
 # room's own in rough form, which the quality round finishes.
 OWN = {'climate_panel': 'rough'}
