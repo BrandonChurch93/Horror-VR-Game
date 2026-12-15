@@ -74,7 +74,7 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      Rough rooms only. The record says the list (`own_furniture`).
 #   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
 #   OWN = {...}        what the room's own pieces are, by a name for each and a word for what it is (request R170):
-#                      {'wolves': 'stand-in', 'skeleton': 'stand-in'}. It goes into the room's record as it stands
+#                      {'wolves': 'stand-in', 'globe': 'rough'}. It goes into the room's record as it stands
 #                      (`own`), so that whoever reads the record knows a piece made in pieces(R) from a finished
 #                      one. Nothing in this builder or in the game reads it; it changes no built file.
 #   SHAPES = (...)     names of pieces of this room that the game can show and leave out (request R272, ruled Dec 13:
