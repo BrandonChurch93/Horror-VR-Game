@@ -149,7 +149,7 @@ export function installXR(o) {
   });
   if (probe.state.page) button.style.zIndex = '901';         // the page's own probe panel (900) covers the page when its walk is done
   document.body.appendChild(button);
-  session.supported().then((yes) => { if (yes) button.style.display = 'block'; });
+  session.supported().then((yes) => { if (yes) { button.style.display = 'block'; hands.load(); } });      // (R336) a headset is there: the gloves are asked for now, and nothing waits for them
 
   // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own, but the one
   // line under the title's that says how the settings board is reached (boards(), below).
@@ -452,7 +452,7 @@ export function installXR(o) {
       body: { eye: b.eye, standing: b.standing, crouched: b.crouched, low: b.low, hideEye: b.hideEye, lift: b.lift, rise: b.rise, pace: b.pace, following: b.following, followed: { ...b.followed }, lean: b.lean, dark: b.dark, look: deg(b.look), turned: deg(b.turned), hx: b.hx, hz: b.hz },
       wish: { pace: wish.pace, turn: wish.turn, crouch: wish.crouch, flashlight: wish.flashlight, grab: wish.grab, use: wish.use, tablet: wish.tablet, hands: (wish.hands.left ? 1 : 0) + (wish.hands.right ? 1 : 0) },
       asked: source.asked, intent: source.last, thrown: source.thrown, swing: { ...wish.swing },
-      hands: { near: hands.state.near, canTake: hands.state.canTake, buzz: { ...hands.state.buzz }, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, torch: hands.state.torch, curls: hands.curls(),
+      hands: { near: hands.state.near, canTake: hands.state.canTake, buzz: { ...hands.state.buzz }, left: hands.state.hand, leftShown: hands.shapes.left.visible, rightShown: hands.shapes.right.visible, torch: hands.state.torch, curls: hands.curls(), drawn: hands.state.drawn, gloves: hands.state.gloves, warm: { ...hands.state.warm }, warmAt: { ...hands.state.warmAt }, shots: hands.state.shots,
         tabletOnHand: G.tablet.group.parent === hands.shapes.holder, tabletShown: G.tablet.group.visible, tabletAt: G.tablet.group.getWorldPosition(new THREE.Vector3()).toArray(), tabletDrawnIn: hands.state.tabletDrawnIn, heldAt: hands.state.heldAt,
         rightAt: hands.shapes.right.visible ? hands.shapes.right.getWorldPosition(new THREE.Vector3()).toArray() : null,      // the right hand on the map [x, y, z]
         // resting on the floor of a hiding spot that lowered the rig: how far each hand is drawn over the controller's place, that floor
@@ -685,6 +685,8 @@ export function installXR(o) {
     lightOut: (out = true) => { test.noLight = !!out && !!window.__headset; return test.noLight; },
     // for the check only (it does nothing without the emulated headset): the two hands' shapes are left out of the drawing, or put
     // back, to see what of a picture is the hands. Answers how many parts
+    // for the check only (tools/xrglove.mjs): where the end of the first finger and the torch in the hand are drawn (hands.js, drawnAt)
+    handsDrawn: () => hands.drawnAt(),
     handsOut: (out = true) => { let k = 0; if (!window.__headset) return 0; hands.leaveOut(out); for (const o of [hands.shapes.left, hands.shapes.right]) o.traverse((q) => { if (out) { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); } else if (q.userData.xrMask !== undefined) { q.layers.mask = q.userData.xrMask; delete q.userData.xrMask; } k++; }); return k; },
     // for the check only (R141): the turn the shell's opening and the head rig are given at hiding spot `i` (hide.lookOut, the very
     // function they use), the way out's turn, and whether the first is the spot's own look point. Degrees; 0 looks along -z.
