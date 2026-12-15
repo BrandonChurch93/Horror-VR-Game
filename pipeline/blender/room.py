@@ -72,6 +72,14 @@ WELL = 0.9               # depth of a skylight well above the ceiling
 #                      grey-box's block and the bake's stand-in block stay away, and the room's pieces(R) makes the
 #                      piece, inside the map's outline and height of it (R['furn'](id) gives the map's entry).
 #                      Rough rooms only. The record says the list (`own_furniture`).
+#   LAMP_WALLS = (...) ids out of OWN_FURNITURE whose standing faces still count as a wall for a lamp (request R310):
+#                      LAMP_WALLS = ('tomb3',). A lamp of the room that has no wall of the room near enough hangs its
+#                      fitting on the nearest standing face of a plain rectangular piece (furniture_faces); a piece
+#                      the room's file shapes itself is left out there unless it is named here. The face is the one
+#                      of the map's outline of the piece, so the room's file keeps its piece plain and to that
+#                      outline where the lamp hangs. A room that does not set it builds as before. Checked here:
+#                      each id is named in OWN_FURNITURE and is a rectangle in the map. The record says the list
+#                      (`lamp_walls`) when it is set.
 #   def pieces(R)      the room's own pieces, added after the furniture; R is this file's names (R['S'].box(...), ...)
 #   OWN = {...}        what the room's own pieces are, by a name for each and a word for what it is (request R170):
 #                      {'wolves': 'stand-in', 'globe': 'rough'}. It goes into the room's record as it stands
@@ -1732,6 +1740,13 @@ if ROUGH:
             raise SystemExit('OWN_FURNITURE: %r is not a piece of furniture of %s in data/map.json (it has: %s)' % (_id, RID, ', '.join(_ids)))
     if OWN_FURNITURE and 'pieces' not in OWN:
         raise SystemExit('OWN_FURNITURE names %s, and the room\'s file has no pieces(R) to make them' % ', '.join(OWN_FURNITURE))
+    # the pieces among them that still count as a wall for a lamp (LAMP_WALLS, request R310)
+    LAMP_WALLS = tuple(OWN.get('LAMP_WALLS', ()))
+    for _id in LAMP_WALLS:
+        if _id not in OWN_FURNITURE:
+            raise SystemExit('LAMP_WALLS: %r is not named in OWN_FURNITURE of %s (a piece the builder makes itself is a wall for a lamp already)' % (_id, RID))
+        if furn(_id).get('shape') != 'rect':
+            raise SystemExit('LAMP_WALLS: %r is no rectangle in data/map.json; a lamp hangs on a plain standing face' % (_id,))
     for f in M['furn']:
         if f['room'] == RID:
             if f['id'] not in OWN_FURNITURE:
@@ -1836,11 +1851,12 @@ def furniture_faces(high):
     """The standing faces of this room's plain rectangular furniture that reach up to `high`, written as runs() writes
     a wall (request R178: the night light inside the tomb chamber of Antiquities hangs on the chamber's own wall; no
     wall of the room stands near it). A slab on posts, a glass case and a piece the room's file shapes itself have no
-    such face."""
+    such face, unless the room's file names the piece in LAMP_WALLS (request R310)."""
     out = []
     for f in M['furn']:
         if f['room'] != RID or f.get('shape') != 'rect' or f.get('roof') or f['kind'] in ('glass', 'grate', 'rope') \
-                or f['id'] in OWN.get('OWN_FURNITURE', ()) or f['id'].startswith('plinth') or f['h'] < high:
+                or (f['id'] in OWN.get('OWN_FURNITURE', ()) and f['id'] not in OWN.get('LAMP_WALLS', ())) \
+                or f['id'].startswith('plinth') or f['h'] < high:
             continue
         out += [{'o': 'h', 'at': f['y1'] - T, 'side': 1, 'lo': f['x0'], 'hi': f['x1']}, {'o': 'h', 'at': f['y0'] + T, 'side': -1, 'lo': f['x0'], 'hi': f['x1']},
                 {'o': 'v', 'at': f['x1'] - T, 'side': 1, 'lo': f['y0'], 'hi': f['y1']}, {'o': 'v', 'at': f['x0'] + T, 'side': -1, 'lo': f['y0'], 'hi': f['y1']}]
@@ -2714,6 +2730,8 @@ if os.path.abspath(opt['out']) == os.path.join(ROOT, 'public', 'rooms'):
             entry['joined'] = JOINED
         if OWN_FURNITURE:   # the pieces of the map's furniture the room's file shapes itself (requests R160, R163)
             entry['own_furniture'] = sorted(OWN_FURNITURE)
+        if LAMP_WALLS:      # those of them that still count as a wall for a lamp (request R310)
+            entry['lamp_walls'] = sorted(LAMP_WALLS)
         if LAYOUT['size'] != 512:
             entry['sheet'] = LAYOUT['size']
         if SHAPE_PARTS:     # the pieces the game can show and leave out, each with its parts (request R272)
