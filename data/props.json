@@ -1026,6 +1026,288 @@
   "sha256": "03d3a12ea05b8ab1c6a534eec2cbc1f526938dbfb65c5880154c1b57e8cda29a",
   "stand_ins": []
  },
+ "recorder_lamp": {
+  "box": [
+   [
+    -0.005,
+    -0.0048,
+    0.0
+   ],
+   [
+    0.005,
+    0.0048,
+    0.003
+   ]
+  ],
+  "bytes": 5468,
+  "file": "props/recorder_lamp.glb",
+  "night": true,
+  "parts": [
+   "lens__signyellow"
+  ],
+  "pieces": [
+   "lens"
+  ],
+  "place": [
+   {
+    "code": "J11",
+    "room": "office",
+    "rot": 0.0,
+    "x": 25.44,
+    "y": 1.25,
+    "z": 36.188
+   }
+  ],
+  "quads": 30,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room office --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/office.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "6330449eca2852c6fe6caecce3e79893b3139fa44141b1b85c4f525a5be3a73f",
+  "stand_ins": []
+ },
+ "recorder_restart": {
+  "box": [
+   [
+    -0.007,
+    -0.007,
+    -0.002
+   ],
+   [
+    0.007,
+    0.007,
+    0.005
+   ]
+  ],
+  "bytes": 1988,
+  "file": "props/recorder_restart.glb",
+  "night": true,
+  "parts": [
+   "cap__metal"
+  ],
+  "pieces": [
+   "cap"
+  ],
+  "place": [
+   {
+    "code": "J11",
+    "room": "office",
+    "rot": 0.0,
+    "x": 25.4,
+    "y": 1.25,
+    "z": 36.188
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room office --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/office.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "fec4f0a5bc391a8f762f377e4b11d3b5d9a5065944ae73cd9a0665ccd27027c1",
+  "stand_ins": []
+ },
+ "reset_key_1": {
+  "box": [
+   [
+    -0.008,
+    -0.008,
+    -0.003
+   ],
+   [
+    0.008,
+    0.008,
+    0.005
+   ]
+  ],
+  "bytes": 1968,
+  "file": "props/reset_key_1.glb",
+  "night": true,
+  "parts": [
+   "key__metal"
+  ],
+  "pieces": [
+   "key"
+  ],
+  "place": [
+   {
+    "code": "J6",
+    "room": "armour",
+    "rot": 90.0,
+    "x": 0.214,
+    "y": 1.283,
+    "z": 23.322
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room armour --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/armour.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "fb86e5de646a9777c9236070475b84b70ef74b37f7e8e53b6c3d54f4e93834f8",
+  "stand_ins": []
+ },
+ "reset_key_5": {
+  "box": [
+   [
+    -0.008,
+    -0.008,
+    -0.003
+   ],
+   [
+    0.008,
+    0.008,
+    0.005
+   ]
+  ],
+  "bytes": 1968,
+  "file": "props/reset_key_5.glb",
+  "night": true,
+  "parts": [
+   "key__metal"
+  ],
+  "pieces": [
+   "key"
+  ],
+  "place": [
+   {
+    "code": "J6",
+    "room": "armour",
+    "rot": 90.0,
+    "x": 0.214,
+    "y": 1.261,
+    "z": 23.3
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room armour --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/armour.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "5fd96f3e1050e0dd75ccc9a28bb83d1fd4ede0e4d07ce042606fd907a670fea5",
+  "stand_ins": []
+ },
+ "reset_key_9": {
+  "box": [
+   [
+    -0.008,
+    -0.008,
+    -0.003
+   ],
+   [
+    0.008,
+    0.008,
+    0.005
+   ]
+  ],
+  "bytes": 1968,
+  "file": "props/reset_key_9.glb",
+  "night": true,
+  "parts": [
+   "key__metal"
+  ],
+  "pieces": [
+   "key"
+  ],
+  "place": [
+   {
+    "code": "J6",
+    "room": "armour",
+    "rot": 90.0,
+    "x": 0.214,
+    "y": 1.239,
+    "z": 23.278
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room armour --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/armour.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "c846e4b6b15ee50f366c3f717c1d6f2703a8233861586b5308a5a161d40fbb3e",
+  "stand_ins": []
+ },
+ "reset_key_enter": {
+  "box": [
+   [
+    -0.008,
+    -0.008,
+    -0.003
+   ],
+   [
+    0.008,
+    0.008,
+    0.005
+   ]
+  ],
+  "bytes": 1980,
+  "file": "props/reset_key_enter.glb",
+  "night": true,
+  "parts": [
+   "key__metal"
+  ],
+  "pieces": [
+   "key"
+  ],
+  "place": [
+   {
+    "code": "J6",
+    "room": "armour",
+    "rot": 90.0,
+    "x": 0.214,
+    "y": 1.217,
+    "z": 23.278
+   }
+  ],
+  "quads": 5,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room armour --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/armour.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "7089a8d92987ab6e4f819faeb03e6879f48c653457e0bb49cb5324be944779a6",
+  "stand_ins": []
+ },
  "shatter": {
   "box": [
    [
