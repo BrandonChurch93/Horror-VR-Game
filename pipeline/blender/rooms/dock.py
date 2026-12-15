@@ -575,7 +575,6 @@ def grip_is(a, b):
 
 def pieces(R):
     hung_light(R)
-    bench_hood(R)
     van(R, R['furn']('van'))
     open_crate(R, R['furn']('crate_tall'))
     crate(R, R['furn']('crate_b'), mids=(1.0,))
@@ -587,3 +586,4 @@ def pieces(R):
     pallets(R, R['furn']('pallets'))
     bench(R, R['furn']('dock_bench'))
     alarm(R)
+    bench_hood(R)        # last: place() numbers the patches in the order they come, and a patch's pattern is set off by its number, so a piece put in earlier would move the pattern of every piece after it
