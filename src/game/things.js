@@ -4,6 +4,7 @@ import PROPS from '../../data/props.json';
 import STATUES from '../../data/statues.json';
 import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copies.js';
 import { showProp, propBody } from '../world/props.js';
+import { showShape, shapes } from '../world/rooms.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -19,8 +20,13 @@ import { showProp, propBody } from '../world/props.js';
 //           builds as loose bodies under the thing's code (data/props.json, data/statues.json): the night lays those on their
 //           side when the thing is knocked, and of a thing that breaks it leaves out the body that stands highest;
 //   'room'  nothing of the night's: a thing that goes off by itself and never moves, in a room that is drawn as built;
+//   'shape' a piece of its room that the game shows and leaves out (world/rooms.js, showShape): the cleaning cart (N12) and the
+//           stacked chairs (N13) of the Service corridor (R293, mails 219, 220 and 225). The piece stands until the thing is
+//           knocked; from that step the night leaves it out and shows its second shape, a loose body of the night's under the
+//           thing's code (data/props.json: cart_fallen, chairs_fallen), a picture only. The night draws no box for the chairs.
+//           The spray bottles the hand takes from the cart stay the night's box: on the cart, and on it where it lies.
 //   'box'   the stand-in, on a page that holds no copies and no bodies (?props=0), for a thing the room shapes itself (own.js) and
-//           for the two the Service corridor shapes (N12, N13: never the copy, mail 225).
+//           for those two on a page whose corridor has no such piece (never the copy, mail 225).
 // What a page holds is asked of the two files each time (a false is no error), so every setting gets what it can show.
 //
 // Every other thing is a box, and all the boxes are drawn together (R22): one mesh of many copies of one box for the things that
@@ -205,20 +211,26 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     // what the build has for it: a copy of a kind, or bodies by name (those marked `night` start left out and are the night's to show)
     const kind = Object.values(PROPS).find((p) => p.copies && p.place.some((at) => at.code === q.code));
     // (the scanned sculptures are bodies of the same kind: data/statues.json). `up`: how high the record stands it, on another body
-    const bodies = Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).filter((at) => at.code === q.code).map((at) => ({ name: `${id}@${q.code}`, night: !!p.night, side: Math.max(-p.box[0][0], p.box[1][0]), up: at.y ?? 0, home: null })));
+    const bodies = Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).filter((at) => at.code === q.code).map((at) => ({ name: `${id}@${q.code}`, night: !!p.night, side: Math.max(-p.box[0][0], p.box[1][0]), up: at.y ?? 0, tall: p.box[1][1], home: null })));
     // of a thing that breaks, the body that breaks is the one that stands highest (the bust, not its pedestal)
     const top = bodies.filter((b) => !b.night).sort((a, b) => b.up - a.up)[0] ?? null;
     return { k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
       kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0 } : null };
   });
-  // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind
-  const ROOMS_SHAPE = new Set(['N12', 'N13']);
+  // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind. R293: the piece of
+  // the room each is, by the names of the room's record (mail 220). The rooms are asked which pieces they hold (shapes()) and a
+  // piece is shown or left out only if it is listed: a page that has not loaded the room, or whose room has no such piece, keeps
+  // the night's box.
+  const ROOMS_SHAPE = { N12: ['corridor', 'cart'], N13: ['corridor', 'chairs'] };
+  let pieces = new Set();
+  const listed = (room, shape) => { if (!pieces.size) pieces = new Set(shapes().map((p) => `${p.room}/${p.shape}`)); return pieces.has(`${room}/${shape}`); };
   // what stands for noise maker v on this page now (see the head of this file). A thing the hand can take is never a body: a body
   // is not carried.
   const standsAs = (v) => {
     const mine = v.bodies.filter((b) => b.night), built = v.bodies.filter((b) => !b.night);
     if (built.length && !v.canThrow && built.every((b) => propBody(b.name))) return 'body';
-    if (v.rooms || ROOMS_SHAPE.has(v.code)) return 'box';
+    if (ROOMS_SHAPE[v.code]) return listed(...ROOMS_SHAPE[v.code]) ? 'shape' : 'box';
+    if (v.rooms) return 'box';
     if (v.copy && copyAt(v.code)) return 'copy';
     if (mine.length && !v.canThrow && mine.every((b) => propBody(b.name))) return 'body';
     if (v.kind === 'auto' && finished.has(v.room)) return 'room';
@@ -236,7 +248,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const probe = { copy: null, body: null, had: -1 };
   let dirty = true;
   function fit() {
-    const have = (probe.copy && copyAt(probe.copy) ? 1 : 0) + (probe.body && propBody(probe.body) ? 2 : 0);
+    const have = (probe.copy && copyAt(probe.copy) ? 1 : 0) + (probe.body && propBody(probe.body) ? 2 : 0) + (listed(...ROOMS_SHAPE.N12) ? 4 : 0);
     if (have === probe.had && !dirty) return;
     probe.had = have; dirty = false;
     for (const v of makers) {
@@ -244,6 +256,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
       if (as !== v.as) {
         if (v.as === 'copy') showCopy(v.code, false);
         if (v.as === 'body') for (const b of v.bodies) { lay(b, false); showProp(b.name, !b.night); }
+        if (v.as === 'shape') { showShape(...ROOMS_SHAPE[v.code], true); for (const b of v.bodies) if (b.night) showProp(b.name, false); }
         v.as = as;
       }
       if (as === 'copy') v.copy.rot = copyAt(v.code).home.rot;
@@ -392,8 +405,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   hang(0);
   probe.copy = makers.find((v) => v.copy)?.code ?? null; probe.body = makers.find((v) => v.bodies.length)?.bodies[0].name ?? null;
 
-  // One noise maker onto what stands for it. q: how it is in the night: { broken, inHand, fallen, home, x, y, z }.
-  const STANDING = (v) => ({ broken: false, inHand: false, fallen: false, home: true, x: v.x, y: v.base, z: v.z });
+  // One noise maker onto what stands for it. q: how it is in the night: { broken, inHand, fallen, knocked, home, x, y, z }.
+  // (fallen: knocked, not broken and still at home; knocked: knocked at some step of this night, wherever the thing is now.)
+  const STANDING = (v) => ({ broken: false, inHand: false, fallen: false, knocked: false, home: true, x: v.x, y: v.base, z: v.z });
   function put(v, i, q) {
     v.st = q;
     v.drawn = q.broken ? 'broken' : q.inHand ? 'in the hand' : q.fallen ? 'fallen' : q.home ? 'standing' : 'where it landed';
@@ -411,6 +425,19 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
         showProp(b.name, !(breaks && q.broken && b === v.top));
         lay(b, !breaks && (q.fallen || q.broken));
       }
+    } else if (v.as === 'shape') {
+      // R293. The piece is the room's and never moves: it stands until the thing is knocked and lies from that step, whatever
+      // has become of what the hand took from it. Its second shape is asked for each time (a false is no error): on a page that
+      // holds none the piece stays standing. The standing piece and the fallen body are never both in a picture.
+      const second = v.bodies.find((b) => b.night && propBody(b.name)), down = !!q.knocked && !!second;
+      showShape(...ROOMS_SHAPE[v.code], !down);
+      if (second) showProp(second.name, down);
+      if (q.home && !q.broken && !q.inHand) v.drawn = down ? 'fallen' : 'standing';
+      // what the hand takes from it (the spray bottles) is the night's box: on the piece, on its side on the piece once that lies,
+      // and the night's as always in the hand and where it lands. A thing the hand cannot take has no box at all.
+      box = v.canThrow && !q.broken && !q.inHand;
+      if (box && q.home && down) K.place(v.k, q.x, second.up + second.tall + v.size[0] / 2, q.z, { rz: Math.PI / 2, ry: 0.5 + i * 0.9 });
+      else if (box) K.place(v.k, q.x, q.y + v.half, q.z);
     } else if (v.as === 'box') {
       // Where the room shapes the thing itself (own.js) the night lays no box on its side beside the room's standing piece, and draws
       // none at home at all for a thing the hand cannot take.
@@ -424,9 +451,24 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     v.box = box;
     B.place(v.shards, q.x, (q.home ? v.low : 0) + 0.02, q.z, { shown: !!q.broken });
   }
+  // The Listener's crate (R293, mails 219 and 220): the Storage room builds it broken open, as a piece the game shows and leaves
+  // out, and its second shape, shut, is a loose body of the night's (data/props.json, at the place the record calls by the piece's
+  // name). From the start of a night the piece is left out and the shut body shown; from the step the Listener wakes the body is
+  // left out and the piece shown. A Listener that is not in the night, or that a test has stood (its wake is put off past the end
+  // of the night, game.js), never wakes: the crate is shut all night. Both are asked for each time and nothing is called for a
+  // piece that is not listed or a body the page does not hold: then the room's crate stands as built.
+  const CRATE = ['storage', 'crate_listener'];
+  const crate = { body: Object.entries(PROPS).flatMap(([id, p]) => (p.night && !p.copies ? p.place ?? [] : []).filter((at) => at.code === CRATE[1] && at.room === CRATE[0]).map((at) => `${id}@${at.code}`))[0] ?? null, was: '', shut: null };
+  function crateAs(open) {
+    const has = listed(...CRATE) && !!crate.body && !!propBody(crate.body), now = `${has ? 1 : 0} ${open ? 1 : 0}`;
+    if (crate.was === now) return; crate.was = now;
+    crate.shut = has ? !open : null;
+    if (has) { showShape(...CRATE, open); showProp(crate.body, !open); }
+  }
   // every noise maker written again as it last stood (before a night: standing at home)
   function settle() {
     fit();
+    crateAs(false);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
     swing(null, 0, []);
@@ -455,19 +497,20 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
     fit();
+    crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     let wrote = false;
     body.makers.forEach((m, i) => {
       // a thing that was knocked and did not shatter lies fallen where it stood (R69): on its side and askew. It is a picture only: it
       // stops no body and no rule reads it. (The rules mark a knocked thing in nmDone; a thing that goes off by itself does not fall.)
-      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, fallen = home && !m.broken && (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0;
-      const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${m.x} ${y} ${m.z}`;
+      const v = makers[i], home = !m.moved, y = home ? v.base : m.y, inHand = b.holding === i, knocked = (m.kind === 'clang' || m.kind === 'clatter') && night.nmDone[i] > 0, fallen = home && !m.broken && knocked;
+      const was = `${v.as} ${m.broken ? 1 : 0} ${inHand ? 1 : 0} ${fallen ? 1 : 0} ${knocked ? 1 : 0} ${m.x} ${y} ${m.z}`;
       if (inHand) {
         const up = v.as === 'copy' ? v.copy.half : v.half, now = `${i} ${v.as}`;
         held.position.set(m.x, y + up, m.z);
         if (heldWas !== now) { heldWas = now; if (v.as === 'copy') H.place(0, 0, 0, 0, { shown: false }); else { H.size[0] = v.size; H.tint(0, v.color); H.place(0, 0, 0, 0); } }
       }
       if (v.was === was) return; v.was = was; wrote = true;
-      put(v, i, { broken: !!m.broken, inHand, fallen, home, x: m.x, y, z: m.z });
+      put(v, i, { broken: !!m.broken, inHand, fallen, knocked, home, x: m.x, y, z: m.z });
     });
     if (wrote) K.mesh.visible = makers.some((v) => v.box);
     carried = b.holding >= 0 && makers[b.holding].as === 'copy' ? makers[b.holding] : null;
@@ -480,10 +523,12 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // how noise maker i is drawn now, in a word: 'standing', 'fallen', 'broken', 'in the hand' or 'where it landed' (for tests)
   // on(i): how high it stands at home, and how high its pieces lie there once broken (metres; for tests)
   // leaveTo(taken): see above. owned(): the codes of the things the night leaves to the rooms now, and the rooms whose fittings it does (for tests)
-  // as(i): what stands for it on this page: 'copy', 'body', 'room' or 'box' (for tests). before(): the things as they stand before a night
+  // as(i): what stands for it on this page: 'copy', 'body', 'shape', 'room' or 'box' (for tests). before(): the things as they stand before a night
+  // crate(): the Listener's crate: { room, shape, body, shut }: shut true or false as the night has it now, null where the page
+  // does not hold both of its shapes and the room's piece stands as built (for tests)
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, crate: () => ({ room: CRATE[0], shape: CRATE[1], body: crate.body, shut: crate.shut }), leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
     cameras: () => cams.map((c) => (left.by.has(c.code)
       ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
       : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
