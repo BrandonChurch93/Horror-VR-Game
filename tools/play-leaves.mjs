@@ -68,7 +68,7 @@ const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Pr
 }), { src: fn.toString(), arg, inc, most });
 
 // the places of one door, from the map alone. side 'corridor': the player in the corridor, the creature in the room; 'room': the other way
-export function placesFor(d, side) {
+export function placesFor(d, side, far = 6) {
   const other = d.a === 'corridor' ? d.b : d.a;                                 // the room this door leads to
   const toRoom = map.rooms.find((r) => r.id === other).rects.some(([, y0, , y1]) => y1 <= d.y + 0.001 && y0 < d.y) ? -1 : 1;   // the room lies to the north (-1) or to the south (+1) of the wall's line
   const s = side === 'corridor' ? -toRoom : toRoom;                             // the player's side of the line
@@ -76,7 +76,7 @@ export function placesFor(d, side) {
   // the player: on the door's middle 1.5 m from the line; in a room where that is not free floor, the nearest free place 0.2 or 0.4 m to a side
   const eye = [0, 0.2, -0.2, 0.4, -0.4].map((dx) => at(d.x + dx, s * FRONT)).find((p) => isFree(p[0], p[1])) ?? null;
   const out = [];
-  if (eye) for (const metres of side === 'corridor' ? [3, 6] : [3]) {
+  if (eye) for (const metres of side === 'corridor' ? [3, far] : [3]) {
     for (const part of THROUGH) {
       const off = part * d.w / 2, r = Math.atan2(d.x + off - eye[0], FRONT), p = [eye[0] + Math.sin(r) * metres, eye[1] - s * Math.cos(r) * metres];
       if (isFree(p[0], p[1]) && clearWalk(eye[0], eye[1], p[0], p[1], 0.05)) { out.push({ metres, degrees: round(r * 180 / Math.PI, 1), through: `${part > 0 ? 'the east' : 'the west'} leaf, ${round(Math.abs(off))} m from the door's middle`, crossesTheLineAt: round(d.x + off), place: p.map((v) => round(v)), room: roomAt(p[0], p[1]) }); break; }
@@ -98,6 +98,9 @@ export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line, skip } = L, errors = [], nights = [];
   const all = JSON.parse(fs.readFileSync(new URL('../out/play.json', import.meta.url), 'utf8'));
   const WHO = opt.who ? opt.who.split(',') : null;
+  // --metres N (a look: with --to): the far place of the corridor's night is N m from the player in place of 6 m, for a door
+  // behind which the map holds no free place at 6 m (D3 and D4: the farthest is 5.35 m)
+  const FAR = Number.isFinite(opt.metres) && opt.metres > 3 ? opt.metres : 6;
   const SIDES = opt.side ? [opt.side] : ['corridor', 'room'];                    // --side corridor|room: one of the two nights only (a look: with --to)
   const ALL = map.doors.filter((d) => LF?.stands?.[d.code]), DOORS = ALL.filter((d) => !WHO || WHO.includes(d.code));
   const FC = framesCtx(ctx), TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
@@ -105,7 +108,7 @@ export async function run(ctx, opt = {}) {
   const whatOf = (d, V, C, metres) => `${d.code}, the fire door between the Service corridor and the ${roomName(V.leadsTo)}, shut by the fire panel fault (J10): the player in the ${roomName(V.playerIn)} ${FRONT} m in front of the shut glazed leaves, flashlight off, both rooms dark, ${C.name} stood ${metres} m from the player behind the leaves, facing the player: it can be made out${metres > 3 ? ' (recorded, not cured in the rough pass)' : ''}`;
   const idOf = (d, side, C, metres) => `${d.code}-${side}${C.tag}-${metres}m`;
   const N = fireNight(all);
-  const none = (why) => { for (const side of SIDES) for (const d of DOORS) { const V = placesFor(d, side); for (const C of THEM) for (const m of side === 'corridor' ? [3, 6] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
+  const none = (why) => { for (const side of SIDES) for (const d of DOORS) { const V = placesFor(d, side, FAR); for (const C of THEM) for (const m of side === 'corridor' ? [3, FAR] : [3]) skip(idOf(d, side, C, m), whatOf(d, V, C, m), why); } };
   if (!LF) { none('config/rules.json holds no stage.leaf: this game has no leaves'); return { lines: L.lines, run: {} }; }
   if (!N) { none('no seed under 400 whose first fault is J10 for a player at the stand of out/play.json'); return { lines: L.lines, run: {} }; }
   const want = Math.ceil((N.breaksAt + AFTER) * 4) / 4;
@@ -139,7 +142,7 @@ export async function run(ctx, opt = {}) {
       if (!stop && N.firstWakeAt !== null && t0 + SLOT * (ALL.length - 1) + SLOT >= N.firstWakeAt) stop = `the last door's instant (${t0 + SLOT * (ALL.length - 1)} s) is not a step before the first creature wakes (${N.firstWakeAt} s)`;
       for (const d of DOORS) {
         if (stop) break;
-        const V = placesFor(d, side); got[d.code] = { V, at: {} };
+        const V = placesFor(d, side, FAR); got[d.code] = { V, at: {} };
         if (!V.eye || !V.places.length) continue;
         const K = ALL.findIndex((q) => q.code === d.code), on = await P.G(([v0, to]) => (v0 + to * 1000 - window.__frames.v) / 1000, [v0, SLOT * K + INTO]);
         got[d.code].instant = { doorOnTheList: K + 1, theNightsTime: t0 + SLOT * K, secondsIntoThatStep: INTO, clockBroughtOnBy: round(on, 3) };
@@ -201,9 +204,9 @@ export async function run(ctx, opt = {}) {
     } catch (e) { stop = 'the check stopped: ' + String(e.message ?? e).split('\n')[0]; }
     finally { errors.push(...P.errors); await P.close(); nights.push({ seed: N.seed, side }); }
     for (const d of DOORS) {
-      const V = got[d.code]?.V ?? placesFor(d, side), base = { door: d.code, between: ['Service corridor', roomName(V.leadsTo)], side, playerIn: V.playerIn, creatureIn: V.creatureIn, playerPutAt: V.eye, facing: V.faces,
+      const V = got[d.code]?.V ?? placesFor(d, side, FAR), base = { door: d.code, between: ['Service corridor', roomName(V.leadsTo)], side, playerIn: V.playerIn, creatureIn: V.creatureIn, playerPutAt: V.eye, facing: V.faces,
         seed: N.seed, theNight: { firstFault: 'J10', breaksAt: N.breaksAt, forAPlayerAt: N.stand, theFirstCreatureWakesAt: N.firstWakeAt, itIs: N.wakesFirst }, theNightsTimeIsHeldAt: held, thisDoorsInstant: got[d.code]?.instant ?? null, stoodBy: 'window.__game.stand' };
-      for (const C of THEM) for (const m of side === 'corridor' ? [3, 6] : [3]) {
+      for (const C of THEM) for (const m of side === 'corridor' ? [3, FAR] : [3]) {
         const id = idOf(d, side, C, m), what = whatOf(d, V, C, m), A = got[d.code]?.at[`${C.id}-${m}`];
         if (!A || !A.differs) {
           skip(id, what, stop ?? got[d.code]?.why ?? A?.why ?? (!V.eye ? `by the map there is no free floor for the player ${FRONT} m from the door's line (its middle and 0.2, 0.4 m to each side tried)` : `by the map there is no place ${m} m from the player behind the leaves that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door's middle, tried)`));

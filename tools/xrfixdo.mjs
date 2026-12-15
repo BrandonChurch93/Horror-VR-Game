@@ -40,10 +40,12 @@ export async function installHand(page, headY, over = false) {
     // a point `out` m out from the wall in front of a point of a piece
     const before = (p, at, out) => [at[0] + p.out[0] * out, at[1], at[2] + p.out[1] * out];
     // The left hand's turn: `cw` degrees clockwise, as one who looks at the wall of piece p sees it, from the turn it had
-    // when it last took a knob (`rest`): a turn about the line that stands out from the wall
+    // when it last took a knob (`rest`): a turn about the line that stands out from the wall. A knob of the night's own
+    // (a key, a tap handle) says the line it turns about itself (`axis`, in the world, pointing at the one who turns it)
     let rest = [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w];
     const roll = (p, cw) => {
-      const { c, s } = rig(), ax = c * p.out[0] - s * p.out[1], az = s * p.out[0] + c * p.out[1], h = (-cw * Math.PI) / 360, q = [ax * Math.sin(h), 0, az * Math.sin(h), Math.cos(h)], b = rest;
+      const n = part(p).kind === 'knob' && part(p).axis ? part(p).axis : [p.out[0], 0, p.out[1]];
+      const { c, s } = rig(), ax = c * n[0] - s * n[2], az = s * n[0] + c * n[2], h = (-cw * Math.PI) / 360, q = [ax * Math.sin(h), n[1] * Math.sin(h), az * Math.sin(h), Math.cos(h)], b = rest;
       C.quaternion.set(q[3] * b[0] + q[0] * b[3] + q[1] * b[2] - q[2] * b[1], q[3] * b[1] - q[0] * b[2] + q[1] * b[3] + q[2] * b[0], q[3] * b[2] + q[0] * b[1] - q[1] * b[0] + q[2] * b[3], q[3] * b[3] - q[0] * b[0] - q[1] * b[1] - q[2] * b[2]);
       return cw;
     };
@@ -61,7 +63,7 @@ export async function installHand(page, headY, over = false) {
     const LEAD = 6;       // degrees a following hand is ahead of a knob or a wheel
     // a thing on a way of its own (a leaf, a thing that slides): the handle's place at a share of its way, from the 17 places the game gives
     const wayAt = (t, share) => { const n = t.way.length - 1, k = Math.min(n, Math.max(0, share * n)), i = Math.min(n - 1, Math.floor(k)), f = k - i; return t.way[i].map((v, j) => v + (t.way[i + 1][j] - v) * f); };
-    const moves = (k) => k === 'leaf' || k === 'slide';
+    const moves = (k) => k === 'leaf' || k === 'slide' || k === 'handle';      // handle: a handle of the night's own that goes round its part's axis (a room's door)
     // a handset: the place at the ear the emulated hand holds it at (0.12 m to the left of the middle of the head, as one who looks at
     // the wall has left), and the place a share of the way from one point to another
     const earOf = (p, t) => [t.ear[0] - p.out[1] * 0.12, t.ear[1] - 0.03, t.ear[2] + p.out[0] * 0.12];
@@ -140,6 +142,9 @@ export async function installHand(page, headY, over = false) {
           }
           turnWas = p.turn;
           if (go) follow(piece(code, st), { lead, depth, ahead });
+          // (J7) a part of the room's own that the hand goes with along a long way (the case door): the right hand keeps the
+          // flashlight on its handle as it goes, so that the picture shows it; else the light stays where the fault began
+          { const pn = piece(code, st), tn = pn.adopted && pn.turn >= 0 ? part(pn) : null; if (go && tn?.kind === 'handle' && tn.handle) aim(...tn.handle); }
           st = await X.after(1); f = fault(code); pictures++;
           const q = piece(code, st), t = part(q);
           if (st.intent?.use) used++;

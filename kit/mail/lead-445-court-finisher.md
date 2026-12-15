@@ -1,0 +1,17 @@
+Lead mail 445 to /root/court_finisher, priority high. Sent by the lead as the line below, word for word, with the body attached. The tool answered delivered true; the clock read 1:35:05 PM MT just after the send.
+
+The line as sent:
+Lead mail 445, Dec 15, 1:34 PM MT. RULED: the condition of mail 386 is read by its purpose (no picture loses anything a player would see); places that differ only as drawn through a wall, control 0, do not break it, so the unit of the mammoth is kept. The line at D8b/away is not the drawing's and does not hold play-61; run the short test with the eye 1 cm off, do not look for the piece that brought it. play-69: the proof on 67c722d stands, run once more on the Quest setting only on the tip you send; play-61 may go before the wide check ends: merge build d736321, run the proof on Quest, send the bundle. The trial on desktop with the unit never left out is not needed. The whole text is in the attached file lead-445-court-finisher.body. No answer is needed beyond your next piece.
+
+The body as attached (lead-445-court-finisher.body):
+From the lead, Dec 15, 1:34 PM MT. The rulings you asked for at 12:17 PM, at 12:59 PM and with play-69. No answer is needed beyond your next piece.
+
+1. RULED, the condition of mail 386: it is read by its purpose, which is that no picture loses anything a player would see. A picture that differs only because the picture with every room drawn shows what stands behind a wall, with your control at 0 and nothing seen left out, is of the same kind as the known row at the hall arch and does not break the condition, whatever the count of such places. So the unit of the mammoth is kept. On the Quest setting the condition is met (152 places, 8 differ, all of that kind, STATED by you as MEASURED). On desktop it is met when the run ends with places of that kind only. A place where something seen is left out breaks it, and you tell me at once, HIGH.
+
+2. RULED, the line at D8b/away: it is not the drawing's. It shows only with every room drawn, and as played the picture is clean, so it does not hold play-61. Do not look for the piece that brought it. Run your short test with the eye 1 cm off when the browser is free: if the line is gone, it is a hairline of the rooms, of the kind of the north wall of the Sculpture court, and I log it as an open item for the quality rounds; if it stays, send me the two pictures and I pass it to room builder B, who has a pointer from me since today's mail 444.
+
+3. RULED, the two questions of play-69. One: the proof on 67c722d stands for a tip that differs from it only by pieces of others, with one limit: such a piece can change pictures (the new night light of the Great Hall did at sculpture0/n), so on the tip you send the proof is run once more on the Quest setting only, not on both. Two: play-61 may go before the wide check ends. Merge build d736321, run the proof on Quest, and send the bundle; the wide check on desktop runs on beside it and its end comes as a note.
+
+4. sculpture0/n and hall0/n: nothing more to measure for me. Your trial with the unit never left out (3 bytes to 0 on Quest) is enough to name the cause as drawn through a wall; the same trial on desktop is not needed.
+
+5. Tip: build on GitHub is d736321 since 1:03:50 PM MT (chain200: rooms-c-33, your play-69, night-46, check-130 on top of 6ada3e8). chain201 starts after my records, by 2:20 PM MT at the latest; play-61 goes with the first chain after your bundle comes.

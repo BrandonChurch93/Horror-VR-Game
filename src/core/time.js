@@ -25,7 +25,9 @@ export class Clock {
     this.carry += Math.min(Math.max(realSeconds, 0), 1);
     let n = 0;
     let stop = false;
-    while (this.carry >= BODY_DT && n < BODY_HZ && !(stop = !!held && held())) { this.advance(body, rules); this.carry -= BODY_DT; n++; }
+    // `held` is asked first, also when less than one step of time has come in: a held night is drawn at alpha 0 in every picture
+    // (mail 432 of Dec 15: asked only once a whole step was there, a picture that came sooner was drawn up to one step on)
+    while (!(stop = !!held && held()) && this.carry >= BODY_DT && n < BODY_HZ) { this.advance(body, rules); this.carry -= BODY_DT; n++; }
     if (n === BODY_HZ || stop) this.carry = 0; // more than a second behind: drop the debt rather than spiral
     this.alpha = this.carry / BODY_DT;
     return n;
