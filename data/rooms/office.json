@@ -64,6 +64,14 @@
  ],
  "own_things": [
   {
+   "code": "H22",
+   "grip": [
+    21.38,
+    1.02,
+    39.15
+   ]
+  },
+  {
    "boot": {
     "body": "recorder_lamp",
     "mesh": "recorder_lamp__lens__signyellow"
