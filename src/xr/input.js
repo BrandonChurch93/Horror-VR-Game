@@ -188,7 +188,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
       // the headset's floor space to the world (map metres, y up): a place, and a way
       const s = body.state, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
-      const place = (p) => [s.rx + c * p[0] + n * p[2], p[1] + s.ry, s.rz - n * p[0] + c * p[2]], way = (v) => [c * v[0] + n * v[2], v[1], -n * v[0] + c * v[2]];
+      const place = (p) => [s.rx + c * p[0] + n * p[2], p[1] + s.ry, s.rz - n * p[0] + c * p[2]], wayOf = (v) => [c * v[0] + n * v[2], v[1], -n * v[0] + c * v[2]];
       const L = wish.hands.left, R = wish.hands.right;
       // A fault the hand does itself (fix.js): the game's `use` is the hand at the piece, gripping it and doing what the map's
       // words say, and the trigger does nothing there. A grip that closed on the piece takes up no thing.
@@ -212,7 +212,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         hand: L ? place(L.grip) : null,
         // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
         // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
-        beam: R ? { dir: way(R.aim), from: place(R.pos) } : null,
+        beam: R ? { dir: wayOf(R.aim), from: place(R.pos) } : null,
         // The two hands for the leaves of the fire doors (the lead's mail 249, ruling 3: "a hand pushes a leaf as a walker does,
         // and no more"; the night's part is R305): the middle of each grip that is in the picture, on the map, each step. A leaf
         // is the night's (src/game/things.js): nothing here turns one, and no rule reads this
@@ -225,7 +225,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       owed = f.opened && i.grab ? f.swing ?? still : null;
       if (open && b.holding >= 0) {
         const w = open, speed = Math.hypot(w.v[0], w.v[1], w.v[2]) * XR.swing.gain;
-        i.throw = speed > 1e-3 ? { dir: way(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
+        i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
         thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
       }
       f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = null;
