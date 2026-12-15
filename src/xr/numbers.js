@@ -189,7 +189,9 @@ export const XR = {
                        // the clock for one who looks down on it, in the fault's 2 seconds (data/rooms.json, rest, own_things J12,
                        // `move`: on Dec 15 a turn about y from -90 to 0 degrees, the grip 0.06 m from the axis: turned by the wrist,
                        // fix.wrist). Axis, ends and grip are read from that record and the body's own node each time, not kept here:
-                       // the room may build the handle again and the hand follows.
+                       // the room may build the handle again and the hand follows. It did the same day (rooms-b-44: the record
+                       // of the room, data/rooms/rest.json, has a turn about y from 0 to -90, the grip 0.06 m from the axis on the
+                       // other side: with the clock for one who looks down on it), and the hand took it so with no change here.
                        // These numbers are the plain tap's head of mine that stands in on a page that holds no such body (?props=0,
                        // ?rooms=0): on the front of the night's fault box (0.17 m off the wall), a quarter of a turn with the clock
         kind: 'knob', name: 'tap', off: 0.17, height: 1.22, r: 0.035, deep: 0.04,
@@ -228,7 +230,9 @@ export const XR = {
                        // -100 to 0 degrees, its grip 0.578 m from the hinge: a handle the hand goes with, 1.01 m of way; the key a
                        // turn about z from 0 to 90, its grip on the axis: turned by the wrist, against the clock for one who looks
                        // at it). Axis, ends and grip are read from that record and the bodies' own nodes each time, not kept here:
-                       // the room may build them again (another opening angle, another key) and the hand follows. Each has half of
+                       // the room may build them again (another opening angle, another key) and the hand follows. It did the same
+                       // day (rooms-b-44: the record of the room, data/rooms/antiq.json, has the door from -50 to 0, its grip still
+                       // 0.578 m from the hinge: 0.50 m of way), and the hand took it so with no change here. Each has half of
                        // the fault's 3 seconds (the record gives no shares). What follows is the plain leaf and key of mine that
                        // stand in on a page that holds no such body (?props=0, ?rooms=0).
                        // The room leaves a doorway in the wall cases' front for

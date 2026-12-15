@@ -1713,5 +1713,101 @@
   },
   "sha256": "a41f6bc9f671e81232eb155e543eac2b33a4070bffb06d338af73fdc4a213161",
   "stand_ins": []
+ },
+ "window_latch": {
+  "box": [
+   [
+    -0.065,
+    -0.0105,
+    0.0
+   ],
+   [
+    0.012,
+    0.0105,
+    0.028
+   ]
+  ],
+  "bytes": 5048,
+  "file": "props/window_latch.glb",
+  "night": true,
+  "parts": [
+   "latch__metal"
+  ],
+  "pieces": [
+   "latch"
+  ],
+  "place": [
+   {
+    "code": "J8",
+    "room": "paintings",
+    "rot": 180.0,
+    "x": 57.975,
+    "y": 1.84,
+    "z": 39.91
+   }
+  ],
+  "quads": 27,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room paintings --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/paintings.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "0c241c301ec9b114daa1c84008bedd678abe5a343ee67ce55febef763f54fc2f",
+  "stand_ins": []
+ },
+ "window_leaf": {
+  "box": [
+   [
+    0.002,
+    0.0,
+    -0.046
+   ],
+   [
+    0.758,
+    1.276,
+    0.031
+   ]
+  ],
+  "bytes": 11248,
+  "file": "props/window_leaf.glb",
+  "night": true,
+  "parts": [
+   "frame__wood",
+   "iron__metal"
+  ],
+  "pieces": [
+   "frame",
+   "iron"
+  ],
+  "place": [
+   {
+    "code": "J8",
+    "room": "paintings",
+    "rot": 180.0,
+    "x": 58.76,
+    "y": 1.262,
+    "z": 39.904
+   }
+  ],
+  "quads": 64,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room paintings --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/paintings.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "da5e2a72ec873ee1270dca02329e80bef9325b0e5ed0e386aae26dde3d2f0af1",
+  "stand_ins": []
  }
 }
