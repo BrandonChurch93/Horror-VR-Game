@@ -139198,1422 +139198,6 @@
   },
   {
    "kind": "buttons",
-   "id": "J7-door-dark-1m",
-   "setting": "desktop",
-   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J7",
-     "at": 52.75,
-     "searchSaid": 52.75
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 77,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.37,
-       23.2
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 7006,
-    "wanted": "3503 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      58.194,
-      22.9
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 3,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.19,
-      22.9
-     ],
-     "eye": 1.62,
-     "pitch": -0.636,
-     "metresFromTheEyesToThePart": 1.24,
-     "eyesAt": [
-      58.194,
-      1.62,
-      22.9
-     ],
-     "partAt": [
-      59.194,
-      0.882,
-      22.9
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1133,
-     "box": [
-      0.542,
-      0.137,
-      0.688,
-      0.259
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 26.8,
-     "behindIt": 29.7,
-     "pictures": [
-      "out/play/buttons-J7-door-1m-off.png",
-      "out/play/buttons-J7-door-1m-off-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      58.5,
-      23.2
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 3,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.5,
-      23.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.773,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      58.5,
-      1.62,
-      23.2
-     ],
-     "partAt": [
-      59.194,
-      0.882,
-      22.9
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 4225,
-     "box": [
-      0.575,
-      0.052,
-      0.806,
-      0.126
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 24.3,
-     "behindIt": 27,
-     "pictures": [
-      "out/play/buttons-J7-door-stand-off.png",
-      "out/play/buttons-J7-door-stand-off-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 7727,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the door of the open case yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_door for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (0 pixels over 12 of 255, differing by 0 in the mean; wanted 3503 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "5ad38e2"
-  },
-  {
-   "kind": "buttons",
-   "id": "J7-door-lit-1m",
-   "setting": "desktop",
-   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J7",
-     "at": 52.75,
-     "searchSaid": 52.75
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 77,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.37,
-       23.2
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 7006,
-    "wanted": "3503 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "2419 pixels over 12 of 255, differing by 20.2 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      58.194,
-      22.9
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 3,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.19,
-      22.9
-     ],
-     "eye": 1.62,
-     "pitch": -0.636,
-     "metresFromTheEyesToThePart": 1.24,
-     "eyesAt": [
-      58.194,
-      1.62,
-      22.9
-     ],
-     "partAt": [
-      59.194,
-      0.882,
-      22.9
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 7006,
-     "box": [
-      0.474,
-      0.137,
-      0.693,
-      0.498
-     ],
-     "pixelsOver12": 2419,
-     "meanDifferenceOfThose": 20.2,
-     "greatestDifference": 48.5,
-     "pixels16OrMore": 1717,
-     "itsBrightness": 26.3,
-     "behindIt": 19,
-     "pictures": [
-      "out/play/buttons-J7-door-1m-on.png",
-      "out/play/buttons-J7-door-1m-on-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      58.5,
-      23.2
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 3,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.5,
-      23.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.773,
-     "metresFromTheEyesToThePart": 1.06,
-     "eyesAt": [
-      58.5,
-      1.62,
-      23.2
-     ],
-     "partAt": [
-      59.194,
-      0.882,
-      22.9
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 7727,
-     "box": [
-      0.475,
-      0.054,
-      0.806,
-      0.617
-     ],
-     "pixelsOver12": 432,
-     "meanDifferenceOfThose": 15.8,
-     "greatestDifference": 23.1,
-     "pixels16OrMore": 198,
-     "itsBrightness": 20.4,
-     "behindIt": 19.8,
-     "pictures": [
-      "out/play/buttons-J7-door-stand-on.png",
-      "out/play/buttons-J7-door-stand-on-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 7727,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the door of the open case yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_door for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (2419 pixels over 12 of 255, differing by 20.2 in the mean; wanted 3503 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "5ad38e2"
-  },
-  {
-   "kind": "buttons",
-   "id": "J7-key-dark-1m",
-   "setting": "desktop",
-   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J7",
-     "at": 52.75,
-     "searchSaid": 52.75
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 77,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.37,
-       23.2
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 24,
-    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      58.2,
-      23.545
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.2,
-      23.55
-     ],
-     "eye": 1.62,
-     "pitch": -0.354,
-     "metresFromTheEyesToThePart": 1.07,
-     "eyesAt": [
-      58.2,
-      1.62,
-      23.545
-     ],
-     "partAt": [
-      59.2,
-      1.25,
-      23.545
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 50.9
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J7-key-1m-off.png",
-      "out/play/buttons-J7-key-1m-off-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      58.5,
-      23.2
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.5,
-      23.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.443,
-     "metresFromTheEyesToThePart": 0.86,
-     "eyesAt": [
-      58.5,
-      1.62,
-      23.2
-     ],
-     "partAt": [
-      59.2,
-      1.25,
-      23.545
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J7-key-stand-off.png",
-      "out/play/buttons-J7-key-stand-off-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 36,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the key of the case door yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_key for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (0 pixels over 12 of 255, differing by 0 in the mean; wanted 12 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "5ad38e2"
-  },
-  {
-   "kind": "buttons",
-   "id": "J7-key-lit-1m",
-   "setting": "desktop",
-   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 5,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J7",
-     "at": 52.75,
-     "searchSaid": 52.75
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 77,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.37,
-       23.2
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 24,
-    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "15 pixels over 12 of 255, differing by 24.5 in the mean",
-    "madeOut": true,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      58.2,
-      23.545
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.2,
-      23.55
-     ],
-     "eye": 1.62,
-     "pitch": -0.354,
-     "metresFromTheEyesToThePart": 1.07,
-     "eyesAt": [
-      58.2,
-      1.62,
-      23.545
-     ],
-     "partAt": [
-      59.2,
-      1.25,
-      23.545
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 50.9
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 24,
-     "box": [
-      0.498,
-      0.494,
-      0.501,
-      0.515
-     ],
-     "pixelsOver12": 15,
-     "meanDifferenceOfThose": 24.5,
-     "greatestDifference": 53.9,
-     "pixels16OrMore": 12,
-     "itsBrightness": 68.6,
-     "behindIt": 57.1,
-     "pictures": [
-      "out/play/buttons-J7-key-1m-on.png",
-      "out/play/buttons-J7-key-1m-on-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      58.5,
-      23.2
-     ],
-     "free": true,
-     "room": "antiq",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 54.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "antiq",
-         "hall",
-         "paintings"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "player": [
-      58.5,
-      23.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.443,
-     "metresFromTheEyesToThePart": 0.86,
-     "eyesAt": [
-      58.5,
-      1.62,
-      23.2
-     ],
-     "partAt": [
-      59.2,
-      1.25,
-      23.545
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 51.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 36,
-     "box": [
-      0.5,
-      0.493,
-      0.507,
-      0.519
-     ],
-     "pixelsOver12": 19,
-     "meanDifferenceOfThose": 29.1,
-     "greatestDifference": 54.1,
-     "pixels16OrMore": 11,
-     "itsBrightness": 39.9,
-     "behindIt": 25.2,
-     "pictures": [
-      "out/play/buttons-J7-key-stand-on.png",
-      "out/play/buttons-J7-key-stand-on-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 36,
-     "madeOut": true
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the key of the case door yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_key for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: made out (15 pixels over 12 of 255, differing by 24.5 in the mean; wanted 12 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "5ad38e2"
-  },
-  {
-   "kind": "buttons",
-   "id": "J12-handle-dark-1m",
-   "setting": "desktop",
-   "what": "J12, Restrooms, desktop setting: the fault on (A tap is left running), flashlight off, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 33,
-    "stoodFor": "the Plant room breaker (J1)",
-    "starts": {
-     "fault": "J12",
-     "at": 33,
-     "searchSaid": 33
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 86,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.25,
-       35.7
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": true
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 87,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.37,
-       35.7
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": true
-     }
-    ],
-    "itsOwnPixels": 0,
-    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      37.9,
-      36.225
-     ],
-     "free": true,
-     "room": "rest",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 34.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "rest",
-       "lobby"
-      ],
-      "pull": []
-     },
-     "faultsBroken": [
-      "J12"
-     ],
-     "player": [
-      37.9,
-      36.23
-     ],
-     "eye": 1.62,
-     "pitch": -0.674,
-     "metresFromTheEyesToThePart": 1.28,
-     "eyesAt": [
-      37.9,
-      1.62,
-      36.225
-     ],
-     "partAt": [
-      37.9,
-      0.822,
-      35.225
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "armour",
-       "metres": 29.2
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J12-handle-1m-off.png",
-      "out/play/buttons-J12-handle-1m-off-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      37.9,
-      36.3
-     ],
-     "free": true,
-     "room": "rest",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 34.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "rest",
-       "lobby"
-      ],
-      "pull": []
-     },
-     "faultsBroken": [
-      "J12"
-     ],
-     "player": [
-      37.9,
-      36.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.639,
-     "metresFromTheEyesToThePart": 1.34,
-     "eyesAt": [
-      37.9,
-      1.62,
-      36.3
-     ],
-     "partAt": [
-      37.9,
-      0.822,
-      35.225
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "armour",
-       "metres": 29.3
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J12-handle-stand-off.png",
-      "out/play/buttons-J12-handle-stand-off-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 0,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the handle of the tap yet: the list of rooms the game loads (data/rooms.json) has no move with the body tap_handle for J12, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check no pixel of the picture changes: a box of the night (night things: boxes, copy 86) of 0.34 by 0.44 by 0.34 m at 37.9, 1.25, 35.7 and a box of the night (night things: boxes, copy 87) of 0.36 by 0.1 by 0.36 m at 37.9, 1.37, 35.7 stand between the eyes and the part.",
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
-   "id": "J12-handle-lit-1m",
-   "setting": "desktop",
-   "what": "J12, Restrooms, desktop setting: the fault on (A tap is left running), flashlight on, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
-   "measured": {
-    "seed": 33,
-    "stoodFor": "the Plant room breaker (J1)",
-    "starts": {
-     "fault": "J12",
-     "at": 33,
-     "searchSaid": 33
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 86,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.25,
-       35.7
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": true
-     },
-     {
-      "mesh": "night things: boxes",
-      "copy": 87,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.37,
-       35.7
-      ],
-      "size": [
-       0.36,
-       0.1,
-       0.36
-      ],
-      "betweenTheEyesAndThePart": true
-     }
-    ],
-    "itsOwnPixels": 0,
-    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
-    "at1m": {
-     "stand": [
-      37.9,
-      36.225
-     ],
-     "free": true,
-     "room": "rest",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 35,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "rest",
-       "lobby"
-      ],
-      "pull": []
-     },
-     "faultsBroken": [
-      "J12"
-     ],
-     "player": [
-      37.9,
-      36.23
-     ],
-     "eye": 1.62,
-     "pitch": -0.674,
-     "metresFromTheEyesToThePart": 1.28,
-     "eyesAt": [
-      37.9,
-      1.62,
-      36.225
-     ],
-     "partAt": [
-      37.9,
-      0.822,
-      35.225
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "armour",
-       "metres": 29.4
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J12-handle-1m-on.png",
-      "out/play/buttons-J12-handle-1m-on-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      37.9,
-      36.3
-     ],
-     "free": true,
-     "room": "rest",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 35,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [
-       "rest",
-       "lobby"
-      ],
-      "pull": []
-     },
-     "faultsBroken": [
-      "J12"
-     ],
-     "player": [
-      37.9,
-      36.3
-     ],
-     "eye": 1.62,
-     "pitch": -0.639,
-     "metresFromTheEyesToThePart": 1.34,
-     "eyesAt": [
-      37.9,
-      1.62,
-      36.3
-     ],
-     "partAt": [
-      37.9,
-      0.822,
-      35.225
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "armour",
-       "metres": 29.4
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
-     "pictures": [
-      "out/play/buttons-J12-handle-stand-on.png",
-      "out/play/buttons-J12-handle-stand-on-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 0,
-     "madeOut": false
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "why": "the game cannot reach the handle of the tap yet: the list of rooms the game loads (data/rooms.json) has no move with the body tap_handle for J12, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check no pixel of the picture changes: a box of the night (night things: boxes, copy 86) of 0.34 by 0.44 by 0.34 m at 37.9, 1.25, 35.7 and a box of the night (night things: boxes, copy 87) of 0.36 by 0.1 by 0.36 m at 37.9, 1.37, 35.7 stand between the eyes and the part.",
-   "commit": "6497669"
-  },
-  {
-   "kind": "buttons",
    "id": "J6-key1-dark-1m",
    "setting": "quest",
    "what": "J6, Armour hall, quest setting: the fault on (The motion sensor keeps tripping), flashlight off, the room as the night leaves it, the player 1 m in front of the key \"1\" of the reset panel, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
@@ -142783,9 +141367,9 @@
   {
    "kind": "buttons",
    "id": "J7-door-dark-1m",
-   "setting": "quest",
-   "what": "J7, Antiquities, quest setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "setting": "desktop",
+   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "FAIL",
    "measured": {
     "seed": 5,
     "stoodFor": "the start desk",
@@ -142799,48 +141383,31 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
      {
       "mesh": "night things: boxes",
       "copy": 77,
       "drawn": true,
       "at": [
-       59.2,
+       59.19,
        1.37,
-       23.2
+       23.55
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
       "betweenTheEyesAndThePart": false
      }
     ],
-    "itsOwnPixels": 7319,
-    "wanted": "3660 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "itsOwnPixels": 12121,
+    "wanted": "6061 pixels or more over 12 of 255, differing by 16 or more in the mean",
     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
     "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
     "at1m": {
      "stand": [
       58.194,
@@ -142850,8 +141417,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 3,
      "picturesWaited": [
       3,
@@ -142910,19 +141476,1335 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1375,
+     "pixelsOver2": 281,
      "box": [
-      0.539,
-      0.137,
-      0.689,
-      0.256
+      0.406,
+      0.061,
+      0.469,
+      0.8
      ],
      "pixelsOver12": 0,
      "meanDifferenceOfThose": 0,
      "greatestDifference": 0,
      "pixels16OrMore": 0,
-     "itsBrightness": 30.8,
-     "behindIt": 34.3,
+     "itsBrightness": 6.3,
+     "behindIt": 9.3,
+     "pictures": [
+      "out/play/buttons-J7-door-1m-off.png",
+      "out/play/buttons-J7-door-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      58.5,
+      23.2
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 3,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.5,
+      23.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.773,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      58.5,
+      1.62,
+      23.2
+     ],
+     "partAt": [
+      59.194,
+      0.882,
+      22.9
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 25245,
+     "box": [
+      0,
+      0,
+      0.417,
+      0.82
+     ],
+     "pixelsOver12": 1,
+     "meanDifferenceOfThose": 12,
+     "greatestDifference": 12,
+     "pixels16OrMore": 0,
+     "itsBrightness": 5.5,
+     "behindIt": 9.6,
+     "pictures": [
+      "out/play/buttons-J7-door-stand-off.png",
+      "out/play/buttons-J7-door-stand-off-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 30565,
+     "madeOut": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J7-door-lit-1m",
+   "setting": "desktop",
+   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "FAIL",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J7",
+     "at": 52.75,
+     "searchSaid": 52.75
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 77,
+      "drawn": true,
+      "at": [
+       59.19,
+       1.37,
+       23.55
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 12121,
+    "wanted": "6061 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "3135 pixels over 12 of 255, differing by 19.4 in the mean",
+    "madeOut": false,
+    "at1m": {
+     "stand": [
+      58.194,
+      22.9
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 3,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.19,
+      22.9
+     ],
+     "eye": 1.62,
+     "pitch": -0.636,
+     "metresFromTheEyesToThePart": 1.24,
+     "eyesAt": [
+      58.194,
+      1.62,
+      22.9
+     ],
+     "partAt": [
+      59.194,
+      0.882,
+      22.9
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 12121,
+     "box": [
+      0.378,
+      0.048,
+      0.509,
+      0.8
+     ],
+     "pixelsOver12": 3135,
+     "meanDifferenceOfThose": 19.4,
+     "greatestDifference": 61.6,
+     "pixels16OrMore": 1613,
+     "itsBrightness": 12.1,
+     "behindIt": 19.6,
+     "pictures": [
+      "out/play/buttons-J7-door-1m-on.png",
+      "out/play/buttons-J7-door-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      58.5,
+      23.2
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 3,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.5,
+      23.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.773,
+     "metresFromTheEyesToThePart": 1.06,
+     "eyesAt": [
+      58.5,
+      1.62,
+      23.2
+     ],
+     "partAt": [
+      59.194,
+      0.882,
+      22.9
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 30565,
+     "box": [
+      0,
+      0,
+      0.509,
+      0.806
+     ],
+     "pixelsOver12": 810,
+     "meanDifferenceOfThose": 22.7,
+     "greatestDifference": 48,
+     "pixels16OrMore": 531,
+     "itsBrightness": 7.1,
+     "behindIt": 11,
+     "pictures": [
+      "out/play/buttons-J7-door-stand-on.png",
+      "out/play/buttons-J7-door-stand-on-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 30565,
+     "madeOut": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J7-key-dark-1m",
+   "setting": "desktop",
+   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "FAIL",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J7",
+     "at": 52.75,
+     "searchSaid": 52.75
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 77,
+      "drawn": true,
+      "at": [
+       59.19,
+       1.37,
+       23.55
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 24,
+    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+    "madeOut": false,
+    "at1m": {
+     "stand": [
+      58.2,
+      23.545
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.2,
+      23.55
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      58.2,
+      1.62,
+      23.545
+     ],
+     "partAt": [
+      59.2,
+      1.25,
+      23.545
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 50.9
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J7-key-1m-off.png",
+      "out/play/buttons-J7-key-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      58.5,
+      23.2
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.5,
+      23.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.443,
+     "metresFromTheEyesToThePart": 0.86,
+     "eyesAt": [
+      58.5,
+      1.62,
+      23.2
+     ],
+     "partAt": [
+      59.2,
+      1.25,
+      23.545
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 0,
+     "box": null,
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": null,
+     "behindIt": null,
+     "pictures": [
+      "out/play/buttons-J7-key-stand-off.png",
+      "out/play/buttons-J7-key-stand-off-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 37,
+     "madeOut": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J7-key-lit-1m",
+   "setting": "desktop",
+   "what": "J7, Antiquities, desktop setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J7",
+     "at": 52.75,
+     "searchSaid": 52.75
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 77,
+      "drawn": true,
+      "at": [
+       59.19,
+       1.37,
+       23.55
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 24,
+    "wanted": "12 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "15 pixels over 12 of 255, differing by 24.5 in the mean",
+    "madeOut": true,
+    "at1m": {
+     "stand": [
+      58.2,
+      23.545
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.2,
+      23.55
+     ],
+     "eye": 1.62,
+     "pitch": -0.354,
+     "metresFromTheEyesToThePart": 1.07,
+     "eyesAt": [
+      58.2,
+      1.62,
+      23.545
+     ],
+     "partAt": [
+      59.2,
+      1.25,
+      23.545
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 50.9
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 24,
+     "box": [
+      0.498,
+      0.494,
+      0.501,
+      0.515
+     ],
+     "pixelsOver12": 15,
+     "meanDifferenceOfThose": 24.5,
+     "greatestDifference": 53.9,
+     "pixels16OrMore": 12,
+     "itsBrightness": 68.6,
+     "behindIt": 57.1,
+     "pictures": [
+      "out/play/buttons-J7-key-1m-on.png",
+      "out/play/buttons-J7-key-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      58.5,
+      23.2
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.5,
+      23.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.443,
+     "metresFromTheEyesToThePart": 0.86,
+     "eyesAt": [
+      58.5,
+      1.62,
+      23.2
+     ],
+     "partAt": [
+      59.2,
+      1.25,
+      23.545
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 37,
+     "box": [
+      0.5,
+      0.493,
+      0.507,
+      0.519
+     ],
+     "pixelsOver12": 19,
+     "meanDifferenceOfThose": 29.1,
+     "greatestDifference": 54.3,
+     "pixels16OrMore": 11,
+     "itsBrightness": 39.1,
+     "behindIt": 24.8,
+     "pictures": [
+      "out/play/buttons-J7-key-stand-on.png",
+      "out/play/buttons-J7-key-stand-on-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 37,
+     "madeOut": true
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J12-handle-dark-1m",
+   "setting": "desktop",
+   "what": "J12, Restrooms, desktop setting: the fault on (A tap is left running), flashlight off, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "FAIL",
+   "measured": {
+    "seed": 33,
+    "stoodFor": "the Plant room breaker (J1)",
+    "starts": {
+     "fault": "J12",
+     "at": 33,
+     "searchSaid": 33
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 87,
+      "drawn": true,
+      "at": [
+       37.9,
+       0.95,
+       35.16
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 186,
+    "wanted": "93 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "2 pixels over 12 of 255, differing by 12.4 in the mean",
+    "madeOut": false,
+    "at1m": {
+     "stand": [
+      37.9,
+      36.225
+     ],
+     "free": true,
+     "room": "rest",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 34.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "rest",
+       "lobby"
+      ],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J12"
+     ],
+     "player": [
+      37.9,
+      36.23
+     ],
+     "eye": 1.62,
+     "pitch": -0.674,
+     "metresFromTheEyesToThePart": 1.28,
+     "eyesAt": [
+      37.9,
+      1.62,
+      36.225
+     ],
+     "partAt": [
+      37.9,
+      0.822,
+      35.225
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "armour",
+       "metres": 29.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 53,
+     "box": [
+      0.497,
+      0.485,
+      0.503,
+      0.519
+     ],
+     "pixelsOver12": 2,
+     "meanDifferenceOfThose": 12.4,
+     "greatestDifference": 12.7,
+     "pixels16OrMore": 0,
+     "itsBrightness": 11,
+     "behindIt": 15.8,
+     "pictures": [
+      "out/play/buttons-J12-handle-1m-off.png",
+      "out/play/buttons-J12-handle-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      37.9,
+      36.3
+     ],
+     "free": true,
+     "room": "rest",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 34.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "rest",
+       "lobby"
+      ],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J12"
+     ],
+     "player": [
+      37.9,
+      36.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.639,
+     "metresFromTheEyesToThePart": 1.34,
+     "eyesAt": [
+      37.9,
+      1.62,
+      36.3
+     ],
+     "partAt": [
+      37.9,
+      0.822,
+      35.225
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "armour",
+       "metres": 29.3
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 46,
+     "box": [
+      0.497,
+      0.487,
+      0.503,
+      0.517
+     ],
+     "pixelsOver12": 1,
+     "meanDifferenceOfThose": 12.4,
+     "greatestDifference": 12.4,
+     "pixels16OrMore": 0,
+     "itsBrightness": 9.9,
+     "behindIt": 14.9,
+     "pictures": [
+      "out/play/buttons-J12-handle-stand-off.png",
+      "out/play/buttons-J12-handle-stand-off-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 173,
+     "madeOut": false
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J12-handle-lit-1m",
+   "setting": "desktop",
+   "what": "J12, Restrooms, desktop setting: the fault on (A tap is left running), flashlight on, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "PASS",
+   "measured": {
+    "seed": 33,
+    "stoodFor": "the Plant room breaker (J1)",
+    "starts": {
+     "fault": "J12",
+     "at": 33,
+     "searchSaid": 33
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 87,
+      "drawn": true,
+      "at": [
+       37.9,
+       0.95,
+       35.16
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 186,
+    "wanted": "93 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "147 pixels over 12 of 255, differing by 65.3 in the mean",
+    "madeOut": true,
+    "at1m": {
+     "stand": [
+      37.9,
+      36.225
+     ],
+     "free": true,
+     "room": "rest",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 35,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "rest",
+       "lobby"
+      ],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J12"
+     ],
+     "player": [
+      37.9,
+      36.23
+     ],
+     "eye": 1.62,
+     "pitch": -0.674,
+     "metresFromTheEyesToThePart": 1.28,
+     "eyesAt": [
+      37.9,
+      1.62,
+      36.225
+     ],
+     "partAt": [
+      37.9,
+      0.822,
+      35.225
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "armour",
+       "metres": 29.4
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 186,
+     "box": [
+      0.491,
+      0.476,
+      0.503,
+      0.522
+     ],
+     "pixelsOver12": 147,
+     "meanDifferenceOfThose": 65.3,
+     "greatestDifference": 124.1,
+     "pixels16OrMore": 131,
+     "itsBrightness": 53.1,
+     "behindIt": 99.4,
+     "pictures": [
+      "out/play/buttons-J12-handle-1m-on.png",
+      "out/play/buttons-J12-handle-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      37.9,
+      36.3
+     ],
+     "free": true,
+     "room": "rest",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 35,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [
+       "rest",
+       "lobby"
+      ],
+      "pull": []
+     },
+     "faultsBroken": [
+      "J12"
+     ],
+     "player": [
+      37.9,
+      36.3
+     ],
+     "eye": 1.62,
+     "pitch": -0.639,
+     "metresFromTheEyesToThePart": 1.34,
+     "eyesAt": [
+      37.9,
+      1.62,
+      36.3
+     ],
+     "partAt": [
+      37.9,
+      0.822,
+      35.225
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "armour",
+       "metres": 29.4
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 173,
+     "box": [
+      0.491,
+      0.478,
+      0.503,
+      0.52
+     ],
+     "pixelsOver12": 133,
+     "meanDifferenceOfThose": 68.5,
+     "greatestDifference": 131.2,
+     "pixels16OrMore": 122,
+     "itsBrightness": 57.5,
+     "behindIt": 103.5,
+     "pictures": [
+      "out/play/buttons-J12-handle-stand-on.png",
+      "out/play/buttons-J12-handle-stand-on-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 173,
+     "madeOut": true
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "8bab7b6"
+  },
+  {
+   "kind": "buttons",
+   "id": "J7-door-dark-1m",
+   "setting": "quest",
+   "what": "J7, Antiquities, quest setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
+   "result": "FAIL",
+   "measured": {
+    "seed": 5,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J7",
+     "at": 52.75,
+     "searchSaid": 52.75
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 77,
+      "drawn": true,
+      "at": [
+       59.19,
+       1.37,
+       23.55
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 11727,
+    "wanted": "5864 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+    "madeOut": false,
+    "at1m": {
+     "stand": [
+      58.194,
+      22.9
+     ],
+     "free": true,
+     "room": "antiq",
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 3,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 54.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "antiq",
+         "hall",
+         "paintings"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "player": [
+      58.19,
+      22.9
+     ],
+     "eye": 1.62,
+     "pitch": -0.636,
+     "metresFromTheEyesToThePart": 1.24,
+     "eyesAt": [
+      58.194,
+      1.62,
+      22.9
+     ],
+     "partAt": [
+      59.194,
+      0.882,
+      22.9
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 51
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 214,
+     "box": [
+      0.451,
+      0.759,
+      0.468,
+      0.796
+     ],
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": 5.1,
+     "behindIt": 8.7,
      "pictures": [
       "out/play/buttons-J7-door-1m-off-quest.png",
       "out/play/buttons-J7-door-1m-off-without-quest.png"
@@ -142938,8 +142820,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 3,
      "picturesWaited": [
       3,
@@ -142998,39 +142879,38 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 4317,
+     "pixelsOver2": 28022,
      "box": [
-      0.575,
-      0.052,
-      0.806,
-      0.126
+      0,
+      0,
+      0.417,
+      0.837
      ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
+     "pixelsOver12": 371,
+     "meanDifferenceOfThose": 12.6,
+     "greatestDifference": 13.4,
      "pixels16OrMore": 0,
-     "itsBrightness": 31.1,
-     "behindIt": 34.6,
+     "itsBrightness": 5.2,
+     "behindIt": 11.7,
      "pictures": [
       "out/play/buttons-J7-door-stand-off-quest.png",
       "out/play/buttons-J7-door-stand-off-without-quest.png"
      ],
      "fair": true,
-     "itsOwnPixels": 8020,
+     "itsOwnPixels": 32908,
      "madeOut": false
     },
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the door of the open case yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_door for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (0 pixels over 12 of 255, differing by 0 in the mean; wanted 3660 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   },
   {
    "kind": "buttons",
    "id": "J7-door-lit-1m",
    "setting": "quest",
    "what": "J7, Antiquities, quest setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the door of the open case, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "result": "FAIL",
    "measured": {
     "seed": 5,
     "stoodFor": "the start desk",
@@ -143044,48 +142924,31 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
      {
       "mesh": "night things: boxes",
       "copy": 77,
       "drawn": true,
       "at": [
-       59.2,
+       59.19,
        1.37,
-       23.2
+       23.55
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
       "betweenTheEyesAndThePart": false
      }
     ],
-    "itsOwnPixels": 7319,
-    "wanted": "3660 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "2211 pixels over 12 of 255, differing by 16.6 in the mean",
+    "itsOwnPixels": 11727,
+    "wanted": "5864 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "2364 pixels over 12 of 255, differing by 19.6 in the mean",
     "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
     "at1m": {
      "stand": [
       58.194,
@@ -143095,8 +142958,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 3,
      "picturesWaited": [
       3,
@@ -143155,19 +143017,19 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 7319,
+     "pixelsOver2": 11727,
      "box": [
-      0.474,
-      0.137,
-      0.692,
-      0.498
+      0.38,
+      0.263,
+      0.509,
+      0.8
      ],
-     "pixelsOver12": 2211,
-     "meanDifferenceOfThose": 16.6,
-     "greatestDifference": 50,
-     "pixels16OrMore": 827,
-     "itsBrightness": 23.5,
-     "behindIt": 17.7,
+     "pixelsOver12": 2364,
+     "meanDifferenceOfThose": 19.6,
+     "greatestDifference": 66.8,
+     "pixels16OrMore": 1281,
+     "itsBrightness": 10.8,
+     "behindIt": 17.3,
      "pictures": [
       "out/play/buttons-J7-door-1m-on-quest.png",
       "out/play/buttons-J7-door-1m-on-without-quest.png"
@@ -143183,8 +143045,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 3,
      "picturesWaited": [
       3,
@@ -143243,39 +143104,38 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 8020,
+     "pixelsOver2": 32908,
      "box": [
-      0.476,
-      0.052,
-      0.806,
-      0.617
+      0,
+      0,
+      0.509,
+      0.837
      ],
-     "pixelsOver12": 260,
-     "meanDifferenceOfThose": 13.4,
-     "greatestDifference": 19,
-     "pixels16OrMore": 19,
-     "itsBrightness": 23.2,
-     "behindIt": 22.9,
+     "pixelsOver12": 1099,
+     "meanDifferenceOfThose": 21.1,
+     "greatestDifference": 53.7,
+     "pixels16OrMore": 574,
+     "itsBrightness": 6.5,
+     "behindIt": 12.5,
      "pictures": [
       "out/play/buttons-J7-door-stand-on-quest.png",
       "out/play/buttons-J7-door-stand-on-without-quest.png"
      ],
      "fair": true,
-     "itsOwnPixels": 8020,
+     "itsOwnPixels": 32908,
      "madeOut": false
     },
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the door of the open case yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_door for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (2211 pixels over 12 of 255, differing by 16.6 in the mean; wanted 3660 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   },
   {
    "kind": "buttons",
    "id": "J7-key-dark-1m",
    "setting": "quest",
    "what": "J7, Antiquities, quest setting: the fault on (A case stands open, alarm chirping), flashlight off, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "result": "FAIL",
    "measured": {
     "seed": 5,
     "stoodFor": "the start desk",
@@ -143289,39 +143149,23 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
      {
       "mesh": "night things: boxes",
       "copy": 77,
       "drawn": true,
       "at": [
-       59.2,
+       59.19,
        1.37,
-       23.2
+       23.55
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
       "betweenTheEyesAndThePart": false
      }
@@ -143330,7 +143174,6 @@
     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
     "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
     "at1m": {
      "stand": [
       58.2,
@@ -143340,8 +143183,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143423,8 +143265,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143502,15 +143343,14 @@
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the key of the case door yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_key for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: NOT made out (0 pixels over 12 of 255, differing by 0 in the mean; wanted 13 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   },
   {
    "kind": "buttons",
    "id": "J7-key-lit-1m",
    "setting": "quest",
    "what": "J7, Antiquities, quest setting: the fault on (A case stands open, alarm chirping), flashlight on, the room as the night leaves it, the player 1 m in front of the key of the case door, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "result": "PASS",
    "measured": {
     "seed": 5,
     "stoodFor": "the start desk",
@@ -143524,39 +143364,23 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 76,
-      "drawn": true,
-      "at": [
-       59.2,
-       1.25,
-       23.2
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": false
-     },
      {
       "mesh": "night things: boxes",
       "copy": 77,
       "drawn": true,
       "at": [
-       59.2,
+       59.19,
        1.37,
-       23.2
+       23.55
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
       "betweenTheEyesAndThePart": false
      }
@@ -143565,7 +143389,6 @@
     "wanted": "13 pixels or more over 12 of 255, differing by 16 or more in the mean",
     "got": "15 pixels over 12 of 255, differing by 24.4 in the mean",
     "madeOut": true,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
     "at1m": {
      "stand": [
       58.2,
@@ -143575,8 +143398,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143663,8 +143485,7 @@
      "room": "antiq",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143747,15 +143568,14 @@
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the key of the case door yet: the list of rooms the game loads (data/rooms.json) has no move with the body case_key for J7, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check: made out (15 pixels over 12 of 255, differing by 24.4 in the mean; wanted 13 pixels or more over 12 of 255, differing by 16 or more in the mean).",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   },
   {
    "kind": "buttons",
    "id": "J12-handle-dark-1m",
    "setting": "quest",
    "what": "J12, Restrooms, quest setting: the fault on (A tap is left running), flashlight off, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "result": "FAIL",
    "measured": {
     "seed": 33,
     "stoodFor": "the Plant room breaker (J1)",
@@ -143769,48 +143589,31 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 86,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.25,
-       35.7
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": true
-     },
      {
       "mesh": "night things: boxes",
       "copy": 87,
       "drawn": true,
       "at": [
        37.9,
-       1.37,
-       35.7
+       0.95,
+       35.16
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
-      "betweenTheEyesAndThePart": true
+      "betweenTheEyesAndThePart": false
      }
     ],
-    "itsOwnPixels": 0,
-    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+    "itsOwnPixels": 200,
+    "wanted": "100 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "2 pixels over 12 of 255, differing by 13.8 in the mean",
     "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
     "at1m": {
      "stand": [
       37.9,
@@ -143820,8 +143623,7 @@
      "room": "rest",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143874,14 +143676,19 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
+     "pixelsOver2": 44,
+     "box": [
+      0.497,
+      0.487,
+      0.503,
+      0.519
+     ],
+     "pixelsOver12": 2,
+     "meanDifferenceOfThose": 13.8,
+     "greatestDifference": 13.8,
      "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
+     "itsBrightness": 6.4,
+     "behindIt": 12.1,
      "pictures": [
       "out/play/buttons-J12-handle-1m-off-quest.png",
       "out/play/buttons-J12-handle-1m-off-without-quest.png"
@@ -143897,8 +143704,7 @@
      "room": "rest",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -143951,34 +143757,38 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
+     "pixelsOver2": 40,
+     "box": [
+      0.497,
+      0.487,
+      0.503,
+      0.517
+     ],
+     "pixelsOver12": 2,
+     "meanDifferenceOfThose": 12.7,
+     "greatestDifference": 12.7,
      "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
+     "itsBrightness": 8.5,
+     "behindIt": 14.2,
      "pictures": [
       "out/play/buttons-J12-handle-stand-off-quest.png",
       "out/play/buttons-J12-handle-stand-off-without-quest.png"
      ],
      "fair": true,
-     "itsOwnPixels": 0,
+     "itsOwnPixels": 175,
      "madeOut": false
     },
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the handle of the tap yet: the list of rooms the game loads (data/rooms.json) has no move with the body tap_handle for J12, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check no pixel of the picture changes: a box of the night (night things: boxes, copy 86) of 0.34 by 0.44 by 0.34 m at 37.9, 1.25, 35.7 and a box of the night (night things: boxes, copy 87) of 0.36 by 0.1 by 0.36 m at 37.9, 1.37, 35.7 stand between the eyes and the part.",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   },
   {
    "kind": "buttons",
    "id": "J12-handle-lit-1m",
    "setting": "quest",
    "what": "J12, Restrooms, quest setting: the fault on (A tap is left running), flashlight on, the room as the night leaves it, the player 1 m in front of the handle of the tap, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean)",
-   "result": "NOT TESTED",
+   "result": "PASS",
    "measured": {
     "seed": 33,
     "stoodFor": "the Plant room breaker (J1)",
@@ -143992,48 +143802,31 @@
     "metres": 1,
     "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
     "picturesWaitedTimes": 1,
-    "drawnByTheGame": false,
+    "drawnByTheGame": true,
     "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": false,
+    "inTheListOfRoomsTheGameLoads": true,
     "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 86,
-      "drawn": true,
-      "at": [
-       37.9,
-       1.25,
-       35.7
-      ],
-      "size": [
-       0.34,
-       0.44,
-       0.34
-      ],
-      "betweenTheEyesAndThePart": true
-     },
      {
       "mesh": "night things: boxes",
       "copy": 87,
       "drawn": true,
       "at": [
        37.9,
-       1.37,
-       35.7
+       0.95,
+       35.16
       ],
       "size": [
-       0.36,
-       0.1,
-       0.36
+       0.12,
+       0.05,
+       0.01
       ],
-      "betweenTheEyesAndThePart": true
+      "betweenTheEyesAndThePart": false
      }
     ],
-    "itsOwnPixels": 0,
-    "wanted": "0 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "theNumbersAre": "a look: the game left the part out and the check switched it on for the pictures",
+    "itsOwnPixels": 200,
+    "wanted": "100 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "156 pixels over 12 of 255, differing by 67.8 in the mean",
+    "madeOut": true,
     "at1m": {
      "stand": [
       37.9,
@@ -144043,8 +143836,7 @@
      "room": "rest",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -144097,14 +143889,19 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
+     "pixelsOver2": 200,
+     "box": [
+      0.49,
+      0.476,
+      0.503,
+      0.524
+     ],
+     "pixelsOver12": 156,
+     "meanDifferenceOfThose": 67.8,
+     "greatestDifference": 136.2,
+     "pixels16OrMore": 145,
+     "itsBrightness": 50.2,
+     "behindIt": 98,
      "pictures": [
       "out/play/buttons-J12-handle-1m-on-quest.png",
       "out/play/buttons-J12-handle-1m-on-without-quest.png"
@@ -144120,8 +143917,7 @@
      "room": "rest",
      "put": true,
      "inTheScene": true,
-     "drawnByTheGame": false,
-     "switchedOnByTheCheck": 1,
+     "drawnByTheGame": true,
      "partsLeftOut": 2,
      "picturesWaited": [
       3,
@@ -144174,27 +143970,31 @@
       }
      ],
      "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 0,
-     "box": null,
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": null,
-     "behindIt": null,
+     "pixelsOver2": 175,
+     "box": [
+      0.491,
+      0.478,
+      0.503,
+      0.522
+     ],
+     "pixelsOver12": 140,
+     "meanDifferenceOfThose": 70.6,
+     "greatestDifference": 145,
+     "pixels16OrMore": 129,
+     "itsBrightness": 52.4,
+     "behindIt": 101.2,
      "pictures": [
       "out/play/buttons-J12-handle-stand-on-quest.png",
       "out/play/buttons-J12-handle-stand-on-without-quest.png"
      ],
      "fair": true,
-     "itsOwnPixels": 0,
-     "madeOut": false
+     "itsOwnPixels": 175,
+     "madeOut": true
     },
     "fair": true,
     "tries": 1
    },
-   "why": "the game cannot reach the handle of the tap yet: the list of rooms the game loads (data/rooms.json) has no move with the body tap_handle for J12, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. With the body switched on by the check no pixel of the picture changes: a box of the night (night things: boxes, copy 86) of 0.34 by 0.44 by 0.34 m at 37.9, 1.25, 35.7 and a box of the night (night things: boxes, copy 87) of 0.36 by 0.1 by 0.36 m at 37.9, 1.37, 35.7 stand between the eyes and the part.",
-   "commit": "6497669"
+   "commit": "8bab7b6"
   }
  ],
  "run": {
@@ -145318,10 +145118,10 @@
    "putSecondsAfterTheBreak": 1,
    "errors": [],
    "measure": "mine, not the kit's: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part's own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean",
-   "commit": "6497669",
-   "pass": 5,
-   "fail": 13,
-   "notTested": 2,
+   "commit": "8bab7b6",
+   "pass": 7,
+   "fail": 17,
+   "notTested": 0,
    "inPart": true
   },
   "buttons@quest": {
@@ -145333,10 +145133,10 @@
    "putSecondsAfterTheBreak": 1,
    "errors": [],
    "measure": "mine, not the kit's: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part's own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean",
-   "commit": "6497669",
-   "pass": 5,
-   "fail": 13,
-   "notTested": 2,
+   "commit": "8bab7b6",
+   "pass": 7,
+   "fail": 17,
+   "notTested": 0,
    "inPart": true
   }
  }
