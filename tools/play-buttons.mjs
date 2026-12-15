@@ -112,6 +112,9 @@ export async function run(ctx, opt = {}) {
   // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while
   // they pass). The brief's three tries of a failing line with the wait lengthened in steps, to tell a slow machine from a fault.
   const WAIT = opt.wait > 1 ? Math.round(opt.wait) : 1;
+  // `--put N` with `--to file`: a look with the clock stopped N s after the break in place of PUT (never a line of the record):
+  // a tell-tale that blinks is then seen at another instant of its blink.
+  const AFTER = Number.isFinite(opt.put) && opt.put > 0 ? opt.put : PUT;
   const results = await pool(jobs, opt.jobs ?? 3, async (code) => {
     const J = map.jobs.find((j) => j.code === code), F = FIRST[code], parts = PARTS.filter((p) => p.job === code && (want.includes(p.job) || want.includes(p.id)));
     const r = await tries(async (m) => {
@@ -127,7 +130,7 @@ export async function run(ctx, opt = {}) {
         const first = broke.faults.find((f) => f.brokeAt >= 0);
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt };
         if (first.code !== code) return { ok: false, ...o, error: `the first fault to break was ${first.code}, not ${code}` };
-        await C.toTime(round(broke.t + PUT));
+        await C.toTime(round(broke.t + AFTER));
         o.nightThings = await nightThings(P, [J.wx, J.wy]);
         // the two places: 1 m in front of the part, and the fault's own stand of the map
         const ux = J.x - J.wx, uz = J.y - J.wy, ul = Math.hypot(ux, uz);
@@ -216,6 +219,6 @@ export async function run(ctx, opt = {}) {
       console.log(`NOT TESTED  ${kind}/${id}  ${what}  ${why}  ${JSON.stringify(measured)}`);
     }
   }
-  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: PUT, errors: [...new Set(errors)].slice(0, 8),
+  return { lines: L.lines, run: { look: 'full, 960 by 540', nights: Object.fromEntries(jobs.map((c) => [c, FIRST[c].seed])), putSecondsAfterTheBreak: AFTER, errors: [...new Set(errors)].slice(0, 8),
     measure: 'mine, not the kit\'s: the picture as drawn and the same instant with the part left out are compared pixel by pixel by brightness (Rec. 709 weights); the part\'s own pixels are those that differ by more than 2 of 255 with the flashlight on; made out with the flashlight off: half of its own pixels or more differ by more than 12 of 255, and those differ by 16 or more in the mean' } };
 }
