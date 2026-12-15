@@ -10,6 +10,7 @@ import { makeSettings } from './settings.js';
 import { makeVeil } from './veil.js';
 import { makeHide } from './hide.js';
 import { makeFix } from './fix.js';
+import { makeWay } from './way.js';
 import { makeHeadsetProbe } from './probe.js';
 import { tick, share } from '../core/pace.js';
 import { XR, readOptions } from './numbers.js';
@@ -53,6 +54,8 @@ export function installXR(o) {
     return { dim: Number.isFinite(v.dim) ? v.dim : XR.hide.dim, band, upright: !!v.upright, fov: Number.isFinite(live.hand?.fov) ? live.hand.fov : 75 };
   } });
   const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
+  const way = makeWay({ scene, game: G, lookOut: (h) => hide.lookOut(h) });           // hiding by hand: the edge a hand takes at a spot, outside and inside
+  fix.useAt((b) => way.useWords(b, b.holding >= 0));
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   // The player's own settings, on a board at the title (settings.js; the lead's mail 249): how the view turns, the darkened edge,
   // the buzz, which hand holds the flashlight, seated or standing. Two of them need something done here when they change:
@@ -79,7 +82,7 @@ export function installXR(o) {
   // A cut: the game has moved the body (or the whole view) by itself. The picture goes black at once and comes up again.
   const cutNow = () => { cut = 1; n.cuts++; };
   const source = makeSource({
-    input, body, hands, fix,
+    input, body, hands, fix, way,
     // a night starts (or the headset came on in the middle of one): the head stands over the body, facing the way the body faces
     onStart() { const b = gb.state; body.place(b.x, b.z, b.yaw); cutNow(); n.started++; },
     // the game's own switch, the row "Flashlight off once hidden" of the tuning panel (config/rules.json, stage.hide.lightOff; R86)
@@ -126,7 +129,7 @@ export function installXR(o) {
     tierBefore = null;
     button.textContent = 'Enter VR';
     probe.stop();
-    veil.hide(); hide.hide(); fix.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); visibility(null);
+    veil.hide(); hide.hide(); fix.hide(); way.hide(); words.hide(); tune.close(); settings.end(); hands.reset(); visibility(null);
     body.seat(0); seatHead = null;
     // the flat game goes on from where the body stands, facing the way the head faced: the body is the game's own
     if (mine) { G.setSource(null); mine = false; }     // the keyboard and mouse again (R28)
@@ -312,6 +315,7 @@ export function installXR(o) {
       hands.rest(wish, handFloor());                         // (a step of this picture may have moved the rig)
       hands.frame(wish, true, { x: body.state.head.x, y: body.state.head.y, z: body.state.head.z, q: _hq });
       fix.frame({ presenting: true, dt, at: [body.state.hx, body.state.hz] });                   // the piece a hand moves, as far as the game has counted
+      way.frame({ presenting: ph === 'night', dt, head: [body.state.hx, body.state.hz], b: gb.state });   // the edge of a hiding spot, as far as the hand has moved it
       flashlight(v);
       const b = body.state, w = pageWords();
       // the tuning panel: while it is up it has the left hand (input.js), and the other boards make way for it
@@ -460,7 +464,7 @@ export function installXR(o) {
       pace: { share: share(), asked: pace.asked, asks: pace.asks, ticks: pace.ticks, can: pace.can, eyes: session.presenting ? renderer.xr.getCamera().cameras.map((e) => [e.viewport.z, e.viewport.w]) : [] },
       probe: { ...probe.state },
       words: { ...words.state, at: words.where() },
-      fix: fix.state(),
+      fix: fix.state(), way: way.state(),
       drawn: { ...drawn },
       tune: tune.report(),
       settings: { ...settings.report(), seat: { mode: XR.seat.mode, by: b.seat, head: seatHead }, light: XR.hands.light, mirrored: [hands.shapes.left.scale.x, hands.shapes.right.scale.x] },

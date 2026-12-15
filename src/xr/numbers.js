@@ -3,7 +3,7 @@
 // and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
-// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0  ?xrlight=left  ?xrseat=seated
+// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0  ?xrlight=left  ?xrseat=seated  ?xrway=0
 // What the player sets for himself (how the view turns, the darkened edge, the buzz, which hand holds the flashlight, seated or
 // standing) is on the settings board of the title (settings.js) and is kept in the browser from one visit to the next.
 // In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
@@ -287,6 +287,33 @@ export const XR = {
     eyes: 0.075,       // m: the eyes are taken to be this far apart for that (the wide end, so that it holds for anyone)
     near: 0.3,         // m: the tablet is never drawn nearer than this in front of the head
   },
+  way: {               // hiding by hand (way.js; the lead's mail 249 of Dec 14). The rules stay the night's: the game still sees its one
+                       // `use` at a spot. These numbers only say when the hand makes it. First values, chosen by the VR builder,
+                       // Dec 14, 2026. Whether a real hand finds the edge, outside and inside, is UNKNOWN until Brandon plays.
+                       // The places are stand-ins until each room's record gives what a hand takes at its spots (R302).
+    on: true,          // off (?xrway=0): the left trigger with the hand at the spot gets in, and the trigger alone gets out, as before xr-38
+    in: 0.45,          // m from the spot's way in, toward the spot: where the edge stands. MEASURED on data/map.json, Dec 14: at 21 of
+                       // the 23 spots the face of the piece the spot is in is 0.5 m from the way in on that line; the edge stands 5 cm out of it
+    high: 1.05,        // m over the floor: the edge of a spot one stands in
+    least: 0.4,        // m over the floor: no edge outside stands lower (a spot one gets under)
+    hem: 0.2,          // m under the spot's eye: the edge of a spot one gets under whose roof the map does not give
+    aside: 0.18,       // m: the edge of a shut spot stands this far to the side of the hand that uses, off the middle line; a leaf or a
+                       // cloth is twice this wide
+    grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
+    pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
+    hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
+    back: 0.4,         // s: an edge let go before the end falls shut again in this time
+    seen: 4,           // m on the map: walking, the edge of the nearest spot within this is drawn (one spot at a time)
+    leaf: { tall: 0.5, thick: 0.02 },      // m: the plain leaf or cloth
+    bar: { long: 0.24, thick: 0.035 },     // m: the bar a hand takes
+    inside: {          // the edge inside a spot, for getting out
+      far: 0.35,       // m in front of the spot's place, the way the eyes look out
+      under: 0.3,      // m under the spot's eye
+      aside: 0.15,     // m to the side of the hand that uses
+      least: 0.1,      // m over the height a resting hand is held to (`hide.handFloor`): no lower, so that a hand on the floor takes it
+      push: 0.15,      // m: how far it is pushed away from the body (shut) or drawn to the side (soft)
+    },
+  },
   tune: {              // the tuning panel on a board (tune.js)
     hold: 0.4,         // s: A and B held together this long bring the panel up, and take it away again
     width: 1.1, height: 0.825, far: 1.3, up: -0.1,   // m: the board; `far` in front of the head, `up` above the eyes
@@ -330,6 +357,7 @@ export function readOptions(search = (typeof location !== 'undefined' ? location
   if (p.get('xrlight') === 'left' || p.get('xrlight') === 'right') { XR.hands.light = p.get('xrlight'); asked.add('light'); }
   if (p.get('xrseat') === 'seated' || p.get('xrseat') === 'standing') { XR.seat.mode = p.get('xrseat'); asked.add('seat'); }
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
+  if (p.get('xrway') === '0') XR.way.on = false;
   if (p.get('xrhideeye') === '0') XR.hide.eye = false;
   if (p.get('xrprobeglide') === '1') XR.probe.glide = true;
   // the check's short walk only: a walk of a few pictures cannot hold a place for 200

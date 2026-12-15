@@ -424,7 +424,10 @@ export function makeFix({ scene, game }) {
   const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
   const over = (t) => (XR.hands.light !== 'left' ? t : String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet'));
   const words = { ...WORDS.headset };
-  for (const k of ['use', 'grab']) Object.defineProperty(words, k, { enumerable: true, get() { return over(WORDS.headset[k]); } });
+  // (`use` at a hiding spot and inside one: what the hand does there, way.js's own line, handed on by index.js with useAt())
+  let useAt = null;
+  Object.defineProperty(words, 'use', { enumerable: true, get() { return over(useAt?.(gb.state) ?? WORDS.headset.use); } });
+  Object.defineProperty(words, 'grab', { enumerable: true, get() { return over(WORDS.headset.grab); } });
   Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.map(over); } });
   Object.defineProperty(words, 'hold', { enumerable: true, get() { const p = claims(gb.state); return over(p ? holdOf(p) : WORDS.headset.hold); } });
   // for the check: every piece as it is now. `parts`: every part with its kind, the share its part ends at, its role and
@@ -442,5 +445,5 @@ export function makeFix({ scene, game }) {
       }];
     })),
   });
-  return { claims, step, holds, frame, hide, words, state, group, byHand: (code) => !!pieces[code] };
+  return { claims, step, holds, frame, hide, words, state, group, byHand: (code) => !!pieces[code], useAt(f) { useAt = f; } };
 }

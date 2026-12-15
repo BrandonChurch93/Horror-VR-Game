@@ -164,7 +164,7 @@ function tipOf(h) {
 }
 
 // fix: the faults a hand does itself (fix.js): for those the grip at the piece, and not the trigger, is the game's `use`
-export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
+export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) {
   const wish = input.wish;
   let asked = 0, last = null, thrown = null, owed = null;
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
@@ -196,11 +196,16 @@ export function makeSource({ input, body, hands, fix, onStart, lightOff }) {
       const hy = Math.sin(s.yaw / 2), hw = Math.cos(s.yaw / 2), turned = (q) => [hw * q[0] + hy * q[2], hw * q[1] + hy * q[3], hw * q[2] - hy * q[0], hw * q[3] - hy * q[1]];
       // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger; and the head (a handset is held to the ear)
       const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L)), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
-      const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full: b.holding >= 0, closedR: f.closedR, grabR: wish.grabR })
-        : (fix?.step(b, hs, {}), (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
+      // A hiding spot is got into and out of by the hand on its edge (way.js): the game's one `use` is the hand having done what
+      // the spot asks, and the trigger does nothing there. A hand that carries a thing takes the edge with its trigger. With no
+      // left hand in the picture the trigger does it as before.
+      // (way.step answers null where it has no say: no spot in front of the body or round it, or no left hand)
+      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab }) : null;
+      const use = byHand ? fix.step(b, hs, { closed: f.closed, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
+        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b)));
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
-        use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)), throw: false,
+        use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         hand: L ? place(L.grip) : null,
