@@ -121,6 +121,8 @@ export const XR = {
     in: 0.006,         // m: a button counts as pressed once the tip is this far past its face at rest
     through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)
     travel: 0.015,     // m: how far a button's cap goes in under the finger
+    ring: 0.0015,      // m: how thick the lit ring is that is drawn round the night's own button while the count is in it (R320: a
+                       // room's button has no light of its own; of two or four, the ring says which). A job's `ring` is its radius
     tip: [0, 0.032, -0.115],   // m: the end of the left hand's first finger, open, in the hand's own frame (to the right, up, back: hands.js draws it there)
                        // That is the stand-in's finger (the blocks, drawn until the gloves have come and if they do not come).
     tipGlove: [0.021, 0.032, -0.110],   // m: the same end on the glove (R336), open: 21 mm to the palm's side, 5 mm shorter. MEASURED from
@@ -131,15 +133,19 @@ export const XR = {
     ear: 0.25,         // m, in space: a handset is at the ear while the left grip is this near the middle of the head (the eyes'
                        // middle: a hand that holds a thing to the ear is about 0.1 to 0.15 m beside it). STATED, not measured on a person
     jobs: {            // the faults a hand does itself. Every other fault is the left trigger held within `hand.reach`, as before
-      J1: {            // "Open the panel and throw the big lever back up" (data/map.json): a lever on the front of the game's fault
-                       // box, which is 0.34 m deep with its middle on the wall, 1.25 m up (src/game/things.js). A plain shape of
-                       // mine, drawn in the headset only, until the lever is drawn for good by its owner
+      J1: {            // "Open the panel and throw the big lever back up" (data/map.json). (R320) The hand takes the room's own lever
+                       // (breaker_lever, room builder C) wherever the night poses it (game.things.grips()), and nothing of mine is
+                       // drawn there. These numbers are the plain lever of mine that stands in on a page that holds no such body
+                       // (?props=0, ?rooms=0): they are taken from the lever's line in the room's record (data/rooms.json, plant,
+                       // own_things J1, `move`: a turn about x from 100 to 0 degrees, the grip at 0, -0.2758, 0.2314 m) and from
+                       // where the night poses it (MEASURED with tools/xrfix.mjs, Dec 15: the handle 0.341 m from the wall at both
+                       // ends of its way, 0.974 and 1.526 m over the floor)
         kind: 'lever',
-        off: 0.19,     // m from the wall's face to the lever's hinge (2 cm in front of the box's front face)
-        height: 1.25,  // m over the floor: the hinge, at the middle of the box
-        arm: 0.2,      // m from the hinge to the middle of the handle
+        off: 0.11,     // m from the wall's face to the lever's hinge (0.341 m less the grip's 0.2314 m out from the hinge)
+        height: 1.25,  // m over the floor: the hinge (the middle between the handle's two ends)
+        arm: 0.36,     // m from the hinge to the middle of the handle (the grip is 0.2758 m under and 0.2314 m out from the hinge)
         from: -50,     // degrees over level: where the arm points when the breaker is out (down and out from the wall)
-        to: 50,        // degrees over level: where it points when it is thrown back up. The handle goes 0.31 m up between the two
+        to: 50,        // degrees over level: where it points when it is thrown back up. The handle goes 0.55 m up between the two
         bar: 0.12,     // m: the handle's width, across the hand
       },
       J5: {            // "Hold the hoist button until the door is down" (Loading dock). The room draws the hoist's button station itself, over
@@ -147,22 +153,26 @@ export const XR = {
                        // the station's face 0.09 m off the wall, its two buttons 4 cm in radius and 2.5 cm proud at 1.61 and 1.75 m). The
                        // room's buttons do not move: a cap of mine sits over the lower one (the door goes DOWN) and goes in under the finger
         kind: 'buttons', off: 0.145, height: 1.61, r: 0.044, deep: 0.03,
+        ring: 0.024,   // m: the room's own button (hoist_button) is 0.02 m in radius (MEASURED in public/props/hoist_button.glb, Dec 15), and 4 mm more
         list: [{ side: 0, up: 0, to: 1 }],
       },
       J10: {           // "Hold silence, then reset" (Lobby): two buttons side by side on the front of the night's fault box
                        // (0.17 m off the wall, 1.03 to 1.47 m up, the tell-tale band from 1.32 m): the left one, silence, for the
                        // fault's seconds but the last; the right one, reset, for the last
         kind: 'buttons', off: 0.2, height: 1.22, r: 0.03, deep: 0.03,
+        ring: 0.016,   // m: the room's own buttons (fire_silence, fire_reset) are 0.012 m in radius (MEASURED in their files, Dec 15), and 4 mm more
         list: [{ side: -0.07, up: 0, to: 0.8 }, { side: 0.07, up: 0, to: 1 }],
       },
       J11: {           // "Restart the recorder and wait for it to boot" (Security office): one button on the front of the night's box,
                        // held while it boots (the game wants the hold for all of the fault's seconds, by keys as well)
         kind: 'buttons', off: 0.2, height: 1.22, r: 0.035, deep: 0.03,
+        ring: 0.011,   // m: the room's own button (recorder_restart) is 0.007 m in radius (MEASURED in its file, Dec 15), and 4 mm more
         list: [{ side: 0, up: 0, to: 1 }],
       },
       J6: {            // "Key in the reset on the wall panel" (Armour hall): four keys, two by two, on the front of the night's box,
                        // pressed in turn (top left, top right, bottom left, bottom right), a quarter of the fault's seconds each
         kind: 'buttons', off: 0.2, height: 1.2, r: 0.026, deep: 0.03,
+        ring: 0.012,   // m: the room's own keys (reset_key_1, _5, _9, _enter) are 0.016 m square (MEASURED in their files, Dec 15): the ring goes just round one
         list: [{ side: -0.04, up: 0.04, to: 0.25 }, { side: 0.04, up: 0.04, to: 0.5 }, { side: -0.04, up: -0.04, to: 0.75 }, { side: 0.04, up: -0.04, to: 1 }],
       },
       J12: {           // "Turn the tap off" (Restrooms): a tap's head on the front of the night's fault box (0.17 m off the wall), turned a
@@ -317,6 +327,12 @@ export const XR = {
     hem: 0.2,          // m under the spot's eye: the edge of a spot one gets under whose roof the map does not give
     aside: 0.18,       // m: the edge of a shut spot stands this far to the side of the hand that uses, off the middle line; a leaf or a
                        // cloth is twice this wide
+    far: 1.0,          // m on the map: a place for the hand that a room's record gives (`grip` in `own_things`, R354) is taken only this
+                       // near the line between the spot and its way in: further off it is a slip of the record, and the stand-in
+                       // place stays. (The nine of rooms-b-41 are 0 to 0.2 m from that line: MEASURED on the records, Dec 15)
+    onLine: 0.05,      // m: a given place this near the spot's middle line counts as on it (the plain leaf or cloth then lies to
+                       // the side away from the hand that uses, as the stand-in's does); further off, it reaches from the place
+                       // toward the line, over the opening
     grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
     pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
     hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go

@@ -1,0 +1,20 @@
+Lead mail 432 to /root/night_builder, priority low. Sent by the lead as the line below, word for word, with the body attached (and: out/work/checks195-telllight.out and out/work/telllight-lead195.json). The tool answered delivered true; the clock read 08:00:09 AM MT just after the send.
+
+The line as sent:
+Lead mail 432, Dec 15, 7:59 AM MT. build is 27ce6f6 since 07:56:52 AM MT; night-44 is up. R368 is ruled: it is yours, by your first way (the tell light goes to the grip of the part in turn while a hand is at the fix), as a small piece after R369. Your tell light tool gave 10 of 11 in my run on the merged tree: its third line failed on the flashlight, and its line 9 tells that the lever is not made out in either half; two files are attached. One question on the held night. The whole text is in the attached file lead-432-night-builder.body. Answer with your next mail; your plan stands.
+
+The body as attached (lead-432-night-builder.body):
+Lead mail 432 to the night builder. Dec 15, 7:59 AM MT.
+
+1. The tip. build on GitHub is 27ce6f6 since 07:56:52 AM MT (chain195: rooms-c-31, night-44, play-66, play-67 on eebf156). night-44 is up. MEASURED by me: every check that counts passed, with the long list, since night-44 adds a line to config/rules.json: 600 of 600 nights, the human step, the rules in the browser; the own things check passed with the fields grip (R359) and light (R356).
+
+2. The ruling on R368 (you asked in your mail of 7:35 AM MT whose it is and which of the two ways): it is yours, by your first way. The one tell light of R356 goes to the grip of the part in turn while a hand is at the fix, for the faults whose parts move. Its strength by point c of my mail 417: the least that passes in both halves of the blink on both settings with 5 in 100 of the wanted pixels to spare, and no stronger, since dark comes first in the look. As a small piece after R369 (your night-46). No glow of the part itself is asked of the room builders now; it is asked for a single part only if the checker's rows for that part still fail after the light. The checker's run is the one that counts. The VR builder is told.
+
+3. Your tell light tool in my run, for you to look at with night-46, or before if it is a matter of minutes: tools/telllight.mjs with the tier quest on the tree of chain195 ended with exit 1: 10 of 11 checks, seed 14, fault J1, 3.5 minutes. Two files are attached: checks195-telllight.out (the lines of the tool) and telllight-lead195.json (its record); the eight pictures are under /home/user/workspace/horror-vr-game/out/work/telllight/.
+a. The failed line is the third (in the night before the fault, 1 m in front of the lever with the flashlight off, the light gives nothing). The light did give nothing (strength 0, kept under the floor, the pictures the same byte for byte, also with the strength at 1000), but the flashlight read as on at the held step 8, where the line asks it off. So it is the set-up of the check that failed, as far as the record shows. Why the flashlight was on I do not know.
+b. Line 9 passed because it only tells without the bar option. What it tells: the lever from 1 m with the flashlight off is NOT made out in either half: in the dark half 1725 pixels over the level where 2048 are wanted (4095 of its own), in the bright half 1960 where 2009 are wanted (4017 of its own), with the strength 1 and 2 at 59.48, 1.4, 2.32. The tree of my run holds play-66 (parts of 2 cm and more cast a shadow again); yours did not. Whether that is the cause is UNKNOWN.
+Asked: the tool leaves the flashlight off for its third line on the tip, and the strength is set by point c on the tip 27ce6f6. The hand-play checker measures the rows of the lever on this tip now; its rows decide.
+
+4. A question of mine, from the Play settings builder's mail of 7:33 AM MT (one dust speck in the beam changes one pixel between two pictures of a held night): does the time of the view (v.t, given to the dust at line 207 of src/main.js) or the aim of the flashlight still move in a held night? Answer with your next mail, no hurry.
+
+5. Your plan stands: the pass of the 23 hiding spots, then night-46.
