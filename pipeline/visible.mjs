@@ -14,8 +14,10 @@
 // Units, one bit each: every room, and every placed prop or cast by its own footprint.
 // A thing the night shows, leaves out and moves has no unit and goes with the room it is in (request R286), but for the
 // places named in PLACES (request R350, ruled Dec 15): the bodies of the night that stand at such a place, each of which
-// only ever moves a hand's breadth on its own spot (a key that is pressed 2 mm), share one unit, `place:<code>`, by
-// their footprints together. MEASURED before it: the four keys of the reset panel J6, 16 mm each on the Armour hall's
+// only ever moves a finger's breadth on its own spot (a key that is pressed 2 mm, and stands pressed for as long as the
+// night says), share one unit, `place:<code>`, by their footprints together. A footprint reaches RES (0.1 m) past the
+// body's box on every side, so the unit holds for a body that stands within SLACK (0.05 m, half of that) of where it
+// was placed and is not turned. MEASURED before it: the four keys of the reset panel J6, 16 mm each on the Armour hall's
 // west wall, were drawn from every cell that sees any part of the Armour hall, at one call each in the view and one in
 // the flashlight's shadow map: 12 of the 200 calls of a frame for two eyes at the worst place of the probe.
 // A body at such a place that is not where it was placed goes with its room again (src/world/visible.js).
@@ -38,6 +40,7 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const M = read('data/map.json'), PROPS = read('data/props.json'), STATUES = read('data/statues.json');
 const NX = 600, NZ = 400, RES = 0.1, CELL = 0.5, CX = M.W / CELL, CZ = M.H / CELL;
 const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0, GROUND = 0.5;
+const SLACK = 0.05;      // metres a body at a place of PLACES may stand from where it was placed and keep the place's unit
 const PLACES = ['J6'];   // places of the night whose bodies share a unit of their own (see above); the order is the order of their bits
 const block = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/sight.u8')));
 if (block.length !== NX * NZ) throw new Error('data/sight.u8 is not 600 x 400');
@@ -165,6 +168,7 @@ const out = {
   units: units.map((u) => u.name),
   // the bodies of the night that share the unit `place:<code>` while each stands where it was placed
   places: Object.fromEntries(places.map((q) => [q.code, q.spots.map((b) => b.name)])),
+  slack: SLACK,
   // each room's ceiling height: a part of a room that rises above it (a roof lantern, the sky over a skylight) can be seen
   // over walls from a room with a higher glass roof, and no floor plan says so: it is never left out
   ceil: Object.fromEntries(M.rooms.map((r) => [r.id, r.ceil])),
