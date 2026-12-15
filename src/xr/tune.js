@@ -24,7 +24,9 @@ import { XR } from './numbers.js';
 //   "Smooth turn, degrees a second", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
 //   A player in a headset cannot write `?xrturn=snap`, `?xrsnap=45`, `?xrturnspeed=120`, `?xredge=1` or `?xrbuzz=0` into the page's
 //   address, so they are here. They set the
-//   same numbers the address sets (numbers.js). A visit starts with smooth turn, no darkened edge and the buzz on.
+//   same numbers the address sets (numbers.js), and the same the settings board of the title sets (settings.js), which keeps
+//   them in the browser from one visit to the next whichever board changed them. A browser that has kept nothing starts with
+//   smooth turn, no darkened edge and the buzz on.
 //   The player does not walk while it is up (the stick is busy); turning, the flashlight and the night go on.
 //
 // The board is put down in front of the head when it comes up and then stays where it is in the world.
@@ -43,11 +45,11 @@ function readPanel(t) {
   if (typeof t.hideLightOff === 'function' && R.hideLightOff !== undefined) rows.push({ kind: 'check', label: () => bits.checks[2] || 'Flashlight off once hidden', get: (now) => now.hideLightOff, set: (v) => t.hideLightOff(v) });
   // the one switch that is the headset's own (R102): how the right stick turns. It is no rule of the game (the rules do not know
   // about VR), so it is not in `game.tuning`, not on the page's panel and not in the night's log: it sets XR.turn.mode
-  // (numbers.js), which input.js reads at every picture. It holds until the page is loaded again, as every row of the board does
+  // (numbers.js), which input.js reads at every picture. (Kept from one visit to the next by settings.js, as the other four of the headset's own are)
   rows.push({ kind: 'check', label: () => `Snap turn (the right stick turns in steps of ${XR.turn.snap} degrees)`, get: () => XR.turn.mode === 'snap', set: (v) => { XR.turn.mode = v ? 'snap' : 'smooth'; } });
   // three more of the headset's own (the rough comfort options): the size of one snap, the speed of the smooth turn and the
   // darkened edge. Like "Snap turn" they are no rule of the game, are not in `game.tuning`, not on the page's panel and not in
-  // the night's log, and hold until the page is loaded again. A number of the headset's own carries its own get, set, step and
+  // the night's log. A number of the headset's own carries its own get, set, step and
   // bounds (`own`), since `game.tuning` knows nothing of it. Whether any value of them is comfortable is UNKNOWN
   rows.push({ kind: 'number', own: OWN.snap, label: () => 'Snap step, degrees' });
   rows.push({ kind: 'number', own: OWN.smooth, label: () => 'Smooth turn, degrees a second' });

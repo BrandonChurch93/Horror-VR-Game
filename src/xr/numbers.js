@@ -3,7 +3,9 @@
 // and so are the body's width, the reach of a use and the speed of a throw (`hand`): the game's body decides those.
 // Nobody has worn a headset for any of this. Every number below is a first value from common practice in VR games,
 // and whether it is comfortable is UNKNOWN until Brandon plays. Change them here, or for one visit in the address:
-// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0
+// ?xrturn=snap  ?xrturnspeed=120  ?xrsnap=45  ?xredge=1  ?xrbuzz=0  ?xrhideeye=0  ?xrlight=left  ?xrseat=seated  ?xrway=0
+// What the player sets for himself (how the view turns, the darkened edge, the buzz, which hand holds the flashlight, seated or
+// standing) is on the settings board of the title (settings.js) and is kept in the browser from one visit to the next.
 // In the headset the same five are rows of the tuning board (tune.js): "Snap turn", "Smooth turn, degrees a second",
 // "Snap step, degrees", "Darkened edge while a stick moves the view" and "Buzz in the left hand when it reaches a thing".
 export const XR = {
@@ -56,6 +58,36 @@ export const XR = {
                        // First values. Whether it is felt at all, or is too much, is UNKNOWN: nobody on the build has a headset, and the
                        // emulated controller only says that it was asked
   },
+  hands: {             // which hand does what (the settings board of the title, settings.js; the lead's mail 249)
+    light: 'right',    // 'right' or 'left': the hand that holds the flashlight. The other hand takes, throws, uses and fixes, and
+                       // carries the tablet. Everywhere else in src/xr/ "the right hand" is the hand of the flashlight and "the
+                       // left hand" the hand that uses: with 'left' here input.js hands the two controllers over the other way
+                       // round (the trigger, the grip and the two face buttons of each; the sticks stay: left walks, right turns),
+                       // and hands.js draws each shape as its mirror picture. In the address: ?xrlight=left
+  },
+  torch: {             // the flashlight in the hand, the model itself (R325: the one copy of the kind torch, src/world/copies.js)
+    up: 0.150,         // m: the middle of its lens over its foot point (the tail cap), and
+    ahead: 0.050,      // m ahead of it. Not mine: the two numbers of that file's own note, kept here so that the lens stands
+                       // where the controller's pointing ray starts and the game's light leaves. If the model changes, they change there first
+  },
+  seat: {              // seated or standing (the settings board; the lead's mail 249)
+    mode: 'standing',  // 'standing': the eye is at the player's own height (1 unit is 1 metre), as it has been.
+                       // 'seated': the floor of the headset is raised once, under black, by what the head lacks to the rules' own
+                       // standing eye (config/rules.json, hand.eye: 1.62 m) at the moment the row is pressed, or at the first
+                       // picture of a visit that starts seated. After that the head moves the eye as it does standing. A stick
+                       // crouch lowers the view by the same share as standing. In the address: ?xrseat=seated
+                       // Whether that height feels right to a seated player is UNKNOWN: nobody on the build has a headset
+    most: 1.2,         // m: the floor is never raised by more than this (a headset lying on a table at the moment of the choice)
+  },
+  settings: {          // the settings board of the title (settings.js)
+    key: 'horror-vr-game.vr.settings',   // the one key it is kept under in the browser (localStorage). Read when a headset comes
+                       // on and never else: a recording (capture) and a flat page, whatever its Play setting, never read it
+    width: 1.1, height: 0.62, far: 1.3, up: -0.08,   // m: the board; `far` in front of the head, `up` above the eyes
+    turnAway: 60, walkAway: 0.8,                     // put down again after the head has turned this far (degrees) or gone this far (m)
+    snap: { step: 15, min: 15, max: 90 },            // degrees: one step of the row, the least and the most it sets
+    smooth: { step: 15, min: 30, max: 180 },         // degrees a second: the same (as the tuning board's rows have them)
+                       // the stick's tilt and its going on while held are the tuning board's (`tune.tilt`, `tune.again`, `tune.every`)
+  },
   swing: {             // a throw is the left hand's own swing (input.js); the most a throw may have is the rules' (hand.throwMax)
     over: 0.06,        // s: the hand's speed is taken over this long before it opens (about 5 pictures at 90 a second)
     late: 0.1,         // s: a picture that comes later than this after the one before breaks the swing: where the hand is then is known, how fast
@@ -83,6 +115,8 @@ export const XR = {
     behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
                        // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
     rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
+    ear: 0.25,         // m, in space: a handset is at the ear while the left grip is this near the middle of the head (the eyes'
+                       // middle: a hand that holds a thing to the ear is about 0.1 to 0.15 m beside it). STATED, not measured on a person
     jobs: {            // the faults a hand does itself. Every other fault is the left trigger held within `hand.reach`, as before
       J1: {            // "Open the panel and throw the big lever back up" (data/map.json): a lever on the front of the game's fault
                        // box, which is 0.34 m deep with its middle on the wall, 1.25 m up (src/game/things.js). A plain shape of
@@ -140,6 +174,59 @@ export const XR = {
         kind: 'wheel', off: 0.24, height: 1.25, r: 0.16, tube: 0.014,
         stem: 0.07,    // m: the wheel's stem, from its hub back to the box's front
         turn: 120,     // degrees, clockwise as one who looks at the wall sees it
+      },
+      // The four below are things the left grip takes and moves (batch 2c). Their shapes are plain ones of mine, in the headset
+      // only, over what the rooms and the night draw standing still; they go when the owners draw the moving parts (R300).
+      J2: {            // "Lift the handset, listen, hang up" (Staff room): a handset hangs on the front of the night's fault box (the room
+                       // names no phone). The left grip takes it; the first second of the fault's 4 it is lifted to the ear, the next
+                       // two it is held there, the last it is hung up again
+        kind: 'handset', off: 0.2, height: 1.3,
+        size: [0.05, 0.2, 0.045],   // m: the handset, hanging upright (across, tall, deep)
+        lift: 0.25,    // the share of the fault's count at which the lifting ends and the listening begins
+        back: 0.75,    // the share at which the listening ends and the hanging up begins
+      },
+      J7: {            // "Swing the case door shut and turn the key" (Antiquities). The room leaves a doorway in the wall cases' front for
+                       // it, 0.60 m wide between a stile on its north side and a post on its south, from the base (0.88 m) to the top
+                       // rail (2.14 m), and says the leaf and the key are not its own (pipeline/blender/rooms/antiq.py). The night's box
+                       // stands in that doorway and comes 0.17 m out of the cases' front, so my leaf hangs 0.19 m out, clear of it: a
+                       // pane of glass hinged at the post, standing 30 degrees open while the fault is broken, swung shut in the
+                       // fault's first 2 seconds; then the key on it, a quarter of a turn in the last. At 30 degrees the leaf's
+                       // free edge is 0.49 m from the wall, 0.21 m in front of the middle of a body stood where the map stands it
+                       // (0.70 m from the wall); at 40 it would be 0.12 m from it
+        kind: 'moves', off: 0.19, height: 1.25,
+        parts: [
+          { kind: 'leaf', name: 'case door', hinge: 0.3, dir: -1, w: 0.6, tall: 1.22, up: 0.26, glass: true,
+            from: 30, to: 0,     // degrees out from the cases' front: open, and shut
+            grip: 0.52,          // m from the hinge to the handle (at the piece's height, 1.25 m)
+            ends: 2 / 3 },       // the share of the fault's count at which this part ends (`to` is the leaf's angle here)
+          { kind: 'knob', name: 'key', rides: 0, side: -0.22, up: -0.13, r: 0.018, deep: 0.035, long: 1.8, turn: 90, start: 0, ends: 1 },
+        ],
+      },
+      J8: {            // "Reach up, pull it shut, drop the latch" (Paintings). The room draws the window's two leaves shut and still, with
+                       // their bolt and its lever at 1.61 m (pipeline/blender/rooms/paintings.py: "a window standing open or banging is
+                       // a state of the night"). Mine, 6 cm in front of the wall: a rail across the window at 1.78 m, which the hand
+                       // reaches up for and pulls down to 1.52 m in the fault's first 2 seconds (the night's box ends at 1.47 m); then
+                       // a latch beside the room's lever, pushed 8 cm down in the last. The room's window is a casement and a rail
+                       // that comes down is a sash: this stand-in says what the hand does, not how the window is built.
+                       // Whether a seated player reaches 1.78 m is UNKNOWN (the grip takes it from 1.66 m)
+        kind: 'moves', off: 0.06, height: 1.52,
+        parts: [
+          { kind: 'slide', name: 'window', a: [0, 0.26, 0], b: [0, 0, 0], size: [0.7, 0.05, 0.05], ends: 2 / 3 },
+          { kind: 'slide', name: 'latch', a: [-0.045, 0.14, 0.045], b: [-0.045, 0.06, 0.045], size: [0.09, 0.022, 0.03], ends: 1 },
+        ],
+      },
+      J9: {            // "Open the amp cupboard and pull the plug" (Sculpture court). The room draws the cupboard on the west wall, shut
+                       // and still: 0.60 m wide, 0.26 m deep, from 1.16 to 1.94 m, its door's face 0.28 m off the wall, its knob at
+                       // 1.55 m (pipeline/blender/room.py, amp_cupboard). Mine, in front of that door: a small door 0.30 m wide and
+                       // 0.40 m high, hinged on its left, pulled open a quarter of a turn in the fault's first second; behind it a
+                       // plug, pulled 12 cm out in the second. The door is small so that its handle, pulled open, ends 0.58 m from
+                       // the wall: 0.17 m in front of the middle of a body stood where the map stands it (0.75 m from the wall)
+        kind: 'moves', off: 0.33, height: 1.55,
+        parts: [
+          { kind: 'leaf', name: 'cupboard door', hinge: -0.15, dir: 1, w: 0.3, tall: 0.4, up: 0, from: 0, to: 90, grip: 0.25, ends: 0.5 },
+          { kind: 'slide', name: 'plug', a: [-0.05, 0, -0.05], b: [-0.05, 0, 0.07], size: [0.05, 0.05, 0.06],      // 5 cm left of the middle: 16 cm from the shut door's handle, so a grip at the plug does not take the door
+            plate: { size: [0.1, 0.1, 0.01], at: [-0.05, 0, -0.045] }, ends: 1 },
+        ],
       },
     },
   },
@@ -205,6 +292,33 @@ export const XR = {
     eyes: 0.075,       // m: the eyes are taken to be this far apart for that (the wide end, so that it holds for anyone)
     near: 0.3,         // m: the tablet is never drawn nearer than this in front of the head
   },
+  way: {               // hiding by hand (way.js; the lead's mail 249 of Dec 14). The rules stay the night's: the game still sees its one
+                       // `use` at a spot. These numbers only say when the hand makes it. First values, chosen by the VR builder,
+                       // Dec 14, 2026. Whether a real hand finds the edge, outside and inside, is UNKNOWN until Brandon plays.
+                       // The places are stand-ins until each room's record gives what a hand takes at its spots (R302).
+    on: true,          // off (?xrway=0): the left trigger with the hand at the spot gets in, and the trigger alone gets out, as before xr-38
+    in: 0.45,          // m from the spot's way in, toward the spot: where the edge stands. MEASURED on data/map.json, Dec 14: at 21 of
+                       // the 23 spots the face of the piece the spot is in is 0.5 m from the way in on that line; the edge stands 5 cm out of it
+    high: 1.05,        // m over the floor: the edge of a spot one stands in
+    least: 0.4,        // m over the floor: no edge outside stands lower (a spot one gets under)
+    hem: 0.2,          // m under the spot's eye: the edge of a spot one gets under whose roof the map does not give
+    aside: 0.18,       // m: the edge of a shut spot stands this far to the side of the hand that uses, off the middle line; a leaf or a
+                       // cloth is twice this wide
+    grip: 0.14,        // m, in space: the hand this near the edge when it closes takes it
+    pull: 0.2,         // m: how far the edge is pulled toward the body (shut) or drawn to the side (soft) for the game's one `use`
+    hold: 0.3,         // m, in space: a hand further than this from the edge's way has let go
+    back: 0.4,         // s: an edge let go before the end falls shut again in this time
+    seen: 4,           // m on the map: walking, the edge of the nearest spot within this is drawn (one spot at a time)
+    leaf: { tall: 0.5, thick: 0.02 },      // m: the plain leaf or cloth
+    bar: { long: 0.24, thick: 0.035 },     // m: the bar a hand takes
+    inside: {          // the edge inside a spot, for getting out
+      far: 0.35,       // m in front of the spot's place, the way the eyes look out
+      under: 0.3,      // m under the spot's eye
+      aside: 0.15,     // m to the side of the hand that uses
+      least: 0.1,      // m over the height a resting hand is held to (`hide.handFloor`): no lower, so that a hand on the floor takes it
+      push: 0.15,      // m: how far it is pushed away from the body (shut) or drawn to the side (soft)
+    },
+  },
   tune: {              // the tuning panel on a board (tune.js)
     hold: 0.4,         // s: A and B held together this long bring the panel up, and take it away again
     width: 1.1, height: 0.825, far: 1.3, up: -0.1,   // m: the board; `far` in front of the head, `up` above the eyes
@@ -236,14 +350,19 @@ export const XR = {
 export const handReach = (take, use) => XR.hand.reach + Math.max(0, take - use);
 
 // options for one visit, from the page's address
+// (`asked`: which of the player's own settings the address named. Those hold for the visit, whatever the browser has kept: settings.js)
+export const asked = new Set();
 export function readOptions(search = (typeof location !== 'undefined' ? location.search : '')) {
   const p = new URLSearchParams(search);
-  if (p.get('xrturn') === 'snap' || p.get('xrturn') === 'smooth') XR.turn.mode = p.get('xrturn');
-  if (+p.get('xrturnspeed') > 0) XR.turn.smooth = +p.get('xrturnspeed');
-  if (+p.get('xrsnap') > 0) XR.turn.snap = +p.get('xrsnap');
-  if (p.get('xredge') === '1') XR.edge.on = true;
-  if (p.get('xrbuzz') === '0') XR.buzz.on = false;
+  if (p.get('xrturn') === 'snap' || p.get('xrturn') === 'smooth') { XR.turn.mode = p.get('xrturn'); asked.add('turn'); }
+  if (+p.get('xrturnspeed') > 0) { XR.turn.smooth = +p.get('xrturnspeed'); asked.add('smooth'); }
+  if (+p.get('xrsnap') > 0) { XR.turn.snap = +p.get('xrsnap'); asked.add('snap'); }
+  if (p.get('xredge') === '1') { XR.edge.on = true; asked.add('edge'); }
+  if (p.get('xrbuzz') === '0') { XR.buzz.on = false; asked.add('buzz'); }
+  if (p.get('xrlight') === 'left' || p.get('xrlight') === 'right') { XR.hands.light = p.get('xrlight'); asked.add('light'); }
+  if (p.get('xrseat') === 'seated' || p.get('xrseat') === 'standing') { XR.seat.mode = p.get('xrseat'); asked.add('seat'); }
   if (p.get('xrhideturn') === '0') XR.hide.turn = false;
+  if (p.get('xrway') === '0') XR.way.on = false;
   if (p.get('xrhideeye') === '0') XR.hide.eye = false;
   if (p.get('xrprobeglide') === '1') XR.probe.glide = true;
   // the check's short walk only: a walk of a few pictures cannot hold a place for 200

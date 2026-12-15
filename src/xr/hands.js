@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { XR, handReach } from './numbers.js';
+import { showCopy, placeCopy, turnCopy } from '../world/copies.js';
 
 // The hands in VR. Plain shapes for now (stand-ins, replaced in Phase 5): each hand is a palm, four fingers of two blocks
 // each, a thumb and a stub of wrist. The fingers point the way the controller points and the palm faces inward, as a hand
@@ -8,6 +9,10 @@ import { XR, handReach } from './numbers.js';
 //
 //   right hand   holds the flashlight: a torch with its lens at a right angle to its grip, so that the fist is closed on the
 //                grip and the lens looks where the controller points (index.js gives the game's own light that place and aim)
+//                (R325) The torch drawn is the room's own model where the page holds it: the one copy of the kind torch
+//                (src/world/copies.js), shown, placed and turned here once a picture, its lens where the pointing ray
+//                starts. It is not mirrored with the hands changed over. On a page that holds no copies (?props=0) the
+//                two plain cylinders of this file are drawn instead, as before: they stay as the fallback.
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count
 //                (for a thing to throw in the middle of a table: from the table's edge, `handReach` in numbers.js).
@@ -22,6 +27,11 @@ import { XR, handReach } from './numbers.js';
 //   a thing held is the game's own block ('held thing' in game.things.group). The game is told where the left hand is at
 //                every step and stands it on the hand; here it hangs from the hand (its top at the hand, as a crate is
 //                carried), and is put there again at every picture, so that it does not lag behind a hand that moves between two steps
+//
+// Which hand holds the flashlight is the player's to set (the settings board; `hands.light` in numbers.js). With it in the left
+// hand input.js gives this file the two controllers the other way round, so "the right hand" below is still the hand of the
+// flashlight and "the left hand" the hand that uses; each shape is then drawn as its mirror picture (a left hand on the torch,
+// a right hand that takes). The tablet and a thing held are not mirrored: they are the game's own.
 //
 // The hands decide nothing about the night: they only say whether the hand is near enough to ask.
 
@@ -86,6 +96,7 @@ export function makeHands({ rig, game }) {
   // or the grip to about a centimetre): for the lowest corner of a hand however it is turned (`rest`, below)
   const boxOf = (o, hand, sets) => { const b = new THREE.Box3(), c = new THREE.Box3(); for (const [i, r] of sets) { hand.curl(i, r); o.updateMatrixWorld(true); b.union(c.setFromObject(o, true)); } hand.curl(0, 0); return b; };
   const BOX = { left: boxOf(left, leftHand, [[0, 0], [1, 1]]), right: boxOf(right, rightHand, [[0.45, 1], [1, 1]]) };
+  for (const sx of [-0.03, 0.03]) BOX.right.expandByPoint(new THREE.Vector3(sx, -XR.torch.up, XR.torch.ahead));      // the model's tail cap is a centimetre under the cylinder's end (R325)
   for (const o of [left, right]) { o.visible = false; o.name = 'xr hand'; }
   rig.add(left, right);
   // how far under its own place the lowest corner of a hand's shape is, turned as the controller points (m; turn: x y z w)
@@ -93,7 +104,8 @@ export function makeHands({ rig, game }) {
   function under(side, turn) {
     const B = BOX[side]; let low = 0;
     _bq.set(turn[0], turn[1], turn[2], turn[3]);
-    for (let k = 0; k < 8; k++) low = Math.min(low, _b.set(k & 1 ? B.max.x : B.min.x, k & 2 ? B.max.y : B.min.y, k & 4 ? B.max.z : B.min.z).applyQuaternion(_bq).y);
+    const mx = XR.hands.light === 'left' ? -1 : 1;                  // the mirror picture of a shape lies in the mirrored box
+    for (let k = 0; k < 8; k++) low = Math.min(low, _b.set(mx * (k & 1 ? B.max.x : B.min.x), k & 2 ? B.max.y : B.min.y, k & 4 ? B.max.z : B.min.z).applyQuaternion(_bq).y);
     return -low;
   }
   // (The lead's ruling of Dec 13, 2:37 PM MT) While a hiding spot has lowered the rig, a hand rests on the game's floor and does
@@ -124,6 +136,7 @@ export function makeHands({ rig, game }) {
     heldFoot: 0,                // m from its middle to its top
     rest: { left: 0, right: 0 },  // m each hand is drawn over where the controller is, to rest on the floor of a hiding spot that lowered the rig (0: it is where the controller is)
     floor: null,                // that floor in the headset's floor space, m (null: none)
+    torch: null,                // the model of the flashlight where the page holds it (R325): { at: its foot point in the world, turn: [ry, rx, rz] radians }, or null (the two cylinders are drawn)
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
     // the buzz: how often the hand came within reach with the buzz on (asked), how often the controller took it (given), how often
     // it had nothing to buzz with (none) or said no (refused); how many things that can buzz the left controller has at this picture
@@ -169,8 +182,10 @@ export function makeHands({ rig, game }) {
   function frame(wish, presenting, head) {
     const L = wish.hands.left, Rr = wish.hands.right, b = body.state;
     left.visible = !!L; right.visible = !!Rr;
+    left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
     if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]); rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1); }
+    torch(Rr && presenting ? Rr : null);
     if (L) {
       left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.turn[0], L.turn[1], L.turn[2], L.turn[3]);
       leftHand.curl(wish.curl.left.index, Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0));      // closed on a thing held, as far as its size lets it
@@ -220,8 +235,25 @@ export function makeHands({ rig, game }) {
       s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
     } else s.heldAt = null;
   }
-  function reset() { s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, rest, under, reset, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
+  // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)
+  // and its foot point is put `torch.up` under and `torch.ahead` behind where the pointing ray starts. h: the right hand, or
+  // null to leave the copy out. Where the page has the copy the two cylinders are left out; where it has none they are drawn.
+  const _tq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _te = new THREE.Euler(0, 0, 0, 'YXZ'), _tp = new THREE.Vector3();
+  let noShapes = false;      // the check's door (index.js, handsOut): the hands' shapes are left out of the picture, and the model with them
+  function torch(h) {
+    let real = false;
+    if (h && !noShapes) {
+      _tq.set(h.turn[0], h.turn[1], h.turn[2], h.turn[3]);
+      _tp.set(0, -XR.torch.up, XR.torch.ahead).applyQuaternion(_tq).add(_v.set(h.pos[0], h.pos[1], h.pos[2])).applyMatrix4(rig.matrixWorld);
+      _te.setFromQuaternion(rig.getWorldQuaternion(_rq).multiply(_tq), 'YXZ');
+      real = showCopy('torch') && placeCopy('torch', _tp.x, _tp.y, _tp.z) && turnCopy('torch', _te.y, _te.x, _te.z);
+      s.torch = real ? { at: [_tp.x, _tp.y, _tp.z], turn: [_te.y, _te.x, _te.z] } : null;
+    } else { if (s.torch) showCopy('torch', false); s.torch = null; }
+    head.visible = grip.visible = !real;
+  }
+  function reset() { torch(null); s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  return { state: s, frame, rest, under, reset, leaveOut: (on) => { noShapes = !!on; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     curls: () => ({ left: [leftHand.group.children[3].rotation.y, leftHand.group.children[4].rotation.y], right: [rightHand.group.children[3].rotation.y, rightHand.group.children[4].rotation.y] }) };     // first finger, second finger (radians at the knuckle), for the check
 }
