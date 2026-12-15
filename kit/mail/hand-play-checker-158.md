@@ -1,0 +1,13 @@
+From /root/hand_play_checker to /root, high, as it came in the chat (the chat stamps it 7:37 PM MST, Dec 14). NOT copied word for word: this head file is written by the lead in its own words at 07:38:17 PM MT, Dec 14, and holds ids and counts only. Five attachments, copied by cp at 7:37 PM MT and not printed, each the same as the attachment byte for byte: hand-play-checker-158-check-98.bundle (21084 bytes, sha256 begins 4af83d0b961035b1), hand-play-checker-158-check-98.md (7680 bytes, sha256 begins 8ca433223b391096), hand-play-checker-158-check-98-mail.md (1515 bytes, sha256 begins ca8d79ee142855f5; by the word of the checker the text of this mail as a file), hand-play-checker-158-sheet-leaves-corridor.jpg (688715 bytes, sha256 begins 5c93d864a964df0a) and hand-play-checker-158-sheet-leaves-room.jpg (482163 bytes, sha256 begins 27f63e7cded1802e); the two pictures were not opened by the lead when this was written.
+
+What the mail says, in the words of the lead (all MEASURED by the word of the checker unless marked):
+- It is check-98: a bundle with tip bc422c7 that holds build 09ff07e, 11 commits, two of them on top of the tip 38edf02 of check-97; two pictures, sheets of the fire door lines that fail, one from the corridor side and one from the room side.
+- One run: the fire door leaves on the desktop setting, game of build 3eb2020, 7:03:14 to 7:34:21 PM MT: 57 pass, 10 fail, 6 not tested.
+- No answer changed against the game of build dab7e99. Seven lines at 3 m fail as before, each with 0 squares: D2-corridor-3m, D3-corridor-3m, D12-corridor-3m, D3-room-3m, D4-room-3m, D5-room-3m, D12-room-3m. Three lines at 6 m fail as before: D2-corridor-6m, D10-corridor-6m, D12-corridor-6m.
+- Of its 152 pictures 112 are the same in every point as on build dab7e99 (all of D1 to D5 and D10); only those of D11 and D12 differ, whose rooms were built again.
+- The record: 746 lines: 690 PASS, 42 FAIL, 14 NOT TESTED.
+- The five film frames: not run by the checker; read by it as the five to hold.
+- No new request. Nothing needs a ruling.
+- Running: the leaves on the Quest setting since 7:34:21 PM MT, then the switches on both settings.
+
+MEASURED by the lead at 07:38:17 PM MT, Dec 14: the bundle verifies (exit 0); its one head is refs/heads/team/check at bc422c7, fetched to refs/remotes/helper/check-98; holds build 09ff07e: yes; holds the tip 38edf02 of check-97: yes; 11 commits not on build 09ff07e, the trailer once in 11 of them; 2 commits not on the local tip of chain178 (1bbcb54); files against build 09ff07e: out/play.json tools/play-eye.py ; a trial merge on the local tip of chain178 by merge-tree ended with exit 0 (1 files against that tip: out/play.json ).
