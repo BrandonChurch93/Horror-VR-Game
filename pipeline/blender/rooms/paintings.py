@@ -175,10 +175,12 @@ OWN_THINGS = ({'code': 'J8', 'tell': list(TELL), 'face': [0, -1],
 def window_leaf(R):
     """The east leaf of the window that bangs (fault J8), a loose shape about the line it turns about (its own
     upright through its origin, the hinge's pin), built shut: the leaf runs along +x from 2 mm off that line and
-    lies behind it (-z: in the wall), its front PIN behind the line. Two stiles and two rails 4 cm wide round one
-    pane of glass, one glazing bar across the middle; on the front of the free (meeting) stile a pull, and over it
-    the keep the latch drops into. Three surfaces: the frame is the rough rooms' wood, the glass is the loose
-    shapes' glass, which casts no shadow, the pull and the keep are the rough rooms' painted metal."""
+    lies behind it (-z: in the wall), its front PIN behind the line. Two stiles and two rails 4 cm wide, one
+    glazing bar across the middle; on the front of the free (meeting) stile a pull, and over it the keep the latch
+    drops into. Two surfaces: the frame is the rough rooms' wood, the pull and the keep are the rough rooms'
+    painted metal. NO GLASS OF ITS OWN: the west leaf has none either (the shared builder's pane stands in the wall
+    behind both), and a pane in this leaf alone made its half of the shut window darker than the other (on the
+    Quest setting, flashlight off, 101.7 of 255 beside 113.7: measured in a picture of the night, Dec 15)."""
     S = R['S']
     f, a, b, zb, zf, h = 'frame__wood', PLAY, PLAY + LEAF_W, -PIN - LEAF_T, -PIN, LEAF_H
     S.box(f, a, 0.0, zb, a + FRAME, h, zf)                             # the hinge stile
@@ -187,8 +189,6 @@ def window_leaf(R):
     S.box(f, a + FRAME, h - FRAME, zb, b - FRAME, h, zf, skip='xX')    # the head rail
     bar = (WIN_UP[0] + WIN_UP[1]) / 2 - HINGE[1]                       # the glazing bar, level with the west leaf's
     S.box(f, a + FRAME, bar - 0.0125, zb, b - FRAME, bar + 0.0125, zf - 0.01, skip='xX')
-    zm = (zb + zf) / 2                                                 # the glass: two faces back to back, 6 mm apart
-    S.box('pane__glass', a + FRAME, FRAME, zm - 0.003, b - FRAME, h - FRAME, zm + 0.003, skip='xXyY')
     m, xm, up = 'iron__metal', b - FRAME / 2, HANDLE_UP - HINGE[1]
     for y in (up - 0.06, up + 0.06):                                   # the pull: two feet and an upright grip 3 cm before the stile
         R['tube'](m, (xm, y, zf), (xm, y, zf + 0.03), 0.006, 8, '')

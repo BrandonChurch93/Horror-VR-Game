@@ -1774,18 +1774,16 @@
     0.031
    ]
   ],
-  "bytes": 12548,
+  "bytes": 11248,
   "file": "props/window_leaf.glb",
   "night": true,
   "parts": [
    "frame__wood",
-   "iron__metal",
-   "pane__glass"
+   "iron__metal"
   ],
   "pieces": [
    "frame",
-   "iron",
-   "pane"
+   "iron"
   ],
   "place": [
    {
@@ -1797,7 +1795,7 @@
     "z": 39.904
    }
   ],
-  "quads": 66,
+  "quads": 64,
   "recipe": {
    "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room paintings --props 1",
    "inputs": [
@@ -1809,7 +1807,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "f22b4d76001f63f654a717c54249fc11e869b6133df11c7186866a7656f2d81c",
+  "sha256": "da5e2a72ec873ee1270dca02329e80bef9325b0e5ed0e386aae26dde3d2f0af1",
   "stand_ins": []
  }
 }
