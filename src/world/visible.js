@@ -15,7 +15,8 @@
 // own unit was reckoned for: from then on it is left out with the room it is in (`userData.room`).
 // A thing of the night has no unit and goes with the room it is in, but for the bodies at a place the table names
 // (`places`, request R350: the four keys of the reset panel J6): those share the unit `place:<code>` while each stands
-// where it was placed, and go with their room as soon as one does not.
+// within `slack` metres of where it was placed and is not turned (a key stands pressed 2 mm for as long as the night
+// says; the unit's footprint reaches twice the slack past the body), and go with their room as soon as one does not.
 // What a unit is, in the scene: the parts of a child of the group `rooms` (its name is the room), a child of `props`
 // (its name, `<prop>@<place>`, if the table has it, else its place's unit, else its room), and a child of `greybox` that
 // belongs to one room.
@@ -35,6 +36,7 @@ for (let i = 0; i < ground.length; i++) ground[i] = packedGround.charCodeAt(i * 
 const CEIL = TABLE.units.map((u) => (u.startsWith('room:') ? TABLE.ceil[u.slice(5)] : Infinity));
 const bitOf = new Map(TABLE.units.map((u, i) => [u, (1 << i) >>> 0]));
 const placeOf = new Map(Object.entries(TABLE.places ?? {}).flatMap(([code, names]) => names.map((n) => [n, bitOf.get('place:' + code)])));
+const SLACK = TABLE.slack ?? 0;
 const GROUPS = ['rooms', 'props', 'greybox'];
 // groups of small things that stand where the night's rules put them and are in no list of units (src/game/things.js):
 // each child is left out when none of the rooms its box stands on or beside is seen
@@ -154,11 +156,12 @@ function parts(g) {
       if (b) for (const part of o.children) if (!part.isLight && low(part, o.name, ROOMS[o.name]?.cover ?? 0)) list.push([part, b]);
     } else if (g.name === 'props') {
       // its own unit while it stands where it was placed; else, and for a prop with no unit of its own, its room's now
-      const own = bitOf.get(o.name) ?? placeOf.get(o.name), home = o.userData.home ?? [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
+      const place = !bitOf.has(o.name) && placeOf.has(o.name), own = bitOf.get(o.name) ?? placeOf.get(o.name), home = o.userData.home ?? [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
       const b = own ?? bitOf.get('room:' + o.userData.room);
       const now = () => {
         const p = o.position, q = o.quaternion;
-        if (own && p.x === home[0] && p.y === home[1] && p.z === home[2] && q.x === home[3] && q.y === home[4] && q.z === home[5] && q.w === home[6]) return own;
+        const there = place ? Math.hypot(p.x - home[0], p.y - home[1], p.z - home[2]) <= SLACK : p.x === home[0] && p.y === home[1] && p.z === home[2];
+        if (own && there && q.x === home[3] && q.y === home[4] && q.z === home[5] && q.w === home[6]) return own;
         return bitOf.get('room:' + o.userData.room) ?? 0;
       };
       if (b && low(o, o.userData.room)) list.push([o, b, now]);
