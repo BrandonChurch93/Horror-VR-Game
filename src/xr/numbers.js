@@ -69,6 +69,16 @@ export const XR = {
     up: 0.150,         // m: the middle of its lens over its foot point (the tail cap), and
     ahead: 0.050,      // m ahead of it. Not mine: the two numbers of that file's own note, kept here so that the lens stands
                        // where the controller's pointing ray starts and the game's light leaves. If the model changes, they change there first
+    // The glove on it (R336; the gloves are the Play settings builder's, src/world/hands.js):
+    inHand: [-0.032, -0.076, -0.02],   // m: the torch's foot point in the frame of the hand that holds it (the palm's middle at the
+                       // origin, the fingers along -z, y up; the right hand's, its palm to -x). STATED by the gloves' maker, from pictures
+                       // only. MEASURED against the model's grip (18 mm about its line), tools/xrglove.mjs: the palm lies on it (0.1 mm)
+    fist: 0.65,        // how far the three fingers under the first are closed on the grip (0 open, 1 a fist with nothing in it). The
+                       // maker's word was "about 0.75 (from pictures only; not measured against a grip)". MEASURED, tools/xrglove.mjs:
+                       // at 0.75 the ends of the fingers are 9 to 11 mm inside the grip; at 0.65 they lie on it (2.4 mm in to 2.1 mm off)
+    finger: 0.5,       // the first finger with the trigger at rest: lifted 14 mm off the grip. It closes to `fist` as the trigger is pulled
+    thumb: 1,          // the thumb. It crosses the top of the grip wherever it is; closed, the least of it is inside the torch
+                       // (MEASURED, tools/xrglove.mjs: 14 of its 168 points, 5.4 mm at the deepest; at 0.75: 31 points, 11.2 mm)
   },
   seat: {              // seated or standing (the settings board; the lead's mail 249)
     mode: 'standing',  // 'standing': the eye is at the player's own height (1 unit is 1 metre), as it has been.
@@ -112,6 +122,9 @@ export const XR = {
     through: 0.12,     // m: a tip further in than this presses nothing (a hand held through the wall)
     travel: 0.015,     // m: how far a button's cap goes in under the finger
     tip: [0, 0.032, -0.115],   // m: the end of the left hand's first finger, open, in the hand's own frame (to the right, up, back: hands.js draws it there)
+                       // That is the stand-in's finger (the blocks, drawn until the gloves have come and if they do not come).
+    tipGlove: [0.021, 0.032, -0.110],   // m: the same end on the glove (R336), open: 21 mm to the palm's side, 5 mm shorter. MEASURED from
+                       // the glove's own file with the fingers as the open hand has them (tools/xrglove.mjs: 0.0207, 0.0321, -0.1101)
     behind: 8,         // degrees: a knob or a wheel: the hand may have turned this much less than the piece has since it took it, and
                        // still be turning it (as `slack` for a lever). A hand that does not turn is left behind by this much
     rim: 0.1,          // m, in space: a wheel: a hand takes the rim, and keeps it, within this distance of the rim's circle
