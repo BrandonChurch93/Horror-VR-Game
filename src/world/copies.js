@@ -53,6 +53,8 @@ const KINDS = [];          // { id, meshes, matrix, light: [six attributes], mid
 const FACES = ['Xp', 'Xn', 'Yp', 'Yn', 'Zp', 'Zn'];
 // surfaces that cast no shadow and take none: a sheet of glass
 const CLEAR = new Set(['glass']);
+// tests only: ?copycull=0 draws a shown kind in every picture, whether a copy of it lies in the picture or not
+const CULL = new URLSearchParams(globalThis.location?.search ?? '').get('copycull') !== '0';
 
 // the room a point of the plan lies in: the first room whose rectangle holds it, else the nearest
 export function roomAt(x, z) {
@@ -95,6 +97,7 @@ function copyLit(material) {
 }
 
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1), C = new THREE.Vector3();
+const LO = new THREE.Vector3(), HI = new THREE.Vector3();
 const NONE = new THREE.Matrix4().makeScale(0, 0, 0), SIX = new Float32Array(18);
 let AIR = null;
 
@@ -105,12 +108,35 @@ function write(c) {
   else {
     M.compose(P.set(c.x, c.y, c.z), Q.setFromEuler(E.set(c.rx, c.ry, c.rz, 'YXZ')), ONE);
     C.copy(k.mid).applyMatrix4(M);
+    c.mx = C.x; c.my = C.y; c.mz = C.z;
     c.room = roomAt(C.x, C.z);
     if (AIR) AIR.at(c.room, C.x, C.y, C.z, SIX); else SIX.fill(0);
     k.light.forEach((a, f) => { a.setXYZ(c.k, SIX[f * 3], SIX[f * 3 + 1], SIX[f * 3 + 2]); a.needsUpdate = true; });
   }
   M.toArray(k.matrix.array, c.k * 16);
   k.matrix.needsUpdate = true;
+  bound(k);
+}
+// The bound of a kind (the lead's mail 357 of Dec 15): one sphere round every SHOWN copy of the kind, which all the
+// kind's meshes share. With it the renderer's own test leaves a kind out of a picture in which none of its shown copies
+// lies: each eye's picture, each shadow map, each camera of the tablet, the mirror's and the film's cameras, each
+// with its own test. Before, a shown kind was drawn in every picture, also behind the eye (three calls for the
+// broken bust at the probe's worst place). The sphere is made anew whenever a copy of the kind is shown, left out,
+// placed or turned (every such change goes through write), so it is right before the next picture is drawn. It is
+// the box of the shown copies' middles, and round its middle the farthest of them plus the model's own reach from
+// its middle (its farthest point and a millimetre): a turned or tipped copy lies inside it too.
+function bound(k) {
+  let any = false;
+  for (const c of k.list) {
+    if (!c.shown) continue;
+    if (!any) { LO.set(c.mx, c.my, c.mz); HI.copy(LO); any = true; }
+    else { LO.x = Math.min(LO.x, c.mx); LO.y = Math.min(LO.y, c.my); LO.z = Math.min(LO.z, c.mz); HI.x = Math.max(HI.x, c.mx); HI.y = Math.max(HI.y, c.my); HI.z = Math.max(HI.z, c.mz); }
+  }
+  if (!any) { k.sphere.center.set(0, 0, 0); k.sphere.radius = -1; return; }      // an empty sphere: no shown copy (its meshes are not drawn at all)
+  k.sphere.center.addVectors(LO, HI).multiplyScalar(0.5);
+  let far = 0;
+  for (const c of k.list) if (c.shown) far = Math.max(far, Math.hypot(c.mx - k.sphere.center.x, c.my - k.sphere.center.y, c.mz - k.sphere.center.z));
+  k.sphere.radius = far + k.reach;
 }
 function shown(k) { const any = k.list.some((c) => c.shown); for (const m of k.meshes) m.visible = any; }
 
@@ -157,9 +183,10 @@ export function homeCopy(code, n) {
 }
 const fact = (c) => ({ kind: c.kind.id, code: c.code, n: c.n, room: c.room, shown: c.shown, at: [c.x, c.y, c.z], turn: [c.ry, c.rx, c.rz], home: { ...c.home } });
 export function copyAt(code, n = 0) { const list = find(code, n); return list ? fact(list[0]) : null; }
-// every copy of this page, and what the kinds cost: [{ kind, surfaces, copies, triangles (one copy) }]
+// every copy of this page, and what the kinds cost: [{ kind, surfaces, copies, shown, bound (the sphere round the
+// shown copies: x, y, z, radius; null with none shown), triangles (one copy) }]
 export function copies() { return [...BY.values()].flat().map(fact); }
-export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k.meshes.map((m) => m.userData.part), copies: k.list.length, shown: k.list.filter((c) => c.shown).length, triangles: k.meshes.reduce((t, m) => t + m.geometry.index.count / 3, 0) })); }
+export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k.meshes.map((m) => m.userData.part), copies: k.list.length, shown: k.list.filter((c) => c.shown).length, bound: k.sphere.radius < 0 ? null : [k.sphere.center.x, k.sphere.center.y, k.sphere.center.z, k.sphere.radius], reach: k.reach, triangles: k.meshes.reduce((t, m) => t + m.geometry.index.count / 3, 0) })); }
 
 // Tests and tools only: degrees here. The page word ?copies=<list> (tools/still.mjs, tools/measure.mjs and tools/clip.mjs
 // pass --copies on) is read once, when the copies are made, and done in the order written, split by commas:
@@ -176,6 +203,10 @@ export function copyKinds() { return KINDS.map((k) => ({ kind: k.id, surfaces: k
 const rad = THREE.MathUtils.degToRad;
 const TOOLS = {
   list: copies, kinds: copyKinds, show: showCopy, at: copyAt, home: homeCopy,
+  // cull(false): every shown kind drawn in every picture, as before the bound; cull(true): the renderer's test again
+  cull(on = true, kind = null) { for (const k of KINDS) if (kind === null || k.id === kind) for (const m of k.meshes) m.frustumCulled = !!on; return KINDS.length > 0; },   // kind: that kind alone
+  // blank(true): no copy is drawn at all, to learn where the copies lie in a picture; blank(false): as they are shown
+  blank(on = true) { for (const k of KINDS) { if (on) for (const m of k.meshes) m.visible = false; else shown(k); } return KINDS.length > 0; },
   all(on = true) { for (const code of BY.keys()) if (/^[A-Z]\d+$/.test(code)) showCopy(code, on); return BY.size > 0; },
   pose(code, x, y, z, ry = 0, rx = 0, rz = 0, n) { return placeCopy(code, x, y, z, n) && turnCopy(code, rad(ry), rad(rx), rad(rz), n); },
   swing(code, deg, n) { return swingCopy(code, rad(deg), n); },
@@ -205,6 +236,7 @@ const TOOLS = {
 export async function makeCopies(kinds, { surface, air = null } = {}) {
   const group = new THREE.Group();
   group.name = 'copies';
+  TOOLS.group = group;      // tests only: the group itself (its parent is the scene, once it is in one)
   BY.clear(); KINDS.length = 0; AIR = air;
   for (const { id, record, parts } of kinds) {
     const count = record.place.length;
@@ -212,7 +244,10 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
     const matrix = new THREE.InstancedBufferAttribute(new Float32Array(count * 16), 16).setUsage(THREE.DynamicDrawUsage);
     const light = FACES.map(() => new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage));
     const [lo, hi] = record.box;
-    const kind = { id, meshes: [], matrix, light, mid: new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), list: [] };
+    // reach: how far the model's farthest point lies from its middle (read from the points themselves below, not from
+    // the record's box), and a millimetre; sphere: round every shown copy (bound, above)
+    const kind = { id, meshes: [], matrix, light, mid: new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), list: [],
+      reach: 0.001, sphere: new THREE.Sphere(new THREE.Vector3(), -1) };
     for (const name of [...new Set(parts.map((p) => p.surface))].sort()) {
       // one mesh a surface: its parts joined, with the points, the facing and the scan's place of each and nothing else
       const geo = mergeGeometries(parts.filter((p) => p.surface === name).map((p) => {
@@ -221,6 +256,8 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
         g.setIndex(p.geo.getIndex());
         return g;
       }));
+      const at = geo.getAttribute('position');
+      for (let i = 0; i < at.count; i++) kind.reach = Math.max(kind.reach, Math.hypot(at.getX(i) - kind.mid.x, at.getY(i) - kind.mid.y, at.getZ(i) - kind.mid.z) + 0.001);
       FACES.forEach((f, i) => geo.setAttribute('copyAir' + f, light[i]));
       const lit = copyLit(await surface(name));
       // a surface that carries its wear in the model's own point colours (the scanned casts): a copy's mesh carries no
@@ -237,7 +274,10 @@ export async function makeCopies(kinds, { surface, air = null } = {}) {
       // leaf's glass that is sorted in among them by its distance is drawn in another order with the join than without
       // it, and where a pane and a leaf's glass lie over each other the two pictures differ (measure --same, Dec 14)
       mesh.renderOrder = CLEAR.has(name) ? 2.001 : 0;
-      mesh.frustumCulled = false;                      // its copies stand all over the building
+      // its copies stand all over the building, so the mesh's own bound says nothing: the kind's sphere round its
+      // shown copies stands in for it (bound, above). ?copycull=0 (tests only): drawn in every picture, as before
+      mesh.boundingSphere = kind.sphere;
+      mesh.frustumCulled = CULL;
       mesh.visible = false;
       kind.meshes.push(mesh);
       group.add(mesh);
