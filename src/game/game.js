@@ -2,7 +2,7 @@ import { BODY_DT, BODY_HZ } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
-import { makeKeyboardMouse, wordsOf } from './input.js';
+import { makeKeyboardMouse, wordsOf, byHandOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
@@ -32,7 +32,7 @@ export async function makeGame(o) {
     next ??= keys;
     if (brain || !next?.read) return false;
     if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
-    body.words(wordsOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
+    body.words(wordsOf(filler), byHandOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
@@ -166,8 +166,11 @@ export async function makeGame(o) {
     const nt = session.night.t + (phase === 'night' ? 0 : secs(T));
     const drawn = phase === 'night' ? [0, 1, 2].map((i) => standing(session.creature(i, alpha), i)) : at;
     creatures.place(drawn);
-    // who walks now, for the leaves of the fire doors: the player where the eye is, and each creature that is awake where it is drawn
-    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t);
+    // who walks now, for the leaves of the fire doors: the player where the eye is, and each creature that is awake where it is drawn.
+    // R305: the two hands of a source that tells where they are (a headset) are two more: a hand pushes a leaf as a walker does and
+    // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.
+    const bs = body.state, hands = phase === 'night' ? [['left hand', bs.hand], ['right hand', bs.beamFrom]].filter(([, p]) => p).map(([id, p]) => ({ id, x: p[0], z: p[2] })) : [];
+    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t);
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
@@ -246,7 +249,7 @@ export async function makeGame(o) {
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
-      // as: what stands for it on this page ('copy', 'body', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
+      // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
@@ -254,6 +257,8 @@ export async function makeGame(o) {
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
       dome: things.dome(),
+      // crate: the Listener's crate (R293): { room, shape, body, shut (true or false as the night has it; null where the page does not hold both shapes) }
+      crate: things.crate(),
       // cameras: the red light of each camera (R202): [{ code, on, as ('the night\'s light under its box' or 'a flat mark on the room\'s own camera'), at: [x, y, z], size }]
       cameras: things.cameras(),
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
