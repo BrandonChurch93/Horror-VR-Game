@@ -63,7 +63,9 @@
 # the fault is on, with the flashlight off and with it on). The mark glows and throws no light (MARK below), so a
 # key can only be seen AGAINST it, as the two buttons of the Lobby's fire panel are since request R349: the mark is
 # 12 mm thick and every key's face stands 8 mm before the mark's, so that a key is a dark square on the red in the
-# dark and a grey cap on the red under the flashlight. Until R357 the mark was on the case's face, 12 cm over the
+# dark, and under the flashlight too: the four keys the hand presses are black (the loose shapes' surface `print`, the
+# black of the wet-floor sign's print), since a grey cap was as bright as the mark's bright half there. The other eight
+# keys are the room's painted metal, as the plate is. Until R357 the mark was on the case's face, 12 cm over the
 # middle of the keypad, and the keys' faces 5 mm before their plate. The twelve keys hide about half of the mark.
 ROUGH = True
 # One small night light over the door a creature comes in by (README, Lamps).
@@ -436,8 +438,9 @@ def sensor(R):
 def reset_key(R):
     """A key of the reset panel (fault J6), a loose shape about the line it slides along (its own z through its
     origin, out of the wall), built out: a square cap 16 mm wide that starts 3 mm behind the keypad plate's face and
-    ends 20 mm before it, 8 mm before the face of the night's tell-tale. One part, the painted metal of the rough rooms. It carries no light."""
-    R['obox']('key__metal', (0.0, 0.0, (OUT - 0.003) / 2), R['AX'], R['AY'], R['AZ'], KEY, KEY, (OUT + 0.003) / 2, 'z')
+    ends 20 mm before it, 8 mm before the face of the night's tell-tale. One part, black: the loose shapes' surface
+    `print` (data/materials.json, props), so that it is darker than the mark in both halves of its blink, in the dark and under the flashlight. It carries no light."""
+    R['obox']('key__print', (0.0, 0.0, (OUT - 0.003) / 2), R['AX'], R['AY'], R['AZ'], KEY, KEY, (OUT + 0.003) / 2, 'z')
 
 
 # The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,

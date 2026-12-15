@@ -419,7 +419,8 @@ def shelf(R, f):
 # mail 390 of Dec 15, 2026: the button is to be found from 1 m while the fault is on, with the flashlight off and
 # with it on). The mark glows and throws no light (MARK above), so the button can only be seen AGAINST it, as the two
 # buttons of the Lobby's fire panel are since request R349: the mark is 12 mm thick and the cap's face stands 8 mm
-# before the mark's, a dark square on the red in the dark and a grey cap on the red under the flashlight. For that the
+# before the mark's, a dark square on the red in the dark and under the flashlight too: the cap is black (the loose shapes'
+# surface `print`, the black of the wet-floor sign's print), since a grey cap can be as bright as the mark's bright half there. For that the
 # recorder's front stands 8 mm behind the other units' fronts, so that the cap ends at the map's outline of the rack.
 # The mark's middle is 3.5 cm to the left of the button; its right end is 1 cm clear of the small light. Until R357
 # the mark was 12 cm over the button, the cap 14 mm wide and its face 5 mm before the recorder's front, which
@@ -455,8 +456,9 @@ def recorder(R):
 def recorder_restart(R):
     """The restart button of the camera recorder (fault J11), a loose shape about the line it slides along (its own z
     through its origin, out of the rack), built out: a square cap 24 mm wide that starts 2 mm behind the recorder's
-    front and ends 20 mm before it, 8 mm before the face of the night's tell-tale. One part, the room's painted metal. It carries no light."""
-    R['obox']('cap__metal', (0.0, 0.0, (OUT - 0.002) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.002) / 2, 'z')
+    front and ends 20 mm before it, 8 mm before the face of the night's tell-tale. One part, black: the loose shapes' surface `print`
+    (data/materials.json, props). It carries no light."""
+    R['obox']('cap__print', (0.0, 0.0, (OUT - 0.002) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.002) / 2, 'z')
 
 
 def recorder_lamp(R):

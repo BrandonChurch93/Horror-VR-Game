@@ -1186,7 +1186,7 @@
   "file": "props/recorder_restart.glb",
   "night": true,
   "parts": [
-   "cap__metal"
+   "cap__print"
   ],
   "pieces": [
    "cap"
@@ -1213,7 +1213,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "e9dcdc34b382552f7b75c499560f3a8279423042079d34a297d33b37aa02ae09",
+  "sha256": "5d0341dc63aebafc2caeb7efa01a7baaf4a3b88884981e90bffb5c126ef11e8a",
   "stand_ins": []
  },
  "reset_key_1": {
@@ -1233,7 +1233,7 @@
   "file": "props/reset_key_1.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1260,7 +1260,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "fa540a3275da87efc7a6a26d208b48f134977e781d727ddcd498ebbd88d324ce",
+  "sha256": "ba32db9444c1d2348eda08b3259326830a04f84346d16e28980711c9cd93ddcf",
   "stand_ins": []
  },
  "reset_key_5": {
@@ -1280,7 +1280,7 @@
   "file": "props/reset_key_5.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1307,7 +1307,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "1452897f742d117aefc4693fd45e944d0f66d27b4d544807ed4fae4d3682ef51",
+  "sha256": "f777d1c044843a25af8ed31311daafdd785b1e82558d2d3780456aed46b64ee2",
   "stand_ins": []
  },
  "reset_key_9": {
@@ -1327,7 +1327,7 @@
   "file": "props/reset_key_9.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1354,7 +1354,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "8343f7928f456b2b317cad202d36ff048963bcfee3d732fd8ae56a6afb2b791e",
+  "sha256": "12de74de9a7567149b3263d4edc31bc215a47272be5ee9a6252f5e2110137149",
   "stand_ins": []
  },
  "reset_key_enter": {
@@ -1374,7 +1374,7 @@
   "file": "props/reset_key_enter.glb",
   "night": true,
   "parts": [
-   "key__metal"
+   "key__print"
   ],
   "pieces": [
    "key"
@@ -1401,7 +1401,7 @@
    ],
    "tool": "Blender 4.5.3 LTS"
   },
-  "sha256": "5f87834c2b21ad314f0d724c4f0d31521d4f52479ae9f3b38f0209ca19998b91",
+  "sha256": "2c05065d6326bc6b06cb2e221e2cd9850b9427c3e52cd95fbfc6a74bdce0ebe0",
   "stand_ins": []
  },
  "shatter": {
