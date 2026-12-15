@@ -329,6 +329,13 @@
       "rough": 1.0,
       "normal": 1.0
     },
+    "glove": {
+      "tex": "terlenka",
+      "tint": "#cfd3d6",
+      "gain": 1.2,
+      "rough": 1.0,
+      "normal": 1.0
+    },
     "signyellow": {
       "tex": "concrete_wall_006",
       "tint": "#f0c61c",

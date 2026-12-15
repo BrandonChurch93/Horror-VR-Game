@@ -1,0 +1,77 @@
+{
+ "note": "The two hands of the VR player (request R303 c). Made by pipeline/blender/hands.py; do not edit by hand. src/world/hands.js reads it.",
+ "recipe": "blender -t 1 --background --factory-startup --python pipeline/blender/hands.py",
+ "frame": "as the stand-in of src/xr/hands.js: fingers along -z, y up, the palm's middle at the origin; the left palm faces +x, the right -x",
+ "surface": "glove",
+ "tile": 0.05,
+ "budget": 5000,
+ "bones": [
+  "hand",
+  "thumb1",
+  "thumb2",
+  "thumb3",
+  "index1",
+  "index2",
+  "index3",
+  "middle1",
+  "middle2",
+  "middle3",
+  "ring1",
+  "ring2",
+  "ring3",
+  "little1",
+  "little2",
+  "little3"
+ ],
+ "bend": {
+  "finger": [
+   1.45,
+   1.65,
+   1.1
+  ],
+  "thumb": [
+   0.55,
+   0.8,
+   0.9
+  ]
+ },
+ "rest": 0.12,
+ "left": {
+  "file": "hands/left.glb",
+  "bytes": 88284,
+  "sha256": "9603c4384129ed5635ccf5fc626040055fc6726349e2140d9fd1cde34859789e",
+  "triangles": 2160,
+  "points": 1094,
+  "box": [
+   [
+    -0.0247,
+    -0.0432,
+    -0.123
+   ],
+   [
+    0.0434,
+    0.072,
+    0.116
+   ]
+  ]
+ },
+ "right": {
+  "file": "hands/right.glb",
+  "bytes": 88292,
+  "sha256": "b96ed0d5df422dc7ecc529cdb74e54e1eb0927f73e53d2e2bafca25d824be56f",
+  "triangles": 2160,
+  "points": 1094,
+  "box": [
+   [
+    -0.0434,
+    -0.0432,
+    -0.123
+   ],
+   [
+    0.0247,
+    0.072,
+    0.116
+   ]
+  ]
+ }
+}
