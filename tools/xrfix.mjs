@@ -47,6 +47,8 @@ const OVER = a.light === 'left', ctl = (hand) => (OVER ? (hand === 'left' ? 'rig
 const HEAD = +a.head, PER = Math.min(60, Math.max(1, Math.round(+a.per) || 3)), SEED = +a.seed >>> 0, size = { width: +a.width, height: +a.height };
 if (!(HEAD > 0.2 && HEAD < 2.5)) throw new Error('--head wants metres, as --head 1.7');
 const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, degOf = (v) => (v * 180) / Math.PI;
+// R301, R326: the prompt of a fault the hand fixes itself is the map's own fix words and the seconds left, and no button's name
+const byHandLine = (prompt, fix) => typeof prompt === 'string' && prompt.startsWith(`${fix} (`) && /^\(\d+\.\d s\)$/.test(prompt.slice(fix.length + 1));
 const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
 const nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const MAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8'));
@@ -205,7 +207,7 @@ try {
       const up = await wait(0.6);
       rec.up = { share: up.st.fix.pieces[code].share, broken: up.st.fix.pieces[code].broken };
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.closedAway.worked === 0 && !rec.closedAway.held && rec.lift.moved < 1e-6
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.lift.holding < 0;
+        && byHandLine(rec.prompt, mapJob.fix) && rec.lift.holding < 0;
       say(ok, `${name}: the left hand grips the lever and lifts it, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the hand's grip ${cm(rec.far0)} cm from the handle when it closed, never more than ${cm(w.farMost)} cm from it while it lifted; `
         + `before the grip, the left trigger held 1 s with the hand at the handle: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the handle closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.lift.moved * 1000, 2)} mm; the lever was drawn at ${r(rec.down.share * 100)} % of its way up when broken and at ${r(rec.up.share * 100)} % after the fix; the game's prompt, shown on the board: "${rec.prompt}"`,
@@ -246,7 +248,7 @@ try {
       const most = mapJob.secs + 0.5 + 0.25 * (n - 1);          // going from one button to the next may cost the rules one of their counts
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.beside.worked === 0 && rec.beside.pressed < 0
         && (n === 1 || (rec.notLit.worked === 0 && rec.notLit.pressed === n - 1 && rec.notLit.push > 0)) && w.lits.length === n && w.lits.every((v, i) => v === i) && rec.press.moved < 1e-6
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.up.pushes.every((v) => v === 0);
+        && byHandLine(rec.prompt, mapJob.fix) && rec.up.pushes.every((v) => v === 0);
       say(ok, `${name}: the left hand's first finger pushes ${n > 1 ? `the ${n} buttons in, each in its turn, and holds them` : 'the button in and holds it'}, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first push to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second)${n > 1 ? `; the buttons lit and pressed in this order: ${w.lits.map((v) => v + 1).join(', ')}` : ''}; `
         + `before the push, the left trigger held 1 s with the finger ${cm(-rec.trigger.depth)} cm in front of the button: ${rec.trigger.worked} s worked; the finger pushed in ${cm(rec.beside.side)} cm beside the button's middle: ${rec.beside.worked} s worked`
@@ -282,7 +284,7 @@ try {
       rec.up = { angle: up.st.fix.pieces[code].angle, broken: up.st.fix.pieces[code].broken };
       const g = Math.sign(spec.turn);
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held && rec.turn.moved < 1e-6
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.turn.holding < 0
+        && byHandLine(rec.prompt, mapJob.fix) && rec.turn.holding < 0
         && g * w.rolled >= Math.abs(spec.turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - ((spec.start ?? 0) + spec.turn)) < 0.01;
       say(ok, `${name}: the left hand grips the ${nm} and the wrist turns it, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second); the hand turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(spec.turn)}; the grip ${cm(rec.far0)} cm from the ${nm} when it closed, never more than ${cm(w.farMost)} cm from it while it turned; `
@@ -322,7 +324,7 @@ try {
       const g = Math.sign(spec.turn), chord = 2 * spec.r * Math.sin((Math.abs(spec.turn) * Math.PI) / 360);
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= mapJob.secs + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false
         && rec.leftAlone.worked === 0 && rec.leftAlone.held === true && rec.leftAlone.use === false && rec.leftAlone.holding < 0 && rec.rightAlone.worked === 0 && rec.rightAlone.held === true && rec.rightAlone.use === false
-        && rec.turn.moved < 1e-6 && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.turn.holding < 0
+        && rec.turn.moved < 1e-6 && byHandLine(rec.prompt, mapJob.fix) && rec.turn.holding < 0
         && g * rec.turn.left >= Math.abs(spec.turn) - XR.fix.behind - 1 && g * rec.turn.right >= Math.abs(spec.turn) - XR.fix.behind - 1 && Math.abs(rec.up.angle - spec.turn) < 0.01
         && rec.down.torch === true && rec.rightAlone.torch === true && rec.turn.torch === true && w.dark === 0 && w.beamMost < 0.15 && beamWent !== null && beamWent > chord * 0.8;
       say(ok, `${name}: both hands grip the wheel's rim and go round with it, and the rules have it fixed; the right hand keeps the flashlight`,
@@ -357,7 +359,7 @@ try {
       const g = Math.sign(knob.sweep), most = mapJob.secs + 1;       // going from the button to the dial costs the time the hand takes for it
       const ok = took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.early.worked === 0 && rec.early.held === false && rec.early.use === false
         && w.lits.length === n && w.lits.every((v, i) => v === i) && w.took.length === n - 1 && rec.done.moved < 1e-6 && rec.done.holding < 0
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && g * w.rolled >= Math.abs(knob.sweep) - XR.fix.behind - 1 && rec.up.push === 0 && Math.abs(rec.up.angle - (rec.down.angle + knob.sweep)) < 0.01;
+        && byHandLine(rec.prompt, mapJob.fix) && g * w.rolled >= Math.abs(knob.sweep) - XR.fix.behind - 1 && rec.up.push === 0 && Math.abs(rec.up.angle - (rec.down.angle + knob.sweep)) < 0.01;
       say(ok, `${name}: the left hand's first finger holds the button in, then its grip turns the ${nm}, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first push to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second; the hand's way from the button to the ${nm} is in it); the parts lit and worked in this order: ${w.lits.map((v) => v + 1).join(', ')}; the hand took the ${nm} when ${w.took[0] ? r(w.took[0].worked, 2) : '?'} s were worked, and turned ${r(Math.abs(w.rolled))} degrees ${g > 0 ? 'with' : 'against'} the clock, the ${nm} ${Math.abs(knob.sweep)}; `
         + `before the push, the left trigger held 1 s with the finger in front of the button: ${rec.trigger.worked} s worked; the grip closed on the ${nm} while the button was lit: no hold, ${rec.early.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; the ${nm}'s pointer was drawn at ${r(rec.down.angle)} degrees when broken and at ${r(rec.up.angle)} after the fix, the cap out again; the game's prompt at the start, shown on the board: "${rec.prompt}"`,
@@ -402,7 +404,7 @@ try {
       const ok = took !== null && took >= S - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held
         && rec.early.worked === 0 && rec.early.held === false && rec.early.use === false
         && w.lits.length === n && w.lits.every((v, i) => v === i) && w.took.length === n - 1 && rec.done.moved < 1e-6 && rec.done.holding < 0
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.down.parts.every((t) => t.local === 0) && rec.up.parts.every((t) => t.local === 1) && rec.up.broken === false
+        && byHandLine(rec.prompt, mapJob.fix) && rec.down.parts.every((t) => t.local === 0) && rec.up.parts.every((t) => t.local === 1) && rec.up.broken === false
         && p0.parts.every((t, i) => (t.kind === 'knob' ? Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle - t.sweep) < 0.01 : wentOf(i) > 0.05));
       const told = p0.parts.map((t, i) => (t.kind === 'knob' ? `the ${nm(i)} turned ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees (the hand ${r(Math.abs(w.rolled))})`
         : t.kind === 'leaf' ? `the ${nm(i)} swung ${r(Math.abs(rec.up.parts[i].angle - rec.down.parts[i].angle))} degrees, its handle ${cm(wentOf(i))} cm straight across` : `the ${nm(i)} went ${cm(wentOf(i))} cm`)).join(', then ');
@@ -440,7 +442,7 @@ try {
       rec.up = { broken: pu.broken, held: pu.held, fromHook: far(pu.at, pu.home) };
       const ok = took !== null && took >= S - 1e-6 && took <= S + 0.5 && rec.trigger.worked === 0 && rec.trigger.use === false && rec.closedAway.worked === 0 && !rec.closedAway.held
         && w.stages.join(',') === 'lift,listen,back' && w.earLeast !== null && w.earLeast <= XR.fix.ear && w.carried > 0.3 && rec.done.moved < 1e-6 && rec.done.holding < 0
-        && rec.prompt.includes(mapJob.fix) && rec.prompt.startsWith(`${p0.hold}: `) && rec.down.stage === 'lift' && rec.up.broken === false && rec.up.held === false && rec.up.fromHook < 1e-6;
+        && byHandLine(rec.prompt, mapJob.fix) && rec.down.stage === 'lift' && rec.up.broken === false && rec.up.held === false && rec.up.fromHook < 1e-6;
       say(ok, `${name}: the left grip takes the handset to the ear, holds it there and hangs it up, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the grip to fixed`}, beside the rules' ${S} s for this fault (the rules count four times a second); the stages in which the hand's doing counted, in their order: ${w.stages.join(', ')}; the hand came within ${cm(w.earLeast ?? 0)} cm of the middle of the head (the ear: within ${cm(XR.fix.ear)} cm), and the handset was drawn with it up to ${cm(w.carried)} cm from its hook; `
         + `the grip ${cm(rec.far0)} cm from the handset when it closed; before the grip, the left trigger held 1 s with the hand at the handset: ${rec.trigger.worked} s worked; a grip closed 0.3 m away and brought to the handset closed: ${rec.closedAway.worked} s worked; the body moved ${r(rec.done.moved * 1000, 2)} mm; after the fix the handset is on its hook; the game's prompt at the start, shown on the board: "${rec.prompt}"`,

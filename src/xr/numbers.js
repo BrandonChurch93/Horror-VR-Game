@@ -195,7 +195,7 @@ export const XR = {
                        // (0.70 m from the wall); at 40 it would be 0.12 m from it
         kind: 'moves', off: 0.19, height: 1.25,
         parts: [
-          { kind: 'leaf', name: 'case door', verb: 'swung shut', hinge: 0.3, dir: -1, w: 0.6, tall: 1.22, up: 0.26, glass: true,
+          { kind: 'leaf', name: 'case door', hinge: 0.3, dir: -1, w: 0.6, tall: 1.22, up: 0.26, glass: true,
             from: 30, to: 0,     // degrees out from the cases' front: open, and shut
             grip: 0.52,          // m from the hinge to the handle (at the piece's height, 1.25 m)
             ends: 2 / 3 },       // the share of the fault's count at which this part ends (`to` is the leaf's angle here)
@@ -211,8 +211,8 @@ export const XR = {
                        // Whether a seated player reaches 1.78 m is UNKNOWN (the grip takes it from 1.66 m)
         kind: 'moves', off: 0.06, height: 1.52,
         parts: [
-          { kind: 'slide', name: 'window', verb: 'pulled down', a: [0, 0.26, 0], b: [0, 0, 0], size: [0.7, 0.05, 0.05], ends: 2 / 3 },
-          { kind: 'slide', name: 'latch', verb: 'pushed down', a: [-0.045, 0.14, 0.045], b: [-0.045, 0.06, 0.045], size: [0.09, 0.022, 0.03], ends: 1 },
+          { kind: 'slide', name: 'window', a: [0, 0.26, 0], b: [0, 0, 0], size: [0.7, 0.05, 0.05], ends: 2 / 3 },
+          { kind: 'slide', name: 'latch', a: [-0.045, 0.14, 0.045], b: [-0.045, 0.06, 0.045], size: [0.09, 0.022, 0.03], ends: 1 },
         ],
       },
       J9: {            // "Open the amp cupboard and pull the plug" (Sculpture court). The room draws the cupboard on the west wall, shut
@@ -223,8 +223,8 @@ export const XR = {
                        // the wall: 0.17 m in front of the middle of a body stood where the map stands it (0.75 m from the wall)
         kind: 'moves', off: 0.33, height: 1.55,
         parts: [
-          { kind: 'leaf', name: 'cupboard door', verb: 'pulled open', hinge: -0.15, dir: 1, w: 0.3, tall: 0.4, up: 0, from: 0, to: 90, grip: 0.25, ends: 0.5 },
-          { kind: 'slide', name: 'plug', verb: 'pulled out', a: [-0.05, 0, -0.05], b: [-0.05, 0, 0.07], size: [0.05, 0.05, 0.06],      // 5 cm left of the middle: 16 cm from the shut door's handle, so a grip at the plug does not take the door
+          { kind: 'leaf', name: 'cupboard door', hinge: -0.15, dir: 1, w: 0.3, tall: 0.4, up: 0, from: 0, to: 90, grip: 0.25, ends: 0.5 },
+          { kind: 'slide', name: 'plug', a: [-0.05, 0, -0.05], b: [-0.05, 0, 0.07], size: [0.05, 0.05, 0.06],      // 5 cm left of the middle: 16 cm from the shut door's handle, so a grip at the plug does not take the door
             plate: { size: [0.1, 0.1, 0.01], at: [-0.05, 0, -0.045] }, ends: 1 },
         ],
       },

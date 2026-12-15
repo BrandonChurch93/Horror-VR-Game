@@ -171,9 +171,12 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
-    // the title and the prompts name the triggers and the grip (src/game/input.js, WORDS.headset); with the faults a hand does
-    // itself, the same lines in a table of this source's own, whose line for a hold names the grip and the piece (fix.js)
+    // the title and the prompts name the triggers and the grip: the night's lines for a headset (src/game/input.js, WORDS.headset).
+    // With the shapes of the hand's own fixes they are those lines in an object, for the two lines still carried (fix.js, way.js)
     words: fix ? fix.words : 'headset',
+    // R326 (R301): a fault of the table `fix.jobs` is one the hand fixes itself, at the piece, with no button held. The night's
+    // prompt for it is then the map's own fix words and the seconds left
+    byHand: fix ? (code) => fix.byHand(code) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
     start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false }); onStart?.(seed); },
     stop() {},
@@ -209,14 +212,12 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         use, grab: f.closed && b.holding < 0 && hands.nearThrowable() && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
+        // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
+        // as a walker does, and no more. A leaf is the night's (src/game/things.js); nothing here turns one)
         hand: L ? place(L.grip) : null,
         // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
         // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
         beam: R ? { dir: wayOf(R.aim), from: place(R.pos) } : null,
-        // The two hands for the leaves of the fire doors (the lead's mail 249, ruling 3: "a hand pushes a leaf as a walker does,
-        // and no more"; the night's part is R305): the middle of each grip that is in the picture, on the map, each step. A leaf
-        // is the night's (src/game/things.js): nothing here turns one, and no rule reads this
-        hands: [L, R].filter(Boolean).map((h) => { const p = place(h.grip); return { x: p[0], y: p[1], z: p[2] }; }),
       };
       // The throw is the hand's own swing (R26): the thing leaves the way the hand was moving and as fast (times `swing.gain`),
       // and the game cuts the speed to the rules' own most (hand.throwMax). A hand that opens without moving lets the thing fall.

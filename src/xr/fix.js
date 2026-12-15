@@ -73,18 +73,9 @@ import { WORDS } from '../game/input.js';
 // pieces are the rooms', the fault boxes are the night's (src/game/things.js). REQUEST R300: the moving parts drawn for
 // good, on both settings, by their owners; these shapes go when they are.
 //
-// The words of the prompt are the game's line with the source's own name for the hold (src/game/input.js: a source may
-// carry a table of its own with the same lines). For a fault in the table the line `hold` names the hand and the piece.
-
-// CARRIED HERE UNTIL R301, TO BE TAKEN OUT: the lead's mail 249 gives these words one home, the night's table (the map's own
-// fix words and the seconds left, no button name). Until the night builder has built that, the line for a fix by hand
-// lives here. When R301 is on build this table and the getter `hold` below go, and the source carries the night's words.
-const HOLD = {
-  lever: 'Left grip on the lever, held and lifted', button: 'Left finger on the button, pushed in and held', buttons: 'Left finger on the lit button, pushed in and held',
-  knob: (name) => `Left grip on the ${name}, held and turned`, wheel: 'Both grips on the wheel, held and turned',
-  move: (name, verb) => `Left grip on the ${name}, held and ${verb}`,
-  handset: { lift: 'Left grip on the handset, lifted to the ear', listen: 'Left grip on the handset, held at the ear', back: 'Left grip on the handset, hung up again' },
-};
+// The words of the prompt are the night's (R301, R326): for a fault in the table the source says `byHand(code)`, and the
+// game's line is then the map's own fix words and the seconds left, with no button's name (src/game/input.js, FIX_BY_HAND).
+// No word of a fix is kept in this file.
 
 const WAY = 8;       // the points the way of a handle is measured at (a lever's arc of 100 degrees and 0.2 m: 8 parts are 4.4 cm apart)
 const GREY = 0x3a3a3c, AMBER = 0xb8891a, GREEN = 0x1f5a2a;
@@ -109,11 +100,10 @@ export function makeFix({ scene, game }) {
   const sgn = (v) => (v < 0 ? -1 : 1);
 
   // Every kind of part: build (its shapes), place (drawn at the share `t.local` of its own way, with `t.role`), step (is
-  // the hand doing it now? `live`: the count is in this part), drop (the hand is no longer at the piece), state, hold (words)
+  // the hand doing it now? `live`: the count is in this part), drop (the hand is no longer at the piece), state
 
   // ---- a lever ----
   const lever = {
-    hold: () => HOLD.lever,
     build(p, t) {
       const s = t.s, arm = new THREE.Group();
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.03), mat(0x2c2c2e, 0.03)); base.position.z = -0.005;
@@ -140,7 +130,6 @@ export function makeFix({ scene, game }) {
 
   // ---- a button (the fault's buttons see the finger together: step() below) ----
   const button = {
-    hold: (p) => (p.parts.filter((t) => t.kind === 'button').length > 1 ? HOLD.buttons : HOLD.button),
     build(p, t) {
       const s = t.s;
       t.m = mat(GREY, 0.03); t.cap = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.deep, 14), t.m);
@@ -168,7 +157,6 @@ export function makeFix({ scene, game }) {
 
   // ---- a knob, turned by the wrist ----
   const knob = {
-    hold: (p, t) => HOLD.knob(t.s.name ?? 'knob'),
     build(p, t) {
       // `rides`: the knob sits on a leaf (the part of that number) and swings with it; it is where its numbers say once the leaf is flat on the piece's plane
       const s = t.s, dial = new THREE.Group(), host = s.rides != null ? p.parts[s.rides] : null; dial.position.set((s.side ?? 0) - (host ? host.s.hinge : 0), s.up ?? 0, 0);
@@ -198,7 +186,6 @@ export function makeFix({ scene, game }) {
 
   // ---- a wheel, turned by both hands on its rim ----
   const wheel = {
-    hold: () => HOLD.wheel,
     build(p, t) {
       const s = t.s, turn = new THREE.Group(); turn.position.set(s.side ?? 0, s.up ?? 0, 0);
       t.m = mat(GREY, 0.03);
@@ -244,7 +231,6 @@ export function makeFix({ scene, game }) {
     // how far a hand is from the way the handle still has to go (from where it is drawn to its end), m
     const fromWay = (p, t, hand) => { let least = Infinity; for (let k = 0; k <= WAY; k++) least = Math.min(least, far3(hand, way.at(p, t, t.local + ((1 - t.local) * k) / WAY))); return least; };
     return {
-      hold: (p, t) => HOLD.move(t.s.name ?? 'handle', t.s.verb ?? 'moved'),
       build(p, t) {
         t.m = mat(GREY, 0.03); way.build(p, t);
         t.way = []; for (let k = 0; k <= 16; k++) t.way.push(way.at(p, t, k / 16));           // the handle's whole way, for the check
@@ -304,7 +290,6 @@ export function makeFix({ scene, game }) {
 
   // ---- a handset: taken from its hook, carried to the ear, held there, hung up again ----
   const handset = {
-    hold: (p, t) => HOLD.handset[t.stage],
     // the stage the game's own count is in
     stageOf: (p, t) => (p.target < t.s.lift - 1e-9 ? 'lift' : p.target < t.s.back - 1e-9 ? 'listen' : 'back'),
     build(p, t) {
@@ -414,9 +399,7 @@ export function makeFix({ scene, game }) {
     }
   }
   function hide() { group.visible = false; for (const p of Object.values(pieces)) dropAll(p); }
-  // the words for the hold at a piece: those of the part the count is in
-  const holdOf = (p) => { const t = p.parts[Math.max(0, p.turn)]; return KINDS[t.kind].hold(p, t); };
-  // the source's words: the game's own lines for a headset, and for a fault of the table its own name for the hold
+  // the source's words: the game's own lines for a headset, letter for letter (and the two carried lines below)
   // CARRIED HERE UNTIL R308, TO BE TAKEN OUT: with the flashlight in the left hand (the settings board, `hands.light`) the game's
   // lines for a headset name the wrong hand for the triggers, the grip, the finger and the tablet's button. Until the night's
   // table has the lines for both ways round, the hand's name is changed over here, in the source's own words (R23), and only
@@ -429,7 +412,7 @@ export function makeFix({ scene, game }) {
   Object.defineProperty(words, 'use', { enumerable: true, get() { return over(useAt?.(gb.state) ?? WORDS.headset.use); } });
   Object.defineProperty(words, 'grab', { enumerable: true, get() { return over(WORDS.headset.grab); } });
   Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.map(over); } });
-  Object.defineProperty(words, 'hold', { enumerable: true, get() { const p = claims(gb.state); return over(p ? holdOf(p) : WORDS.headset.hold); } });
+  Object.defineProperty(words, 'hold', { enumerable: true, get() { return over(WORDS.headset.hold); } });
   // for the check: every piece as it is now. `parts`: every part with its kind, the share its part ends at, its role and
   // its own numbers. A fault of buttons alone also has them as `buttons`; a fault that is one lever, one knob or one wheel
   // has that part's numbers beside its own
@@ -439,7 +422,7 @@ export function makeFix({ scene, game }) {
     pieces: Object.fromEntries(Object.values(pieces).map((p) => {
       const parts = p.parts.map((t) => ({ kind: t.kind, to: t.end, role: t.role, local: t.local, ...KINDS[t.kind].state(p, t) }));
       return [p.code, {
-        kind: p.spec.kind, out: [p.nx, p.nz], drawn: p.root.visible, broken: p.broken, share: p.share, target: p.target, use: p.use, hold: holdOf(p),
+        kind: p.spec.kind, out: [p.nx, p.nz], drawn: p.root.visible, broken: p.broken, share: p.share, target: p.target, use: p.use,
         ...(parts.every((t) => t.kind === 'button') ? { buttons: parts } : parts.length === 1 ? parts[0] : {}),
         kind: p.spec.kind, turn: p.turn, pressed: p.pressed, parts,
       }];
