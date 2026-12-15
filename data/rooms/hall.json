@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 169439,
+  "bytes": 169724,
   "cells": [
    26,
    14,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/hall_air.exr",
-  "room_sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
-  "sha256": "4cfbad610cf7a60c6475e62c4bcef2552ae42db43b217fa66689fc3aecc6cf1e",
+  "room_sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
+  "sha256": "69177e81204abc4eb21bc979b095eb4f1eaa68b9dd70abfd6b4b46cc9b81f899",
   "size": [
    26,
    12.38462,
@@ -40,19 +40,31 @@
   "pier7",
   "trunk"
  ],
- "bytes": 835952,
+ "bytes": 839220,
  "cover": 0.3,
  "file": "rooms/hall.glb",
  "joined": {
   "glass": "case",
   "metal": "wood"
  },
+ "lamps": [
+  {
+   "at": [
+    26.6,
+    3.0,
+    29.69
+   ],
+   "fitting": true,
+   "kind": "night",
+   "outside": false
+  }
+ ],
  "light": {
-  "bytes": 967070,
+  "bytes": 972434,
   "one": "rooms/hall_light.exr",
-  "room_sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
+  "room_sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
   "samples": 64,
-  "sha256": "362bb44bb2667294e82b84c2b6c0822be7776c0f77601805b6cffb33e7072ed5",
+  "sha256": "7d2ed117400b86f1fe995456aa08c9a4669bcf8c0dbc2418449ff57de665d2db",
   "size": 512
  },
  "own": {
@@ -109,7 +121,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
+ "sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
  "shape": {
   "box": [
    17.15,

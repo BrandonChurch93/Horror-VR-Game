@@ -153,11 +153,11 @@
      {
       "axis": "y",
       "body": "case_door",
-      "from": -100,
+      "from": -50,
       "grip": [
-       -0.0945,
+       0.3761,
        0.368,
-       0.5703
+       0.4389
       ],
       "kind": "turn",
       "to": 0
@@ -169,7 +169,7 @@
       "grip": [
        0,
        0,
-       0.025
+       0.0312
       ],
       "kind": "turn",
       "to": 90
@@ -177,7 +177,7 @@
     ],
     "tell": [
      59.2,
-     1.37,
+     1.25,
      23.545
     ]
    }
@@ -832,7 +832,7 @@
  },
  "hall": {
   "air": {
-   "bytes": 169439,
+   "bytes": 169724,
    "cells": [
     26,
     14,
@@ -844,8 +844,8 @@
     13
    ],
    "one": "rooms/hall_air.exr",
-   "room_sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
-   "sha256": "4cfbad610cf7a60c6475e62c4bcef2552ae42db43b217fa66689fc3aecc6cf1e",
+   "room_sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
+   "sha256": "69177e81204abc4eb21bc979b095eb4f1eaa68b9dd70abfd6b4b46cc9b81f899",
    "size": [
     26,
     12.38462,
@@ -872,19 +872,31 @@
    "pier7",
    "trunk"
   ],
-  "bytes": 835952,
+  "bytes": 839220,
   "cover": 0.3,
   "file": "rooms/hall.glb",
   "joined": {
    "glass": "case",
    "metal": "wood"
   },
+  "lamps": [
+   {
+    "at": [
+     26.6,
+     3,
+     29.69
+    ],
+    "fitting": true,
+    "kind": "night",
+    "outside": false
+   }
+  ],
   "light": {
-   "bytes": 967070,
+   "bytes": 972434,
    "one": "rooms/hall_light.exr",
-   "room_sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
+   "room_sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
    "samples": 64,
-   "sha256": "362bb44bb2667294e82b84c2b6c0822be7776c0f77601805b6cffb33e7072ed5",
+   "sha256": "7d2ed117400b86f1fe995456aa08c9a4669bcf8c0dbc2418449ff57de665d2db",
    "size": 512
   },
   "own": {
@@ -941,7 +953,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "1d2d6558afe410ae565e79da9eeb027169672921cd890550e1593e9eca7e38e2",
+  "sha256": "adab31f3009da892b87d54da9bfcb6cc01fc5897b7a223a35e43e3865fdb9375",
   "shape": {
    "box": [
     17.15,
@@ -1469,6 +1481,11 @@
      -1,
      0
     ],
+    "light": [
+     59.45,
+     1.3,
+     2.6
+    ],
     "move": [
      {
       "axis": "x",
@@ -1530,7 +1547,7 @@
  },
  "rest": {
   "air": {
-   "bytes": 4629,
+   "bytes": 4621,
    "cells": [
     6,
     4,
@@ -1542,8 +1559,8 @@
     35
    ],
    "one": "rooms/rest_air.exr",
-   "room_sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
-   "sha256": "375191d635e614ccf13c218e1f9b52af4600a18897de8cb66116e80fab93eaf2",
+   "room_sha256": "a320e81107d2c216dc8e6fc7d02e8ef4aec22afa3ddb4395721ca40992ea0f21",
+   "sha256": "a31615e48d66f15651e7468a3e2fef9cf03d35e2b82539ae9ab432bcdb32e484",
    "size": [
     6,
     3.33333,
@@ -1554,7 +1571,7 @@
    "sinks",
    "stalls"
   ],
-  "bytes": 95816,
+  "bytes": 98916,
   "cover": 0.3,
   "file": "rooms/rest.glb",
   "lamps": [
@@ -1571,11 +1588,11 @@
    }
   ],
   "light": {
-   "bytes": 673199,
+   "bytes": 676641,
    "one": "rooms/rest_light.exr",
-   "room_sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
+   "room_sha256": "a320e81107d2c216dc8e6fc7d02e8ef4aec22afa3ddb4395721ca40992ea0f21",
    "samples": 64,
-   "sha256": "e67395810e3407206fdb80408fcebd4fd70348cdae7fe8111f7892957ffc223d",
+   "sha256": "68b69cecc85eb6fec33fd9ecd2e96dd892c58f5dd216711c44b378e3af60ec88",
    "size": 512
   },
   "own": {
@@ -1607,20 +1624,20 @@
      {
       "axis": "y",
       "body": "tap_handle",
-      "from": -90,
+      "from": 0,
       "grip": [
-       0,
+       0.06,
        0.017,
-       0.060000000000000005
+       0
       ],
       "kind": "turn",
-      "to": 0
+      "to": -90
      }
     ],
     "tell": [
-     37.9,
-     0.95,
-     35.15
+     37.93,
+     0.82,
+     35.195
     ]
    }
   ],
@@ -1642,7 +1659,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "c79370627c63f21aa8865b749468912b1c020301d1903cd329e8d7325cac9e85",
+  "sha256": "a320e81107d2c216dc8e6fc7d02e8ef4aec22afa3ddb4395721ca40992ea0f21",
   "shape": {
    "box": [
     34.15,

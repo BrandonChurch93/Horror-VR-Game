@@ -83,6 +83,11 @@ OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk', 'dais', 'jar_table'
 OWN = {'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
        'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough', 'trunk': 'rough',
        'piers': 'rough', 'dais': 'rough', 'cases': 'rough', 'jar_table': 'rough'}
+# ONE night light, the hall's only lamp (request R355, the lead's ruling of Dec 15, 2026, 7:42 AM MT, lead mail 426): on the
+# south wall, 3.0 m up, 1.9 m west of the arch to the Lobby (D16). From inside the hollow trunk (H15) the Statue's dark
+# stand-in in the south aisle had only its head to be made out by; this lights the floor of the aisle behind its legs at
+# 3 m and at 6 m. The builder shapes the fitting and sets the strength from the height; nothing of it is tuned here.
+LAMPS = [{'kind': 'night', 'at': (26.6, 3.0, 29.69)}]
 
 
 def pieces(R):

@@ -55,7 +55,6 @@ export function installXR(o) {
   } });
   const fix = makeFix({ scene, game: G });                                           // the faults a hand does itself: the piece it moves, drawn in the headset only
   const way = makeWay({ scene, game: G, lookOut: (h) => hide.lookOut(h) });           // hiding by hand: the edge a hand takes at a spot, outside and inside
-  fix.useAt((b) => way.useWords(b, b.holding >= 0));
   const tune = makeTune({ scene, tuning: () => G.tuning });                          // the game's tuning panel on a board (A and B held together)
   // The player's own settings, on a board at the title (settings.js; the lead's mail 249): how the view turns, the darkened edge,
   // the buzz, which hand holds the flashlight, seated or standing. Two of them need something done here when they change:
@@ -151,8 +150,7 @@ export function installXR(o) {
   document.body.appendChild(button);
   session.supported().then((yes) => { if (yes) { button.style.display = 'block'; hands.load(); } });      // (R336) a headset is there: the gloves are asked for now, and nothing waits for them
 
-  // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own, but the one
-  // line under the title's that says how the settings board is reached (boards(), below).
+  // What the page shows in words, read from the game's own screens (src/game/screens.js). No word here is VR's own.
   function pageWords() {
     const t = G.screens.text();
     return { title: t.title ? [t.name, t.last, t.start, t.help] : null,      // the name, the line on the last night, the way to start, the lines of help
@@ -163,9 +161,8 @@ export function installXR(o) {
     if (w.title) {
       const [name, last, start, help] = w.title;
       screen = { key: 'title', lines: [{ text: name, size: 0.15, bold: true, gap: 0.35 }, { text: last, size: 0.055, gap: 0.6 }, { text: start, size: 0.085, gap: 0.6 },
-        ...(help ?? []).map((text) => ({ text, size: 0.046, dim: true, gap: 0.3 })),
-        // the one line that is VR's own (the settings board is not the page's, so the page has no word for it): R309 asks the night for it
-        { text: `${XR.hands.light === 'left' ? 'B' : 'Y'}: settings (turning, which hand holds the flashlight, seated or standing).`, size: 0.046, dim: true, gap: 0.3 }].filter((l) => l.text) };
+        // (the way to the settings board is the third of the night's lines of help since night-43, R334: no line here is VR's own)
+        ...(help ?? []).map((text) => ({ text, size: 0.046, dim: true, gap: 0.3 }))].filter((l) => l.text) };
     } else if (w.words) screen = { key: 'words', lines: [{ text: w.words, size: 0.1 }] };
     const lines = [];
     if (w.said) lines.push({ text: w.said, size: 0.24, dim: true, gap: 0.3 });

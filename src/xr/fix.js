@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
-import { WORDS } from '../game/input.js';
 import ROOMS from '../../data/rooms.json';
 
 // A fix done by the hand itself (the lead's mails 248 and 249 of Dec 14, the rough pass of Phase 5).
@@ -484,23 +483,6 @@ export function makeFix({ scene, game }) {
     }
   }
   function hide() { group.visible = false; for (const p of Object.values(pieces)) dropAll(p); }
-  // the source's words: the game's own lines for a headset, letter for letter (and the two carried lines below)
-  // CARRIED HERE UNTIL R308, TO BE TAKEN OUT: with the flashlight in the left hand (the settings board, `hands.light`) the game's
-  // lines for a headset name the wrong hand for the triggers, the grip, the finger and the tablet's button. Until the night's
-  // table has the lines for both ways round, the hand's name is changed over here, in the source's own words (R23), and only
-  // while the hands are changed over: with the flashlight in the right hand every line is the game's, letter for letter.
-  const OTHER = { Left: 'Right', Right: 'Left', left: 'right', right: 'left' };
-  const over = (t) => (XR.hands.light !== 'left' ? t : String(t).replace(/\b(Left|Right|left|right) (trigger|grip|finger)/g, (m, h, w) => `${OTHER[h]} ${w}`).replace(/\bX: tablet/, 'A: tablet'));
-  const words = { ...WORDS.headset };
-  // (`use` at a hiding spot and inside one: what the hand does there, way.js's own line, handed on by index.js with useAt())
-  let useAt = null;
-  Object.defineProperty(words, 'use', { enumerable: true, get() { return over(useAt?.(gb.state) ?? WORDS.headset.use); } });
-  Object.defineProperty(words, 'grab', { enumerable: true, get() { return over(WORDS.headset.grab); } });
-  // (night-43, R334) the night's help has a third line, the way to the settings board. The board's own line of the title
-  // (index.js) says the same and knows which way round the hands are; until the words are the night's own for both ways round
-  // (R332: `light` on the source, the next step of mine) the night's third line is left out here, so that the title says it once
-  Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.filter((l) => !/^[A-Z]: settings \(/.test(l)).map(over); } });
-  Object.defineProperty(words, 'hold', { enumerable: true, get() { return over(WORDS.headset.hold); } });
   // for the check: every piece as it is now. `parts`: every part with its kind, the share its part ends at, its role and
   // its own numbers. A fault of buttons alone also has them as `buttons`; a fault that is one lever, one knob or one wheel
   // has that part's numbers beside its own
@@ -517,5 +499,5 @@ export function makeFix({ scene, game }) {
       }];
     })),
   });
-  return { claims, step, holds, frame, hide, words, state, group, byHand: (code) => !!pieces[code], useAt(f) { useAt = f; } };
+  return { claims, step, holds, frame, hide, state, group, byHand: (code) => !!pieces[code] };
 }
