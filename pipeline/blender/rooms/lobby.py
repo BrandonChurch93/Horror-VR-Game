@@ -82,6 +82,34 @@ TELL = (26.21, 1.37, 39.0)         # the night's red tell-tale: a flat mark on t
 # button's own space with the button at `from`: the middle of the cap's face. In the order of the job: silence first.
 OWN_THINGS = ({'code': 'J10', 'tell': list(TELL), 'face': [1, 0],
                'move': [{'body': name, 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, OUT]} for name in ('fire_silence', 'fire_reset')]},)
+# What the hand takes to get into hiding spot H21 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
+# mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
+# OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
+# What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
+# Here the room has the rail and its posts only; the coats are the game's (R191) and are not built. So the point is
+# where the line from the spot's way in to the spot meets the west side of the map's outline of `coats`, 20 cm
+# before the rail's line, where the front of coats on that rail would hang.
+# GRIP_UP: the height of a grip on a plain face: where the stand-in edge of the VR builder stands today
+# (src/xr/numbers.js, way.high).
+GRIP_UP = 1.05
+GRIP_H21 = (32.9, GRIP_UP, 35.85)
+OWN_THINGS += ({'code': 'H21', 'grip': list(GRIP_H21)},)
+
+
+def grip_face(R, code, piece, up):
+    """Where the straight line from a hiding spot's way in to the spot meets the map's outline of the spot's piece,
+    `up` m over the floor (request R302)."""
+    h, f = next(q for q in R['M']['hides'] if q['code'] == code), R['furn'](piece)
+    assert h['obj'] == piece and (h['ex'] == h['x']) != (h['ey'] == h['y']), 'the way into %s runs along the map\'s x or y' % code
+    if h['ex'] == h['x']:
+        assert f['x0'] < h['x'] < f['x1'] and not f['y0'] <= h['ey'] <= f['y1'], 'the way into %s is outside its piece' % code
+        return (h['x'], up, f['y1'] if h['ey'] > f['y1'] else f['y0'])
+    assert f['y0'] < h['y'] < f['y1'] and not f['x0'] <= h['ex'] <= f['x1'], 'the way into %s is outside its piece' % code
+    return (f['x1'] if h['ex'] > f['x1'] else f['x0'], up, h['y'])
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
 OWN = {'fire_panel': 'rough', 'camera_bracket': 'rough', 'coat_rail': 'rough', 'coat_ends': 'rough', 'settee': 'rough', 'urn': 'rough',
        'ticket_desk': 'rough', 'bench': 'rough'}
 
@@ -325,6 +353,8 @@ def pieces(R):
         R['lathe'](W, (rx, 0.0, pz), R['AY'], [(0.022, 0.0), (0.022, h - 0.012), (0.0, h)], 8)        # a post
         blk(rx - 0.18, 0.0, pz - 0.025, rx + 0.18, 0.04, pz + 0.025, 'y')                               # its foot
     tube(W, (rx, 1.77, za), (rx, 1.77, zb), 0.016, 8, '')                                              # the rail
+    assert grip_is(GRIP_H21, grip_face(R, 'H21', 'coats', GRIP_UP)) and za < GRIP_H21[2] < zb and GRIP_UP < 1.77 - 0.016, \
+        'the grip of H21 (OWN_THINGS) lies on the west side of the map\'s outline of the coats, between the posts and under the rail'
     ends(R, f, rx, za, zb)                                                                             # its two ends (R255)
     # the round settee (row 17) and the urn on its pedestal (row 16)
     P = 'plaster'

@@ -109,6 +109,35 @@ OWN_THINGS = ({'code': 'J7', 'tell': list(TELL), 'face': [-1, 0],
                'move': [{'body': 'case_door', 'kind': 'turn', 'axis': 'y', 'from': -SWING, 'to': 0.0,
                          'grip': [round(_g[0] * _c + _g[2] * _s, 4), round(_g[1], 4), round(-_g[0] * _s + _g[2] * _c, 4)]},
                         {'body': 'case_key', 'kind': 'turn', 'axis': 'z', 'from': 0.0, 'to': 90.0, 'grip': [0.0, 0.0, BOW]}]},)
+# What the hand takes to get into the hiding spots H17 and H18 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
+# mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
+# OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
+# What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
+# Here the sarcophagus and the shrine have plain faces to 1.75 m: no lid and no door is built. So each point is
+# where the line from the spot's way in to the spot meets the face of its piece (the map's outline): the
+# sarcophagus's north face and the shrine's south face.
+# GRIP_UP: the height of a grip on a plain face: where the stand-in edge of the VR builder stands today
+# (src/xr/numbers.js, way.high).
+GRIP_UP = 1.05
+GRIP_H17 = (46.8, GRIP_UP, 28.8)
+GRIP_H18 = (57.6, GRIP_UP, 17.6)
+OWN_THINGS += ({'code': 'H17', 'grip': list(GRIP_H17)}, {'code': 'H18', 'grip': list(GRIP_H18)})
+
+
+def grip_face(R, code, piece, up):
+    """Where the straight line from a hiding spot's way in to the spot meets the map's outline of the spot's piece,
+    `up` m over the floor (request R302)."""
+    h, f = next(q for q in R['M']['hides'] if q['code'] == code), R['furn'](piece)
+    assert h['obj'] == piece and (h['ex'] == h['x']) != (h['ey'] == h['y']), 'the way into %s runs along the map\'s x or y' % code
+    if h['ex'] == h['x']:
+        assert f['x0'] < h['x'] < f['x1'] and not f['y0'] <= h['ey'] <= f['y1'], 'the way into %s is outside its piece' % code
+        return (h['x'], up, f['y1'] if h['ey'] > f['y1'] else f['y0'])
+    assert f['y0'] < h['y'] < f['y1'] and not f['x0'] <= h['ex'] <= f['x1'], 'the way into %s is outside its piece' % code
+    return (f['x1'] if h['ex'] > f['x1'] else f['x0'], up, h['y'])
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
 
 
 def case_door(R):
@@ -646,6 +675,8 @@ def pieces(R):
     wall_cases(R, R['furn']('wall_cases'))
     sarcophagus(R, R['furn']('sarcophagus'))
     shrine(R, R['furn']('shrine'))
+    assert grip_is(GRIP_H17, grip_face(R, 'H17', 'sarcophagus', GRIP_UP)) and grip_is(GRIP_H18, grip_face(R, 'H18', 'shrine', GRIP_UP)) and GRIP_UP < LINE, \
+        'the grips of H17 and H18 (OWN_THINGS) lie on the plain faces of the sarcophagus and the shrine, where the way in meets them'
     jackal(R, R['furn']('jackal_w'))
     jackal(R, R['furn']('jackal_e'))
     for fid, show in CASES.items():
