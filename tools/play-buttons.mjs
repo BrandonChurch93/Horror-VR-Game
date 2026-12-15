@@ -5,7 +5,7 @@
 // flashlight off; J1 makes every room dark, so its red tell-tale is the light there is).
 // What should happen is not in the kit as a number; kit/02-SUBJECT.md says each fix is done with one hand at the fault, and the
 // parts and their places are data/props.json (`breaker_lever`, `hoist_button`, `fire_silence`, `fire_reset`, `reset_key_1`, `reset_key_5`,
-// `reset_key_9`, `reset_key_enter`, `recorder_restart`, each with `night`: true and a place
+// `reset_key_9`, `reset_key_enter`, `recorder_restart`, `case_door`, `case_key`, `tap_handle`, each with `night`: true and a place
 // with the fault's code) and data/map.json (each fault's stand and wall point). Nothing is taken from the game's code.
 //
 // The night is the fault's own (out/play.json, seeds.firstFault; J5 has the night of the kind faults, seed 9): the fault is the
@@ -47,6 +47,10 @@ const PARTS = [
   { id: 'J6-key9', job: 'J6', prop: 'reset_key_9', name: 'the key "9" of the reset panel' },
   { id: 'J6-enter', job: 'J6', prop: 'reset_key_enter', name: 'the key "enter" of the reset panel' },
   { id: 'J11-restart', job: 'J11', prop: 'recorder_restart', name: 'the restart button of the recorder' },
+  // added Dec 15 (rooms-b-40 on build ec7db9e): the door of the open case and its key at J7, the handle of the tap at J12
+  { id: 'J7-door', job: 'J7', prop: 'case_door', name: 'the door of the open case' },
+  { id: 'J7-key', job: 'J7', prop: 'case_key', name: 'the key of the case door' },
+  { id: 'J12-handle', job: 'J12', prop: 'tap_handle', name: 'the handle of the tap' },
 ];
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
@@ -102,7 +106,7 @@ export async function run(ctx, opt = {}) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
   const FIRST = { ...all.seeds.firstFault, J5: { ...all.seeds.firstFault.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
   const TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
-  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11'];
+  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11', 'J7', 'J12'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
   // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while

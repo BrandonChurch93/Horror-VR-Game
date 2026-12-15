@@ -45,6 +45,17 @@ TELL = (25.4, 1.37, FRONT)         # the night's red tell-tale: a flat mark on t
 OWN_THINGS = ({'code': 'J11', 'tell': list(TELL), 'face': [0, 1],
                'move': [{'body': 'recorder_restart', 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -WAY, 'grip': [0.0, 0.0, OUT]}],
                'boot': {'body': 'recorder_lamp', 'mesh': 'recorder_lamp__lens__signyellow'}},)
+# What the hand takes to get into hiding spot H22 (request R302 of the VR builder, kit/REQUESTS.md; the lead's
+# mails 253 and 300): one point a spot, the field `grip`: [x, up, z] in map metres as `tell`, in the spot's line of
+# OWN_THINGS. The room gives the place only: nothing is built for it, no piece changes and no built file changes.
+# What the hand does there is the VR builder's, and how the night reads the field is the Play settings builder's fold.
+# Here: the middle of the pull plate on the door of the middle locker, on the plate's face (lockers()).
+GRIP_H22 = (21.38, 1.02, 39.15)
+OWN_THINGS += ({'code': 'H22', 'grip': list(GRIP_H22)},)
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
 OWN = {'desk': 'rough', 'lockers': 'rough', 'shelf': 'rough', 'recorder': 'rough'}
 
 UP = (0.0, 1.0, 0.0)
@@ -353,6 +364,10 @@ def lockers(R, f):
         zp = z0 + P
         o = [(gx0, gy0, zp), (gx1, gy0, zp), (gx1, gy1, zp), (gx0, gy1, zp)]
         t = [(gx0 + c, gy0 + c, z0), (gx1 - c, gy0 + c, z0), (gx1 - c, gy1 - c, z0), (gx0 + c, gy1 - c, z0)]
+        if i == mid:                                        # the grip of hiding spot H22 (OWN_THINGS, request R302)
+            hd = next(q for q in R['M']['hides'] if q['code'] == 'H22')
+            assert hd['obj'] == 'office_lockers' and a < hd['x'] < a + w and hd['ey'] < z0 < hd['y'], 'H22 is the middle locker, and its way in is from the north'
+            assert grip_is(GRIP_H22, ((gx0 + gx1) / 2, (gy0 + gy1) / 2, z0)), 'the grip of H22 (OWN_THINGS) is the middle of the pull plate of the middle locker\'s door'
         lay = lambda pts: [(u + p[0] - gx0, v + p[1] - gy0) for p in pts]
         add(t, lay(t), (0.0, 0.0, -1.0), 'lockers')
         for q, want in enumerate(((0.0, -1.0, -4.5), (1.0, 0.0, -4.5), (0.0, 1.0, -4.5), (-1.0, 0.0, -4.5))):
