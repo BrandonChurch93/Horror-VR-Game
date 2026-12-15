@@ -197,7 +197,11 @@ export async function run(ctx, opt = {}) {
         o.starts = { fault: first.code, at: broke.t, searchSaid: F.breaksAt };
         if (first.code !== code) return { ok: false, ...o, error: `the first fault to break was ${first.code}, not ${code}` };
         await C.toTime(round(broke.t + AFTER));
-        const clock = () => P.G(() => Math.round(window.__frames.v));          // the check's own clock, in thousandths of a second
+        // the check's own clock, in thousandths of a second, counted from the picture in which the check stopped it after the
+        // break. (Until the check takes the clock in hand the page's clock runs with the machine's, so a reading counted from
+        // the page's start is not the same from run to run: 47.703 s and 47.521 s in two runs whose pictures were the same bytes.)
+        const pageClock = () => P.G(() => Math.round(window.__frames.v)), CLOCK0 = await pageClock();
+        const clock = async () => (await pageClock()) - CLOCK0;
         const V0 = await clock(), litAtFirst = (await P.night()).player.flashlight;
         o.nightThings = await nightThings(P, [J.wx, J.wy]);
         // the two places: 1 m in front of the part, and the fault's own stand of the map
