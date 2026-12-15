@@ -101,6 +101,41 @@ const between = (thing, eye, part) => {
   return true;
 };
 
+// The game's aiming dot (the lead's mail 420, Dec 15: "give each row of a small part a second count in its words: its own
+// pixels beside the dot alone, against the same limit"; the answer of the row stays as it is until ruled). MEASURED in the
+// check's own pictures of 960 by 540 on both settings: the dot is the pale block of 4 by 4 pixels in the middle of the picture,
+// 478 to 481 across and 268 to 271 down. The eyes are on the part, so the dot lies on it. This counts the pixels of two
+// pictures that differ by more than 2 and by more than 12 of 255 (brightness, Rec. 709 weights, as `differ`), under the dot
+// and beside it, and gives the mean difference of those over 12 beside it.
+const DOT = [478, 268, 482, 272];
+async function besideTheDot(ctx, pngA, pngB) {
+  if (!ctx.eye) { ctx.eye = await ctx.browser.newPage(); await ctx.eye.goto('about:blank'); }
+  return ctx.eye.evaluate(async ({ a, b, dot }) => {
+    const lum = async (b64) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data, v = new Float64Array(img.width * img.height);
+      for (let k = 0; k < v.length; k++) v[k] = 0.2126 * d[4 * k] + 0.7152 * d[4 * k + 1] + 0.0722 * d[4 * k + 2];
+      return { W: img.width, H: img.height, v };
+    };
+    const A = await lum(a), B = await lum(b), r = (v) => +v.toFixed(1);
+    if (A.W !== 960 || A.H !== 540) return { error: `the picture is ${A.W} by ${A.H}, not 960 by 540: the dot's place is not known` };
+    const o = { under: { over2: 0, over12: 0, sum12: 0 }, beside: { over2: 0, over12: 0, sum12: 0 } };
+    let dotA = 0, dotB = 0, ringA = 0, ringB = 0, ring = 0;
+    for (let y = 0; y < A.H; y++) for (let x = 0; x < A.W; x++) {
+      const k = y * A.W + x, dif = Math.abs(A.v[k] - B.v[k]), inDot = x >= dot[0] && x < dot[2] && y >= dot[1] && y < dot[3], q = inDot ? o.under : o.beside;
+      if (dif > 2) q.over2++;
+      if (dif > 12) { q.over12++; q.sum12 += dif; }
+      if (inDot) { dotA += A.v[k] / 16; dotB += B.v[k] / 16; } else if (x >= dot[0] - 3 && x < dot[2] + 3 && y >= dot[1] - 3 && y < dot[3] + 3) { ringA += A.v[k]; ringB += B.v[k]; ring++; }
+    }
+    return { theDot: 'the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down',
+      theDotsBrightness: r(dotA), theDotsBrightnessWithoutThePart: r(dotB), around: r(ringA / ring), aroundWithoutThePart: r(ringB / ring),
+      pixelsOver2UnderTheDot: o.under.over2, pixelsOver12UnderTheDot: o.under.over12, meanDifferenceOfThoseUnderTheDot: o.under.over12 ? r(o.under.sum12 / o.under.over12) : 0,
+      pixelsOver2BesideTheDot: o.beside.over2, pixelsOver12BesideTheDot: o.beside.over12, meanDifferenceOfThoseBesideTheDot: o.beside.over12 ? r(o.beside.sum12 / o.beside.over12) : 0 };
+  }, { a: pngA.toString('base64'), b: pngB.toString('base64'), dot: DOT });
+}
+
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
@@ -161,7 +196,7 @@ export async function run(ctx, opt = {}) {
             creaturesAwake: n.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, room: c.room, metres: round(Math.hypot(c.x - b.x, c.z - b.z), 1) })),
             twoPicturesOfTheSameInstantDifferIn: same.changed,
             pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, greatestDifference: d12.greatestDifference, pixels16OrMore: d12.sixteenOrMore,
-            itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond,
+            itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond, aimingDot: await besideTheDot(ctx, pA, pB),
             pictures: opt.shots ? [name, name + '-without'].map((w) => `out/play/${w}${TAG}.png`) : undefined });
           A.fair = A.phase === 'night' && !A.over && A.flashlight === lit && A.faultsBroken.includes(code) && A.free && A.room === J.room && (A.partsLeftOut > 0 || !A.inTheScene) && A.twoPicturesOfTheSameInstantDifferIn === 0;
           return A;
@@ -198,7 +233,7 @@ export async function run(ctx, opt = {}) {
                 const pB = await P.png(opt.shots ? `${name}-without-${p.id}` : null);
                 await C.show('props', bodyName, true); await C.wait(1);
                 const d2 = await differ(ctx, pA, pB, WHOLE, 1, 2), d12 = await differ(ctx, pA, pB, WHOLE, 1, 12);
-                Object.assign(Q, { pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond });
+                Object.assign(Q, { pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, itsBrightness: d2.brightnessInFirst, behindIt: d2.brightnessInSecond , aimingDot: await besideTheDot(ctx, pA, pB) });
               }
               const m = await P.now(), b = await P.G(() => { const b = window.__hand.body; return { x: b.x, z: b.z, yaw: b.yaw, pitch: b.pitch, eye: b.eye }; });
               Object.assign(H, { t: m.t, phase: m.screen.phase, over: m.over, hiddenIn: m.player.hidden ?? null, flashlight: m.player.flashlight, roomLit: m.lit.includes(J.room),
@@ -229,6 +264,12 @@ export async function run(ctx, opt = {}) {
       if (!A || !on || !S) { line(id, what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
       const own = on.pixelsOver2, ownS = Q.on.stand.pixelsOver2, made = (X, n) => n > 0 && X.pixelsOver12 >= n / 2 && X.meanDifferenceOfThose >= 16;
       const madeOut = made(A, own);
+      // the second count (the lead's mail 420): the part's own pixels beside the aiming dot alone, against the same limit; it does not change the line
+      const beside = (X, O) => { const n = O?.aimingDot?.pixelsOver2BesideTheDot, d = X?.aimingDot; if (!(n >= 0) || !d || d.error) return { error: d?.error ?? O?.aimingDot?.error ?? 'not counted' };
+        return { theDot: d.theDot, itsOwnPixelsUnderTheDot: O.aimingDot.pixelsOver2UnderTheDot, itsOwnPixelsBesideTheDot: n, wanted: `${Math.ceil(n / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
+          got: `${d.pixelsOver12BesideTheDot} pixels over 12 of 255, differing by ${d.meanDifferenceOfThoseBesideTheDot} in the mean`, underTheDot: `${d.pixelsOver12UnderTheDot} pixels over 12 of 255, differing by ${d.meanDifferenceOfThoseUnderTheDot} in the mean`,
+          madeOut: n > 0 && d.pixelsOver12BesideTheDot >= n / 2 && d.meanDifferenceOfThoseBesideTheDot >= 16 }; };
+      const second = beside(A, on), secondS = beside(S, Q.on.stand);
       // what the night draws within 0.7 m of the fault's wall point, and whether each stands between the eyes and the part
       const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
       const before = things.filter((t) => t.betweenTheEyesAndThePart);
@@ -236,10 +277,11 @@ export async function run(ctx, opt = {}) {
         drawnByTheGame: A.drawnByTheGame, bodyInTheScene: A.inTheScene, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
         itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
         got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
+        besideTheAimingDot: { said: 'a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part\'s own pixels beside the game\'s aiming dot alone, against the same limit', ...second },
         ...(A.drawnByTheGame ? {} : { theNumbersAre: 'a look: the game left the part out and the check switched it on for the pictures' }),
-        at1m: A, fromTheFaultsOwnStand: { ...S, itsOwnPixels: ownS, madeOut: made(S, ownS) },
+        at1m: A, fromTheFaultsOwnStand: { ...S, itsOwnPixels: ownS, madeOut: made(S, ownS), besideTheAimingDot: secondS },
         fair: r.ok === true, tries: r.tries, slow: r.slow };
-      say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose}`);
+      say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose};`, `beside the aiming dot ${second.error ?? `${second.got.split(' pixels')[0]} of ${second.itsOwnPixelsBesideTheDot} by ${A.aimingDot.meanDifferenceOfThoseBesideTheDot}: ${second.madeOut ? 'made out' : 'NOT made out'}`}`);
       if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut, measured); continue; }
       const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
       if (!A.inTheScene) {
