@@ -160,11 +160,13 @@ try {
     const back = (t) => (t.face && t.lift > 0 && t.looks ? t.face.map((v, k) => v - t.looks[k] * t.lift) : t.face);
     const mine = p.parts.map((t) => t.handle ?? back(t) ?? t.at), apart = g.length === mine.length ? Math.max(...g.map((q, i) => apart3(q.at, mine[i]))) : null;
     const lift = Math.max(0, ...p.parts.map((t) => t.lift ?? 0));
-    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), back: g.map((q) => !!q.back), apart, lift, progress: g.map((q) => q.progress) };
+    // (R369) the night's word on each part's share of the count (lo, hi), and how far the end the hand works a part to is from it
+    const shares = g.map((q) => [q.lo, q.hi]), off = g.length === p.parts.length && g.every((q) => Number.isFinite(q.lo) && Number.isFinite(q.hi)) ? Math.max(...g.map((q, i) => Math.abs(q.hi - p.parts[i].to))) : null;
+    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), back: g.map((q) => !!q.back), apart, lift, progress: g.map((q) => q.progress), shares, off };
   };
   // what a line says of it, and whether it is as it must be: the hand takes the night's parts, no shape of mine is drawn
-  const realOk = (p, np) => (np ? p.real === true && p.drawn === false && np.apart !== null && np.apart < 1e-6 && np.lift <= XR.fix.through / 2 : p.real === false);
-  const realSays = (p, np) => (np ? `; the hand takes the night's own ${np.bodies.join(', ')} (R320): taken by the hand: ${p.real}, a shape of mine drawn over it: ${p.drawn}, the hand's place ${np.apart === null ? 'NOT counted' : `${r(np.apart * 1000, 3)} mm`} from where the night says the part is taken${np.lift > 0 ? ` once the face is taken back the ${r(np.lift * 1000, 1)} mm that the room's own body stands out in front of that point (the finger meets the body's front)` : ''}` : '; the night poses no part for this fault on this page: the plain shape of mine is drawn and taken');
+  const realOk = (p, np) => (np ? p.real === true && p.drawn === false && np.apart !== null && np.apart < 1e-6 && np.lift <= XR.fix.through / 2 && p.told === true && np.off !== null && np.off < 1e-9 : p.real === false);
+  const realSays = (p, np) => (np ? `; the hand takes the night's own ${np.bodies.join(', ')} (R320): taken by the hand: ${p.real}, a shape of mine drawn over it: ${p.drawn}, the hand's place ${np.apart === null ? 'NOT counted' : `${r(np.apart * 1000, 3)} mm`} from where the night says the part is taken${np.lift > 0 ? ` once the face is taken back the ${r(np.lift * 1000, 1)} mm that the room's own body stands out in front of that point (the finger meets the body's front)` : ''}; each part's share of the count is the night's word (R369): ${p.told}, ${np.shares.map((v) => v.map((x) => (Number.isFinite(x) ? r(x, 3) : 'not said')).join(' to ')).join(', ')}, the end the hand works a part to ${np.off === null ? 'NOT counted' : r(np.off, 6)} off it` : '; the night poses no part for this fault on this page: the plain shape of mine is drawn and taken');
   // a point `aside` m off a fault's lit button, to the side that is away from its other buttons (as the buttons lie now)
   const asideOf = (p, by = 0.1) => {
     const b = litOf(p), c = p.buttons.reduce((v, q) => [v[0] + q.face[0] / p.buttons.length, v[1] + q.face[2] / p.buttons.length], [0, 0]);
