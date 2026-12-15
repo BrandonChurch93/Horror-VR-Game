@@ -77,9 +77,10 @@
 # sheet for each (`solid` and `rod` below), not one patch a face: the hall's sheet is the thinnest of the rooms.
 ROUGH = True
 PARTS = {'metal': 'wood', 'glass': 'case'}
-OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk')
+OWN_FURNITURE = ('globe', 'diorama_w', 'diorama_e', 'trunk', 'dais') + tuple('pier%d' % i for i in range(8))
 OWN = {'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', 'globe': 'rough',
-       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough', 'trunk': 'rough'}
+       'specimens': 'stand-in', 'stags': 'stand-in', 'diorama_ground': 'rough', 'dioramas': 'rough', 'trunk': 'rough',
+       'piers': 'rough', 'dais': 'rough'}
 
 
 def pieces(R):
@@ -93,6 +94,15 @@ def pieces(R):
     # the hall wears its scan at the place it wore it.
     R['tubes'] += 62
     R['lathes'] += 27
+    # The eight piers and the dais were the builder's plain blocks until rooms-c-29, the first nine it made in this
+    # room; the four cases' bases and the jar table, which it still makes, were the next five. The builder gives every
+    # block its place on the scan by counting them: the piers and the dais keep the numbers they had, and the count
+    # goes on as it did, so the wolves and every later block wear their scan where they wore it. The five the builder
+    # still makes are counted five earlier now (their grain lies elsewhere on them; they are replaced in rooms-c-30).
+    first = R['blocks'] - 5
+    R['blocks'] += 9
+    piers(R, first + 1)
+    dais_block(R, dais, first + 9)
     wolves(R)
     LAID.clear()
     dais_ropes(R, dais)
@@ -141,6 +151,102 @@ import math
 UP = (0.0, 1.0, 0.0)
 ROW, GAP = 2.4, 0.15       # a named patch is laid out in rows this long, with this much between two faces (metres)
 LAID = {}                  # (patch, material) -> [where the next face goes along its row, the row's foot, the row's height, its number]
+
+
+def ring(x0, z0, x1, z1, y, back, cut):
+    """Eight corners of a level of a pier, going round: the outline set in by `back`, each corner cut by `cut`."""
+    a, b, c, d = x0 + back, z0 + back, x1 - back, z1 - back
+    return [(a + cut, y, b), (c - cut, y, b), (c, y, b + cut), (c, y, d - cut), (c - cut, y, d), (a + cut, y, d), (a, y, d - cut), (a, y, b + cut)]
+
+
+def piers(R, first):
+    """The eight piers (the map's pier0 to pier7, 0.9 m square, up to the ceiling): a plinth as high as the walls'
+    skirting and a head as high as their cornice, both to the map's outline with their corners eased by 1 cm; between
+    them the shaft, set back 2 cm with its corners cut by 2 cm, and a sloped step of 6 cm from plinth and head to it.
+    The hall's walls carry no dado, so the piers carry no band. Flat faces, the wall's plaster, as the plain block.
+    Each pier keeps the five patches of the baked light sheet the plain block had, of the same sizes and in the same
+    order (west, east, top, north, south: 12.0 by 0.9 m four times, 0.9 by 0.9 m once), so every other patch of the
+    hall keeps its place: the cut corners lie in the west and east patches where they are, and the north and south
+    faces of plinth and head are laid 1 cm wider at each end. The top lies at the ceiling as it did, square."""
+    S, skirt, step, back, cut, ease = R['S'], 0.34, 0.06, 0.02, 0.02, 0.01
+    for i in range(8):
+        f = R['furn']('pier%d' % i)
+        x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+        keep = (x0, x1, h, z0, z1)
+        head = h - 0.58                                      # where the walls' cornice begins
+        at = (3.0 * R['mix'](first + i, 31), 3.0 * R['mix'](first + i, 32))      # the block's place on the scan, as the builder's obox
+        wx, wz, hh = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2), 2 * (h / 2)       # the plain block's sizes, as the builder wrote them
+        rings = [ring(x0, z0, x1, z1, 0.0, 0.0, ease), ring(x0, z0, x1, z1, skirt, 0.0, ease), ring(x0, z0, x1, z1, skirt + step, back, cut),
+                 ring(x0, z0, x1, z1, head - step, back, cut), ring(x0, z0, x1, z1, head, 0.0, ease), ring(x0, z0, x1, z1, h, 0.0, ease)]
+        up = lambda y: hh if y == h else y
+        lay_x = lambda p: (up(p[1]), 0.0 if p[2] == z0 else wz if p[2] == z1 else p[2] - z0)                              # west and east: height, then south
+        lay_z = lambda p: (0.0 if p[0] <= x0 + ease + 1e-9 else wx if p[0] >= x1 - ease - 1e-9 else p[0] - x0, up(p[1]))  # north and south: east, then height
+        # the eight faces of a level, by the corner they start at: 0 north, 1 north-east corner, 2 east, 3 south-east
+        # corner, 4 south, 5 south-west corner, 6 west, 7 north-west corner
+        sides = (((6, 5, 7), (-1.0, 0.0, 0.0), 'x'), ((2, 1, 3), (1.0, 0.0, 0.0), 'x'), None, ((0,), (0.0, 0.0, -1.0), 'z'), ((4,), (0.0, 0.0, 1.0), 'z'))
+        slant = {1: (1.0, 0.0, -1.0), 3: (1.0, 0.0, 1.0), 5: (-1.0, 0.0, 1.0), 7: (-1.0, 0.0, -1.0)}
+        for side in sides:
+            if side is None:                                 # the top, as the plain block's
+                pts = [(x0, h, z0), (x0, h, z1), (x1, h, z1), (x1, h, z0)]
+                lay = [(0.0, 0.0), (wz, 0.0), (wz, wx), (0.0, wx)]
+                held(pts, keep, 'a pier')
+                S.quad('plaster', pts, [(p + at[0], q + at[1]) for p, q in lay], (0.0, 1.0, 0.0), lay=lay)
+                continue
+            faces, want, along = side
+            S.patch()
+            for k in faces:
+                for lo, hi in zip(rings, rings[1:]):
+                    pts = [lo[k], lo[(k + 1) % 8], hi[(k + 1) % 8], hi[k]]
+                    held(pts, keep, 'a pier')
+                    if along == 'x':
+                        lay = [lay_x(p) for p in pts]
+                        uvs = [(p[1] + at[0], p[2] - z0 + at[1]) for p in pts]
+                    else:
+                        lay = [lay_z(p) for p in pts]
+                        uvs = [(p[0] - x0 + at[0], p[1] + at[1]) for p in pts]
+                    S.quad('plaster', pts, uvs, slant.get(k, want), lay=lay)
+            S.done()
+
+
+def dais_block(R, f, n):
+    """The dais of the mammoth (the map's `dais`, 6.8 by 3.8 m, 0.5 m high): a foot band of 8 cm to the map's outline,
+    the body set back 3 cm behind a sloped step, and a top slab of 8 cm to the outline again, coved under and its
+    upper edge eased by 1.2 cm. Its top lies at 0.5 m as it did (the posts, the rope and the scanned mount stand
+    where they stood). The wall's plaster, as the plain block; its five patches of the baked light sheet keep their
+    sizes and their order (west, east, top, north, south), the top laid 1.2 cm wider all round."""
+    S = R['S']
+    x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
+    keep = (x0, x1, h, z0, z1)
+    foot, back, slab, ease = 0.08, 0.03, 0.08, 0.012
+    at = (3.0 * R['mix'](n, 31), 3.0 * R['mix'](n, 32))
+    wx, wz, hh = 2 * ((x1 - x0) / 2), 2 * ((z1 - z0) / 2), 2 * (h / 2)
+    level = lambda y, s: [(x0 + s, y, z0 + s), (x1 - s, y, z0 + s), (x1 - s, y, z1 - s), (x0 + s, y, z1 - s)]
+    rings = [level(0.0, 0.0), level(foot, 0.0), level(foot + back, back), level(h - slab - back, back), level(h - slab, 0.0),
+             level(h - ease, 0.0), level(h, ease)]
+    up = lambda y: hh if y == h else y
+    lay_x = lambda p: (up(p[1]), 0.0 if p[2] == z0 else wz if p[2] == z1 else p[2] - z0)
+    lay_z = lambda p: (0.0 if p[0] == x0 else wx if p[0] == x1 else p[0] - x0, up(p[1]))
+    for side in ((3, (-1.0, 0.0, 0.0), 'x'), (1, (1.0, 0.0, 0.0), 'x'), None, (0, (0.0, 0.0, -1.0), 'z'), (2, (0.0, 0.0, 1.0), 'z')):
+        if side is None:
+            a, b, c, d = rings[-1]
+            pts = [a, d, c, b]
+            lay = [(0.0, 0.0), (wz, 0.0), (wz, wx), (0.0, wx)]
+            held(pts, keep, 'the dais')
+            S.quad('plaster', pts, [(p[2] - z0 + at[0], p[0] - x0 + at[1]) for p in pts], (0.0, 1.0, 0.0), lay=lay)
+            continue
+        k, want, along = side
+        S.patch()
+        for lo, hi in zip(rings, rings[1:]):
+            pts = [lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]]
+            held(pts, keep, 'the dais')
+            if along == 'x':
+                lay = [lay_x(p) for p in pts]
+                uvs = [(p[1] + at[0], p[2] - z0 + at[1]) for p in pts]
+            else:
+                lay = [lay_z(p) for p in pts]
+                uvs = [(p[0] - x0 + at[0], p[1] + at[1]) for p in pts]
+            S.quad('plaster', pts, uvs, want, lay=lay)
+        S.done()
 
 
 def place(name, mat, w, h):
@@ -283,7 +389,7 @@ def trunk(R, n):
     ys = [0.0, 0.45, 0.9, 1.35, FULL, 1.95, 2.15, 2.35]    # the rings; the rim comes on top, a height for each corner
     draw = {FULL: 1.0, 1.95: 0.99, 2.15: 0.975, 2.35: 0.955}
     # how deep the cleft is behind the sunk face at 0, 4.5, 9 and 13.5 degrees from the opening's middle; 'rim': at the top
-    cleft = {1.95: (0.10, 0.06, 0.0, 0.0), 2.15: (0.20, 0.15, 0.07, 0.0), 2.35: (0.27, 0.23, 0.14, 0.04), 'rim': (0.30, 0.27, 0.18, 0.07)}
+    cleft = {1.95: (0.10, 0.06, 0.0, 0.0), 2.15: (0.19, 0.14, 0.06, 0.0), 2.35: (0.25, 0.20, 0.10, 0.0), 'rim': (0.27, 0.22, 0.11, 0.0)}
     inside = lambda d: abs(d) < 13.5 + 1e-6                # a corner of the opening's sunk face
     edge = lambda d: abs(abs(d) - 14.4) < 1e-6             # the bark's corner at the step: a ridge, so the step is its full depth
 
@@ -304,8 +410,9 @@ def trunk(R, n):
 
     def rim(i):
         d = js[i % sides]
-        back = 0.5 - 0.5 * math.cos(math.radians(d))       # 0 over the opening, 1 at the back
-        top = 2.50 + 0.36 * back + 0.07 * mix(i % sides, 33) + (0.06 if (i % sides) % 3 == 0 else 0.0)
+        j = i % sides + ((1 if d < 0 else -1) if edge(d) else 0)      # the bark's corner at the step is as high as the opening's corner beside it
+        back = 0.5 - 0.5 * math.cos(math.radians(js[j]))   # 0 over the opening, 1 at the back
+        top = 2.50 + 0.36 * back + 0.07 * mix(j, 33) + (0.06 if j % 3 == 0 else 0.0)
         return min(top, h), r * 0.93 - plate(i, 9) - (cleft['rim'][int(round(abs(d) / 4.5))] if inside(d) else 0.0)
 
     def corner(i, k):
