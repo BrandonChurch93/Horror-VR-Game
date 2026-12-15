@@ -594,9 +594,13 @@ export function makeFix({ scene, game }) {
       p.parts.forEach((q, i) => { q.real = real ? list[i] : null; });
       if (real) {
         p.root.visible = false;
-        p.turn = p.broken ? list.findIndex((g, i) => p.target < endOf(p, i, list.length) - 1e-9) : -1;
+        // (R369, night-46) the night says each part's share of the count (lo, hi) and which part the count is in (inTurn):
+        // its word is taken. A night that does not say it: the record's shares as this page reads them (endOf)
+        const told = list.every((g) => Number.isFinite(g.lo) && Number.isFinite(g.hi)), hi = (i) => (told ? list[i].hi : endOf(p, i, list.length));
+        p.turn = !p.broken ? -1 : told && list.some((g) => g.inTurn) ? list.findIndex((g) => g.inTurn) : list.findIndex((g, i) => p.target < hi(i) - 1e-9);
         if (p.broken && p.turn < 0) p.turn = p.parts.length - 1;
-        p.parts.forEach((q, i) => { q.local = list[i].progress; q.upTo = endOf(p, i, list.length); q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait'; KINDS[q.kind].place(p, q); });
+        p.told = told;
+        p.parts.forEach((q, i) => { q.local = list[i].progress; q.upTo = hi(i); q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait'; KINDS[q.kind].place(p, q); });
         p.share = list.some((g) => g.back) ? p.target : list.reduce((v, g) => v + g.progress, 0) / list.length;      // how far the fault's work is (parts that go back say nothing of it); else how far the night has its parts, all together
         const now = p.ring && p.turn >= 0 && p.parts[p.turn].kind === 'button' ? p.parts[p.turn] : null;
         if (p.ring) p.ring.visible = !!now && (!at || Math.hypot(at[0] - now.face[0], at[1] - now.face[2]) <= F.seen);
@@ -631,7 +635,7 @@ export function makeFix({ scene, game }) {
       // `real`: the night poses the fault's parts and the hand takes those (R320); a part then names the night's body
       const parts = p.parts.map((t) => ({ kind: t.kind, to: t.real ? t.upTo ?? t.end : t.end, role: t.role, local: t.local, ...(t.real ? { body: t.real.body, value: t.real.value, back: !!t.real.back } : {}), ...KINDS[t.kind].state(p, t) }));
       return [p.code, {
-        kind: p.spec.kind, real: p.real, adopted: p.parts !== p.mine, out: [p.nx, p.nz], drawn: p.root.visible, ...(p.ring ? { ringR: p.ringR } : {}), broken: p.broken, share: p.share, target: p.target, use: p.use,
+        kind: p.spec.kind, real: p.real, adopted: p.parts !== p.mine, told: !!p.real && !!p.told, out: [p.nx, p.nz], drawn: p.root.visible, ...(p.ring ? { ringR: p.ringR } : {}), broken: p.broken, share: p.share, target: p.target, use: p.use,
         ...(parts.every((t) => t.kind === 'button') ? { buttons: parts } : parts.length === 1 ? parts[0] : {}),
         kind: p.spec.kind, turn: p.turn, pressed: p.pressed, parts,
       }];
