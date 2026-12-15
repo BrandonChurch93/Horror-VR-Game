@@ -322,6 +322,12 @@ export async function run(ctx, opt = {}) {
   // My reading, said in my mail: every part of this kind is the part of a fault that has its mark, so every row of the kind is
   // taken in two pictures a quarter of a second apart; which half each fell in is read from the mark's red in the picture.
   const BOTH = ', in the bright half and in the dim half of the blink of the fault\'s mark: the worse half decides';
+  // RULED by the lead, Dec 15, 1:34 PM MT (mail 441, point 4; lead mail 444 to room builder B, its way B): the row
+  // J7-door-dark-1m, the leaf of the case door with the flashlight off, does not count as a FAIL of the list. The row keeps
+  // being measured and keeps its numbers; where it is measured fairly and the leaf is not made out, it takes the word
+  // NOT COUNTED in place of FAIL, with the words of the ruling. Nothing measured as a fail is called a pass: made out is PASS
+  // as for every row, and a row that could not be measured fairly (an error, the two pictures not in the two halves) is FAIL.
+  const NOT_COUNTED = { 'J7-door-dark-1m': 'lead mail 444 (ruled Dec 15, the lead\'s mail 441, point 4): this row does not count as a FAIL of the list. The player is led to the place by the mark and the key, whose rows pass; the leaf is found with the flashlight, whose row passes; the bar of half of the leaf\'s own pixels cannot be met by a dark door unless the whole of it is lit. The row keeps being measured and keeps its numbers: measured as NOT made out' };
   for (const { code, J, parts, r } of results) for (const p of parts) {
     const Q = r.parts?.[p.id], inTheList = [].concat(rooms[J.room]?.own_things ?? []).some((t) => t.code === code && [].concat(t.move ?? []).some((v) => v.body === p.prop));
     for (const [tag, k, words] of [['dark', 'off', 'flashlight off'], ['lit', 'on', 'flashlight on']]) {
@@ -384,7 +390,15 @@ export async function run(ctx, opt = {}) {
         fair: r.ok === true, tries: r.tries, slow: r.slow };
       say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose};`, `beside the aiming dot ${second.error ?? `${second.got.split(' pixels')[0]} of ${second.itsOwnPixelsBesideTheDot} by ${A.aimingDot.meanDifferenceOfThoseBesideTheDot}: ${second.madeOut ? 'made out' : 'NOT made out'}`}`);
       if (blink) say(SETTING, id, `this row is of ${blink.thisRowIsOf} (the mark's red ${blink.theMarksRedInThisRowsPicture?.red ?? 'none'}); ${blink.theOtherIs} (the mark's red ${blink.theMarksRedInTheOtherPicture?.red ?? 'none'}): ${other.A.pixelsOver12} of ${other.own} by ${other.A.meanDifferenceOfThose}: ${other.madeOut ? 'made out' : 'NOT made out'}; ${blink.secondsOfTheChecksClockBetweenTheTwo} s apart`);
-      if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut && (!blink || blink.aQuarterOfASecondAndWholeHalfSeconds), measured); continue; }
+      if (A.drawnByTheGame) {
+        const fairly = r.ok === true && (!blink || blink.aQuarterOfASecondAndWholeHalfSeconds);
+        if (fairly && !madeOut && NOT_COUNTED[id]) {
+          L.lines.push({ kind, id, setting: SETTING, what, result: 'NOT COUNTED', measured, why: NOT_COUNTED[id] });
+          console.log(`NOT COUNTED  ${kind}/${id}  ${what}  ${NOT_COUNTED[id]}  ${JSON.stringify(measured)}`);
+          continue;
+        }
+        line(id, what, fairly && madeOut, measured); continue;
+      }
       const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
       if (!A.inTheScene) {
         // the game has no such body in the scene at all: nothing to switch on, no numbers of a look
