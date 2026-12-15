@@ -56,7 +56,37 @@ const body = (P, name) => P.G((name) => { for (const sc of window.__frames.scene
 const setVisible = (P, name, on) => P.G(([name, on]) => { let n = 0; for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (o) { o.visible = on; n++; } } return n; }, [name, on]);
 // what the night itself draws at the fault (its own box, lamp or mark): what stands under `night things` within 0.7 m of the
 // fault's wall point, by name, with whether it is drawn
-const nightThings = (P, at) => P.G(([wx, wz]) => { const out = []; for (const sc of window.__frames.scenes) for (const g of sc.children) { if (g.name !== 'night things') continue; for (const q of g.children) { const p = q.getWorldPosition(q.position.clone()); if (Math.hypot(p.x - wx, p.z - wz) <= 0.7) out.push({ name: q.name || q.type, drawn: q.visible, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)) }); } } return out.slice(0, 12); }, at);
+const nightThings = (P, at) => P.G(([wx, wz]) => {
+  // the night draws its boxes as copies of one box in one mesh (the scene says so: a mesh under `night things` with a count of
+  // copies), so a copy's place is read from its own matrix; a thing that is no such mesh is read by its own place
+  const out = [], r2 = (v) => +v.toFixed(2);
+  for (const sc of window.__frames.scenes) for (const g of sc.children) {
+    if (g.name !== 'night things') continue;
+    g.updateWorldMatrix(true, true);
+    for (const q of g.children) {
+      if (q.isInstancedMesh) {
+        const m = q.matrixWorld.clone();
+        for (let i = 0; i < q.count; i++) {
+          q.getMatrixAt(i, m); m.premultiply(q.matrixWorld); const e = m.elements;
+          const size = [Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])];
+          if (size[0] * size[1] * size[2] === 0 || Math.hypot(e[12] - wx, e[14] - wz) > 0.7) continue;
+          out.push({ mesh: q.name, copy: i, drawn: q.visible, at: [e[12], e[13], e[14]].map(r2), size: size.map(r2), matrix: Array.from(e) });
+        }
+      } else { const p = q.getWorldPosition(q.position.clone()); if (Math.hypot(p.x - wx, p.z - wz) <= 0.7) out.push({ name: q.name || q.type, drawn: q.visible, at: [p.x, p.y, p.z].map(r2) }); }
+    }
+  }
+  return out.slice(0, 16);
+}, at);
+// does the straight line from the eyes to the part pass through this copy of the night's box? (the box is 1 by 1 by 1 in its
+// own frame; its matrix puts it into the room)
+const between = (thing, eye, part) => {
+  if (!thing.matrix) return null;
+  const e = thing.matrix, o = [e[12], e[13], e[14]], ax = [[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]];
+  const local = (p) => ax.map((a) => { const d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], l2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2]; return (d[0] * a[0] + d[1] * a[1] + d[2] * a[2]) / l2; });   // right for a box that is turned and sized, not sheared
+  const A = local(eye), B = local(part); let t0 = 0, t1 = 1;
+  for (let k = 0; k < 3; k++) { const d = B[k] - A[k]; if (Math.abs(d) < 1e-9) { if (Math.abs(A[k]) > 0.5) return false; continue; } let a = (-0.5 - A[k]) / d, b = (0.5 - A[k]) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false; }
+  return true;
+};
 
 export async function run(ctx, opt = {}) {
   const L = makeLines(kind), { line } = L;
@@ -66,6 +96,9 @@ export async function run(ctx, opt = {}) {
   const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
+  // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while
+  // they pass). The brief's three tries of a failing line with the wait lengthened in steps, to tell a slow machine from a fault.
+  const WAIT = opt.wait > 1 ? Math.round(opt.wait) : 1;
   const results = await pool(jobs, opt.jobs ?? 3, async (code) => {
     const J = map.jobs.find((j) => j.code === code), F = FIRST[code], parts = PARTS.filter((p) => p.job === code && (want.includes(p.job) || want.includes(p.id)));
     const r = await tries(async (m) => {
@@ -94,9 +127,10 @@ export async function run(ctx, opt = {}) {
           const was = await body(P, bodyName);
           A.drawnByTheGame = !!(was.inTheScene && was.visible && was.allOverItVisible);
           if (was.inTheScene && !was.visible) A.switchedOnByTheCheck = await setVisible(P, bodyName, true);
-          await C.wait(3);
+          await C.wait(3 * WAIT);
           const pA = await P.png(opt.shots ? name : null), pA2 = await P.png(null);
-          A.partsLeftOut = await C.show('props', bodyName, false); await C.wait(2);
+          A.partsLeftOut = await C.show('props', bodyName, false); await C.wait(2 * WAIT);
+          A.picturesWaited = [3 * WAIT, 2 * WAIT];
           const pB = await P.png(opt.shots ? name + '-without' : null);
           await C.show('props', bodyName, true);
           if (was.inTheScene && !was.visible) await setVisible(P, bodyName, false);
@@ -106,6 +140,7 @@ export async function run(ctx, opt = {}) {
           Object.assign(A, { t: n.t, phase: n.screen.phase, over: n.over, flashlight: n.player.flashlight, roomLit: n.lit.includes(J.room), effects: n.effects,
             faultsBroken: n.faults.filter((f) => f.brokeAt >= 0 && !(f.fixedAt >= 0)).map((f) => f.code), player: [round(b.x), round(b.z)], eye: round(b.eye), pitch: round(b.pitch, 3),
             metresFromTheEyesToThePart: round(Math.hypot(b.x - B.x, b.z - B.z, b.eye - B.y)),
+            eyesAt: [round(b.x, 3), round(b.eye, 3), round(b.z, 3)], partAt: [B.x, B.y, B.z],
             creaturesAwake: n.creatures.filter((c) => c.awake).map((c) => ({ id: c.id, room: c.room, metres: round(Math.hypot(c.x - b.x, c.z - b.z), 1) })),
             twoPicturesOfTheSameInstantDifferIn: same.changed,
             pixelsOver2: d2.changed, box: d2.box, pixelsOver12: d12.changed, meanDifferenceOfThose: d12.meanDifference, greatestDifference: d12.greatestDifference, pixels16OrMore: d12.sixteenOrMore,
@@ -140,8 +175,11 @@ export async function run(ctx, opt = {}) {
       if (!A || !on || !S) { line(id, what, false, { stopped: r.error ?? 'the night did not come to the pictures', tries: r.tries, slow: r.slow, starts: r.starts }); continue; }
       const own = on.pixelsOver2, ownS = Q.on.stand.pixelsOver2, made = (X, n) => n > 0 && X.pixelsOver12 >= n / 2 && X.meanDifferenceOfThose >= 16;
       const madeOut = made(A, own);
-      const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(A.t - r.starts.at), flashlight: k, metres: 1, bar: BAR,
-        drawnByTheGame: A.drawnByTheGame, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: r.nightThings,
+      // what the night draws within 0.7 m of the fault's wall point, and whether each stands between the eyes and the part
+      const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
+      const before = things.filter((t) => t.betweenTheEyesAndThePart);
+      const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(A.t - r.starts.at), flashlight: k, metres: 1, bar: BAR, picturesWaitedTimes: WAIT,
+        drawnByTheGame: A.drawnByTheGame, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
         itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
         got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
         ...(A.drawnByTheGame ? {} : { theNumbersAre: 'a look: the game left the part out and the check switched it on for the pictures' }),
@@ -149,7 +187,7 @@ export async function run(ctx, opt = {}) {
         fair: r.ok === true, tries: r.tries, slow: r.slow };
       say(SETTING, id, `drawn by the game ${A.drawnByTheGame};`, `own ${own} px;`, `${A.pixelsOver12} px over 12 by ${A.meanDifferenceOfThose} (it ${A.itsBrightness}, behind ${A.behindIt}): ${madeOut ? 'made out' : 'NOT made out'};`, `from the stand ${S.pixelsOver12} of ${ownS} by ${S.meanDifferenceOfThose}`);
       if (A.drawnByTheGame) { line(id, what, r.ok === true && madeOut, measured); continue; }
-      const look = own === 0 ? 'With the body switched on by the check no pixel of the picture changes: something stands before it (whatTheNightDrawsAtTheFault).' : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
+      const look = own === 0 ? (before.length ? `With the body switched on by the check no pixel of the picture changes: ${before.map((t) => `a box of the night (${t.mesh}, copy ${t.copy}) of ${t.size.join(' by ')} m at ${t.at.join(', ')}`).join(' and ')} ${before.length > 1 ? 'stand' : 'stands'} between the eyes and the part.` : 'With the body switched on by the check no pixel of the picture changes; the check found no box of the night between the eyes and the part.') : `With the body switched on by the check: ${madeOut ? 'made out' : 'NOT made out'} (${measured.got}; wanted ${measured.wanted}).`;
       if (inTheList) { line(id, what, false, { ...measured, why: `the game leaves ${p.name} out of the drawing while the fault is on (the body ${p.prop}@${code} is in the scene with visible false), though the list of rooms the game loads has its move: only the check switched it on. ${look}` }); continue; }
       const why = `the game cannot reach ${p.name} yet: the list of rooms the game loads (data/rooms.json) has no move with the body ${p.prop} for ${code}, and the game leaves the body out of the drawing while the fault is on (in the scene with visible false). A player cannot find it on this build. ${look}`;
       L.lines.push({ kind, id, setting: SETTING, what, result: 'NOT TESTED', measured, why });
