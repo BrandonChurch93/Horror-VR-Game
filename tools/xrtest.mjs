@@ -113,7 +113,7 @@ const LINES = {
     'the sticks do not walk through a wall', 'real steps never take the body through a wall', 'the view is never pushed back by a wall', 'past a wall the picture is black', 'the flashlight is in the right hand',
     'the flashlight points where the hand points', 'the source gives the game the flashlight\'s aim (R27)', 'the right trigger turns the flashlight off and on',
     'the fingers of the drawn hands follow the trigger and the grip', 'the tablet is on the left hand: X raises it, Y shows the next camera', 'the tablet\'s Y goes through all nine cameras, one at a press', 'the whole tablet is inside both eyes\' pictures wherever the left hand is',
-    'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in by the left hand, out by the trigger', 'in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)',
+    'the left trigger at a light switch lights the room, only with the hand at it', 'a hiding spot: in and out by the left hand', 'in a hiding spot the eye is at the spot\'s own height, whatever the player\'s (R250)',
     'inside a hiding spot the opening stands still in the world, and the head looks out of it on getting in (R63)', 'inside a hiding spot the prompt lies on the dark shell, and no part of it in the opening', 'inside a hiding spot the prompt slides along the shell under the middle of the view, whole in both eyes', 'a creature outside a hiding spot is seen through the opening (R63)', 'in a hiding spot the flashlight goes off, and the right trigger puts it on again (R86)', 'in a hiding spot the flashlight put on again lights what stands 3 m outside (R99)', 'a hiding spot with a look point of its own opens toward it, and its way out is as it was (R141)',
     'the left grip takes a thing within reach, and letting go throws it', 'a thing let go with a still hand falls where the hand is', 'a hand that moved between two pictures far apart throws nothing (R83)', 'a fault is fixed by the left hand at it', 'the left trigger at a lure sets it going, only with the hand at it', 'the prompts are seen in the headset',
     'at a doorway nothing an eye would see is left out, in either eye', 'the body faces the way the head faces after every step, and the sound hears from there (R32, R34)',
@@ -327,6 +327,15 @@ try {
 
   // ---- the title in the headset, and the way to start ----
   const N = await xr(() => JSON.parse(JSON.stringify(window.__gameXR.numbers)));
+  await installHand(page, 1.7);               // window.__fx: the emulated hand that does a fix or takes the edge of a hiding spot (tools/xrfixdo.mjs)
+  // hiding by hand (src/xr/way.js, from xr-38 on): the left hand takes the edge in play and does what the spot asks, getting in
+  // or out; with ?xrway=0, or in a build before it, the left trigger as before
+  const byEdge = async (o = {}) => {
+    if (N.way?.on) { const g = await xr((o) => window.__fx.hide(o), o); track(g.st); return g; }
+    await button('left', 'trigger', 1); const st = await after(1); if (o.release !== false) { await button('left', 'trigger', 0); await after(1); }
+    return { did: true, st, byTrigger: true };
+  };
+  const letEdge = async () => { await button('left', N.way?.on ? 'squeeze' : 'trigger', 0); if (N.way?.on) track(await xr(() => window.__fx.handBack())); };
   const RULES = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/rules.json'), 'utf8'));
   // how far off the middle of the view a point of the world is, in degrees, and how far away
   await headTo(0, 1.7, 0); st = await after(2);
@@ -702,7 +711,7 @@ try {
     done ? `${done.room}: the hand ${r(N.hand.reach + 0.3, 2)} m from the switch, trigger: lit ${done.litFar}; the hand ${r(done.near?.far ?? -1, 2)} m from it, trigger: the rules light the room: ${done.lit}; the board said "${done.prompt}"` : 'no switch could be stood at',
     `the game picks the thing in front of the body; the hand must be within ${N.hand.reach} m of it on the map`);
 
-  // a hiding spot: in by hand, the dark shell with its opening, out by the trigger
+  // a hiding spot: in by the hand on its edge, the dark shell with its opening, out by the hand on the edge inside
   // the left eye of the next picture, kept in the page under a name; how two of them differ; how much of one is lit
   const keep = async (name) => track(await xr(async (name) => { const p = await window.__gameXR.picture('image/png'); const im = new Image(); im.src = p.url; await im.decode(); const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); (window.__kept ??= {})[name] = g.getImageData(0, 0, c.width, c.height); return p.state; }, name));
   // the pixels that differ by more than 3 of 255 (mean of the three colours): how many, and their mean level in each picture
@@ -725,7 +734,9 @@ try {
     const s = await standFor('hide', h.i, h.node, h.x, h.z); if (!s) continue;
     await handOut(s, h.x, h.z); await after(1); await press('left', 'trigger'); const notIn = await after(30);
     await handOn(s, h.x, h.z); await after(1); const pr = await sayPrompt('at a hiding spot');
-    await press('left', 'trigger');
+    // (from xr-38 on) the trigger with the hand at the spot: nothing. Then the hand on the spot's edge
+    let trigAt = null; if (N.way?.on) { await press('left', 'trigger'); trigAt = (await after(30)).game.phase; }
+    const wentIn = await byEdge();
     let sawBlack = 0;
     let lightGettingIn = true;                  // R86: the flashlight stays on all through the getting-in
     const inside = await until((q) => { if (q.game.phase === 'entering') { sawBlack = Math.max(sawBlack, q.veil.dark); if (!q.game.torch) lightGettingIn = false; } return q.game.phase === 'hidden'; }, 900, 1);
@@ -771,12 +782,13 @@ try {
     // R99: what the flashlight, put on again inside, lights outside the spot: the picture with it on against the picture with it off,
     // the stand-in 3 m out in both
     if (inn.figs.length === 4) inn.reach = await apart('lit3', 'unlit3');
-    await press('left', 'trigger');
+    let trigIn = null; if (N.way?.on) { await press('left', 'trigger'); trigIn = (await after(30)).game.phase; }      // (from xr-38 on) the trigger inside: nothing
+    const wentOut = await byEdge();
     const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30), rOut = (await G(() => window.__game.night())).player.hidden;
     // out again: the flashlight is as it was left inside (off), and the right trigger puts it on for the rest of the check
     const lightBack = async () => { let q = await state(); if (!q.game.torch) { await press('right', 'trigger'); q = await after(2); } return q.game.torch; };
     inn.light = { gettingIn: lightGettingIn, wasOn: inside.game.torch, goneAfter: lightGone.step - inside.step, in: in2.game.torch, wish: in2.wish.flashlight, out: out2.game.torch, back: await lightBack() };
-    hid = { code: h.code, name: h.name, notIn: notIn.game.phase, inside: inside.game.phase, rIn, inn, shellOut: out2.hide.on, slit: in2.hide.on ? 1 : 0, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
+    hid = { code: h.code, name: h.name, byEdge: !!N.way?.on, trigAt, trigIn, wentIn: { did: wentIn.did, kind: wentIn.kind ?? null, far: wentIn.far ?? null }, wentOut: { did: wentOut.did, kind: wentOut.kind ?? null, far: wentOut.far ?? null }, notIn: notIn.game.phase, inside: inside.game.phase, rIn, inn, shellOut: out2.hide.on, slit: in2.hide.on ? 1 : 0, eye: in2.head.y, headOn: Math.hypot(in2.head.x - in2.game.x, in2.head.z - in2.game.z), sawBlack,
       prompt: pr.words.promptLines.at(-1), promptIn: prIn.words.promptLines.at(-1), mean: Math.max(...pic.eyes.map((e) => e.mean)), outPhase: outSt.game.phase, rOut, headOut: Math.hypot(out2.head.x - out2.game.x, out2.head.z - out2.game.z), darkOut: out2.veil.dark };
     // getting out turns nothing back. And once more with the switch off: the head is not turned on getting in
     inn.backTurn = turnApart(out2.head.yaw, in2.head.yaw);
@@ -786,9 +798,9 @@ try {
     const inOff = async (set) => {
       const was = await xr(set, false);
       await headTo(0, 1.7, 0, 90, 0);
-      const b4 = await after(2); await handOn(b4, h.x, h.z); await after(1); await press('left', 'trigger');
+      const b4 = await after(2); await handOn(b4, h.x, h.z); await after(1); await byEdge();
       const inB = await until((q) => q.game.phase === 'hidden', 900, 1), inB2 = await after(10);
-      await press('left', 'trigger'); const outB = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+      await byEdge(); const outB = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
       await lightBack();
       const back = await xr(set, true);
       await headTo(0, 1.7, 0); await after(2);
@@ -803,15 +815,15 @@ try {
     {
       const f0 = await after(2); await handOn(f0, h.x, h.z); await after(1);
       await xr(() => window.__gameXR.hold(true, 1));
-      await button('left', 'trigger', 1);
       const seq = []; let let_go = false;
+      { const g = await byEdge({ release: false }); seq.push({ step: g.st.step, phase: g.st.game.phase, torch: g.st.game.torch }); }
       for (let k = 0; k < 900 && !(seq.length && seq.at(-1).phase === 'hidden' && !seq.at(-1).torch); k++) {
         const fq = await after(1); seq.push({ step: fq.step, phase: fq.game.phase, torch: fq.game.torch });
-        if (!let_go) { await button('left', 'trigger', 0); let_go = true; }
+        if (!let_go) { await letEdge(); let_go = true; }
       }
       await xr((p) => window.__gameXR.hold(true, p), PER);
       const ent = seq.filter((e) => e.phase === 'entering'), sH = seq.find((e) => e.phase === 'hidden'), sT = seq.find((e) => e.phase !== 'free' && !e.torch);
-      await after(10); await press('left', 'trigger'); const outF = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
+      await after(10); await byEdge(); const outF = await until((q) => q.game.phase === 'free', 900, 1); await after(30);
       inn.light.fine = { entering: ent.length, enteringOn: ent.every((e) => e.torch), onAtHidden: sH?.torch ?? null, hiddenAt: sH?.step ?? -1, offAt: sT?.step ?? -1, offPhase: sT?.phase ?? null, out: outF.game.phase, back: await lightBack() };
     }
     // R250: the eye in a hiding spot is at the spot's own height, whatever the player's. In and out once more at five heights of the
@@ -825,7 +837,9 @@ try {
         let prev = await state(), st = prev, moved = 0, movedSeen = 0; const c0 = prev.counts;
         const one = async () => { st = await after(1); if (Math.abs(st.rig.y - prev.rig.y) > 1e-9) { moved++; if (!(st.veil.dark >= 1)) movedSeen++; } prev = st; return st; };
         const some = async (k) => { for (let i = 0; i < k; i++) await one(); return { eye: st.body.eye, drawn: st.head.y, dark: st.veil.dark, rig: st.rig.y }; };
-        await button('left', 'trigger', 1); await one(); await button('left', 'trigger', 0);
+        // (the pictures in which the hand takes the edge are counted as the others are: the rig does not move in them)
+        const seeIt = (q) => { st = q; if (Math.abs(st.rig.y - prev.rig.y) > 1e-9) { moved++; if (!(st.veil.dark >= 1)) movedSeen++; } prev = st; };
+        seeIt((await byEdge({ release: false })).st); await letEdge(); await one();
         for (let k = 0; k < 900 && st.game.phase !== 'hidden'; k++) await one();
         const row = { head: hy, ...(await some(30)), phase: st.game.phase, spotEye: st.body.hideEye, shellAt: st.hide.place?.[1] ?? null };
         await headTo(0, hy + 0.1, 0); row.up = await some(3);
@@ -833,7 +847,7 @@ try {
         await headTo(0, hy + N.hide.riseTo + 0.02, 0); row.over = await some(1);
         await headTo(0, hy - N.hide.riseTo - 0.02, 0); row.under = await some(1);
         await headTo(0, hy, 0); row.back = await some(12);
-        await button('left', 'trigger', 1); await one(); await button('left', 'trigger', 0);
+        seeIt((await byEdge({ release: false })).st); await letEdge(); await one();
         for (let k = 0; k < 900 && st.game.phase !== 'free'; k++) await one();
         row.out = { ...(await some(30)), phase: st.game.phase };
         row.moved = moved; row.movedSeen = movedSeen; row.lifts = st.counts.lifts - c0.lifts; row.liftsSeen = st.counts.liftsSeen - c0.liftsSeen;
@@ -846,8 +860,9 @@ try {
     break;
   }
   out.hide = hid;
-  check('a hiding spot: in by the left hand, out by the trigger', !!hid && hid.notIn === 'free' && hid.inside === 'hidden' && hid.rIn === hid.code && hid.slit === 1 && hid.headOn < 0.002 && hid.outPhase === 'free' && hid.rOut === null && hid.headOut < 0.002 && hid.darkOut === 0,
-    hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; with the hand at it: ${hid.inside}, the rules say hidden in ${hid.rIn}; the dark shell with its opening is up (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; trigger again: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
+  check('a hiding spot: in and out by the left hand', !!hid && hid.notIn === 'free' && hid.inside === 'hidden' && hid.rIn === hid.code && hid.slit === 1 && hid.headOn < 0.002 && hid.outPhase === 'free' && hid.rOut === null && hid.headOut < 0.002 && hid.darkOut === 0
+    && (!hid.byEdge || (hid.trigAt === 'free' && hid.trigIn === 'hidden' && hid.wentIn.did && hid.wentOut.did)),
+    hid ? `${hid.name} (${hid.code}): trigger with the hand out of reach: ${hid.notIn}; ${hid.byEdge ? `trigger with the hand at the spot: ${hid.trigAt}; the left grip closed on its edge (${r((hid.wentIn.far ?? 0) * 100, 1)} cm from it) and ${{ shut: 'pulled toward the body', soft: 'drawn aside', take: 'no more' }[hid.wentIn.kind] ?? hid.wentIn.kind}` : 'with the hand at it'}: ${hid.inside}, the rules say hidden in ${hid.rIn}; the dark shell with its opening is up (${hid.slit}), eye height ${r(hid.eye, 3)} m, the head ${r(hid.headOn * 1000, 2)} mm from over the body, mean level ${r(hid.mean, 2)}; black while getting in: ${hid.sawBlack ? r(hid.sawBlack, 2) : 'no picture fell in that time'}; the board said "${hid.prompt}" then "${hid.promptIn}"; ${hid.byEdge ? `trigger inside: ${hid.trigIn}; the left grip on the edge inside and ${{ shut: 'pushed away', soft: 'drawn aside', take: 'no more' }[hid.wentOut.kind] ?? hid.wentOut.kind}` : 'trigger again'}: ${hid.outPhase}, the rules say hidden in ${hid.rOut}, the head ${r(hid.headOut * 1000, 2)} mm from over the body, darkness ${hid.darkOut}` : 'no open hiding spot could be stood at',
     'the game moves the body in and out; the picture is black while it does (a cut, not a glide)');
   {
     const E = hid?.inn?.eyes, mm = (v) => r(v * 1000, 1), near = (v, w) => Math.abs(v - w) < 0.001, R = E?.rows ?? [];
@@ -922,11 +937,11 @@ try {
     let lk = null;
     for (const h of openHides.filter((q) => aimOf(q.code).aimed).slice(0, 3)) {
       const s0 = await standFor('hide', h.i, h.node, h.x, h.z); if (!s0) continue;
-      await handOn(s0, h.x, h.z); await after(1); await press('left', 'trigger');
+      await handOn(s0, h.x, h.z); await after(1); await byEdge();
       const ins = await until((q) => q.game.phase === 'hidden', 900, 1), in2 = await after(30), W = aimOf(h.code);
       await shot('hidden-look-point');
       lk = { code: h.code, name: h.name, phase: ins.game.phase, shell: in2.hide, to: in2.hide.at ? inView(in2, in2.hide.at) : null, lookOff: turnApart(in2.head.yaw, yawOf(W.u)), outOff: turnApart(in2.head.yaw, yawOf(W.out)), apart: turnApart(yawOf(W.u), yawOf(W.out)) };
-      await press('left', 'trigger');
+      await byEdge();
       const outSt = await until((q) => q.game.phase === 'free', 900, 1), out2 = await after(30);
       lk.outPhase = outSt.game.phase; lk.shellOut = out2.hide.on;
       lk.outAt = Math.hypot(out2.game.x - W.m.ex, out2.game.z - W.m.ey); lk.outNode = Array.isArray(h.node) ? Math.hypot(out2.game.x - h.node[0], out2.game.z - h.node[1]) : null;
@@ -1048,7 +1063,6 @@ try {
         // the trigger held with the hand at it: nothing. Then the hand itself, until the rules have it fixed
         await button('left', 'trigger', 1); await after(45); const trigW = (await worked()).worked; await button('left', 'trigger', 0); await after(1);
         await shot('fixing');
-        await installHand(page, 1.7);
         const got = await xr(async ([code, spare, per]) => { const X = window.__gameXR, c = window.__headset.controllers.left, p0 = [c.position.x, c.position.y, c.position.z], q0 = [c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w]; X.hold(true, 3); const g = await window.__fx.doFix(code, spare); c.position.set(...p0); c.quaternion.set(...q0); return { ...g, end: X.hold(true, per) }; }, [fault.code, 20, PER]);
         track(got.end);
         const f1 = await worked(), j2 = await after(1);

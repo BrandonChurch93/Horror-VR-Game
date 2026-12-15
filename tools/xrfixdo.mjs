@@ -17,6 +17,7 @@ export async function installHand(page, headY, over = false) {
     const part = (p) => p.parts[Math.max(0, p.turn)];
     // from the place a controller is put at to where the game has the hand's point (found once a point, hand())
     const off = { grip: [0, 0, 0], tip: [0, 0, 0], right: [0, 0, 0] };
+    let home = null;                         // where the hand that uses was held before it went to the edge of a hiding spot (hide, handBack)
     const rig = () => { const st = X.state(), ry = (st.rig.yaw * Math.PI) / 180; return { st, c: Math.cos(ry), s: Math.sin(ry) }; };
     // which: 'grip' (the middle of the left grip), 'tip' (the end of the left first finger), 'right' (the middle of the right grip)
     const put = (which, x, y, z) => {
@@ -159,6 +160,28 @@ export async function installHand(page, headY, over = false) {
         }
         return { st, fault: f, t0, t1: window.__game.night().t, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried };
       },
+      // Hiding by hand (src/xr/way.js): the hand that uses does what the edge in play asks (state().way.cur, the edge of the
+      // spot the game has in front of the body, or inside a spot the edge for getting out): open to the edge, the grip closed
+      // there, then along the edge's way a little further than it asks, in `per` pictures. With `full` (a thing in the hand)
+      // the trigger in the grip's place. It comes back at the picture the game was given its one `use`, with the hand still
+      // closed (`release` false), or lets go first (the default) and is then put back where and how it was held before, in the
+      // headset's own space (handBack(); a tool that asked for `release` false calls it itself once it has let go).
+      // Answers { did: the game was given the use, code, mode ('in', 'out'), kind ('shut', 'soft', 'take'), far: how far the
+      // hand was from the edge when it closed, m, st: the state after }
+      hide: async ({ full = false, per = 6, release: open = true } = {}) => {
+        let st = X.state(); const w = st.way?.cur; if (!w) return { did: false, why: 'no edge in play', st };
+        const id = full ? 'trigger' : 'squeeze', n0 = st.way.pulses, done = (q) => q.way.pulses > n0;
+        home = { p: [C.position.x, C.position.y, C.position.z], q: [C.quaternion.x, C.quaternion.y, C.quaternion.z, C.quaternion.w] };
+        C.setButtonValueImmediate(id, 0); await hand('grip', ...w.handle); st = await X.after(1);
+        const g = st.fix.hand?.grip, far = g ? Math.hypot(g[0] - w.handle[0], g[1] - w.handle[1], g[2] - w.handle[2]) : null;
+        C.setButtonValueImmediate(id, 1); st = await X.after(1);
+        for (let k = 0; k < 3 && !done(st) && !st.way.cur?.held; k++) st = await X.after(1);
+        if (w.way) for (let k = 1; k <= per && !done(st); k++) { const d = ((w.need + 0.03) * k) / per; put('grip', w.rest[0] + w.way[0] * d, w.rest[1], w.rest[2] + w.way[2] * d); st = await X.after(1); }
+        for (let k = 0; k < 3 && !done(st); k++) st = await X.after(1);
+        if (open) { C.setButtonValueImmediate(id, 0); await X.after(1); st = await window.__fx.handBack(); }
+        return { did: done(st), code: w.code, mode: w.mode, kind: w.kind, far, st };
+      },
+      handBack: async () => { if (home) { C.position.set(...home.p); C.quaternion.set(...home.q); home = null; } return X.after(1); },
       // The whole fix as a player has to do it, whatever the kind (tools/xrhands.mjs: one of the twelve). `spare`: seconds over
       // the fault's own before it gives up. Says: fixed, the seconds from the first touch to fixed, how far out the hand was held
       doFix: async (code, spare) => {
