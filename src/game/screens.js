@@ -60,6 +60,9 @@ export function buildScreens(projectName, hideView, settings = null) {
     if (!settings) return;
     setLine.style.display = setFor ? 'block' : 'none'; setLine.textContent = setOpen ? 'Settings (click to close)' : 'Settings';
     setList.style.display = setFor && setOpen ? 'block' : 'none';
+    // the open list stands in the column of the title, under the help lines, so that it covers none of them; the column is then
+    // held clear of the line at the foot. Shut, the title is as it was before the list was ever opened.
+    title.style.paddingBottom = setFor && setOpen ? '11vh' : '';
     if (!setOpen) return;
     setList.replaceChildren(...settings.rows().map((r) => {
       const row = el('div', 'display:flex;gap:14px;justify-content:space-between;align-items:center;padding:3px 0');
@@ -72,7 +75,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   };
   if (settings) {
     setLine = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline');
-    setList = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:10%;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
+    setList = el('div', 'margin-top:16px;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
     setLine.id = 'settings-line'; setList.id = 'settings-list';
     setLine.addEventListener('click', (e) => { e.stopPropagation(); setOpen = !setOpen; setDraw(); });
     setList.addEventListener('click', (e) => e.stopPropagation());
