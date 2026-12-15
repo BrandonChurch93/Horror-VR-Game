@@ -409,6 +409,7 @@ class Shell:
                 if x < cx + cw and cx < x + pw and y < cy + ch and cy < y + ph:
                     raise RuntimeError('two patches of the baked-light sheet overlap')
         self.layout = [(b['mat'],) + b['px'] for b in boxes]
+        self.where = {id(b['slot']): b['px'] for b in boxes}      # each patch's rectangle, pad and all (sheet_guard)
         used = 0
         for part in self.parts.values():
             part['lm'] = [(0.0, 0.0)] * len(part['v'])
@@ -2661,6 +2662,110 @@ def close_edges():
 EDGES = close_edges() if ROUGH else None      # the court's shell is left as it was built and judged
 LAYOUT = S.pack(int(opt.get('sheet', 512 if ROUGH else 1024)), int(opt.get('pad', 2)))
 
+# A count for the ROOM line, which changes no built byte (request R311, step 1): the faces that are too narrow in the
+# light sheet to hold a texel of their own, and the faces and patches that lie close to a lamp's fitting there. Such
+# a face takes its light from what lies nearest in the sheet, and the inside of a fitting is the brightest thing in
+# it (Antiquities, Dec 14, 2026: a rail a third of a texel wide read a night light's fitting four texels away).
+GUARD_NEAR = 3.0        # texels: closer than this to a fitting's patch counts as near it
+GUARD_BAR = 3.0         # the sheet's own units: a texel over this is a lamp's fitting or lens (the BAKE line's count)
+
+
+def sheet_faces():
+    """Every quad of a lit part as it lies in the sheet, in texels of the layout's own size: (part, first corner
+    index, its four corners, its box x0, y0, x1, y1, its area, its width: the least distance between two parallel
+    lines that hold it, whether it is a quad of a lamp's fitting or lens)."""
+    n = LAYOUT['size']
+    out = []
+    for mat, ks in S.patches:
+        if mat not in LIT:
+            continue
+        lm = S.parts[mat]['lm']
+        for k in ks:
+            q = [(lm[k + i][0] * n, lm[k + i][1] * n) for i in range(4)]
+            area = abs(sum(q[i][0] * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * q[i][1] for i in range(4))) / 2
+            wide = None
+            for i in range(4):
+                (ax, ay), (bx, by) = q[i], q[(i + 1) % 4]
+                ln = math.hypot(bx - ax, by - ay)
+                if ln < 1e-9:
+                    continue
+                far = max(abs((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / ln for px, py in q)
+                wide = far if wide is None else min(wide, far)
+            fit = S.kind.get((mat, k)) == FITTING or (mat, k) in S.written
+            out.append((mat, k, q, (min(c[0] for c in q), min(c[1] for c in q), max(c[0] for c in q), max(c[1] for c in q)), area, wide or 0.0, fit))
+    return out
+
+
+def sheet_guard():
+    n = LAYOUT['size']
+    faces = sheet_faces()
+    # the rectangles of the patches that hold a quad of a fitting or a lens, pad and all: the bake fills the pad
+    # round a patch from the patch itself, so a fitting's light reaches to the edge of its rectangle
+    fitting = set()
+    for slot in S.patches:
+        mat, ks = slot
+        if mat in LIT and any(S.kind.get((mat, k)) == FITTING or (mat, k) in S.written for k in ks):
+            fitting.add(id(slot))
+    rects = [S.where[i] for i in sorted(fitting, key=lambda i: S.where[i])]
+
+    def gap(box):       # from a box (x0, y0, x1, y1) to the nearest fitting's rectangle, in texels; None with no fitting
+        best = None
+        for x, y, pw, ph in rects:
+            dx = max(x - box[2], box[0] - (x + pw), 0.0); dy = max(y - box[3], box[1] - (y + ph), 0.0)
+            d = math.hypot(dx, dy)
+            best = d if best is None else min(best, d)
+        return best
+
+    def holds_a_middle(q, box):
+        x0, x1 = max(0, int(math.floor(box[0]))), min(n, int(math.ceil(box[2])))
+        y0, y1 = max(0, int(math.floor(box[1]))), min(n, int(math.ceil(box[3])))
+        for yy in range(y0, y1):
+            for xx in range(x0, x1):
+                X, Y = xx + 0.5, yy + 0.5
+                left = right = True
+                for i in range(4):
+                    (ax, ay), (bx, by) = q[i], q[(i + 1) % 4]
+                    cr = (bx - ax) * (Y - ay) - (by - ay) * (X - ax)
+                    left = left and cr >= -1e-7; right = right and cr <= 1e-7
+                if left or right:
+                    return True
+        return False
+
+    count = {'faces': 0, 'on_a_line': 0, 'no_texel_middle': 0, 'narrower_than_a_texel': 0, 'narrower_than_two_texels': 0,
+             'narrow_near_a_fitting': 0, 'faces_near_a_fitting': 0}
+    by_part, nearest = {}, None
+    for mat, k, q, box, area, wide, fit in faces:
+        if fit:
+            continue
+        count['faces'] += 1
+        mine = by_part.setdefault(mat, {'no_texel_middle': 0, 'narrow_near_a_fitting': 0})
+        line = area < 1e-9                      # laid on a line of its patch on purpose (an eased edge): no texel is meant
+        count['on_a_line'] += line
+        if not line:
+            if not holds_a_middle(q, box):
+                count['no_texel_middle'] += 1; mine['no_texel_middle'] += 1
+            count['narrower_than_a_texel'] += wide < 1.0
+            count['narrower_than_two_texels'] += wide < 2.0
+        d = gap(box)
+        if d is not None:
+            near = d < GUARD_NEAR
+            count['faces_near_a_fitting'] += near
+            if wide < 2.0:
+                nearest = d if nearest is None else min(nearest, d)
+                if near:
+                    count['narrow_near_a_fitting'] += 1; mine['narrow_near_a_fitting'] += 1
+    patches_near = 0
+    for slot in S.patches:
+        if slot[0] in LIT and id(slot) not in fitting and rects:
+            x, y, pw, ph = S.where[id(slot)]
+            patches_near += gap((x + LAYOUT['pad'], y + LAYOUT['pad'], x + pw - LAYOUT['pad'], y + ph - LAYOUT['pad'])) < GUARD_NEAR
+    return {'near': GUARD_NEAR, **{key: int(v) for key, v in count.items()}, 'fitting_patches': len(rects), 'patches_near_a_fitting': int(patches_near),
+            'nearest_narrow_face_to_a_fitting': None if nearest is None else round(nearest, 2),
+            'by_part': {m: v for m, v in sorted(by_part.items()) if v['no_texel_middle'] or v['narrow_near_a_fitting']}}
+
+
+GUARD = sheet_guard()
+
 # --layout out.png: a picture of that layout, one colour per part (a check of the build)
 if opt.get('layout'):
     n = LAYOUT['size']
@@ -2683,7 +2788,7 @@ if opt.get('layout'):
 COLOUR = {'floor': (0.30, 0.28, 0.25, 1), 'wall': (0.62, 0.58, 0.50, 1), 'trim': (0.70, 0.67, 0.60, 1), 'ceiling': (0.66, 0.63, 0.57, 1), 'reveal': (0.55, 0.52, 0.46, 1), 'well': (0.60, 0.58, 0.54, 1), 'iron': (0.05, 0.05, 0.05, 1), 'glass': (0.6, 0.7, 0.8, 1), 'sky': (0.05, 0.07, 0.12, 1),
           'plinth': (0.62, 0.62, 0.60, 1), 'oak': (0.16, 0.09, 0.05, 1), 'boards': (0.42, 0.36, 0.29, 1), 'steel': (0.20, 0.20, 0.19, 1), 'cloth': (0.60, 0.57, 0.50, 1),
           'brass': (0.39, 0.25, 0.07, 1), 'dark': (0.01, 0.01, 0.01, 1), 'led': (0.9, 0.04, 0.02, 1)}
-report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT, 'props': PROPS}
+report = {'room': RID, 'parts': {}, 'light_sheet': LAYOUT, 'sheet_guard': GUARD, 'props': PROPS}
 for name, p in sorted(S.parts.items()):
     me = bpy.data.meshes.new(f'{RID}_{name}')
     me.from_pydata([(x, -z, y) for x, y, z in p['v']], [], p['f'])
@@ -3409,8 +3514,40 @@ if opt.get('bake') or opt.get('wear'):
                                    'seconds': {'moon_bounce': ta1, 'sky': ta2, 'shut': ta3},
                                    'by_side': {name: round(float(air_lum[f].mean()), 5) for f, name in enumerate(('east', 'west', 'up', 'down', 'south', 'north'))},
                                    'file': os.path.relpath(path_air, ROOT), 'bytes': air_facts['bytes']}))
+        # Request R311, step 1, with the baked light itself (it changes no built byte): the texels with a channel over
+        # GUARD_BAR, how many of them lie outside every fitting's patch (the fill of the sheet carries a fitting's
+        # light past its patch), and the faces that have such a texel within GUARD_NEAR texels of their box in the
+        # sheet: all of them, and those narrower than two texels. Measured as room builder B measures a built room
+        # from outside (its sheethot.py, Dec 14, 2026), but by quads, as this builder holds them, where that script
+        # counts the triangles of the built file; a lamp's own fitting and lens are left out here.
+        up = n / LAYOUT['size']
+        hot = one.max(axis=2) > GUARD_BAR
+        own = np.zeros((n, n), dtype=bool)
+        for slot in S.patches:
+            if slot[0] in LIT and any(S.kind.get((slot[0], k)) == FITTING or (slot[0], k) in S.written for k in slot[1]):
+                x, y, pw, ph = S.where[id(slot)]
+                own[int(y * up):int(math.ceil((y + ph) * up)), int(x * up):int(math.ceil((x + pw) * up))] = True
+        hy, hx = np.nonzero(hot)
+        near_all, near_narrow, nearest, hot_parts = 0, 0, None, {}
+        if len(hx):
+            for mat, k, q, box, area, wide, fit in sheet_faces():
+                if fit:
+                    continue
+                x0, x1 = max(0, int(math.floor(box[0] * up))), min(n - 1, int(math.ceil(box[2] * up)))
+                y0, y1 = max(0, int(math.floor(box[1] * up))), min(n - 1, int(math.ceil(box[3] * up)))
+                d = float(np.hypot(np.maximum(np.maximum(x0 - hx, hx - x1), 0), np.maximum(np.maximum(y0 - hy, hy - y1), 0)).min())
+                thin = min(box[2] - box[0], box[3] - box[1]) * up < 2.0
+                if thin:
+                    nearest = d if nearest is None else min(nearest, d)
+                if d <= GUARD_NEAR:
+                    near_all += 1
+                    if thin:
+                        near_narrow += 1; hot_parts[mat] = hot_parts.get(mat, 0) + 1
+        guard_baked = {'bar': GUARD_BAR, 'near': GUARD_NEAR, 'texels_over_the_bar': int(hot.sum()), 'of_them_outside_a_fitting': int((hot & ~own).sum()),
+                       'faces_near_one': near_all, 'narrow_faces_near_one': near_narrow, 'nearest_narrow_face': None if nearest is None else round(nearest, 2),
+                       'narrow_by_part': dict(sorted(hot_parts.items()))}
         print('BAKE ' + json.dumps({
-            'room': RID, 'size': n, 'samples': samples, 'blockers': blockers, 'portals': len(portals), 'texels_per_m': round(tpm, 2),
+            'room': RID, 'size': n, 'samples': samples, 'blockers': blockers, 'portals': len(portals), 'texels_per_m': round(tpm, 2), 'sheet_guard': guard_baked,
             'seconds': {'moon_bounce': t_bounce, 'sky': t_sky, 'shut': t_shut},
             'texels': {'in_pieces': int((label >= 0).sum()), 'written': int(wrote.sum()), 'both': int(((label >= 0) & wrote).sum()), 'in_the_open': int(seen.sum())},
             'grain': {'moon_bounce': grain(bounce, soft_bounce), 'sky': grain(skylight, soft_sky)},
