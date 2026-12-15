@@ -72,7 +72,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   };
   if (settings) {
     setLine = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline');
-    setList = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:10%;min-width:44ch;padding:10px 16px;border-radius:6px;background:rgba(10,10,10,0.94);border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
+    setList = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:10%;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
     setLine.id = 'settings-line'; setList.id = 'settings-list';
     setLine.addEventListener('click', (e) => { e.stopPropagation(); setOpen = !setOpen; setDraw(); });
     setList.addEventListener('click', (e) => e.stopPropagation());
