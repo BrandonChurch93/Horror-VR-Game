@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 4697,
+  "bytes": 4700,
   "cells": [
    6,
    4,
@@ -12,8 +12,8 @@
    35
   ],
   "one": "rooms/office_air.exr",
-  "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
-  "sha256": "e242d11e9a6c8d30ef37379547857e5a271cdfa3c7cebe33a265c39df1f51aef",
+  "room_sha256": "5f5b76b91a7100d4a5098ee740b7db9f180a17fa8da6046c3e3843ce49d6d31b",
+  "sha256": "23128e2a6f3b1b0b301abd40b0e9ba0060f872f590964cb3a33cd4283ac5b3dd",
   "size": [
    6,
    3.33333,
@@ -43,11 +43,11 @@
   }
  ],
  "light": {
-  "bytes": 785952,
+  "bytes": 786253,
   "one": "rooms/office_light.exr",
-  "room_sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
+  "room_sha256": "5f5b76b91a7100d4a5098ee740b7db9f180a17fa8da6046c3e3843ce49d6d31b",
   "samples": 64,
-  "sha256": "41c31edc32aa892801dcfeb8860099191a2b0121a7e0334b4cc72779a6e8f7ea",
+  "sha256": "228b6fbde713aa44f5f9cbb6a311ceb6784d6675fdf359f695cf95e0dac8ae43",
   "size": 512
  },
  "own": {
@@ -89,16 +89,16 @@
      "grip": [
       0.0,
       0.0,
-      0.005
+      0.02
      ],
      "kind": "slide",
      "to": -0.002
     }
    ],
    "tell": [
-    25.4,
-    1.37,
-    36.188
+    25.365,
+    1.25,
+    36.18
    ]
   }
  ],
@@ -122,7 +122,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "1599f7f7622d56a362e8e10e9e9446f394f09aabdac2b387d07ed11116f18442",
+ "sha256": "5f5b76b91a7100d4a5098ee740b7db9f180a17fa8da6046c3e3843ce49d6d31b",
  "shape": {
   "box": [
    20.15,

@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 63795,
+  "bytes": 63797,
   "cells": [
    17,
    7,
@@ -12,8 +12,8 @@
    13
   ],
   "one": "rooms/armour_air.exr",
-  "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
-  "sha256": "4c82aad87877c3811ccc2a44c1b76f734ba8f59ef407a4f15176fb208309e031",
+  "room_sha256": "9b058f7ca320af2b6213b7dbcc425730ec9edbf8f08fbf267370cacb43ffb64c",
+  "sha256": "fa7b5a9c2e692d708a429c64720452df27f7d5a547a0a81ffca491e004e60e45",
   "size": [
    17,
    6.41667,
@@ -77,11 +77,11 @@
   }
  ],
  "light": {
-  "bytes": 1007985,
+  "bytes": 1007814,
   "one": "rooms/armour_light.exr",
-  "room_sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
+  "room_sha256": "9b058f7ca320af2b6213b7dbcc425730ec9edbf8f08fbf267370cacb43ffb64c",
   "samples": 64,
-  "sha256": "5a272aae41e412301f6472a8ec46a715fbfe1d35cde24b1f8e6aa8df270784cc",
+  "sha256": "2beceb65ae73c7f465cdc086a0e06171569c5e127148cd13b9dd712f65247f1a",
   "size": 512
  },
  "own": {
@@ -148,7 +148,7 @@
      "grip": [
       0.0,
       0.0,
-      0.005
+      0.026
      ],
      "kind": "slide",
      "to": -0.002
@@ -160,7 +160,7 @@
      "grip": [
       0.0,
       0.0,
-      0.005
+      0.026
      ],
      "kind": "slide",
      "to": -0.002
@@ -172,7 +172,7 @@
      "grip": [
       0.0,
       0.0,
-      0.005
+      0.026
      ],
      "kind": "slide",
      "to": -0.002
@@ -184,15 +184,15 @@
      "grip": [
       0.0,
       0.0,
-      0.005
+      0.026
      ],
      "kind": "slide",
      "to": -0.002
     }
    ],
    "tell": [
-    0.21,
-    1.37,
+    0.214,
+    1.25,
     23.3
    ]
   }
@@ -216,7 +216,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "b9b980d43a392f9c720b0963229e671f508af16ef782ac2d12ea7148edf49303",
+ "sha256": "9b058f7ca320af2b6213b7dbcc425730ec9edbf8f08fbf267370cacb43ffb64c",
  "shape": {
   "box": [
    0.15,
