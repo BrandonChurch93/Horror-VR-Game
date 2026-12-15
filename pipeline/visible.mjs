@@ -12,6 +12,15 @@
 //     Hall's piers do; a 3 m partition under a 6 m ceiling does not), because a tall thing is seen over a low one;
 //   - a window in a wall between rooms is open to the eye (it stops a creature's sight in the rules, not a picture).
 // Units, one bit each: every room, and every placed prop or cast by its own footprint.
+// A thing the night shows, leaves out and moves has no unit and goes with the room it is in (request R286), but for the
+// places named in PLACES (request R350, ruled Dec 15): the bodies of the night that stand at such a place, each of which
+// only ever moves a finger's breadth on its own spot (a key that is pressed 2 mm, and stands pressed for as long as the
+// night says), share one unit, `place:<code>`, by their footprints together. A footprint reaches RES (0.1 m) past the
+// body's box on every side, so the unit holds for a body that stands within SLACK (0.05 m, half of that) of where it
+// was placed and is not turned. MEASURED before it: the four keys of the reset panel J6, 16 mm each on the Armour hall's
+// west wall, were drawn from every cell that sees any part of the Armour hall, at one call each in the view and one in
+// the flashlight's shadow map: 12 of the 200 calls of a frame for two eyes at the worst place of the probe.
+// A body at such a place that is not where it was placed goes with its room again (src/world/visible.js).
 // An eye cell is 0.5 m. Rays go out from its four corners (a lattice of points 0.5 m apart), every 0.25 degrees, in steps of
 // 0.05 m, and every unit whose ground a ray crosses before it is stopped is seen. A cell then takes what its eight
 // neighbours see as well, so an eye anywhere in a cell, a hand's reach from it, or a head leant over, is covered.
@@ -31,6 +40,8 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const M = read('data/map.json'), PROPS = read('data/props.json'), STATUES = read('data/statues.json');
 const NX = 600, NZ = 400, RES = 0.1, CELL = 0.5, CX = M.W / CELL, CZ = M.H / CELL;
 const LATTICE = 0.5, DEGREES = 0.25, STEP = 0.05, DOOR_MARGIN = 0, GROUND = 0.5;
+const SLACK = 0.05;      // metres a body at a place of PLACES may stand from where it was placed and keep the place's unit
+const PLACES = ['J6'];   // places of the night whose bodies share a unit of their own (see above); the order is the order of their bits
 const block = new Uint8Array(fs.readFileSync(path.join(ROOT, 'data/sight.u8')));
 if (block.length !== NX * NZ) throw new Error('data/sight.u8 is not 600 x 400');
 const cells = (x0, z0, x1, z1, fn) => {
@@ -62,15 +73,22 @@ for (const w of M.wallmarks) {
 
 // the units
 const units = M.rooms.map((r) => ({ name: 'room:' + r.id, room: r.id }));
-const bodies = [];
+const bodies = [], places = PLACES.map((code) => ({ name: 'place:' + code, code, room: null, spots: [] }));
 for (const [id, p] of Object.entries({ ...PROPS, ...STATUES }).sort(([a], [b]) => (a < b ? -1 : 1))) {
-  if (p.night) continue;   // a thing the night shows, leaves out and moves (request R286): it goes with the room it is in
   for (const at of p.place) {
     const [[bx0, , bz0], [bx1, , bz1]] = p.box;
-    bodies.push({ name: `${id}@${at.code}`, room: at.room, x: at.x, z: at.z, r: Math.hypot(Math.max(-bx0, bx1), Math.max(-bz0, bz1)) + RES });
+    const body = { name: `${id}@${at.code}`, room: at.room, x: at.x, z: at.z, r: Math.hypot(Math.max(-bx0, bx1), Math.max(-bz0, bz1)) + RES };
+    if (!p.night) { bodies.push(body); continue; }
+    // a thing the night shows, leaves out and moves (request R286): it goes with the room it is in, but at a place of PLACES.
+    // A kind drawn as copies (src/world/copies.js) is no body of the scene's group `props` and never has a unit.
+    const place = p.copies ? null : places.find((q) => q.code === at.code);
+    if (!place) continue;
+    if (place.room && place.room !== at.room) throw new Error(`the place ${at.code} has bodies in two rooms (${place.room}, ${at.room})`);
+    place.room = at.room; place.spots.push(body);
   }
 }
-units.push(...bodies);
+for (const q of places) if (!q.spots.length) throw new Error(`no body of the night stands at the place ${q.code} (PLACES)`);
+units.push(...bodies, ...places);   // the places last: every unit before them keeps its bit
 const WORDS = Math.ceil(units.length / 32);
 if (WORDS !== 1) throw new Error(`more than 32 units (${units.length}): the table and src/world/visible.js hold one word a cell`);
 const bit = Object.fromEntries(units.map((u, i) => [u.name, (1 << i) >>> 0]));
@@ -83,7 +101,9 @@ for (const d of M.doors) {
   const box = d.wall === 'h' ? [d.x - half, d.y - deep, d.x + half, d.y + deep] : [d.x - deep, d.y - half, d.x + deep, d.y + half];
   cells(...box, (k) => { mask[k] |= bit['room:' + d.a] | bit['room:' + d.b]; });
 }
-for (const b of bodies) cells(b.x - b.r, b.z - b.r, b.x + b.r, b.z + b.r, (k, x, z) => { if (Math.hypot(x - b.x, z - b.z) <= b.r + RES) mask[k] |= bit[b.name]; });
+const stamp = (b, name) => cells(b.x - b.r, b.z - b.r, b.x + b.r, b.z + b.r, (k, x, z) => { if (Math.hypot(x - b.x, z - b.z) <= b.r + RES) mask[k] |= bit[name]; });
+for (const b of bodies) stamp(b, b.name);
+for (const q of places) for (const b of q.spots) stamp(b, q.name);
 
 // rays from the lattice
 const LX = Math.round(M.W / LATTICE) + 1, LZ = Math.round(M.H / LATTICE) + 1, RAYS = Math.round(360 / DEGREES);
@@ -146,6 +166,9 @@ const out = {
   what: 'What can be seen from where, for the Play settings (src/world/visible.js): for each cell of the floor plan (`cell` metres), one bit for each unit that can be seen from it.',
   cell: CELL, nx: CX, nz: CZ,
   units: units.map((u) => u.name),
+  // the bodies of the night that share the unit `place:<code>` while each stands where it was placed
+  places: Object.fromEntries(places.map((q) => [q.code, q.spots.map((b) => b.name)])),
+  slack: SLACK,
   // each room's ceiling height: a part of a room that rises above it (a roof lantern, the sky over a skylight) can be seen
   // over walls from a room with a higher glass roof, and no floor plan says so: it is never left out
   ceil: Object.fromEntries(M.rooms.map((r) => [r.id, r.ceil])),
@@ -156,6 +179,8 @@ const out = {
     lattice: LATTICE, degrees: DEGREES, step: STEP, doorMargin: DOOR_MARGIN, ground: GROUND,
     furnitureCellsOpened: cleared, windowCellsOpened: opened,
     meanUnitsSeen: +(Array.from(table).reduce((s, v) => s + countOf(v), 0) / table.length).toFixed(2),
+    // for each place of PLACES: the eye cells that see it, and those that see its room (the cells it was drawn from before)
+    places: Object.fromEntries(places.map((q) => [q.code, { room: q.room, cellsSeenFrom: Array.from(table).filter((v) => v & bit[q.name]).length, cellsRoomSeenFrom: Array.from(table).filter((v) => v & bit['room:' + q.room]).length }])),
     rooms: Object.fromEntries(Object.entries(hidden).map(([r, h]) => [r, { cells: h.cells, courtNotSeenFrom: h.court, bodiesSeenMean: +(h.bodies / h.cells).toFixed(2) }])),
   },
   recipe: { tool: 'Node ' + process.versions.node.split('.')[0], command: 'node pipeline/visible.mjs', inputs: ['pipeline/visible.mjs', 'data/map.json', 'data/sight.u8', 'data/props.json', 'data/statues.json'] },

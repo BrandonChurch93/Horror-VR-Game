@@ -1,5 +1,5 @@
 import { BODY_DT } from '../core/time.js';
-import { WORDS, FIX_BY_HAND } from './input.js';
+import { WORDS, FIX_BY_HAND, AT_EDGE } from './input.js';
 
 // The player's body in the 3D game. It steps 60 times a second from an intent (src/game/input.js), walks on the 10 cm free grid,
 // and four times a second tells the rules what it did (human(), the argument of the night's tick).
@@ -107,9 +107,10 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   }
   let W = WORDS.keys;                          // the words of whatever fills the intent now (game.js sets them with the source)
   let byHand = null;                           // R301: (code) => is this fault fixed by the source's hand itself; null: none is
+  let atEdge = null;                           // R333: (code) => is this hiding spot one the source's hand gets into and out of at its edge; null: none is
   function promptFor(night) {
     const f = s.focus;
-    if (s.phase === 'hidden') return `${W.use}: get out`;
+    if (s.phase === 'hidden') { const h = hides[s.hidden]; return `${h && atEdge?.(h.code) ? AT_EDGE(W, h.kind, true, s.holding >= 0) : W.use}: get out`; }
     if (s.phase !== 'free') return '';
     if (f?.kind === 'job') {
       // R301: a fault the source's hand fixes itself has the map's own fix words and the seconds left, and names no button
@@ -118,7 +119,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
       if (keeping && held === f.i && W.keep) return `${W.keep}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
       return `${W.hold}: ${f.o.fix} (${f.left.toFixed(1)} s)`;
     }
-    if (f?.kind === 'hide') return f.open ? `${W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
+    if (f?.kind === 'hide') return f.open ? `${atEdge?.(f.o.code) ? AT_EDGE(W, f.o.kind, false, s.holding >= 0) : W.use}: hide in here (${f.o.name})` : `${f.o.name}: ${f.o.shut}`;
     if (f?.kind === 'switch') {
       const r = night.R[f.o.room];
       return night.roomLit[r] ? `${W.use}: light off` : night.F.dark ? `${W.use}: light switch (the breaker is out)` : night.t < night.coolUntil[r] ? `${W.use}: light switch (the breaker is resting)` : `${W.use}: light on`;
@@ -248,7 +249,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     return true;
   }
-  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w, hand = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; },
+  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
     // for tests only (R245, R251): a hiding spot's own eye height for this page; null gives it back to the data's
     hideEye(code, metres) { const h = hides.find((q) => q.code === code); if (!h) return false; h.own = metres === null ? (typeof mapHide[code]?.eye === 'number' ? mapHide[code].eye : null) : metres; return true; } };
 }

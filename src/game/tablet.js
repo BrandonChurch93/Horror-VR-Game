@@ -45,12 +45,15 @@ export function buildTablet({ map, rules, renderer, camera }) {
     if (!row || now === tilesShow) return; tilesShow = now;
     const g = tilesCanvas.g, w = PX, h = tilesCanvas.c.height;
     g.fillStyle = '#020403'; g.fillRect(0, 0, N * w, h);
-    g.font = `${Math.round(h * 0.6)}px ui-monospace, Menlo, Consolas, monospace`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineWidth = 4;
+    const face = `${Math.round(h * 0.6)}px ui-monospace, Menlo, Consolas, monospace`; g.textBaseline = 'middle'; g.textAlign = 'center';
     for (let i = 0; i < N; i++) {
       const on = i === now;
       if (on) { g.fillStyle = '#bfe8c8'; g.fillRect(i * w + 6, 6, w - 12, h - 12); }
-      g.strokeStyle = '#5f8068'; g.strokeRect(i * w + 6, 6, w - 12, h - 12);
-      g.fillStyle = on ? '#020403' : '#bfe8c8'; g.fillText(String(i + 1), i * w + w / 2, h / 2 + 2);
+      g.lineWidth = 4; g.strokeStyle = '#5f8068'; g.strokeRect(i * w + 6, 6, w - 12, h - 12);
+      // the number of the tile that is shown is dark on the pale tile: written heavy and with an edge of its own, since a thin dark
+      // line on a pale ground is eaten by the ground when the picture is drawn small
+      g.font = (on ? 'bold ' : '') + face; g.fillStyle = on ? '#000000' : '#bfe8c8'; g.fillText(String(i + 1), i * w + w / 2, h / 2 + 2);
+      if (on) { g.lineWidth = 5; g.strokeStyle = '#000000'; g.lineJoin = 'round'; g.strokeText(String(i + 1), i * w + w / 2, h / 2 + 2); }
     }
     tilesCanvas.t.needsUpdate = true;
   }
