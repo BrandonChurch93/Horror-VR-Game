@@ -53,6 +53,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
+import { installHand } from './xrfixdo.mjs';
 
 const a = args({ width: 640, height: 320, seed: 1, per: 10, head: 1.7 });
 const HEAD = +a.head, ONLY = typeof a.only === 'string' ? a.only.split(',').map((c) => c.trim()).filter(Boolean) : null, HIDES_ONLY = !!a.hides || !!ONLY;
@@ -156,6 +157,7 @@ try {
   // What a hand does in several steps is done on the page in one go: each question to the page waits for the picture being drawn,
   // and on a slow machine that wait, not the game, was most of this tool's time.
   await xr((y) => { window.__headY = y; }, HEAD);
+  await installHand(page, HEAD);                    // window.__fx: the emulated left hand for a fix done by the hand itself
   await xr(() => {
     const X = window.__gameXR, H = window.__headset, fit = (spec) => (e) => spec.what.includes(e.what) && (spec.key ? e[spec.key] === spec.val : true);
     window.__t = {
@@ -304,7 +306,8 @@ try {
     done.nights.push(info);
 
     if (last && !HIDES_ONLY) {
-      // ---- the faults: all of them break in the first seconds; each is fixed by the left trigger held with the hand at it ----
+      // ---- the faults: all of them break in the first seconds; each is fixed by the left trigger held with the hand at it,
+      // but those a hand does itself (the table `fix.jobs` of src/xr/numbers.js): the grip on the piece, the hand going with it ----
       await holdAt(60); for (let k = 0; k < 40 && (await night()).faults.length < T.faults.length; k++) await after(60); await holdAt(PER);
       const broke = (await night()).faults.map((f) => f.code);
       info.broke = broke;
@@ -313,6 +316,23 @@ try {
         if (!broke.includes(f.code)) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'it did not break in this night' }); continue; }
         const s = await standFor(placesFor('job', f.code, f.x, f.z, f.node), f.x, f.z, (q) => q.game.focus?.kind === 'job' && q.game.prompt.includes(f.fix));
         if (!s) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'no place found from which the game takes it as the thing in front' }); continue; }
+        if (N.fix?.jobs?.[f.code]) {
+          // A fault the hand does itself (src/xr/fix.js): no trigger. The left hand goes to the piece as it is drawn and does what the
+          // map's words say (a lever: the grip closes on it and the hand lifts with it; buttons: the first finger pushes the lit one
+          // in and holds it) until the rules have the fault fixed (tools/xrfixdo.mjs is that hand; tools/xrfix.mjs tries each in full:
+          // the seconds, and that it stops when the hand lets go). Here it is one of the twelve, done as a player has to do it.
+          const said = board(s), from = await heardSoFar();
+          if (!done.job.length) await shot('fault');
+          const got = await xr(async ([code, spare, back, from]) => {
+            const X = window.__gameXR; X.hold(true, 3);
+            const g = await window.__fx.doFix(code, spare); X.hold(true, back);
+            return { ...g, told: (await window.__t.waitHeard(from, { what: ['fault fixed'], key: 'job', val: code }, 60)).got };
+          }, [f.code, 20, PER, from]);
+          tell(`${f.code} fixed by the hand itself: ${got.fixed}`);
+          done.job.push({ code: f.code, what: f.what, secs: got.secs, ok: got.fixed && !!got.told && Math.hypot(got.end.game.x - s.game.x, got.end.game.z - s.game.z) < 1e-6 && said.includes(f.fix) && got.end.game.holding < 0, board: said, fixed: got.fixed, told: !!got.told,
+            byHand: N.fix.jobs[f.code].kind, took: got.took, out: got.out, far: got.far, nth: 1, bodyFar: Math.hypot(f.x - s.game.x, f.z - s.game.z), stood: [r(s.game.x), r(s.game.z)] });
+          continue;
+        }
         const hand = await handFor(s, f.x, f.z, XR.hand.reach, (q) => q.hands.near?.kind === 'job');
         if (!hand) { done.job.push({ code: f.code, what: f.what, ok: false, why: 'the hand was not taken as at it' }); continue; }
         const said = board(hand.st), from = await heardSoFar();
@@ -452,8 +472,9 @@ const missing = (list, codes) => codes.filter((c) => !list.some((q) => q.code ==
 const why = stoppedAt ? `; ${stoppedAt}` : '';
 
 if (!HIDES_ONLY) { const L = done.job, miss = missing(L, nav.jobs.map((j) => j.code));
-  say(L.filter((q) => q.ok).length === nJobs, 'every fault is fixed by the left trigger held with the hand at it', `${count(L, nJobs)}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}; the work the rules counted: ${L.filter((q) => q.ok).reduce((t, q) => t + q.secs, 0)} s in all (${L.filter((q) => q.ok).map((q) => `${q.code} ${q.secs} s`).join(', ')})`,
-    `all ${nJobs} break in the first 13 s of this page's long night; the rules say each fixed (night().faults) and the game tells it once (fault fixed); the body did not move while the trigger was held`); }
+  const own = L.filter((q) => q.byHand);
+  say(L.filter((q) => q.ok).length === nJobs, 'every fault is fixed by the left trigger held with the hand at it, or by the hand itself where it has a piece to work', `${count(L, nJobs)}${own.length ? ` (${own.map((q) => `${q.code} by ${q.byHand === 'lever' ? 'the grip on its lever' : 'the finger on its button'}${q.ok ? `, ${r(q.took, 2)} s from the first touch to fixed` : ''}`).join('; ')}; the others by the trigger)` : ''}${bad(L).length ? `; not: ${bad(L).join(', ')}` : ''}${miss.length ? `; not reached: ${miss.join(', ')}` : ''}${why}; the work the rules counted: ${L.filter((q) => q.ok).reduce((t, q) => t + q.secs, 0)} s in all (${L.filter((q) => q.ok).map((q) => `${q.code} ${q.secs} s`).join(', ')})`,
+    `all ${nJobs} break in the first 13 s of this page's long night; the rules say each fixed (night().faults) and the game tells it once (fault fixed); the body did not move while the trigger was held or the hand worked; a fault of the table fix.jobs (src/xr/numbers.js) is not the trigger's: tools/xrfix.mjs tries those in full`); }
 if (!HIDES_ONLY) { const L = done.switch, on = L.filter((q) => q.ok && q.did === 'light on'), off = L.filter((q) => q.ok && q.did === 'light off'), dead = L.filter((q) => q.ok && q.did === 'dead switch'), rested = L.filter((q) => q.ok && q.waited > 0), rooms = [...new Set(nav.switches.map((q) => q.room))];
   say(L.filter((q) => q.ok).length === nSw && rooms.every((room) => on.some((q) => q.room === room)), 'every light switch answers the left trigger with the hand at it', `${count(L, nSw)}: ${on.length} lit their room (${rooms.filter((room) => on.some((q) => q.room === room)).length} of the ${rooms.length} rooms with a switch were lit by hand)${off.length ? `, ${off.length} put the light of a lit room out (${off.map((q) => `switch ${q.i + 1}, ${q.room}`).join('; ')})` : ''}${dead.length ? `, ${dead.length} clicked with no light (${dead.map((q) => `switch ${q.i + 1}, ${q.room}: ${q.why2}`).join('; ')})` : ''}`
     + `${rested.length ? `; ${rested.map((q) => `switch ${q.i + 1} (${q.room}) was used once its room's breaker had rested, ${q.waited} s of the night later`).join('; ')}` : ''}${bad(L, (q) => `switch ${q.i + 1}`).length ? `; not: ${bad(L, (q) => `switch ${q.i + 1}`).join(', ')}` : ''}${L.length < nSw ? `; not reached: ${nSw - L.length}` : ''}${why}`,

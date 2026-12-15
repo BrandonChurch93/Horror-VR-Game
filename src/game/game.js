@@ -254,12 +254,14 @@ export async function makeGame(o) {
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
       dome: things.dome(),
+      // cameras: the red light of each camera (R202): [{ code, on, as ('the night\'s light under its box' or 'a flat mark on the room\'s own camera'), at: [x, y, z], size }]
+      cameras: things.cameras(),
       makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     // for tests only. One rules number; or `hide.H2.eye`: a hiding spot's own eye height (R251), which is the map's and not a rules number
     set: (path, value) => { const h = /^hide\.(H\d+)\.eye$/.exec(path); if (h) return body.hideEye(h[1], value); if (!tuning) return false; tuning.apply(path, value, 'by a test'); return true; },
-    put: (x, z, faceX, faceZ) => phase === 'night' && body.put(x, z, faceX, faceZ),
+    put: (x, z, faceX, faceZ, faceY) => phase === 'night' && body.put(x, z, faceX, faceZ, faceY),
     // for tests only: where the view points
     look: () => ({ yaw: body.state.yaw, pitch: body.state.pitch }),
     // for tests only: leaves creature i (0 the Statue, 1 the Lamplighter, 2 the Listener) out of every picture, or puts it back
