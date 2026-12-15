@@ -27,6 +27,8 @@ The Statue's line in `kit/02-SUBJECT.md`, "Fixed features, read from the approve
 | S15 | with very long fingers |
 | S16 | and hang to the knees |
 
+**S3, line of Dec 14, 1:46 PM MT (ruled by the lead, mail 246):** the chair is a prop, not a part of the creature. It is left out of the model views on purpose, by the brief of mail 218 ("no props"), and is to be made as its own piece at the 3D step. The approved picture that shows it is S22-A, and S22-A alone: S22-B to S22-E and the catches C1 to C9 show no chair (all 14 looked at today on one sheet). A reviewer of the model views answers S3 as **not asked**, not as NO.
+
 The mouth at rest: the kit gives no line for the Statue under "What every creature needs built". The approved set shows it at rest in S22-A, S22-B, S22-D and S22-E (the grin, held open) and at the catch in S22-C (the scream). S12 is judged against the four at rest.
 
 ## The kept views
@@ -37,7 +39,7 @@ Each was looked at whole, and then in parts at full size or larger (the head, th
 | --- | --- | --- | --- |
 | S1 | not visible | not visible | not visible |
 | S2 | matches | matches | matches |
-| S3 | not visible | not visible | not visible |
+| S3 | not visible (not asked: see the S3 line under the items) | not visible (not asked) | not visible (not asked) |
 | S4 | matches | matches | matches |
 | S5 | matches | matches | matches |
 | S6 | matches | matches | not visible |
@@ -101,3 +103,36 @@ These are the brief's rules for every picture. They are not items of the kit's l
 3. S1 and S3 cannot be shown in pictures without a prop. If a height mark is wanted, it needs a word that a prop is allowed.
 4. The margin above and below is small (see the table). Not retaken: nothing is cut.
 5. The back of the creature has no approved picture. What the back view shows there (the back of the skull, the back of the jacket with a centre seam, the palms, the heels) is this set's reading, drawn from the front, the side and S22-E.
+
+## Dec 14, 1:38 PM MT: the fresh reviewer's answers and my rulings (mail 244, creatures-07)
+
+A fresh reviewer answered each item for each view with YES, NO, HIDDEN or UNSURE (STATED by the lead: YES 37, NO 3, HIDDEN 5, UNSURE 3 for this figure). For each NO, I put the three kept views beside S22-A myself and ruled by my own eye. The approved pictures decide, never the list. Not approved.
+
+### The NO answers
+
+| Item | View | Reviewer | My ruling |
+| --- | --- | --- | --- |
+| S3 | front, `S22-front-t1.png` | NO | **No retake.** The reviewer is right on the fact: no chair stands in the view, and S22-A has one. But the chair is a prop that gives the scale, not a part of the creature, and the brief of this job (mail 218) says of every picture: "no props, no room". A 3D model made from a picture with a chair in it would take the chair into the body. So the view does not depart from the approved picture in the creature itself; it leaves out the prop by the brief. This is neither a nor b of mail 244 as worded, and it is said so in the mail. If a chair is wanted in a view, it needs the lead's word. |
+| S3 | side, `S22-side-t2.png` | NO | as the front |
+| S3 | back, `S22-back-t2.png` | NO | as the front |
+
+What S3 is there to fix, and how the views stand to it: the height of the knee against the body. STATED by the reviewer: "the leg/knee proportions themselves match ref A". Seen by me beside S22-A: the same. Dated note on the words of S3: the kit's line reads "an ordinary chair beside it reaches its knees". In this set the item is carried by the length of the legs alone; the cells stay **not visible**, as they were, since the chair itself is not there.
+
+### The UNSURE answers
+
+| Item | View | Reviewer | My line |
+| --- | --- | --- | --- |
+| S1 | front, side, back | UNSURE | No view shows the height, and none can without a thing of known size in it. The 3D model step does not need it from the picture: the model is scaled to 3.0 m by the kit's number when it is built. So the views are good enough for that step in this item. The cells stay **not visible**. No retake. |
+
+### Other remarks of the reviewer on this figure (it answered YES to each)
+
+- S12: STATED by the reviewer, the teeth are drawn a little differently in the front (thin bars, as S22-A) and in the side (tapering points, as S22-B to S22-E). Not looked at again by me today; UNKNOWN whether a 3D model step would show it.
+- S4: STATED by the reviewer, the cloth in S22-B, S22-C and S22-D is fuzzier than in S22-A; the kept views follow S22-A.
+- S8, back: STATED by the reviewer, a little more pitted than the approved pictures.
+
+No view of the Statue was retaken today, so its sheet is unchanged: `Horror VR Game - Phase 4 Statue picture set v2 - 1600x1200.jpg`.
+
+### Added 1:46 PM MT: the lead's rulings on this section (mail 246)
+
+- S3: no retake; the brief of mail 218 stands. The line asked for is written beside S3, under the table of the items at the top of this file.
+- S1: taken as said above.

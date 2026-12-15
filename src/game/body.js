@@ -235,10 +235,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     return true;
   }
   // For tests only: stands the body at a place it could walk to, facing a point. A night that uses this is no longer the night of its seed.
-  function put(x, z, faceX, faceZ) {
+  // faceY (m over the floor), if given, tilts the view up or down to the point as far as the neck goes; without it the view is level.
+  function put(x, z, faceX, faceZ, faceY) {
     if (s.phase !== 'free' || !ok(x, z)) return false;
     s.x = s.px = x; s.z = s.pz = z; s.pitch = 0;
-    if (faceX !== undefined && faceZ !== undefined) s.yaw = Math.atan2(-(faceX - x), -(faceZ - z));
+    if (faceX !== undefined && faceZ !== undefined) {
+      s.yaw = Math.atan2(-(faceX - x), -(faceZ - z));
+      if (typeof faceY === 'number') s.pitch = Math.max(-1.45, Math.min(1.45, Math.atan2(faceY - s.eye, Math.hypot(faceX - x, faceZ - z))));
+    }
     return true;
   }
   return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w) { W = w ?? WORDS.keys; },

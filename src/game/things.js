@@ -108,7 +108,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // ---- the boxes: how many there are is known before any is made
   const LINKS = 9, spots = Object.values(lampSpots).reduce((n, l) => n + l.length, 0);
-  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 3 + LINKS + 1, 'night things: boxes', false);
+  const B = boxes(nav.switches.length * 2 + spots + nav.jobs.length * 2 + body.hides.length * 8 + dress.reduce((n, q) => n + (q ? q.list.length : 0), 0) + body.makers.length + map.cams.length * 2 + LINKS + 1, 'night things: boxes', false);
   const K = boxes(body.makers.length, 'night things: noise makers', true);
   group.add(B.mesh, K.mesh);
 
@@ -137,6 +137,35 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const beacon = new THREE.PointLight('#ff9a1f', 0, 16, 2), strobe = new THREE.PointLight('#e8f0ff', 0, 24, 2);
   { const d = nav.jobs.find((j) => j.code === 'J5'); beacon.position.set(d.x, 2.6, d.y); const a = roomOf.armour.rects[0]; strobe.position.set((a[0] + a[2]) / 2, roomOf.armour.ceil - 0.6, (a[1] + a[3]) / 2); }
   group.add(beacon, strobe);
+  // R292 (mails 225 and 230 of Dec 14): the dome of the roller door alarm is a body of the Loading dock's (beacon_dome@J5, a thing of
+  // the night, so it starts left out). The night shows it and makes it glow in step with the light of the fault (J5); with no fault
+  // it is as built. The glow is set on the dock's own material object, found through the body and its mesh and never by the
+  // material's name: the wet-floor sign of the Sculpture court wears another object of the same name, which must not glow.
+  // Asked again each picture until the body is there (a false is no error: ?props=0, the Film setting, a build without the dome).
+  const DOME = 'beacon_dome@J5', DOME_MESH = 'beacon_dome__dome__signyellow';
+  const dome = { body: null, mesh: null, mat: null, built: null, k: -1 };
+  function domeGlow(k) {            // k: 0 as built, or how bright the light of the fault is now (0 to 1 of its most)
+    if (!dome.mat) {
+      let body = null; try { body = propBody(DOME); } catch { /* the records of this build hold no dome */ }
+      const mesh = body?.children.find((m) => m.name === DOME_MESH);
+      if (!mesh?.material?.emissive) return;
+      showProp(DOME, true);
+      Object.assign(dome, { body, mesh, mat: mesh.material, built: { color: mesh.material.emissive.clone(), k: mesh.material.emissiveIntensity } });
+    }
+    if (k === dome.k) return; dome.k = k;
+    if (k > 0) { dome.mat.emissive.copy(beacon.color); dome.mat.emissiveIntensity = st.dome.glow * k; }
+    else { dome.mat.emissive.copy(dome.built.color); dome.mat.emissiveIntensity = dome.built.k; }
+  }
+  // for tests: the dome as it is now, who else wears its material object, and every other mesh that wears one of the same name
+  function domeNow() {
+    if (!dome.mat) return { shown: false };
+    let root = dome.body; while (root.parent) root = root.parent;
+    const same = [], named = [];
+    root.traverse((m) => { if (!m.isMesh || m === dome.mesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
+      if (mats.includes(dome.mat)) same.push(m.name); else for (const q of mats) if (q?.name && q.name === dome.mat.name) named.push({ mesh: m.name, glows: '#' + q.emissive.getHexString(), strength: q.emissiveIntensity }); });
+    return { shown: dome.body.visible, at: dome.body.position.toArray().map((v) => +v.toFixed(3)), material: dome.mat.name, glow: +Math.max(0, dome.k).toFixed(5), glows: '#' + dome.mat.emissive.getHexString(), strength: +dome.mat.emissiveIntensity.toFixed(4),
+      built: { glows: '#' + dome.built.color.getHexString(), strength: dome.built.k }, light: +beacon.intensity.toFixed(4), lightAt: beacon.position.toArray(), alsoWornBy: same, sameNameOtherObject: named };
+  }
   // water on the floor of the rooms a burst pipe or a running tap floods
   const water = {};
   for (const r of map.rooms) {
@@ -233,11 +262,13 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   held.updateMatrixWorld = function (force) { if (carried && held.visible) placeCopy(carried.code, held.position.x, held.position.y - carried.copy.half, held.position.z); world.call(this, force); };
 
   // ---- cameras: a small box high on the wall with a red light that blinks while it records
-  // The light is two bars crossed through the box, so that a small red square shows on each of its four sides, whichever way
-  // the camera looks (R202; it was one bar from north to south, and nothing of it showed from the east or the west).
+  // The light is ONE small box under the middle of the camera's box (R202, mail 239): it shows from in front, from each side and
+  // from under it, and from no place as two red marks side by side. (It was two bars crossed through the box, which showed one
+  // red square on each of the four sides, and so two side by side from any place that sees two sides.)
+  const LIGHT = [0.08, 0.05, 0.08], CAMBOX = [0.2, 0.14, 0.2];        // a stand-in's sizes, not numbers of the kit
   const cams = map.cams.map((c) => {
-    const b = B.add([0.2, 0.14, 0.2], '#2c2c30', 0.03), leds = [B.add([0.05, 0.05, 0.22], '#ff2020', 1), B.add([0.22, 0.05, 0.05], '#ff2020', 1)];
-    return { code: c.code, b, leds, x: c.x, y: c.h, z: c.y, on: true, put: null };
+    const b = B.add(CAMBOX, '#2c2c30', 0.03), led = B.add(LIGHT, '#ff2020', 1);
+    return { code: c.code, b, led, x: c.x, y: c.h, z: c.y, on: true, put: null, flat: null };
   });
 
   // ---- what the rooms draw themselves (own.js): the box is left out and the tell-tale is a flat mark on the wall, or the box
@@ -264,9 +295,10 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     }
     for (const c of cams) {
       const l = left.by.get(c.code);
-      // the light: with a body of the room's, one flat mark where the record says; else the two bars crossed through the night's box
-      c.put = l ? (on) => { flat(c.leds[0], MARK.camera, l, on); B.place(c.leds[1], 0, 0, 0, { shown: false }); }
-        : (on) => { B.size[c.leds[0]] = [0.05, 0.05, 0.22]; for (const k of c.leds) B.place(k, c.x, c.y - 0.03, c.z, { shown: on }); };
+      // the light: with a body of the room's, one flat mark where the record says; else the one box under the night's box
+      c.flat = l?.tell ? l : null;
+      c.put = l ? (on) => flat(c.led, MARK.camera, l, on)
+        : (on) => { B.size[c.led] = LIGHT; B.place(c.led, c.x, c.y - (CAMBOX[1] + LIGHT[1]) / 2, c.z, { shown: on }); };
       B.place(c.b, c.x, c.y, c.z, { shown: !l }); c.put(c.on);
     }
     // a noise maker the room shapes itself: the night draws nothing of its own for it at home, unless the hand can take from it (then
@@ -291,6 +323,28 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const leaves = map.doors.filter((d) => LF.stands[d.code]).map((d) => ({ code: d.code, x: d.x, z: d.y, half: d.w / 2, hinge: [null, null], angle: [null, null], push: 0, sides: new Map(), shown: false }));
   const hung = (code, n = 0) => { try { return copyAt(code, n); } catch { return null; } };     // a page whose records hold no leaf for a door draws none
   let leafT = null, leafNight = null;
+  // the glass of the leaves (mail 237 of Dec 14, ruling 1: a stand-in behind a shut glazed leaf is in view, so the glass may not take
+  // it under the made-out line). `stage.leaf.glass` is how much of the glass shows, 0 to 1; it is set on the leaves' own material
+  // object, found through their copies' mesh (the glass of a room is another object and stays as built). Read each picture, so a
+  // test can set it; with no number the glass stays as built.
+  const pane = { mat: null, built: null, was: undefined, looked: false };
+  function glass() {
+    if (!pane.mat) {
+      if (pane.looked) return; let root = group; while (root.parent) root = root.parent;
+      if (root === group) return;                // not in the picture yet
+      pane.looked = true;
+      root.traverse((m) => { if (m.userData?.copies && m.userData.prop === 'leaf' && m.userData.part === 'glass' && m.material?.transparent) { pane.mat = m.material; pane.built = m.material.opacity; } });
+      if (!pane.mat) return;
+    }
+    const v = LF.glass ?? pane.built;
+    if (v !== pane.was) { pane.was = v; pane.mat.opacity = v; }
+  }
+  // for tests: the glass as it shows now, and every mesh that wears the same material object (to be the leaves' own mesh alone)
+  function glassNow() {
+    const wornBy = [];
+    if (pane.mat) { let root = group; while (root.parent) root = root.parent; root.traverse((m) => { if (m.isMesh && (Array.isArray(m.material) ? m.material : [m.material]).includes(pane.mat)) wornBy.push(m.name); }); }
+    return { found: !!pane.mat, shows: pane.mat?.opacity ?? null, built: pane.built, wornBy };
+  }
   // night: the rules' night (null before one); now: the game's own seconds (body steps at 60 and the part of one a picture is at; the
   // rules' clock goes in quarter seconds, too coarse for a swing); walkers: [{ id, x, z }], everybody who walks now. With no `now` (the
   // title after a night) the leaves stay as they are.
@@ -318,6 +372,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
         if (a !== d.angle[n]) { d.angle[n] = a; swingCopy(d.code, a, n); }
       }
     }
+    if (leaves.some((d) => d.shown)) glass();
   }
 
   // ---- the chain on the front doors. `chain` is an empty thing that stands where the chain hangs, for whoever looks for it by name.
@@ -375,6 +430,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
     swing(null, 0, []);
+    domeGlow(0);                             // before a night: the dome shown, as built (in a night `show` sets it again in the same picture)
   }
   leaveTo(own);
 
@@ -393,7 +449,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
     for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
-    beacon.intensity = broken.has('J5') ? 10 * (0.55 + 0.45 * Math.sin(t * 6.3)) : 0;
+    { const pulse = broken.has('J5') ? 0.55 + 0.45 * Math.sin(t * 6.3) : 0; beacon.intensity = 10 * pulse; domeGlow(pulse); }      // the dome glows in step with its light (R292)
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
@@ -426,6 +482,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // as(i): what stands for it on this page: 'copy', 'body', 'room' or 'box' (for tests). before(): the things as they stand before a night
   // hand(): null, or where 'held thing' is and the code of the copy it carries (null: it is the box itself) (for tests)
   // leaves(): the leaves of the fire doors as drawn now: [{ code, shown, x, z (the plane of the shut leaves), hinges: [x west, x east], push, degrees: [west, east] }] (for tests)
-  return { group, show, before: settle, doors, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+  return { group, show, before: settle, doors, dome: domeNow, glass: glassNow, leaves: () => leaves.map((d) => ({ code: d.code, shown: d.shown, x: d.x, z: d.z, hinges: d.hinge, push: d.push, degrees: d.angle.map((a) => (a === null ? null : +(a / RAD).toFixed(2))) })), drawn: (i) => makers[i].drawn, as: (i) => makers[i].as, hand: () => (held.visible ? { at: held.position.toArray(), carries: carried?.code ?? null } : null), on: (i) => ({ stands: makers[i].base, shards: makers[i].low }), boxes: { all: B.mesh, makers: K.mesh },
+    cameras: () => cams.map((c) => (left.by.has(c.code)
+      ? { code: c.code, on: c.on, as: c.flat ? 'a flat mark on the room\'s own camera' : 'the room shows it itself', at: c.flat ? c.flat.tell.map((v) => +v.toFixed(3)) : null, size: c.flat ? MARK.camera : null }
+      : { code: c.code, on: c.on, as: 'the night\'s light under its box', at: [c.x, +(c.y - (CAMBOX[1] + LIGHT[1]) / 2).toFixed(3), c.z], size: LIGHT })),
     leaveTo, owned: () => ({ things: [...left.by.keys()], fittings: { ...left.fittings } }) };
 }
