@@ -39,6 +39,11 @@
 //                   the Listener is within the catch's 1.0 m of the player later than 2.5 s after the player's last sound
 //                   (feet, cloth, the knock itself; a thrown thing landing somewhere else is not counted as the player's),
 //                   and passes if there is one such step at least and no catch. With no such step it is NOT TESTED.
+//   the short       a thing thrown the longest clear way lands metres off and the Listener goes there, so that night cannot
+//   throw           tell whether a silent player is left alone. Then one more night: the same thing picked up at the same
+//                   place, the player turned (with `put`) the shortest clear way, a click throws it, the player stands still.
+//                   If the Listener then comes within a metre later than 2.5 s after the player's last sound, the line
+//                   `throw-not-taken` is told from that night (no catch: PASS; a catch: FAIL); if not, it stays NOT TESTED.
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
 
@@ -90,7 +95,10 @@ export async function run(ctx, opt = {}) {
   // the longest clear run of floor from a place: 24 ways, up to 9 m
   const longest = (x, z) => { let best = { d: 0 }; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let d = 0; while (d < 9 && isFree(x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25)) && clearWalk(x, z, x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25), 0.15)) d += 0.25; if (d > best.d) best = { d, fx: round(x + Math.cos(a) * 3), fz: round(z + Math.sin(a) * 3) }; } return best; };
 
-  async function night(n, how, quiet, m) {
+  // the shortest clear run of floor from a place: the same 24 ways (for the short throw)
+  const shortest = (x, z) => { let best = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let d = 0; while (d < 9 && isFree(x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25)) && clearWalk(x, z, x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25), 0.15)) d += 0.25; if (!best || d < best.d) best = { d, fx: round(x + Math.cos(a) * 3), fz: round(z + Math.sin(a) * 3) }; } return best; };
+
+  async function night(n, how, quiet, m, shortWay = false) {
     const o = { seed, wait: m }, P = await openPage(ctx, seed, 'quick');
     try {
       await P.start(); await P.put(...FAR);
@@ -121,7 +129,7 @@ export async function run(ctx, opt = {}) {
         place = [n.x, n.y];
       } else {
         const A = standAt(n.x, n.y, H.bump + 0.1, H.bump + 0.5); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
-        const s0 = await P.stepNow(), run = longest(A.x, A.z); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step; o.clearRunMetres = run.d;
+        const s0 = await P.stepNow(), run = shortWay ? shortest(A.x, A.z) : longest(A.x, A.z); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step; o.clearRunMetres = run.d;
         if (!quiet) {
           await P.screenIs((name) => { const q = window.__game.screen().prompt; return /pick up/.test(q) && q.includes(name); }, n.name, 8 * m);
           o.prompt = (await P.screen()).prompt; await P.click();
@@ -195,7 +203,31 @@ export async function run(ctx, opt = {}) {
       { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : how === 'lure' ? 'E, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
         everySecond: { what: '[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]', withTheNoise: every(a.track), quietNight: every(q?.track) }, quietNightNote: q?.note ?? q?.error, tries, ...slow });
     const what = `the Listener awake, ${n.code} ${DID[how]}: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)`;
-    if (sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught`);
+    // the short throw: one more night where the far throw cannot tell (see the head of this file)
+    let near = null;
+    if (how === 'throw' && sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) {
+      for (let k = 0; k < 3; k++) {
+        const b = await night(n, 'throw', null, 2 ** k, true);
+        if (!b.track) { near = { tries: k + 1, tells: false, note: b.note ?? b.error ?? 'no track' }; continue; }
+        const arrive = b.track.findIndex((f) => f.fromThePlace <= 2), most = stepsFor(b.atTheNoise.walkingMetres / LI.investigate + 8), late = b.playersLastSoundStep + stepsFor(LI.memory);
+        const within = b.track.filter((f) => f.step > late && f.fromThePlayer <= rules.catchR), over = b.track.find((f) => f.over), end = b.track[b.track.length - 1];
+        near = { tries: k + 1, stoodAt: b.stoodAt, clearRunMetresTheShortWay: b.clearRunMetres, landedAt: b.place, landedMetresFromThePlayer: round(Math.hypot(b.place[0] - b.stoodAt[0], b.place[1] - b.stoodAt[1])),
+          itCame: arrive >= 0 && arrive <= most, arrivedAfterSeconds: arrive >= 0 ? round(arrive * DT) : null, playersLastSoundAtStep: b.playersLastSoundStep, playerSoundsAfterTheNoise: b.playerSounds,
+          stepsWithinAMetreLaterThanTheKitsSeconds: within.length, ofThoseLaterThanTheKitsSecondsAfterTheLandingToo: within.filter((f) => f.step > stepsFor(LI.memory)).length, firstStepWithinAMetre: b.track.find((f) => f.fromThePlayer <= rules.catchR)?.step ?? null, nearestItCameToThePlayer: Math.min(...b.track.map((f) => f.fromThePlayer)),
+          secondsWatched: round((end.step - b.track[0].step) * DT), caught: !!over, caughtAtStep: over ? over.step : null, result: b.result, howTheHuntBegan: b.began, error: b.error,
+          everySecond: { what: '[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]', withTheNoise: b.track.filter((f, j) => j % 4 === 0 || f.over).map((f) => [f.step, f.x, f.z, f.mode, f.fromThePlace, f.fromThePlayer, f.speed]) } };
+        near.caughtLaterThanTheKitsSeconds = !!over && over.step > late;
+        near.tells = near.itCame && (within.length > 0 || near.caughtLaterThanTheKitsSeconds);
+        near.pass = near.tells && !near.caught;
+        if (near.pass || !near.tells) break;   // a fail gets its three tries
+      }
+      say('throw, the short way', n.code, 'landed', near.landedMetresFromThePlayer, 'm from the player; nearest', near.nearestItCameToThePlayer, 'm; steps within a metre late', near.stepsWithinAMetreLaterThanTheKitsSeconds, 'caught', near.caught, 'tells', near.tells);
+    }
+    if (near?.tells) line(`${how}-not-taken`, what, near.pass,
+      { seed, thing: n.code, toldBy: 'a second night, the thing thrown the shortest clear way so that it lands by the player (the far throw could not tell)', theFarThrow: { ...(sum.still), nearestItCameToThePlayer: sum.nearestItCameToThePlayer, caught: sum.caught }, theShortThrow: near,
+        ...(near.tries > 1 ? { slow: near.pass ? 'passed only in a later night with longer waits: a slow machine, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {}) });
+    else if (near) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught. A second night with the thing thrown the shortest clear way could not tell either: ${near.note ? near.note : `it landed ${near.landedMetresFromThePlayer} m from the player, the Listener ${near.itCame ? 'came' : 'did not come'}, nearest ${near.nearestItCameToThePlayer} m to the player, ${near.caught ? `caught at step ${near.caughtAtStep}, within 2.5 s of the player's last sound (step ${near.playersLastSoundAtStep})` : 'not caught'}`}`);
+    else if (sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught`);
     else line(`${how}-not-taken`, what, !!sum && sum.ok.itComes && !sum.caught && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds > 0,
       { seed, thing: n.code, itCame: !!sum?.ok.itComes, ...(sum?.still ?? {}), playerSoundsAfterTheNoise: a.playerSounds ?? null, secondsWatchedAfterItArrived: sum?.secondsWatchedAfterItArrived ?? null, nearestItCameToThePlayer: sum?.nearestItCameToThePlayer ?? null, caught: sum?.caught ?? null, result: sum?.result ?? null, ...(sum && !sum.ok.itComes ? { note: 'cannot tell: the Listener did not come' } : {}) });
     say(how, n.code, 'arrived after', sum?.arrivedAfterSeconds, 's; quiet night at that step', sum?.inTheQuietNightAtThatStep?.fromThePlace, 'm; speed', sum?.speedOnTheWay, 'caught', sum?.caught);
