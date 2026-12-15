@@ -7,7 +7,8 @@
 //   --fault J10                  the fault tried (else J1). Every part of its line is held against this check's own sum, each
 //                                for its own share of the work in the order of the list (R328: the fire panel, two parts).
 //   --seed N                     the night (else the first one, found in Node, whose one fault is J1 for a player who waits at the
-//                                map's start: the rules break no fault within jobs.minWalk of the player)
+//                                map's start: the rules break no fault within jobs.minWalk of the player; for a fault that near
+//                                the start the player waits at the place of the fault farthest from it)
 //   --tier quest | desktop       the setting (else the page's own)
 //
 // The line of J1: the room's own, read from data/rooms/plant.json, when it has the field `move` and the build holds its body
@@ -32,7 +33,11 @@ if (!job) throw new Error('the map has no fault ' + CODE);
 const dir = path.join(ROOT, 'out/work/parts');
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
-const FIRST = 12, HERE = [map.start.x, map.start.y];
+// where the player waits for the fault: the map's start, or, for a fault so near the start that the rules would not break it
+// there (jobs.minWalk), the place of the fault that is farthest from it
+const FIRST = 12, farthest = map.jobs.reduce((b, j) => (Math.hypot(j.x - job.x, j.y - job.y) > Math.hypot(b.x - job.x, b.y - job.y) ? j : b), job);
+const atStart = Math.hypot(map.start.x - job.x, map.start.y - job.y) > rules.jobs.minWalk + 5, HERE = atStart ? [map.start.x, map.start.y] : [farthest.x, farthest.y];
+const WAITS = atStart ? 'the map\'s start' : `the place of ${farthest.code}, the fault farthest from it`;
 const SETS = [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6], ['jobs.count', 1], ['jobs.first', FIRST], ['jobs.tail', rules.night - FIRST - 1], ['jobs.jitter', 0]];
 
 let pass = true; const checks = [], record = { fault: CODE, move: Object.fromEntries(Object.entries(MV).filter(([k]) => k !== '_note')), parts: {} };
@@ -89,7 +94,8 @@ const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(
     Array.isArray(good) && good.length === 2 && good[0].name === `a@${CODE}` && good[0].lo === 0 && good[0].hi === 0.75 && good[1].lo === 0.75 && good[1].hi === 1 && good[0].axis.join() === '0,1,0', { parts: good });
   const ok = { body: 'a', kind: 'turn', axis: 'x', from: 0, to: 1, grip: [0, 0, 0] };
   const bad = [[], 'lever', [{ ...ok, body: '' }], [{ ...ok, kind: 'spin' }], [{ ...ok, axis: 'w' }], [{ ...ok, from: null }], [{ ...ok, grip: [0, 0] }], [{ ...ok, share: 0 }]].map((m) => movesOf(CODE, m));
-  const lines = ownThings({ [job.room]: { own_things: [{ code: CODE, tell, face, move: [{ ...ok, kind: 'spin' }] }] }, [map.cams[0].room]: { own_things: [{ code: map.cams[0].code, tell: [map.cams[0].x, map.cams[0].h, map.cams[0].y], face: [1, 0], move: [ok] }] } }, [job.room, map.cams[0].room], map, rules.stage.switchAt);
+  const cam = map.cams.find((c) => c.room !== job.room);
+  const lines = ownThings({ [job.room]: { own_things: [{ code: CODE, tell, face, move: [{ ...ok, kind: 'spin' }] }] }, [cam.room]: { own_things: [{ code: cam.code, tell: [cam.x, cam.h, cam.y], face: [1, 0], move: [ok] }] } }, [job.room, cam.room], map, rules.stage.switchAt);
   say('the field move: each of eight made-up mistakes is refused with its reason, a line with a mistaken move is not taken (the box stays), and a camera cannot have one',
     bad.every((b) => typeof b === 'string') && movesOf(CODE, undefined) === null && lines.by.size === 0 && lines.refused.length === 2, { why: bad, refused: lines.refused });
 }
@@ -166,7 +172,7 @@ try {
   await shot(`1 ${CODE} before the fault, the part at to`);
   // back to the map's start before the fault breaks: the rules break no fault near the player, and the night was found for a player there
   const back = await put(HERE[0], HERE[1], HERE[0], HERE[1] - 3), t1 = (await state()).t;
-  say('the player is back at the map\'s start before the fault breaks', back && t1 < FIRST - 1, { secondsOfTheNight: t1, theFaultBreaksAt: FIRST });
+  say(`the player waits at ${WAITS} before the fault breaks`, back && t1 < FIRST - 1, { at: HERE, secondsOfTheNight: t1, theFaultBreaksAt: FIRST });
   record.parts.before = { title: g0, night: g1 };
 
   // ---- 2. the fault starts: the part falls to `from`

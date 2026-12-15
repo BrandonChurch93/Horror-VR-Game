@@ -4,7 +4,8 @@
 //                                the fault is on and nothing is done, blinking from the first of the work until it is done,
 //                                steady when it is done and while the fault is not on (window.__game.things().boots).
 //   --seed N                     the night (else the first one, found in Node, whose one fault is the fault tried, for a player
-//                                who waits at the map's start)
+//                                who waits at the map's start; for a fault so near the start that the rules would not break it
+//                                there, at the place of the fault farthest from it)
 //   --tier quest | desktop       the setting (else the page's own)
 //   --dist                       the built game in dist/ (else the dev server)
 // Ends `BOOT PASS` or `BOOT FAIL`, exit 0 or 1. Record: out/boot.json. Pictures: out/work/boot/.
@@ -28,7 +29,7 @@ const rules = read('config/rules.json'), map = read('data/map.json'), PROPS = re
 const dir = path.join(ROOT, 'out/work/boot');
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
-const FIRST = 12, HERE = [map.start.x, map.start.y];
+const FIRST = 12;
 const SETS = [['wakes.0', 1e6], ['wakes.1', 1e6], ['wakes.2', 1e6], ['jobs.count', 1], ['jobs.first', FIRST], ['jobs.tail', rules.night - FIRST - 1], ['jobs.jitter', 0]];
 
 let pass = true; const checks = [];
@@ -39,6 +40,11 @@ const placed = (name) => { const [id, code] = name.split('@'); return !!PROPS[id
 const ownLine = (code) => { const job = map.jobs.find((j) => j.code === code), f = path.join(ROOT, 'data/rooms', job.room + '.json'); return fs.existsSync(f) ? (read(path.join('data/rooms', job.room + '.json')).own_things ?? []).find((l) => l.code === code) ?? null : null; };
 const roomsOwn = ownLine('J11'), real = !!roomsOwn?.boot && placed(`${roomsOwn.boot.body}@J11`);
 const CODE = real ? 'J11' : 'J1', job = map.jobs.find((j) => j.code === CODE);
+// where the player waits for the fault: the map's start, or, for a fault so near the start that the rules would not break it
+// there (jobs.minWalk), the place of the fault that is farthest from it
+const farthest = map.jobs.reduce((b, j) => (Math.hypot(j.x - job.x, j.y - job.y) > Math.hypot(b.x - job.x, b.y - job.y) ? j : b), job);
+const atStart = Math.hypot(map.start.x - job.x, map.start.y - job.y) > rules.jobs.minWalk + 5, HERE = atStart ? [map.start.x, map.start.y] : [farthest.x, farthest.y];
+const WAITS = atStart ? 'the map\'s start' : `the place of ${farthest.code}, the fault farthest from it`;
 if (!real && !placed('breaker_lever@J1')) throw new Error('the build holds neither the room\'s own lamp nor the lever to try the states on');
 const tell = [(job.wx ?? job.x) - 0.07, 1.4, (job.wy ?? job.y) - 0.28], face = [-1, 0];
 const asked = real ? roomsOwn : { code: CODE, tell, face, boot: { body: 'breaker_lever', mesh: `breaker_lever__${PROPS.breaker_lever.parts[0]}` } };
@@ -52,7 +58,7 @@ const record = { fault: CODE, boot: Object.fromEntries(Object.entries(BT).filter
 // ---- the form, in Node
 {
   const bad = ['lamp', [], { mesh: 'm' }, { body: 'b' }, { body: '', mesh: 'm' }, { body: 'b', mesh: 7 }].map((b) => bootOf(CODE, b));
-  const cam = map.cams[0], lines = ownThings({ [job.room]: { own_things: [{ code: CODE, tell, face, boot: { body: 'b' } }] }, [cam.room]: { own_things: [{ code: cam.code, tell: [cam.x, cam.h, cam.y], face: [1, 0], boot: { body: 'b', mesh: 'm' } }] } }, [job.room, cam.room], map, rules.stage.switchAt);
+  const cam = map.cams.find((c) => c.room !== job.room), lines = ownThings({ [job.room]: { own_things: [{ code: CODE, tell, face, boot: { body: 'b' } }] }, [cam.room]: { own_things: [{ code: cam.code, tell: [cam.x, cam.h, cam.y], face: [1, 0], boot: { body: 'b', mesh: 'm' } }] } }, [job.room, cam.room], map, rules.stage.switchAt);
   const good = bootOf(CODE, { body: 'b', mesh: 'm' });
   say('the field boot: { body, mesh } is taken as the body at the fault\'s code and the mesh; each of six made-up mistakes is refused with its reason, a line with a mistaken boot is not taken (the box stays), and a camera cannot have one',
     good?.name === `b@${CODE}` && good.mesh === 'm' && bootOf(CODE, undefined) === null && bad.every((b) => typeof b === 'string') && lines.by.size === 0 && lines.refused.length === 2, { taken: good, why: bad, refused: lines.refused });
@@ -118,7 +124,7 @@ try {
   say('in the night, before the fault, it is steady', steady(b1), { stoodAt, lamp: b1 });
   await see(`1 ${CODE} before the fault, the lamp steady`);
   const back = await put(HERE[0], HERE[1], HERE[0], HERE[1] - 3), t1 = (await state()).t;
-  say('the player is back at the map\'s start before the fault breaks', back && t1 < FIRST - 1, { secondsOfTheNight: t1, theFaultBreaksAt: FIRST });
+  say(`the player waits at ${WAITS} before the fault breaks`, back && t1 < FIRST - 1, { at: HERE, secondsOfTheNight: t1, theFaultBreaksAt: FIRST });
   record.states.before = { title: b0, night: b1 };
 
   // ---- 2. the fault starts: dark, and stays dark while nothing is done
