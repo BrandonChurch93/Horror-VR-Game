@@ -29,7 +29,7 @@ import { XR } from './numbers.js';
 // The words for these buttons on the title and in the prompts are the game's own (src/game/input.js, WORDS.headset).
 // What the source tells the game of the hands, in the world (map metres, y up): `hand` (the left hand), `beam` (the way the
 // right hand points the flashlight and where it holds it) and, when the left hand opens, `throw` (the hand's own swing).
-// And `hands`: the middle of each grip in the picture, as { x, y, z }, for whatever the night lets a hand push (the leaves, R305).
+// The same two places are what the night lets a hand push with (the leaves of the fire doors, R305): `hand` and `beam.from`.
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone
@@ -157,9 +157,10 @@ export function makeInput() {
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
 // lightOff: () => is the flashlight to go off once the body is in a hiding spot (the game's `stage.hide.lightOff`, R86)
 // The end of the left hand's first finger as hands.js draws it, open, in the headset's floor space: the grip's place and the
-// point `fix.tip` of the hand's own frame, turned as the controller points (the hand is drawn at the grip, turned so)
-function tipOf(h) {
-  const [x, y, z, w] = h.turn, v = XR.fix.tip;
+// point `v` of the hand's own frame (hands.tip(): `fix.tipGlove` of the glove, `fix.tip` of the stand-in, whichever is drawn),
+// turned as the controller points (the hand is drawn at the grip, turned so)
+function tipOf(h, v) {
+  const [x, y, z, w] = h.turn;
   const cx = y * v[2] - z * v[1] + w * v[0], cy = z * v[0] - x * v[2] + w * v[1], cz = x * v[1] - y * v[0] + w * v[2];
   return [h.grip[0] + v[0] + 2 * (y * cz - z * cy), h.grip[1] + v[1] + 2 * (z * cx - x * cz), h.grip[2] + v[2] + 2 * (x * cy - y * cx)];
 }
@@ -199,7 +200,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // a hand's turn in the world: the body's turn about the upright, then the grip's own
       const hy = Math.sin(s.yaw / 2), hw = Math.cos(s.yaw / 2), turned = (q) => [hw * q[0] + hy * q[2], hw * q[1] + hy * q[3], hw * q[2] - hy * q[0], hw * q[3] - hy * q[1]];
       // the hands in the world: the middle of each grip and its turn, and of the left the end of its first finger; and the head (a handset is held to the ear)
-      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L)), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
+      const hs = fix ? { left: L ? { grip: place(L.grip), tip: place(tipOf(L, hands.tip())), rot: turned(L.rot) } : null, right: R ? { grip: place(R.grip), rot: turned(R.rot) } : null, head: place([s.head.x, s.head.y, s.head.z]) } : null;
       // A hiding spot is got into and out of by the hand on its edge (way.js): the game's one `use` is the hand having done what
       // the spot asks, and the trigger does nothing there. A hand that carries a thing takes the edge with its trigger. With no
       // left hand in the picture the trigger does it as before.

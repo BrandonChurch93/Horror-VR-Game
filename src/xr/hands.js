@@ -1,11 +1,17 @@
 import * as THREE from 'three';
 import { XR, handReach } from './numbers.js';
 import { showCopy, placeCopy, turnCopy } from '../world/copies.js';
+import { loadHands } from '../world/hands.js';
 
-// The hands in VR. Plain shapes for now (stand-ins, replaced in Phase 5): each hand is a palm, four fingers of two blocks
-// each, a thumb and a stub of wrist. The fingers point the way the controller points and the palm faces inward, as a hand
-// on a controller does. The first finger closes as far as the trigger is pulled, the other three as far as the grip is.
+// The hands in VR. The fingers point the way the controller points and the palm faces inward, as a hand on a controller
+// does. The first finger closes as far as the trigger is pulled, the other three (and the thumb) as far as the grip is.
 // How a real controller sits in a real hand against these shapes is UNKNOWN until Brandon wears the headset.
+//
+// What is drawn (R336): a pair of worn cotton gloves, the Play settings builder's (src/world/hands.js, public/hands/: one mesh
+// with a skeleton each, in the frame of the stand-in below). Nothing of them is fetched until `load()` is asked (index.js: once
+// the page knows there is a headset). Until they have come, and if they do not come, the stand-in is drawn: plain shapes, each
+// hand a palm, four fingers of two blocks each, a thumb and a stub of wrist. The blocks stay as the fallback (the lead's mail 249).
+// When the gloves have come each glove's group stands where the stand-in's group stood, and the blocks are taken out.
 //
 //   right hand   holds the flashlight: a torch with its lens at a right angle to its grip, so that the fist is closed on the
 //                grip and the lens looks where the controller points (index.js gives the game's own light that place and aim)
@@ -16,7 +22,7 @@ import { showCopy, placeCopy, turnCopy } from '../world/copies.js';
 //   left hand    takes, throws and uses. The game picks the thing (the one in front of the body, src/game/body.js);
 //                the hand must be within `hand.reach` of it, measured on the map, for the trigger or the grip to count
 //                (for a thing to throw in the middle of a table: from the table's edge, `handReach` in numbers.js).
-//                The hand lights a little when it is, and the left controller buzzes once, shortly, at the picture it comes
+//                The stand-in lights a little when it is (a glove does not: the ruling of mail 353), and the left controller buzzes once, shortly, at the picture it comes
 //                within reach (`buzz` in numbers.js; the row "Buzz in the left hand when it reaches a thing" of the tuning board switches
 //                the buzz off). A controller that cannot buzz is asked nothing and nothing fails.
 //   the tablet   is the game's own tablet (src/game/tablet.js), held on the left hand instead of before the eyes.
@@ -56,9 +62,12 @@ export function makeHands({ rig, game }) {
     });
     g.position.set(at[0], at[1], at[2]);
     // index, rest: 0 open to 1 closed. The fingers bend about the hand's up, toward the palm's side
-    const curl = (index, rest) => fingers.forEach((f, n) => { const c = -side * (n === 0 ? index : rest) * 1.45; f.k1.rotation.y = c; f.k2.rotation.y = c; });
+    const state = { index: 0, rest: 0 };
+    const curl = (index, rest) => { state.index = index; state.rest = rest; fingers.forEach((f, n) => { const c = -side * (n === 0 ? index : rest) * 1.45; f.k1.rotation.y = c; f.k2.rotation.y = c; }); };
     curl(0, 0);
-    return { group: g, curl };
+    // where the end of the first finger is drawn, in the world (for the check)
+    const end = (v) => fingers[0].k2.localToWorld(v.set(0, 0, -0.035));
+    return { group: g, curl, state, end };
   }
   // the left hand: a frame at the grip, turned as the controller points
   const left = new THREE.Group(), leftSkin = skin(), leftHand = makeHand(1, [0, 0, 0], leftSkin);
@@ -96,7 +105,10 @@ export function makeHands({ rig, game }) {
   // or the grip to about a centimetre): for the lowest corner of a hand however it is turned (`rest`, below)
   const boxOf = (o, hand, sets) => { const b = new THREE.Box3(), c = new THREE.Box3(); for (const [i, r] of sets) { hand.curl(i, r); o.updateMatrixWorld(true); b.union(c.setFromObject(o, true)); } hand.curl(0, 0); return b; };
   const BOX = { left: boxOf(left, leftHand, [[0, 0], [1, 1]]), right: boxOf(right, rightHand, [[0.45, 1], [1, 1]]) };
-  for (const sx of [-0.03, 0.03]) BOX.right.expandByPoint(new THREE.Vector3(sx, -XR.torch.up, XR.torch.ahead));      // the model's tail cap is a centimetre under the cylinder's end (R325)
+  // the torch alone: the two cylinders, and the model's tail cap, a centimetre under the cylinder's end (R325)
+  const TORCH_BOX = new THREE.Box3().setFromObject(head, true).union(new THREE.Box3().setFromObject(grip, true));
+  for (const sx of [-0.03, 0.03]) TORCH_BOX.expandByPoint(new THREE.Vector3(sx, -XR.torch.up, XR.torch.ahead));
+  BOX.right.union(TORCH_BOX);
   for (const o of [left, right]) { o.visible = false; o.name = 'xr hand'; }
   rig.add(left, right);
   // how far under its own place the lowest corner of a hand's shape is, turned as the controller points (m; turn: x y z w)
@@ -137,6 +149,11 @@ export function makeHands({ rig, game }) {
     rest: { left: 0, right: 0 },  // m each hand is drawn over where the controller is, to rest on the floor of a hiding spot that lowered the rig (0: it is where the controller is)
     floor: null,                // that floor in the headset's floor space, m (null: none)
     torch: null,                // the model of the flashlight where the page holds it (R325): { at: its foot point in the world, turn: [ry, rx, rz] radians }, or null (the two cylinders are drawn)
+    drawn: 'blocks',            // what the hands are drawn as: 'blocks' (the stand-in) or 'gloves' (R336)
+    gloves: 'not asked',        // the gloves' files: 'not asked', 'asked', 'on', or 'failed: ' and why (the blocks are drawn then)
+    warm: { left: false, right: false },   // each glove has been in a picture of the headset (its program is made)
+    shots: 0,                   // pictures of the headset the hands have been set for, since the page began
+    warmAt: { left: 0, right: 0 },         // at which of them each glove was first in (1: the first; 0: not yet)
     tabletDrawnIn: 0,           // m the tablet is drawn away from its place over the hand, to be wholly in view (0: it is over the hand)
     // the buzz: how often the hand came within reach with the buzz on (asked), how often the controller took it (given), how often
     // it had nothing to buzz with (none) or said no (refused); how many things that can buzz the left controller has at this picture
@@ -177,6 +194,59 @@ export function makeHands({ rig, game }) {
   const use = game.live.hand.use;
   const nearThrowable = () => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z) <= handReach(m.take, use));
 
+  // ---- the gloves (R336) ----
+  // Where the right glove stands in the right hand's frame (which starts where the pointing ray does): the torch's foot point
+  // is `torch.up` under and `torch.ahead` behind that start, and `torch.inHand` in the glove's own frame.
+  // A glove has no light of its own, in reach of a thing or not (the lead's ruling of mail 353, Dec 15: "No glow is added and the
+  // glove gets no light of its own"): what the stand-in's glow said, the buzz says to the hand and the prompt in words.
+  const T = XR.torch;
+  let gloves = null, asked = null;
+  const _box = new THREE.Group();
+  function wear(pair) {
+    const at = [-T.inHand[0], -T.up - T.inHand[1], T.ahead - T.inHand[2]];
+    for (const [h, p] of [[pair.left, [0, 0, 0]], [pair.right, at]]) { h.group.position.set(p[0], p[1], p[2]); h.group.rotation.set(0, 0, 0); h.group.scale.set(1, 1, 1); h.group.visible = true; }
+    // the box each glove lies in, as BOX above: read off the frames, which the controllers have turned by now
+    const boxed = (h, sets) => { const b = new THREE.Box3(), c = new THREE.Box3(); _box.add(h.group); for (const set of sets) { h.curl(...set); _box.updateMatrixWorld(true); b.union(c.setFromObject(_box, true)); } h.curl(0, 0); _box.remove(h.group); return b; };
+    BOX.left = boxed(pair.left, [[0, 0], [1, 1]]);
+    BOX.right = boxed(pair.right, [[T.finger, T.fist, T.thumb], [T.fist, T.fist, T.thumb]]).union(TORCH_BOX);
+    left.remove(leftHand.group); right.remove(rightHand.group);
+    left.add(pair.left.group); right.add(pair.right.group);
+    if (noShapes) for (const h of [pair.left, pair.right]) h.group.traverse((q) => { q.userData.xrMask ??= q.layers.mask; q.layers.set(31); });   // (the check's door is open: left out as the rest is)
+    gloves = pair; s.drawn = 'gloves'; s.gloves = 'on';
+  }
+  // asks for the gloves, once. It waits for nothing: the blocks are drawn until they are there
+  function load() {
+    if (asked) return asked;
+    s.gloves = 'asked';
+    return (asked = loadHands().then(wear).catch((e) => { s.gloves = 'failed: ' + (e?.message ?? e); }));
+  }
+  // the end of the first finger of the hand that uses, open, in that hand's own frame, as it is drawn (for a button: input.js)
+  const tip = () => { const v = gloves ? XR.fix.tipGlove : XR.fix.tip; return XR.hands.light === 'left' ? [-v[0], v[1], v[2]] : v; };
+
+  // For the check only (tools/xrglove.mjs): where things are DRAWN, read from the shapes themselves and not from the numbers.
+  //   end: the end of the first finger of the hand that uses, in the world (a glove: the middle of the points of the finger's
+  //        last piece that lie within 4 mm of the furthest along it), or null with no such hand in the picture
+  //   torchInHand: the foot point of the torch's model in the frame of the glove that holds it, or null (blocks, or no model)
+  const _e = new THREE.Vector3(), _e2 = new THREE.Vector3(), _e3 = new THREE.Vector3();
+  let lastPiece = null;
+  function drawnAt() {
+    let end = null, torchInHand = null;
+    if (left.visible) {
+      left.updateMatrixWorld(true);
+      if (!gloves) end = leftHand.end(_e).toArray();
+      else {
+        const m = gloves.left.mesh, g = m.geometry, bones = m.skeleton.bones, n = bones.findIndex((b) => b.name === 'index3');
+        if (!lastPiece) { lastPiece = []; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight; for (let i = 0; i < si.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === n) w += sw.getComponent(i, k); if (w > 0.9) lastPiece.push(i); } }
+        const b3 = _e2.setFromMatrixPosition(bones[n].matrixWorld), dir = _e3.setFromMatrixPosition(bones[n].parent.matrixWorld).sub(b3).negate().normalize();
+        const pts = lastPiece.map((i) => m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld)), along = pts.map((q) => _e.copy(q).sub(b3).dot(dir)), far = Math.max(...along);
+        const mid = new THREE.Vector3(); let k = 0; pts.forEach((q, i) => { if (along[i] > far - 0.004) { mid.add(q); k++; } });
+        end = mid.multiplyScalar(1 / k).toArray();
+      }
+    }
+    if (gloves && right.visible && s.torch) { right.updateMatrixWorld(true); torchInHand = gloves.right.group.worldToLocal(_e.set(s.torch.at[0], s.torch.at[1], s.torch.at[2])).toArray(); }
+    return { end, torchInHand, drawn: s.drawn };
+  }
+
   // once a picture, after the game has placed its things: put the shapes where the controllers are
   // head: the head in the headset's floor space { x, y, z, q: its turn (a quaternion) }
   function frame(wish, presenting, head) {
@@ -184,11 +254,15 @@ export function makeHands({ rig, game }) {
     left.visible = !!L; right.visible = !!Rr;
     left.scale.x = right.scale.x = XR.hands.light === 'left' ? -1 : 1;      // the hands changed over: each shape as its mirror picture
     // the right fist is closed on the torch; its first finger lies along the head and closes on the trigger
-    if (Rr) { right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]); rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1); }
+    // (the glove: closed on the grip as far as the grip lets it, `torch.fist`; the first finger lifted, and down on the trigger)
+    if (Rr) {
+      right.position.set(Rr.pos[0], Rr.pos[1], Rr.pos[2]); right.quaternion.set(Rr.turn[0], Rr.turn[1], Rr.turn[2], Rr.turn[3]);
+      if (gloves) gloves.right.curl(T.finger + (T.fist - T.finger) * wish.curl.right.index, T.fist, T.thumb); else rightHand.curl(0.45 + 0.55 * wish.curl.right.index, 1);
+    }
     torch(Rr && presenting ? Rr : null);
     if (L) {
       left.position.set(L.grip[0], L.grip[1], L.grip[2]); left.quaternion.set(L.turn[0], L.turn[1], L.turn[2], L.turn[3]);
-      leftHand.curl(wish.curl.left.index, Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0));      // closed on a thing held, as far as its size lets it
+      (gloves ? gloves.left : leftHand).curl(wish.curl.left.index, Math.max(wish.curl.left.rest, b.holding >= 0 ? 0.6 : 0));      // closed on a thing held, as far as its size lets it
       left.updateMatrixWorld(true);
       _v.set(L.grip[0], L.grip[1], L.grip[2]).applyMatrix4(rig.matrixWorld);
       s.hand = [_v.x, _v.y, _v.z];
@@ -197,7 +271,16 @@ export function makeHands({ rig, game }) {
     s.near = f && d <= XR.hand.reach ? { kind: f.kind, i: f.i, far: d } : null;
     s.canTake = b.holding < 0 && nearThrowable();
     s.holding = b.holding;
-    leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the hand lights a little when it can take or use something
+    leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the stand-in lights a little when it can take or use something (a glove does not: wear(), above)
+    // (R336) Both gloves are in the first picture of the headset they are there for, so that the program of each is made then and
+    // not at the first sight of a hand in the night. A hand whose controller is not there yet is drawn that once a metre behind
+    // the head, where neither eye sees it (a glove is drawn wherever it stands: its mesh is not cut at the view's edge).
+    if (presenting) s.shots++;
+    if (gloves && presenting && head) for (const [o, h, k] of [[left, L, 'left'], [right, Rr, 'right']]) {
+      if (s.warm[k]) continue;
+      if (!h) { o.visible = true; o.quaternion.copy(head.q); o.position.set(0, 0, 1).applyQuaternion(head.q).add(_p.set(head.x, head.y, head.z)); }
+      s.warm[k] = true; s.warmAt[k] = s.shots;
+    }
     // and buzzes once at the picture it comes within reach; not again while it stays, and not while the buzz is switched off
     const reach = !!(s.near || s.canTake), pad = wish.pads?.left ?? null;
     s.buzz.can = pad?.hapticActuators?.length ?? (pad?.vibrationActuator ? 1 : 0);
@@ -253,7 +336,8 @@ export function makeHands({ rig, game }) {
     head.visible = grip.visible = !real;
   }
   function reset() { torch(null); s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, rest, under, reset, leaveOut: (on) => { noShapes = !!on; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
-    curls: () => ({ left: [leftHand.group.children[3].rotation.y, leftHand.group.children[4].rotation.y], right: [rightHand.group.children[3].rotation.y, rightHand.group.children[4].rotation.y] }) };     // first finger, second finger (radians at the knuckle), for the check
+    // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
+    curls: () => { const of = (h) => [h.state.index, h.state.rest]; return { left: of(gloves ? gloves.left : leftHand), right: of(gloves ? gloves.right : rightHand) }; } };
 }

@@ -624,13 +624,18 @@ try {
   await press('right', 'trigger'); const f4 = await after(2);       // the flashlight on again
   await xr((was) => { for (const w of was) { const c = window.__headset.controllers[w.h]; c.position.set(...w.p); c.quaternion.set(...w.q); } }, padWas);
   await headTo(0, 1.7, 0); await after(1);
-  const FULL = 1.45, cl = (st) => st.hands.curls, near0 = (v, w) => Math.abs(v - w) < 0.01;
-  out.fingers = { open: cl(f0), leftTrigger: cl(f1), leftGrip: cl(f2), rightTrigger: cl(f3) };
-  check('the fingers of the drawn hands follow the trigger and the grip', f0.hands.leftShown && f0.hands.rightShown && near0(cl(f0).left[0], 0) && near0(cl(f0).left[1], 0) && near0(cl(f1).left[0], -FULL) && near0(cl(f1).left[1], 0) && near0(cl(f2).left[0], 0) && near0(cl(f2).left[1], -FULL)
-    && near0(cl(f0).right[1], FULL) && cl(f0).right[0] > 0.3 && cl(f0).right[0] < FULL - 0.3 && near0(cl(f3).right[0], FULL) && f4.game.torch === true,
-    `how far the first and the second finger are bent at the knuckle, in degrees: left hand open ${cl(f0).left.map((v) => r(degOf(Math.abs(v)), 0)).join(' and ')}; left trigger pulled ${cl(f1).left.map((v) => r(degOf(Math.abs(v)), 0)).join(' and ')}; left grip pulled ${cl(f2).left.map((v) => r(degOf(Math.abs(v)), 0)).join(' and ')}; `
-      + `right hand, closed on the flashlight's grip, ${cl(f0).right.map((v) => r(degOf(Math.abs(v)), 0)).join(' and ')}; right trigger pulled ${cl(f3).right.map((v) => r(degOf(Math.abs(v)), 0)).join(' and ')}`,
-    'plain shapes, stand-ins until Phase 5: a palm, four fingers of two blocks, a thumb, a wrist; the fingers point the way the controller points. How they sit against a real hand on a real controller is UNKNOWN');
+  // how far closed each hand is drawn, 0 open to 1 a fist: the first finger and the three under it (hands.js, curls). The gloves
+  // (R336) close on the flashlight as far as its grip lets them (`torch.fist`), the first finger lifted (`torch.finger`) until the
+  // trigger is pulled; the stand-in's blocks, drawn where the gloves have not come, close fully, the first finger from 0.45
+  const cl = (st) => st.hands.curls, near0 = (v, w) => Math.abs(v - w) < 0.01, gloved = f0.hands.drawn === 'gloves';
+  const FIST = gloved ? N.torch.fist : 1, LIFTED = gloved ? N.torch.finger : 0.45;
+  out.fingers = { drawn: f0.hands.drawn, open: cl(f0), leftTrigger: cl(f1), leftGrip: cl(f2), rightTrigger: cl(f3) };
+  check('the fingers of the drawn hands follow the trigger and the grip', f0.hands.leftShown && f0.hands.rightShown && near0(cl(f0).left[0], 0) && near0(cl(f0).left[1], 0) && near0(cl(f1).left[0], 1) && near0(cl(f1).left[1], 0) && near0(cl(f2).left[0], 0) && near0(cl(f2).left[1], 1)
+    && near0(cl(f0).right[1], FIST) && near0(cl(f0).right[0], LIFTED) && near0(cl(f3).right[0], FIST) && f4.game.torch === true,
+    `drawn as ${f0.hands.drawn}; how far closed, 0 open to 1 a fist, the first finger and the three under it: left hand at rest ${cl(f0).left.join(' and ')}; left trigger pulled ${cl(f1).left.join(' and ')}; left grip pulled ${cl(f2).left.join(' and ')}; `
+      + `right hand, closed on the flashlight's grip, ${cl(f0).right.join(' and ')}; right trigger pulled ${cl(f3).right.join(' and ')}`,
+    gloved ? `the gloves (R336; src/world/hands.js): on the flashlight they close as far as its grip lets them (${FIST}), the first finger lifted (${LIFTED}) and down on the trigger; tools/xrglove.mjs measures them against the grip. How they sit against a real hand on a real controller is UNKNOWN`
+      : 'plain shapes, the stand-in drawn where the gloves have not come: a palm, four fingers of two blocks, a thumb, a wrist; the fingers point the way the controller points. How they sit against a real hand on a real controller is UNKNOWN');
 
   // ---- the left hand: the tablet, a switch, a hiding spot, a throw, a fault ----
   const things = await G(() => window.__game.things());
@@ -1112,9 +1117,20 @@ try {
   // what the page said in words was on the board in the headset, each time
   out.prompts = prompts;
   const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40 && p.board.fits);
-  const named = prompts.filter((p) => [WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':'))).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
-  check('the prompts are seen in the headset', prompts.length >= 5 && same && named >= 5 && keyed === 0, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
-    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js)`);
+  // Every line says who does it, in the headset's words and never in a key's (the lead's mail 332: "no prompt in the headset may
+  // name the wrong hand or the wrong way to hide"). There are three ways a line does:
+  //   a button   the night's own word and a colon (WORDS.use, WORDS.hold, WORDS.grab)
+  //   an edge    at a hiding spot and inside one, with the hand's way in on (numbers `way.on`): the hand at the edge and what it
+  //              does there (src/xr/way.js; the source's own line, carried until the night has one, R333)
+  //   by hand    at a fault the hand fixes itself: the map's own fix words and the seconds left, no button's name (R301, R326)
+  const EDGE = /^Left (grip on|trigger at) the edge(, (drawn aside|pulled open|pushed open))?: /;
+  const fixWords = fault ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).jobs.find((j) => j.code === fault.code)?.fix ?? null : null;
+  const how = (p) => ([WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
+    : N.way?.on && /hiding spot/.test(p.what) && EDGE.test(p.headset) ? 'an edge'
+    : ownHand && p.what === 'at a fault' && fixWords && p.headset.startsWith(`${fixWords} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(fixWords.length + 1)) ? 'by hand' : null);
+  const named = prompts.filter(how).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
+  check('the prompts are seen in the headset', prompts.length >= 5 && same && named === prompts.length && keyed === 0, prompts.map((p) => `${p.what} (${how(p) ?? 'NO HAND OR BUTTON NAMED'}): "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
+    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (src/xr/way.js, carried until R333), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326)`);
 
 
   // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----
