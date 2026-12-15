@@ -153,7 +153,7 @@ try {
   const nightParts = async (code, p) => {
     const g = (await xr(() => window.__game.things().grips)).filter((q) => q.code === code); if (!g.length) return null;
     const mine = p.parts.map((t) => t.handle ?? t.face), apart = g.length === mine.length ? Math.max(...g.map((q, i) => apart3(q.at, mine[i]))) : null;
-    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), apart, progress: g.map((q) => q.progress) };
+    return { bodies: g.map((q) => q.body), kinds: g.map((q) => q.kind), back: g.map((q) => !!q.back), apart, progress: g.map((q) => q.progress) };
   };
   // what a line says of it, and whether it is as it must be: the hand takes the night's parts, no shape of mine is drawn
   const realOk = (p, np) => (np ? p.real === true && p.drawn === false && np.apart !== null && np.apart < 1e-6 : p.real === false);
@@ -163,9 +163,12 @@ try {
     const b = litOf(p), c = p.buttons.reduce((v, q) => [v[0] + q.face[0] / p.buttons.length, v[1] + q.face[2] / p.buttons.length], [0, 0]);
     return (b.face[0] - c[0]) * p.out[1] - (b.face[2] - c[1]) * p.out[0] >= -1e-6 ? by : -by;
   };
-  // the share of the count each button's part ends at: the table's for a plain shape of mine, equal parts for the night's
-  // (src/game/own.js gives every part of a line the same share unless the record says otherwise; none does, MEASURED Dec 15)
-  const endsOf = (p, spec) => (p.real ? spec.list.map((_, i) => (i + 1) / spec.list.length) : spec.list.map((q) => q.to));
+  // the share of the count each button's part ends at: the table's for a plain shape of mine; for the night's what
+  // src/xr/fix.js reads from the room's record (src/game/own.js gives every part of a line the same share unless the record
+  // says otherwise)
+  const endsOf = (p, spec) => (p.real ? p.parts.map((t) => t.to) : spec.list.map((q) => q.to));
+  // does the night's button go back by itself (night-43: `back`; out while nothing presses it, out again when its share is over)?
+  const goesBack = (p) => p.real && p.parts.some((t) => t.back);
   const inFrom = (p, b, depth, aside = 0) => [b.face[0] - p.out[0] * depth + p.out[1] * aside, b.face[1], b.face[2] - p.out[1] * depth - p.out[0] * aside];
   // the point of a piece that the head tips to and the flashlight is pointed at
   const mark = (code, p) => { const t = p.parts[Math.max(0, p.turn)]; return t.kind === 'lever' ? [t.handle[0], XR.fix.jobs[code].height, t.handle[2]] : t.face ?? t.at ?? t.centre ?? t.handle; };
@@ -263,21 +266,22 @@ try {
       const w = await work({ code, depth: 0.01, most: (mapJob.secs + 20) * 60, shotAt: a.shot ? shotAt : null, type: TYPE });
       await fx('put', 'tip', ...inFrom(p0, b0, -0.1)); const end = await after(2);
       const f1 = await faultNow(code), took = f1.fixedAt >= 0 ? f1.fixedAt - tPress : null;
-      rec.press = { pressAt: tPress, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, lits: w.lits, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
+      rec.press = { pressAt: tPress, fixedAt: f1.fixedAt, seconds: took, worked: f1.worked, pictures: w.pictures, used: w.used, lits: w.lits, inMost: w.inMost, moved: Math.hypot(end.game.x - s.game.x, end.game.z - s.game.z), holding: end.game.holding };
       keep(code, rec, w.shot);
       const up = await wait(0.6), pu = up.st.fix.pieces[code];
       rec.up = { broken: pu.broken, pushes: pu.buttons.map((b) => b.push) };
       const most = mapJob.secs + 0.5 + 0.25 * (n - 1);          // going from one button to the next may cost the rules one of their counts
-      // the night's buttons: the one in turn has my ring and no other; one not in turn stays out under the finger; fixed, all are in
+      // the night's buttons: the one in turn has my ring and no other; one not in turn stays out under the finger; fixed, all are
+      // out again where they go back by themselves (night-43), and in where they do not
       const asReal = !p0.real || (b0.ring === true && p0.buttons.filter((b) => b.ring).length === 1 && pu.buttons.every((b) => !b.ring));
-      const caps = p0.real ? (n === 1 || rec.notLit.push === 0) && rec.up.pushes.every((v) => v > 0) : (n === 1 || rec.notLit.push > 0) && rec.up.pushes.every((v) => v === 0);
+      const backs = goesBack(p0), caps = p0.real ? (n === 1 || rec.notLit.push === 0) && rec.up.pushes.every((v) => (backs ? v < 1e-9 : v > 0)) && w.inMost.length === n && w.inMost.every((v) => v > 0) : (n === 1 || rec.notLit.push > 0) && rec.up.pushes.every((v) => v === 0);
       const ok = realOk(p0, np) && asReal && caps && took !== null && took >= mapJob.secs - 1e-6 && took <= most && rec.trigger.worked === 0 && rec.trigger.use === false && rec.beside.worked === 0 && rec.beside.pressed < 0
         && (n === 1 || (rec.notLit.worked === 0 && rec.notLit.pressed === n - 1)) && w.lits.length === n && w.lits.every((v, i) => v === i) && rec.press.moved < 1e-6
         && byHandLine(rec.prompt, mapJob.fix);
       say(ok, `${name}: the left hand's first finger pushes ${n > 1 ? `the ${n} buttons in, each in its turn, and holds them` : 'the button in and holds it'}, and the rules have it fixed`,
         `${took === null ? 'NOT fixed' : `${r(took, 2)} s of the night from the first push to fixed`}, beside the rules' ${mapJob.secs} s for this fault (the rules count four times a second)${n > 1 ? `; the buttons lit and pressed in this order: ${w.lits.map((v) => v + 1).join(', ')}` : ''}; `
         + `before the push, the left trigger held 1 s with the finger ${cm(-rec.trigger.depth)} cm in front of the button: ${rec.trigger.worked} s worked; the finger pushed in ${cm(rec.beside.side)} cm beside the button's middle: ${rec.beside.worked} s worked`
-        + `${n > 1 ? `; the finger pushed into button ${n}, not ${p0.real ? 'the one with the ring' : 'lit'}: ${p0.real ? `the night has it ${r(rec.notLit.push * 1000, 2)} mm in` : `it went in ${cm(rec.notLit.push)} cm`}, ${rec.notLit.worked} s worked` : ''}; the body moved ${r(rec.press.moved * 1000, 2)} mm; after the fix ${p0.real ? `the night has the button${n > 1 ? 's' : ''} ${rec.up.pushes.map((v) => r(v * 1000, 2)).join(', ')} mm in, and no ring is drawn` : `the cap${n > 1 ? 's are' : ' is'} out again`}; the game's prompt, shown on the board: "${rec.prompt}"`
+        + `${n > 1 ? `; the finger pushed into button ${n}, not ${p0.real ? 'the one with the ring' : 'lit'}: ${p0.real ? `the night has it ${r(rec.notLit.push * 1000, 2)} mm in` : `it went in ${cm(rec.notLit.push)} cm`}, ${rec.notLit.worked} s worked` : ''}; the body moved ${r(rec.press.moved * 1000, 2)} mm; after the fix ${p0.real ? `the night has the button${n > 1 ? 's' : ''} ${rec.up.pushes.map((v) => r(v * 1000, 2)).join(', ')} mm in${backs ? ` (out again: the night's button goes back by itself; under the finger ${n > 1 ? 'they were' : 'it was'} seen ${w.inMost.map((v) => r(v * 1000, 2)).join(', ')} mm in at most)` : ''}, and no ring is drawn` : `the cap${n > 1 ? 's are' : ' is'} out again`}; the game's prompt, shown on the board: "${rec.prompt}"`
         + `${realSays(p0, np)}${p0.real ? `; my lit ring is round the button in turn and no other; the button looks out along ${b0.looks.map((v) => r(v, 3)).join(', ')} (the wall on the map: ${r(p0.out[0], 3)}, 0, ${r(p0.out[1], 3)})` : ''}`,
         `${p0.real ? `the night's button goes in as the night counts, not under the finger; my ring is ${cm((spec.ring ?? spec.r) * 2)} cm across` : `the button's cap is ${cm(spec.r * 2)} cm across and goes in ${cm(XR.fix.travel)} cm`}; the finger counts within ${cm(XR.fix.press)} cm of its middle line; emulated hand, ${PER} steps of the game a picture`);
       return took;
@@ -535,7 +539,7 @@ try {
     },
     buttons: async ({ code, spec, mapJob, rec, name, s }) => {
       const n = spec.list.length, stop = {};
-      let pNow = s.fix.pieces[code]; const isReal = pNow.real, ends = endsOf(pNow, spec);
+      let pNow = s.fix.pieces[code]; const isReal = pNow.real, backs = goesBack(pNow), ends = endsOf(pNow, spec);
       await fx('hand', 'tip', ...inFrom(pNow, litOf(pNow), -0.02));
       // (a) pushed and held for about a second of work, then the finger is drawn back 10 cm (a first button whose part of the
       // count is a second or less: three quarters of its part, so that the finger is drawn back from the button that is lit)
@@ -564,13 +568,14 @@ try {
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, lits: part.lits };
       rec.stop = stop;
-      // a plain cap of mine comes out again with the finger; the night's button stays as far in as the seconds worked have it
-      const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && (isReal ? stop.back.pushAfter >= stop.back.pushWhile - 1e-9 : stop.back.pushAfter === 0)
+      // a plain cap of mine comes out again with the finger, and so does a button of the night's that goes back by itself
+      // (night-43); one that does not stays as far in as the seconds worked have it
+      const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && (isReal && !backs ? stop.back.pushAfter >= stop.back.pushWhile - 1e-9 : stop.back.pushAfter < 1e-9)
         && stop.aside.workedAfter === stop.aside.workedBefore && stop.aside.use === false
         && stop.through.workedAfter === stop.through.workedBefore && stop.through.use === false
         && stop.end.fixed && stop.end.seconds <= mapJob.secs - stop.end.workedBefore + 0.5 + 0.25 * (n - 1);
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the finger drawn back after ${stop.back.workedBefore} s of work: ${stop.back.workedAfter} s worked ${stop.back.waited} s later, ${isReal ? `the night's button still ${r(stop.back.pushAfter * 1000, 2)} mm in (the rules keep the seconds worked)` : `the cap out again (it was ${cm(stop.back.pushWhile)} cm in under the finger)`}; `
+        `the finger drawn back after ${stop.back.workedBefore} s of work: ${stop.back.workedAfter} s worked ${stop.back.waited} s later, ${isReal ? (backs ? `the night's button out again, ${r(stop.back.pushAfter * 1000, 2)} mm in (it was ${r(stop.back.pushWhile * 1000, 2)} mm in under the finger; the rules keep the seconds worked)` : `the night's button still ${r(stop.back.pushAfter * 1000, 2)} mm in (the rules keep the seconds worked)`) : `the cap out again (it was ${cm(stop.back.pushWhile)} cm in under the finger)`}; `
         + `pushed again to ${stop.aside.workedBefore} s, then the finger slid ${cm(stop.aside.side)} cm off the button's middle, still pushed in: ${stop.aside.workedAfter} s worked ${stop.aside.waited} s later; `
         + `pushed again to ${stop.through.workedBefore} s, then the finger put ${cm(stop.through.depth)} cm in, through the wall: ${stop.through.workedAfter} s worked ${stop.through.waited} s later; `
         + `pushed once more and held: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(mapJob.secs - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,

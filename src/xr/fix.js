@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { XR } from './numbers.js';
 import { WORDS } from '../game/input.js';
+import ROOMS from '../../data/rooms.json';
 
 // A fix done by the hand itself (the lead's mails 248 and 249 of Dec 14, the rough pass of Phase 5).
 //
@@ -79,7 +80,11 @@ import { WORDS } from '../game/input.js';
 // For a fault that grips() names with as many parts as its row of the table has, of the kinds the row has (a lever is a
 // `turn`, a button is a `slide`), nothing of mine is drawn: the handle of the lever is the night's grip, the face of a
 // button is the night's grip, each as posed in that picture, and how far a part has come is what the night says it has.
-// The part the count is in is the first that the night has not at its end. The way a lever's handle still has to go is
+// The part the count is in is the one whose share of the fault's seconds the count is in: the shares are the night's (every
+// part of a line alike unless the record's part says `share`, src/game/own.js), read here from the record itself, since
+// grips() does not say them. It is NOT read from how far the parts are: since night-43 a button or a key goes back by itself
+// (`back`): it is out while nothing presses it, in only while the hand is at the work and the count is in its share, and out
+// again when its share is over and when the fault is fixed. The way a lever's handle still has to go is
 // taken from the places the night has had it at (it is seen at its top whenever the fault is not on, and all the way down
 // when the fault starts); where none is known yet the hand has to stay within `fix.hold` of the handle itself.
 // A page that does not hold the bodies (the room not loaded, ?props=0, ?rooms=0) gets no grips for the fault, and the plain
@@ -113,6 +118,15 @@ export function makeFix({ scene, game }) {
   // (R320) the night's parts: which kind of the night's a kind of mine is, the night's parts by their fault as posed in this
   // picture, and the places a real part has been seen at (by how far it had come, 0 to 1, at most one a 32nd)
   const REAL = { lever: 'turn', button: 'slide' };
+  // the share of the fault's count at which each of the night's parts ends, by the fault's code, as src/game/own.js makes them
+  // from the record's line (data/rooms.json, own_things, `move`; a part's `share`, left out: 1)
+  const ENDS = new Map();
+  for (const rec of Object.values(ROOMS ?? {})) for (const l of rec?.own_things ?? []) {
+    if (typeof l?.code !== 'string' || !Array.isArray(l.move) || !l.move.length || ENDS.has(l.code)) continue;
+    const w = l.move.map((m) => (Number.isFinite(m?.share) && m.share > 0 ? m.share : 1)), sum = w.reduce((v, x) => v + x, 0); let at = 0;
+    ENDS.set(l.code, w.map((x) => (at += x) / sum));
+  }
+  const endOf = (p, i, n) => { const e = ENDS.get(p.code); return e && e.length === n ? e[i] : (i + 1) / n; };
   const nightParts = () => { const m = new Map(); for (const g of game.things.grips?.() ?? []) { const l = m.get(g.code); if (l) l.push(g); else m.set(g.code, [g]); } return m; };
   const seenAt = (t, g) => {
     const path = t.path ?? (t.path = []), k = g.progress, i = path.findIndex((q) => q.k >= k - 1 / 64);
@@ -180,9 +194,10 @@ export function makeFix({ scene, game }) {
       if (t.real) {      // the night's button: the middle of its face as posed. It goes in as the night counts, not under the finger
         const g = t.real, at = [g.at[0], g.at[1], g.at[2]]; t.face = at;
         // the way it looks out, from the two ends of its own way as the night has posed it (until both are seen: the wall's)
-        if (!t.ends) t.ends = [null, null];
-        if (g.progress <= 1e-6) t.ends[0] = at; else if (g.progress >= 1 - 1e-6) t.ends[1] = at;
-        if (t.ends[0] && t.ends[1]) { const [a, b] = t.ends, l = far3(a, b); t.out = l > 1e-5 ? [(a[0] - b[0]) / l, (a[1] - b[1]) / l, (a[2] - b[2]) / l] : null; }
+        // (a button that goes back by itself is never seen quite at its end: the furthest in it has been seen at serves)
+        if (!t.ends) t.ends = [null, null, 0];
+        if (g.progress <= 1e-6) t.ends[0] = at; else if (g.progress >= t.ends[2]) { t.ends[1] = at; t.ends[2] = g.progress; }
+        if (t.ends[0] && t.ends[1]) { const [a, b] = t.ends, l = far3(a, b); if (l > 2e-4) t.out = [(a[0] - b[0]) / l, (a[1] - b[1]) / l, (a[2] - b[2]) / l]; }
         t.push = t.ends[0] ? far3(at, t.ends[0]) : 0;      // how far in the night has it, m
         return;
       }
@@ -447,10 +462,10 @@ export function makeFix({ scene, game }) {
       p.parts.forEach((q, i) => { q.real = real ? list[i] : null; });
       if (real) {
         p.root.visible = false;
-        p.turn = p.broken ? list.findIndex((g) => g.progress < 1 - 1e-6) : -1;
+        p.turn = p.broken ? list.findIndex((g, i) => p.target < endOf(p, i, list.length) - 1e-9) : -1;
         if (p.broken && p.turn < 0) p.turn = p.parts.length - 1;
-        p.parts.forEach((q, i) => { q.local = list[i].progress; q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait'; KINDS[q.kind].place(p, q); });
-        p.share = list.reduce((v, g) => v + g.progress, 0) / list.length;      // how far the night has its parts, all together
+        p.parts.forEach((q, i) => { q.local = list[i].progress; q.upTo = endOf(p, i, list.length); q.role = !p.broken ? 'rest' : i < p.turn ? 'done' : i === p.turn ? 'now' : 'wait'; KINDS[q.kind].place(p, q); });
+        p.share = list.some((g) => g.back) ? p.target : list.reduce((v, g) => v + g.progress, 0) / list.length;      // how far the fault's work is (parts that go back say nothing of it); else how far the night has its parts, all together
         const now = p.ring && p.turn >= 0 ? p.parts[p.turn] : null;
         if (p.ring) p.ring.visible = !!now && (!at || Math.hypot(at[0] - now.face[0], at[1] - now.face[2]) <= F.seen);
         if (p.ring?.visible) { const n = button.out(p, now); p.ring.position.set(now.face[0], now.face[1], now.face[2]); p.ring.quaternion.setFromUnitVectors(_z, _n.set(n[0], n[1], n[2])); }
@@ -481,7 +496,10 @@ export function makeFix({ scene, game }) {
   let useAt = null;
   Object.defineProperty(words, 'use', { enumerable: true, get() { return over(useAt?.(gb.state) ?? WORDS.headset.use); } });
   Object.defineProperty(words, 'grab', { enumerable: true, get() { return over(WORDS.headset.grab); } });
-  Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.map(over); } });
+  // (night-43, R334) the night's help has a third line, the way to the settings board. The board's own line of the title
+  // (index.js) says the same and knows which way round the hands are; until the words are the night's own for both ways round
+  // (R332: `light` on the source, the next step of mine) the night's third line is left out here, so that the title says it once
+  Object.defineProperty(words, 'help', { enumerable: true, get() { return WORDS.headset.help.filter((l) => !/^[A-Z]: settings \(/.test(l)).map(over); } });
   Object.defineProperty(words, 'hold', { enumerable: true, get() { return over(WORDS.headset.hold); } });
   // for the check: every piece as it is now. `parts`: every part with its kind, the share its part ends at, its role and
   // its own numbers. A fault of buttons alone also has them as `buttons`; a fault that is one lever, one knob or one wheel
@@ -491,7 +509,7 @@ export function makeFix({ scene, game }) {
     hand: seen?.left ? { grip: [...seen.left.grip], tip: [...seen.left.tip] } : null, right: seen?.right ? { grip: [...seen.right.grip] } : null, head: seen?.head ? [...seen.head] : null,
     pieces: Object.fromEntries(Object.values(pieces).map((p) => {
       // `real`: the night poses the fault's parts and the hand takes those (R320); a part then names the night's body
-      const parts = p.parts.map((t) => ({ kind: t.kind, to: t.end, role: t.role, local: t.local, ...(t.real ? { body: t.real.body, value: t.real.value } : {}), ...KINDS[t.kind].state(p, t) }));
+      const parts = p.parts.map((t) => ({ kind: t.kind, to: t.real ? t.upTo ?? t.end : t.end, role: t.role, local: t.local, ...(t.real ? { body: t.real.body, value: t.real.value, back: !!t.real.back } : {}), ...KINDS[t.kind].state(p, t) }));
       return [p.code, {
         kind: p.spec.kind, real: p.real, out: [p.nx, p.nz], drawn: p.root.visible, broken: p.broken, share: p.share, target: p.target, use: p.use,
         ...(parts.every((t) => t.kind === 'button') ? { buttons: parts } : parts.length === 1 ? parts[0] : {}),
