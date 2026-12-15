@@ -70,7 +70,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // Where the lamps hang is a table (data/lampspots.json, made by tools/ownthings.mjs from the map and stage.lamp.span and checked
   // against them), so that a room builder who builds a fitting reads the same spots the night lights.
   const lampSpots = Object.fromEntries(map.rooms.map((r) => [r.id, []]));
-  for (const s of LAMPS.spots) lampSpots[s.room].push([s.x, s.lamp, s.z, s.fitting]);
+  for (const s of LAMPS.spots) lampSpots[s.room].push([s.x, s.lamp, s.z, s.fitting, s.code]);
   const pool = [];
   for (let i = 0; i < st.lamp.pool; i++) { const p = new THREE.PointLight(st.lamp.color, 0, st.lamp.reach, 2); p.position.set(0, -50, 0); group.add(p); pool.push(p); }
 
@@ -442,10 +442,11 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     const blink = (t * 2) % 1 < 0.5;
     for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
     // lamps to the lit rooms nearest the player first
+    // a lamp spot may have a strength of its own (stage.lamp.candelaOf, by the spot's code: mail 240); the others have stage.lamp.candela
     const b = body.state, lit = [];
     for (const r of map.rooms) if (night.roomLitEff(R[r.id])) for (const p of lampSpots[r.id]) lit.push([Math.hypot(p[0] - b.x, p[2] - b.z), p]);
     lit.sort((a, c) => a[0] - c[0]);
-    pool.forEach((p, i) => { if (i < lit.length) { const q = lit[i][1]; p.position.set(q[0], q[1], q[2]); p.intensity = st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
+    pool.forEach((p, i) => { if (i < lit.length) { const q = lit[i][1]; p.position.set(q[0], q[1], q[2]); p.intensity = st.lamp.candelaOf?.[q[4]] ?? st.lamp.candela; } else if (p.intensity) { p.intensity = 0; p.position.set(0, -50, 0); } });
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
     for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
