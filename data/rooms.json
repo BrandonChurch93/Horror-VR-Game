@@ -1248,7 +1248,7 @@
  },
  "paintings": {
   "air": {
-   "bytes": 44156,
+   "bytes": 44068,
    "cells": [
     20,
     7,
@@ -1260,8 +1260,8 @@
     30
    ],
    "one": "rooms/paintings_air.exr",
-   "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
-   "sha256": "0d31f36f62b5810ddb62a96590d1a5f9f36b02cb5a01c2475893079e125b4122",
+   "room_sha256": "23ac76d9b54f583f4800efb74ece2f9bdf3f99281ecd812cacd6aebb0f5e2ab9",
+   "sha256": "664b1fe34ab483489270409cb63382b63b833df49f857824c15b7b45affcdc04",
    "size": [
     20,
     6.41667,
@@ -1279,7 +1279,7 @@
    "part3",
    "ropes"
   ],
-  "bytes": 315756,
+  "bytes": 385588,
   "cover": 0.3,
   "file": "rooms/paintings.glb",
   "lamps": [
@@ -1315,11 +1315,11 @@
    }
   ],
   "light": {
-   "bytes": 944262,
+   "bytes": 943200,
    "one": "rooms/paintings_light.exr",
-   "room_sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
+   "room_sha256": "23ac76d9b54f583f4800efb74ece2f9bdf3f99281ecd812cacd6aebb0f5e2ab9",
    "samples": 64,
-   "sha256": "f50d228e3d88808c63ba99bbf24e2cb0bbbe90f1a54a59b7bec1df6f63596c82",
+   "sha256": "d672efb4891cc96b742d29429886bb1a95cf4a7ce1c1950b9847934218615195",
    "size": 512
   },
   "outside_windows": 1,
@@ -1327,6 +1327,8 @@
    "alcove": "rough",
    "benches": "rough",
    "camera_bracket": "rough",
+   "confessional": "rough",
+   "drinks_table": "rough",
    "hung_light_shade": "rough",
    "partitions": "rough",
    "pictures": "stand-in",
@@ -1337,6 +1339,8 @@
    "alcove",
    "bench_p1",
    "bench_p2",
+   "confessional",
+   "drinks",
    "part1",
    "part2",
    "part3"
@@ -1360,7 +1364,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "4204ae7cbf124c17255ffd4e65253ba8bd3d250cae5e128116110383e31b892a",
+  "sha256": "23ac76d9b54f583f4800efb74ece2f9bdf3f99281ecd812cacd6aebb0f5e2ab9",
   "shape": {
    "box": [
     40.15,
