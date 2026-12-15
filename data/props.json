@@ -137,6 +137,51 @@
   "sha256": "d1ffbcebc6b03fada103b4204483c591682fdabfc1882e1e871ae701d03530ef",
   "stand_ins": []
  },
+ "bust_broken": {
+  "box": [
+   [
+    -0.5868,
+    0.0005,
+    -0.5834
+   ],
+   [
+    0.6357,
+    1.1777,
+    0.6587
+   ]
+  ],
+  "bytes": 65500,
+  "copies": true,
+  "file": "props/bust_broken.glb",
+  "night": true,
+  "parts": [
+   "pieces__cast"
+  ],
+  "pieces": [
+   "pieces"
+  ],
+  "place": [
+   {
+    "code": "N19/broken",
+    "room": "sculpture",
+    "rot": -90.0,
+    "x": 18.4,
+    "y": 0.0,
+    "z": 34.8
+   }
+  ],
+  "quads": 459,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --loose 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "pipeline/blender/loose.py"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "38a954f61ef3212b505191e2bdc65ccead41d0eb82e86ac7a18983423f65e10b",
+  "stand_ins": []
+ },
  "bust_pedestal": {
   "box": [
    [
