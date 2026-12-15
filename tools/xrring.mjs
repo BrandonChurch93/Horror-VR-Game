@@ -95,13 +95,15 @@ try {
     const light = async (on) => { if ((await state()).game.torch !== on) { await button('right', 'trigger', 1); await after(1); await button('right', 'trigger', 0); await after(2); } return (await state()).game.torch; };
     const ringOn = (on) => xr(([v]) => { window.__gameXR.numbers.fix.seen = v; }, [on ? N.fix.seen : -1]);
     const lit = () => xr(() => window.__game.night().lit);
+    // the night's own beacon over the hoist button pulses while J5 is broken: its strength as each picture is taken
+    const lamp = () => xr(() => { try { return window.__game.things().dome().light; } catch { return null; } });
     // a pair of pictures that differ in the ring alone, and a third without it (what else differs from one picture to the next)
     const pair = async () => {
       await ringOn(true); let q = await after(3); const p = q.fix.pieces;
-      const withRing = await png(), drawn = Object.fromEntries(CODES.map((c) => [c, !!p[c].buttons?.[Math.max(0, p[c].turn)]?.ring]));
-      await ringOn(false); await after(3); const without = await png(); await after(2); const again = await png();
+      const beacon = [await lamp()], withRing = await png(), drawn = Object.fromEntries(CODES.map((c) => [c, !!p[c].buttons?.[Math.max(0, p[c].turn)]?.ring]));
+      await ringOn(false); await after(3); beacon.push(await lamp()); const without = await png(); await after(2); beacon.push(await lamp()); const again = await png();
       await ringOn(true); q = await after(2);
-      return { withRing, without, again, drawn, torch: q.game.torch, lit: await lit() };
+      return { withRing, without, again, drawn, beacon, torch: q.game.torch, lit: await lit() };
     };
     const calc = await browser.newPage();
     const count = (set) => calc.evaluate(async ([A, B, B2, D, E, E2]) => {
@@ -117,13 +119,22 @@ try {
           const m = unlike(wa.data, wo.data, i); if (m <= 6) continue;
           mask[i] = 1; n++; if (m > most) most = m; const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         }
+        const wholeOf = (d) => { let t = 0; for (let i = 0; i < N2; i++) if (i % W < half) t += lev(d.data, i); return t / (N2 / 2); };
+        return { W, H, N2, half, points: n, noise, mostUnlike: most, box: n ? [x0, y0, x1, y1] : null, mask, wholes: [wholeOf(wa), wholeOf(wo), wholeOf(ag)], wa, wo };
+      };
+      // other: the other pair at the same button. Where this pair differs in far more than a ring (a light of the night's that
+      // pulses: the beacon over the hoist button, the strobe of the Armour hall), the ring's points are those of the other pair:
+      // the head has not moved between them. The level of the ring is then set against what is round it in the same picture.
+      const levels = (o, other) => {
+        const { W, H, N2, half, wa, wo } = o; let mask = o.mask, n = o.points, from = 'pair'; const unlikeAll = n;
+        if (other.points && n > 4 * other.points + 50) { mask = other.mask; n = other.points; o.box = other.box; o.mostUnlike = null; from = 'other'; }
+        const [x0, y0, x1, y1] = o.box ?? [0, 0, -1, -1];
         const R = Math.max(3, Math.round(W / 260)), round = new Uint8Array(N2);
         if (n) for (let y = Math.max(0, y0 - R); y <= Math.min(H - 1, y1 + R); y++) for (let x = Math.max(0, x0 - R); x <= Math.min(half - 1, x1 + R); x++) { const i = y * W + x; if (mask[i]) continue; let near = false; for (let v = -R; v <= R && !near; v++) for (let u = -R; u <= R && !near; u++) { const xx = x + u, yy = y + v; if (xx >= 0 && yy >= 0 && xx < half && yy < H && mask[yy * W + xx]) near = true; } if (near) round[i] = 1; }
         const over = (d, m) => { let sum = 0, k = 0, lo = 255, hi = 0, rgb = [0, 0, 0]; for (let i = 0; i < N2; i++) if (m[i]) { const v = lev(d, i); sum += v; k++; if (v < lo) lo = v; if (v > hi) hi = v; for (let c = 0; c < 3; c++) rgb[c] += d[4 * i + c]; } return { points: k, mean: k ? sum / k : null, least: k ? lo : null, most: k ? hi : null, rgb: rgb.map((v) => (k ? v / k : null)) }; };
-        let whole = 0; for (let i = 0; i < N2; i++) if (i % W < half) whole += lev(wa.data, i);
-        return { W, H, points: n, noise, mostUnlike: most, box: n ? [x0, y0, x1, y1] : null, around: R, ring: over(wa.data, mask), behind: over(wo.data, mask), round: over(wo.data, round), whole: whole / (N2 / 2), wa, wo };
+        return { W, H, points: n, noise: o.noise, mostUnlike: o.mostUnlike, box: o.box, around: R, ring: over(wa.data, mask), behind: over(wo.data, mask), round: over(wo.data, round), roundWith: over(wa.data, round), from, unlikeAll, wholes: o.wholes, whole: o.wholes[0], wa, wo };
       };
-      const lit2 = await one(A, B, B2), dark = await one(D, E, E2);
+      const l0 = await one(A, B, B2), d0 = await one(D, E, E2), lit2 = levels({ ...l0 }, d0), dark = levels({ ...d0 }, l0);
       const jpg = (d) => { const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); return c.toDataURL('image/jpeg', 0.88); };
       // the ring's place in the left eye, six times as large: flashlight on with and without, flashlight off with and without
       const b = lit2.box ?? dark.box; let near = null;
@@ -156,12 +167,15 @@ try {
       const D = await pair(); tell(`${code}: flashlight ${off ? 'STILL ON' : 'off'}: ring drawn ${D.drawn[code]}, rooms lit: ${D.lit.join(', ') || 'none'}`);
       await light(true);
       const got = await count([A.withRing, A.without, A.again, D.withRing, D.without, D.again]);
-      rec.lit = { ...got.lit, drawn: A.drawn[code], torch: A.torch, rooms: A.lit }; rec.dark = { ...got.dark, drawn: D.drawn[code], torch: D.torch, rooms: D.lit };
+      rec.lit = { ...got.lit, drawn: A.drawn[code], torch: A.torch, rooms: A.lit, beacon: A.beacon }; rec.dark = { ...got.dark, drawn: D.drawn[code], torch: D.torch, rooms: D.lit, beacon: D.beacon };
       rec.files = { dark: save(code, 'dark', got.pics.dark), lit: save(code, 'lit', got.pics.lit), near: save(code, 'near', got.pics.near) };
       for (const [tag, o, what] of [['dark', rec.dark, 'the flashlight off'], ['lit', rec.lit, 'the flashlight on and pointed at the button']]) {
         measure(`${code} (${job.room}), ${what} (the flashlight on: ${o.torch}; room lights on: ${o.rooms.join(', ') || 'none'}; the ring drawn: ${o.drawn}): the ring is ${o.points} picture points of the left eye (${o.W / 2} by ${o.H})`
-          + (o.points ? ` in a box ${o.box[2] - o.box[0] + 1} wide and ${o.box[3] - o.box[1] + 1} high; their level with the ring ${r(o.ring.mean, 1)} of 255 (the brightest ${r(o.ring.most, 1)}; colour ${o.ring.rgb.map((v) => Math.round(v)).join(', ')}), without it ${r(o.behind.mean, 1)}; what is round it within ${o.around} picture points: ${r(o.round.mean, 1)}; the most one point changes with the ring: ${o.mostUnlike} of 255` : '')
-          + `; the whole left eye ${r(o.whole, 1)} of 255; points that change by themselves from one picture to the next: ${o.noise}; the button's face ${rec.far} m from the head${rec.files[tag] ? `; picture ${rec.files[tag]}` : ''}`);
+          + (o.points ? ` in a box ${o.box[2] - o.box[0] + 1} wide and ${o.box[3] - o.box[1] + 1} high; their level with the ring ${r(o.ring.mean, 1)} of 255 (the brightest ${r(o.ring.most, 1)}; colour ${o.ring.rgb.map((v) => Math.round(v)).join(', ')}); what is round it within ${o.around} picture points in the same picture: ${r(o.roundWith.mean, 1)}`
+            + (o.from === 'pair' ? `; the same points without the ring: ${r(o.behind.mean, 1)}; the most one point changes with the ring: ${o.mostUnlike} of 255`
+              : `; (this pair differs in ${o.unlikeAll} points, far more than a ring: a light of the night's changed between its two pictures, so the ring's points are those of the other pair at this button, the head not having moved)`) : '')
+          + (o.beacon?.some((v) => v > 0) ? `; the night's beacon over the button as the three pictures were taken: ${o.beacon.map((v) => r(v, 2)).join(', ')} (it pulses between 1 and 10 while J5 is broken)` : '')
+          + `; the whole left eye in the three pictures (with the ring, without, without again): ${o.wholes.map((v) => r(v, 1)).join(', ')} of 255; points that change by themselves from one picture to the next: ${o.noise}; the button's face ${rec.far} m from the head${rec.files[tag] ? `; picture ${rec.files[tag]}` : ''}`);
       }
       if (rec.files.near) measure(`${code}: ${rec.files.near}: the ring's place in the left eye six times as large, from the left: flashlight on with the ring, without it, flashlight off with the ring, without it`);
     }
