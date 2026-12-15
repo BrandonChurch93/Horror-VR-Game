@@ -28,12 +28,13 @@ MOULDINGS = ('skirting', 'surround')
 # hiding spot H22 looks at (the lockers look north; the door to the lobby lies far to the right of that view).
 LAMPS = [{'kind': 'night', 'door': 'D20'}]
 OWN_FURNITURE = ('desk', 'office_lockers', 'kettle', 'recorder')
-FRONT = 36.188                     # the plane of the fronts of the rack's units (the map's outline of the rack ends at 36.2); recorder() stops if the map says otherwise
+FRONT = 36.18                      # the plane of the recorder's own front: 2 cm inside the map's outline of the rack, which ends at 36.2, and 8 mm behind the fronts of the rack's other units, so that the button, which stands before the night's tell-tale, stays inside the outline (R357); recorder() stops if the map says otherwise
 RESTART = (25.4, 1.25, FRONT)      # where the line the restart button slides along meets the recorder's front (x, height, z)
 LAMP = (25.44, 1.25, FRONT)        # the middle of the foot of the recorder's small light, on the recorder's front, 4 cm to the right of the button for one who faces the rack
-CAP, OUT, WAY = 0.007, 0.005, 0.002     # half the width of the button's cap, how far its face stands before the recorder's front with the button out, and how far the button goes in (metres)
+CAP, OUT, WAY = 0.012, 0.020, 0.002     # half the width of the button's cap, how far its face stands before the recorder's front with the button out, and how far the button goes in (metres)
 LENS = 0.003                       # how far the small light's lens stands before the recorder's front
-TELL = (25.4, 1.37, FRONT)         # the night's red tell-tale: a flat mark on the recorder's front, 12 cm over the button
+TELL = (25.365, 1.25, FRONT)       # the night's red tell-tale: a flat mark on the recorder's front, at the button's height and behind it; its middle is 3.5 cm to the left of the button, so that its right end stays clear of the small light (R357)
+MARK = (0.12, 0.05, 0.012)         # the night's flat mark of a listed fault: along the front, upright, off the front (metres). The game's own numbers, read from src/game/things.js (MARK.fault) on Dec 15, 2026; recorder() holds the button to them
 # The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J11. `tell` and `face` as
 # for any listed fault; `move` is the field of R300, one entry: the body that moves, how (a slide along the body's own
 # z), where it is while the fault is on (`from`: out, as built) and when the job is done (`to`: pressed home, 2 mm
@@ -400,7 +401,7 @@ def shelf(R, f):
 # 6 cm inside the outline's front, a rail down each side of that front, and seven units between the rails, each with
 # two grab handles: four under the bay of the recorder and three over it. The record now lists J11 (OWN_THINGS
 # above), so the night leaves its box out, and in the bay (1.00 to 1.50 m up), where the box stood, the room has the
-# recorder itself: a front the width of the other units with their two grab handles, a low plate for the drawer of
+# recorder itself: a front the width of the other units and 8 mm behind theirs (R357), with their two grab handles, a low plate for the drawer of
 # its drive, and a low square seat round the restart button, whose middle is at the map's point of the fault, 1.25 m
 # up.
 # The restart button (request R300, the lead's mail 300 of Dec 14, 2026: the moving part of a fault for good; the
@@ -408,42 +409,56 @@ def shelf(R, f):
 # OWN_THINGS): a model of its own, public/props/recorder_restart.glb, built by --room office --props 1, which the
 # game holds as the body recorder_restart@J11 and which starts left out. Its own space: its origin lies on the line
 # it slides along, which is its own z, at the recorder's front; y is up; z is out of the rack, south into the room
-# (its place does not turn it). It is built OUT, as it stands while the fault is on: a square cap 14 mm wide whose
-# face is 5 mm before the recorder's front. Pressed home it has slid 2 mm along its own z into the recorder.
+# (its place does not turn it). It is built OUT, as it stands while the fault is on: a square cap 24 mm wide whose
+# face is 20 mm before the recorder's front. Pressed home it has slid 2 mm along its own z into the recorder.
 # The recorder's small light (the field `boot`) is a second loose shape, public/props/recorder_lamp.glb, the body
 # recorder_lamp@J11: a round lens 1 cm across that stands 3 mm before the recorder's front, 4 cm to the right of
 # the button, in the amber of the court's floor sign, as the dome of the roller door alarm. It has no lamp and no
 # glow as built: the night lets it glow. Neither shape is a part of the room's file or of a bake. The night's red
-# tell-tale is a flat mark on the recorder's front, 12 cm over the button.
+# tell-tale is a flat mark on the recorder's front, at the button's height and behind it (request R357, the lead's
+# mail 390 of Dec 15, 2026: the button is to be found from 1 m while the fault is on, with the flashlight off and
+# with it on). The mark glows and throws no light (MARK above), so the button can only be seen AGAINST it, as the two
+# buttons of the Lobby's fire panel are since request R349: the mark is 12 mm thick and the cap's face stands 8 mm
+# before the mark's, a dark square on the red in the dark and under the flashlight too: the cap is black (the loose shapes'
+# surface `print`, the black of the wet-floor sign's print), since a grey cap can be as bright as the mark's bright half there. For that the
+# recorder's front stands 8 mm behind the other units' fronts, so that the cap ends at the map's outline of the rack.
+# The mark's middle is 3.5 cm to the left of the button; its right end is 1 cm clear of the small light. Until R357
+# the mark was 12 cm over the button, the cap 14 mm wide and its face 5 mm before the recorder's front, which
+# stood in the plane of the other units' fronts.
 def recorder(R):
     f = R['furn']('recorder')
     x0, z0, x1, z1, h = f['x0'], f['y0'], f['x1'], f['y1'], f['h']
     M = 'metal'
     blk = lambda a, y0, c, b, y1, d, skip='': R['obox'](M, ((a + b) / 2, (y0 + y1) / 2, (c + d) / 2), R['AX'], R['AY'], R['AZ'], (b - a) / 2, (y1 - y0) / 2, (d - c) / 2, skip)
-    face, proud = z1 - 0.06, z1 - 0.012                     # the carcass's front; the units' fronts; the handles end at z1
+    face, proud, own = z1 - 0.06, z1 - 0.012, z1 - 0.020    # the carcass's front; the units' fronts; the recorder's own front; the handles end at z1
     blk(x0, 0.0, z0, x1, h, face, 'y')                      # the carcass
     for a in (x0, x1 - 0.05):                               # a rail down each side of the front
         blk(a, 0.0, face, a + 0.05, h, z1, 'yz')
     lo, hi = 1.25 - 0.22 - 0.03, 1.25 + 0.22 + 0.03         # the bay of the recorder, where the game's box stood: 1.00 to 1.50 m
     for u0, u1 in ((0.12, 0.30), (0.315, 0.495), (0.51, 0.69), (0.705, lo - 0.025), (lo + 0.005, hi - 0.005), (hi, 1.59), (1.605, 1.785), (1.80, 1.93)):
-        blk(x0 + 0.07, u0, face, x1 - 0.07, u1, proud, 'z')
+        front = own if abs(u0 - (lo + 0.005)) < 1e-9 else proud                         # the recorder's own front stands 8 mm behind the others (R357)
+        blk(x0 + 0.07, u0, face, x1 - 0.07, u1, front, 'z')
         for a in (x0 + 0.10, x1 - 0.115):
-            blk(a, u0 + 0.03, proud, a + 0.015, u1 - 0.03, z1, 'z')
+            blk(a, u0 + 0.03, front, a + 0.015, u1 - 0.03, z1, 'z')
     j = next(q for q in R['M']['jobs'] if q['code'] == 'J11')
-    assert abs(proud - FRONT) < 1e-9 and abs(j['wx'] - RESTART[0]) < 1e-9 and abs(j['wy'] - z1) < 1e-9 and RESTART[1] == 1.25, 'the restart button (LOOSE) slides along a line through the recorder\'s front at the map\'s point of fault J11 and at its height'
-    blk(x0 + 0.16, lo + 0.07, proud, x1 - 0.16, lo + 0.13, proud + 0.004, 'z')          # the drawer of the recorder's drive: a low plate
+    assert abs(own - FRONT) < 1e-9 and abs(j['wx'] - RESTART[0]) < 1e-9 and abs(j['wy'] - z1) < 1e-9 and RESTART[1] == 1.25, 'the restart button (LOOSE) slides along a line through the recorder\'s front at the map\'s point of fault J11 and at its height'
+    blk(x0 + 0.16, lo + 0.07, own, x1 - 0.16, lo + 0.13, own + 0.004, 'z')          # the drawer of the recorder's drive: a low plate
     cx = RESTART[0]
-    blk(cx - 0.02, 1.25 - 0.02, proud, cx + 0.02, 1.25 + 0.02, proud + 0.002, 'z')      # the seat round the restart button; the button (LOOSE) comes out of its middle
-    assert proud + 0.002 < FRONT + OUT - WAY and FRONT + OUT <= z1 and FRONT + LENS <= z1, 'pressed home the button\'s face still stands before its seat; button and lens stay inside the map\'s outline of the rack'
+    blk(cx - 0.02, 1.25 - 0.02, own, cx + 0.02, 1.25 + 0.02, own + 0.002, 'z')          # the seat round the restart button; the button (LOOSE) comes out of its middle. The night's tell-tale stands over it
+    assert own + 0.002 < FRONT + OUT - WAY and FRONT + OUT <= z1 + 1e-9 and FRONT + LENS <= z1, 'pressed home the button\'s face still stands before its seat; button and lens stay inside the map\'s outline of the rack'
     assert cx + 0.02 + 0.005 < LAMP[0] - 0.005 and LAMP[0] + 0.005 < x1 - 0.115 - 0.02 and LAMP[1] == 1.25 and LAMP[2] == FRONT, 'the small light (LOOSE) stands on the recorder\'s front, clear of the button\'s seat and of the handle'
-    assert abs(TELL[0] - cx) < 1e-9 and TELL[2] == FRONT and 1.25 + 0.02 + 0.06 < TELL[1] < hi - 0.005 - 0.06, 'the tell-tale (OWN_THINGS) lies on the recorder\'s front, clear of the button\'s seat and of the unit above'
+    assert abs(TELL[0] - (cx - 0.035)) < 1e-9 and TELL[2] == FRONT and abs(TELL[1] - 1.25) < 1e-9 and x0 + 0.115 + 0.02 < TELL[0] - MARK[0] / 2 and TELL[0] + MARK[0] / 2 + 0.005 < LAMP[0] - 0.005 + 1e-9 and FRONT + MARK[2] <= z1, \
+        'the tell-tale (OWN_THINGS) lies on the recorder\'s front at the button\'s height, clear of the handle and of the small light, inside the map\'s outline of the rack'
+    assert abs(cx - TELL[0]) + CAP + 0.01 < MARK[0] / 2 + 1e-9 and CAP + 0.01 < MARK[1] / 2 + 1e-9 and OUT - WAY > MARK[2] + 0.004, \
+        'the button stands before the tell-tale, inside its outline with 1 cm of it to every side, and pressed home its face is still more than 4 mm before the mark\'s (R357)'
 
 
 def recorder_restart(R):
     """The restart button of the camera recorder (fault J11), a loose shape about the line it slides along (its own z
-    through its origin, out of the rack), built out: a square cap 14 mm wide that starts 2 mm behind the recorder's
-    front and ends 5 mm before it. One part, the room's painted metal. It carries no light."""
-    R['obox']('cap__metal', (0.0, 0.0, (OUT - 0.002) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.002) / 2, 'z')
+    through its origin, out of the rack), built out: a square cap 24 mm wide that starts 2 mm behind the recorder's
+    front and ends 20 mm before it, 8 mm before the face of the night's tell-tale. One part, black: the loose shapes' surface `print`
+    (data/materials.json, props). It carries no light."""
+    R['obox']('cap__print', (0.0, 0.0, (OUT - 0.002) / 2), R['AX'], R['AY'], R['AZ'], CAP, CAP, (OUT + 0.002) / 2, 'z')
 
 
 def recorder_lamp(R):
