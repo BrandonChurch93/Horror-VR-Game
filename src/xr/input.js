@@ -29,7 +29,7 @@ import { XR } from './numbers.js';
 // The words for these buttons on the title and in the prompts are the game's own (src/game/input.js, WORDS.headset).
 // What the source tells the game of the hands, in the world (map metres, y up): `hand` (the left hand), `beam` (the way the
 // right hand points the flashlight and where it holds it) and, when the left hand opens, `throw` (the hand's own swing).
-// And `hands`: the middle of each grip in the picture, as { x, y, z }, for whatever the night lets a hand push (the leaves, R305).
+// The same two places are what the night lets a hand push with (the leaves of the fire doors, R305): `hand` and `beam.from`.
 export function makeInput() {
   const wish = {
     move: { x: 0, y: 0 },      // right and forward, each -1..1, already past the dead zone

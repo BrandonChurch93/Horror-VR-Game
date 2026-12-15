@@ -1112,9 +1112,20 @@ try {
   // what the page said in words was on the board in the headset, each time
   out.prompts = prompts;
   const same = prompts.every((p) => p.page !== '' && p.headset === p.page && p.off && p.off.off < 40 && p.board.fits);
-  const named = prompts.filter((p) => [WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':'))).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
-  check('the prompts are seen in the headset', prompts.length >= 5 && same && named >= 5 && keyed === 0, prompts.map((p) => `${p.what}: "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
-    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js)`);
+  // Every line says who does it, in the headset's words and never in a key's (the lead's mail 332: "no prompt in the headset may
+  // name the wrong hand or the wrong way to hide"). There are three ways a line does:
+  //   a button   the night's own word and a colon (WORDS.use, WORDS.hold, WORDS.grab)
+  //   an edge    at a hiding spot and inside one, with the hand's way in on (numbers `way.on`): the hand at the edge and what it
+  //              does there (src/xr/way.js; the source's own line, carried until the night has one, R333)
+  //   by hand    at a fault the hand fixes itself: the map's own fix words and the seconds left, no button's name (R301, R326)
+  const EDGE = /^Left (grip on|trigger at) the edge(, (drawn aside|pulled open|pushed open))?: /;
+  const fixWords = fault ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).jobs.find((j) => j.code === fault.code)?.fix ?? null : null;
+  const how = (p) => ([WORDS.use, WORDS.hold, WORDS.grab].some((w) => p.headset.startsWith(w + ':')) ? 'a button'
+    : N.way?.on && /hiding spot/.test(p.what) && EDGE.test(p.headset) ? 'an edge'
+    : ownHand && p.what === 'at a fault' && fixWords && p.headset.startsWith(`${fixWords} (`) && /^\(\d+\.\d s\)$/.test(p.headset.slice(fixWords.length + 1)) ? 'by hand' : null);
+  const named = prompts.filter(how).length, keyed = prompts.filter((p) => [KEYS.use, KEYS.hold, KEYS.grab].some((w) => p.headset.startsWith(w + ':'))).length;
+  check('the prompts are seen in the headset', prompts.length >= 5 && same && named === prompts.length && keyed === 0, prompts.map((p) => `${p.what} (${how(p) ?? 'NO HAND OR BUTTON NAMED'}): "${p.headset}"${p.headset === p.page ? '' : ` (the page said "${p.page}")`}, ${p.off ? r(p.off.far, 2) + ' m away, ' + r(p.off.off, 0) + ' degrees off the middle of the view' + (p.board.fits ? (p.board.small < 1 ? `, written at ${r(p.board.small, 2)} of its size to fit` : '') : ', CUT OFF at the board\'s edge') : 'not drawn'}`).join('; '),
+    `the words are the game's own, and with the headset on they name the headset's buttons: "${WORDS.use}", "${WORDS.hold}", "${WORDS.grab}" (src/game/input.js); at a hiding spot the line names the hand at its edge (src/xr/way.js, carried until R333), and at a fault the hand fixes itself it is the map's fix words and the seconds left (R326)`);
 
 
   // ---- at a doorway (play-04): what the Play setting leaves out is never a thing an eye would have seen ----
