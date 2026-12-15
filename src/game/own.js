@@ -23,6 +23,15 @@
 //       axis: "x", "y" or "z", of the part's own space (the body as built and placed). grip: where the hand takes the part, in the
 //             part's own space with the part at `from`; it moves with the part.
 //       share: how much of the work this part takes (any positive number; left out: all parts alike). Parts are moved in order.
+//       back: true or false, whether the part goes back to `from` by itself when nothing presses it (mail of the lead of
+//             12:22 AM, Dec 15: a key of a panel was shown pressed home with no fault on). Left out: true for a slide (a
+//             button, a key: out while no fault is on, in as far as its share of the work has come while the hand is at the
+//             work, out again when the hand is off, when its share is over and when the fault is fixed) and false for a turn
+//             (a lever: it stays where the work has brought it, and is at `to` while no fault is on).
+//   { "code": "J11", ..., "boot": { "body": "recorder_lamp", "mesh": "recorder_lamp__lens__signyellow" } }
+//     a fault whose room built a small lamp that says how the fault stands (R331, mail 333 of Dec 14). The body is a body of the
+//     night's, placed at the fault's code (`recorder_lamp@J11`); `mesh` names the mesh in it whose glow the night sets: dark
+//     while the fault is on, blinking once the work on it has begun, steady when it is done and while it is not on.
 //     The night shows the parts and poses them, leaves its box out and keeps the tell-tale (or none, by the code alone), and tells
 //     where each grip is in the world (things.grips(), src/game/things.js).
 //   { "code": "N11" }
@@ -84,6 +93,16 @@ const KINDS = new Set(['turn', 'slide']), AXES = { x: [1, 0, 0], y: [0, 1, 0], z
 // The parts of a fault that move (the field `move` of a line): null when the line has none, a string that says what is wrong, or
 // [{ name (the body, `breaker_lever@J1`), kind, axis: [x, y, z], from, to, grip: [x, y, z], lo, hi }]: lo to hi is the part of
 // the work, 0 to 1, in which this part moves.
+// The lamp of a fault that the night lights (the field `boot` of a line, R331): null when the line has none, a string that says
+// what is wrong, or { name (the body, `recorder_lamp@J11`), mesh (the name of the mesh in it whose glow is set) }.
+export function bootOf(code, boot) {
+  if (boot === undefined) return null;
+  if (!boot || typeof boot !== 'object' || Array.isArray(boot)) return '`boot` is not { body, mesh }';
+  if (typeof boot.body !== 'string' || !boot.body) return '`boot` has no body';
+  if (typeof boot.mesh !== 'string' || !boot.mesh) return '`boot` has no mesh: the name of the mesh in the body whose glow the night sets';
+  return { name: `${boot.body}@${code}`, mesh: boot.mesh };
+}
+
 export function movesOf(code, move) {
   if (move === undefined) return null;
   if (!Array.isArray(move) || !move.length) return '`move` is not a list of parts';
@@ -95,7 +114,8 @@ export function movesOf(code, move) {
     if (!Number.isFinite(m.from) || !Number.isFinite(m.to)) return `\`move\`: the part ${m.body} has no \`from\` and \`to\``;
     if (!three(m.grip)) return `\`move\`: the part ${m.body} has no \`grip\`: [x, y, z] in the part's own space`;
     if (m.share !== undefined && !(Number.isFinite(m.share) && m.share > 0)) return `\`move\`: the share of the part ${m.body} is not a positive number`;
-    parts.push({ name: `${m.body}@${code}`, kind: m.kind, axis: AXES[m.axis].slice(), from: m.from, to: m.to, grip: m.grip.slice(), share: m.share ?? 1 });
+    if (m.back !== undefined && typeof m.back !== 'boolean') return `\`move\`: \`back\` of the part ${m.body} is not true or false`;
+    parts.push({ name: `${m.body}@${code}`, kind: m.kind, axis: AXES[m.axis].slice(), from: m.from, to: m.to, grip: m.grip.slice(), back: m.back ?? m.kind === 'slide', share: m.share ?? 1 });
   }
   const sum = parts.reduce((a, p) => a + p.share, 0); let at = 0;
   for (const p of parts) { p.lo = at / sum; at += p.share; p.hi = at / sum; delete p.share; }
@@ -127,7 +147,11 @@ export function ownThings(rooms, loaded, map, switchAt) {
           const move = movesOf(code, line.move);
           if (typeof move === 'string') { no(move); continue; }
           if (move && k.kind !== 'fault') { no('`move` is for a fault'); continue; }
-          const more = move ? { move } : {};
+          // the lamp the night lights by the state of the fault (R331): a fault's only
+          const boot = bootOf(code, line.boot);
+          if (typeof boot === 'string') { no(boot); continue; }
+          if (boot && k.kind !== 'fault') { no('`boot` is for a fault'); continue; }
+          const more = { ...(move ? { move } : {}), ...(boot ? { boot } : {}) };
           // by the code alone: the room shows the state of the thing itself (the dome of J5); the night draws no box and no tell-tale
           if (line.tell === undefined && line.face === undefined) { take = () => by.set(code, { code, kind: k.kind, tell: null, face: null, ...more }); if (loaded.includes(room)) take(); else waiting.push({ room, code }); continue; }
           if (!three(line.tell)) { no('`tell` is missing: [x, up, z], where the tell-tale goes'); continue; }

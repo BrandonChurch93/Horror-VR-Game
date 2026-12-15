@@ -2,7 +2,7 @@ import { BODY_DT, BODY_HZ } from '../core/time.js';
 import { SKILLS } from '../sim/night.js';
 import { makeBody } from './body.js';
 import { loadRulesWorld, openSession, clockText } from './session.js';
-import { makeKeyboardMouse, wordsOf, byHandOf } from './input.js';
+import { makeKeyboardMouse, wordsOf, byHandOf, atEdgeOf } from './input.js';
 import { makeBot } from './bot.js';
 import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
@@ -37,7 +37,7 @@ export async function makeGame(o) {
     next ??= keys;
     if (brain || !next?.read) return false;
     if (next !== filler) { if (phase === 'night') { filler.stop?.(); next.start?.(seedNow); } filler = next; }
-    body.words(wordsOf(filler), byHandOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
+    body.words(wordsOf(filler), byHandOf(filler), atEdgeOf(filler)); screens.source(wordsOf(filler)); tuning?.source(wordsOf(filler));          // the prompts, the title and the tuning panel name this source's keys or buttons
     return true;
   }
   const creatures = buildCreatures(map, live), things = buildThings({ map, nav, rules: live, body, own: ownThings(o.rooms, o.finished ?? [], map, live.stage.switchAt), finished: o.finished ?? [] });
@@ -259,8 +259,10 @@ export async function makeGame(o) {
       hand: things.hand(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
-      // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress }]
+      // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress, back }] (back: the part goes out again by itself)
       grips: things.grips().map((g) => ({ ...g, at: g.at.slice() })),
+      // boots: R331, the lamps of the faults that the night lights: [{ code, body, mesh, shown, found, lit (0 dark, 1 lit), glows, strength, built, alsoWornBy }]
+      boots: things.boots(),
       // glass: the glass of the leaves: { found, shows (0 to 1, how much of it shows now), built }
       glass: things.glass(),
       // dome: the dome of the roller door alarm (R292): { shown, glow (0 as built, else 0 to 1), glows, strength, built, light, alsoWornBy, sameNameOtherObject }
