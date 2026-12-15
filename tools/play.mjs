@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { args, ROOT } from './lib/harness.mjs';
 import { openSite, saveLines, setSetting } from './play-lib.mjs';
 
-const KINDS = ['flow', 'cameras', 'standins', 'popin', 'seen', 'switches', 'hides', 'hideview', 'lean', 'hidden', 'makers', 'faults', 'catch', 'dawn', 'answers', 'prompts', 'meets', 'dock', 'armour', 'antiq', 'hidesee', 'leaves'];
+const KINDS = ['flow', 'cameras', 'standins', 'popin', 'seen', 'switches', 'hides', 'hideview', 'lean', 'hidden', 'makers', 'faults', 'catch', 'dawn', 'answers', 'prompts', 'meets', 'dock', 'armour', 'antiq', 'hidesee', 'leaves', 'buttons'];
 const a = args({});
 if (typeof a.tier === 'string') setSetting(a.tier);
 const only = typeof a.only === 'string' ? a.only.split(',') : KINDS;
