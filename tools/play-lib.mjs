@@ -177,7 +177,7 @@ export function saveLines(kind, lines, run, part = false, things = null) {
   for (const l of lines) l.commit = run.commit;                               // the commit each line ran on
   const ids = new Set(lines.map((l) => l.id));
   all.lines = [...(all.lines ?? []).filter((l) => l.kind !== kind || (l.setting ?? 'desktop') !== SETTING || (part && !ids.has(l.id) && !(things && things.includes(String(l.id).split('-')[0])))), ...lines];
-  if (part) { const rest = all.lines.filter((l) => l.kind === kind && (l.setting ?? 'desktop') === SETTING); run = { ...run, pass: rest.filter((l) => l.result === 'PASS').length, fail: rest.filter((l) => l.result === 'FAIL').length, inPart: true }; }
+  if (part) { const rest = all.lines.filter((l) => l.kind === kind && (l.setting ?? 'desktop') === SETTING); run = { ...run, pass: rest.filter((l) => l.result === 'PASS').length, fail: rest.filter((l) => l.result === 'FAIL').length, notCounted: rest.filter((l) => l.result === 'NOT COUNTED').length, inPart: true }; }
   all.run = { ...(all.run ?? {}), [kind + (SETTING === 'desktop' ? '' : '@' + SETTING)]: { setting: SETTING, ...run } };
   fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
 }
