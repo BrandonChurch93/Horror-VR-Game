@@ -9,6 +9,14 @@
 #   - the file's points are joined where they were split for its UV seams, so thinning cannot open a crack;
 #   - Blender's Decimate (collapse) to `share` of the triangles; shaded smooth, as the full model is.
 # Nothing random: Decimate is deterministic for a given Blender version, and the files carry no date.
+#
+# An entry of data/light.json that another recipe made is left alone by a run without --ids (request R316): the entry
+# `mammoth` is made by pipeline/blender/skeleton.py, which thins both pieces of the mammoth from the scan, and a run of
+# this script over every id of data/statues.json would write it over with a thinned Film piece. Such an entry is one
+# whose recipe names no `lightcopy.py`, in its command or among its inputs. The run says so, one line an id:
+#   LIGHT mammoth left alone: its entry in data/light.json is made by another recipe (<its command>)
+# and writes neither a file nor the entry. Named in --ids, the id is made by this script as asked, and the run says
+# that it wrote over an entry of another recipe.
 import bpy, sys, os, json, hashlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('LIGHT_ROOT', os.path.join('..', '..'))))
@@ -23,7 +31,25 @@ os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
 index_path = os.path.join(ROOT, INDEX)
 index = json.load(open(index_path)) if os.path.exists(index_path) else {}
 
+ME = 'lightcopy.py'
+
+
+def other_recipe(entry):
+    """The command of the recipe that made this entry of the index, when it is not this script; else None."""
+    recipe = (entry or {}).get('recipe')
+    if not recipe:
+        return None
+    words = [str(recipe.get('command', ''))] + [str(i) for i in recipe.get('inputs', [])]
+    return None if any(ME in w for w in words) else (str(recipe.get('command', '')) or 'no command given')
+
+
 for sid in ids:
+    other = other_recipe(index.get(sid))
+    if other and 'ids' not in opt:
+        print('LIGHT', sid, 'left alone: its entry in', INDEX.replace(os.sep, '/'), 'is made by another recipe (' + other + ')')
+        continue
+    if other:
+        print('LIGHT', sid, 'is named in --ids: this run writes over an entry made by another recipe (' + other + ')')
     src = FULL[sid]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'public', src['file']), merge_vertices=True)
