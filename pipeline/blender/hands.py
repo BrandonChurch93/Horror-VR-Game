@@ -1,5 +1,9 @@
 # The two hands of the VR player (request R303 c): a pair of white cotton gloves, as a museum's staff wear to handle
 # the pieces, each one mesh of one surface with a skeleton, so that the fingers close.
+# Worn, not clean (the lead's mail 302, Dec 14): the old pair of a night guard, greyed, stained at the fingertips.
+# The grey is the surface's own tint (data/materials.json, props, glove); the wear is two amounts at each point of
+# the mesh (COLOR_0 in the file: how stained, how grimy), which src/world/hands.js turns into colour: see WEAR and
+# `worn` below.
 #   blender -t 1 --background --factory-startup --python pipeline/blender/hands.py
 # writes public/hands/left.glb, public/hands/right.glb and the record data/hands.json (src/world/hands.js reads it).
 # Nothing here is random: the same run gives the same bytes.
@@ -29,6 +33,16 @@ BUDGET = 5000
 BEND = {'finger': [1.45, 1.65, 1.10], 'thumb': [0.55, 0.80, 0.90]}
 # a hand at rest is not flat: this much of BEND is there when nothing is pulled
 REST = 0.12
+# The wear. Each point of the mesh carries two amounts (COLOR_0 in the file: red and green, 0 none to 1 full):
+# red, how stained the cloth is there, what the fingertips have picked up: full at the tip on the pad's side, gone
+# by `reach` metres back from the tip, less on the finger's back (`back`); green, how grimy: the palm's own face
+# and the hem of the cuff the most, and `all` of it everywhere (no part of an old glove is clean). src/world/hands.js turns the amounts into colour with the rooms' own grime picture
+# (public/tex/grime), so a stain has a ragged edge and the cloth is uneven: `stain` and `grime` are what the cloth
+# is multiplied by where the amount is full, `blotch` is how much darker the darkest patch of the cloth is than the
+# lightest, `specks` how dark a speck is. `use`: how much of the stain each finger has (the first finger and the
+# thumb do the most), and each hand: the right one holds the flashlight and does the work.
+WEAR = {'stain': [0.15, 0.13, 0.11], 'reach': 0.040, 'back': 0.30, 'grime': [0.42, 0.39, 0.35], 'all': 0.45, 'blotch': 0.50, 'specks': 0.6,
+        'use': {'thumb': 1.0, 'index': 1.0, 'middle': 0.9, 'ring': 0.75, 'little': 0.65}, 'hand': {'left': 0.85, 'right': 1.0}}
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 KNUCKLE_Z = -0.045
@@ -114,6 +128,7 @@ def digit(S, name, at, d, a, b, lens, radii, flat, n, root):
 
 def left_hand():
     S = Shape()
+    lines = []
     bones = [('hand', None, Vector((0, 0, 0.055)), Vector((0, 0, 0.0)))]
     # the palm: wrist end to knuckle end; across is y, through is x
     palm = [(0.054, 0.0300, 0.0128, -0.002), (0.040, 0.0365, 0.0148, -0.001), (0.015, 0.0418, 0.0152, 0.0), (-0.015, 0.0432, 0.0146, 0.0),
@@ -126,13 +141,43 @@ def left_hand():
         lens = [length * 0.44, length * 0.30, length * 0.26]
         made = digit(S, name, Vector((0, y, KNUCKLE_Z)), -Z, Y, X, lens, [r, r * 0.93, r * 0.86, r * 0.80], 0.92, 12, 0.012)
         bones += [(n, 'hand' if n.endswith('1') else n[:-1] + str(int(n[-1]) - 1), h, t) for n, h, t in made['bones']]
+        lines.append((name, made['bones'][0][1], made['bones'][2][2], r))
     d = THUMB['dir']
     a = d.cross(X).normalized()
     b = a.cross(d).normalized()
     r = THUMB['r']
     made = digit(S, 'thumb', THUMB['at'], d, a, b, THUMB['len'], [r[0], r[1], r[2], r[2] * 0.92], 0.90, 12, 0.014)
     bones += [(n, 'hand' if n.endswith('1') else n[:-1] + str(int(n[-1]) - 1), h, t) for n, h, t in made['bones']]
-    return S, bones
+    lines.append(('thumb', made['bones'][0][1], made['bones'][2][2], r[0]))
+    return S, bones, lines
+
+
+def worn(S, lines, name):
+    """The two amounts at each point of the left hand's shape, for the hand `name` (the right one is its mirror,
+    with less or more of it). lines: for each finger its name, the root and the tip of its middle line, its half width."""
+    much = WEAR['hand'][name]
+    step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (x - a) / (b - a))))
+    out = []
+    for p in S.v:
+        stain, finger = 0.0, False
+        for fname, root, tip, r in lines:
+            d = (tip - root).normalized()
+            along = (p - root).dot(d)
+            off = (p - root) - d * along
+            if along < 0 or off.length > r * 1.6:
+                continue                                    # not a point of this finger
+            finger = True
+            back = (tip - root).length - along              # metres from the tip
+            pad = min(1.0, max(0.0, 0.5 + 0.5 * off.x / r)) # 1 on the palm's side of the finger, 0 on its back
+            stain = max(stain, WEAR['use'][fname] * much * (1.0 - step(0.3 * WEAR['reach'], WEAR['reach'], back)) * (WEAR['back'] + (1 - WEAR['back']) * pad))
+        grime = 0.0
+        if not finger and -0.050 < p.z < 0.056:             # the palm's own face
+            grime = much * 0.85 * step(0.004, 0.012, p.x)
+        if p.z > 0.094:                                     # the hem of the cuff
+            grime = max(grime, 0.9 * step(0.094, 0.106, p.z))
+        grime = max(grime, much * WEAR['all'])              # the least there is anywhere
+        out.append((round(min(1.0, stain), 4), round(grime, 4), 0.0))
+    return out
 
 
 def to_blender(p):          # the frame above (y up, -z forward) to Blender's (z up, +y forward); the export turns it back
@@ -142,23 +187,28 @@ def to_blender(p):          # the frame above (y up, -z forward) to Blender's (z
 def build(side):
     """side: +1 the left hand, -1 the right (mirrored in x)."""
     name = 'left' if side > 0 else 'right'
-    S, bones = left_hand()
+    S, bones, lines = left_hand()
+    colours = worn(S, lines, name)
     flip = (lambda p: Vector((p.x * side, p.y, p.z)))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new('UVMap')
+    col = bm.loops.layers.float_color.new('Color')
     vs = [bm.verts.new(to_blender(flip(p))) for p in S.v]
     for f, uvs in zip(S.f, S.uv):
         face = bm.faces.new([vs[i] for i in f])
         face.smooth = True
-        for loop, t in zip(face.loops, uvs):
+        for loop, t, i in zip(face.loops, uvs, f):
             loop[uv].uv = t
+            loop[col] = (*colours[i], 1.0)
     bm.normal_update()
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     tris = sum(len(f.verts) - 2 for f in bm.faces)
     me = bpy.data.meshes.new(f'hand_{name}')
     bm.to_mesh(me)
     bm.free()
+    me.color_attributes.active_color = me.color_attributes['Color']
+    me.color_attributes.render_color_index = me.color_attributes.find('Color')
     mat = bpy.data.materials.new(f'hand__{SURFACE}')
     me.materials.append(mat)
     ob = bpy.data.objects.new(f'hand_{name}', me)
@@ -186,7 +236,8 @@ def build(side):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, f'{name}.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=False, export_texcoords=True, export_normals=True,
-                              export_materials='EXPORT', export_skins=True, export_animations=False)
+                              export_materials='EXPORT', export_skins=True, export_animations=False, export_vertex_color='ACTIVE',
+                              export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
     every = [flip(p) for p in S.v]
     box = [[round(min(p[i] for p in every), 4) for i in range(3)], [round(max(p[i] for p in every), 4) for i in range(3)]]
     return {'file': f'hands/{name}.glb', 'bytes': os.path.getsize(path), 'sha256': hashlib.sha256(open(path, 'rb').read()).hexdigest(),
@@ -203,7 +254,7 @@ record = {
     'frame': 'as the stand-in of src/xr/hands.js: fingers along -z, y up, the palm\'s middle at the origin; the left palm faces +x, the right -x',
     'surface': SURFACE, 'tile': TILE, 'budget': BUDGET,
     'bones': ['hand'] + [f'{n}{i}' for n in ('thumb', 'index', 'middle', 'ring', 'little') for i in (1, 2, 3)],
-    'bend': BEND, 'rest': REST,
+    'bend': BEND, 'rest': REST, 'wear': WEAR,
     'left': facts['left'], 'right': facts['right'],
 }
 with open(RECORD, 'w') as fh:

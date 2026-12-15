@@ -36,10 +36,38 @@
   ]
  },
  "rest": 0.12,
+ "wear": {
+  "stain": [
+   0.15,
+   0.13,
+   0.11
+  ],
+  "reach": 0.04,
+  "back": 0.3,
+  "grime": [
+   0.42,
+   0.39,
+   0.35
+  ],
+  "all": 0.45,
+  "blotch": 0.5,
+  "specks": 0.6,
+  "use": {
+   "thumb": 1.0,
+   "index": 1.0,
+   "middle": 0.9,
+   "ring": 0.75,
+   "little": 0.65
+  },
+  "hand": {
+   "left": 0.85,
+   "right": 1.0
+  }
+ },
  "left": {
   "file": "hands/left.glb",
-  "bytes": 88284,
-  "sha256": "9603c4384129ed5635ccf5fc626040055fc6726349e2140d9fd1cde34859789e",
+  "bytes": 99344,
+  "sha256": "df1b0b4257cdc85e49c1aa2b15a4e63511630ead7bc57f1ff872c21d67cbd8f9",
   "triangles": 2160,
   "points": 1094,
   "box": [
@@ -57,8 +85,8 @@
  },
  "right": {
   "file": "hands/right.glb",
-  "bytes": 88292,
-  "sha256": "b96ed0d5df422dc7ecc529cdb74e54e1eb0927f73e53d2e2bafca25d824be56f",
+  "bytes": 99348,
+  "sha256": "806355d47079b60c1f84ef6f421985ed1c32550a5adc4122a0807791510df04d",
   "triangles": 2160,
   "points": 1094,
   "box": [

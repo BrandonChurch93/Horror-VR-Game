@@ -331,8 +331,8 @@
     },
     "glove": {
       "tex": "terlenka",
-      "tint": "#cfd3d6",
-      "gain": 1.2,
+      "tint": "#aeb3ba",
+      "gain": 1.0,
       "rough": 1.0,
       "normal": 1.0
     },
