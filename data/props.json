@@ -90,6 +90,53 @@
   "sha256": "08c329c094af79dacd29ea1198a33835f336200216233a9f0047ad042ff377be",
   "stand_ins": []
  },
+ "breaker_lever": {
+  "box": [
+   [
+    -0.07,
+    -0.03,
+    -0.03
+   ],
+   [
+    0.07,
+    0.2929,
+    0.2494
+   ]
+  ],
+  "bytes": 4928,
+  "file": "props/breaker_lever.glb",
+  "night": true,
+  "parts": [
+   "lever__metal"
+  ],
+  "pieces": [
+   "lever"
+  ],
+  "place": [
+   {
+    "code": "J1",
+    "room": "plant",
+    "rot": -90.0,
+    "x": 59.74,
+    "y": 1.25,
+    "z": 2.6
+   }
+  ],
+  "quads": 26,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room plant --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/plant.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "d1ffbcebc6b03fada103b4204483c591682fdabfc1882e1e871ae701d03530ef",
+  "stand_ins": []
+ },
  "bust_pedestal": {
   "box": [
    [

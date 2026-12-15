@@ -1,0 +1,163 @@
+{
+ "tier": "desktop",
+ "seed": 5,
+ "picture": {
+  "width": 960,
+  "height": 540
+ },
+ "lampStrength": {
+  "default": 70,
+  "ofTheirOwn": {
+   "corridor fitting 1": 70,
+   "corridor fitting 2": 70,
+   "corridor fitting 3": 70,
+   "corridor fitting 4": 70,
+   "corridor fitting 5": 70
+  },
+  "setForThisRun": 70
+ },
+ "bar": 184.5,
+ "switches": [
+  {
+   "switch": 6,
+   "room": "corridor",
+   "at": [
+    7.2,
+    12.8
+   ],
+   "stoodAt": [
+    7.25,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.17,
+   "off": {
+    "step": 18,
+    "mean": 57.3,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 34,
+    "flashlight": false,
+    "lit": true,
+    "mean": 239.5,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 99.4
+   }
+  },
+  {
+   "switch": 7,
+   "room": "corridor",
+   "at": [
+    31,
+    12.8
+   ],
+   "stoodAt": [
+    30.55,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.06,
+   "off": {
+    "step": 15,
+    "mean": 14.6,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0.7
+   },
+   "on": {
+    "step": 31,
+    "flashlight": false,
+    "lit": true,
+    "mean": 193.8,
+    "at250OrMoreIn100": 0.6,
+    "aColourAt250OrMoreIn100": 54.6
+   }
+  },
+  {
+   "switch": 8,
+   "room": "corridor",
+   "at": [
+    52.6,
+    12.8
+   ],
+   "stoodAt": [
+    52.75,
+    12.55
+   ],
+   "metresFromThePlateToTheNearestLamp": 2.28,
+   "off": {
+    "step": 18,
+    "mean": 11,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 0
+   },
+   "on": {
+    "step": 34,
+    "flashlight": false,
+    "lit": true,
+    "mean": 218.2,
+    "at250OrMoreIn100": 0,
+    "aColourAt250OrMoreIn100": 73.8
+   }
+  }
+ ],
+ "corridorPoint": {
+  "point": "corridor",
+  "what": "the service corridor from its west end: 60 m, the longest straight sight line",
+  "asked": [
+   0.8,
+   11.5
+  ],
+  "at": [
+   0.8,
+   11.5
+  ],
+  "aim": [
+   60,
+   11.5
+  ],
+  "litAt": "corridor switch 6",
+  "lit": true,
+  "off": {
+   "step": 15,
+   "mean": 11.4,
+   "at250OrMoreIn100": 0,
+   "aColourAt250OrMoreIn100": 0
+  },
+  "on": {
+   "step": 43,
+   "flashlight": false,
+   "mean": 172.1,
+   "at250OrMoreIn100": 0.4,
+   "aColourAt250OrMoreIn100": 14.2,
+   "changedShare": 1
+  },
+  "rise": 160.7,
+  "readsAsOn": true
+ },
+ "checks": [
+  {
+   "check": "every switch asked for was measured",
+   "ok": true,
+   "notTaken": []
+  },
+  {
+   "check": "with the room light on and the flashlight off, no switch measured reads higher than the bar (184.5 of 255 on this setting)",
+   "ok": false,
+   "means": "switch 6 239.5; switch 7 193.8; switch 8 218.2"
+  },
+  {
+   "check": "from the corridor's measure point the light still reads as on (the mean rises by 10 or more and 25 in 100 of the view or more changes by more than 12)",
+   "ok": true,
+   "off": 11.4,
+   "on": 172.1,
+   "rise": 160.7,
+   "changedShare": 1
+  },
+  {
+   "check": "the page gave no error",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "pass": false
+}

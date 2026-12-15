@@ -45,8 +45,12 @@
 # N23 (1.0 by 0.6 m, its top at 0.75 m, nothing under it). Oak. The amphora and the pots are not made here.
 # All of them are rough; the record names the figures as stand-ins.
 ROUGH = True
-# One small night light over the door a creature comes in by (README, Lamps).
-LAMPS = [{'kind': 'night', 'door': 'D14'}, {'kind': 'night', 'at': (43.31, 4.4, 24.8)}, {'kind': 'night', 'at': (57.2, 2.31, 20.34)}]
+# One small night light over a door a creature comes in by (README, Lamps): over the fire door D12 from the Service
+# corridor. It hung over the arch D14 until Dec 14: with the fire doors shut by the fire panel fault (J10) and the
+# flashlight off, the Statue's stand-in 3 m from a player in the corridor, behind the glass of D12, could not be
+# made out (the hand-play record's line D12-corridor-3m; the lead's mail of Dec 14: the cure is the place of a lamp
+# that is there). The other two are the hides' (requests R177 and R178) and stay.
+LAMPS = [{'kind': 'night', 'door': 'D12'}, {'kind': 'night', 'at': (43.31, 4.4, 24.8)}, {'kind': 'night', 'at': (57.2, 2.31, 20.34)}]
 # The tomb chamber's walls overlap at its corners in the map (0.3 m by 0.3 m at each). As plain solids two of their
 # faces then lie in one plane there, and the one shut in takes its baked light from whatever lies beside it in the
 # sheet: a pale upright strip on the chamber's south-west corner once the relief wall's end was lit (seen Dec 12).
