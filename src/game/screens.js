@@ -45,7 +45,12 @@ export function buildScreens(projectName, hideView, settings = null) {
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
   const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
-  const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center');
+  // R394 (lead mails 502 and 511 of Dec 16, 2026): on a narrow view (375 wide) the lines of the title stood flush to its two
+  // edges and the open list of the settings was wider than the view (from -18 to 393). The title keeps a margin at its sides,
+  // and the list is as wide as it was wherever there is room and no wider than the view lets it be where there is not (44ch
+  // and its own edges are the 44ch + 34px here). The lines themselves are as they were. On a view of 660 wide or more nothing
+  // stands anywhere else than it did (tools/titlefit.mjs lays the two beside each other).
+  const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center;box-sizing:border-box;padding-left:16px;padding-right:16px');
   const name = el('div', 'font:600 56px/1.1 Georgia,serif;letter-spacing:.04em;margin-bottom:18px', projectName);
   const last = el('div', 'max-width:70ch;min-height:1.5em;color:#e6c79a;margin-bottom:26px');
   const start = el('div', 'font-size:20px;margin-bottom:26px');
@@ -75,7 +80,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   };
   if (settings) {
     setLine = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline');
-    setList = el('div', 'margin-top:16px;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
+    setList = el('div', 'margin-top:16px;min-width:min(44ch + 34px,100%);max-width:100%;box-sizing:border-box;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
     setLine.id = 'settings-line'; setList.id = 'settings-list';
     setLine.addEventListener('click', (e) => { e.stopPropagation(); setOpen = !setOpen; setDraw(); });
     setList.addEventListener('click', (e) => e.stopPropagation());
