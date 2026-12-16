@@ -170732,1250 +170732,6 @@
   },
   {
    "kind": "buttons",
-   "id": "J2-handset-dark-1m",
-   "setting": "desktop",
-   "what": "J2, Staff room, desktop setting: the fault on (The phone keeps ringing), flashlight off, the room as the night leaves it, the player 1 m in front of the handset of the phone, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
-   "result": "FAIL",
-   "measured": {
-    "seed": 8,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J2",
-     "at": 42.5,
-     "searchSaid": 42.5
-    },
-    "picturesAtSecondsAfterTheBreak": 1.5,
-    "flashlight": "off",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 67,
-      "drawn": true,
-      "at": [
-       42.17,
-       1.12,
-       2.2
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 571,
-    "wanted": "286 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-    "madeOut": false,
-    "besideTheAimingDot": {
-     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
-     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-     "itsOwnPixelsUnderTheDot": 0,
-     "itsOwnPixelsBesideTheDot": 571,
-     "wanted": "286 pixels or more over 12 of 255, differing by 16 or more in the mean",
-     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-     "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-     "madeOut": false
-    },
-    "colourBesideBrightness": {
-     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
-     "got": "0 pixels over 12 of 255 in red, green or blue, differing by 0 in the mean of the greatest",
-     "fromTheFaultsOwnStand": "23 pixels over 12 of 255 in red, green or blue, differing by 23.7 in the mean of the greatest"
-    },
-    "theBlink": {
-     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
-     "thisRowIsOf": "the bright half",
-     "theOtherIs": "the dim half",
-     "theMarkBlinksBetweenTheTwoPictures": true,
-     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
-     "theMarksRedInThisRowsPicture": {
-      "redPixels": 408,
-      "red": 253.6,
-      "green": 67.9,
-      "blue": 42.3,
-      "box": [
-       464,
-       252,
-       495,
-       264
-      ],
-      "wider": {
-       "redPixels": 408,
-       "red": 253.6
-      }
-     },
-     "theMarksRedInTheOtherPicture": {
-      "redPixels": 390,
-      "red": 104.4,
-      "green": 7.2,
-      "blue": 16.2,
-      "box": [
-       465,
-       252,
-       494,
-       264
-      ],
-      "wider": {
-       "redPixels": 390,
-       "red": 104.4
-      }
-     },
-     "secondsOfTheChecksClockBetweenTheTwo": 1.25,
-     "aQuarterOfASecondAndWholeHalfSeconds": true,
-     "madeOutInThisHalf": false,
-     "madeOutInTheOtherHalf": false,
-     "madeOutInBoth": false
-    },
-    "theOtherHalf": {
-     "half": "the dim half",
-     "picturesAtSecondsAfterTheBreak": 2.75,
-     "itsOwnPixels": 566,
-     "wanted": "283 pixels or more over 12 of 255, differing by 16 or more in the mean",
-     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-     "madeOut": false,
-     "besideTheAimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "itsOwnPixelsUnderTheDot": 0,
-      "itsOwnPixelsBesideTheDot": 566,
-      "wanted": "283 pixels or more over 12 of 255, differing by 16 or more in the mean",
-      "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-      "madeOut": false
-     },
-     "colourBesideBrightness": "0 pixels over 12 of 255 in red, green or blue, differing by 0 in the mean of the greatest",
-     "at1m": {
-      "stand": [
-       43.476,
-       2.2
-      ],
-      "free": true,
-      "room": "staff",
-      "put": true,
-      "inTheScene": true,
-      "drawnByTheGame": true,
-      "partsLeftOut": 2,
-      "picturesWaited": [
-       3,
-       2
-      ],
-      "t": 45.25,
-      "phase": "night",
-      "over": false,
-      "flashlight": false,
-      "roomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "camerasOut": false,
-       "pa": false,
-       "mask": true,
-       "strobe": false,
-       "fireDoors": false,
-       "water": [],
-       "pull": [
-        {
-         "who": "listener",
-         "rooms": [
-          "staff",
-          "workshop",
-          "plant",
-          "corridor"
-         ]
-        }
-       ]
-      },
-      "faultsBroken": [
-       "J2"
-      ],
-      "player": [
-       43.48,
-       2.2
-      ],
-      "eye": 1.62,
-      "pitch": -0.398,
-      "metresFromTheEyesToThePart": 1.08,
-      "eyesAt": [
-       43.476,
-       1.62,
-       2.2
-      ],
-      "partAt": [
-       42.476,
-       1.2,
-       2.2
-      ],
-      "creaturesAwake": [
-       {
-        "id": "statue",
-        "room": "sculpture",
-        "metres": 46.8
-       }
-      ],
-      "twoPicturesOfTheSameInstantDifferIn": 0,
-      "pixelsOver2": 285,
-      "box": [
-       0.493,
-       0.35,
-       0.507,
-       0.456
-      ],
-      "pixelsOver12": 0,
-      "meanDifferenceOfThose": 0,
-      "greatestDifference": 0,
-      "pixels16OrMore": 0,
-      "itsBrightness": 7.6,
-      "behindIt": 10,
-      "aimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "theDotsBrightness": 100.1,
-       "theDotsBrightnessWithoutThePart": 100.1,
-       "around": 12.6,
-       "aroundWithoutThePart": 12.6,
-       "pixelsOver2UnderTheDot": 0,
-       "pixelsOver12UnderTheDot": 0,
-       "meanDifferenceOfThoseUnderTheDot": 0,
-       "pixelsOver2BesideTheDot": 285,
-       "pixelsOver12BesideTheDot": 0,
-       "meanDifferenceOfThoseBesideTheDot": 0,
-       "pixelsOver12InRedGreenOrBlue": 0,
-       "meanGreatestDifferenceOfThoseInAColour": 0
-      },
-      "theChecksClock": 1.77,
-      "theMarksRed": {
-       "redPixels": 390,
-       "red": 104.4,
-       "green": 7.2,
-       "blue": 16.2,
-       "box": [
-        465,
-        252,
-        494,
-        264
-       ],
-       "wider": {
-        "redPixels": 390,
-        "red": 104.4
-       }
-      },
-      "pictures": [
-       "out/play/buttons-J2-handset-1m-off-b.png",
-       "out/play/buttons-J2-handset-1m-off-b-without.png"
-      ],
-      "fair": true
-     },
-     "fromTheFaultsOwnStand": {
-      "stand": [
-       42.9,
-       2.2
-      ],
-      "free": true,
-      "room": "staff",
-      "put": true,
-      "inTheScene": true,
-      "drawnByTheGame": true,
-      "partsLeftOut": 2,
-      "picturesWaited": [
-       3,
-       2
-      ],
-      "t": 45.25,
-      "phase": "night",
-      "over": false,
-      "flashlight": false,
-      "roomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "camerasOut": false,
-       "pa": false,
-       "mask": true,
-       "strobe": false,
-       "fireDoors": false,
-       "water": [],
-       "pull": [
-        {
-         "who": "listener",
-         "rooms": [
-          "staff",
-          "workshop",
-          "plant",
-          "corridor"
-         ]
-        }
-       ]
-      },
-      "faultsBroken": [
-       "J2"
-      ],
-      "player": [
-       42.9,
-       2.2
-      ],
-      "eye": 1.62,
-      "pitch": -0.781,
-      "metresFromTheEyesToThePart": 0.6,
-      "eyesAt": [
-       42.9,
-       1.62,
-       2.2
-      ],
-      "partAt": [
-       42.476,
-       1.2,
-       2.2
-      ],
-      "creaturesAwake": [
-       {
-        "id": "statue",
-        "room": "sculpture",
-        "metres": 46.4
-       }
-      ],
-      "twoPicturesOfTheSameInstantDifferIn": 0,
-      "pixelsOver2": 1079,
-      "box": [
-       0.485,
-       0.165,
-       0.515,
-       0.363
-      ],
-      "pixelsOver12": 0,
-      "meanDifferenceOfThose": 0,
-      "greatestDifference": 0,
-      "pixels16OrMore": 0,
-      "itsBrightness": 7.4,
-      "behindIt": 10,
-      "aimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "theDotsBrightness": 101.9,
-       "theDotsBrightnessWithoutThePart": 101.9,
-       "around": 14.2,
-       "aroundWithoutThePart": 14.2,
-       "pixelsOver2UnderTheDot": 0,
-       "pixelsOver12UnderTheDot": 0,
-       "meanDifferenceOfThoseUnderTheDot": 0,
-       "pixelsOver2BesideTheDot": 1079,
-       "pixelsOver12BesideTheDot": 0,
-       "meanDifferenceOfThoseBesideTheDot": 0,
-       "pixelsOver12InRedGreenOrBlue": 23,
-       "meanGreatestDifferenceOfThoseInAColour": 28.6
-      },
-      "theChecksClock": 1.79,
-      "theMarksRed": {
-       "redPixels": 948,
-       "red": 104.6,
-       "green": 7.1,
-       "blue": 16,
-       "box": [
-        455,
-        195,
-        504,
-        214
-       ],
-       "wider": {
-        "redPixels": 957,
-        "red": 104.3
-       }
-      },
-      "pictures": [
-       "out/play/buttons-J2-handset-stand-off-b.png",
-       "out/play/buttons-J2-handset-stand-off-b-without.png"
-      ],
-      "fair": true,
-      "itsOwnPixels": 1179,
-      "madeOut": false,
-      "besideTheAimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "itsOwnPixelsUnderTheDot": 0,
-       "itsOwnPixelsBesideTheDot": 1179,
-       "wanted": "590 pixels or more over 12 of 255, differing by 16 or more in the mean",
-       "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-       "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-       "madeOut": false
-      }
-     }
-    },
-    "at1m": {
-     "stand": [
-      43.476,
-      2.2
-     ],
-     "free": true,
-     "room": "staff",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 44,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "staff",
-         "workshop",
-         "plant",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J2"
-     ],
-     "player": [
-      43.48,
-      2.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.398,
-     "metresFromTheEyesToThePart": 1.08,
-     "eyesAt": [
-      43.476,
-      1.62,
-      2.2
-     ],
-     "partAt": [
-      42.476,
-      1.2,
-      2.2
-     ],
-     "creaturesAwake": [],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 300,
-     "box": [
-      0.493,
-      0.35,
-      0.507,
-      0.456
-     ],
-     "pixelsOver12": 0,
-     "meanDifferenceOfThose": 0,
-     "greatestDifference": 0,
-     "pixels16OrMore": 0,
-     "itsBrightness": 8.1,
-     "behindIt": 10.7,
-     "aimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "theDotsBrightness": 104.1,
-      "theDotsBrightnessWithoutThePart": 104.1,
-      "around": 17.5,
-      "aroundWithoutThePart": 17.5,
-      "pixelsOver2UnderTheDot": 0,
-      "pixelsOver12UnderTheDot": 0,
-      "meanDifferenceOfThoseUnderTheDot": 0,
-      "pixelsOver2BesideTheDot": 300,
-      "pixelsOver12BesideTheDot": 0,
-      "meanDifferenceOfThoseBesideTheDot": 0,
-      "pixelsOver12InRedGreenOrBlue": 0,
-      "meanGreatestDifferenceOfThoseInAColour": 0
-     },
-     "theChecksClock": 0.52,
-     "theMarksRed": {
-      "redPixels": 408,
-      "red": 253.6,
-      "green": 67.9,
-      "blue": 42.3,
-      "box": [
-       464,
-       252,
-       495,
-       264
-      ],
-      "wider": {
-       "redPixels": 408,
-       "red": 253.6
-      }
-     },
-     "pictures": [
-      "out/play/buttons-J2-handset-1m-off.png",
-      "out/play/buttons-J2-handset-1m-off-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      42.9,
-      2.2
-     ],
-     "free": true,
-     "room": "staff",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 44,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "staff",
-         "workshop",
-         "plant",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J2"
-     ],
-     "player": [
-      42.9,
-      2.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.781,
-     "metresFromTheEyesToThePart": 0.6,
-     "eyesAt": [
-      42.9,
-      1.62,
-      2.2
-     ],
-     "partAt": [
-      42.476,
-      1.2,
-      2.2
-     ],
-     "creaturesAwake": [],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1104,
-     "box": [
-      0.485,
-      0.165,
-      0.515,
-      0.363
-     ],
-     "pixelsOver12": 23,
-     "meanDifferenceOfThose": 19.3,
-     "greatestDifference": 22,
-     "pixels16OrMore": 23,
-     "itsBrightness": 10,
-     "behindIt": 13,
-     "aimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "theDotsBrightness": 101.4,
-      "theDotsBrightnessWithoutThePart": 101.4,
-      "around": 15.2,
-      "aroundWithoutThePart": 15.2,
-      "pixelsOver2UnderTheDot": 0,
-      "pixelsOver12UnderTheDot": 0,
-      "meanDifferenceOfThoseUnderTheDot": 0,
-      "pixelsOver2BesideTheDot": 1104,
-      "pixelsOver12BesideTheDot": 23,
-      "meanDifferenceOfThoseBesideTheDot": 19.3,
-      "pixelsOver12InRedGreenOrBlue": 23,
-      "meanGreatestDifferenceOfThoseInAColour": 23.7
-     },
-     "theChecksClock": 0.54,
-     "theMarksRed": {
-      "redPixels": 1040,
-      "red": 252.7,
-      "green": 66.5,
-      "blue": 41.8,
-      "box": [
-       455,
-       195,
-       504,
-       215
-      ],
-      "wider": {
-       "redPixels": 1040,
-       "red": 252.7
-      }
-     },
-     "pictures": [
-      "out/play/buttons-J2-handset-stand-off.png",
-      "out/play/buttons-J2-handset-stand-off-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 1290,
-     "madeOut": false,
-     "besideTheAimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "itsOwnPixelsUnderTheDot": 0,
-      "itsOwnPixelsBesideTheDot": 1290,
-      "wanted": "645 pixels or more over 12 of 255, differing by 16 or more in the mean",
-      "got": "23 pixels over 12 of 255, differing by 19.3 in the mean",
-      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-      "madeOut": false
-     }
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "027ecce"
-  },
-  {
-   "kind": "buttons",
-   "id": "J2-handset-lit-1m",
-   "setting": "desktop",
-   "what": "J2, Staff room, desktop setting: the fault on (The phone keeps ringing), flashlight on, the room as the night leaves it, the player 1 m in front of the handset of the phone, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
-   "result": "FAIL",
-   "measured": {
-    "seed": 8,
-    "stoodFor": "the start desk",
-    "starts": {
-     "fault": "J2",
-     "at": 42.5,
-     "searchSaid": 42.5
-    },
-    "picturesAtSecondsAfterTheBreak": 2,
-    "flashlight": "on",
-    "metres": 1,
-    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
-    "picturesWaitedTimes": 1,
-    "drawnByTheGame": true,
-    "bodyInTheScene": true,
-    "inTheListOfRoomsTheGameLoads": true,
-    "whatTheNightDrawsAtTheFault": [
-     {
-      "mesh": "night things: boxes",
-      "copy": 67,
-      "drawn": true,
-      "at": [
-       42.17,
-       1.12,
-       2.2
-      ],
-      "size": [
-       0.12,
-       0.05,
-       0.01
-      ],
-      "betweenTheEyesAndThePart": false
-     }
-    ],
-    "itsOwnPixels": 571,
-    "wanted": "286 pixels or more over 12 of 255, differing by 16 or more in the mean",
-    "got": "169 pixels over 12 of 255, differing by 41.5 in the mean",
-    "madeOut": false,
-    "besideTheAimingDot": {
-     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
-     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-     "itsOwnPixelsUnderTheDot": 0,
-     "itsOwnPixelsBesideTheDot": 571,
-     "wanted": "286 pixels or more over 12 of 255, differing by 16 or more in the mean",
-     "got": "169 pixels over 12 of 255, differing by 41.5 in the mean",
-     "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-     "madeOut": false
-    },
-    "colourBesideBrightness": {
-     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
-     "got": "178 pixels over 12 of 255 in red, green or blue, differing by 47.2 in the mean of the greatest",
-     "fromTheFaultsOwnStand": "23 pixels over 12 of 255 in red, green or blue, differing by 23.6 in the mean of the greatest"
-    },
-    "theBlink": {
-     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
-     "thisRowIsOf": "the bright half",
-     "theOtherIs": "the dim half",
-     "theMarkBlinksBetweenTheTwoPictures": true,
-     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
-     "theMarksRedInThisRowsPicture": {
-      "redPixels": 8,
-      "red": 254.6,
-      "green": 83.5,
-      "blue": 51.4,
-      "box": [
-       465,
-       252,
-       473,
-       259
-      ],
-      "wider": {
-       "redPixels": 408,
-       "red": 254.6
-      }
-     },
-     "theMarksRedInTheOtherPicture": {
-      "redPixels": 350,
-      "red": 138.3,
-      "green": 37.1,
-      "blue": 30.9,
-      "box": [
-       465,
-       253,
-       494,
-       264
-      ],
-      "wider": {
-       "redPixels": 397,
-       "red": 136.7
-      }
-     },
-     "secondsOfTheChecksClockBetweenTheTwo": 1.25,
-     "aQuarterOfASecondAndWholeHalfSeconds": true,
-     "madeOutInThisHalf": false,
-     "madeOutInTheOtherHalf": false,
-     "madeOutInBoth": false
-    },
-    "theOtherHalf": {
-     "half": "the dim half",
-     "picturesAtSecondsAfterTheBreak": 3.25,
-     "itsOwnPixels": 566,
-     "wanted": "283 pixels or more over 12 of 255, differing by 16 or more in the mean",
-     "got": "168 pixels over 12 of 255, differing by 42 in the mean",
-     "madeOut": false,
-     "besideTheAimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "itsOwnPixelsUnderTheDot": 0,
-      "itsOwnPixelsBesideTheDot": 566,
-      "wanted": "283 pixels or more over 12 of 255, differing by 16 or more in the mean",
-      "got": "168 pixels over 12 of 255, differing by 42 in the mean",
-      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-      "madeOut": false
-     },
-     "colourBesideBrightness": "183 pixels over 12 of 255 in red, green or blue, differing by 47 in the mean of the greatest",
-     "at1m": {
-      "stand": [
-       43.476,
-       2.2
-      ],
-      "free": true,
-      "room": "staff",
-      "put": true,
-      "inTheScene": true,
-      "drawnByTheGame": true,
-      "partsLeftOut": 2,
-      "picturesWaited": [
-       3,
-       2
-      ],
-      "t": 45.75,
-      "phase": "night",
-      "over": false,
-      "flashlight": true,
-      "roomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "camerasOut": false,
-       "pa": false,
-       "mask": true,
-       "strobe": false,
-       "fireDoors": false,
-       "water": [],
-       "pull": [
-        {
-         "who": "listener",
-         "rooms": [
-          "staff",
-          "workshop",
-          "plant",
-          "corridor"
-         ]
-        }
-       ]
-      },
-      "faultsBroken": [
-       "J2"
-      ],
-      "player": [
-       43.48,
-       2.2
-      ],
-      "eye": 1.62,
-      "pitch": -0.398,
-      "metresFromTheEyesToThePart": 1.08,
-      "eyesAt": [
-       43.476,
-       1.62,
-       2.2
-      ],
-      "partAt": [
-       42.476,
-       1.2,
-       2.2
-      ],
-      "creaturesAwake": [
-       {
-        "id": "statue",
-        "room": "sculpture",
-        "metres": 46.5
-       }
-      ],
-      "twoPicturesOfTheSameInstantDifferIn": 0,
-      "pixelsOver2": 566,
-      "box": [
-       0.49,
-       0.346,
-       0.508,
-       0.456
-      ],
-      "pixelsOver12": 168,
-      "meanDifferenceOfThose": 42,
-      "greatestDifference": 71.9,
-      "pixels16OrMore": 156,
-      "itsBrightness": 63.6,
-      "behindIt": 73.9,
-      "aimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "theDotsBrightness": 191.5,
-       "theDotsBrightnessWithoutThePart": 191.5,
-       "around": 162.9,
-       "aroundWithoutThePart": 162.9,
-       "pixelsOver2UnderTheDot": 0,
-       "pixelsOver12UnderTheDot": 0,
-       "meanDifferenceOfThoseUnderTheDot": 0,
-       "pixelsOver2BesideTheDot": 566,
-       "pixelsOver12BesideTheDot": 168,
-       "meanDifferenceOfThoseBesideTheDot": 42,
-       "pixelsOver12InRedGreenOrBlue": 183,
-       "meanGreatestDifferenceOfThoseInAColour": 47
-      },
-      "theChecksClock": 2.31,
-      "theMarksRed": {
-       "redPixels": 350,
-       "red": 138.3,
-       "green": 37.1,
-       "blue": 30.9,
-       "box": [
-        465,
-        253,
-        494,
-        264
-       ],
-       "wider": {
-        "redPixels": 397,
-        "red": 136.7
-       }
-      },
-      "pictures": [
-       "out/play/buttons-J2-handset-1m-on-b.png",
-       "out/play/buttons-J2-handset-1m-on-b-without.png"
-      ],
-      "fair": true
-     },
-     "fromTheFaultsOwnStand": {
-      "stand": [
-       42.9,
-       2.2
-      ],
-      "free": true,
-      "room": "staff",
-      "put": true,
-      "inTheScene": true,
-      "drawnByTheGame": true,
-      "partsLeftOut": 2,
-      "picturesWaited": [
-       3,
-       2
-      ],
-      "t": 45.75,
-      "phase": "night",
-      "over": false,
-      "flashlight": true,
-      "roomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "camerasOut": false,
-       "pa": false,
-       "mask": true,
-       "strobe": false,
-       "fireDoors": false,
-       "water": [],
-       "pull": [
-        {
-         "who": "listener",
-         "rooms": [
-          "staff",
-          "workshop",
-          "plant",
-          "corridor"
-         ]
-        }
-       ]
-      },
-      "faultsBroken": [
-       "J2"
-      ],
-      "player": [
-       42.9,
-       2.2
-      ],
-      "eye": 1.62,
-      "pitch": -0.781,
-      "metresFromTheEyesToThePart": 0.6,
-      "eyesAt": [
-       42.9,
-       1.62,
-       2.2
-      ],
-      "partAt": [
-       42.476,
-       1.2,
-       2.2
-      ],
-      "creaturesAwake": [
-       {
-        "id": "statue",
-        "room": "sculpture",
-        "metres": 46.1
-       }
-      ],
-      "twoPicturesOfTheSameInstantDifferIn": 0,
-      "pixelsOver2": 1179,
-      "box": [
-       0.485,
-       0.165,
-       0.515,
-       0.363
-      ],
-      "pixelsOver12": 0,
-      "meanDifferenceOfThose": 0,
-      "greatestDifference": 0,
-      "pixels16OrMore": 0,
-      "itsBrightness": 8.2,
-      "behindIt": 10.9,
-      "aimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "theDotsBrightness": 162.2,
-       "theDotsBrightnessWithoutThePart": 162.2,
-       "around": 124.4,
-       "aroundWithoutThePart": 124.4,
-       "pixelsOver2UnderTheDot": 0,
-       "pixelsOver12UnderTheDot": 0,
-       "meanDifferenceOfThoseUnderTheDot": 0,
-       "pixelsOver2BesideTheDot": 1179,
-       "pixelsOver12BesideTheDot": 0,
-       "meanDifferenceOfThoseBesideTheDot": 0,
-       "pixelsOver12InRedGreenOrBlue": 23,
-       "meanGreatestDifferenceOfThoseInAColour": 27.8
-      },
-      "theChecksClock": 2.33,
-      "theMarksRed": {
-       "redPixels": 939,
-       "red": 108.1,
-       "green": 10.6,
-       "blue": 17.1,
-       "box": [
-        455,
-        195,
-        504,
-        214
-       ],
-       "wider": {
-        "redPixels": 982,
-        "red": 106.3
-       }
-      },
-      "pictures": [
-       "out/play/buttons-J2-handset-stand-on-b.png",
-       "out/play/buttons-J2-handset-stand-on-b-without.png"
-      ],
-      "fair": true,
-      "itsOwnPixels": 1179,
-      "madeOut": false,
-      "besideTheAimingDot": {
-       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-       "itsOwnPixelsUnderTheDot": 0,
-       "itsOwnPixelsBesideTheDot": 1179,
-       "wanted": "590 pixels or more over 12 of 255, differing by 16 or more in the mean",
-       "got": "0 pixels over 12 of 255, differing by 0 in the mean",
-       "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-       "madeOut": false
-      }
-     }
-    },
-    "at1m": {
-     "stand": [
-      43.476,
-      2.2
-     ],
-     "free": true,
-     "room": "staff",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 44.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "staff",
-         "workshop",
-         "plant",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J2"
-     ],
-     "player": [
-      43.48,
-      2.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.398,
-     "metresFromTheEyesToThePart": 1.08,
-     "eyesAt": [
-      43.476,
-      1.62,
-      2.2
-     ],
-     "partAt": [
-      42.476,
-      1.2,
-      2.2
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 47.4
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 571,
-     "box": [
-      0.49,
-      0.346,
-      0.508,
-      0.456
-     ],
-     "pixelsOver12": 169,
-     "meanDifferenceOfThose": 41.5,
-     "greatestDifference": 74,
-     "pixels16OrMore": 157,
-     "itsBrightness": 64.4,
-     "behindIt": 74.5,
-     "aimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "theDotsBrightness": 192.1,
-      "theDotsBrightnessWithoutThePart": 192.1,
-      "around": 164,
-      "aroundWithoutThePart": 164.1,
-      "pixelsOver2UnderTheDot": 0,
-      "pixelsOver12UnderTheDot": 0,
-      "meanDifferenceOfThoseUnderTheDot": 0,
-      "pixelsOver2BesideTheDot": 571,
-      "pixelsOver12BesideTheDot": 169,
-      "meanDifferenceOfThoseBesideTheDot": 41.5,
-      "pixelsOver12InRedGreenOrBlue": 178,
-      "meanGreatestDifferenceOfThoseInAColour": 47.2
-     },
-     "theChecksClock": 1.06,
-     "theMarksRed": {
-      "redPixels": 8,
-      "red": 254.6,
-      "green": 83.5,
-      "blue": 51.4,
-      "box": [
-       465,
-       252,
-       473,
-       259
-      ],
-      "wider": {
-       "redPixels": 408,
-       "red": 254.6
-      }
-     },
-     "pictures": [
-      "out/play/buttons-J2-handset-1m-on.png",
-      "out/play/buttons-J2-handset-1m-on-without.png"
-     ],
-     "fair": true
-    },
-    "fromTheFaultsOwnStand": {
-     "stand": [
-      42.9,
-      2.2
-     ],
-     "free": true,
-     "room": "staff",
-     "put": true,
-     "inTheScene": true,
-     "drawnByTheGame": true,
-     "partsLeftOut": 2,
-     "picturesWaited": [
-      3,
-      2
-     ],
-     "t": 44.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": true,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": [
-       {
-        "who": "listener",
-        "rooms": [
-         "staff",
-         "workshop",
-         "plant",
-         "corridor"
-        ]
-       }
-      ]
-     },
-     "faultsBroken": [
-      "J2"
-     ],
-     "player": [
-      42.9,
-      2.2
-     ],
-     "eye": 1.62,
-     "pitch": -0.781,
-     "metresFromTheEyesToThePart": 0.6,
-     "eyesAt": [
-      42.9,
-      1.62,
-      2.2
-     ],
-     "partAt": [
-      42.476,
-      1.2,
-      2.2
-     ],
-     "creaturesAwake": [
-      {
-       "id": "statue",
-       "room": "sculpture",
-       "metres": 47
-      }
-     ],
-     "twoPicturesOfTheSameInstantDifferIn": 0,
-     "pixelsOver2": 1290,
-     "box": [
-      0.485,
-      0.165,
-      0.515,
-      0.363
-     ],
-     "pixelsOver12": 23,
-     "meanDifferenceOfThose": 19.5,
-     "greatestDifference": 22.6,
-     "pixels16OrMore": 23,
-     "itsBrightness": 10.4,
-     "behindIt": 13.3,
-     "aimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "theDotsBrightness": 162.2,
-      "theDotsBrightnessWithoutThePart": 162.2,
-      "around": 124.7,
-      "aroundWithoutThePart": 124.7,
-      "pixelsOver2UnderTheDot": 0,
-      "pixelsOver12UnderTheDot": 0,
-      "meanDifferenceOfThoseUnderTheDot": 0,
-      "pixelsOver2BesideTheDot": 1290,
-      "pixelsOver12BesideTheDot": 23,
-      "meanDifferenceOfThoseBesideTheDot": 19.5,
-      "pixelsOver12InRedGreenOrBlue": 23,
-      "meanGreatestDifferenceOfThoseInAColour": 23.6
-     },
-     "theChecksClock": 1.08,
-     "theMarksRed": {
-      "redPixels": 1040,
-      "red": 253,
-      "green": 69.3,
-      "blue": 43.4,
-      "box": [
-       455,
-       195,
-       504,
-       215
-      ],
-      "wider": {
-       "redPixels": 1130,
-       "red": 238.7
-      }
-     },
-     "pictures": [
-      "out/play/buttons-J2-handset-stand-on.png",
-      "out/play/buttons-J2-handset-stand-on-without.png"
-     ],
-     "fair": true,
-     "itsOwnPixels": 1290,
-     "madeOut": false,
-     "besideTheAimingDot": {
-      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
-      "itsOwnPixelsUnderTheDot": 0,
-      "itsOwnPixelsBesideTheDot": 1290,
-      "wanted": "645 pixels or more over 12 of 255, differing by 16 or more in the mean",
-      "got": "23 pixels over 12 of 255, differing by 19.5 in the mean",
-      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
-      "madeOut": false
-     }
-    },
-    "fair": true,
-    "tries": 1
-   },
-   "commit": "027ecce"
-  },
-  {
-   "kind": "buttons",
    "id": "J3-reset-dark-1m",
    "setting": "desktop",
    "what": "J3, Workshop, desktop setting: the fault on (The climate alarm goes off), flashlight off, the room as the night leaves it, the player 1 m in front of the reset of the control box, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
@@ -174325,6 +173081,1610 @@
     "tries": 1
    },
    "commit": "027ecce"
+  },
+  {
+   "kind": "buttons",
+   "id": "J2-handset-dark-1m",
+   "setting": "desktop",
+   "what": "J2, Staff room, desktop setting: the fault on (The phone keeps ringing), flashlight off, the room as the night leaves it, the player 1 m in front of the handset of the phone, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "FAIL",
+   "measured": {
+    "seed": 8,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J2",
+     "at": 42.5,
+     "searchSaid": 42.5
+    },
+    "picturesAtSecondsAfterTheBreak": 1.5,
+    "flashlight": "off",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "aimed": {
+     "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+     "theMiddleOfItsBoxByTheData": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "thePlacesOrigin": [
+      42.476,
+      1.2,
+      2.2
+     ],
+     "theGameHasThePartAtRest": {
+      "meshes": 1,
+      "box": [
+       [
+        42.203,
+        1.2,
+        2.175
+       ],
+       [
+        42.248,
+        1.4,
+        2.225
+       ]
+      ],
+      "middle": [
+       42.226,
+       1.3,
+       2.2
+      ]
+     },
+     "foundThereTo": 0.02,
+     "foundThere": true,
+     "theEyesAndThe1mGoBy": "the middle of its own box"
+    },
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 67,
+      "drawn": true,
+      "at": [
+       42.17,
+       1.12,
+       2.2
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 1126,
+    "wanted": "563 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+    "madeOut": false,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 4,
+     "itsOwnPixelsBesideTheDot": 1122,
+     "wanted": "561 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+     "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+     "madeOut": false
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "0 pixels over 12 of 255 in red, green or blue, differing by 0 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "23 pixels over 12 of 255 in red, green or blue, differing by 23.1 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 606,
+      "red": 252.2,
+      "green": 66.1,
+      "blue": 41.3,
+      "box": [
+       461,
+       309,
+       498,
+       324
+      ],
+      "wider": {
+       "redPixels": 606,
+       "red": 252.2
+      }
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 547,
+      "red": 105.2,
+      "green": 7.1,
+      "blue": 15.5,
+      "box": [
+       461,
+       309,
+       498,
+       323
+      ],
+      "wider": {
+       "redPixels": 548,
+       "red": 105.1
+      }
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.25,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": false,
+     "madeOutInTheOtherHalf": false,
+     "madeOutInBoth": false
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 2.75,
+     "itsOwnPixels": 1123,
+     "wanted": "562 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+     "madeOut": false,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 5,
+      "itsOwnPixelsBesideTheDot": 1118,
+      "wanted": "559 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+      "madeOut": false
+     },
+     "colourBesideBrightness": "0 pixels over 12 of 255 in red, green or blue, differing by 0 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       43.226,
+       2.2
+      ],
+      "free": true,
+      "room": "staff",
+      "aimed": {
+       "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+       "theMiddleOfItsBoxByTheData": [
+        42.226,
+        1.3,
+        2.2
+       ],
+       "thePlacesOrigin": [
+        42.476,
+        1.2,
+        2.2
+       ],
+       "theGameHasThePartAtRest": {
+        "meshes": 1,
+        "box": [
+         [
+          42.203,
+          1.2,
+          2.175
+         ],
+         [
+          42.248,
+          1.4,
+          2.225
+         ]
+        ],
+        "middle": [
+         42.226,
+         1.3,
+         2.2
+        ]
+       },
+       "foundThereTo": 0.02,
+       "foundThere": true,
+       "theEyesAndThe1mGoBy": "the middle of its own box"
+      },
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 45.25,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": true,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "listener",
+         "rooms": [
+          "staff",
+          "workshop",
+          "plant",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       43.23,
+       2.2
+      ],
+      "eye": 1.62,
+      "pitch": -0.31,
+      "metresFromTheEyesToThePart": 1.05,
+      "eyesAt": [
+       43.226,
+       1.62,
+       2.2
+      ],
+      "partAt": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "creaturesAwake": [
+       {
+        "id": "statue",
+        "room": "sculpture",
+        "metres": 46.6
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 441,
+      "box": [
+       0.491,
+       0.437,
+       0.509,
+       0.563
+      ],
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": 7.5,
+      "behindIt": 10,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 95.8,
+       "theDotsBrightnessWithoutThePart": 96.9,
+       "around": 5.7,
+       "aroundWithoutThePart": 7.5,
+       "pixelsOver2UnderTheDot": 0,
+       "pixelsOver12UnderTheDot": 0,
+       "meanDifferenceOfThoseUnderTheDot": 0,
+       "pixelsOver2BesideTheDot": 441,
+       "pixelsOver12BesideTheDot": 0,
+       "meanDifferenceOfThoseBesideTheDot": 0,
+       "pixelsOver12InRedGreenOrBlue": 0,
+       "meanGreatestDifferenceOfThoseInAColour": 0
+      },
+      "theChecksClock": 1.77,
+      "theMarksRed": {
+       "redPixels": 547,
+       "red": 105.2,
+       "green": 7.1,
+       "blue": 15.5,
+       "box": [
+        461,
+        309,
+        498,
+        323
+       ],
+       "wider": {
+        "redPixels": 548,
+        "red": 105.1
+       }
+      },
+      "pictures": [
+       "out/play/buttons-J2-handset-1m-off-b.png",
+       "out/play/buttons-J2-handset-1m-off-b-without.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       42.9,
+       2.2
+      ],
+      "free": true,
+      "room": "staff",
+      "aimed": {
+       "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+       "theMiddleOfItsBoxByTheData": [
+        42.226,
+        1.3,
+        2.2
+       ],
+       "thePlacesOrigin": [
+        42.476,
+        1.2,
+        2.2
+       ],
+       "theGameHasThePartAtRest": {
+        "meshes": 1,
+        "box": [
+         [
+          42.203,
+          1.2,
+          2.175
+         ],
+         [
+          42.248,
+          1.4,
+          2.225
+         ]
+        ],
+        "middle": [
+         42.226,
+         1.3,
+         2.2
+        ]
+       },
+       "foundThereTo": 0.02,
+       "foundThere": true,
+       "theEyesAndThe1mGoBy": "the middle of its own box"
+      },
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 45.25,
+      "phase": "night",
+      "over": false,
+      "flashlight": false,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": true,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "listener",
+         "rooms": [
+          "staff",
+          "workshop",
+          "plant",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       42.9,
+       2.2
+      ],
+      "eye": 1.62,
+      "pitch": -0.443,
+      "metresFromTheEyesToThePart": 0.75,
+      "eyesAt": [
+       42.9,
+       1.62,
+       2.2
+      ],
+      "partAt": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "creaturesAwake": [
+       {
+        "id": "statue",
+        "room": "sculpture",
+        "metres": 46.4
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 964,
+      "box": [
+       0.487,
+       0.411,
+       0.512,
+       0.585
+      ],
+      "pixelsOver12": 0,
+      "meanDifferenceOfThose": 0,
+      "greatestDifference": 0,
+      "pixels16OrMore": 0,
+      "itsBrightness": 7.6,
+      "behindIt": 10.2,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 96.7,
+       "theDotsBrightnessWithoutThePart": 98,
+       "around": 5.9,
+       "aroundWithoutThePart": 7.8,
+       "pixelsOver2UnderTheDot": 0,
+       "pixelsOver12UnderTheDot": 0,
+       "meanDifferenceOfThoseUnderTheDot": 0,
+       "pixelsOver2BesideTheDot": 964,
+       "pixelsOver12BesideTheDot": 0,
+       "meanDifferenceOfThoseBesideTheDot": 0,
+       "pixelsOver12InRedGreenOrBlue": 23,
+       "meanGreatestDifferenceOfThoseInAColour": 29
+      },
+      "theChecksClock": 1.79,
+      "theMarksRed": {
+       "redPixels": 938,
+       "red": 105.1,
+       "green": 7.2,
+       "blue": 16,
+       "box": [
+        455,
+        315,
+        504,
+        334
+       ],
+       "wider": {
+        "redPixels": 951,
+        "red": 104.6
+       }
+      },
+      "pictures": [
+       "out/play/buttons-J2-handset-stand-off-b.png",
+       "out/play/buttons-J2-handset-stand-off-b-without.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 2115,
+      "madeOut": false,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 16,
+       "itsOwnPixelsBesideTheDot": 2099,
+       "wanted": "1050 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "0 pixels over 12 of 255, differing by 0 in the mean",
+       "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+       "madeOut": false
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      43.226,
+      2.2
+     ],
+     "free": true,
+     "room": "staff",
+     "aimed": {
+      "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+      "theMiddleOfItsBoxByTheData": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "thePlacesOrigin": [
+       42.476,
+       1.2,
+       2.2
+      ],
+      "theGameHasThePartAtRest": {
+       "meshes": 1,
+       "box": [
+        [
+         42.203,
+         1.2,
+         2.175
+        ],
+        [
+         42.248,
+         1.4,
+         2.225
+        ]
+       ],
+       "middle": [
+        42.226,
+        1.3,
+        2.2
+       ]
+      },
+      "foundThereTo": 0.02,
+      "foundThere": true,
+      "theEyesAndThe1mGoBy": "the middle of its own box"
+     },
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "staff",
+         "workshop",
+         "plant",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J2"
+     ],
+     "player": [
+      43.23,
+      2.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.31,
+     "metresFromTheEyesToThePart": 1.05,
+     "eyesAt": [
+      43.226,
+      1.62,
+      2.2
+     ],
+     "partAt": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "creaturesAwake": [],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 484,
+     "box": [
+      0.491,
+      0.437,
+      0.509,
+      0.563
+     ],
+     "pixelsOver12": 0,
+     "meanDifferenceOfThose": 0,
+     "greatestDifference": 0,
+     "pixels16OrMore": 0,
+     "itsBrightness": 8.3,
+     "behindIt": 10.8,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 96.9,
+      "theDotsBrightnessWithoutThePart": 98.2,
+      "around": 6.2,
+      "aroundWithoutThePart": 8.1,
+      "pixelsOver2UnderTheDot": 0,
+      "pixelsOver12UnderTheDot": 0,
+      "meanDifferenceOfThoseUnderTheDot": 0,
+      "pixelsOver2BesideTheDot": 484,
+      "pixelsOver12BesideTheDot": 0,
+      "meanDifferenceOfThoseBesideTheDot": 0,
+      "pixelsOver12InRedGreenOrBlue": 0,
+      "meanGreatestDifferenceOfThoseInAColour": 0
+     },
+     "theChecksClock": 0.52,
+     "theMarksRed": {
+      "redPixels": 606,
+      "red": 252.2,
+      "green": 66.1,
+      "blue": 41.3,
+      "box": [
+       461,
+       309,
+       498,
+       324
+      ],
+      "wider": {
+       "redPixels": 606,
+       "red": 252.2
+      }
+     },
+     "pictures": [
+      "out/play/buttons-J2-handset-1m-off.png",
+      "out/play/buttons-J2-handset-1m-off-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      42.9,
+      2.2
+     ],
+     "free": true,
+     "room": "staff",
+     "aimed": {
+      "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+      "theMiddleOfItsBoxByTheData": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "thePlacesOrigin": [
+       42.476,
+       1.2,
+       2.2
+      ],
+      "theGameHasThePartAtRest": {
+       "meshes": 1,
+       "box": [
+        [
+         42.203,
+         1.2,
+         2.175
+        ],
+        [
+         42.248,
+         1.4,
+         2.225
+        ]
+       ],
+       "middle": [
+        42.226,
+        1.3,
+        2.2
+       ]
+      },
+      "foundThereTo": 0.02,
+      "foundThere": true,
+      "theEyesAndThe1mGoBy": "the middle of its own box"
+     },
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "staff",
+         "workshop",
+         "plant",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J2"
+     ],
+     "player": [
+      42.9,
+      2.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.443,
+     "metresFromTheEyesToThePart": 0.75,
+     "eyesAt": [
+      42.9,
+      1.62,
+      2.2
+     ],
+     "partAt": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "creaturesAwake": [],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 1093,
+     "box": [
+      0.487,
+      0.411,
+      0.512,
+      0.585
+     ],
+     "pixelsOver12": 23,
+     "meanDifferenceOfThose": 19.2,
+     "greatestDifference": 22.1,
+     "pixels16OrMore": 23,
+     "itsBrightness": 10.1,
+     "behindIt": 13.1,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 96.5,
+      "theDotsBrightnessWithoutThePart": 97.7,
+      "around": 6.4,
+      "aroundWithoutThePart": 8.5,
+      "pixelsOver2UnderTheDot": 0,
+      "pixelsOver12UnderTheDot": 0,
+      "meanDifferenceOfThoseUnderTheDot": 0,
+      "pixelsOver2BesideTheDot": 1093,
+      "pixelsOver12BesideTheDot": 23,
+      "meanDifferenceOfThoseBesideTheDot": 19.2,
+      "pixelsOver12InRedGreenOrBlue": 23,
+      "meanGreatestDifferenceOfThoseInAColour": 23.1
+     },
+     "theChecksClock": 0.54,
+     "theMarksRed": {
+      "redPixels": 989,
+      "red": 253.9,
+      "green": 67.8,
+      "blue": 42,
+      "box": [
+       455,
+       315,
+       504,
+       334
+      ],
+      "wider": {
+       "redPixels": 989,
+       "red": 253.9
+      }
+     },
+     "pictures": [
+      "out/play/buttons-J2-handset-stand-off.png",
+      "out/play/buttons-J2-handset-stand-off-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 2118,
+     "madeOut": false,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 2102,
+      "wanted": "1051 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "23 pixels over 12 of 255, differing by 19.2 in the mean",
+      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+      "madeOut": false
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "buttons",
+   "id": "J2-handset-lit-1m",
+   "setting": "desktop",
+   "what": "J2, Staff room, desktop setting: the fault on (The phone keeps ringing), flashlight on, the room as the night leaves it, the player 1 m in front of the handset of the phone, the eyes on it: the game draws it and it can be made out (half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean), in the bright half and in the dim half of the blink of the fault's mark: the worse half decides",
+   "result": "FAIL",
+   "measured": {
+    "seed": 8,
+    "stoodFor": "the start desk",
+    "starts": {
+     "fault": "J2",
+     "at": 42.5,
+     "searchSaid": 42.5
+    },
+    "picturesAtSecondsAfterTheBreak": 2,
+    "flashlight": "on",
+    "metres": 1,
+    "bar": "half of its own pixels or more differ by more than 12 of 255 from the same picture without it, and those differ by 16 or more in the mean",
+    "picturesWaitedTimes": 1,
+    "aimed": {
+     "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+     "theMiddleOfItsBoxByTheData": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "thePlacesOrigin": [
+      42.476,
+      1.2,
+      2.2
+     ],
+     "theGameHasThePartAtRest": {
+      "meshes": 1,
+      "box": [
+       [
+        42.203,
+        1.2,
+        2.175
+       ],
+       [
+        42.248,
+        1.4,
+        2.225
+       ]
+      ],
+      "middle": [
+       42.226,
+       1.3,
+       2.2
+      ]
+     },
+     "foundThereTo": 0.02,
+     "foundThere": true,
+     "theEyesAndThe1mGoBy": "the middle of its own box"
+    },
+    "drawnByTheGame": true,
+    "bodyInTheScene": true,
+    "inTheListOfRoomsTheGameLoads": true,
+    "whatTheNightDrawsAtTheFault": [
+     {
+      "mesh": "night things: boxes",
+      "copy": 67,
+      "drawn": true,
+      "at": [
+       42.17,
+       1.12,
+       2.2
+      ],
+      "size": [
+       0.12,
+       0.05,
+       0.01
+      ],
+      "betweenTheEyesAndThePart": false
+     }
+    ],
+    "itsOwnPixels": 1126,
+    "wanted": "563 pixels or more over 12 of 255, differing by 16 or more in the mean",
+    "got": "405 pixels over 12 of 255, differing by 44.4 in the mean",
+    "madeOut": false,
+    "besideTheAimingDot": {
+     "said": "a second count beside the line, not changing it (the lead, Dec 15, mail 420): the part's own pixels beside the game's aiming dot alone, against the same limit",
+     "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+     "itsOwnPixelsUnderTheDot": 4,
+     "itsOwnPixelsBesideTheDot": 1122,
+     "wanted": "561 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "405 pixels over 12 of 255, differing by 44.4 in the mean",
+     "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+     "madeOut": false
+    },
+    "colourBesideBrightness": {
+     "said": "colour does not count, brightness alone decides (the lead, Dec 15, mail 423); a second number beside the answer",
+     "got": "511 pixels over 12 of 255 in red, green or blue, differing by 43.6 in the mean of the greatest",
+     "fromTheFaultsOwnStand": "1139 pixels over 12 of 255 in red, green or blue, differing by 25.6 in the mean of the greatest"
+    },
+    "theBlink": {
+     "ruled": "both halves of the blink count; the worse half decides; made out in one half only is FAIL (the lead, Dec 15, mail 423)",
+     "thisRowIsOf": "the bright half",
+     "theOtherIs": "the dim half",
+     "theMarkBlinksBetweenTheTwoPictures": true,
+     "theHalfIsReadBy": "the mean red of the red pixels (the two differ by more than 30 of 255)",
+     "theMarksRedInThisRowsPicture": {
+      "redPixels": 16,
+      "red": 254.6,
+      "green": 83.5,
+      "blue": 53.7,
+      "box": [
+       462,
+       309,
+       477,
+       314
+      ],
+      "wider": {
+       "redPixels": 607,
+       "red": 254.3
+      }
+     },
+     "theMarksRedInTheOtherPicture": {
+      "redPixels": 410,
+      "red": 141.1,
+      "green": 38.6,
+      "blue": 32.4,
+      "box": [
+       462,
+       309,
+       496,
+       323
+      ],
+      "wider": {
+       "redPixels": 549,
+       "red": 145.4
+      }
+     },
+     "secondsOfTheChecksClockBetweenTheTwo": 1.25,
+     "aQuarterOfASecondAndWholeHalfSeconds": true,
+     "madeOutInThisHalf": false,
+     "madeOutInTheOtherHalf": false,
+     "madeOutInBoth": false
+    },
+    "theOtherHalf": {
+     "half": "the dim half",
+     "picturesAtSecondsAfterTheBreak": 3.25,
+     "itsOwnPixels": 1123,
+     "wanted": "562 pixels or more over 12 of 255, differing by 16 or more in the mean",
+     "got": "410 pixels over 12 of 255, differing by 44 in the mean",
+     "madeOut": false,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 5,
+      "itsOwnPixelsBesideTheDot": 1118,
+      "wanted": "559 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "410 pixels over 12 of 255, differing by 44 in the mean",
+      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+      "madeOut": false
+     },
+     "colourBesideBrightness": "506 pixels over 12 of 255 in red, green or blue, differing by 44.5 in the mean of the greatest",
+     "at1m": {
+      "stand": [
+       43.226,
+       2.2
+      ],
+      "free": true,
+      "room": "staff",
+      "aimed": {
+       "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+       "theMiddleOfItsBoxByTheData": [
+        42.226,
+        1.3,
+        2.2
+       ],
+       "thePlacesOrigin": [
+        42.476,
+        1.2,
+        2.2
+       ],
+       "theGameHasThePartAtRest": {
+        "meshes": 1,
+        "box": [
+         [
+          42.203,
+          1.2,
+          2.175
+         ],
+         [
+          42.248,
+          1.4,
+          2.225
+         ]
+        ],
+        "middle": [
+         42.226,
+         1.3,
+         2.2
+        ]
+       },
+       "foundThereTo": 0.02,
+       "foundThere": true,
+       "theEyesAndThe1mGoBy": "the middle of its own box"
+      },
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 45.75,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": true,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "listener",
+         "rooms": [
+          "staff",
+          "workshop",
+          "plant",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       43.23,
+       2.2
+      ],
+      "eye": 1.62,
+      "pitch": -0.31,
+      "metresFromTheEyesToThePart": 1.05,
+      "eyesAt": [
+       43.226,
+       1.62,
+       2.2
+      ],
+      "partAt": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "creaturesAwake": [
+       {
+        "id": "statue",
+        "room": "sculpture",
+        "metres": 46.3
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 1123,
+      "box": [
+       0.485,
+       0.43,
+       0.509,
+       0.563
+      ],
+      "pixelsOver12": 410,
+      "meanDifferenceOfThose": 44,
+      "greatestDifference": 96,
+      "pixels16OrMore": 345,
+      "itsBrightness": 73.7,
+      "behindIt": 88,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 138.2,
+       "theDotsBrightnessWithoutThePart": 139.8,
+       "around": 84.3,
+       "aroundWithoutThePart": 85.1,
+       "pixelsOver2UnderTheDot": 5,
+       "pixelsOver12UnderTheDot": 0,
+       "meanDifferenceOfThoseUnderTheDot": 0,
+       "pixelsOver2BesideTheDot": 1118,
+       "pixelsOver12BesideTheDot": 410,
+       "meanDifferenceOfThoseBesideTheDot": 44,
+       "pixelsOver12InRedGreenOrBlue": 506,
+       "meanGreatestDifferenceOfThoseInAColour": 44.5
+      },
+      "theChecksClock": 2.31,
+      "theMarksRed": {
+       "redPixels": 410,
+       "red": 141.1,
+       "green": 38.6,
+       "blue": 32.4,
+       "box": [
+        462,
+        309,
+        496,
+        323
+       ],
+       "wider": {
+        "redPixels": 549,
+        "red": 145.4
+       }
+      },
+      "pictures": [
+       "out/play/buttons-J2-handset-1m-on-b.png",
+       "out/play/buttons-J2-handset-1m-on-b-without.png"
+      ],
+      "fair": true
+     },
+     "fromTheFaultsOwnStand": {
+      "stand": [
+       42.9,
+       2.2
+      ],
+      "free": true,
+      "room": "staff",
+      "aimed": {
+       "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+       "theMiddleOfItsBoxByTheData": [
+        42.226,
+        1.3,
+        2.2
+       ],
+       "thePlacesOrigin": [
+        42.476,
+        1.2,
+        2.2
+       ],
+       "theGameHasThePartAtRest": {
+        "meshes": 1,
+        "box": [
+         [
+          42.203,
+          1.2,
+          2.175
+         ],
+         [
+          42.248,
+          1.4,
+          2.225
+         ]
+        ],
+        "middle": [
+         42.226,
+         1.3,
+         2.2
+        ]
+       },
+       "foundThereTo": 0.02,
+       "foundThere": true,
+       "theEyesAndThe1mGoBy": "the middle of its own box"
+      },
+      "put": true,
+      "inTheScene": true,
+      "drawnByTheGame": true,
+      "partsLeftOut": 2,
+      "picturesWaited": [
+       3,
+       2
+      ],
+      "t": 45.75,
+      "phase": "night",
+      "over": false,
+      "flashlight": true,
+      "roomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "camerasOut": false,
+       "pa": false,
+       "mask": true,
+       "strobe": false,
+       "fireDoors": false,
+       "water": [],
+       "pull": [
+        {
+         "who": "listener",
+         "rooms": [
+          "staff",
+          "workshop",
+          "plant",
+          "corridor"
+         ]
+        }
+       ]
+      },
+      "faultsBroken": [
+       "J2"
+      ],
+      "player": [
+       42.9,
+       2.2
+      ],
+      "eye": 1.62,
+      "pitch": -0.443,
+      "metresFromTheEyesToThePart": 0.75,
+      "eyesAt": [
+       42.9,
+       1.62,
+       2.2
+      ],
+      "partAt": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "creaturesAwake": [
+       {
+        "id": "statue",
+        "room": "sculpture",
+        "metres": 46.1
+       }
+      ],
+      "twoPicturesOfTheSameInstantDifferIn": 0,
+      "pixelsOver2": 2115,
+      "box": [
+       0.478,
+       0.411,
+       0.514,
+       0.585
+      ],
+      "pixelsOver12": 1010,
+      "meanDifferenceOfThose": 23.6,
+      "greatestDifference": 69.2,
+      "pixels16OrMore": 597,
+      "itsBrightness": 29.9,
+      "behindIt": 44.3,
+      "aimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "theDotsBrightness": 114.9,
+       "theDotsBrightnessWithoutThePart": 121.8,
+       "around": 39,
+       "aroundWithoutThePart": 50.7,
+       "pixelsOver2UnderTheDot": 16,
+       "pixelsOver12UnderTheDot": 0,
+       "meanDifferenceOfThoseUnderTheDot": 0,
+       "pixelsOver2BesideTheDot": 2099,
+       "pixelsOver12BesideTheDot": 1010,
+       "meanDifferenceOfThoseBesideTheDot": 23.6,
+       "pixelsOver12InRedGreenOrBlue": 1143,
+       "meanGreatestDifferenceOfThoseInAColour": 26.3
+      },
+      "theChecksClock": 2.33,
+      "theMarksRed": {
+       "redPixels": 912,
+       "red": 128.5,
+       "green": 26.3,
+       "blue": 25.2,
+       "box": [
+        456,
+        316,
+        503,
+        334
+       ],
+       "wider": {
+        "redPixels": 982,
+        "red": 126.7
+       }
+      },
+      "pictures": [
+       "out/play/buttons-J2-handset-stand-on-b.png",
+       "out/play/buttons-J2-handset-stand-on-b-without.png"
+      ],
+      "fair": true,
+      "itsOwnPixels": 2115,
+      "madeOut": false,
+      "besideTheAimingDot": {
+       "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+       "itsOwnPixelsUnderTheDot": 16,
+       "itsOwnPixelsBesideTheDot": 2099,
+       "wanted": "1050 pixels or more over 12 of 255, differing by 16 or more in the mean",
+       "got": "1010 pixels over 12 of 255, differing by 23.6 in the mean",
+       "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+       "madeOut": false
+      }
+     }
+    },
+    "at1m": {
+     "stand": [
+      43.226,
+      2.2
+     ],
+     "free": true,
+     "room": "staff",
+     "aimed": {
+      "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+      "theMiddleOfItsBoxByTheData": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "thePlacesOrigin": [
+       42.476,
+       1.2,
+       2.2
+      ],
+      "theGameHasThePartAtRest": {
+       "meshes": 1,
+       "box": [
+        [
+         42.203,
+         1.2,
+         2.175
+        ],
+        [
+         42.248,
+         1.4,
+         2.225
+        ]
+       ],
+       "middle": [
+        42.226,
+        1.3,
+        2.2
+       ]
+      },
+      "foundThereTo": 0.02,
+      "foundThere": true,
+      "theEyesAndThe1mGoBy": "the middle of its own box"
+     },
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "staff",
+         "workshop",
+         "plant",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J2"
+     ],
+     "player": [
+      43.23,
+      2.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.31,
+     "metresFromTheEyesToThePart": 1.05,
+     "eyesAt": [
+      43.226,
+      1.62,
+      2.2
+     ],
+     "partAt": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 47.2
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 1126,
+     "box": [
+      0.485,
+      0.43,
+      0.509,
+      0.563
+     ],
+     "pixelsOver12": 405,
+     "meanDifferenceOfThose": 44.4,
+     "greatestDifference": 99.2,
+     "pixels16OrMore": 345,
+     "itsBrightness": 74.1,
+     "behindIt": 88.4,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 139.1,
+      "theDotsBrightnessWithoutThePart": 140.6,
+      "around": 84.4,
+      "aroundWithoutThePart": 85.1,
+      "pixelsOver2UnderTheDot": 4,
+      "pixelsOver12UnderTheDot": 0,
+      "meanDifferenceOfThoseUnderTheDot": 0,
+      "pixelsOver2BesideTheDot": 1122,
+      "pixelsOver12BesideTheDot": 405,
+      "meanDifferenceOfThoseBesideTheDot": 44.4,
+      "pixelsOver12InRedGreenOrBlue": 511,
+      "meanGreatestDifferenceOfThoseInAColour": 43.6
+     },
+     "theChecksClock": 1.06,
+     "theMarksRed": {
+      "redPixels": 16,
+      "red": 254.6,
+      "green": 83.5,
+      "blue": 53.7,
+      "box": [
+       462,
+       309,
+       477,
+       314
+      ],
+      "wider": {
+       "redPixels": 607,
+       "red": 254.3
+      }
+     },
+     "pictures": [
+      "out/play/buttons-J2-handset-1m-on.png",
+      "out/play/buttons-J2-handset-1m-on-without.png"
+     ],
+     "fair": true
+    },
+    "fromTheFaultsOwnStand": {
+     "stand": [
+      42.9,
+      2.2
+     ],
+     "free": true,
+     "room": "staff",
+     "aimed": {
+      "ruled": "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest",
+      "theMiddleOfItsBoxByTheData": [
+       42.226,
+       1.3,
+       2.2
+      ],
+      "thePlacesOrigin": [
+       42.476,
+       1.2,
+       2.2
+      ],
+      "theGameHasThePartAtRest": {
+       "meshes": 1,
+       "box": [
+        [
+         42.203,
+         1.2,
+         2.175
+        ],
+        [
+         42.248,
+         1.4,
+         2.225
+        ]
+       ],
+       "middle": [
+        42.226,
+        1.3,
+        2.2
+       ]
+      },
+      "foundThereTo": 0.02,
+      "foundThere": true,
+      "theEyesAndThe1mGoBy": "the middle of its own box"
+     },
+     "put": true,
+     "inTheScene": true,
+     "drawnByTheGame": true,
+     "partsLeftOut": 2,
+     "picturesWaited": [
+      3,
+      2
+     ],
+     "t": 44.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": true,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": [
+       {
+        "who": "listener",
+        "rooms": [
+         "staff",
+         "workshop",
+         "plant",
+         "corridor"
+        ]
+       }
+      ]
+     },
+     "faultsBroken": [
+      "J2"
+     ],
+     "player": [
+      42.9,
+      2.2
+     ],
+     "eye": 1.62,
+     "pitch": -0.443,
+     "metresFromTheEyesToThePart": 0.75,
+     "eyesAt": [
+      42.9,
+      1.62,
+      2.2
+     ],
+     "partAt": [
+      42.226,
+      1.3,
+      2.2
+     ],
+     "creaturesAwake": [
+      {
+       "id": "statue",
+       "room": "sculpture",
+       "metres": 47
+      }
+     ],
+     "twoPicturesOfTheSameInstantDifferIn": 0,
+     "pixelsOver2": 2118,
+     "box": [
+      0.477,
+      0.409,
+      0.514,
+      0.585
+     ],
+     "pixelsOver12": 1001,
+     "meanDifferenceOfThose": 23.5,
+     "greatestDifference": 70.5,
+     "pixels16OrMore": 590,
+     "itsBrightness": 31.7,
+     "behindIt": 46,
+     "aimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "theDotsBrightness": 114.6,
+      "theDotsBrightnessWithoutThePart": 121.6,
+      "around": 40,
+      "aroundWithoutThePart": 51.6,
+      "pixelsOver2UnderTheDot": 16,
+      "pixelsOver12UnderTheDot": 0,
+      "meanDifferenceOfThoseUnderTheDot": 0,
+      "pixelsOver2BesideTheDot": 2102,
+      "pixelsOver12BesideTheDot": 1001,
+      "meanDifferenceOfThoseBesideTheDot": 23.5,
+      "pixelsOver12InRedGreenOrBlue": 1139,
+      "meanGreatestDifferenceOfThoseInAColour": 25.6
+     },
+     "theChecksClock": 1.08,
+     "theMarksRed": {
+      "redPixels": 555,
+      "red": 254.1,
+      "green": 81.1,
+      "blue": 50.1,
+      "box": [
+       455,
+       315,
+       503,
+       334
+      ],
+      "wider": {
+       "redPixels": 1104,
+       "red": 238.5
+      }
+     },
+     "pictures": [
+      "out/play/buttons-J2-handset-stand-on.png",
+      "out/play/buttons-J2-handset-stand-on-without.png"
+     ],
+     "fair": true,
+     "itsOwnPixels": 2118,
+     "madeOut": false,
+     "besideTheAimingDot": {
+      "theDot": "the 4 by 4 pixels in the middle of the picture, 478 to 481 across and 268 to 271 down",
+      "itsOwnPixelsUnderTheDot": 16,
+      "itsOwnPixelsBesideTheDot": 2102,
+      "wanted": "1051 pixels or more over 12 of 255, differing by 16 or more in the mean",
+      "got": "1001 pixels over 12 of 255, differing by 23.5 in the mean",
+      "underTheDot": "0 pixels over 12 of 255, differing by 0 in the mean",
+      "madeOut": false
+     }
+    },
+    "fair": true,
+    "tries": 1
+   },
+   "commit": "027ecce"
   }
  ],
  "run": {
@@ -175504,12 +175864,12 @@
    "setting": "desktop",
    "look": "full, 960 by 540",
    "nights": {
-    "J3": 19
+    "J2": 8
    },
    "putSecondsAfterTheBreak": 1,
    "picturesOfEachRow": "two, a quarter of a second (and whole half seconds) of the check's clock apart: the two halves of the blink",
    "theSecondRound": {
-    "J3": {
+    "J2": {
      "theFirstRoundBeganAt": 0,
      "wantedFrom": 1.25,
      "from": 1.25
