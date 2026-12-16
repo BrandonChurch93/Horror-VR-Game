@@ -216,9 +216,18 @@ export const XR = {
       },
       // The four below are things the left grip takes and moves (batch 2c). Their shapes are plain ones of mine, in the headset
       // only, over what the rooms and the night draw standing still; they go when the owners draw the moving parts (R300).
-      J2: {            // "Lift the handset, listen, hang up" (Staff room): a handset hangs on the front of the night's fault box (the room
-                       // names no phone). The left grip takes it; the first second of the fault's 4 it is lifted to the ear, the next
-                       // two it is held there, the last it is hung up again
+      J2: {            // "Lift the handset, listen, hang up" (Staff room). (R380, rooms-c-36, room builder C) Where the room's wall
+                       // phone is on the page and the night poses its handset (data/rooms.json, staff, own_things J2, `move`: on
+                       // Dec 15 phone_handset, a turn about x from 0 to 45 degrees that goes back by itself, its grip 0.27 m from
+                       // the hinge), the hand takes THAT handset and nothing of mine is drawn: the left grip closes on it on its
+                       // base and lifts it up and out along its way, a part of a circle round its hinge (21.1 cm), as the fault's
+                       // 4 s are counted. The night has it on its base again when the grip opens and when the fault is fixed. Axis,
+                       // ends and grip are read from the record and the body's own nodes each time, not kept here. There is no
+                       // stage at the ear then: the room's form has none (the lead's to rule; how it feels is UNKNOWN).
+                       // The row below is the stand-in for a page that does not hold the room's phone (?props=0, ?rooms=0, a build
+                       // before the room's record is folded): a plain handset of mine hangs on the front of the night's fault box.
+                       // The left grip takes it; the first second of the fault's 4 it is lifted to the ear, the next two it is held
+                       // there, the last it is hung up again
         kind: 'handset', off: 0.2, height: 1.3,
         size: [0.05, 0.2, 0.045],   // m: the handset, hanging upright (across, tall, deep)
         lift: 0.25,    // the share of the fault's count at which the lifting ends and the listening begins

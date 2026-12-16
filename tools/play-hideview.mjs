@@ -57,6 +57,10 @@ export async function run(ctx, opt = {}) {
   const got = [];
   for (const s of SPOTS) {
     if (opt.who && !opt.who.split(',').includes(s.code)) continue;
+    // Dec 16: three tries for a spot whose pictures were not done before the room's light went out (it holds `rules.lights.hold` seconds and the
+    // game's seconds pass while a picture is taken): the brief's three tries, to tell a slow machine from a real fault. Nothing the lines ask changes.
+    const earlier = [];
+    for (let k = 0; k < 3; k++) {
     const P = await openPage(ctx, opt.seed ?? s.seed, 'full', { tune: 'hidden' }), o = { spot: s.code, seed: opt.seed ?? s.seed };
     try {
       await P.start();
@@ -95,7 +99,6 @@ export async function run(ctx, opt = {}) {
       o.setBack = await P.G((v) => { try { return window.__game.set('stage.hide.dim', v); } catch (e) { return 'error: ' + e.message; } }, H.dim);
       const litAt = (n) => !n.over && n.player.hidden === s.code && n.lit.includes(room);
       o.t = { lit: lit?.t ?? null, lightHolds: rules.lights?.hold ?? null, before: nz.t, asItIs: na.t, darkLeftOut: nd.t, back: nc.t, dimOff: nb.t }; o.litAndInsideAt = { asItIs: litAt(na), darkLeftOut: litAt(nd), back: litAt(nc), dimOff: litAt(nb) };
-      o.stillLitAndInside = o.litAndInsideAt.asItIs && o.litAndInsideAt.back && nz.lit.includes(room);
       o.creaturesAwake = nc.creatures.filter((q) => q.awake).map((q) => q.id);
       o.theEye = { before: { x: round(nz.x, 3), z: round(nz.z, 3), height: nz.eye, yaw: round(nz.yaw, 4), pitch: round(nz.pitch, 4) }, inside: { x: round(na.x, 3), z: round(na.z, 3), height: na.eye, yaw: round(na.yaw, 4), pitch: round(na.pitch, 4) } };
       o.theEye.moved = ['x', 'z', 'height', 'yaw', 'pitch'].some((k) => Math.abs(o.theEye.before[k] - o.theEye.inside[k]) > 0.002);
@@ -104,6 +107,11 @@ export async function run(ctx, opt = {}) {
       o.rows = { of: N, blackDownTo: b0, clearFrom: b1, clearTo: b2, blackFrom: b3 };
       const most = (p, q) => round(Math.max(...p.map((v, i) => Math.abs(v - q[i]))), 2);              // the greatest difference of a row's mean, of 255
       o.backIsTheSecondAgain = most(ra, rc); o.theSetChangedThePicture = most(rc, rb); o.leavingTheDarkOutChangedThePicture = most(ra, rd);
+      // Dec 16: whether the light was still on at the picture "back" is taken from the picture where the state read after it says it was out: the state is
+      // read after the picture is taken, and on a slow machine the light's seconds can end between the two (then the line's answer hung on the clock).
+      // "back" the same as "as it is" to 1 of 255 in every row's mean is what each witness asks of it anyway.
+      o.stillLitBy = o.litAndInsideAt.back ? 'the state read after the picture "back"' : o.backIsTheSecondAgain <= 1 ? 'the picture "back" itself, the same as "as it is" to 1 of 255 (the state read after it says the light is out)' : null;
+      o.stillLitAndInside = o.litAndInsideAt.asItIs && nz.lit.includes(room) && o.stillLitBy !== null;
       const witness = (other) => {
         const share = ra.map((v, i) => (other[i] > 4 ? v / other[i] : null)), clear = share.slice(b1 + 1, b2 - 1).filter((v) => v !== null);
         const soft = [...share.slice(b0 + 1, b1 - 1), ...share.slice(b2 + 1, b3 - 1)].filter((v) => v !== null);
@@ -119,7 +127,15 @@ export async function run(ctx, opt = {}) {
         o.theLight = ra[Math.floor(N / 2)] > 2 ? { firstRow: y0, lastRow: y1, asHundredths: [round(y0 / N * 100, 1), round((y1 + 1) / N * 100, 1)] } : null; }
       say(s.code, 'by leaving the dark out', JSON.stringify(o.byLeavingTheDarkOut?.clear ?? o.byLeavingTheDarkOut), 'by the set', JSON.stringify(o.byTheSet?.clear ?? o.byTheSet), 'by before E', JSON.stringify(o.byBeforeE?.clear ?? o.byBeforeE));
     } catch (e) { o.error = String(e.message ?? e).slice(0, 200); }
-    errors.push(...P.errors); await P.close(); got.push(o);
+    errors.push(...P.errors); await P.close();
+    if (!o.error && o.hidden && o.roomLit && !o.stillLitAndInside && k < 2) {
+      earlier.push({ t: o.t, litAndInsideAt: o.litAndInsideAt, backIsTheSecondAgain: o.backIsTheSecondAgain ?? null });
+      say(s.code, 'try', k + 1, 'the room\'s light was out before the pictures were done', JSON.stringify(o.t)); continue;
+    }
+    o.tries = k + 1;
+    if (earlier.length) { o.earlierTries = earlier; if (o.stillLitAndInside) o.slow = 'counted only at a later try (in the earlier ones the room\'s light was out before the pictures were done): a slow machine, not a fault'; }
+    got.push(o); break;
+    }
   }
   const what1 = `from the config: inside a hiding spot the clear part of the band (${H.band[1]} to ${H.band[2]} hundredths of the height) lets through ${round(want, 2)} of the picture (1 - \`stage.hide.dim\` ${H.dim})`;
   const what2 = `from the config: the dark of a hiding spot is black down to ${H.band[0]} and from ${H.band[3]} hundredths of the height, and its soft edges let through no more than the clear part`;

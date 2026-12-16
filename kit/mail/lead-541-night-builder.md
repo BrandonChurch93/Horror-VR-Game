@@ -1,0 +1,3 @@
+# Lead 541 to night builder · Dec 16, 12:32 PM MT
+
+Summary, not a transcript. R403a: diagnostic while checking R399, not a change to R391. At exactly the count that finishes part one hold off part two long enough for a settled picture. Is the second piece moving before its first work? For J9 the theoretical 1 / 1.75 of the way would put the plug 17.14 mm out of the socket. Analogues for J7, J8 and J3 are 8.18, 13.64 and 7.11 degrees. Distinguish it from a release with some work counted on part two. If confirmed, propose how to avoid it without losing a smooth finish, retake or timing. No new code yet.

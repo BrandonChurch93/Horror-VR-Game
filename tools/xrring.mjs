@@ -131,7 +131,12 @@ try {
       const levels = (o, other) => {
         const { W, H, N2, half, wa, wo } = o; let mask = o.mask, n = o.points, from = 'pair'; const unlikeAll = n;
         const MOST = 4000, spoiled = (q) => q.points > MOST || q.noise > MOST;      // picture points: no ring is near that large (the largest measured: 197)
-        if (spoiled(o) && other.points && !spoiled(other)) { mask = other.mask; n = other.points; o.box = other.box; o.mostUnlike = null; from = 'other'; }
+        // (seen Dec 15 at J11, with night-47 on build) A tell-tale whose blink falls between the picture with the ring and the
+        // one without it lights its small plate alone: far fewer points than MOST, yet ten times a ring's (1,075 beside 104).
+        // The ring is the same ring in both pairs and the head has not moved: a pair with more than half again as many
+        // points as the other is spoiled so, and the other pair's points are the ring's
+        const swollen = other.points > 0 && n > 1.5 * other.points;
+        if ((spoiled(o) || swollen) && other.points && !spoiled(other)) { mask = other.mask; n = other.points; o.box = other.box; o.mostUnlike = null; from = 'other'; }
         const [x0, y0, x1, y1] = o.box ?? [0, 0, -1, -1];
         const R = Math.max(3, Math.round(W / 260)), round = new Uint8Array(N2);
         if (n) for (let y = Math.max(0, y0 - R); y <= Math.min(H - 1, y1 + R); y++) for (let x = Math.max(0, x0 - R); x <= Math.min(half - 1, x1 + R); x++) { const i = y * W + x; if (mask[i]) continue; let near = false; for (let v = -R; v <= R && !near; v++) for (let u = -R; u <= R && !near; u++) { const xx = x + u, yy = y + v; if (xx >= 0 && yy >= 0 && xx < half && yy < H && mask[yy * W + xx]) near = true; } if (near) round[i] = 1; }
