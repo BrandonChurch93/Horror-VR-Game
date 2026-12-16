@@ -1,0 +1,2938 @@
+{
+ "tier": "quest",
+ "sets": [],
+ "held": true,
+ "leaves": "all",
+ "standing": "D3,D12",
+ "madeOn": "dd16c66",
+ "command": "node tools/madeout.mjs --leaves all --standing D3,D12 --at 3,6 --hold --tag n53 --tier quest",
+ "leaf": {
+  "stands": {
+   "D1": [
+    180,
+    180
+   ],
+   "D2": [
+    170,
+    180
+   ],
+   "D3": [
+    180,
+    180
+   ],
+   "D4": [
+    180,
+    180
+   ],
+   "D5": [
+    180,
+    180
+   ],
+   "D10": [
+    180,
+    180
+   ],
+   "D11": [
+    180,
+    180
+   ],
+   "D12": [
+    90,
+    90
+   ]
+  },
+  "pushed": 90,
+  "near": 1,
+  "watch": 3,
+  "beside": 0.1,
+  "open": 0.25,
+  "shut": 0.6,
+  "glass": 0.08
+ },
+ "checkersLine": "squares >= 12 and by >= 16",
+ "secondReading": "squares >= 12 and strongest12 >= 16",
+ "forStep8": "(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)",
+ "rows": [
+  {
+   "place": "D1 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    6,
+    7.27
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    40,
+    48
+   ],
+   "squares": 39,
+   "by": 22.9,
+   "darker": 39,
+   "strongest12": 30.3,
+   "twelfth": 26.9,
+   "sixteenOrMore": 33,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 82,
+   "figure": 18.24,
+   "behind": 31.6,
+   "meanDifference": 13.36
+  },
+  {
+   "place": "D1 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    6,
+    7.27
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    56,
+    64
+   ],
+   "squares": 1643,
+   "by": 32.9,
+   "darker": 0,
+   "strongest12": 136.4,
+   "twelfth": 122,
+   "sixteenOrMore": 1466,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1513,
+   "figure": 82.95,
+   "behind": 48.92,
+   "meanDifference": 34.03
+  },
+  {
+   "place": "D1 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    6,
+    7.27
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    72,
+    80
+   ],
+   "squares": 10,
+   "by": 16.7,
+   "darker": 6,
+   "strongest12": 15.9,
+   "twelfth": 11.8,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "atTheLineSecond": true,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 56,
+   "figure": 36.92,
+   "behind": 35.86,
+   "meanDifference": 6.21
+  },
+  {
+   "place": "D1 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    7.04,
+    4.36
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    88,
+    96
+   ],
+   "squares": 6,
+   "by": 29.4,
+   "darker": 0,
+   "strongest12": 20.1,
+   "twelfth": 9.6,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 146,
+   "figure": 15.53,
+   "behind": 16.67,
+   "meanDifference": 4.47
+  },
+  {
+   "place": "D1 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    7.04,
+    4.36
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    104,
+    112
+   ],
+   "squares": 391,
+   "by": 31.8,
+   "darker": 0,
+   "strongest12": 81.9,
+   "twelfth": 70.4,
+   "sixteenOrMore": 307,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 369,
+   "figure": 64.62,
+   "behind": 32.81,
+   "meanDifference": 31.8
+  },
+  {
+   "place": "D1 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D1",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    7.04,
+    4.36
+   ],
+   "eye": [
+    6,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    120,
+    128
+   ],
+   "squares": 29,
+   "by": 31.6,
+   "darker": 0,
+   "strongest12": 50,
+   "twelfth": 23.8,
+   "sixteenOrMore": 24,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 66,
+   "figure": 30.47,
+   "behind": 15.07,
+   "meanDifference": 15.4
+  },
+  {
+   "place": "D2 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    21,
+    7.27
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    144,
+    152
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 9.4,
+   "twelfth": 8.4,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 67,
+   "figure": 9.65,
+   "behind": 11.21,
+   "meanDifference": 4.26
+  },
+  {
+   "place": "D2 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    21,
+    7.27
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    160,
+    168
+   ],
+   "squares": 1631,
+   "by": 38.7,
+   "darker": 0,
+   "strongest12": 142.2,
+   "twelfth": 127,
+   "sixteenOrMore": 1461,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1472,
+   "figure": 70.3,
+   "behind": 29.91,
+   "meanDifference": 40.39
+  },
+  {
+   "place": "D2 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    21,
+    7.27
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    176,
+    184
+   ],
+   "squares": 29,
+   "by": 18.3,
+   "darker": 0,
+   "strongest12": 24.8,
+   "twelfth": 16.4,
+   "sixteenOrMore": 12,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 50,
+   "figure": 21.9,
+   "behind": 11.14,
+   "meanDifference": 10.81
+  },
+  {
+   "place": "D2 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    22.04,
+    4.36
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    192,
+    200
+   ],
+   "squares": 4,
+   "by": 35,
+   "darker": 0,
+   "strongest12": 17.4,
+   "twelfth": 8.5,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 156,
+   "figure": 11.54,
+   "behind": 14.12,
+   "meanDifference": 4.51
+  },
+  {
+   "place": "D2 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    22.04,
+    4.36
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    208,
+    216
+   ],
+   "squares": 423,
+   "by": 34.3,
+   "darker": 0,
+   "strongest12": 102.7,
+   "twelfth": 96.7,
+   "sixteenOrMore": 334,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 410,
+   "figure": 49.51,
+   "behind": 16.42,
+   "meanDifference": 33.1
+  },
+  {
+   "place": "D2 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D2",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 10,
+   "at": [
+    22.04,
+    4.36
+   ],
+   "eye": [
+    21,
+    12.46
+   ],
+   "metres": 8.17,
+   "heldAt": [
+    224,
+    232
+   ],
+   "squares": 22,
+   "by": 26.7,
+   "darker": 0,
+   "strongest12": 37.8,
+   "twelfth": 15,
+   "sixteenOrMore": 10,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 61,
+   "figure": 24.03,
+   "behind": 11.63,
+   "meanDifference": 12.4
+  },
+  {
+   "place": "D3 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    248,
+    256
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 8.1,
+   "twelfth": 7.2,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 68,
+   "figure": 10.73,
+   "behind": 13.34,
+   "meanDifference": 5.05
+  },
+  {
+   "place": "D3 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    264,
+    272
+   ],
+   "squares": 1543,
+   "by": 42.1,
+   "darker": 0,
+   "strongest12": 111.5,
+   "twelfth": 107,
+   "sixteenOrMore": 1389,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1577,
+   "figure": 69.41,
+   "behind": 28.56,
+   "meanDifference": 40.85
+  },
+  {
+   "place": "D3 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    280,
+    288
+   ],
+   "squares": 18,
+   "by": 19.4,
+   "darker": 0,
+   "strongest12": 22.7,
+   "twelfth": 14.9,
+   "sixteenOrMore": 7,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 44,
+   "figure": 22.7,
+   "behind": 12.16,
+   "meanDifference": 10.54
+  },
+  {
+   "place": "D3 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    296,
+    304
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 6.9,
+   "twelfth": 6.1,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 35,
+   "figure": 9.93,
+   "behind": 12.55,
+   "meanDifference": 4.46
+  },
+  {
+   "place": "D3 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    312,
+    320
+   ],
+   "squares": 1446,
+   "by": 32.8,
+   "darker": 0,
+   "strongest12": 87.3,
+   "twelfth": 85,
+   "sixteenOrMore": 1247,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1406,
+   "figure": 62.85,
+   "behind": 29.9,
+   "meanDifference": 32.94
+  },
+  {
+   "place": "D3 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    328,
+    336
+   ],
+   "squares": 13,
+   "by": 13.9,
+   "darker": 0,
+   "strongest12": 14,
+   "twelfth": 12.7,
+   "sixteenOrMore": 1,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "atTheLine": true,
+   "atTheLineSecond": true,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 32,
+   "figure": 17.84,
+   "behind": 10.68,
+   "meanDifference": 7.16
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    352,
+    360
+   ],
+   "squares": 8,
+   "by": 16.2,
+   "darker": 8,
+   "strongest12": 14.7,
+   "twelfth": 11.3,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "atTheLine": true,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 333,
+   "figure": 8.59,
+   "behind": 13.38,
+   "meanDifference": 6.08
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    368,
+    376
+   ],
+   "squares": 2364,
+   "by": 41.4,
+   "darker": 0,
+   "strongest12": 165.7,
+   "twelfth": 150.2,
+   "sixteenOrMore": 2137,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2479,
+   "figure": 65.05,
+   "behind": 25.91,
+   "meanDifference": 39.14
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    36,
+    7.27
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    384,
+    392
+   ],
+   "squares": 64,
+   "by": 34,
+   "darker": 0,
+   "strongest12": 88,
+   "twelfth": 62.2,
+   "sixteenOrMore": 49,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 138,
+   "figure": 29.22,
+   "behind": 11.12,
+   "meanDifference": 18.36
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    400,
+    408
+   ],
+   "squares": 1,
+   "by": 14,
+   "darker": 1,
+   "strongest12": 11.4,
+   "twelfth": 11.1,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 258,
+   "figure": 8.48,
+   "behind": 13.38,
+   "meanDifference": 5.74
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    416,
+    424
+   ],
+   "squares": 2169,
+   "by": 34.1,
+   "darker": 0,
+   "strongest12": 130.1,
+   "twelfth": 106.8,
+   "sixteenOrMore": 1883,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2115,
+   "figure": 61.49,
+   "behind": 27.62,
+   "meanDifference": 33.87
+  },
+  {
+   "place": "D3 standing at 180 and 180, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 3.7,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    6.57
+   ],
+   "eye": [
+    36,
+    12.46
+   ],
+   "metres": 5.89,
+   "heldAt": [
+    432,
+    440
+   ],
+   "squares": 46,
+   "by": 36.6,
+   "darker": 0,
+   "strongest12": 85.4,
+   "twelfth": 51.9,
+   "sixteenOrMore": 35,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 109,
+   "figure": 26.89,
+   "behind": 9.25,
+   "meanDifference": 17.69
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    448,
+    456
+   ],
+   "squares": 119,
+   "by": 21.5,
+   "darker": 119,
+   "strongest12": 41.5,
+   "twelfth": 38.7,
+   "sixteenOrMore": 83,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 338,
+   "figure": 10.35,
+   "behind": 22.48,
+   "meanDifference": 12.12
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    464,
+    472
+   ],
+   "squares": 2704,
+   "by": 40.4,
+   "darker": 22,
+   "strongest12": 133.5,
+   "twelfth": 105.5,
+   "sixteenOrMore": 2341,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2566,
+   "figure": 68.8,
+   "behind": 28.17,
+   "meanDifference": 41.23
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 3 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "degrees": [
+    180,
+    180
+   ],
+   "eyeIn": "workshop",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    36,
+    12.27
+   ],
+   "eye": [
+    36,
+    7.27
+   ],
+   "metres": 5,
+   "heldAt": [
+    480,
+    488
+   ],
+   "squares": 56,
+   "by": 27.9,
+   "darker": 43,
+   "strongest12": 54.1,
+   "twelfth": 38.9,
+   "sixteenOrMore": 42,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 134,
+   "figure": 32.69,
+   "behind": 38.08,
+   "meanDifference": 10.2
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "statue",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "lamp",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D3 standing at 180 and 180, from workshop, 6 m behind",
+   "who": "listener",
+   "door": "D3",
+   "leaves": "standing at 180 and 180",
+   "asked": 6,
+   "eyeIn": "workshop",
+   "eye": [
+    36,
+    7.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D4 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    46,
+    7.27
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    504,
+    512
+   ],
+   "squares": 22,
+   "by": 16.7,
+   "darker": 0,
+   "strongest12": 19.3,
+   "twelfth": 15.9,
+   "sixteenOrMore": 11,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 87,
+   "figure": 14.3,
+   "behind": 11.96,
+   "meanDifference": 7.29
+  },
+  {
+   "place": "D4 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    46,
+    7.27
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    520,
+    528
+   ],
+   "squares": 1578,
+   "by": 48.8,
+   "darker": 0,
+   "strongest12": 146.8,
+   "twelfth": 135.3,
+   "sixteenOrMore": 1432,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1552,
+   "figure": 67.59,
+   "behind": 18.82,
+   "meanDifference": 48.77
+  },
+  {
+   "place": "D4 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    46,
+    7.27
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    536,
+    544
+   ],
+   "squares": 38,
+   "by": 26.7,
+   "darker": 0,
+   "strongest12": 42.5,
+   "twelfth": 30.2,
+   "sixteenOrMore": 26,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 58,
+   "figure": 31.02,
+   "behind": 12.37,
+   "meanDifference": 18.71
+  },
+  {
+   "place": "D4 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    48.05,
+    4.63
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 8.09,
+   "heldAt": [
+    552,
+    560
+   ],
+   "squares": 25,
+   "by": 19.2,
+   "darker": 21,
+   "strongest12": 24.2,
+   "twelfth": 18.9,
+   "sixteenOrMore": 15,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 34,
+   "figure": 16.73,
+   "behind": 26.66,
+   "meanDifference": 15.26
+  },
+  {
+   "place": "D4 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    48.05,
+    4.63
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 8.09,
+   "heldAt": [
+    568,
+    576
+   ],
+   "squares": 559,
+   "by": 53,
+   "darker": 0,
+   "strongest12": 159.2,
+   "twelfth": 153.3,
+   "sixteenOrMore": 483,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 404,
+   "figure": 77.75,
+   "behind": 15.57,
+   "meanDifference": 62.5
+  },
+  {
+   "place": "D4 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D4",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    48.05,
+    4.63
+   ],
+   "eye": [
+    46,
+    12.46
+   ],
+   "metres": 8.09,
+   "heldAt": [
+    584,
+    592
+   ],
+   "squares": 12,
+   "by": 37.5,
+   "darker": 0,
+   "strongest12": 37.5,
+   "twelfth": 15.3,
+   "sixteenOrMore": 11,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "atTheLine": true,
+   "atTheLineSecond": true,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 17,
+   "figure": 43.16,
+   "behind": 16.01,
+   "meanDifference": 27.15
+  },
+  {
+   "place": "D5 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    55,
+    7.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    608,
+    616
+   ],
+   "squares": 32,
+   "by": 16.9,
+   "darker": 0,
+   "strongest12": 18.7,
+   "twelfth": 18.1,
+   "sixteenOrMore": 24,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 89,
+   "figure": 17.4,
+   "behind": 12.27,
+   "meanDifference": 7.41
+  },
+  {
+   "place": "D5 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    55,
+    7.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    624,
+    632
+   ],
+   "squares": 1538,
+   "by": 40.4,
+   "darker": 0,
+   "strongest12": 125.9,
+   "twelfth": 104.3,
+   "sixteenOrMore": 1395,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1605,
+   "figure": 60.2,
+   "behind": 21.77,
+   "meanDifference": 38.43
+  },
+  {
+   "place": "D5 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    55,
+    7.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 5.19,
+   "heldAt": [
+    640,
+    648
+   ],
+   "squares": 62,
+   "by": 22.6,
+   "darker": 0,
+   "strongest12": 32,
+   "twelfth": 28.5,
+   "sixteenOrMore": 44,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 73,
+   "figure": 30.24,
+   "behind": 13.72,
+   "meanDifference": 16.52
+  },
+  {
+   "place": "D5 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    55,
+    4.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 8.19,
+   "heldAt": [
+    656,
+    664
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 0,
+   "twelfth": 0,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 7,
+   "figure": 13.45,
+   "behind": 13.45,
+   "meanDifference": 0
+  },
+  {
+   "place": "D5 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    55,
+    4.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 8.19,
+   "heldAt": [
+    672,
+    680
+   ],
+   "squares": 529,
+   "by": 29.3,
+   "darker": 0,
+   "strongest12": 74.3,
+   "twelfth": 69.1,
+   "sixteenOrMore": 404,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 455,
+   "figure": 47.5,
+   "behind": 15.81,
+   "meanDifference": 31.69
+  },
+  {
+   "place": "D5 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D5",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.2,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    55,
+    4.27
+   ],
+   "eye": [
+    55,
+    12.46
+   ],
+   "metres": 8.19,
+   "heldAt": [
+    688,
+    696
+   ],
+   "squares": 6,
+   "by": 17.9,
+   "darker": 0,
+   "strongest12": 12.8,
+   "twelfth": 4.5,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 17,
+   "figure": 19.38,
+   "behind": 11.62,
+   "meanDifference": 7.76
+  },
+  {
+   "place": "D10 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    16.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    712,
+    720
+   ],
+   "squares": 14,
+   "by": 13.4,
+   "darker": 0,
+   "strongest12": 13.5,
+   "twelfth": 12.8,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 55,
+   "figure": 11.5,
+   "behind": 8.39,
+   "meanDifference": 6.63
+  },
+  {
+   "place": "D10 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    16.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    728,
+    736
+   ],
+   "squares": 1676,
+   "by": 41.5,
+   "darker": 0,
+   "strongest12": 203.7,
+   "twelfth": 198.3,
+   "sixteenOrMore": 1384,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1663,
+   "figure": 52.56,
+   "behind": 11.7,
+   "meanDifference": 40.86
+  },
+  {
+   "place": "D10 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    16.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    744,
+    752
+   ],
+   "squares": 38,
+   "by": 21.1,
+   "darker": 0,
+   "strongest12": 28.6,
+   "twelfth": 22.2,
+   "sixteenOrMore": 31,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 58,
+   "figure": 23.87,
+   "behind": 7.84,
+   "meanDifference": 16.03
+  },
+  {
+   "place": "D10 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    19.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    760,
+    768
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 4.2,
+   "twelfth": 2.9,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 6,
+   "figure": 7.62,
+   "behind": 7.67,
+   "meanDifference": 0.07
+  },
+  {
+   "place": "D10 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    19.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    776,
+    784
+   ],
+   "squares": 415,
+   "by": 43.5,
+   "darker": 0,
+   "strongest12": 180,
+   "twelfth": 159.4,
+   "sixteenOrMore": 353,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 349,
+   "figure": 50.64,
+   "behind": 8.52,
+   "meanDifference": 42.13
+  },
+  {
+   "place": "D10 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D10",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    8.5,
+    19.27
+   ],
+   "eye": [
+    8.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    792,
+    800
+   ],
+   "squares": 6,
+   "by": 14.1,
+   "darker": 0,
+   "strongest12": 11.9,
+   "twelfth": 8.9,
+   "sixteenOrMore": 2,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 12,
+   "figure": 17.99,
+   "behind": 7.31,
+   "meanDifference": 10.68
+  },
+  {
+   "place": "D11 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    30,
+    16.27
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    816,
+    824
+   ],
+   "squares": 63,
+   "by": 38.5,
+   "darker": 63,
+   "strongest12": 84.7,
+   "twelfth": 71.8,
+   "sixteenOrMore": 53,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 75,
+   "figure": 13.38,
+   "behind": 43.97,
+   "meanDifference": 31.34
+  },
+  {
+   "place": "D11 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    30,
+    16.27
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    832,
+    840
+   ],
+   "squares": 1570,
+   "by": 41,
+   "darker": 17,
+   "strongest12": 198.7,
+   "twelfth": 190.7,
+   "sixteenOrMore": 1269,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1694,
+   "figure": 57.98,
+   "behind": 20.35,
+   "meanDifference": 38.27
+  },
+  {
+   "place": "D11 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    30,
+    16.27
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    848,
+    856
+   ],
+   "squares": 34,
+   "by": 24,
+   "darker": 21,
+   "strongest12": 33.7,
+   "twelfth": 27.7,
+   "sixteenOrMore": 27,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 36,
+   "figure": 35.66,
+   "behind": 42.49,
+   "meanDifference": 15.47
+  },
+  {
+   "place": "D11 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    27.95,
+    18.9
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 8.69,
+   "heldAt": [
+    864,
+    872
+   ],
+   "squares": 28,
+   "by": 23.1,
+   "darker": 27,
+   "strongest12": 31.9,
+   "twelfth": 18.9,
+   "sixteenOrMore": 21,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 32,
+   "figure": 16.64,
+   "behind": 34.91,
+   "meanDifference": 21.07
+  },
+  {
+   "place": "D11 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    27.95,
+    18.9
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 8.69,
+   "heldAt": [
+    880,
+    888
+   ],
+   "squares": 213,
+   "by": 37.6,
+   "darker": 5,
+   "strongest12": 177.6,
+   "twelfth": 128.6,
+   "sixteenOrMore": 165,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 168,
+   "figure": 82.37,
+   "behind": 41.62,
+   "meanDifference": 42.85
+  },
+  {
+   "place": "D11 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D11",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 20,
+   "placedBy": "the rules' sight from the eye: no place has a clear line over free floor",
+   "at": [
+    27.95,
+    18.9
+   ],
+   "eye": [
+    30,
+    10.46
+   ],
+   "metres": 8.69,
+   "heldAt": [
+    896,
+    904
+   ],
+   "squares": 8,
+   "by": 30.7,
+   "darker": 8,
+   "strongest12": 23.2,
+   "twelfth": 5.4,
+   "sixteenOrMore": 5,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 4,
+   "figure": 30.8,
+   "behind": 68.92,
+   "meanDifference": 38.12
+  },
+  {
+   "place": "D12 shut, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    920,
+    928
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 7.5,
+   "twelfth": 7.3,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 54,
+   "figure": 12.96,
+   "behind": 14.21,
+   "meanDifference": 4.62
+  },
+  {
+   "place": "D12 shut, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    936,
+    944
+   ],
+   "squares": 1400,
+   "by": 37.1,
+   "darker": 0,
+   "strongest12": 157.1,
+   "twelfth": 145.7,
+   "sixteenOrMore": 1116,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1650,
+   "figure": 59.06,
+   "behind": 26.97,
+   "meanDifference": 32.08
+  },
+  {
+   "place": "D12 shut, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    952,
+    960
+   ],
+   "squares": 31,
+   "by": 19.1,
+   "darker": 0,
+   "strongest12": 23.4,
+   "twelfth": 21.1,
+   "sixteenOrMore": 20,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 57,
+   "figure": 24.16,
+   "behind": 12.49,
+   "meanDifference": 11.66
+  },
+  {
+   "place": "D12 shut, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    968,
+    976
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 2.5,
+   "twelfth": 2.1,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 1,
+   "figure": 12.06,
+   "behind": 12.85,
+   "meanDifference": 0.79
+  },
+  {
+   "place": "D12 shut, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    984,
+    992
+   ],
+   "squares": 387,
+   "by": 46,
+   "darker": 0,
+   "strongest12": 176.3,
+   "twelfth": 168.6,
+   "sixteenOrMore": 332,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 398,
+   "figure": 59.81,
+   "behind": 16.74,
+   "meanDifference": 43.07
+  },
+  {
+   "place": "D12 shut, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "shut",
+   "degrees": [
+    0,
+    0
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    1000,
+    1008
+   ],
+   "squares": 4,
+   "by": 16,
+   "darker": 0,
+   "strongest12": 10.4,
+   "twelfth": 6.1,
+   "sixteenOrMore": 2,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "atTheLine": true,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 8,
+   "figure": 22.22,
+   "behind": 12.07,
+   "meanDifference": 10.16
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 3 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    1024,
+    1032
+   ],
+   "squares": 0,
+   "by": 0,
+   "darker": 0,
+   "strongest12": 9.4,
+   "twelfth": 9.1,
+   "sixteenOrMore": 0,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 277,
+   "figure": 9.64,
+   "behind": 13.78,
+   "meanDifference": 5.43
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 3 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    1040,
+    1048
+   ],
+   "squares": 1623,
+   "by": 41.9,
+   "darker": 0,
+   "strongest12": 182.3,
+   "twelfth": 174.8,
+   "sixteenOrMore": 1309,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 1975,
+   "figure": 63.57,
+   "behind": 27.74,
+   "meanDifference": 35.83
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 3 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 3,
+   "metresBehind": 3,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    16.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 5.81,
+   "heldAt": [
+    1056,
+    1064
+   ],
+   "squares": 60,
+   "by": 30.7,
+   "darker": 0,
+   "strongest12": 70.1,
+   "twelfth": 37.3,
+   "sixteenOrMore": 46,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 125,
+   "figure": 28.19,
+   "behind": 10.8,
+   "meanDifference": 17.39
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 6 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    1072,
+    1080
+   ],
+   "squares": 4,
+   "by": 25.6,
+   "darker": 0,
+   "strongest12": 14,
+   "twelfth": 8.1,
+   "sixteenOrMore": 4,
+   "madeOut": false,
+   "madeOutSecond": false,
+   "countsForStep8": false,
+   "dust": 0,
+   "itsSquares": 130,
+   "figure": 9.38,
+   "behind": 14.01,
+   "meanDifference": 5.09
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 6 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    1088,
+    1096
+   ],
+   "squares": 533,
+   "by": 44.5,
+   "darker": 0,
+   "strongest12": 176.5,
+   "twelfth": 167,
+   "sixteenOrMore": 442,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 569,
+   "figure": 57.33,
+   "behind": 18.56,
+   "meanDifference": 38.77
+  },
+  {
+   "place": "D12 standing at 90 and 90, from corridor, 6 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "corridor",
+   "eyeMetresInFront": 2.8,
+   "asked": 6,
+   "metresBehind": 6,
+   "degreesOff": 0,
+   "at": [
+    51.5,
+    19.27
+   ],
+   "eye": [
+    51.5,
+    10.46
+   ],
+   "metres": 8.81,
+   "heldAt": [
+    1104,
+    1112
+   ],
+   "squares": 24,
+   "by": 25.1,
+   "darker": 0,
+   "strongest12": 35.6,
+   "twelfth": 17.1,
+   "sixteenOrMore": 16,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 43,
+   "figure": 28.11,
+   "behind": 12.39,
+   "meanDifference": 15.71
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 3 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "antiq",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2.5,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    51.5,
+    10.77
+   ],
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "metres": 5.5,
+   "heldAt": [
+    1120,
+    1128
+   ],
+   "squares": 81,
+   "by": 23.2,
+   "darker": 81,
+   "strongest12": 40.9,
+   "twelfth": 35.7,
+   "sixteenOrMore": 56,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 297,
+   "figure": 11.77,
+   "behind": 23.04,
+   "meanDifference": 11.27
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 3 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "antiq",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2.5,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    51.5,
+    10.77
+   ],
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "metres": 5.5,
+   "heldAt": [
+    1136,
+    1144
+   ],
+   "squares": 2203,
+   "by": 43.4,
+   "darker": 27,
+   "strongest12": 181.5,
+   "twelfth": 176.9,
+   "sixteenOrMore": 1652,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 2500,
+   "figure": 72.74,
+   "behind": 35.46,
+   "meanDifference": 37.97
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 3 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "degrees": [
+    90,
+    90
+   ],
+   "eyeIn": "antiq",
+   "eyeMetresInFront": 3,
+   "asked": 3,
+   "metresBehind": 2.5,
+   "degreesOff": 0,
+   "placedBy": "the middle line, as far behind as the floor is free: no place at the distance asked",
+   "at": [
+    51.5,
+    10.77
+   ],
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "metres": 5.5,
+   "heldAt": [
+    1152,
+    1160
+   ],
+   "squares": 54,
+   "by": 29.5,
+   "darker": 37,
+   "strongest12": 58.6,
+   "twelfth": 36.6,
+   "sixteenOrMore": 42,
+   "madeOut": true,
+   "madeOutSecond": true,
+   "countsForStep8": true,
+   "dust": 0,
+   "itsSquares": 107,
+   "figure": 38.36,
+   "behind": 37.18,
+   "meanDifference": 13.79
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 6 m behind",
+   "who": "statue",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "asked": 6,
+   "eyeIn": "antiq",
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 6 m behind",
+   "who": "lamp",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "asked": 6,
+   "eyeIn": "antiq",
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  },
+  {
+   "place": "D12 standing at 90 and 90, from antiq, 6 m behind",
+   "who": "listener",
+   "door": "D12",
+   "leaves": "standing at 90 and 90",
+   "asked": 6,
+   "eyeIn": "antiq",
+   "eye": [
+    51.5,
+    16.27
+   ],
+   "eyeMetresInFront": 3,
+   "notTaken": "no free floor with room to stand and a line from the eye 6 m behind the leaves within 40 degrees of the middle line, nor on the middle line from 3 m"
+  }
+ ]
+}
