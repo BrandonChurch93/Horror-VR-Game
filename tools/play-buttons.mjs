@@ -59,6 +59,12 @@ const PARTS = [
   // that bangs in the Paintings gallery and its latch at J8, in the form of J7 and J12
   { id: 'J8-leaf', job: 'J8', prop: 'window_leaf', name: 'the east leaf of the window' },
   { id: 'J8-latch', job: 'J8', prop: 'window_latch', name: 'the latch of the window' },
+  // added Dec 16 (the lead's mails 501 and 507; play-74 and xr-45b on build cc2004d): the handset of the phone at J2 (the Staff
+  // room) and the reset and the dial of the control box at J3 (the Workshop), in the same form: 1 m in front of the part, and
+  // from the fault's own stand beside it (the weaker angle, kept in the row)
+  { id: 'J2-handset', job: 'J2', prop: 'phone_handset', name: 'the handset of the phone' },
+  { id: 'J3-reset', job: 'J3', prop: 'climate_reset', name: 'the reset of the control box' },
+  { id: 'J3-dial', job: 'J3', prop: 'climate_dial', name: 'the dial of the control box' },
 ];
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
@@ -200,7 +206,7 @@ export async function run(ctx, opt = {}) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
   const FIRST = { ...all.seeds.firstFault, J5: { ...all.seeds.firstFault.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
   const TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
-  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11', 'J7', 'J12', 'J8'];
+  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11', 'J7', 'J12', 'J8', 'J2', 'J3'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
   // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while
