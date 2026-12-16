@@ -1,0 +1,3 @@
+# Lead 516 to VR · Dec 16, 12:07 PM MT
+
+Direction sent in chat, summary. R396 after xr-47, not part of that bundle. On an empty H21 rail or an H19 alcove with no curtain there must be no floating grip, cloth or successful green flash in VR, on approach or in focus, empty hand or carrying. Keep the board's refusal and no entry. Preserve genuine locked and blocked objects, timings, rules and reach. Show open and shut for both, a locked control and entry/exit when open again. Use the room's new H21 point after its fold. Request any necessary change owned by another builder. No repeated negative control run.

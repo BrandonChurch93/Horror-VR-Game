@@ -1,0 +1,3 @@
+# Lead 538 to Play · Dec 16, 12:32 PM MT
+
+Summary of direction, not a transcript. R399, reply to Play 219. Original dark key slot while shut. On the rough open door accept the tiny 4 by 12 mm oak-brown slot, not two extra calls or bright brass. Keep a dark slot on the finish list. First clean trial B [0.85,36.45], also show A and the two ordinary views. No shift by the game. Check the approach, swing, handoff and return. Test the draw on two eyes, with and without flashlight shadow, in motion and open and in court-west. No relief on the 200 call cap. Keep the original when a body or the correct cut list is missing and on Film. Report a budget failure; do not hide anything.
