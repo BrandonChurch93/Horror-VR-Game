@@ -75669,1247 +75669,6 @@
   },
   {
    "kind": "leaves",
-   "id": "D3-corridor-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "statue",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       8.56
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       36.59,
-       8.56
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 1.71,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1760,
-       "pictures": 412
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 100,
-       "share": 0.0031,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 22.3,
-       "twelfth": 19.8,
-       "sixteenOrMore": 50,
-       "box": [
-        0.554,
-        0.733,
-        0.592,
-        0.867
-       ],
-       "meanDifference": 16.5,
-       "greatestDifference": 25,
-       "brightnessInFirst": 8.3,
-       "brightnessInSecond": 24.7
-      },
-      "itsBrightness": 8.3,
-      "behindIt": 24.7,
-      "fainter": {
-       "moreThan2": {
-        "squares": 943,
-        "meanDifference": 7.3,
-        "itsBrightness": 8.8,
-        "behindIt": 14.5,
-        "box": [
-         0.537,
-         0.311,
-         0.613,
-         0.874
-        ]
-       },
-       "moreThan8": {
-        "squares": 253,
-        "meanDifference": 11.8,
-        "itsBrightness": 9.2,
-        "behindIt": 19.2,
-        "box": [
-         0.537,
-         0.385,
-         0.608,
-         0.867
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-corridor-3m.png",
-       "out/play/leaves-D3-corridor-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 22.3,
-       "twelfth": 19.8,
-       "sixteenOrMore": 50,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 22.3,
-     "twelfth": 19.8,
-     "sixteenOrMore": 50,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-corridor-6m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
-   "result": "FAIL",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "5.25m": {
-      "creature": "statue",
-      "wanted": 5.25,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       37.03,
-       6.35
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       37.03,
-       6.35
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 5.25,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 3.92,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1761,
-       "pictures": 435
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 11,
-       "share": 0.0003,
-       "meanDifferenceOfAll": 0.1,
-       "strongest12": 27.6,
-       "twelfth": 11.5,
-       "sixteenOrMore": 9,
-       "box": [
-        0.567,
-        0.326,
-        0.583,
-        0.356
-       ],
-       "meanDifference": 29.1,
-       "greatestDifference": 53.7,
-       "brightnessInFirst": 41.2,
-       "brightnessInSecond": 12.1
-      },
-      "itsBrightness": 41.2,
-      "behindIt": 12.1,
-      "fainter": {
-       "moreThan2": {
-        "squares": 314,
-        "meanDifference": 6.8,
-        "itsBrightness": 10,
-        "behindIt": 13.3,
-        "box": [
-         0.55,
-         0.326,
-         0.596,
-         0.711
-        ]
-       },
-       "moreThan8": {
-        "squares": 49,
-        "meanDifference": 13.2,
-        "itsBrightness": 16.9,
-        "behindIt": 13.9,
-        "box": [
-         0.554,
-         0.326,
-         0.592,
-         0.593
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": false,
-      "pictures": [
-       "out/play/leaves-D3-corridor-5.25m.png",
-       "out/play/leaves-D3-corridor-5.25m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 27.6,
-       "twelfth": 11.5,
-       "sixteenOrMore": 9,
-       "answer": "FAIL",
-       "differsFromTheLine": false
-      },
-      "withTheLeavesLeftOutOfTheDrawing": {
-       "partsOfTheLeavesLeftOut": 2,
-       "squares": 12,
-       "meanDifference": 29.8,
-       "strongest12": 29.8,
-       "madeOut": true,
-       "pictures": [
-        "out/play/leaves-D3-corridor-5.25m-noleaves.png",
-        "out/play/leaves-D3-corridor-5.25m-noleaves-without.png"
-       ]
-      }
-     }
-    },
-    "second": {
-     "strongest12": 27.6,
-     "twelfth": 11.5,
-     "sixteenOrMore": 9,
-     "answer": "FAIL",
-     "differsFromTheLine": false
-    },
-    "theFarPlaceIsAskedAtMetres": 5.25,
-    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-corridor-lamplighter-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "lamp",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       8.56
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       36.59,
-       8.56
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 1.71,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1762,
-       "pictures": 470
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 304,
-       "share": 0.0094,
-       "meanDifferenceOfAll": 0.5,
-       "strongest12": 212.8,
-       "twelfth": 209.9,
-       "sixteenOrMore": 217,
-       "box": [
-        0.542,
-        0.452,
-        0.608,
-        0.867
-       ],
-       "meanDifference": 37.6,
-       "greatestDifference": 217.6,
-       "brightnessInFirst": 53.9,
-       "brightnessInSecond": 16.3
-      },
-      "itsBrightness": 53.9,
-      "behindIt": 16.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 645,
-        "meanDifference": 22.1,
-        "itsBrightness": 37.5,
-        "behindIt": 15.4,
-        "box": [
-         0.533,
-         0.452,
-         0.608,
-         0.874
-        ]
-       },
-       "moreThan8": {
-        "squares": 516,
-        "meanDifference": 26.4,
-        "itsBrightness": 41.5,
-        "behindIt": 15.1,
-        "box": [
-         0.542,
-         0.452,
-         0.608,
-         0.867
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-corridor-lamplighter-3m.png",
-       "out/play/leaves-D3-corridor-lamplighter-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 212.8,
-       "twelfth": 209.9,
-       "sixteenOrMore": 217,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 212.8,
-     "twelfth": 209.9,
-     "sixteenOrMore": 217,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-corridor-lamplighter-6m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "5.25m": {
-      "creature": "lamp",
-      "wanted": 5.25,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       37.03,
-       6.35
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       37.03,
-       6.35
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 5.25,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 3.92,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1763,
-       "pictures": 492
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 129,
-       "share": 0.004,
-       "meanDifferenceOfAll": 0.1,
-       "strongest12": 111.8,
-       "twelfth": 51.7,
-       "sixteenOrMore": 68,
-       "box": [
-        0.554,
-        0.474,
-        0.592,
-        0.711
-       ],
-       "meanDifference": 29,
-       "greatestDifference": 210.6,
-       "brightnessInFirst": 40.7,
-       "brightnessInSecond": 11.6
-      },
-      "itsBrightness": 40.7,
-      "behindIt": 11.6,
-      "fainter": {
-       "moreThan2": {
-        "squares": 219,
-        "meanDifference": 20.2,
-        "itsBrightness": 32.8,
-        "behindIt": 12.5,
-        "box": [
-         0.554,
-         0.474,
-         0.592,
-         0.711
-        ]
-       },
-       "moreThan8": {
-        "squares": 175,
-        "meanDifference": 24,
-        "itsBrightness": 36.1,
-        "behindIt": 12,
-        "box": [
-         0.554,
-         0.474,
-         0.592,
-         0.711
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-corridor-lamplighter-5.25m.png",
-       "out/play/leaves-D3-corridor-lamplighter-5.25m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 111.8,
-       "twelfth": 51.7,
-       "sixteenOrMore": 68,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 111.8,
-     "twelfth": 51.7,
-     "sixteenOrMore": 68,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "theFarPlaceIsAskedAtMetres": 5.25,
-    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-corridor-listener-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "listener",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       8.56
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       36.59,
-       8.56
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 1.71,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1764,
-       "pictures": 514
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 190,
-       "share": 0.0059,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 92.7,
-       "twelfth": 90,
-       "sixteenOrMore": 157,
-       "box": [
-        0.529,
-        0.659,
-        0.608,
-        0.844
-       ],
-       "meanDifference": 38,
-       "greatestDifference": 95.4,
-       "brightnessInFirst": 50.5,
-       "brightnessInSecond": 18.7
-      },
-      "itsBrightness": 50.5,
-      "behindIt": 18.7,
-      "fainter": {
-       "moreThan2": {
-        "squares": 414,
-        "meanDifference": 20.4,
-        "itsBrightness": 35.2,
-        "behindIt": 20.1,
-        "box": [
-         0.525,
-         0.652,
-         0.629,
-         0.926
-        ]
-       },
-       "moreThan8": {
-        "squares": 235,
-        "meanDifference": 32.5,
-        "itsBrightness": 45.2,
-        "behindIt": 18.5,
-        "box": [
-         0.525,
-         0.652,
-         0.621,
-         0.859
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-corridor-listener-3m.png",
-       "out/play/leaves-D3-corridor-listener-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 92.7,
-       "twelfth": 90,
-       "sixteenOrMore": 157,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 92.7,
-     "twelfth": 90,
-     "sixteenOrMore": 157,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-corridor-listener-6m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "corridor",
-    "playerIn": "corridor",
-    "creatureIn": "workshop",
-    "playerPutAt": [
-     36,
-     11.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.13
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "5.25m": {
-      "creature": "listener",
-      "wanted": 5.25,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       37.03,
-       6.35
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       11.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": 0,
-      "drawnAt": [
-       37.03,
-       6.35
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 5.25,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.23,
-       "metresFromTheirPlaneToIt": 3.92,
-       "theLineToItCrossesTheirPlane": 0.25,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1765,
-       "pictures": 536
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 60,
-       "share": 0.0019,
-       "meanDifferenceOfAll": 0.1,
-       "strongest12": 77.6,
-       "twelfth": 61.4,
-       "sixteenOrMore": 32,
-       "box": [
-        0.55,
-        0.585,
-        0.596,
-        0.689
-       ],
-       "meanDifference": 31.3,
-       "greatestDifference": 99.2,
-       "brightnessInFirst": 41.7,
-       "brightnessInSecond": 10.3
-      },
-      "itsBrightness": 41.7,
-      "behindIt": 10.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 134,
-        "meanDifference": 18,
-        "itsBrightness": 28.5,
-        "behindIt": 10.6,
-        "box": [
-         0.546,
-         0.578,
-         0.604,
-         0.726
-        ]
-       },
-       "moreThan8": {
-        "squares": 96,
-        "meanDifference": 23.3,
-        "itsBrightness": 33.7,
-        "behindIt": 10.4,
-        "box": [
-         0.546,
-         0.585,
-         0.6,
-         0.719
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-corridor-listener-5.25m.png",
-       "out/play/leaves-D3-corridor-listener-5.25m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 77.6,
-       "twelfth": 61.4,
-       "sixteenOrMore": 32,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 77.6,
-     "twelfth": 61.4,
-     "sixteenOrMore": 32,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "theFarPlaceIsAskedAtMetres": 5.25,
-    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
    "id": "D4-corridor-3m",
    "setting": "desktop",
    "what": "D4, the fire door between the Service corridor and the Staff room, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
@@ -84282,618 +83041,6 @@
   },
   {
    "kind": "leaves",
-   "id": "D3-room-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "room",
-    "playerIn": "workshop",
-    "creatureIn": "corridor",
-    "playerPutAt": [
-     36,
-     8.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.18
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "statue",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       11.44
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       8.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": -3.142,
-      "drawnAt": [
-       36.59,
-       11.44
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.77,
-       "metresFromTheirPlaneToIt": 1.17,
-       "theLineToItCrossesTheirPlane": 0.35,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1760,
-       "pictures": 268
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 421,
-       "share": 0.013,
-       "meanDifferenceOfAll": 0.4,
-       "strongest12": 41.5,
-       "twelfth": 39.4,
-       "sixteenOrMore": 322,
-       "box": [
-        0.388,
-        0.526,
-        0.463,
-        0.874
-       ],
-       "meanDifference": 22.7,
-       "greatestDifference": 44.7,
-       "brightnessInFirst": 11.6,
-       "brightnessInSecond": 34.3
-      },
-      "itsBrightness": 11.6,
-      "behindIt": 34.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 935,
-        "meanDifference": 14.2,
-        "itsBrightness": 10.8,
-        "behindIt": 25,
-        "box": [
-         0.388,
-         0.363,
-         0.463,
-         0.874
-        ]
-       },
-       "moreThan8": {
-        "squares": 538,
-        "meanDifference": 19.8,
-        "itsBrightness": 11.6,
-        "behindIt": 31.5,
-        "box": [
-         0.388,
-         0.4,
-         0.463,
-         0.874
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-room-3m.png",
-       "out/play/leaves-D3-room-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 41.5,
-       "twelfth": 39.4,
-       "sixteenOrMore": 322,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 41.5,
-     "twelfth": 39.4,
-     "sixteenOrMore": 322,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-room-lamplighter-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "room",
-    "playerIn": "workshop",
-    "creatureIn": "corridor",
-    "playerPutAt": [
-     36,
-     8.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.18
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "lamp",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       11.44
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       8.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": -3.142,
-      "drawnAt": [
-       36.59,
-       11.44
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.77,
-       "metresFromTheirPlaneToIt": 1.17,
-       "theLineToItCrossesTheirPlane": 0.35,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1761,
-       "pictures": 290
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 396,
-       "share": 0.0122,
-       "meanDifferenceOfAll": 0.4,
-       "strongest12": 204.4,
-       "twelfth": 200.5,
-       "sixteenOrMore": 253,
-       "box": [
-        0.392,
-        0.452,
-        0.458,
-        0.852
-       ],
-       "meanDifference": 30.3,
-       "greatestDifference": 206.6,
-       "brightnessInFirst": 43.8,
-       "brightnessInSecond": 34.4
-      },
-      "itsBrightness": 43.8,
-      "behindIt": 34.4,
-      "fainter": {
-       "moreThan2": {
-        "squares": 624,
-        "meanDifference": 21.6,
-        "itsBrightness": 39.2,
-        "behindIt": 32.7,
-        "box": [
-         0.388,
-         0.452,
-         0.463,
-         0.867
-        ]
-       },
-       "moreThan8": {
-        "squares": 475,
-        "meanDifference": 27,
-        "itsBrightness": 41.7,
-        "behindIt": 33.7,
-        "box": [
-         0.392,
-         0.452,
-         0.458,
-         0.859
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-room-lamplighter-3m.png",
-       "out/play/leaves-D3-room-lamplighter-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 204.4,
-       "twelfth": 200.5,
-       "sixteenOrMore": 253,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 204.4,
-     "twelfth": 200.5,
-     "sixteenOrMore": 253,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "D3-room-listener-3m",
-   "setting": "desktop",
-   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 3 m from the player behind the leaves, facing the player: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "door": "D3",
-    "between": [
-     "Service corridor",
-     "Workshop"
-    ],
-    "side": "room",
-    "playerIn": "workshop",
-    "creatureIn": "corridor",
-    "playerPutAt": [
-     36,
-     8.5
-    ],
-    "facing": [
-     36,
-     10
-    ],
-    "seed": 193,
-    "theNight": {
-     "firstFault": "J10",
-     "breaksAt": 26.75,
-     "forAPlayerAt": "the Plant room breaker (J1)",
-     "theFirstCreatureWakesAt": 30,
-     "itIs": "listener"
-    },
-    "theNightsTimeIsHeldAt": {
-     "theChecksClockFrom": 5,
-     "wanted": 27.5,
-     "t": 27.75,
-     "pictures": 90,
-     "quarterSecondsMore": 1,
-     "faultsBroken": [
-      "J10 at 26.75"
-     ],
-     "fireDoors": true,
-     "leaves": [
-      "D1 0/0",
-      "D2 0/0",
-      "D3 0/0",
-      "D4 0/0",
-      "D5 0/0",
-      "D10 0/0",
-      "D11 0/0",
-      "D12 0/0"
-     ]
-    },
-    "thisDoorsInstant": {
-     "doorOnTheList": 3,
-     "theNightsTime": 28.25,
-     "secondsIntoThatStep": 0.05,
-     "clockBroughtOnBy": 0.18
-    },
-    "stoodBy": "window.__game.stand",
-    "at": {
-     "3m": {
-      "creature": "listener",
-      "wanted": 3,
-      "degreesFromTheMiddle": 11.3,
-      "through": "the east leaf, 0.3 m from the door's middle",
-      "place": [
-       36.59,
-       11.44
-      ],
-      "stood": true,
-      "t": 28.25,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": null,
-      "flashlight": false,
-      "playersRoomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false,
-       "fireDoors": true
-      },
-      "faultsBroken": [
-       "J10"
-      ],
-      "player": [
-       36,
-       8.5
-      ],
-      "metresFromWhereThePlayerWasPut": 0,
-      "viewYaw": -3.142,
-      "drawnAt": [
-       36.59,
-       11.44
-      ],
-      "drawn": true,
-      "theRulesHaveItAwake": false,
-      "anyCreatureAwake": false,
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "theLeaves": {
-       "shown": true,
-       "degrees": [
-        0,
-        0
-       ],
-       "push": 0,
-       "planeAt": 10.27,
-       "metresFromThePlayerToTheirPlane": 1.77,
-       "metresFromTheirPlaneToIt": 1.17,
-       "theLineToItCrossesTheirPlane": 0.35,
-       "halfTheOpening": 0.7
-      },
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 1762,
-       "pictures": 312
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 249,
-       "share": 0.0077,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 79.9,
-       "twelfth": 73.9,
-       "sixteenOrMore": 202,
-       "box": [
-        0.379,
-        0.659,
-        0.463,
-        0.919
-       ],
-       "meanDifference": 29.4,
-       "greatestDifference": 87.2,
-       "brightnessInFirst": 37.5,
-       "brightnessInSecond": 37.8
-      },
-      "itsBrightness": 37.5,
-      "behindIt": 37.8,
-      "fainter": {
-       "moreThan2": {
-        "squares": 466,
-        "meanDifference": 18.6,
-        "itsBrightness": 32.1,
-        "behindIt": 34.6,
-        "box": [
-         0.375,
-         0.659,
-         0.483,
-         0.933
-        ]
-       },
-       "moreThan8": {
-        "squares": 308,
-        "meanDifference": 25.7,
-        "itsBrightness": 35.5,
-        "behindIt": 37.5,
-        "box": [
-         0.375,
-         0.659,
-         0.479,
-         0.926
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "madeOut": true,
-      "pictures": [
-       "out/play/leaves-D3-room-listener-3m.png",
-       "out/play/leaves-D3-room-listener-3m-without.png"
-      ],
-      "fair": true,
-      "second": {
-       "strongest12": 79.9,
-       "twelfth": 73.9,
-       "sixteenOrMore": 202,
-       "answer": "PASS",
-       "differsFromTheLine": false
-      }
-     }
-    },
-    "second": {
-     "strongest12": 79.9,
-     "twelfth": 73.9,
-     "sixteenOrMore": 202,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
    "id": "D4-room-3m",
    "setting": "desktop",
    "what": "D4, the fire door between the Service corridor and the Staff room, shut by the fire panel fault (J10): the player in the Staff room 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
@@ -87949,18 +86096,6 @@
      "answer": "PASS",
      "differsFromTheLine": false
     }
-   },
-   "commit": "9ba698e"
-  },
-  {
-   "kind": "leaves",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 2
    },
    "commit": "9ba698e"
   },
@@ -174685,6 +172820,1871 @@
     "tries": 1
    },
    "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "statue",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       8.56
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       36.59,
+       8.56
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 1.71,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1760,
+       "pictures": 124
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 100,
+       "share": 0.0031,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 22.3,
+       "twelfth": 19.8,
+       "sixteenOrMore": 50,
+       "box": [
+        0.554,
+        0.733,
+        0.592,
+        0.867
+       ],
+       "meanDifference": 16.5,
+       "greatestDifference": 25,
+       "brightnessInFirst": 8.3,
+       "brightnessInSecond": 24.7
+      },
+      "itsBrightness": 8.3,
+      "behindIt": 24.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 943,
+        "meanDifference": 7.3,
+        "itsBrightness": 8.8,
+        "behindIt": 14.5,
+        "box": [
+         0.537,
+         0.311,
+         0.613,
+         0.874
+        ]
+       },
+       "moreThan8": {
+        "squares": 253,
+        "meanDifference": 11.8,
+        "itsBrightness": 9.2,
+        "behindIt": 19.2,
+        "box": [
+         0.537,
+         0.385,
+         0.608,
+         0.867
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-corridor-3m.png",
+       "out/play/leaves-D3-corridor-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 22.3,
+       "twelfth": 19.8,
+       "sixteenOrMore": 50,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 22.3,
+     "twelfth": 19.8,
+     "sixteenOrMore": 50,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-6m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
+   "result": "FAIL",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "5.25m": {
+      "creature": "statue",
+      "wanted": 5.25,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       37.03,
+       6.35
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       37.03,
+       6.35
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 5.25,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 3.92,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1761,
+       "pictures": 148
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 11,
+       "share": 0.0003,
+       "meanDifferenceOfAll": 0.1,
+       "strongest12": 27.6,
+       "twelfth": 11.5,
+       "sixteenOrMore": 9,
+       "box": [
+        0.567,
+        0.326,
+        0.583,
+        0.356
+       ],
+       "meanDifference": 29.1,
+       "greatestDifference": 53.7,
+       "brightnessInFirst": 41.2,
+       "brightnessInSecond": 12.1
+      },
+      "itsBrightness": 41.2,
+      "behindIt": 12.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 314,
+        "meanDifference": 6.8,
+        "itsBrightness": 10,
+        "behindIt": 13.3,
+        "box": [
+         0.55,
+         0.326,
+         0.596,
+         0.711
+        ]
+       },
+       "moreThan8": {
+        "squares": 49,
+        "meanDifference": 13.2,
+        "itsBrightness": 16.9,
+        "behindIt": 13.9,
+        "box": [
+         0.554,
+         0.326,
+         0.592,
+         0.593
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": false,
+      "pictures": [
+       "out/play/leaves-D3-corridor-5.25m.png",
+       "out/play/leaves-D3-corridor-5.25m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 27.6,
+       "twelfth": 11.5,
+       "sixteenOrMore": 9,
+       "answer": "FAIL",
+       "differsFromTheLine": false
+      },
+      "withTheLeavesLeftOutOfTheDrawing": {
+       "partsOfTheLeavesLeftOut": 2,
+       "squares": 12,
+       "meanDifference": 29.8,
+       "strongest12": 29.8,
+       "madeOut": true,
+       "pictures": [
+        "out/play/leaves-D3-corridor-5.25m-noleaves.png",
+        "out/play/leaves-D3-corridor-5.25m-noleaves-without.png"
+       ]
+      }
+     }
+    },
+    "second": {
+     "strongest12": 27.6,
+     "twelfth": 11.5,
+     "sixteenOrMore": 9,
+     "answer": "FAIL",
+     "differsFromTheLine": false
+    },
+    "theFarPlaceIsAskedAtMetres": 5.25,
+    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-lamplighter-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "lamp",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       8.56
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       36.59,
+       8.56
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 1.71,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1762,
+       "pictures": 184
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 304,
+       "share": 0.0094,
+       "meanDifferenceOfAll": 0.5,
+       "strongest12": 212.8,
+       "twelfth": 209.9,
+       "sixteenOrMore": 217,
+       "box": [
+        0.542,
+        0.452,
+        0.608,
+        0.867
+       ],
+       "meanDifference": 37.6,
+       "greatestDifference": 217.6,
+       "brightnessInFirst": 53.9,
+       "brightnessInSecond": 16.3
+      },
+      "itsBrightness": 53.9,
+      "behindIt": 16.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 645,
+        "meanDifference": 22.1,
+        "itsBrightness": 37.5,
+        "behindIt": 15.4,
+        "box": [
+         0.533,
+         0.452,
+         0.608,
+         0.874
+        ]
+       },
+       "moreThan8": {
+        "squares": 516,
+        "meanDifference": 26.4,
+        "itsBrightness": 41.5,
+        "behindIt": 15.1,
+        "box": [
+         0.542,
+         0.452,
+         0.608,
+         0.867
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-corridor-lamplighter-3m.png",
+       "out/play/leaves-D3-corridor-lamplighter-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 212.8,
+       "twelfth": 209.9,
+       "sixteenOrMore": 217,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 212.8,
+     "twelfth": 209.9,
+     "sixteenOrMore": 217,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-lamplighter-6m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "5.25m": {
+      "creature": "lamp",
+      "wanted": 5.25,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       37.03,
+       6.35
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       37.03,
+       6.35
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 5.25,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 3.92,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1763,
+       "pictures": 206
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 129,
+       "share": 0.004,
+       "meanDifferenceOfAll": 0.1,
+       "strongest12": 111.9,
+       "twelfth": 51.7,
+       "sixteenOrMore": 68,
+       "box": [
+        0.554,
+        0.474,
+        0.592,
+        0.711
+       ],
+       "meanDifference": 29,
+       "greatestDifference": 210.6,
+       "brightnessInFirst": 40.7,
+       "brightnessInSecond": 11.6
+      },
+      "itsBrightness": 40.7,
+      "behindIt": 11.6,
+      "fainter": {
+       "moreThan2": {
+        "squares": 219,
+        "meanDifference": 20.2,
+        "itsBrightness": 32.8,
+        "behindIt": 12.5,
+        "box": [
+         0.554,
+         0.474,
+         0.592,
+         0.711
+        ]
+       },
+       "moreThan8": {
+        "squares": 175,
+        "meanDifference": 24,
+        "itsBrightness": 36.1,
+        "behindIt": 12,
+        "box": [
+         0.554,
+         0.474,
+         0.592,
+         0.711
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-corridor-lamplighter-5.25m.png",
+       "out/play/leaves-D3-corridor-lamplighter-5.25m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 111.9,
+       "twelfth": 51.7,
+       "sixteenOrMore": 68,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 111.9,
+     "twelfth": 51.7,
+     "sixteenOrMore": 68,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "theFarPlaceIsAskedAtMetres": 5.25,
+    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-listener-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "listener",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       8.56
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       36.59,
+       8.56
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 1.71,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1764,
+       "pictures": 228
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 190,
+       "share": 0.0059,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 92.7,
+       "twelfth": 90,
+       "sixteenOrMore": 157,
+       "box": [
+        0.529,
+        0.659,
+        0.608,
+        0.844
+       ],
+       "meanDifference": 38,
+       "greatestDifference": 95.4,
+       "brightnessInFirst": 50.5,
+       "brightnessInSecond": 18.7
+      },
+      "itsBrightness": 50.5,
+      "behindIt": 18.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 414,
+        "meanDifference": 20.4,
+        "itsBrightness": 35.2,
+        "behindIt": 20.1,
+        "box": [
+         0.525,
+         0.652,
+         0.629,
+         0.926
+        ]
+       },
+       "moreThan8": {
+        "squares": 235,
+        "meanDifference": 32.5,
+        "itsBrightness": 45.2,
+        "behindIt": 18.5,
+        "box": [
+         0.525,
+         0.652,
+         0.621,
+         0.859
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-corridor-listener-3m.png",
+       "out/play/leaves-D3-corridor-listener-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 92.7,
+       "twelfth": 90,
+       "sixteenOrMore": 157,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 92.7,
+     "twelfth": 90,
+     "sixteenOrMore": 157,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-corridor-listener-6m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Service corridor 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 5.25 m from the player behind the leaves, the farthest place behind this door (the map holds no free place at 6 m; the lead, Dec 15, mail 441), facing the player: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "corridor",
+    "playerIn": "corridor",
+    "creatureIn": "workshop",
+    "playerPutAt": [
+     36,
+     11.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "5.25m": {
+      "creature": "listener",
+      "wanted": 5.25,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       37.03,
+       6.35
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       11.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": 0,
+      "drawnAt": [
+       37.03,
+       6.35
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 5.25,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.23,
+       "metresFromTheirPlaneToIt": 3.92,
+       "theLineToItCrossesTheirPlane": 0.25,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1765,
+       "pictures": 250
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 60,
+       "share": 0.0019,
+       "meanDifferenceOfAll": 0.1,
+       "strongest12": 77.6,
+       "twelfth": 61.4,
+       "sixteenOrMore": 32,
+       "box": [
+        0.55,
+        0.585,
+        0.596,
+        0.689
+       ],
+       "meanDifference": 31.3,
+       "greatestDifference": 99.2,
+       "brightnessInFirst": 41.7,
+       "brightnessInSecond": 10.3
+      },
+      "itsBrightness": 41.7,
+      "behindIt": 10.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 134,
+        "meanDifference": 18,
+        "itsBrightness": 28.5,
+        "behindIt": 10.6,
+        "box": [
+         0.546,
+         0.578,
+         0.604,
+         0.726
+        ]
+       },
+       "moreThan8": {
+        "squares": 96,
+        "meanDifference": 23.3,
+        "itsBrightness": 33.7,
+        "behindIt": 10.4,
+        "box": [
+         0.546,
+         0.585,
+         0.6,
+         0.719
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-corridor-listener-5.25m.png",
+       "out/play/leaves-D3-corridor-listener-5.25m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 77.6,
+       "twelfth": 61.4,
+       "sixteenOrMore": 32,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 77.6,
+     "twelfth": 61.4,
+     "sixteenOrMore": 32,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "theFarPlaceIsAskedAtMetres": 5.25,
+    "not6m": "see the run of this kind: whyNot6mBehindD3AndD4"
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-room-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Statue stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "room",
+    "playerIn": "workshop",
+    "creatureIn": "corridor",
+    "playerPutAt": [
+     36,
+     8.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "statue",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       11.44
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       8.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": -3.142,
+      "drawnAt": [
+       36.59,
+       11.44
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.77,
+       "metresFromTheirPlaneToIt": 1.17,
+       "theLineToItCrossesTheirPlane": 0.35,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1760,
+       "pictures": 126
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 421,
+       "share": 0.013,
+       "meanDifferenceOfAll": 0.4,
+       "strongest12": 41.5,
+       "twelfth": 39.4,
+       "sixteenOrMore": 322,
+       "box": [
+        0.388,
+        0.526,
+        0.463,
+        0.874
+       ],
+       "meanDifference": 22.7,
+       "greatestDifference": 44.7,
+       "brightnessInFirst": 11.6,
+       "brightnessInSecond": 34.3
+      },
+      "itsBrightness": 11.6,
+      "behindIt": 34.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 935,
+        "meanDifference": 14.2,
+        "itsBrightness": 10.8,
+        "behindIt": 25,
+        "box": [
+         0.388,
+         0.363,
+         0.463,
+         0.874
+        ]
+       },
+       "moreThan8": {
+        "squares": 538,
+        "meanDifference": 19.8,
+        "itsBrightness": 11.6,
+        "behindIt": 31.5,
+        "box": [
+         0.388,
+         0.4,
+         0.463,
+         0.874
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-room-3m.png",
+       "out/play/leaves-D3-room-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 41.5,
+       "twelfth": 39.4,
+       "sixteenOrMore": 322,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 41.5,
+     "twelfth": 39.4,
+     "sixteenOrMore": 322,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-room-lamplighter-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Lamplighter stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "room",
+    "playerIn": "workshop",
+    "creatureIn": "corridor",
+    "playerPutAt": [
+     36,
+     8.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "lamp",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       11.44
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       8.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": -3.142,
+      "drawnAt": [
+       36.59,
+       11.44
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.77,
+       "metresFromTheirPlaneToIt": 1.17,
+       "theLineToItCrossesTheirPlane": 0.35,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1761,
+       "pictures": 148
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 396,
+       "share": 0.0122,
+       "meanDifferenceOfAll": 0.4,
+       "strongest12": 204.4,
+       "twelfth": 200.5,
+       "sixteenOrMore": 253,
+       "box": [
+        0.392,
+        0.452,
+        0.458,
+        0.852
+       ],
+       "meanDifference": 30.3,
+       "greatestDifference": 206.6,
+       "brightnessInFirst": 43.8,
+       "brightnessInSecond": 34.4
+      },
+      "itsBrightness": 43.8,
+      "behindIt": 34.4,
+      "fainter": {
+       "moreThan2": {
+        "squares": 624,
+        "meanDifference": 21.6,
+        "itsBrightness": 39.2,
+        "behindIt": 32.7,
+        "box": [
+         0.388,
+         0.452,
+         0.463,
+         0.867
+        ]
+       },
+       "moreThan8": {
+        "squares": 475,
+        "meanDifference": 27,
+        "itsBrightness": 41.7,
+        "behindIt": 33.7,
+        "box": [
+         0.392,
+         0.452,
+         0.458,
+         0.859
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-room-lamplighter-3m.png",
+       "out/play/leaves-D3-room-lamplighter-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 204.4,
+       "twelfth": 200.5,
+       "sixteenOrMore": 253,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 204.4,
+     "twelfth": 200.5,
+     "sixteenOrMore": 253,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "D3-room-listener-3m",
+   "setting": "desktop",
+   "what": "D3, the fire door between the Service corridor and the Workshop, shut by the fire panel fault (J10): the player in the Workshop 1.5 m in front of the shut glazed leaves, flashlight off, both rooms dark, the Listener stood 3 m from the player behind the leaves, facing the player: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "door": "D3",
+    "between": [
+     "Service corridor",
+     "Workshop"
+    ],
+    "side": "room",
+    "playerIn": "workshop",
+    "creatureIn": "corridor",
+    "playerPutAt": [
+     36,
+     8.5
+    ],
+    "facing": [
+     36,
+     10
+    ],
+    "seed": 193,
+    "theNight": {
+     "firstFault": "J10",
+     "breaksAt": 26.75,
+     "forAPlayerAt": "the Plant room breaker (J1)",
+     "theFirstCreatureWakesAt": 30,
+     "itIs": "listener"
+    },
+    "theNightsTimeIsHeldAt": {
+     "theChecksClockFrom": 5,
+     "wanted": 27.5,
+     "t": 27.75,
+     "pictures": 90,
+     "quarterSecondsMore": 1,
+     "faultsBroken": [
+      "J10 at 26.75"
+     ],
+     "fireDoors": true,
+     "leaves": [
+      "D1 0/0",
+      "D2 0/0",
+      "D3 0/0",
+      "D4 0/0",
+      "D5 0/0",
+      "D10 0/0",
+      "D11 0/0",
+      "D12 0/0"
+     ]
+    },
+    "thisDoorsInstant": {
+     "doorOnTheList": 3,
+     "theNightsTime": 28.25,
+     "secondsIntoThatStep": 0.05,
+     "clockBroughtOnBy": 0.55
+    },
+    "stoodBy": "window.__game.stand",
+    "at": {
+     "3m": {
+      "creature": "listener",
+      "wanted": 3,
+      "degreesFromTheMiddle": 11.3,
+      "through": "the east leaf, 0.3 m from the door's middle",
+      "place": [
+       36.59,
+       11.44
+      ],
+      "stood": true,
+      "t": 28.25,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": null,
+      "flashlight": false,
+      "playersRoomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false,
+       "fireDoors": true
+      },
+      "faultsBroken": [
+       "J10"
+      ],
+      "player": [
+       36,
+       8.5
+      ],
+      "metresFromWhereThePlayerWasPut": 0,
+      "viewYaw": -3.142,
+      "drawnAt": [
+       36.59,
+       11.44
+      ],
+      "drawn": true,
+      "theRulesHaveItAwake": false,
+      "anyCreatureAwake": false,
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "theLeaves": {
+       "shown": true,
+       "degrees": [
+        0,
+        0
+       ],
+       "push": 0,
+       "planeAt": 10.27,
+       "metresFromThePlayerToTheirPlane": 1.77,
+       "metresFromTheirPlaneToIt": 1.17,
+       "theLineToItCrossesTheirPlane": 0.35,
+       "halfTheOpening": 0.7
+      },
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 1762,
+       "pictures": 170
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 249,
+       "share": 0.0077,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 79.9,
+       "twelfth": 73.9,
+       "sixteenOrMore": 202,
+       "box": [
+        0.379,
+        0.659,
+        0.463,
+        0.919
+       ],
+       "meanDifference": 29.4,
+       "greatestDifference": 87.2,
+       "brightnessInFirst": 37.5,
+       "brightnessInSecond": 37.8
+      },
+      "itsBrightness": 37.5,
+      "behindIt": 37.8,
+      "fainter": {
+       "moreThan2": {
+        "squares": 466,
+        "meanDifference": 18.6,
+        "itsBrightness": 32.1,
+        "behindIt": 34.6,
+        "box": [
+         0.375,
+         0.659,
+         0.483,
+         0.933
+        ]
+       },
+       "moreThan8": {
+        "squares": 308,
+        "meanDifference": 25.7,
+        "itsBrightness": 35.5,
+        "behindIt": 37.5,
+        "box": [
+         0.375,
+         0.659,
+         0.479,
+         0.926
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "madeOut": true,
+      "pictures": [
+       "out/play/leaves-D3-room-listener-3m.png",
+       "out/play/leaves-D3-room-listener-3m-without.png"
+      ],
+      "fair": true,
+      "second": {
+       "strongest12": 79.9,
+       "twelfth": 73.9,
+       "sixteenOrMore": 202,
+       "answer": "PASS",
+       "differsFromTheLine": false
+      }
+     }
+    },
+    "second": {
+     "strongest12": 79.9,
+     "twelfth": 73.9,
+     "sixteenOrMore": 202,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "027ecce"
+  },
+  {
+   "kind": "leaves",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "027ecce"
   }
  ],
  "run": {
@@ -175822,11 +175822,12 @@
    "measure": "mine, not the kit's, the same as in the kind hidesee: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more.",
    "rule": "the lead, Dec 14 (mails 237, 238): a stand-in behind a shut glazed leaf is in view and must be made out. The line at 3 m from the player is the one to cure in the rough pass; the line at 6 m is recorded.",
    "whyNot6mBehindD3AndD4": "Behind D3 and D4 the far place is asked at 5.25 m, not at 6 m (the lead, Dec 15, mail 441, point 2): by the map there is no place 6 m from the player behind the leaves of these two doors that is free floor with a clear walk from the player (through the east leaf and the west leaf, 0.3, 0.25 and 0.35 m from the door's middle, tried); 5.25 m is the distance ruled, the farthest quarter of a metre the place gives (by the map a place at 5.35 m behind them is free floor too, one at 5.5 m is not). The rows of that far place keep their names, which end in 6m, and their words carry the true distance.",
-   "commit": "9ba698e",
+   "commit": "027ecce",
    "pass": 69,
    "fail": 4,
    "notTested": 0,
-   "notCounted": 0
+   "notCounted": 0,
+   "inPart": true
   },
   "leaves@quest": {
    "setting": "quest",
