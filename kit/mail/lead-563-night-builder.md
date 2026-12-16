@@ -1,0 +1,3 @@
+# Lead 563 to Night · Dec 16, 12:59 PM MT
+
+Summary, not a transcript. Sent both R402 keyboard audits. On cbc65a5c with the 17 non-overlapping runtime and test paths from play-75, the room wheel alone passed 12 of 12 checks in each setting. In a forced early J4 on seed 2 there were 24 quarters of work, a deliberate four-quarter pause and exactly 23 intermediate held lines. Desktop down, up, retake and fix: 14.75, 17.75, 18.75, 21.75 s. Quest graphics: 13.75, 16.75, 17.75, 20.75 s. Six seconds worked; the prompt clears. Keep the earlier sampling failure too. Not XR, speed or a balanced night. No merge or priority change.

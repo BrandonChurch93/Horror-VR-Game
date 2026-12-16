@@ -50,6 +50,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   const trail = night.C.map((c) => { const [x, z] = nodePlace(c.node); return { x, z, budget: c.budget ?? 0 }; });
   const wakeAt = night.C.map((c) => map.creatures.find((m) => m.id === c.id).wake);
   const listeners = [], inputs = [], story = [];
+  let workWas = [];             // the count of the work on each fault (night.jobs: prog) before the last step of the rules
   let sub = 0, sounds = [], told = [], stingSeen = [-1, -1, -1], hourSeen = 0, crouched = false;
   body.start(); source.start?.(seed);
 
@@ -108,6 +109,7 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   function rulesStep() {
     const h = body.human();
     inputs.push(h);
+    workWas = night.jobs.map((j) => j.prog);
     night.tick(h);
     night.C.forEach((c, i) => {
       const p = places[i], q = ruled[i], f = trail[i], [x, z] = night.posOf(c), [nx, nz] = nodePlace(c.node);
@@ -150,8 +152,10 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
   // where creature i is drawn, `alpha` of the way through the current body step. A creature that has just woken comes from
   // where the map says it waited to where the rules have it, in stage.wakeStep seconds.
   const ease = (u) => u * u * (3 - 2 * u);
+  // how far a picture is between the last two steps of the rules (0 to 1), `alpha` of the way through the current body step
+  const between = (alpha) => Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
   function creature(i, alpha, from = places) {
-    const c = night.C[i], p = from[i], w = wakeAt[i], k = Math.min(1, (((sub + BODY_PER_RULE - 1) % BODY_PER_RULE) + alpha) / BODY_PER_RULE);
+    const c = night.C[i], p = from[i], w = wakeAt[i], k = between(alpha);
     if (!c.awake) return { id: c.id, awake: false, mode: c.mode, lit: c.lit, x: w.x, z: w.y, vx: 0, vz: 0, up: 1, heard: -1 };
     const e0 = ease(p.b0), e1 = ease(p.b1);
     const x0 = w.x + (p.x0 - w.x) * e0, z0 = w.y + (p.z0 - w.y) * e0, x1 = w.x + (p.x1 - w.x) * e1, z1 = w.y + (p.z1 - w.y) * e1;
@@ -186,8 +190,15 @@ export function openSession({ sim, nav, map, rules, seed, body, source, brain = 
     };
   }
 
+  // The work on fault j (one of night.jobs) as a picture has it, in the rules' seconds: the rules count it a quarter second at a
+  // time, and a picture between two of their steps has it between the count before the last step and the count after it, as a
+  // creature is drawn between the two places the rules had it at. With no alpha: the count as it stands. A picture only: the
+  // count is the rules' own (j.prog), and nothing reads this but the pose of the parts the fix moves (things.js). It is worked
+  // out from the night as it stands and the place of the picture in the body step: no clock and nothing random is in it.
+  const work = (j, alpha) => { const was = workWas[j.idx] ?? j.prog; return alpha === undefined ? j.prog : was + (j.prog - was) * between(alpha); };
+
   const session = {
-    night, body, source, seed, brain, cfg, step, state, creature, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
+    night, body, source, seed, brain, cfg, step, state, creature, work, ruledCreature: (i, alpha) => creature(i, alpha, ruled), R: sim.R, roomIds,
     roomName: (o) => map.rooms.find((r) => r.id === o.room)?.name ?? o.room,
     get sounds() { return sounds; }, get told() { return told; }, get inputs() { return inputs; }, get story() { return story; },
     get over() { return night.done; }, get clock() { return clockNow(); },

@@ -44,15 +44,69 @@ OWN = {'climate_panel': 'rough'}
 # Dec 13, 2026, 5:52 PM MT: shaped closed, as the cabinets are.
 OWN_FURNITURE = ('work_table', 'work_sheeted', 'work_bench', 'chem_cab', 'kiln', 'work_figure', 'spray_booth')
 
+# ---- THE CONTROLS OF THE CLIMATE PANEL (fault J3: 'The climate alarm goes off'; 'Hold the reset, then turn the dial
+# back'; the lead's mail 455 of Dec 15, 2026: the button and the dial are the loose parts that the fix moves, in the
+# form of the list `move` in the room's record). The panel stood open round the night's fault box; the night leaves
+# that box out now (OWN_THINGS), and in the opening stands THE CONTROL BOX, part of the room (pieces(R), its last
+# lines): the room's painted metal, no draw call more, its front where the night's box had its own, 17 cm off the
+# wall. On that front, side by side at 1.22 m: THE RESET, a round button (`climate_reset`), west of the middle, and
+# THE DIAL, a round knob with a ridge that points (`climate_dial`), east of it; both loose shapes (LOOSE below) that
+# the night shows and poses. Over them, on the box's front, the night keeps its red tell-tale as a flat mark. No
+# lamp, no glow, no lettering: plain shapes all. The alarm is the night's.
+CP = (40.2, 0.15)                  # the panel's middle along the north wall, and the wall's face (it looks south, into the room): the map's point of J3
+CP_FRONT = 0.17                    # the control box's front, off the wall
+CP_UP = 1.22                       # the middle of the reset and of the dial over the floor
+CP_SIDE = 0.07                     # the reset this far west of the panel's middle, the dial this far east
+BTN_R, BTN_OUT, BTN_IN = 0.03, 0.03, 0.01      # the reset: its radius, how far it stands out of the box's front, how far it goes in
+DIAL_R, DIAL_OUT, DIAL_BACK = 0.035, 0.03, 90.0  # the dial: its radius, how far it stands out, the quarter turn it is turned back
+TELL = (CP[0], 1.37, round(CP[1] + CP_FRONT, 4))                               # the night's red tell-tale: a flat mark on the box's front, over the two
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J3. `tell` and `face`:
+# where the tell-tale goes and the way the wall faces there (south, into the room). `move`: the two parts the hand
+# moves, in the order of the job; `share`: the reset takes three parts of the work in five and the dial two (3 s and
+# 2 s of the map's 5 s). The reset is a slide along its own z (out of the wall): 0, out, while nothing presses it,
+# BTN_IN in while it is held; it goes back by itself (a slide does). The dial is a turn in degrees about its own z
+# through its origin, right-handed: built with its ridge upright (0), which is where it stands when nothing is
+# wrong; while the fault is on it stands a quarter turn with the clock (-DIAL_BACK: the ridge points east, to the
+# right of one who looks at the wall) and the fix turns it back against the clock. `grip`: the point the hand
+# takes, in the part's own space with the part at `from`: the middle of the button's face, and of the dial's.
+OWN_THINGS = ({'code': 'J3', 'tell': list(TELL), 'face': [0, 1],
+               'move': [{'body': 'climate_reset', 'kind': 'slide', 'axis': 'z', 'from': 0.0, 'to': -BTN_IN, 'share': 3, 'grip': [0.0, 0.0, BTN_OUT]},
+                        {'body': 'climate_dial', 'kind': 'turn', 'axis': 'z', 'from': -DIAL_BACK, 'to': 0.0, 'share': 2, 'grip': [0.0, 0.0, DIAL_OUT]}]},)
+
+
+def climate_reset(R):
+    """The reset of the climate panel (fault J3), a loose shape on the line it slides along (its own z through its
+    origin, out of the control box's front into the room): a round button from the box's front to BTN_OUT before
+    it, closed at its face. One part, the rough rooms' painted metal. It carries no light."""
+    R['tube']('reset__metal', (0.0, 0.0, 0.0), (0.0, 0.0, BTN_OUT), BTN_R, 12, 'b')
+
+
+def climate_dial(R):
+    """The dial of the climate panel (fault J3), a loose shape about the line it turns about (its own z through its
+    origin, out of the control box's front into the room), built with its ridge upright: a round knob from the
+    box's front to DIAL_OUT before it, closed at its face, and on the face a ridge 1.2 cm wide from the middle to
+    the rim, which shows the turn. One part, the rough rooms' painted metal. It carries no light."""
+    R['tube']('dial__metal', (0.0, 0.0, 0.0), (0.0, 0.0, DIAL_OUT), DIAL_R, 14, 'b')
+    R['S'].box('dial__metal', -0.006, 0.0, DIAL_OUT, 0.006, DIAL_R, DIAL_OUT + 0.008, skip='z')
+
+
+# The loose shapes of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of its origin, and its turn about the upright: 0, so that each shape's own z points
+# south, out of the wall into the room, and its own x east, to the right of one who looks at the wall.
+LOOSE = [{'name': 'climate_reset', 'make': climate_reset, 'place': [{'code': 'J3', 'x': round(CP[0] - CP_SIDE, 4), 'z': round(CP[1] + CP_FRONT, 4), 'rot': 0.0, 'y': CP_UP}], 'stand_ins': []},
+         {'name': 'climate_dial', 'make': climate_dial, 'place': [{'code': 'J3', 'x': round(CP[0] + CP_SIDE, 4), 'z': round(CP[1] + CP_FRONT, 4), 'rot': 0.0, 'y': CP_UP}], 'stand_ins': []}]
+
 
 def pieces(R):
     """The climate panel of the fault J3 (the map's job: 'The climate alarm goes off', 'Hold the reset, then turn
     the dial back'), on the north wall between the bench and the chemicals cabinet, where the game stands its fault
     box (0.34 by 0.44 by 0.34 m, middle on the wall's face at 1.25 m, with its tell-tale): a steel panel standing
     open round that box, the plate of its display over the opening, and one conduit from its top to the ceiling. All
-    of it is the room's painted metal: no part more. The reset, the dial, the alarm lamp and the tell-tale stay the
-    game's. The panel's face stands 8 cm off the wall and the game's box 17 cm, and the opening is 3 cm wider than
-    the box all round, so that no face of mine lies in a face of the game's."""
+    of it is the room's painted metal: no part more. Since the lead's mail 455 of Dec 15, 2026 the night leaves its
+    box out (OWN_THINGS at the head of this file): the control box that stands in the opening now is the last piece
+    of this function, the reset and the dial are loose shapes (LOOSE), and the tell-tale is the night's flat mark on
+    the control box. The panel's face stands 8 cm off the wall and the control box 17 cm, and the opening is 3 cm
+    wider than the box all round."""
     S, tube = R['S'], R['tube']
 
     def block(x0, y0, z0, x1, y1, z1, skip=''):
@@ -346,3 +400,11 @@ def pieces(R):
     S.quad('metal', ring1, [(q[0], q[2]) for q in ring1], (0, 1, 0))                               # the hood's top
     hide = next(q for q in R['M']['hides'] if q.get('obj') == 'spray_booth')
     tube('metal', (hide['x'], top, hide['y']), (hide['x'], h, hide['y']), 0.24, 8, 'b')            # the duct's stub, over the hide's place
+
+    # ---- the control box of the climate panel (fault J3; see the head of this file), where the night's fault box
+    # stood: 0.34 m wide, 0.44 m high, from the wall to 17 cm off it, in the panel's opening, 3 cm clear of it all
+    # round. The reset and the dial that stand on its front are loose shapes (LOOSE). This is the last piece of the
+    # room: every piece before it wears its scan where it wore it.
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J3')
+    assert abs(j['wx'] - CP[0]) < 1e-9 and abs(j['wy'] - CP[1]) < 1e-9 and j['y'] > j['wy'], 'the control box (and the loose reset and dial, LOOSE) is placed by the numbers at the head of this file, and the map says otherwise'
+    S.box('metal', CP[0] - 0.17, 1.03, CP[1], CP[0] + 0.17, 1.47, CP[1] + CP_FRONT, 'z')

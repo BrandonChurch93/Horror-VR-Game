@@ -87,7 +87,14 @@ const part = line.move[0], parts = line.move;
 const wayOf = (p) => { const u = gripAt(p, p.from), v = gripAt(p, p.to); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); };
 // A part that goes back by itself (`back`: a button, a key) is in only while the hand is at the work (`working`) and the work
 // is in its share; at any other time it is at `from`.
-const sumAt = (w, working = false) => parts.map((p) => { const k = !p.back || (working && w < p.hi) ? Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo))) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
+// Mail 491 of Dec 15: a part moves with the work, from the step of the rules that counts the first quarter second to the step
+// that has the fault fixed, so its way is gone in the fix's seconds less one step. `pic(w)`: the work as a picture has it (0 to
+// 1) when the count stands at the share w of the fix and the last step of the rules is drawn out; SECS: the seconds of the fix,
+// once the fault has broken (before it only 0 and 1 are asked, which stay 0 and 1).
+let SECS = null;
+const pic = (w) => (SECS && SECS > rules.dt ? Math.max(0, Math.min(1, (w * SECS) / (SECS - rules.dt))) : w);
+const shareOf = (p, w) => Math.max(0, Math.min(1, (w - p.lo) / (p.hi - p.lo)));
+const sumAt = (count, working = false) => parts.map((p) => { const w = pic(count), k = !p.back || (working && w < p.hi) ? shareOf(p, w) : 0; return { body: p.name, progress: +k.toFixed(6), at: r3(gripAt(p, p.from + (p.to - p.from) * k)) }; });
 const REST = parts.map((p) => (p.back ? 0 : 1)), anyBack = parts.some((p) => p.back);
 const allAt = (g, w, working = false) => Array.isArray(g) && g.length === parts.length && sumAt(w, working).every((q, i) => g[i].body === q.body && Math.abs(g[i].progress - q.progress) < 1e-5 && near(g[i].at, q.at, Math.max(1e-3, Math.min(2e-3, wayOf(parts[i]) / 10))));
 const told = (g) => g.map((q) => ({ body: q.body, progress: +q.progress.toFixed(6), value: +q.value.toFixed(5), at: r3(q.at) }));
@@ -154,7 +161,7 @@ try {
       if (g[0] && w.rows.length < 4000) {
         w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]);
         // beside each row: how far the fix of this fault has come (0 to 1) and whether a hand is at it, at that picture
-        const n = window.__game.night(), f = n?.faults.find((q) => q.code === g[0].code); w.work.push(f ? [f.worked / f.secs, n.player.fixing === f.code] : [null, false]);
+        const n = window.__game.night(), f = n?.faults.find((q) => q.code === g[0].code); w.work.push(f ? [f.worked / f.secs, n.player.fixing === f.code, f.fixedAt >= 0] : [null, false, false]);
       }
       requestAnimationFrame(tick);
     };
@@ -162,11 +169,12 @@ try {
   });
   const watched = () => G(() => { const w = window.__watch; w.on = false; return w.rows; });
   const workOf = () => G(() => window.__watch.work);
-  const pace = (rows, rate) => {
+  const pace = (rows, rate, col = 1) => {
     const o = { pictures: rows.length, least: Infinity, most: -Infinity, mostOn: 0, mostBack: 0, overThePace: 0, moved: 0 };
-    rows.forEach(([n, k], i) => {
+    rows.forEach((row, i) => {
+      const n = row[0], k = row[col];
       o.least = Math.min(o.least, k); o.most = Math.max(o.most, k); if (!i) return;
-      const d = k - rows[i - 1][1], may = (n - rows[i - 1][0] + 1) / 60 * rate + 1e-9;
+      const d = k - rows[i - 1][col], may = (n - rows[i - 1][0] + 1) / 60 * rate + 1e-9;
       if (d) o.moved++; o.mostOn = Math.max(o.mostOn, d); o.mostBack = Math.max(o.mostBack, -d); if (Math.abs(d) > may) o.overThePace++;
     });
     return o;
@@ -218,8 +226,13 @@ try {
     if (!(await put(p[0], p[1], fault.x, fault.z))) continue;
     if (await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^E, held: ' + esc(fault.fix), 0.5)) { words = await G(() => window.__game.screen().prompt); break; }
   }
-  const secs = s2.faults[0].secs;
+  const secs = s2.faults[0].secs; SECS = secs;
   await watch();
+  const step0 = (await state()).step;
+  // A fault whose parts all stay runs as a player has it up to the step at which the work can first have come to a half, and
+  // is held there (`holdAt`, R199; set before the key goes down), so the hand is let go at the half however slowly the test
+  // browser answers: a short fix (J12, 2 s) ran on to seven eighths in some runs, and the hold of step 5 had one step left.
+  if (!anyBack) await G((n) => window.__game.holdAt(n), step0 + Math.round(secs / 2 / rules.dt));
   await P.down('KeyE');
   // A fault with parts that go back by themselves is led step by step of the rules (`holdAt`, R199): held, one step on, held
   // again, with pictures drawn at each. So every share the work comes into has pictures of its own, however few the test
@@ -234,22 +247,30 @@ try {
     }
     await P.up('KeyE'); await G(() => window.__game.holdAt());
   } else {
-    half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
-    await P.up('KeyE');
+    // from the held step on, one step at a time until the work has come to a half
+    let to = step0 + Math.round(secs / 2 / rules.dt);
+    for (let k = 0; k < (secs + 3) / rules.dt && !half; k++) {
+      if (!(await page.waitForFunction((n) => window.__game.night().step >= n, to, { timeout: WALL }).then(() => true, () => false))) break;
+      await pictures(2);
+      half = await G(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs]);
+      if (!half) { to++; await G((n) => window.__game.holdAt(n), to); }
+    }
+    await P.up('KeyE'); await G(() => window.__game.holdAt());
   }
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
   await P.pass(0.5);
-  const all3b = await grips(), rows3 = await watched(), w3 = pace(rows3, 1 / (secs * (part.hi - part.lo)));
+  const all3b = await grips(), rows3 = await watched(), work3kept = await workOf(), workOf3 = async () => work3kept, w3 = pace(rows3, 1 / ((secs - rules.dt) * (part.hi - part.lo)));
   say(`held for half the fix and let go: ${anyBack ? 'a part that goes back by itself is out again, and any other stands as far along as its own share of the work has come and stays there' : parts.length === 1 ? 'the part stands as far along as the work has come and stays there, its grip moved with it' : 'each part stands as far along as its own share of the work has come, in the order of the list, and stays there, its grip moved with it'}`,
     !!words && half && worked3 >= 0.5 && worked3 < 1 && allAt(all3, worked3) && all3b.every((g, i) => g.progress === all3[i].progress) && (part.back || !near(g3.at, want2, Math.min(0.05, wayOf(part) / 2))),
     { words, workedOfTheFix: +worked3.toFixed(3), shares: parts.map((p) => [p.lo, p.hi]), grips: told(all3), sum: sumAt(worked3), aLittleLater: all3b.map((g) => g.progress) });
   if (anyBack) {
     // what was seen while the key was held: the most each part was in, and the most that were in at once (more than half their way)
     const most = parts.map((p, i) => Math.max(0, ...rows3.map((r) => r[1 + i]))), atOnce = Math.max(0, ...rows3.map((r) => parts.filter((p, i) => p.back && r[1 + i] > 0.5).length));
-    // judged by the pictures that fell in a part's share while the hand was at the work (the test browser draws few pictures a
+    // judged by the pictures that fell in a part's share while the hand was at the work: the pictures of a step of the rules
+    // whose two counts, the one before it and the one after, the picture's work has both inside the share (the test browser draws few pictures a
     // second, so a share of one second may have none: then nothing is said of that part, and its count is told as 0)
-    const work3 = await workOf(), inShare = parts.map((p) => rows3.map((r, k) => k).filter((k) => work3[k] && work3[k][1] && work3[k][0] > p.lo + 1e-9 && work3[k][0] < p.hi));
+    const work3 = await workOf(), inShare = parts.map((p) => rows3.map((r, k) => k).filter((k) => work3[k] && work3[k][1] && work3[k][0] - rules.dt / secs > p.lo + 1e-9 && pic(work3[k][0]) < p.hi));
     const turn = parts.every((p, i) => !p.back || (inShare[i].every((k) => rows3[k][1 + i] > 0) && (p.lo >= worked3 ? most[i] === 0 : true)));
     say('while the key was held each part that goes back by itself was in at every picture that fell in its share of the work, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once',
       rows3.length >= 3 && work3.length === rows3.length && turn && atOnce <= 1 && parts.some((p, i) => p.back && inShare[i].length > 0 && most[i] > 0), { secondsOfTheFix: secs, pictures: rows3.length, picturesInItsShare: inShare.map((q) => q.length), mostIn: most.map((m) => +m.toFixed(3)), shares: parts.map((p) => [p.lo, p.hi]), mostInAtOnce: atOnce });
@@ -262,30 +283,62 @@ try {
   // button: mail 303). The work stands where the key was let go, at a half and more. With shares 3 and 1 the first part is two
   // thirds of its way and more and the button is out; with shares 1 and 3 the first is at its end and the button a third of
   // its way and more. No key is held: the fix is short, and a part of it cannot be held to the step in a slow browser.
+  // Where a slow browser let the key go late in a short fix (the work of the picture at three quarters or more: atTheCut), the
+  // first part of shares 3 and 1 is at its end and the button has begun; the sum says where, and the rows are held to the sum.
   const two = [part.name, ...STAND].filter((n, i, l) => l.indexOf(n) === i).slice(0, 2);
   if (two.length === 2) {
     const mk = (cut) => ({ code: CODE, kind: 'fault', tell, face, move: [{ name: two[0], kind: 'slide', axis: [0, 1, 0], from: 0, to: 0.3, grip: [0.1, 0.2, 0], back: false, lo: 0, hi: cut }, { name: two[1], kind: 'slide', axis: [0, 0, 1], from: 0, to: -0.02, grip: [0, 1, 0.05], back: false, lo: cut, hi: 1 }] });
     const rows = [];
     for (const cut of [0.75, 0.25]) {
       const made = mk(cut); await lines([made]); await pictures(3);
-      const q = await grips(), w = (await state()).faults[0].worked / secs, k0 = Math.min(1, w / cut), k1 = Math.max(0, (w - cut) / (1 - cut)), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], -0.02 * k1);
-      rows.push({ shares: cut === 0.75 ? '3 and 1' : '1 and 3', worked: +w.toFixed(3), ok: q.length === 2 && Math.abs(q[0].progress - k0) < 1e-6 && Math.abs(q[1].progress - k1) < 1e-6 && near(q[0].at, a0) && near(q[1].at, b0),
+      const q = await grips(), w = (await state()).faults[0].worked / secs, k0 = Math.min(1, pic(w) / cut), k1 = Math.max(0, (pic(w) - cut) / (1 - cut)), a0 = gripAt(made.move[0], 0.3 * k0), b0 = gripAt(made.move[1], -0.02 * k1);
+      rows.push({ shares: cut === 0.75 ? '3 and 1' : '1 and 3', worked: +w.toFixed(3), workOfThePicture: +pic(w).toFixed(4), atTheCut: pic(w) >= 0.75, ok: q.length === 2 && Math.abs(q[0].progress - k0) < 1e-6 && Math.abs(q[1].progress - k1) < 1e-6 && near(q[0].at, a0) && near(q[1].at, b0),
         first: q[0] && { progress: +q[0].progress.toFixed(4), value: +q[0].value.toFixed(4), at: r3(q[0].at) }, firstSum: r3(a0), second: q[1] && { progress: +q[1].progress.toFixed(4), value: +q[1].value.toFixed(4), at: r3(q[1].at) }, secondSum: r3(b0) });
     }
     say('two parts, both slides: with shares 3 and 1 the first stands as far as its three quarters of the work have come and the button is out; with shares 1 and 3 the first is at its end and the button as far in as its own three quarters have come; each grip where this check\'s own sum has it',
-      rows.every((r) => r.ok) && rows[0].second.progress === 0 && rows[0].first.progress > 0.6 && rows[0].first.progress < 1 && rows[1].first.progress === 1 && rows[1].second.progress > 0.3 && rows[1].second.progress < 1, { bodies: two, rows });
+      rows.every((r) => r.ok) && rows[1].first.progress === 1 && rows[1].second.progress > 0.3 && (rows[0].atTheCut ? rows[0].first.progress === 1 : rows[0].second.progress === 0 && rows[0].first.progress > 0.6 && rows[0].first.progress < 1 && rows[1].second.progress < 1), { bodies: two, rows });
     record.parts.two = rows;
     await lines([line]); await pictures(3);
   } else say('two parts with shares: not tried, the build holds one body only', true, { bodies: two });
 
   // ---- 5. fixed: the part stands at `to`
   for (const p of places) { if (!(await put(p[0], p[1], fault.x, fault.z))) continue; if (await until((w) => new RegExp(w).test(window.__game.screen().prompt), '^E, held: ' + esc(fault.fix), 0.5)) break; }
+  // led step by step of the rules, as above (`holdAt`, R199), with pictures at each: the last steps of the fix and the step
+  // that has the fault fixed each have pictures of their own, however few the test browser draws a second
+  await watch();
   await P.down('KeyE');
-  const fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE, secs + 5);
-  await P.up('KeyE');
+  let fixed = false;
+  for (let k = 0; k < (secs + 5) / rules.dt && !fixed; k++) {
+    const to = (await state()).step + 1; await G((n) => window.__game.holdAt(n), to);
+    if (!(await page.waitForFunction((n) => window.__game.night().step >= n, to, { timeout: WALL }).then(() => true, () => false))) break;
+    await pictures(2);
+    fixed = await G((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE);
+  }
+  await P.up('KeyE'); await G(() => window.__game.holdAt());
+  const rows5 = await watched(), work5 = await workOf();
   const up = await until((rest) => window.__mine().every((g, i) => g.progress === rest[i]), REST, 2), all5 = await grips();
   say(`once the fault is fixed the part stands ${RESTS} again`, fixed && up && allAt(all5, 1), { fixed, grips: told(all5), sum: sumAt(1) });
-  if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`4 ${CODE} fixed, the part at to`); }
+  // Mail 491 of Dec 15: a part that stays where the work leaves it is with the work at every picture taken while the hand was
+  // at the fix, in the first hold (from the start to a half and more) and in this one (to the end). A picture is drawn between
+  // two steps of the rules: the part is no further back than the count before the last step has it and no further on than the
+  // count itself (both through this check's own sum); it never goes back, and goes no faster from one picture to the next than
+  // the work goes. The first picture that has the fault fixed has it at `to`: it is not behind the count when the fix ends.
+  { const stay = parts.map((p, i) => i).filter((i) => !parts[i].back), eps = 1e-6, work3 = await workOf3();
+    const rows = stay.map((i) => {
+      const p = parts[i], sets = [[rows3, work3], [rows5, work5]];
+      let held = 0, moving = 0, off = 0;
+      for (const [rs, ws] of sets) rs.forEach((r, k) => {
+        if (!(ws[k] && ws[k][1] && !ws[k][2])) return;
+        const c = ws[k][0], lo = shareOf(p, pic(c - rules.dt / secs)), hi = shareOf(p, pic(c)), v = r[1 + i];
+        held++; if (v > eps && v < 1 - eps) moving++; if (v < lo - eps || v > hi + eps) off++;
+      });
+      const first = rows5.findIndex((r, k) => work5[k] && work5[k][2]), w = pace(rows5.slice(0, first < 0 ? rows5.length : first + 1), 1 / ((secs - rules.dt) * (p.hi - p.lo)), 1 + i);
+      return { body: p.name, picturesWithTheHandAtTheWork: held, ofThemWithThePartOnItsWay: moving, notBetweenTheTwoCounts: off, atTheFirstPictureFixed: first < 0 ? null : rows5[first][1 + i], theOneBefore: first > 0 ? +rows5[first - 1][1 + i].toFixed(4) : null, mostOn: +w.mostOn.toFixed(4), mostBack: w.mostBack, overThePace: w.overThePace,
+        ok: held >= 3 && moving >= 1 && off === 0 && first >= 0 && rows5[first][1 + i] === 1 && w.mostBack === 0 && w.overThePace === 0 };
+    });
+    say(stay.length ? 'while the hand was at the fix, in both holds, each part that stays where the work leaves it was with the work at every picture: no further back than the count before the last step of the rules and no further on than the count itself; held to the end it never went back, went no faster from one picture to the next than the work goes, and stood at `to` in the first picture that had the fault fixed'
+      : 'held to the end: every part of this fault goes back by itself, so none is held against the two counts', fixed && rows.every((r) => r.ok), { secondsOfTheFix: secs, pictures: [rows3.length, rows5.length], parts: rows });
+    record.parts.withTheWork = rows; }
   // R369: each grip tells its part's share of the fault's count, and which part the count is in
   { const turn = (all) => all.map((g) => g.inTurn), want3 = parts.map((p) => worked3 >= p.lo && worked3 < p.hi);
     say('each grip tells its part\'s share of the fault\'s count (lo, hi) as the record has it; before the fault and once it is fixed the count is in no part; held for half the fix it is in the one part whose share the work is in (inTurn)',
