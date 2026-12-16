@@ -127,6 +127,14 @@ export function runProbe({ renderer, drawView, cfg, tier, name, commit = '', car
     const heavy = again(most.at), busy = again(calls.at);
     panel(probe.finish({ size: [size.x, size.y], programs: [p0, p1, programs()], shadowTriangles: heavy?.triangles ?? 0, shadowCalls: busy?.calls ?? 0 }).text);
   };
+  // Tests only (tools/measure.mjs --cull): picture v of a walk of `lap` pictures a lap drawn once more, or any view
+  // from any place (v: { pos, yaw, pitch, fov, torch }, n: its picture number), and what it cost. The walk's own
+  // pictures and sums are not touched by it.
+  (globalThis.__play ??= {}).probeDraw = (v, n = 0, lap = frames) => {
+    drawView(typeof v === 'number' ? probeView(cfg, v, lap) : v, typeof v === 'number' ? v : n);
+    const r = renderer.info.render, shadow = renderer.counts?.()?.shadow ?? null;
+    return { triangles: r.triangles, calls: r.calls, shadowTriangles: shadow?.triangles ?? 0, shadowCalls: shadow?.calls ?? 0 };
+  };
   renderer.setAnimationLoop(loop);
   return probe.facts;
 }

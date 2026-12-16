@@ -44,8 +44,14 @@
 //                   place, the player turned (with `put`) the shortest clear way, a click throws it, the player stands still.
 //                   If the Listener then comes within a metre later than 2.5 s after the player's last sound, the line
 //                   `throw-not-taken` is told from that night (no catch: PASS; a catch: FAIL); if not, it stays NOT TESTED.
+//   the clock       a key or a click reaches the page between two pictures, and in which step of the rules that falls hangs on
+//                   the machine's clock: with the game running in real time the noise fell a step earlier or later from run
+//                   to run (measured Dec 15: the same answers, numbers a step apart). So from the first steps of the night
+//                   the check hands the game its time, as the kinds with pictures do (play-lib's framesCtx): a step of the
+//                   rules (0.25 s) for every picture, and the time stopped while a put, a key or a click is sent. The keys
+//                   and the clicks are the real ones. Nothing of the game is edited.
 import fs from 'node:fs';
-import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say } from './play-lib.mjs';
+import { openPage, makeLines, round, rules, map, DT, stepsFor, isFree, clearWalk, NAV, say, framesCtx, framesOf } from './play-lib.mjs';
 
 export const kind = 'answers';
 const res = NAV.res, NX = NAV.NX, NY = NAV.NY;
@@ -98,11 +104,26 @@ export async function run(ctx, opt = {}) {
   // the shortest clear run of floor from a place: the same 24 ways (for the short throw)
   const shortest = (x, z) => { let best = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let d = 0; while (d < 9 && isFree(x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25)) && clearWalk(x, z, x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25), 0.15)) d += 0.25; if (!best || d < best.d) best = { d, fx: round(x + Math.cos(a) * 3), fz: round(z + Math.sin(a) * 3) }; } return best; };
 
+  // the check's clock (see the head of this file): a step of the rules for every picture until fn(a step on record, arg) is true
+  // for a step made since the call, or the night is over, or `most` steps have gone by; then the time is stopped. Every step
+  // made is looked at once, in its order. Gives { ok, entry, steps, pictures }.
+  const stepUntil = (P, fn, arg, most) => P.G(({ src, arg, most }) => new Promise((done) => {
+    const f = (0, eval)('(' + src + ')'), F = window.__frames, H = window.__hand.steps, p0 = F.pictures, s0 = H.length; let i = s0;
+    F.inc = 0.25;
+    const tick = () => {
+      let hit = null; for (; i < H.length && !hit; i++) { let ok = false; try { ok = !!f(H[i], arg); } catch { ok = false; } if (ok) hit = H[i]; }
+      if (hit || window.__game.night().over || H.length - s0 >= most || F.pictures - p0 > 4 * most + 400) { F.inc = 0; done({ ok: !!hit, entry: hit, steps: H.length - s0, pictures: F.pictures - p0 }); }
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { src: fn.toString(), arg: arg ?? null, most });
+
   async function night(n, how, quiet, m, shortWay = false) {
-    const o = { seed, wait: m }, P = await openPage(ctx, seed, 'quick');
+    const o = { seed, wait: m }, P = await openPage(framesCtx(ctx), seed, 'quick'), F = framesOf(P);
     try {
       await P.start(); await P.put(...FAR);
-      const woke = await P.until((e) => e.creatures.some((q) => q.id === 'listener' && q.awake), null, stepsFor(rules.wakes[0] + rules.wakeWait + 6), 0);
+      await F.pace(0); await F.wait(2); o.theChecksClockFrom = (await F.align()).t;
+      const woke = (await stepUntil(P, (e) => e.creatures.some((q) => q.id === 'listener' && q.awake), null, stepsFor(rules.wakes[0] + rules.wakeWait + 6))).entry;
       if (!woke) return { ...o, note: 'the Listener did not wake in the time given' };
       const me = (e) => e.creatures.find((q) => q.id === 'listener');
       o.wokeAt = woke.t; o.itWokeAt = [round(me(woke).x), round(me(woke).z)];
@@ -112,7 +133,7 @@ export async function run(ctx, opt = {}) {
         const s0 = await P.stepNow(); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step;
         if (!quiet) {
           await P.down('KeyW');
-          noise = await P.until((e, c) => [].concat(e.sounds.knocked ?? []).some((k) => k.thing === c), n.code, 12 * m, s0);
+          noise = (await stepUntil(P, (e, c) => [].concat(e.sounds.knocked ?? []).some((k) => k.thing === c), n.code, 12 * m)).entry;
           await P.up('KeyW');
           o.sound = noise ? list(noise.sounds.knocked).find((k) => k.thing === n.code) : null;
         }
@@ -121,9 +142,9 @@ export async function run(ctx, opt = {}) {
         const A = standAt(n.x, n.y, H.bump + 0.1, H.use - 0.2, true); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
         const s0 = await P.stepNow(); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step;
         if (!quiet) {
-          await P.screenIs((name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m);
+          o.stepsToThePrompt = (await stepUntil(P, (e, name) => { const q = window.__game.screen().prompt; return /set it going/.test(q) && q.includes(name); }, n.name, 8 * m)).steps;
           o.prompt = (await P.screen()).prompt; await P.tap('KeyE');
-          noise = await P.until((e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m, s0);
+          noise = (await stepUntil(P, (e, c) => [].concat(e.sounds['lure starts'] ?? []).some((k) => k.thing === c), n.code, 12 * m)).entry;
           o.sound = noise ? list(noise.sounds['lure starts']).find((k) => k.thing === n.code) : null;
         }
         place = [n.x, n.y];
@@ -131,14 +152,14 @@ export async function run(ctx, opt = {}) {
         const A = standAt(n.x, n.y, H.bump + 0.1, H.bump + 0.5); o.stoodAt = A ? [A.x, A.z] : null; if (!A) return { ...o, note: 'no place to stand by it' };
         const s0 = await P.stepNow(), run = shortWay ? shortest(A.x, A.z) : longest(A.x, A.z); await P.put(A.x, A.z, n.x, n.y); o.putAtStep = s0 - woke.step; o.clearRunMetres = run.d;
         if (!quiet) {
-          await P.screenIs((name) => { const q = window.__game.screen().prompt; return /pick up/.test(q) && q.includes(name); }, n.name, 8 * m);
+          o.stepsToThePrompt = (await stepUntil(P, (e, name) => { const q = window.__game.screen().prompt; return /pick up/.test(q) && q.includes(name); }, n.name, 8 * m)).steps;
           o.prompt = (await P.screen()).prompt; await P.click();
-          o.inHand = !!(await P.until((e, c) => e.player.holding === c, n.code, 8 * m, s0));
+          o.inHand = (await stepUntil(P, (e, c) => e.player.holding === c, n.code, 8 * m)).ok;
           await P.put(A.x, A.z, run.fx, run.fz);
-          await P.screenIs((name) => { const q = window.__game.screen().prompt; return /throw/.test(q) && q.includes(name); }, n.name, 8 * m);
+          await stepUntil(P, (e, name) => { const q = window.__game.screen().prompt; return /throw/.test(q) && q.includes(name); }, n.name, 8 * m);
           o.promptInHand = (await P.screen()).prompt;
-          const s1 = await P.stepNow(); await P.click();
-          noise = await P.until((e, c) => [].concat(e.sounds.landed ?? []).some((k) => k.thing === c), n.code, 24 * m, s1);
+          await P.click();
+          noise = (await stepUntil(P, (e, c) => [].concat(e.sounds.landed ?? []).some((k) => k.thing === c), n.code, 24 * m)).entry;
           o.sound = noise ? list(noise.sounds.landed).find((k) => k.thing === n.code) : null;
           place = o.sound ? [o.sound.x, o.sound.z] : null;
         } else { await P.put(A.x, A.z, run.fx, run.fz); place = opt.__place ?? null; }
@@ -149,7 +170,8 @@ export async function run(ctx, opt = {}) {
       o.noiseStepAfterTheWake = at - woke.step;
       const far0 = quiet ? null : me(noise), walk0 = quiet ? null : walkFrom(place[0], place[1])(far0.x, far0.z);
       const steps = quiet ? quiet.stepsWatched : stepsFor(walk0 / LI.investigate + 8 + 6);
-      await P.until((e, a) => e.step >= a || e.over, at + steps, at + steps - (await P.stepNow()) + 8, 0);
+      const left = at + steps - (await P.stepNow());
+      if (left > 0) await stepUntil(P, (e, a) => e.step >= a || e.over, at + steps, left + 8);
       const rec = (await P.record(at)).filter((e) => e.step <= at + steps);
       o.stepsWatched = steps;
       if (!quiet) o.atTheNoise = { t: noise.t, listenerAt: [round(far0.x), round(far0.z)], mode: far0.mode, straightMetres: round(Math.hypot(far0.x - place[0], far0.z - place[1])), walkingMetres: walk0, reachMetres: n.reachMetres, playerPace: noise.player.pace };
@@ -169,6 +191,7 @@ export async function run(ctx, opt = {}) {
   }
 
   const DID = { knock: 'knocked', throw: 'thrown', lure: 'set going with E' };
+  const CLOCK = 'the check hands the game its time from the first steps of the night on: a step of the rules (0.25 s) for every picture, stopped while a put, a key or a click is sent; so the noise falls in the same step every run';
   for (const how of ['knock', 'throw', 'lure']) {
     if (opt.who && !opt.who.split(',').includes(how)) continue;
     const n = pick(how === 'throw', how === 'lure');
@@ -200,7 +223,7 @@ export async function run(ctx, opt = {}) {
     const slow = tries > 1 ? { slow: sum && Object.values(sum.ok).every(Boolean) ? 'passed only in a later night with longer waits: a slow machine, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {};
     const every = (t) => (t ? t.filter((f, k) => k % 4 === 0 || f.over).map((f) => [f.step, f.x, f.z, f.mode, f.fromThePlace, f.fromThePlayer, f.speed]) : null);
     line(how, `the Listener awake, ${n.code} (${n.name}) ${DID[how]}: it goes to the place of the noise at one of the kit's two speeds for it (to a sound 2.6, charge 5.0 m/s), and does not in the same night without the noise`, !!sum && Object.values(sum.ok).every(Boolean),
-      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : how === 'lure' ? 'E, then still' : 'a click, turned with put, a click, then still', ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
+      { seed, thing, how: how === 'knock' ? 'W held, a walk, then still' : how === 'lure' ? 'E, then still' : 'a click, turned with put, a click, then still', clock: CLOCK, ...(sum ?? {}), noise: { wokeAt: a.wokeAt, itWokeAt: a.itWokeAt, stoodAt: a.stoodAt, sound: a.sound ?? null, atTheNoise: a.atTheNoise ?? null, place: a.place ?? null, prompt: a.prompt, promptInHand: a.promptInHand, clearRunMetres: a.clearRunMetres, note: a.note, error: a.error, playerSoundsAfterIt: a.playerSounds, howTheHuntBegan: a.began },
         everySecond: { what: '[step from the noise, x, z, mode, metres from the place, metres from the player, m/s]', withTheNoise: every(a.track), quietNight: every(q?.track) }, quietNightNote: q?.note ?? q?.error, tries, ...slow });
     const what = `the Listener awake, ${n.code} ${DID[how]}: the player, silent from then on, is not taken though the Listener comes within a metre later than 2.5 s after the player's last sound (kit: only within 2.5 s of your last sound)`;
     // the short throw: one more night where the far throw cannot tell (see the head of this file)
@@ -224,7 +247,7 @@ export async function run(ctx, opt = {}) {
       say('throw, the short way', n.code, 'landed', near.landedMetresFromThePlayer, 'm from the player; nearest', near.nearestItCameToThePlayer, 'm; steps within a metre late', near.stepsWithinAMetreLaterThanTheKitsSeconds, 'caught', near.caught, 'tells', near.tells);
     }
     if (near?.tells) line(`${how}-not-taken`, what, near.pass,
-      { seed, thing: n.code, toldBy: 'a second night, the thing thrown the shortest clear way so that it lands by the player (the far throw could not tell)', theFarThrow: { ...(sum.still), nearestItCameToThePlayer: sum.nearestItCameToThePlayer, caught: sum.caught }, theShortThrow: near,
+      { seed, thing: n.code, toldBy: 'a second night, the thing thrown the shortest clear way so that it lands by the player (the far throw could not tell)', theFarThrow: { ...(sum.still), nearestItCameToThePlayer: sum.nearestItCameToThePlayer, caught: sum.caught }, clock: CLOCK, theShortThrow: near,
         ...(near.tries > 1 ? { slow: near.pass ? 'passed only in a later night with longer waits: a slow machine, not a fault' : 'failed three nights with the waits doubled each time: not a slow machine' } : {}) });
     else if (near) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught. A second night with the thing thrown the shortest clear way could not tell either: ${near.note ? near.note : `it landed ${near.landedMetresFromThePlayer} m from the player, the Listener ${near.itCame ? 'came' : 'did not come'}, nearest ${near.nearestItCameToThePlayer} m to the player, ${near.caught ? `caught at step ${near.caughtAtStep}, within 2.5 s of the player's last sound (step ${near.playersLastSoundAtStep})` : 'not caught'}`}`);
     else if (sum?.ok.itComes && sum.still.stepsWithinAMetreLaterThanTheKitsSeconds === 0 && !sum.caught) L.skip(`${how}-not-taken`, what, `the Listener went to the place of the noise and was never within a metre of the player (nearest ${sum.nearestItCameToThePlayer} m); not caught`);

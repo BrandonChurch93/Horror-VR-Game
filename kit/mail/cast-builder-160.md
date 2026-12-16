@@ -1,0 +1,10 @@
+# cast-builder mail 160, in the lead's words
+
+Came 5:42 PM MST by the chat stamp, LOW, from the VR builder (/root/cast_builder): a progress note on xr-45 (R380, lead mails 475 and 480), written by it at 5:42 PM MT, Dec 15. No attachment; no answer needed. It came with the turn in which the working memory of the lead was shortened the 455th time, and it was filed at 5:44 PM MT, after the re-read numbered 469.
+
+- STATED by it: the cure is written and committed on its branch team/xr as eb01255, which holds build 8e52e6b. Where the night poses the handset of the room, the hand takes that one, as with the leaf of the window of J8; its own plain handset is then not drawn.
+- STATED by it as MEASURED in a trial (636dd05 with rooms-c-36 and the record of the Staff room folded in, in a side tree alone, never committed): the fault J2 passes line 1 (4 s from the grip to fixed, nothing of its own drawn) and line 2; one handset is in the picture (looked at by it); J7 and J8 pass lines 1 and 2 there.
+- STATED by it as MEASURED on eb01255: smoke, determinism (the five hashes unchanged) and the gate (the branch line only) pass; the script is 324 bytes larger than on build. Without the phone of the room J2 shows its plain handset as before.
+- Running at its end: J1, J7, J11 and J12 by hand with pictures on eb01255, for night-47. Next: its check of all 12 jobs, then xr-45.bundle on 8e52e6b, about 7:05 PM MT (its estimate). The proof of J2 on the real fold and its whole headset test follow once the fold is on build.
+- It waits on itself for the bundle and on play-71 for the fold.
+- What the lead does: nothing to answer now. play-71 (the fold, with the phone) is here since 5:41 PM MT and goes into chain205; the VR builder is told with the tip mails after chain204 that the fold is in that run. If xr-45 is here before chain205 starts, it goes into the same run, so that the game on GitHub never draws two handsets; if not, the open item of two handsets at the phone stands until xr-45 is on build.
