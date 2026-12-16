@@ -70,6 +70,19 @@ const NIGHT = 2 + nav.jobs.length + CODES.reduce((t, c) => t + secsOf(c) + 10, 0
 const T0 = Date.now();
 const lines = [], measures = [], out = { when: new Date().toISOString(), window: size, seed: SEED, per: PER, head: HEAD, ...(ONLY ? { only: ONLY } : {}), jobs: {} };
 const say = (okay, name, measured, note = '') => { lines.push({ check: name, pass: !!okay, measured, ...(note ? { note } : {}) }); console.log(`${okay ? 'PASS' : 'FAIL'}  ${name}: ${measured}${note ? `  (${note})` : ''}`); };
+// ---- line 2: where a thing that stays where it is left stands once the hand has let go (R391; night-51, its way A) ----
+// A plain shape of mine shows the count itself: `worked` of the fault's S seconds (src/xr/fix.js, frame: target).
+// A part of the NIGHT's (a room's own lever, door, key, leaf, latch, tap, dial) is drawn with the work between two counts
+// of the rules, goes evenly, and is at its end in the picture of the step that has the fault fixed. Where it is left
+// follows from the rules alone, and is worked out here, not read from the night's code: the rules count STEP seconds a
+// step (config/rules.json, dt); a picture between two steps shows the count before the step on its way to the count after
+// it; the step that counts the last STEP of the S seconds fixes the fault, and the picture of that step still stands at
+// S - STEP. So the whole way is gone in S - STEP seconds of the work as drawn. A hand that lets go after `worked` seconds:
+// the picture comes up to that count and stops there, at worked / (S - STEP) of the way, and never past its end. A part
+// with a share of the count (lo to hi, the night's word, R369) has that place within its share.
+const STEP = RULES.dt;
+const leftAt = (worked, S, real, lo = 0, hi = 1) => Math.min(1, Math.max(0, ((real ? Math.min(1, worked / (S - STEP)) : worked / S) - lo) / (hi - lo)));
+const leftSays = (real) => (real ? `; the night's part is left at the seconds worked over the fault's seconds less one step of the rules (${STEP} s), within its share of the count (R391)` : '');
 const tell = (text) => { if (a.tell) console.error(`  . ${Math.round((Date.now() - T0) / 1000)} s  ${text}`); };
 const measure = (text) => { measures.push(text); console.log(`MEASURE  ${text}`); };
 const emulator = path.join(ROOT, 'node_modules/iwer/build/iwer.min.js');
@@ -575,16 +588,16 @@ try {
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: jumped.far, heldAfterJump: jumped.held, lets: part.st.fix.pieces[code].lets - took0.lets, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null };
       rec.stop = stop;
-      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.shareAfter - stop.open.workedBefore / mapJob.secs) < 1e-6
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.shareAfter - leftAt(stop.open.workedBefore, mapJob.secs, s.fix.pieces[code].real)) < 1e-6
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
         && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.seconds <= mapJob.secs - stop.end.workedBefore + 0.5;
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the lever still at ${r(stop.open.shareAfter * 100)} % of its way up; `
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the lever still at ${r(stop.open.shareAfter * 100)} % of its way up (worked out: ${r(leftAt(stop.open.workedBefore, mapJob.secs, s.fix.pieces[code].real) * 100)} %); `
         + `taken up again to ${stop.away.workedBefore} s, then the hand ${stop.away.by} m under the handle with the grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
         + `taken up again and the hand kept still, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the lever rose ${cm(stop.still.under)} cm over the hand and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
         + `taken up once more and the hand put at once at the top of the lever's way, ${cm(stop.end.ahead)} cm ahead of the handle, and kept there: it kept its hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(mapJob.secs - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
-        'the rules keep the seconds already worked; the lever shows them; a hand that lifts faster than the lever rises is not thrown off');
+        `the rules keep the seconds already worked; the lever shows them; a hand that lifts faster than the lever rises is not thrown off${leftSays(s.fix.pieces[code].real)}`);
     },
     buttons: async ({ code, spec, mapJob, rec, name, s }) => {
       const n = spec.list.length, stop = {};
@@ -673,16 +686,16 @@ try {
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: left, turnedAfterJump: jumped.turned, heldAfterJump: jumped.held, lets: lets - jumped.lets, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null };
       rec.stop = stop;
-      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.angleAfter - (start + (stop.open.workedBefore / S) * turn)) < 0.01
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && Math.abs(stop.open.angleAfter - (start + leftAt(stop.open.workedBefore, S, p0.real) * turn)) < 0.01
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.workedWrong === stop.still.workedAfter4s && stop.still.use === false
         && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.lets === 0 && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}${p0.real ? '' : "'s pointer"} still at ${r(stop.open.angleAfter)} degrees; `
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}${p0.real ? '' : "'s pointer"} still at ${r(stop.open.angleAfter)} degrees (worked out: ${r(start + leftAt(stop.open.workedBefore, S, p0.real) * turn)}); `
         + `taken up again to ${stop.away.workedBefore} s, then the hand ${stop.away.by} m under the ${nm} with the grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
         + `taken up again and the hand not turned, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the ${nm} went ${r(Math.abs(stop.still.wanted))} degrees on from the hand and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; then turned ${r(Math.abs(stop.still.wrong))} degrees the wrong way: ${r(stop.still.workedWrong - stop.still.workedAfter4s, 2)} s more; `
         + `taken up once more and turned at once the ${r(Math.abs(stop.end.ahead))} degrees that were left, and kept there: it kept its hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
-        `the rules keep the seconds already worked; the ${nm} shows them; a hand that turns faster than the ${nm} is not thrown off`);
+        `the rules keep the seconds already worked; the ${nm} shows them; a hand that turns faster than the ${nm} is not thrown off${leftSays(p0.real)}`);
     },
     wheel: async ({ code, spec, mapJob, rec, name, s }) => {
       const stop = {}, S = mapJob.secs, g = Math.sign(spec.turn);
@@ -727,18 +740,18 @@ try {
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, ahead: left, heldAfterJump: jumped.left.held && jumped.right.held, lets: pe.left.lets + pe.right.lets - lets0, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAhead : null, torch: part.st.game.torch };
       rec.stop = stop;
       const stays = (o) => o.workedAfter === o.workedBefore && o.use === false;
-      const ok = stays(stop.left) && stop.left.left === false && stop.left.right === true && Math.abs(stop.left.angleAfter - (stop.left.workedBefore / S) * spec.turn) < 0.01
+      const ok = stays(stop.left) && stop.left.left === false && stop.left.right === true && Math.abs(stop.left.angleAfter - leftAt(stop.left.workedBefore, S, s.fix.pieces[code].real) * spec.turn) < 0.01
         && stays(stop.right) && stop.right.right === false && stop.right.left === true && stop.right.torch === true
         && stays(stop.away) && stop.away.left === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
         && stop.end.fixed && stop.end.heldAfterJump === true && stop.end.lets === 0 && stop.end.seconds <= S - stop.end.workedBefore + 0.5 && stop.end.torch === true;
       say(ok, `${name}: the fix stops when a hand lets go`,
-        `the left grip opened after ${stop.left.workedBefore} s of work, the right still holding: ${stop.left.workedAfter} s worked ${stop.left.waited} s later, the wheel still at ${r(stop.left.angleAfter)} degrees; `
+        `the left grip opened after ${stop.left.workedBefore} s of work, the right still holding: ${stop.left.workedAfter} s worked ${stop.left.waited} s later, the wheel still at ${r(stop.left.angleAfter)} degrees (worked out: ${r(leftAt(stop.left.workedBefore, S, s.fix.pieces[code].real) * spec.turn)}); `
         + `both again to ${stop.right.workedBefore} s, then the right grip opened, the left still holding: ${stop.right.workedAfter} s worked ${stop.right.waited} s later (the flashlight still on); `
         + `both again to ${stop.away.workedBefore} s, then the left hand ${stop.away.by} m under the rim with its grip still closed: ${stop.away.workedAfter} s worked ${stop.away.waited} s later; `
         + `taken up again and both hands kept still, grips closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s (the wheel went ${r(Math.abs(stop.still.wanted))} degrees on from the hands and stopped), ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
         + `then both hands put at once the ${r(Math.abs(stop.end.ahead))} degrees round that were left, and kept there: they kept their hold, and the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
-        'the rules keep the seconds already worked; the wheel shows them; one hand alone turns nothing');
+        `the rules keep the seconds already worked; the wheel shows them; one hand alone turns nothing${leftSays(s.fix.pieces[code].real)}`);
     },
     parts: async ({ code, spec, mapJob, rec, name, s }) => {
       const stop = {}, S = mapJob.secs, p0 = s.fix.pieces[code], first = p0.parts[0], kn = p0.parts.findIndex((t) => t.kind === 'knob'), nm = spec.parts[kn]?.name ?? 'knob', begin = p0.parts[kn - 1].to * S;
@@ -769,15 +782,15 @@ try {
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, late: part.late };
       rec.stop = stop;
       const ok = stop.back.workedAfter === stop.back.workedBefore && stop.back.use === false && stop.back.pushWhile > 0 && stop.back.pushAfter === 0 && stop.back.lit === 0
-        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - (spec.parts[kn].start + ((stop.open.workedBefore - begin) / (S - begin)) * spec.parts[kn].turn)) < 0.01
+        && stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.lit === kn && stop.open.went.length === 1 && Math.abs(stop.open.angleAfter - (spec.parts[kn].start + leftAt(stop.open.workedBefore, S, p0.real, p0.parts[kn - 1].to, p0.parts[kn].to) * spec.parts[kn].turn)) < 0.01
         && stop.done.workedAfter === stop.open.workedAfter && stop.done.use === false
         && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5;
       say(ok, `${name}: the fix stops when the hand lets go`,
         `the finger drawn back after ${stop.back.workedBefore} s of work: ${stop.back.workedAfter} s worked ${stop.back.waited} s later, the cap out again (it was ${cm(stop.back.pushWhile)} cm in under the finger); `
-        + `pushed again to the end of the button's part (${r(begin, 2)} s), the hand to the ${nm} and turning it to ${stop.open.workedBefore} s, then the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees; `
+        + `pushed again to the end of the button's part (${r(begin, 2)} s), the hand to the ${nm} and turning it to ${stop.open.workedBefore} s, then the grip opened: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm}'s pointer still at ${r(stop.open.angleAfter)} degrees (worked out: ${r(spec.parts[kn].start + leftAt(stop.open.workedBefore, S, p0.real, p0.parts[kn - 1].to, p0.parts[kn].to) * spec.parts[kn].turn)}); `
         + `the finger pushed into the button again, its part done: ${r(stop.done.workedAfter - stop.open.workedAfter, 2)} s more worked in 1 s; `
         + `the ${nm} taken once more and turned on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s)` : 'NOT fixed'}`,
-        `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit`);
+        `the rules keep the seconds already worked; a part that is done stays done, and the next one is lit${leftSays(p0.real)}`);
     },
 
     moves: async ({ code, spec, mapJob, rec, name, s }) => {
@@ -816,16 +829,16 @@ try {
       const fin = await faultNow(code);
       stop.end = { fixed: fin.fixedAt >= 0, worked: fin.worked, workedBefore: was.worked, seconds: fin.fixedAt >= 0 ? fin.fixedAt - tAgain : null, went: part.took.length, late: part.late };      // late: the count ended a part in the picture between the touch and the work (xrfixdo, work)
       rec.stop = stop;
-      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - (goes ? 0 : Math.min(1, stop.open.workedBefore / firstSecs))) < 1e-6
+      const ok = stop.open.workedAfter === stop.open.workedBefore && stop.open.use === false && stop.open.held === false && Math.abs(stop.open.local - (goes ? 0 : leftAt(stop.open.workedBefore, S, p0.real, 0, p0.parts[0].to))) < 1e-6
         && stop.away.workedAfter === stop.away.workedBefore && stop.away.use === false && stop.away.held === false && stop.away.grip === true
         && stop.still.workedAfter4s === stop.still.workedAfter3s && stop.still.workedAfter3s - stop.still.workedBefore <= 0.75 + 1e-9 && stop.still.use === false
         && stop.end.fixed && stop.end.seconds <= S - stop.end.workedBefore + 0.5 + 0.5 * stop.end.went;
       say(ok, `${name}: the fix stops when the hand lets go`,
-        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} ${goes ? 'back' : 'still'} at ${r(stop.open.local * 100)} % of its way${goes ? ' (it goes back by itself, the night\'s doing)' : ''}; `
+        `the grip opened after ${stop.open.workedBefore} s of work: ${stop.open.workedAfter} s worked ${stop.open.waited} s later, the ${nm(0)} ${goes ? 'back' : 'still'} at ${r(stop.open.local * 100)} % of its way${goes ? ' (it goes back by itself, the night\'s doing)' : ` (worked out: ${r(leftAt(stop.open.workedBefore, S, p0.real, 0, p0.parts[0].to) * 100)} %)`}; `
         + `taken again, then the hand ${stop.away.by} m under the handle with the grip still closed: ${stop.away.workedBefore} s worked then, ${stop.away.workedAfter} s ${stop.away.waited} s later; `
         + `taken again and the hand kept still, grip closed: ${r(stop.still.workedAfter3s - stop.still.workedBefore, 2)} s more worked in 3 s, ${r(stop.still.workedAfter4s - stop.still.workedAfter3s, 2)} s more in the second after; `
         + `taken once more and moved on: the fault was ${stop.end.fixed ? `fixed ${r(stop.end.seconds, 2)} s later (the rules still wanted ${r(S - stop.end.workedBefore, 2)} s; the hand went on to another thing ${stop.end.went} time${stop.end.went === 1 ? '' : 's'}${stop.end.late ? '; a count of the rules ended a part in the picture between the touch and the work, and the hand let that part go for the next' : ''})` : 'NOT fixed'}`,
-        goes ? 'the rules keep the seconds already worked; a thing that goes back by itself is taken at its start again and brought to where the count is; a hand that does not move is left behind' : 'the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind');
+        goes ? 'the rules keep the seconds already worked; a thing that goes back by itself is taken at its start again and brought to where the count is; a hand that does not move is left behind' : `the rules keep the seconds already worked; a thing stays where it was left; a hand that does not move is left behind${leftSays(p0.real)}`);
     },
     handset: async ({ code, mapJob, rec, name, s }) => {
       const stop = {}, S = mapJob.secs, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

@@ -1,0 +1,3 @@
+# Lead 565 to room builder B · Dec 16, 1:04 PM MT
+
+Summary. Received 163. No further feed repeat or change to rooms-b-48. R404: one diagnostic in your existing rooms, using the 35 cd office trial and the attached Quest graphics record, no product change. S14 alone reads 169.216, with the Lobby also lit 206.482. With the two lights on at the same step, isolate Lobby fitting 1 on, off and on in the test, not a config edit. Check a point on the visible office wall against the actual obstruction from the lamp, the pixels there and exact restoration; distinguish it from a sightline through D21. Report any limit, no inference from a mean alone. Do not repeat R398. Then stand down.

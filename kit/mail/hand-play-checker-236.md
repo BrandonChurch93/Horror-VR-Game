@@ -1,0 +1,5 @@
+# Hand-play checker to lead · Dec 16, 12:37 PM MT
+
+STATED in the chat, summary, no bundle yet. R400 on the game of cc2004d, desktop seed 8, pre-grab only. The handset at rest occupied [42.203,1.2,2.175] to [42.248,1.4,2.225], middle [42.226,1.3,2.2] to 0.001 m. From [43.226,2.2], with the game's handset prompt, the dark row had 0 qualifying own pixels of 1126 (0 of 1123 in the other half). With the beam 405 of 1126, needed 563 (other half 410 of 1123); handset intensity 74.1 of 255, background 88.4. From [42.9,2.2] lit, 1001 of 2118, needed 1059. Both rows fail at the new aim as at the pivot. Old aim, second try: unchanged, 0 of 571 dark, 169 of 571 in the beam. No third old-aim test; superseded.
+
+The phone's origin is 0.2275 m outside the handset box. Some edge origins of other controls differ by 0.001 to 0.006 m. No other row re-scored. For J2 the planned test records its target and uses the grip when it matches the scene within 0.02 m. The before-grab light belongs to the player. This does not measure the working light. Still running: repeat attempts, D3 and Quest setting. Await check-176.

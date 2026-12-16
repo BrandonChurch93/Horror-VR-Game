@@ -11,7 +11,7 @@
    "reason": "jobs left broken",
    "caughtBy": null,
    "endT": 719.75,
-   "clock": "5:59 AM",
+   "clock": "6:00 AM",
    "jobs": [
     "J7",
     "J4",
@@ -32,7 +32,7 @@
     "H17",
     "H19"
    ],
-   "line": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the pa loops the closing announcement. The doors stayed chained."
+   "line": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the PA loops the closing announcement. The doors stayed chained."
   }
  ],
  "phases": [
@@ -44,25 +44,27 @@
  "size": "960x540",
  "tier": "desktop",
  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
- "commit": "dc03dbe",
- "bodySteps": 43600,
+ "commit": "c7d0a47",
+ "bodySteps": 43606,
+ "pagePictures": 245,
  "soundsHeard": {
   "music": 2864,
+  "heartbeat": 1719,
   "creature": 5320,
   "wake": 3,
-  "steps": 553,
-  "fault": 1392,
+  "steps": 273,
+  "fault": 1085,
   "fault starts": 3,
-  "sting": 4,
-  "hunt starts": 4,
-  "knocked": 1,
-  "in hiding": 10,
-  "hunt ends": 4,
-  "out of hiding": 9,
+  "breath": 1580,
+  "sting": 2,
+  "hunt starts": 3,
   "fixing": 35,
   "fault fixed": 2,
-  "light on": 1,
-  "breaker pops": 1,
+  "hunt ends": 3,
+  "hour": 5,
+  "in hiding": 8,
+  "cloth": 15,
+  "out of hiding": 7,
   "dawn": 1
  },
  "sameInNode": [
@@ -83,61 +85,93 @@
    "why": "the first picture of the night"
   },
   {
-   "file": "02 night 1 12.03 AM tablet up.jpg",
+   "file": "02 night 1 12.04 AM tablet up.jpg",
    "why": "tablet up"
   },
   {
-   "file": "03 night 1 12.35 AM hidden in H20.jpg",
-   "why": "hidden in H20; statue hunting near"
+   "file": "03 night 1 12.51 AM tablet up.jpg",
+   "why": "tablet up"
   },
   {
-   "file": "04 night 1 1.05 AM hidden in H18.jpg",
+   "file": "04 night 1 1.03 AM hidden in H18.jpg",
    "why": "hidden in H18"
   },
   {
-   "file": "05 night 1 2.11 AM tablet up.jpg",
+   "file": "05 night 1 1.42 AM tablet up.jpg",
    "why": "tablet up"
   },
   {
-   "file": "06 night 1 2.25 AM a fault at work.jpg",
-   "why": "hidden in H18; a fault at work"
+   "file": "06 night 1 2.24 AM hidden in H18.jpg",
+   "why": "hidden in H18"
   },
   {
-   "file": "07 night 1 2.45 AM statue near.jpg",
-   "why": "hidden in H18; statue near; a fault at work"
+   "file": "07 night 1 2.33 AM a fault at work.jpg",
+   "why": "tablet up; a fault at work"
   },
   {
-   "file": "08 night 1 dawn, the front doors.jpg",
+   "file": "08 night 1 2.42 AM listener on patrol within 9 m in view or not.jpg",
+   "why": "listener on patrol within 9 m, in view or not; a fault at work"
+  },
+  {
+   "file": "09 night 1 2.52 AM fixing a fault J4.jpg",
+   "why": "fixing a fault J4; a fault at work"
+  },
+  {
+   "file": "10 night 1 3.00 AM hidden in H4.jpg",
+   "why": "hidden in H4"
+  },
+  {
+   "file": "11 night 1 3.27 AM hidden in H4.jpg",
+   "why": "hidden in H4; listener on patrol within 9 m, in view or not"
+  },
+  {
+   "file": "12 night 1 3.54 AM hidden in H4.jpg",
+   "why": "hidden in H4"
+  },
+  {
+   "file": "13 night 1 4.19 AM hidden in H4.jpg",
+   "why": "hidden in H4"
+  },
+  {
+   "file": "14 night 1 4.28 AM lamp on patrol within 9 m in view or not.jpg",
+   "why": "hidden in H4; lamp on patrol within 9 m, in view or not"
+  },
+  {
+   "file": "15 night 1 4.46 AM hidden in H8.jpg",
+   "why": "hidden in H8"
+  },
+  {
+   "file": "16 night 1 dawn, the front doors.jpg",
    "why": "dawn"
   },
   {
-   "file": "09 night 1 dawn, the front doors.jpg",
+   "file": "17 night 1 dawn, the front doors.jpg",
    "why": "dawn"
   },
   {
-   "file": "10 night 1 dawn, the front doors.jpg",
+   "file": "18 night 1 dawn, the front doors.jpg",
    "why": "dawn"
   },
   {
-   "file": "11 night 1 dawn, the words.jpg",
+   "file": "19 night 1 dawn, the words.jpg",
    "why": "dawn"
   },
   {
-   "file": "12 night 1 dawn, the words.jpg",
+   "file": "20 night 1 dawn, the words.jpg",
    "why": "dawn"
   },
   {
-   "file": "13 night 1 dawn, the words.jpg",
+   "file": "21 night 1 dawn, the words.jpg",
    "why": "dawn"
   },
   {
-   "file": "14 night 1 dawn, the words.jpg",
+   "file": "22 night 1 dawn, the words.jpg",
    "why": "dawn"
   },
   {
-   "file": "15 title after night 1.jpg",
-   "why": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the pa loops the closing announcement. The doors stayed chained."
+   "file": "23 title after night 1.jpg",
+   "why": "Night 1: 6 AM came with 2 of 3 faults fixed. Still broken: the PA loops the closing announcement. The doors stayed chained."
   }
  ],
- "minutes": 2.9
+ "minutes": 4.3
 }

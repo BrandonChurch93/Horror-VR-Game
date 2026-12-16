@@ -30,7 +30,7 @@ export async function makeGame(o) {
   // and none where the page says so (o.settings === false: the Film setting); then nothing is read and the game is as it was.
   let store = null; try { store = globalThis.localStorage ?? null; } catch { /* a page that may keep nothing */ }
   const settings = brain || o.settings === false || !live.stage.settings ? null : makeSettings(live.stage.settings, store);
-  const keys = brain ? null : makeKeyboardMouse(canvas, { set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
+  const keys = brain ? null : makeKeyboardMouse(canvas, { changed: () => { if (filler === keys) setSource(keys); }, hint: () => { if (filler === keys && phase === 'night') body.say(wordsOf(keys).look ?? ''); }, set: settings ? settings.get : null, hide: { spots: body.hides, turn: () => live.stage.hide.turn !== false, lightOff: () => live.stage.hide.lightOff !== false, seconds: () => live.player.hideEnter } });     // the keyboard and mouse: game.setSource(null) gives the intent back to them
   let filler = brain ? makeBot({ sim, nav, body, skill: SKILLS[brain], rules: live }) : keys, seedNow = seed;
   const source = { get name() { return filler.name; }, start(sd) { seedNow = sd; filler.start?.(sd); }, stop() { filler.stop?.(); }, read: (b, ses) => filler.read(b, ses) };
   function setSource(next) {
@@ -175,7 +175,7 @@ export async function makeGame(o) {
     // R305: the two hands of a source that tells where they are (a headset) are two more: a hand pushes a leaf as a walker does and
     // no more. The left hand is the intent's `hand`, the right the place its `beam` is held from (input.js); keys give neither.
     const bs = body.state, hands = phase === 'night' ? [['left hand', bs.hand], ['right hand', bs.beamFrom]].filter(([, p]) => p).map(([id, p]) => ({ id, x: p[0], z: p[2] })) : [];
-    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t);
+    things.show(session, nt, drop, [{ id: 'player', x: v.pos[0], z: v.pos[2] }, ...hands, ...drawn.map((c, i) => ({ id: i, x: c.x, z: c.z, awake: c.awake })).filter((c) => c.awake)], t, phase === 'night' ? alpha : undefined);
     if (phase === 'night') tablet.draw({ scene, hiding: (sees) => o.hideFromCameras?.(sees) ?? [], around: (on) => { creatures.onCamera(on, tablet.sight.color); o.cameraPicture?.(on); } });
     // with the tablet held up in front of a flat view the hand's words are not shown: the tablet covers what they are about (R51).
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
@@ -212,6 +212,7 @@ export async function makeGame(o) {
 
   screens.title('', startNight);
   if (o.tune !== false) tuning = buildTuning({ live, base: o.rules, show: !!o.tune, project: o.project, commit: o.commit, get session() { return session; }, get night() { return nightNo; }, seed });
+  if (keys?.mouse.free) setSource(keys);          // R393: a page that has no mouse to take says so from the first title on
   if (brain) startNight();
 
   // R99. A hiding spot lies inside its piece of furniture, which is drawn as a closed block that casts shadows: a flashlight put
@@ -305,5 +306,8 @@ export async function makeGame(o) {
     source, setSource, body, creatures, things, tablet, screens, live, BODY_HZ,
     // R308: the player's own settings, or null (a scripted player, the Film setting): { get(), first(), set(name, value), step(name, dir), onChange(fn), rows() }
     settings,
+    // R393, for tests: the keyboard and mouse's own account of the mouse, or null (a scripted player): { free (the view is turned by a
+    // drag with the left button: the page may not take the mouse), can, had, refused, locked, dragging }
+    get mouse() { return keys ? keys.mouse : null; },
   };
 }
