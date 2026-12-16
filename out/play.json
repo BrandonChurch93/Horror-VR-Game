@@ -38675,694 +38675,6 @@
    "commit": "7a02dae"
   },
   {
-   "kind": "prompts",
-   "id": "light-off-S1",
-   "setting": "quest",
-   "what": "switch 1, Loading dock: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "dock",
-    "stoodAt": [
-     6.55,
-     9.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on ,",
-     "theWholeStripReadsIt": true,
-     "ground": 25.2,
-     "ink": 206.5,
-     "ratio": 11.21
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 73.3,
-     "ink": 210.1,
-     "ratio": 5.94
-    },
-    "t": 26.5,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S2",
-   "setting": "quest",
-   "what": "switch 2, Storage: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "storage",
-    "stoodAt": [
-     21.55,
-     9.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 5.1,
-     "ink": 206.3,
-     "ratio": 12.99
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "vee tae E: light off a",
-     "theWholeStripReadsIt": true,
-     "ground": 72.2,
-     "ink": 210.1,
-     "ratio": 6.04
-    },
-    "t": 20.5,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S3",
-   "setting": "quest",
-   "what": "switch 3, Workshop: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "workshop",
-    "stoodAt": [
-     36.55,
-     9.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on 7 |",
-     "theWholeStripReadsIt": true,
-     "ground": 5.1,
-     "ink": 206.3,
-     "ratio": 12.99
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 75.1,
-     "ink": 210.1,
-     "ratio": 5.77
-    },
-    "t": 25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S4",
-   "setting": "quest",
-   "what": "switch 4, Staff room: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "staff",
-    "stoodAt": [
-     46.55,
-     9.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on _ |",
-     "theWholeStripReadsIt": true,
-     "ground": 8.9,
-     "ink": 206.3,
-     "ratio": 12.7
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 77.2,
-     "ink": 210.1,
-     "ratio": 5.58
-    },
-    "t": 25.75,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S5",
-   "setting": "quest",
-   "what": "switch 5, Plant room: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "plant",
-    "stoodAt": [
-     55.55,
-     9.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on 7 |",
-     "theWholeStripReadsIt": true,
-     "ground": 5.1,
-     "ink": 206.3,
-     "ratio": 12.99
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 75,
-     "ink": 210.1,
-     "ratio": 5.78
-    },
-    "t": 22.75,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S6",
-   "setting": "quest",
-   "what": "switch 6, Service corridor: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "corridor",
-    "stoodAt": [
-     7.25,
-     12.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "| E: light on |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 24.3,
-     "ink": 206.6,
-     "ratio": 11.32
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off",
-     "theWholeStripReadsIt": true,
-     "ground": 68.5,
-     "ink": 210.1,
-     "ratio": 6.4
-    },
-    "t": 23,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S7",
-   "setting": "quest",
-   "what": "switch 7, Service corridor: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "corridor",
-    "stoodAt": [
-     30.55,
-     12.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "; E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on qElgntton | |",
-     "theWholeStripReadsIt": true,
-     "ground": 18.9,
-     "ink": 206.5,
-     "ratio": 11.87
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 65.1,
-     "ink": 210.1,
-     "ratio": 6.76
-    },
-    "t": 27,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S8",
-   "setting": "quest",
-   "what": "switch 8, Service corridor: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "corridor",
-    "stoodAt": [
-     52.75,
-     12.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 4.8,
-     "ink": 206.3,
-     "ratio": 13.01
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off m fT ti i, 4",
-     "theWholeStripReadsIt": true,
-     "ground": 59.3,
-     "ink": 210.1,
-     "ratio": 7.38
-    },
-    "t": 22.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S9",
-   "setting": "quest",
-   "what": "switch 9, Armour hall: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "armour",
-    "stoodAt": [
-     16.55,
-     19.75
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on",
-     "theWholeStripReadsIt": true,
-     "ground": 4.9,
-     "ink": 206.3,
-     "ratio": 13
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E:light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off",
-     "theWholeStripReadsIt": true,
-     "ground": 68.5,
-     "ink": 210.1,
-     "ratio": 6.4
-    },
-    "t": 24.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S10",
-   "setting": "quest",
-   "what": "switch 10, Great Hall: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "hall",
-    "stoodAt": [
-     28.25,
-     29.55
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 7.9,
-     "ink": 206.3,
-     "ratio": 12.78
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 53.3,
-     "ink": 210.1,
-     "ratio": 8.09
-    },
-    "t": 25.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S11",
-   "setting": "quest",
-   "what": "switch 11, Antiquities: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "antiq",
-    "stoodAt": [
-     43.45,
-     19.75
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 4.9,
-     "ink": 206.3,
-     "ratio": 13
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off",
-     "theWholeStripReadsIt": true,
-     "ground": 68.6,
-     "ink": 210.1,
-     "ratio": 6.39
-    },
-    "t": 23.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S12",
-   "setting": "quest",
-   "what": "switch 12, Sculpture court: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "sculpture",
-    "stoodAt": [
-     19.55,
-     34.25
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 4,
-     "ink": 206.3,
-     "ratio": 13.07
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off F",
-     "theWholeStripReadsIt": true,
-     "ground": 50,
-     "ink": 210.1,
-     "ratio": 8.48
-    },
-    "t": 22.5,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S13",
-   "setting": "quest",
-   "what": "switch 13, Lobby: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "lobby",
-    "stoodAt": [
-     26.45,
-     36.25
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on g — |",
-     "theWholeStripReadsIt": true,
-     "ground": 4.9,
-     "ink": 206.3,
-     "ratio": 13
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "¥ pe | E: light off",
-     "theWholeStripReadsIt": true,
-     "ground": 71.3,
-     "ink": 210.1,
-     "ratio": 6.12
-    },
-    "t": 24.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S14",
-   "setting": "quest",
-   "what": "switch 14, Security office: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "office",
-    "stoodAt": [
-     25.55,
-     38.05
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E:light on |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on j",
-     "theWholeStripReadsIt": true,
-     "ground": 32.9,
-     "ink": 206.5,
-     "ratio": 10.3
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E:light off",
-     "readsIt": true,
-     "readInTheWholeStrip": "ih!",
-     "theWholeStripReadsIt": false,
-     "ground": 84.5,
-     "ink": 233.4,
-     "ratio": 6.22
-    },
-    "t": 30.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S15",
-   "setting": "quest",
-   "what": "switch 15, Restrooms: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "rest",
-    "stoodAt": [
-     34.45,
-     38.05
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "1 E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 18.9,
-     "ink": 206.5,
-     "ratio": 11.88
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": false,
-     "ground": 83.8,
-     "ink": 233.3,
-     "ratio": 6.28
-    },
-    "t": 17.5,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "light-off-S16",
-   "setting": "quest",
-   "what": "switch 16, Paintings: with the room's light on, the words for E can be read on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 5,
-    "room": "paintings",
-    "stoodAt": [
-     40.45,
-     34.25
-    ],
-    "dark": {
-     "prompt": "E: light on",
-     "read": "E: light on",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light on",
-     "theWholeStripReadsIt": true,
-     "ground": 5,
-     "ink": 206.3,
-     "ratio": 12.99
-    },
-    "lit": {
-     "prompt": "E: light off",
-     "read": "| E: light off |",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: light off",
-     "theWholeStripReadsIt": true,
-     "ground": 66.3,
-     "ink": 210.1,
-     "ratio": 6.63
-    },
-    "t": 24.25,
-    "roomLit": true,
-    "nightOver": false,
-    "creaturesAwake": []
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "tablet-prompt",
-   "setting": "quest",
-   "what": "stood at H9 with the tablet lifted: the prompt for E is not on the picture",
-   "result": "PASS",
-   "measured": {
-    "seed": 16,
-    "spot": "H9",
-    "tabletDown": {
-     "prompt": "E: hide in here (Trolley under a dust sheet)",
-     "read": "E: hide in here (Trolley under a dust sheet)",
-     "readsIt": true,
-     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) ee tttti‘is*dr",
-     "theWholeStripReadsIt": true,
-     "ground": 14.8,
-     "ink": 210,
-     "ratio": 12.7
-    },
-    "tabletUp": {
-     "prompt": "",
-     "read": "",
-     "readsIt": null,
-     "readInTheWholeStrip": "",
-     "theWholeStripReadsIt": null,
-     "ground": 102,
-     "ink": 13.6,
-     "ratio": 3.37,
-     "readWhereThePromptWas": "",
-     "stateSaysTablet": true,
-     "readsThePromptOfBefore": false,
-     "readsHideInHere": false
-    }
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "prompts",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of the prompts",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 2
-   },
-   "commit": "b35e903"
-  },
-  {
    "kind": "cameras",
    "id": "C1",
    "setting": "quest",
@@ -170920,6 +170232,694 @@
     "nights": 2
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S1",
+   "setting": "quest",
+   "what": "switch 1, Loading dock: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "dock",
+    "stoodAt": [
+     6.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on ,",
+     "theWholeStripReadsIt": true,
+     "ground": 25.2,
+     "ink": 206.5,
+     "ratio": 11.21
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 73.3,
+     "ink": 210.1,
+     "ratio": 5.94
+    },
+    "t": 21.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S2",
+   "setting": "quest",
+   "what": "switch 2, Storage: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "storage",
+    "stoodAt": [
+     21.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 5.1,
+     "ink": 206.3,
+     "ratio": 12.99
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "vee tae E: light off a",
+     "theWholeStripReadsIt": true,
+     "ground": 72.2,
+     "ink": 210.1,
+     "ratio": 6.04
+    },
+    "t": 28.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S3",
+   "setting": "quest",
+   "what": "switch 3, Workshop: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "workshop",
+    "stoodAt": [
+     36.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 5.1,
+     "ink": 206.3,
+     "ratio": 12.99
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 75.1,
+     "ink": 210.1,
+     "ratio": 5.77
+    },
+    "t": 22.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S4",
+   "setting": "quest",
+   "what": "switch 4, Staff room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "staff",
+    "stoodAt": [
+     46.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on - |",
+     "theWholeStripReadsIt": true,
+     "ground": 8.9,
+     "ink": 206.3,
+     "ratio": 12.7
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 77.2,
+     "ink": 210.1,
+     "ratio": 5.58
+    },
+    "t": 24.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S5",
+   "setting": "quest",
+   "what": "switch 5, Plant room: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "plant",
+    "stoodAt": [
+     55.55,
+     9.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 5.1,
+     "ink": 206.3,
+     "ratio": 12.99
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 75,
+     "ink": 210.1,
+     "ratio": 5.78
+    },
+    "t": 22.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S6",
+   "setting": "quest",
+   "what": "switch 6, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     7.25,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "| E: light on |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 24.1,
+     "ink": 206.6,
+     "ratio": 11.34
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 68.5,
+     "ink": 210.1,
+     "ratio": 6.4
+    },
+    "t": 25,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S7",
+   "setting": "quest",
+   "what": "switch 7, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     30.55,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "; E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on qElgtton | | lS",
+     "theWholeStripReadsIt": true,
+     "ground": 18.9,
+     "ink": 206.5,
+     "ratio": 11.87
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 65.1,
+     "ink": 210.1,
+     "ratio": 6.76
+    },
+    "t": 25.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S8",
+   "setting": "quest",
+   "what": "switch 8, Service corridor: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "corridor",
+    "stoodAt": [
+     52.75,
+     12.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "| E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 23.8,
+     "ink": 206.6,
+     "ratio": 11.37
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 64.2,
+     "ink": 210.1,
+     "ratio": 6.85
+    },
+    "t": 22,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S9",
+   "setting": "quest",
+   "what": "switch 9, Armour hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "armour",
+    "stoodAt": [
+     16.55,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on",
+     "theWholeStripReadsIt": true,
+     "ground": 4.9,
+     "ink": 206.3,
+     "ratio": 13
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 68.5,
+     "ink": 210.1,
+     "ratio": 6.4
+    },
+    "t": 23.25,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S10",
+   "setting": "quest",
+   "what": "switch 10, Great Hall: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "hall",
+    "stoodAt": [
+     28.25,
+     29.55
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 8.9,
+     "ink": 206.2,
+     "ratio": 12.69
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 53.4,
+     "ink": 210.1,
+     "ratio": 8.08
+    },
+    "t": 20.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S11",
+   "setting": "quest",
+   "what": "switch 11, Antiquities: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "antiq",
+    "stoodAt": [
+     43.45,
+     19.75
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 4.9,
+     "ink": 206.3,
+     "ratio": 13
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 68.6,
+     "ink": 210.1,
+     "ratio": 6.39
+    },
+    "t": 22.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S12",
+   "setting": "quest",
+   "what": "switch 12, Sculpture court: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "sculpture",
+    "stoodAt": [
+     19.55,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 4,
+     "ink": 206.3,
+     "ratio": 13.07
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off F",
+     "theWholeStripReadsIt": true,
+     "ground": 50,
+     "ink": 210.1,
+     "ratio": 8.48
+    },
+    "t": 25.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S13",
+   "setting": "quest",
+   "what": "switch 13, Lobby: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "lobby",
+    "stoodAt": [
+     26.45,
+     36.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on g — |",
+     "theWholeStripReadsIt": true,
+     "ground": 4.9,
+     "ink": 206.3,
+     "ratio": 13
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "¥ pe | E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 71.3,
+     "ink": 210.1,
+     "ratio": 6.12
+    },
+    "t": 25.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S14",
+   "setting": "quest",
+   "what": "switch 14, Security office: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "office",
+    "stoodAt": [
+     25.55,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E:light on |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on j",
+     "theWholeStripReadsIt": true,
+     "ground": 32.9,
+     "ink": 206.5,
+     "ratio": 10.3
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E:light off",
+     "readsIt": true,
+     "readInTheWholeStrip": "ih!",
+     "theWholeStripReadsIt": false,
+     "ground": 84.5,
+     "ink": 233.4,
+     "ratio": 6.22
+    },
+    "t": 34.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S15",
+   "setting": "quest",
+   "what": "switch 15, Restrooms: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "rest",
+    "stoodAt": [
+     34.45,
+     38.05
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "1 E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 18.9,
+     "ink": 206.5,
+     "ratio": 11.88
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "",
+     "theWholeStripReadsIt": false,
+     "ground": 83.8,
+     "ink": 233.3,
+     "ratio": 6.28
+    },
+    "t": 21.5,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "light-off-S16",
+   "setting": "quest",
+   "what": "switch 16, Paintings: with the room's light on, the words for E can be read on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 5,
+    "room": "paintings",
+    "stoodAt": [
+     40.45,
+     34.25
+    ],
+    "dark": {
+     "prompt": "E: light on",
+     "read": "E: light on",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light on",
+     "theWholeStripReadsIt": true,
+     "ground": 5,
+     "ink": 206.3,
+     "ratio": 12.99
+    },
+    "lit": {
+     "prompt": "E: light off",
+     "read": "| E: light off |",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: light off",
+     "theWholeStripReadsIt": true,
+     "ground": 66.3,
+     "ink": 210.1,
+     "ratio": 6.63
+    },
+    "t": 26.25,
+    "roomLit": true,
+    "nightOver": false,
+    "creaturesAwake": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "tablet-prompt",
+   "setting": "quest",
+   "what": "stood at H9 with the tablet lifted: the prompt for E is not on the picture",
+   "result": "PASS",
+   "measured": {
+    "seed": 16,
+    "spot": "H9",
+    "tabletDown": {
+     "prompt": "E: hide in here (Trolley under a dust sheet)",
+     "read": "E: hide in here (Trolley under a dust sheet)",
+     "readsIt": true,
+     "readInTheWholeStrip": "E: hide in here (Trolley under a dust sheet) ee",
+     "theWholeStripReadsIt": true,
+     "ground": 14.8,
+     "ink": 210,
+     "ratio": 12.7
+    },
+    "tabletUp": {
+     "prompt": "",
+     "read": "",
+     "readsIt": null,
+     "readInTheWholeStrip": "_",
+     "theWholeStripReadsIt": null,
+     "ground": 102,
+     "ink": 13.6,
+     "ratio": 3.37,
+     "readWhereThePromptWas": "",
+     "stateSaysTablet": true,
+     "readsThePromptOfBefore": false,
+     "readsHideInHere": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "prompts",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the prompts",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -171648,10 +171648,11 @@
     "readsIt": "mine, not the kit's: the reader of words (tesseract) gives back the prompt's words from the plate they stand on (the middle of the frame, as wide as the words), three times bigger, nothing brightened, two letters wrong allowed; what it gives back from the whole strip is in the line too",
     "ratio": "the words against the plate behind them as light (see `ink` in tools/play-lib.mjs); given, not a pass rule"
    },
-   "commit": "b35e903",
+   "commit": "9ba698e",
    "pass": 18,
    "fail": 0,
-   "notTested": 0
+   "notTested": 0,
+   "notCounted": 0
   },
   "hideview": {
    "setting": "desktop",
