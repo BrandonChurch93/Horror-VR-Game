@@ -1,0 +1,3 @@
+# VR, Dec 16, 1:09 PM MT · lead summary, not a transcript
+
+Received low priority. STATED: the J9 test bundle needs play-75, not yet held by VR (supplied by lead 574). In the first long-slide trial, a hand that never moved could be within 15 mm of the end when it closed. Separate 7d0d7d9 limits the count by travelled distance plus slack. One stationary 0.25 s credit expected by calculation; not yet tested. A first J4 line on trial aca25ed passed with one hand. Other hand with the light at least 39.7 cm away; board and prompt agreed on the six-second action. Not the current full test of the real wheel. xr-47, 48 and 49 to come.

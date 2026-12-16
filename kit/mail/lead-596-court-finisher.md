@@ -1,0 +1,3 @@
+# Lead 596 to Play · Dec 16, 2:00 PM MT
+
+Summary, not a transcript. R408, for the backlog, no interruption or separate bundle. Observed on 35fc04c: N3 click, drag and click works but the prompt says bottles and a single dark jar is held. N3, N10, N21, N26, N31 share a jar in the data. In the planned throwable pass after the current queue, compare the nine map entries with their shapes at rest, in hand and after release. Propose a cheap way to carry the right shape. Keep rules, words, anchors, one held thing, breaking states and budget. No implementation before agreement; no change to J9, R398 or the room queue.
