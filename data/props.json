@@ -1079,6 +1079,53 @@
   "sha256": "baa73d3174b23c6350ec97e3f84282dad20312d4d9e85a7736217e657f82df18",
   "stand_ins": []
  },
+ "phone_handset": {
+  "box": [
+   [
+    -0.025,
+    0.0,
+    -0.2725
+   ],
+   [
+    0.025,
+    0.2,
+    -0.2275
+   ]
+  ],
+  "bytes": 3508,
+  "file": "props/phone_handset.glb",
+  "night": true,
+  "parts": [
+   "handset__metal"
+  ],
+  "pieces": [
+   "handset"
+  ],
+  "place": [
+   {
+    "code": "J2",
+    "room": "staff",
+    "rot": 90.0,
+    "x": 42.476,
+    "y": 1.2,
+    "z": 2.2
+   }
+  ],
+  "quads": 16,
+  "recipe": {
+   "command": "blender --background --factory-startup --python pipeline/blender/room.py -- --room staff --props 1",
+   "inputs": [
+    "pipeline/blender/room.py",
+    "data/map.json",
+    "pipeline/blender/rooms/staff.py",
+    "data/materials.json",
+    "config/showcase.json"
+   ],
+   "tool": "Blender 4.5.3 LTS"
+  },
+  "sha256": "62d95c75fc3e761f29748d401b2c052d96ed3fc892f56a4899d55069fb225440",
+  "stand_ins": []
+ },
  "radio": {
   "box": [
    [

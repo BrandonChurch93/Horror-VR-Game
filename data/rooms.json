@@ -1819,7 +1819,7 @@
  },
  "staff": {
   "air": {
-   "bytes": 11286,
+   "bytes": 11284,
    "cells": [
     8,
     4,
@@ -1831,8 +1831,8 @@
     0
    ],
    "one": "rooms/staff_air.exr",
-   "room_sha256": "8923de26d8072fa8b5b41419b93189f40fe44c06aba3eb01a660bd6b0283d606",
-   "sha256": "bff8bb7beed6a796f306af15b40009c2dee395f5291894127d86e69f46a9fc09",
+   "room_sha256": "72d2998dbf39aefc31c3480fe9a4b9132ee47ff9989141ad8e0edb808cedfac2",
+   "sha256": "849efde91aaf5d2395bdded17c24cd8e32b2ae88a04eb2c9f24364d3edb3f24b",
    "size": [
     8,
     3.33333,
@@ -1846,7 +1846,7 @@
    "staff_table",
    "vending"
   ],
-  "bytes": 124416,
+  "bytes": 126996,
   "cover": 0.3,
   "file": "rooms/staff.glb",
   "lamps": [
@@ -1863,11 +1863,11 @@
    }
   ],
   "light": {
-   "bytes": 790498,
+   "bytes": 791046,
    "one": "rooms/staff_light.exr",
-   "room_sha256": "8923de26d8072fa8b5b41419b93189f40fe44c06aba3eb01a660bd6b0283d606",
+   "room_sha256": "72d2998dbf39aefc31c3480fe9a4b9132ee47ff9989141ad8e0edb808cedfac2",
    "samples": 64,
-   "sha256": "54eddbf117186457b8702277e24aa8fb2373a230ba29dc6ea2f24f1553b446ea",
+   "sha256": "c3bd3152ae8902e989660af6014b49bc73b9993fed52eda9f8de55735e40db71",
    "size": 512
   },
   "own_furniture": [
@@ -1876,6 +1876,35 @@
    "staff_lockers",
    "staff_table",
    "vending"
+  ],
+  "own_things": [
+   {
+    "code": "J2",
+    "face": [
+     1,
+     0
+    ],
+    "move": [
+     {
+      "axis": "x",
+      "back": true,
+      "body": "phone_handset",
+      "from": 0,
+      "grip": [
+       0,
+       0.1,
+       -0.25
+      ],
+      "kind": "turn",
+      "to": 45
+     }
+    ],
+    "tell": [
+     42.162,
+     1.12,
+     2.2
+    ]
+   }
   ],
   "parts": [
    "floor",
@@ -1896,7 +1925,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "8923de26d8072fa8b5b41419b93189f40fe44c06aba3eb01a660bd6b0283d606",
+  "sha256": "72d2998dbf39aefc31c3480fe9a4b9132ee47ff9989141ad8e0edb808cedfac2",
   "shape": {
    "box": [
     42.15,

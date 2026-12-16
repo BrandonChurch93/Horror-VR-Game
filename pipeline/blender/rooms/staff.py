@@ -24,6 +24,60 @@ LAMPS = [{'kind': 'night', 'door': 'D9'}]
 # order of kinds, Dec 12, 2026: kind 4, plain shapes joined into the surfaces the room has, no draw call more).
 OWN_FURNITURE = ('vending', 'staff_lockers', 'staff_table', 'kitchenette', 'sofa')
 
+# ---- THE WALL PHONE OF THE FAULT J2 (the map's job: 'The phone keeps ringing'; 'Lift the handset, listen, hang up';
+# the lead's mail 455 of Dec 15, 2026: the handset is the loose part that the fix moves, in the form of the list
+# `move` in the room's record). The map names no phone and no piece of furniture for it, only the fault's point on
+# the west wall, between the kitchenette and the door D8. THE PHONE is part of the room and does not move
+# (pieces(R), its last lines): a back plate on the wall, on it a narrow base the handset hangs on, and a rest under
+# the handset's ear end; all in the room's painted metal, no draw call more. THE HANDSET is a loose shape
+# (`phone_handset`, LOOSE below): the night shows it, poses it, leaves its own box out and keeps its red tell-tale
+# as a flat mark on the back plate under the base (OWN_THINGS). No lamp, no glow, no cord, no dial, no bell: the
+# ringing is the night's sound. Plain shapes all.
+PHONE = (42.15, 2.2)               # the wall's face (it looks east, into the room) and the phone's middle along it: the map's point of J2
+PH_UP = 1.30                       # the middle of the hung handset over the floor
+PH_PLATE = 0.012                   # the back plate's thickness
+PH_BASE = 0.050                    # the base's front, off the wall
+PH_LEN, PH_W, PH_DEEP = 0.20, 0.05, 0.045      # the handset: long (hanging upright), across, deep
+PH_OFF = round(PH_BASE + 0.0035 + PH_DEEP / 2, 4)                              # its middle off the wall: 3.5 mm clear of the base
+# The handset is lifted on a part of a circle, up and out of the wall toward the head of one who stands before it:
+# a turn about a level line along the wall (the shape's own x through its origin), PIVOT before and below the hung
+# handset's middle (out of the wall, up). At 0 it hangs on the base; at LIFT its middle is 14 cm further out and
+# 15 cm higher and its ear end leans out into the room. It goes back by itself (`back`): hung up whenever no hand
+# is at the work, and when the job is done.
+PH_PIVOT = (0.25, -0.10)
+PH_LIFT = 45.0
+# The night's red tell-tale: a flat mark (12 by 5 cm) on the back plate UNDER the base. Over the base the lifted
+# handset stood before it, from the eyes of one who stands at the map's place for the job (seen on the first try).
+TELL = (round(PHONE[0] + PH_PLATE, 4), 1.12, PHONE[1])
+# The night's things this file shapes itself (README, OWN_THINGS; src/game/own.js): the fault J2. `tell` and `face`:
+# where the tell-tale goes and the way the wall faces there (east, into the room). `move`: the one part the hand
+# moves, a turn in degrees about the part's own x through its origin, right-handed: `from` 0, hung up, is the state
+# while the fault is on; `to` the furthest the work lifts it. `grip`: the point the hand takes, in the part's own
+# space with the part at `from`: the middle of the handset.
+OWN_THINGS = ({'code': 'J2', 'tell': list(TELL), 'face': [1, 0],
+               'move': [{'body': 'phone_handset', 'kind': 'turn', 'axis': 'x', 'from': 0.0, 'to': PH_LIFT, 'back': True,
+                         'grip': [0.0, round(-PH_PIVOT[1], 4), round(-PH_PIVOT[0], 4)]}]},)
+
+
+def phone_handset(R):
+    """The handset of the wall phone (fault J2), a loose shape about the line it turns about (its own x through its
+    origin, PH_PIVOT before and below its middle), built hung up: upright, its middle at (0, -PH_PIVOT[1],
+    -PH_PIVOT[0]), its own z out of the wall into the room. A bar for the hand, 3.2 cm across and 2.3 cm deep, on
+    the side away from the wall, and at each end a block the whole depth of the handset: the ear end above, the
+    mouth end below. One part, the rough rooms' painted metal. It carries no light."""
+    S = R['S']
+    m, cy, cz, d = 'handset__metal', -PH_PIVOT[1], -PH_PIVOT[0], PH_DEEP / 2
+    S.box(m, -0.016, cy - 0.05, cz - 0.0005, 0.016, cy + 0.05, cz + d, skip='yY')          # the bar
+    S.box(m, -PH_W / 2, cy + 0.05, cz - d, PH_W / 2, cy + PH_LEN / 2, cz + d)              # the ear end
+    S.box(m, -PH_W / 2, cy - PH_LEN / 2, cz - d, PH_W / 2, cy - 0.05, cz + d)              # the mouth end
+
+
+# The loose shape of this room (README, LOOSE): what the night shows, by name. `place`: the map's code of the thing,
+# its map point, the height of its origin, and its turn about the upright: 90 degrees, so that the shape's own z
+# points east, out of the wall into the room, and its own x north along the wall.
+LOOSE = [{'name': 'phone_handset', 'make': phone_handset,
+          'place': [{'code': 'J2', 'x': round(PHONE[0] + PH_OFF + PH_PIVOT[0], 4), 'z': PHONE[1], 'rot': 90.0, 'y': round(PH_UP + PH_PIVOT[1], 4)}], 'stand_ins': []}]
+
 
 def pieces(R):
     """The vending machine (the map's `vending`: 0.8 m deep, 1.4 m wide, 1.9 m high, its back to the west wall),
@@ -200,3 +254,13 @@ def pieces(R):
         a, b = x0 + 0.22 + i * w + 0.005, x0 + 0.22 + (i + 1) * w - 0.005
         wb('plaster', a, 0.26, za, b, 0.44, zb - 0.22, 'yZ')                      # a seat cushion
         wb('plaster', a, 0.44, zb - 0.34, b, h - 0.04, zb - 0.22, 'yZ')           # and the back cushion over it
+
+    # ---- the wall phone of the fault J2, as far as it never moves (see the head of this file): the back plate, the
+    # base the handset hangs on, and the rest under the handset's ear end, behind its bar. The handset is a loose
+    # shape (LOOSE). These are the last pieces of the room: every piece before them wears its scan where it wore it.
+    j = next(q for q in R['M']['jobs'] if q['code'] == 'J2')
+    assert abs(j['wx'] - PHONE[0]) < 1e-9 and abs(j['wy'] - PHONE[1]) < 1e-9 and j['x'] > j['wx'], 'the phone (and the loose handset, LOOSE) is placed by the numbers at the head of this file, and the map says otherwise'
+    w, z = PHONE
+    S.box('metal', w, PH_UP - 0.22, z - 0.09, w + PH_PLATE, PH_UP + 0.14, z + 0.09, 'x')                       # the back plate
+    S.box('metal', w + PH_PLATE, PH_UP - 0.13, z - 0.035, w + PH_BASE, PH_UP + 0.11, z + 0.035, 'x')           # the base
+    S.box('metal', w + PH_BASE, PH_UP + 0.038, z - 0.03, w + PH_OFF - 0.002, PH_UP + 0.048, z + 0.03, 'x')     # the rest
