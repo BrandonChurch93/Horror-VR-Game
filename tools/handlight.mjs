@@ -13,6 +13,8 @@
 //   --spare n                    with --bar: the pixels over the level are n in 100 more than wanted, or more (else 0)
 //   --sweep 0.25,0.5,1           the measure is taken at each of these strengths too, in the same held instant (the light's
 //                                strength set for the test and put back): told for each part, never judged
+//                                A part named in NOT_COUNTED below (the case door of J7, ruled) is measured and told like any
+//                                other, and the check does not fail by its row alone.
 // Ends `HAND LIGHT PASS` or `HAND LIGHT FAIL`, exit 0 or 1. Record: out/handlight.json (out/handlight-<fault>.json for another
 // fault than J1). Pictures: out/work/handlight/.
 //
@@ -51,6 +53,10 @@ const HL = { candela: num(a.candela) ?? HL0.candela, reach: num(a.reach) ?? HL0.
 const LIT = (HL0.codes ?? []).includes(CODE);          // is the fault one of those the hand's light is for (stage.tellLight.hand.codes)
 const TRIAL = ['candela', 'reach', 'out'].filter((k) => a[k] !== undefined), SPARE = num(a.spare) ?? 0;
 const SWEEP = a.sweep !== undefined ? String(a.sweep).split(',').map(Number).filter((v) => Number.isFinite(v) && v >= 0) : [];
+// Parts whose row is recorded and not counted: the row gives its numbers, and the check does not fail by it alone.
+// case_door@J7 (ruled, lead mail 484 of Dec 15, 2026): the leaf is more than a quarter of the view from where the fix is worked,
+// and one small light at its grip cannot make half of its pixels differ; the light says which part is in turn, and the grip is there.
+const NOT_COUNTED = { 'case_door@J7': 'recorded and not counted (ruled, lead mail 484 of Dec 15, 2026)' };
 
 let pass = true; const checks = [];
 const say = (check, ok, more = {}) => { if (!ok) pass = false; checks.push({ check, ok, ...more }); console.log(JSON.stringify({ check, ok, ...more })); };
@@ -223,11 +229,13 @@ try {
   const lamps = rows.filter((r) => r.held), measured = rows.filter((r) => r.madeOut !== undefined);
   say(`the key of the fix held: at ${parts.length === 1 ? 'the part' : `each of the ${parts.length} parts`} in its turn the night was held, and ${LIT ? 'the lamp is at that part: its name told, stage.tellLight.hand.out from its grip towards the player\'s eyes, steady at stage.tellLight.hand.candela with its reach' : 'the fault not being one of stage.tellLight.hand.codes, the lamp is at no part and as R356 has it'}; two pictures of the held instant are the same`,
     rows.length === parts.length && rows.every((r) => r.held && r.lampOk && r.twoPicturesTheSame), { secondsOfTheFix: secs, rows: rows.map((r) => ({ part: r.part, held: r.held, step: r.step, worked: r.worked, light: r.light, grip: r.grip, wantedAt: r.wantedAt, twoPicturesTheSame: r.twoPicturesTheSame, ...(r.notTaken ? { notTaken: r.notTaken } : {}) })) });
-  const made = measured.length === parts.length && measured.every((r) => r.madeOut);
-  say(`each part in its turn by the hand-play checker's measure with the flashlight off, from where the fix is worked: ${a.bar ? `made out${SPARE ? `, with ${SPARE} in 100 of the wanted pixels to spare` : ''}` : 'the rows are told, judged only with --bar'}${made ? '' : ' (NOT every part made out)'}`,
-    lamps.length === parts.length && (!a.bar || made), { rows: rows.map((r) => ({ part: r.part, ownPixels: r.ownPixels, wanted: r.wanted, over12: r.over12, by: r.by, spare: r.spare, madeOut: r.madeOut, halves: (r.halves ?? []).map((h) => ({ step: h.step, worked: h.worked, mark: h.mark, over12: h.over12, by: h.by, spare: h.spare, madeOut: h.madeOut })), workedLit: r.workedLit, ...(r.secondHalf ? { secondHalf: r.secondHalf } : {}), ...(r.sweep ? { sweep: r.sweep } : {}), ...(r.notMeasured ? { notMeasured: r.notMeasured } : {}), ...(r.notTaken ? { notTaken: r.notTaken } : {}) })) });
+  const aside = measured.filter((r) => NOT_COUNTED[r.part]);
+  const made = measured.length === parts.length && measured.every((r) => r.madeOut || NOT_COUNTED[r.part]);
+  say(`each part in its turn by the hand-play checker's measure with the flashlight off, from where the fix is worked: ${a.bar ? `made out${SPARE ? `, with ${SPARE} in 100 of the wanted pixels to spare` : ''}` : 'the rows are told, judged only with --bar'}${made ? '' : ' (NOT every part made out)'}${aside.length ? `; recorded and not counted: ${aside.map((r) => `${r.part} (${r.madeOut ? 'made out' : 'not made out'}, ${r.spare > 0 ? '+' : ''}${r.spare} in 100)`).join(', ')}` : ''}`,
+    lamps.length === parts.length && (!a.bar || made), { rows: rows.map((r) => ({ part: r.part, ownPixels: r.ownPixels, wanted: r.wanted, over12: r.over12, by: r.by, spare: r.spare, madeOut: r.madeOut, ...(NOT_COUNTED[r.part] ? { counted: false, why: NOT_COUNTED[r.part] } : {}), halves: (r.halves ?? []).map((h) => ({ step: h.step, worked: h.worked, mark: h.mark, over12: h.over12, by: h.by, spare: h.spare, madeOut: h.madeOut })), workedLit: r.workedLit, ...(r.secondHalf ? { secondHalf: r.secondHalf } : {}), ...(r.sweep ? { sweep: r.sweep } : {}), ...(r.notMeasured ? { notMeasured: r.notMeasured } : {}), ...(r.notTaken ? { notTaken: r.notTaken } : {}) })) });
   say('the key let go while the fault is still broken: the lamp is at no part and as R356 has it again', !!letGoRow && letGoRow.ok && letGoRow.stillBroken, { ...letGoRow });
-  record.rows = rows; record.keyLetGo = letGoRow; record.madeOutEveryPart = made;
+  for (const r of aside) { r.counted = false; r.why = NOT_COUNTED[r.part]; }
+  record.rows = rows; record.keyLetGo = letGoRow; record.madeOutEveryPart = measured.length === parts.length && measured.every((r) => r.madeOut); record.madeOutEveryPartThatCounts = made; record.notCounted = aside.map((r) => r.part);
 
   // ---- 3. fixed: no light
   const fixed = await until((c) => window.__game.night().faults.find((q) => q.code === c).fixedAt >= 0, CODE, secs + 8);
@@ -242,5 +250,5 @@ finally { await browser.close(); await site.close(); }
 record.checks = checks; record.pass = pass;
 const out = CODE === 'J1' ? 'out/handlight.json' : `out/handlight-${CODE}.json`;
 fs.writeFileSync(path.join(ROOT, out), JSON.stringify(record, null, 1));
-console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${HL.out} m, reach ${HL.reach}${TRIAL.length ? ' (a trial)' : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: out/work/handlight/.`);
+console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${HL.out} m, reach ${HL.reach}${TRIAL.length ? ' (a trial)' : ''}${(record.notCounted ?? []).length ? `, recorded and not counted: ${record.notCounted.join(', ')}` : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: out/work/handlight/.`);
 process.exit(pass ? 0 : 1);
