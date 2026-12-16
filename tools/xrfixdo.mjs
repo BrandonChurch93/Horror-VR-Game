@@ -103,7 +103,8 @@ export async function installHand(page, headY, over = false) {
         aim(...before(p, t.centre, -0.2));
       }
       // a leaf, a thing that slides: the grip `lead` m further along the way than the handle was drawn
-      else if (moves(t.kind)) put('grip', ...wayAt(t, Math.min(1, t.local + lead / t.length)));
+      // (a part of the night's that goes back by itself, the handset of J2: than the place the count is at on its way, `goal`)
+      else if (moves(t.kind)) put('grip', ...wayAt(t, Math.min(1, (t.goal ?? t.local) + lead / t.length)));
       // a handset: on the way to the ear, at the ear, on the way back to the hook, as the count's stage says, a third of the way ahead of it
       else if (t.kind === 'handset' && t.held && t.ear) {
         const ear = earOf(p, t);
@@ -140,7 +141,7 @@ export async function installHand(page, headY, over = false) {
         // the hand is then still on the part that is done, and lets it go for the next one in the first picture below, as it
         // does when a part ends later
         const tf = window.__fx.touchedFor, turn0 = piece(code, st).turn;
-        let used = 0, pictures = 0, farMost = 0, turnWas = go && tf && tf.code === code && tf.turn >= 0 ? tf.turn : turn0, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0; const lits = [], took = [], stages = [], inMost = [];
+        let used = 0, pictures = 0, farMost = 0, turnWas = go && tf && tf.code === code && tf.turn >= 0 ? tf.turn : turn0, rolled = 0, beamMost = 0, dark = 0, beam0 = null, beam1 = null, earLeast = null, carried = 0, wayOff = 0; const lits = [], took = [], stages = [], inMost = [], wentMost = [];
         while (st.step < end && st.phase === 'night' && f && f.fixedAt < 0 && !(upTo != null && f.worked >= upTo - 1e-9)) {
           const p = piece(code, st);
           if (go && p.turn !== turnWas && turnWas >= 0 && p.turn >= 0) {
@@ -167,11 +168,13 @@ export async function installHand(page, headY, over = false) {
             carried = Math.max(carried, Math.hypot(t.at[0] - t.home[0], t.at[1] - t.home[1], t.at[2] - t.home[2]));
           }
           { const b = st.intent?.beam?.from, g = st.fix.right?.grip; if (b && g) { beamMost = Math.max(beamMost, Math.hypot(b[0] - g[0], b[1] - g[1], b[2] - g[2])); beam0 ??= [...b]; beam1 = [...b]; } if (!st.game.torch) dark++; }      // the flashlight: how far its light starts from the right grip; pictures with it off
+          // a handle of the night's own: how far along its way each was seen at most (a share), and how far the night had it from the way counted for it, m
+          q.parts.forEach((b, i) => { if (b.kind === 'handle' && b.way) { wentMost[i] = Math.max(wentMost[i] ?? 0, b.local); const w = wayAt(b, b.local); wayOff = Math.max(wayOff, Math.hypot(w[0] - b.handle[0], w[1] - b.handle[1], w[2] - b.handle[2])); } });
           q.parts.forEach((b, i) => { if (b.kind === 'button') inMost[i] = Math.max(inMost[i] ?? 0, b.push ?? 0); });      // how far in each button was seen at most, m
           if (q.turn >= 0 && (t.kind !== 'button' ? st.intent?.use : q.pressed === q.turn) && !lits.includes(q.turn)) lits.push(q.turn);          // the parts that were lit and worked, in their order
           if (shotAt != null && !shot && (q.kind === 'buttons' ? q.target : q.share) >= shotAt) shot = { ...(await X.picture(type, 0.88)), share: q.share, worked: f.worked, ...(window.__fxBoards ? { boards: window.__fxBoards() } : {}) };      // with xrfix --boards: the boards' own drawings too
         }
-        return { st, fault: f, t0, t1: window.__game.night().t, late: go && tf && tf.code === code && tf.turn >= 0 && tf.turn !== turn0, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried, inMost };
+        return { st, fault: f, t0, t1: window.__game.night().t, late: go && tf && tf.code === code && tf.turn >= 0 && tf.turn !== turn0, shot, used, pictures, farMost, lits, took, rolled, beamMost, dark, beam0, beam1, stages, earLeast, carried, inMost, wentMost, wayOff };
       },
       // Hiding by hand (src/xr/way.js): the hand that uses does what the edge in play asks (state().way.cur, the edge of the
       // spot the game has in front of the body, or inside a spot the edge for getting out): open to the edge, the grip closed
