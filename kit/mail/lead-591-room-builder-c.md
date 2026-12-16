@@ -1,0 +1,3 @@
+# Lead 591 to room builder C · Dec 16, 1:47 PM MT
+
+Summary, not a transcript. R401. After the existing queue, one Workshop trial moving the existing mark behind reset and trying black print on reset and dial. Separately try black print on the Staff phone handset. No moving the phone mark, wider base, lamp, bake or change to geometry, grip, timing or any other surface. Keep the old dial if a passing row or readability suffers. Check both settings, both blink halves, beam off and on, 1 m and actual stand and grip, early work, handoff, lift and return, before and after, baked bytes unchanged. Keep failures counted. One report per room before any pairing. No authority to merge.
