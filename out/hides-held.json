@@ -14,11 +14,12 @@
   "0f85955": "H5, H8, H9 and H10 (all six cells each): the build that has rooms-c-22 (the Service corridor: its two cupboards each one closed body with a shaped front, two more night lights on its south wall), the fold of it into data/rooms.json (play-40), and rooms-c-23 (the Workshop: one more night light on its west wall before the spray booth) in the Workshop's own files, not yet folded into data/rooms.json: run on team/night 3f2eb3a, my merge of 0f85955; against 0f85955 the tip differs in tools/madeout.mjs alone (the --only option)",
   "17502ad": "H1, H4, H14 and H18 (all six cells each), the spots of seed 2 whose rooms changed since their rows: rooms-b-29 (the Loading dock, a third night light), rooms-c-21 (Storage, the wardrobe shaped), play-38 (the Sculpture court, the lamp of R276 inside the sheeted scaffold), rooms-b-28 (Antiquities, the open case doorway), each folded into data/rooms.json: run on team/night 0ae2744, my merge of 17502ad; against 17502ad the tip differs in tools/madeout.mjs (the --only option) and the record alone",
   "d235f27": "H19 and H20 (all six cells each): the build that has the Paintings gallery of rooms-b-30 folded into data/rooms.json (play-42, on build since a0e6cb4). H17 and H21 (all six cells each): the spots of Antiquities and the Lobby, the rooms joined to the gallery by an arch, taken again on rooms-b-30: run on team/night 52db735, my merge of build d235f27",
-  "afd7976": "the tip of night-44, the whole pass of mail 371 (the rows are sent as night-45): H1, H2, H3, H4, H5, H6, H10 (all six cells each). The tip of the night builder that the rows were made on: a merge of build 6ef84d7. No built file of a room differs between the tip and 6ef84d7: The whole pass was begun at 6:41 AM MT on tip afd7976, which holds build 6ef84d7; it is finished on that tip though build moved (mail 320 point 4).",
   "bc34964": "the part pass of mail 446 point 3 (sent as night-49): H7, H8, H9, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23 (all six cells each). The tip of the night builder that the rows were made on: a merge of build 854d039. No built file of a room differs between the tip and 854d039: The part pass was begun at 5:08 PM MT on tip bc34964, which holds build 854d039, the pushed build then; it is finished on that tip though build moved to 8e52e6b at 5:20 PM MT (mail 320 point 4).  The Quest run of the long line (tag m-all) ended early, at 7:50 PM MT, in the fifth cell of H23: taking the picture timed out (cause UNKNOWN) and the tool wrote no file. It had taken 64 cells by then (H7, H8, H9, H11, H13, H15, H16, H17, H20 and H22 whole, and four cells of H23), which are read from the lines the run printed, one for each cell as it was taken (on desktop the printed lines and the rows of the tool's file are the same to the last figure, MEASURED, 96 of 96), and measured again from the kept pictures as every row is. Of them 39 are cells of the table (H7, H8, H9, H11, H13 and H22 whole, and H17 at 3 m), marked fromThePrintedLines in the .json; 18 are kept beside the table, as on desktop, where another run of this pass took the table's cell (H15 and H20 whole, H16 at 6 m, H17 at 6 m); the three of H16 at 3 m found no place, as before, and stand in the cells given by hand; the four of H23 are kept beside the table. H12, H14, H18, H19, H21 and H23 were then taken whole on the Quest setting by a second run on the same tip (tag m-all-b).",
+  "d072ab4": "the part pass of mail 446 point 3 after night-51 (sent as night-52): H6 (all six cells each). The tip of the night builder that the rows were made on: a merge of build 507d42a. No built file of a room differs between the tip and 507d42a",
   "7a870e8": "night-33:  (all six cells each): the build that holds rooms-b-31 (the Armour hall with one more night light for H11 and one for H12) and its fold into data/rooms.json (play-44): my tip 69cef4b is the merge of 9d20d8c with build 7a870e8; no file outside kit/, deliver/ and out/ differs between 7a870e8 and 17ef3d5, so the built files and the data are those of 17ef3d5 (rooms-b-31 and its fold by play-44)",
   "8d5ef64": "night-33: no cell of the table is made on it. It holds rooms-b-32 (the Loading dock, the roller door alarm of J5) and rooms-c-27 (the Great Hall, the broken trunk of H15) in the rooms' own files, not yet folded into data/rooms.json (play-49). Only the pictures without the creature of 14 spots were taken on it.",
   "111f72b": "the tip of night-41 (the rows are sent as night-42): no spot (all six cells each). The tip of the night builder that the rows were made on: a merge of build 7fcb1d0. No built file of a room differs between the tip and 7fcb1d0: The pass was begun 9:59 PM MT Dec 14, when 7fcb1d0 was the pushed build, and finished though build moved (mail 320 of the lead, point 4); the five cells whose place is given by hand (H2 at 3 and 6 m, H3, H20 and H23 at 6 m) were run last, on the same tip, and ended 2:13 AM MT Dec 15. Build has moved three times since (STATED by the lead): 7c2a331 (rooms-c-28k: six new night lights in Storage, the Workshop and the Service corridor), e589302 (rooms-b-39: the keys in the Armour hall, the button and the lens in the Security office) and 60e947a (rooms-c-29: the Great Hall, the piers, the dais and the cleft of the trunk; play-59: what is left of the plaster bust). This pass holds none of them. By the rule of the joined rooms the spots of those six rooms and of the rooms joined to them are every spot but H19, H20 and H23: the next pass compares all 23 on a tip that holds the newest build.",
+  "afd7976": "the tip of night-44, the whole pass of mail 371 (the rows are sent as night-45): H1, H2, H3, H4, H5, H10 (all six cells each). The tip of the night builder that the rows were made on: a merge of build 6ef84d7. No built file of a room differs between the tip and 6ef84d7: The whole pass was begun at 6:41 AM MT on tip afd7976, which holds build 6ef84d7; it is finished on that tip though build moved (mail 320 point 4).",
   "394bc3a": "H19 and H20 (all six cells each): the build that has rooms-b-30 (the Paintings gallery: two night lights for the views from inside the curtained alcove and the confessional) in the room's own files, not yet folded into data/rooms.json. H5 (all six cells): the Workshop folded into data/rooms.json (play-41, on build since 17502ad). H4, H14 and H18 (all six cells each) again with the tool that asks both sides of a step: run on team/night 0ca817c, my merge of build 394bc3a, with the changed tool (both sides of a step, the second number) in the working tree, committed right after as it ran"
  },
  "checkersLine": "squares >= 12 and by >= 16",
@@ -835,6 +836,14 @@
   {
    "build": "bc34964",
    "command": "node tools/madeout.mjs --hides all --only H12,H14,H18,H19,H21,H23 --hold --tag m-all-b --tier quest"
+  },
+  {
+   "build": "d072ab4",
+   "command": "node tools/madeout.mjs --hides all --only H6 --hold --tag m-p23 --tier desktop"
+  },
+  {
+   "build": "d072ab4",
+   "command": "node tools/madeout.mjs --hides all --only H6 --hold --tag m-p23 --tier quest"
   },
   {
    "build": "b094f0d with the four files of the Great Hall as they are in c1d46ec (data/rooms/hall.json, public/rooms/hall.glb, hall_air.exr, hall_light.exr)",
@@ -3037,7 +3046,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
    "squares": 111,
    "by": 22.5,
    "darker": 99,
@@ -3048,7 +3057,7 @@
    "madeOutSecond": true,
    "there": 948,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3067,7 +3076,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
    "squares": 476,
    "by": 39.5,
    "darker": 14,
@@ -3076,9 +3085,9 @@
    "sixteenOrMore": 351,
    "madeOut": true,
    "madeOutSecond": true,
-   "there": 1084,
+   "there": 1083,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3097,10 +3106,10 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
-   "squares": 191,
-   "by": 25.1,
-   "darker": 71,
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
+   "squares": 192,
+   "by": 25,
+   "darker": 72,
    "strongest12": 66.4,
    "twelfth": 60.2,
    "sixteenOrMore": 129,
@@ -3108,7 +3117,7 @@
    "madeOutSecond": true,
    "there": 394,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3127,7 +3136,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
    "squares": 6,
    "by": 18.4,
    "darker": 0,
@@ -3138,7 +3147,7 @@
    "madeOutSecond": false,
    "there": 221,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": false
   },
@@ -3157,18 +3166,18 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
    "squares": 980,
    "by": 36,
    "darker": 0,
    "strongest12": 105.8,
-   "twelfth": 91.3,
-   "sixteenOrMore": 819,
+   "twelfth": 91.2,
+   "sixteenOrMore": 817,
    "madeOut": true,
    "madeOutSecond": true,
-   "there": 2146,
+   "there": 2147,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3187,7 +3196,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+   "emptyPicture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
    "squares": 15,
    "by": 34.5,
    "darker": 0,
@@ -3198,7 +3207,7 @@
    "madeOutSecond": true,
    "there": 93,
    "tier": "desktop",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3217,18 +3226,18 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
    "squares": 120,
    "by": 25.1,
    "darker": 105,
-   "strongest12": 35.5,
+   "strongest12": 35.6,
    "twelfth": 32.5,
    "sixteenOrMore": 106,
    "madeOut": true,
    "madeOutSecond": true,
-   "there": 970,
+   "there": 971,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3247,7 +3256,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
    "squares": 483,
    "by": 42,
    "darker": 26,
@@ -3258,7 +3267,7 @@
    "madeOutSecond": true,
    "there": 1083,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3277,18 +3286,18 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
    "squares": 229,
    "by": 25.2,
    "darker": 98,
    "strongest12": 71,
-   "twelfth": 64.4,
+   "twelfth": 64.3,
    "sixteenOrMore": 150,
    "madeOut": true,
    "madeOutSecond": true,
    "there": 398,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3307,7 +3316,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
    "squares": 6,
    "by": 20.7,
    "darker": 0,
@@ -3318,7 +3327,7 @@
    "madeOutSecond": false,
    "there": 228,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": false
   },
@@ -3337,8 +3346,8 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
-   "squares": 1035,
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
+   "squares": 1034,
    "by": 37.3,
    "darker": 0,
    "strongest12": 104.6,
@@ -3348,7 +3357,7 @@
    "madeOutSecond": true,
    "there": 2208,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -3367,7 +3376,7 @@
    "stood": true,
    "heldAt": 160,
    "seed": 1,
-   "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+   "emptyPicture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
    "squares": 23,
    "by": 28.7,
    "darker": 0,
@@ -3378,7 +3387,7 @@
    "madeOutSecond": true,
    "there": 96,
    "tier": "quest",
-   "madeOn": "afd7976",
+   "madeOn": "d072ab4",
    "inThePicture": true,
    "countsForStep8": true
   },
@@ -85638,6 +85647,818 @@
      "joined": [
       "Lobby",
       "Paintings"
+     ]
+    }
+   }
+  ]
+ },
+ "rowsBeforeThePartPassOfNight52": {
+  "what": "H6 as they stood in the table before they were measured on d072ab4 (the build is in each row); the same seed and step; kept for the comparison, not part of the table",
+  "theSameToTheLastFigureAfter": "7 of 12",
+  "notTheSame": [
+   "H6, desktop, Lamplighter at 6 m: 980 (2146) by 36 on afd7976; 980 (2147) by 36 on d072ab4",
+   "H6, desktop, Lamplighter at 3 m: 476 (1084) by 39.5 on afd7976; 476 (1083) by 39.5 on d072ab4",
+   "H6, desktop, Listener at 3 m: 191 (394) by 25.1 on afd7976; 192 (394) by 25 on d072ab4",
+   "H6, quest, Lamplighter at 6 m: 1035 (2208) by 37.3 on afd7976; 1034 (2208) by 37.3 on d072ab4",
+   "H6, quest, Statue at 3 m: 120 (970) by 25.1 on afd7976; 120 (971) by 25.1 on d072ab4"
+  ],
+  "pixelsOfThePictureWithoutTheCreatureThatDifferBeforeAndAfter": {
+   "H6 desktop 3 m": [
+    4972
+   ],
+   "H6 desktop 6 m": [
+    4972
+   ],
+   "H6 quest 3 m": [
+    5628
+   ],
+   "H6 quest 6 m": [
+    5628
+   ]
+  },
+  "rows": [
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 111,
+    "by": 22.5,
+    "darker": 99,
+    "strongest12": 30.8,
+    "twelfth": 27.8,
+    "sixteenOrMore": 94,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 948,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 476,
+    "by": 39.5,
+    "darker": 14,
+    "strongest12": 162.7,
+    "twelfth": 159,
+    "sixteenOrMore": 351,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 1084,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 191,
+    "by": 25.1,
+    "darker": 71,
+    "strongest12": 66.4,
+    "twelfth": 60.2,
+    "sixteenOrMore": 129,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 394,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 6,
+    "by": 18.4,
+    "darker": 0,
+    "strongest12": 12.9,
+    "twelfth": 7.1,
+    "sixteenOrMore": 3,
+    "madeOut": false,
+    "madeOutSecond": false,
+    "there": 221,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": false
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 980,
+    "by": 36,
+    "darker": 0,
+    "strongest12": 105.8,
+    "twelfth": 91.3,
+    "sixteenOrMore": 819,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 2146,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "squares": 15,
+    "by": 34.5,
+    "darker": 0,
+    "strongest12": 39.9,
+    "twelfth": 14.2,
+    "sixteenOrMore": 11,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 93,
+    "tier": "desktop",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 120,
+    "by": 25.1,
+    "darker": 105,
+    "strongest12": 35.5,
+    "twelfth": 32.5,
+    "sixteenOrMore": 106,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 970,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 483,
+    "by": 42,
+    "darker": 26,
+    "strongest12": 163.2,
+    "twelfth": 153.2,
+    "sixteenOrMore": 378,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 1083,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 3,
+    "at": [
+     49.2,
+     3.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 229,
+    "by": 25.2,
+    "darker": 98,
+    "strongest12": 71,
+    "twelfth": 64.4,
+    "sixteenOrMore": 150,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 398,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "statue",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 6,
+    "by": 20.7,
+    "darker": 0,
+    "strongest12": 14.4,
+    "twelfth": 7.8,
+    "sixteenOrMore": 4,
+    "madeOut": false,
+    "madeOutSecond": false,
+    "there": 228,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": false
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "lamp",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 1035,
+    "by": 37.3,
+    "darker": 0,
+    "strongest12": 104.6,
+    "twelfth": 94.8,
+    "sixteenOrMore": 868,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 2208,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "kind": "shut",
+    "room": "staff",
+    "who": "listener",
+    "metres": 6,
+    "at": [
+     49.2,
+     6.55
+    ],
+    "degreesOff": 0,
+    "stood": true,
+    "heldAt": 160,
+    "seed": 1,
+    "emptyPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "squares": 23,
+    "by": 28.7,
+    "darker": 0,
+    "strongest12": 43.3,
+    "twelfth": 15.2,
+    "sixteenOrMore": 11,
+    "madeOut": true,
+    "madeOutSecond": true,
+    "there": 96,
+    "tier": "quest",
+    "madeOn": "afd7976",
+    "inThePicture": true,
+    "countsForStep8": true
+   }
+  ]
+ },
+ "picturesWithoutTheCreatureOnD072ab4": {
+  "what": "Mail 446 point 3 of the lead (Dec 15): a part pass covers every room whose built files changed on build since the last pass that covered it, and each room joined to such a room by an arch or a door. From 854d039 (the build the part pass of night-49 was made on) to 507d42a. Rooms whose built files changed (MEASURED, git diff of public/rooms and data/rooms between the two): the Staff room (H6). Joined to it by a door (MEASURED, the doors of data/map.json): the Service corridor (H8, H9, H10; door D4), the Workshop (H5; door D8), the Plant room (H7; door D9). Not covered: every other room (H1 to H4, H11 to H23). The picture without the creature from inside the 6 spots covered on d072ab4, a merge of build 507d42a, at the seed and step of the table's rows, held against the kept picture of those rows. The spot of the room that changed is measured again whether its picture differs or not; the spots of the joined rooms are measured again where the picture differs, and stand by the picture alone where it is the same file on both settings. Since 854d039, build has taken on (STATED, from the merges of build): the wall phone of J2 in the Staff room, its handset a loose part, the room baked again (rooms-c-36) and its fold into the room list (play-71), the culling cure for a kind of copy (play-61), words of the VR builder (xr-44), records of the hand-play checker (check-139 to check-142); and of the night builder the pieces night-47 to night-48b on build and night-49 to night-51 on the tip, of which the light at the part in turn is on only while a hand is at a fix and the pose of a part between two counts moves only while a fault is worked; the same keys as in picturesWithoutTheCreatureOnD235f27",
+  "commands": [
+   "node tools/madeout.mjs --hides all --only H5,H6,H7,H8,H9,H10 --empty --hold --tag e23 --tier desktop",
+   "node tools/madeout.mjs --hides all --only H5,H6,H7,H8,H9,H10 --empty --hold --tag e23 --tier quest"
+  ],
+  "theSameOnBothSettings": [
+   "H5",
+   "H7",
+   "H8",
+   "H9",
+   "H10"
+  ],
+  "thePictureDiffers": [
+   "H6"
+  ],
+  "notCompared": [],
+  "measuredAgain": [
+   "H6"
+  ],
+  "spots": [
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "room": "workshop",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 120,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "8da6a96eb1944dfe3026968d711ed5aa76a4f037dd447102f21f7b42be0044e3",
+    "picture": "8da6a96eb1944dfe3026968d711ed5aa76a4f037dd447102f21f7b42be0044e3",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H5",
+    "name": "Spray booth",
+    "room": "workshop",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 120,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "3c5a6c8fc0662bbdc947eda7efac437d45ca1146a92f61f591c65243314f2021",
+    "picture": "3c5a6c8fc0662bbdc947eda7efac437d45ca1146a92f61f591c65243314f2021",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "room": "staff",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 160,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "fc1be9125d60a21050042e040de31211a57c16b529a7f9688f28defd5e565177",
+    "picture": "1adf436761da34d56f06c6489bce415081718b3b515e0b02c706a813fb44ada2",
+    "theSame": false,
+    "pixelsThatDiffer": 4972,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Plant room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Plant room"
+     ]
+    }
+   },
+   {
+    "hide": "H6",
+    "name": "Staff locker",
+    "room": "staff",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 160,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "603a2df79e00cbece44031a3c3a89858ee5c99f30514289c2753a0e9bfa10489",
+    "picture": "3a5e719a67ffa700069b05038b45e330d3170c0511d5f8d4b87f01bfb09295fa",
+    "theSame": false,
+    "pixelsThatDiffer": 5628,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Plant room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": true,
+     "joined": [
+      "Plant room"
+     ]
+    }
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "room": "plant",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 200,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "322972eed9a148a6258c1430c43f7d502643ddbcaf81da0696548ea29accf40d",
+    "picture": "322972eed9a148a6258c1430c43f7d502643ddbcaf81da0696548ea29accf40d",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H7",
+    "name": "Gap between the boilers",
+    "room": "plant",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 200,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "d59705f86eee191c4e60057243344c2569895c9a6a2893de2b193dbae7fdb7a6",
+    "picture": "d59705f86eee191c4e60057243344c2569895c9a6a2893de2b193dbae7fdb7a6",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H8",
+    "name": "Cleaner's cupboard",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 240,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "872920a19a3e6118e93df8670199ab019090c5605204ed08ef42c808fd52ce0a",
+    "picture": "872920a19a3e6118e93df8670199ab019090c5605204ed08ef42c808fd52ce0a",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H8",
+    "name": "Cleaner's cupboard",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 240,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "177530ccdb5e9f26969e645aa912acc08f4d5722186c196e9d54696c9f30a4ea",
+    "picture": "177530ccdb5e9f26969e645aa912acc08f4d5722186c196e9d54696c9f30a4ea",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H9",
+    "name": "Trolley under a dust sheet",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 280,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "021c639927a2dcf9d551b00a54845f2c47fe6bfe265f60b4c33640cce96baea4",
+    "picture": "021c639927a2dcf9d551b00a54845f2c47fe6bfe265f60b4c33640cce96baea4",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H9",
+    "name": "Trolley under a dust sheet",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 280,
+    "rowsMadeOn": "bc34964",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "3866a0ff095992545dde2bb2278983a7f5868906f0cfe43fc9dc9e70645d5def",
+    "picture": "3866a0ff095992545dde2bb2278983a7f5868906f0cfe43fc9dc9e70645d5def",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room"
+     ]
+    }
+   },
+   {
+    "hide": "H10",
+    "name": "Riser cupboard",
+    "room": "corridor",
+    "tier": "desktop",
+    "seed": 1,
+    "heldAt": 320,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "6663d30b3d615f7a13edc0cd804dd3ea4bb239fdeb50a508e7a77f5297101fa7",
+    "picture": "6663d30b3d615f7a13edc0cd804dd3ea4bb239fdeb50a508e7a77f5297101fa7",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room",
+      "Plant room",
+      "Armour hall",
+      "Great Hall",
+      "Antiquities"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room",
+      "Plant room",
+      "Armour hall",
+      "Great Hall",
+      "Antiquities"
+     ]
+    }
+   },
+   {
+    "hide": "H10",
+    "name": "Riser cupboard",
+    "room": "corridor",
+    "tier": "quest",
+    "seed": 1,
+    "heldAt": 320,
+    "rowsMadeOn": "afd7976",
+    "cells": [
+     "Lamplighter 3 m",
+     "Listener 3 m",
+     "Statue 3 m",
+     "Lamplighter 6 m",
+     "Listener 6 m",
+     "Statue 6 m"
+    ],
+    "keptPicture": "781d2eef1064a9d2e15a8d66958d24475a4cacf19a8a2174ee7dc6a842e3d508",
+    "picture": "781d2eef1064a9d2e15a8d66958d24475a4cacf19a8a2174ee7dc6a842e3d508",
+    "theSame": true,
+    "roomsWhoseBuiltFilesChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room",
+      "Plant room",
+      "Armour hall",
+      "Great Hall",
+      "Antiquities"
+     ]
+    },
+    "roomsWhoseRecordChangedSinceTheRows": {
+     "itsOwn": false,
+     "joined": [
+      "Staff room",
+      "Plant room",
+      "Armour hall",
+      "Great Hall",
+      "Antiquities"
      ]
     }
    }
