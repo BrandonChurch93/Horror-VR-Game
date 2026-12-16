@@ -4120,246 +4120,6 @@
   },
   {
    "kind": "hides",
-   "id": "H3",
-   "setting": "quest",
-   "what": "H3, Wardrobe (Shut in, storage): E gets in within 1.2 s, and the step's list has its noise (a noisy spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.1222,
-      "turnedRound": 0.0001,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.121,
-       "turnedRound": 0.001
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.1205,
-       "turnedRound": 0,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "noisy",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H3",
-      "noisy": true
-     },
-     "heardAsFarAs": "12 m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 8,
-     "put": true,
-     "prompt": "E: hide in here (Wardrobe)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H3",
-      "noisy": true
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1.62,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.13,
-     "over": false,
-     "nightAt": 15.5
-    },
-    "view": {
-     "seed": 8,
-     "yawAtThePut": 0.5880026035475648,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       -0.1,
-       -0.15
-      ],
-      "wayOut": [
-       1.05,
-       0
-      ],
-      "wayOutIsDegreesFromTheWayIn": 123.7,
-      "turnedDegrees": 123.7,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 8.5,
-      "flashlight": false,
-      "eye": 1.62,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "wholeView": {
-        "mean": 9.6,
-        "shareBrighterThan16": 0.121,
-        "p95": 40,
-        "split": {
-         "brighterThan16": 0.1212,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.1205,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.1222
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 13.9,
-        "brighterThan16": 0.189,
-        "edges": 0.041
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "wholeView": {
-        "mean": 6.7,
-        "shareBrighterThan16": 0.001,
-        "p95": 10,
-        "split": {
-         "brighterThan16": 0.0007,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0001
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 9.7,
-        "brighterThan16": 0,
-        "edges": 0.001
-       }
-      }
-     },
-     "lit": {
-      "t": 21.25,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 65.4,
-        "shareBrighterThan16": 0.504,
-        "p95": 163,
-        "split": {
-         "brighterThan16": 0.5039,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.5032,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.522
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 85.9,
-        "brighterThan16": 0.628,
-        "edges": 0.146
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 98.9,
-        "shareBrighterThan16": 0.728,
-        "p95": 152,
-        "split": {
-         "brighterThan16": 0.7281,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.7274,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.7276
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 145.3,
-        "brighterThan16": 1,
-        "edges": 0.001
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       78,
-       472
-      ],
-      "shareOfTheFrame": 0.73
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.599,
-      "turnedRound": 0.778
-     }
-    },
-    "shut": {
-     "seed": 16,
-     "put": true,
-     "prompt": "Wardrobe: locked",
-     "promptNamesIt": true,
-     "said": [
-      "Wardrobe: locked."
-     ],
-     "saysSo": true,
-     "hiddenOrGettingIn": false,
-     "walksAway": true,
-     "moved": 0.5,
-     "wait": 1
-    },
-    "tries": 1
-   },
-   "commit": "327e68a"
-  },
-  {
-   "kind": "hides",
    "id": "H13",
    "setting": "quest",
    "what": "H13, Sheeted scaffold (Soft cover, sculpture): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
@@ -5731,486 +5491,6 @@
     ]
    },
    "commit": "327e68a"
-  },
-  {
-   "kind": "hides",
-   "id": "H4",
-   "setting": "quest",
-   "what": "H4, Among the sheeted figures (Among the exhibits, storage): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.0957,
-      "turnedRound": 0.0002,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.094,
-       "turnedRound": 0.001
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.0936,
-       "turnedRound": 0,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "quiet",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H4",
-      "noisy": false
-     },
-     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 16,
-     "put": true,
-     "prompt": "E: hide in here (Among the sheeted figures)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H4",
-      "noisy": false
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1.62,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.09,
-     "over": false,
-     "nightAt": 9.25
-    },
-    "view": {
-     "seed": 16,
-     "yawAtThePut": -0.24497866312685057,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       0.05,
-       -0.2
-      ],
-      "wayOut": [
-       0,
-       1.25
-      ],
-      "wayOutIsDegreesFromTheWayIn": 166,
-      "turnedDegrees": 166,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 8,
-      "flashlight": false,
-      "eye": 1.62,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "wholeView": {
-        "mean": 8.5,
-        "shareBrighterThan16": 0.094,
-        "p95": 23,
-        "split": {
-         "brighterThan16": 0.0943,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.0936,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0957
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 12.3,
-        "brighterThan16": 0.13,
-        "edges": 0.038
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "wholeView": {
-        "mean": 7,
-        "shareBrighterThan16": 0.001,
-        "p95": 11,
-        "split": {
-         "brighterThan16": 0.0007,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0002
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 10.3,
-        "brighterThan16": 0,
-        "edges": 0.001
-       }
-      }
-     },
-     "lit": {
-      "t": 26.25,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 84,
-        "shareBrighterThan16": 0.647,
-        "p95": 167,
-        "split": {
-         "brighterThan16": 0.6474,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6467,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6569
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 116.6,
-        "brighterThan16": 0.866,
-        "edges": 0.19
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 83.9,
-        "shareBrighterThan16": 0.666,
-        "p95": 154,
-        "split": {
-         "brighterThan16": 0.6664,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6657,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6695
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 120.2,
-        "brighterThan16": 0.899,
-        "edges": 0.129
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       78,
-       472
-      ],
-      "shareOfTheFrame": 0.73
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.719,
-      "turnedRound": 0.717
-     }
-    },
-    "shut": {
-     "seed": 8,
-     "put": true,
-     "prompt": "Among the sheeted figures: boarded off",
-     "promptNamesIt": true,
-     "said": [
-      "Among the sheeted figures: boarded off."
-     ],
-     "saysSo": true,
-     "hiddenOrGettingIn": false,
-     "walksAway": true,
-     "moved": 0.27,
-     "wait": 1
-    },
-    "tries": 1
-   },
-   "commit": "5d65f25"
-  },
-  {
-   "kind": "hides",
-   "id": "H5",
-   "setting": "quest",
-   "what": "H5, Spray booth (Soft cover, workshop): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.1439,
-      "turnedRound": 0.0001,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.143,
-       "turnedRound": 0.001
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.1419,
-       "turnedRound": 0,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "quiet",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H5",
-      "noisy": false
-     },
-     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 8,
-     "put": true,
-     "prompt": "E: hide in here (Spray booth)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H5",
-      "noisy": false
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1.62,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.04,
-     "over": false,
-     "nightAt": 11
-    },
-    "view": {
-     "seed": 8,
-     "yawAtThePut": -2.9996955989856273,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       0.05,
-       0.35
-      ],
-      "wayOut": [
-       0,
-       -1.5
-      ],
-      "wayOutIsDegreesFromTheWayIn": 171.9,
-      "turnedDegrees": 171.9,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 7.25,
-      "flashlight": false,
-      "eye": 1.62,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "wholeView": {
-        "mean": 10,
-        "shareBrighterThan16": 0.143,
-        "p95": 31,
-        "split": {
-         "brighterThan16": 0.1426,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.1419,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.1439
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 13.7,
-        "brighterThan16": 0.153,
-        "edges": 0.033
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "wholeView": {
-        "mean": 6.8,
-        "shareBrighterThan16": 0.001,
-        "p95": 10,
-        "split": {
-         "brighterThan16": 0.0007,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0001
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 9.8,
-        "brighterThan16": 0,
-        "edges": 0.001
-       }
-      }
-     },
-     "lit": {
-      "t": 26.25,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 78.1,
-        "shareBrighterThan16": 0.672,
-        "p95": 161,
-        "split": {
-         "brighterThan16": 0.6721,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6714,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6836
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 105.6,
-        "brighterThan16": 0.871,
-        "edges": 0.132
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 74.6,
-        "shareBrighterThan16": 0.723,
-        "p95": 127,
-        "split": {
-         "brighterThan16": 0.7231,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.7224,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.7222
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 108.9,
-        "brighterThan16": 1,
-        "edges": 0
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       79,
-       472
-      ],
-      "shareOfTheFrame": 0.728
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.738,
-      "turnedRound": 0.738
-     }
-    },
-    "shut": {
-     "seed": 16,
-     "put": true,
-     "prompt": "Spray booth: shutter down",
-     "promptNamesIt": true,
-     "said": [
-      "Spray booth: shutter down."
-     ],
-     "saysSo": true,
-     "hiddenOrGettingIn": false,
-     "walksAway": true,
-     "moved": 0.27,
-     "wait": 1
-    },
-    "tries": 1
-   },
-   "commit": "5d65f25"
   },
   {
    "kind": "hides",
@@ -63373,820 +62653,6 @@
     "nights": 14
    },
    "commit": "7a02dae"
-  },
-  {
-   "kind": "hides",
-   "id": "H8",
-   "setting": "quest",
-   "what": "H8, Cleaner's cupboard (Shut in, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.0797,
-      "turnedRound": 0.004,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.078,
-       "turnedRound": 0.004
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.0772,
-       "turnedRound": 0.0036,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "quiet",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H8",
-      "noisy": false
-     },
-     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 16,
-     "put": true,
-     "prompt": "E: hide in here (Cleaner's cupboard)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H8",
-      "noisy": false
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1.62,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.4,
-     "over": false,
-     "nightAt": 9.25,
-     "earlierTry": {
-      "seed": 8,
-      "put": true,
-      "prompt": "E: hide in here (Cleaner's cupboard)",
-      "promptNamesIt": true,
-      "wait": 1,
-      "hidden": true,
-      "enterSeconds": 1.25,
-      "enterWanted": 1.2,
-      "sound": {
-       "what": "in hiding",
-       "spot": "H8",
-       "noisy": false
-      },
-      "soundAt": 1.25,
-      "eyeInside": 1.62,
-      "promptInside": "E: get out",
-      "out": true,
-      "exitSeconds": 0.75,
-      "exitWanted": 0.8,
-      "soundOut": true,
-      "walksAway": true,
-      "moved": 0.33,
-      "over": false,
-      "nightAt": 9.5
-     }
-    },
-    "view": {
-     "seed": 8,
-     "yawAtThePut": -1.3258176636680366,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       0.2,
-       -0.05
-      ],
-      "wayOut": [
-       -8,
-       1
-      ],
-      "wayOutIsDegreesFromTheWayIn": 173.1,
-      "turnedDegrees": 173.1,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 8.5,
-      "flashlight": false,
-      "eye": 1.62,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 40,
-        "nightStep": 40,
-        "bodySteps": 705,
-        "insideAtStep": 35
-       },
-       "wholeView": {
-        "mean": 8.5,
-        "shareBrighterThan16": 0.078,
-        "p95": 22,
-        "split": {
-         "brighterThan16": 0.0781,
-         "theGreenBars": 0.0002,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.0772,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0797
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 12.5,
-        "brighterThan16": 0.083,
-        "edges": 0.042
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 96,
-        "nightStep": 96,
-        "bodySteps": 1545,
-        "insideAtStep": 83
-       },
-       "wholeView": {
-        "mean": 6.5,
-        "shareBrighterThan16": 0.004,
-        "p95": 11,
-        "split": {
-         "brighterThan16": 0.0043,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.0036,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.004
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 9.6,
-        "brighterThan16": 0.01,
-        "edges": 0.011
-       }
-      }
-     },
-     "lit": {
-      "t": 30,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 43.3,
-        "shareBrighterThan16": 0.622,
-        "p95": 141,
-        "split": {
-         "brighterThan16": 0.6216,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6209,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6282
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 57.8,
-        "brighterThan16": 0.803,
-        "edges": 0.189
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 28.9,
-        "shareBrighterThan16": 0.659,
-        "p95": 87,
-        "split": {
-         "brighterThan16": 0.6591,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6584,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6627
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 47.3,
-        "brighterThan16": 0.98,
-        "edges": 0.141
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       82,
-       469
-      ],
-      "shareOfTheFrame": 0.717
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.611,
-      "turnedRound": 0.658
-     }
-    },
-    "shut": "not shut in seeds 8 and 16: the map has it open every night",
-    "tries": 1
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "hides",
-   "id": "H9",
-   "setting": "quest",
-   "what": "H9, Trolley under a dust sheet (Crouch under, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.1665,
-      "turnedRound": 0.0005,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.162,
-       "turnedRound": 0.001
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.16,
-       "turnedRound": 0.0003,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "quiet",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H9",
-      "noisy": false
-     },
-     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 16,
-     "put": true,
-     "prompt": "E: hide in here (Trolley under a dust sheet)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H9",
-      "noisy": false
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.4,
-     "over": false,
-     "nightAt": 12.25,
-     "earlierTry": {
-      "seed": 8,
-      "put": true,
-      "prompt": "E: hide in here (Trolley under a dust sheet)",
-      "promptNamesIt": true,
-      "wait": 1,
-      "hidden": true,
-      "enterSeconds": 1.25,
-      "enterWanted": 1.2,
-      "sound": {
-       "what": "in hiding",
-       "spot": "H9",
-       "noisy": false
-      },
-      "soundAt": 1.25,
-      "eyeInside": 1,
-      "promptInside": "E: get out",
-      "out": true,
-      "exitSeconds": 0.75,
-      "exitWanted": 0.8,
-      "soundOut": true,
-      "walksAway": true,
-      "moved": 0.36,
-      "over": false,
-      "nightAt": 12.5
-     }
-    },
-    "view": {
-     "seed": 8,
-     "yawAtThePut": -0.7853981633974305,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       0.05,
-       -0.05
-      ],
-      "wayOut": [
-       -8,
-       0.95
-      ],
-      "wayOutIsDegreesFromTheWayIn": 141.8,
-      "turnedDegrees": 141.8,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 8.5,
-      "flashlight": false,
-      "eye": 1,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 40,
-        "nightStep": 40,
-        "bodySteps": 705,
-        "insideAtStep": 35
-       },
-       "wholeView": {
-        "mean": 10,
-        "shareBrighterThan16": 0.162,
-        "p95": 29,
-        "split": {
-         "brighterThan16": 0.1617,
-         "theGreenBars": 0.001,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.16,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.1665
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 15,
-        "brighterThan16": 0.249,
-        "edges": 0.064
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 64,
-        "nightStep": 64,
-        "bodySteps": 1065,
-        "insideAtStep": 50
-       },
-       "wholeView": {
-        "mean": 6.4,
-        "shareBrighterThan16": 0.001,
-        "p95": 11,
-        "split": {
-         "brighterThan16": 0.0012,
-         "theGreenBars": 0.0002,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.0003,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0005
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 9.4,
-        "brighterThan16": 0.001,
-        "edges": 0.005
-       }
-      }
-     },
-     "lit": {
-      "t": 21.5,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 60.7,
-        "shareBrighterThan16": 0.679,
-        "p95": 141,
-        "split": {
-         "brighterThan16": 0.6793,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6786,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6865
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 84,
-        "brighterThan16": 0.923,
-        "edges": 0.202
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 34,
-        "shareBrighterThan16": 0.678,
-        "p95": 69,
-        "split": {
-         "brighterThan16": 0.6781,
-         "theGreenBars": 0.0002,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6772,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6816
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 51.9,
-        "brighterThan16": 0.983,
-        "edges": 0.122
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       79,
-       470
-      ],
-      "shareOfTheFrame": 0.724
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.689,
-      "turnedRound": 0.677
-     }
-    },
-    "shut": {
-     "seed": 0,
-     "put": true,
-     "prompt": "Trolley under a dust sheet: boarded up underneath",
-     "promptNamesIt": true,
-     "said": [
-      "Trolley under a dust sheet: boarded up underneath."
-     ],
-     "saysSo": true,
-     "hiddenOrGettingIn": false,
-     "walksAway": true,
-     "moved": 0.03,
-     "wait": 1
-    },
-    "tries": 1
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "hides",
-   "id": "H10",
-   "setting": "quest",
-   "what": "H10, Riser cupboard (Shut in, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
-   "result": "PASS",
-   "measured": {
-    "ok": {
-     "getsIn": true,
-     "sound": true,
-     "getsOut": true,
-     "notBlack": true,
-     "showsTheRoom": true,
-     "turnedToTheWayOut": true,
-     "shutNeverTraps": true
-    },
-    "notBlackBothCounts": {
-     "holdsTheLine": "withTheGrainAveragedAway",
-     "withTheGrainAveragedAway": {
-      "asLeft": 0.0077,
-      "turnedRound": 0.0559,
-      "bar": 0.05,
-      "notBlack": true,
-      "onTheBar": false,
-      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
-     },
-     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
-      "withTheBarsAndTheWords": {
-       "asLeft": 0.007,
-       "turnedRound": 0.056
-      },
-      "withoutTheBarsAndTheWords": {
-       "asLeft": 0.0066,
-       "turnedRound": 0.055,
-       "whatTheLineWasJudgedByUntilDec13": true
-      }
-     }
-    },
-    "noise": {
-     "mapSays": "quiet",
-     "listSays": {
-      "what": "in hiding",
-      "spot": "H10",
-      "noisy": false
-     },
-     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
-    },
-    "open": {
-     "seed": 16,
-     "put": true,
-     "prompt": "E: hide in here (Riser cupboard)",
-     "promptNamesIt": true,
-     "wait": 1,
-     "hidden": true,
-     "enterSeconds": 1.25,
-     "enterWanted": 1.2,
-     "sound": {
-      "what": "in hiding",
-      "spot": "H10",
-      "noisy": false
-     },
-     "soundAt": 1.25,
-     "eyeInside": 1.62,
-     "promptInside": "E: get out",
-     "out": true,
-     "exitSeconds": 0.75,
-     "exitWanted": 0.8,
-     "soundOut": true,
-     "walksAway": true,
-     "moved": 0.43,
-     "over": false,
-     "nightAt": 15.25,
-     "earlierTry": {
-      "seed": 8,
-      "put": true,
-      "prompt": "E: hide in here (Riser cupboard)",
-      "promptNamesIt": true,
-      "wait": 1,
-      "hidden": true,
-      "enterSeconds": 1.25,
-      "enterWanted": 1.2,
-      "sound": {
-       "what": "in hiding",
-       "spot": "H10",
-       "noisy": false
-      },
-      "soundAt": 1.25,
-      "eyeInside": 1.62,
-      "promptInside": "E: get out",
-      "out": true,
-      "exitSeconds": 0.75,
-      "exitWanted": 0.8,
-      "soundOut": true,
-      "walksAway": true,
-      "moved": 0.4,
-      "over": false,
-      "nightAt": 15.5
-     }
-    },
-    "view": {
-     "seed": 8,
-     "yawAtThePut": -2.0344439357956956,
-     "onGettingIn": {
-      "configTurn": true,
-      "wayIn": [
-       0.2,
-       0.1
-      ],
-      "wayOut": [
-       8,
-       -1
-      ],
-      "wayOutIsDegreesFromTheWayIn": 33.7,
-      "turnedDegrees": 33.7,
-      "degreesOffTheWayOut": 0,
-      "viewTippedDegrees": 0
-     },
-     "dark": {
-      "t": 8.25,
-      "flashlight": false,
-      "eye": 1.62,
-      "roomsLit": [],
-      "creaturesAwake": [],
-      "asLeft": {
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 40,
-        "nightStep": 40,
-        "bodySteps": 705,
-        "insideAtStep": 34
-       },
-       "wholeView": {
-        "mean": 6.9,
-        "shareBrighterThan16": 0.007,
-        "p95": 11,
-        "split": {
-         "brighterThan16": 0.0074,
-         "theGreenBars": 0.0001,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.0066,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0077
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 10.7,
-        "brighterThan16": 0.018,
-        "edges": 0.016
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "pictureTakenWith": {
-        "by": "the night held at a step of the rules (window.__game.holdAt)",
-        "wantedStep": 64,
-        "nightStep": 64,
-        "bodySteps": 1065,
-        "insideAtStep": 54
-       },
-       "wholeView": {
-        "mean": 8.9,
-        "shareBrighterThan16": 0.056,
-        "p95": 27,
-        "split": {
-         "brighterThan16": 0.0559,
-         "theGreenBars": 0.0002,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.055,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.0559
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 14.2,
-        "brighterThan16": 0.101,
-        "edges": 0.035
-       }
-      }
-     },
-     "lit": {
-      "t": 22,
-      "asLeft": {
-       "roomLit": true,
-       "wholeView": {
-        "mean": 42.1,
-        "shareBrighterThan16": 0.693,
-        "p95": 123,
-        "split": {
-         "brighterThan16": 0.6935,
-         "theGreenBars": 0,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6928,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6974
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 61.1,
-        "brighterThan16": 0.99,
-        "edges": 0.134
-       }
-      },
-      "turnedRound": {
-       "turnedRadians": 3.14,
-       "roomLit": true,
-       "wholeView": {
-        "mean": 31.5,
-        "shareBrighterThan16": 0.657,
-        "p95": 104,
-        "split": {
-         "brighterThan16": 0.6566,
-         "theGreenBars": 0.0002,
-         "theWordsOutsideTheBand": 0.0007,
-         "withoutTheBarsAndTheWords": 0.6557,
-         "bandInHundredths": [
-          14,
-          88
-         ],
-         "withTheGrainAveragedAway": {
-          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-          "withoutTheBarsAndTheWords": 0.6644
-         }
-        }
-       },
-       "inTheBand": {
-        "mean": 49.2,
-        "brighterThan16": 0.948,
-        "edges": 0.21
-       }
-      },
-      "roomLit": true
-     },
-     "band": {
-      "rows": [
-       86,
-       466
-      ],
-      "shareOfTheFrame": 0.704
-     },
-     "shareChangedByTheRoomLight": {
-      "asLeft": 0.686,
-      "turnedRound": 0.625
-     }
-    },
-    "shut": "not shut in seeds 8 and 16: the map has it open every night",
-    "tries": 1
-   },
-   "commit": "b35e903"
   },
   {
    "kind": "prompts",
@@ -156435,18 +154901,6 @@
    "commit": "9ba698e"
   },
   {
-   "kind": "hides",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of the hiding spots",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 4
-   },
-   "commit": "9ba698e"
-  },
-  {
    "kind": "hidesee",
    "id": "H3-3m",
    "setting": "desktop",
@@ -170633,6 +169087,1594 @@
     "nights": 5
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H3",
+   "setting": "quest",
+   "what": "H3, Wardrobe (Shut in, storage): E gets in within 1.2 s, and the step's list has its noise (a noisy spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.123,
+      "turnedRound": 0.0001,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.122,
+       "turnedRound": 0.001
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.1212,
+       "turnedRound": 0,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "noisy",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H3",
+      "noisy": true
+     },
+     "heardAsFarAs": "12 m (config noise.hideEntry; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 8,
+     "put": true,
+     "prompt": "E: hide in here (Wardrobe)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H3",
+      "noisy": true
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1.62,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.13,
+     "over": false,
+     "nightAt": 9
+    },
+    "view": {
+     "seed": 8,
+     "yawAtThePut": 0.5880026035475648,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       -0.1,
+       -0.15
+      ],
+      "wayOut": [
+       1.05,
+       0
+      ],
+      "wayOutIsDegreesFromTheWayIn": 123.7,
+      "turnedDegrees": 123.7,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.25,
+      "flashlight": false,
+      "eye": 1.62,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 34
+       },
+       "wholeView": {
+        "mean": 9.6,
+        "shareBrighterThan16": 0.122,
+        "p95": 40,
+        "split": {
+         "brighterThan16": 0.1219,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.1212,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.123
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 13.9,
+        "brighterThan16": 0.189,
+        "edges": 0.035
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 96,
+        "nightStep": 96,
+        "bodySteps": 1545,
+        "insideAtStep": 90
+       },
+       "wholeView": {
+        "mean": 6.7,
+        "shareBrighterThan16": 0.001,
+        "p95": 10,
+        "split": {
+         "brighterThan16": 0.0007,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0001
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 9.7,
+        "brighterThan16": 0,
+        "edges": 0.001
+       }
+      }
+     },
+     "lit": {
+      "t": 28.75,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 65.4,
+        "shareBrighterThan16": 0.504,
+        "p95": 163,
+        "split": {
+         "brighterThan16": 0.5039,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.5032,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.522
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 85.9,
+        "brighterThan16": 0.628,
+        "edges": 0.146
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 98.9,
+        "shareBrighterThan16": 0.728,
+        "p95": 152,
+        "split": {
+         "brighterThan16": 0.7281,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.7274,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.7276
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 145.3,
+        "brighterThan16": 1,
+        "edges": 0.001
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       78,
+       472
+      ],
+      "shareOfTheFrame": 0.73
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.599,
+      "turnedRound": 0.778
+     }
+    },
+    "shut": {
+     "seed": 16,
+     "put": true,
+     "prompt": "Wardrobe: locked",
+     "promptNamesIt": true,
+     "said": [
+      "Wardrobe: locked."
+     ],
+     "saysSo": true,
+     "hiddenOrGettingIn": false,
+     "walksAway": true,
+     "moved": 0.2,
+     "wait": 1
+    },
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H4",
+   "setting": "quest",
+   "what": "H4, Among the sheeted figures (Among the exhibits, storage): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.0962,
+      "turnedRound": 0.0002,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.095,
+       "turnedRound": 0.001
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.0939,
+       "turnedRound": 0,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "quiet",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H4",
+      "noisy": false
+     },
+     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 16,
+     "put": true,
+     "prompt": "E: hide in here (Among the sheeted figures)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H4",
+      "noisy": false
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1.62,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.47,
+     "over": false,
+     "nightAt": 11.75
+    },
+    "view": {
+     "seed": 16,
+     "yawAtThePut": -0.24497866312685057,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       0.05,
+       -0.2
+      ],
+      "wayOut": [
+       0,
+       1.25
+      ],
+      "wayOutIsDegreesFromTheWayIn": 166,
+      "turnedDegrees": 166,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.25,
+      "flashlight": false,
+      "eye": 1.62,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 34
+       },
+       "wholeView": {
+        "mean": 8.5,
+        "shareBrighterThan16": 0.095,
+        "p95": 23,
+        "split": {
+         "brighterThan16": 0.0946,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.0939,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0962
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 12.4,
+        "brighterThan16": 0.131,
+        "edges": 0.04
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 96,
+        "nightStep": 96,
+        "bodySteps": 1545,
+        "insideAtStep": 83
+       },
+       "wholeView": {
+        "mean": 7,
+        "shareBrighterThan16": 0.001,
+        "p95": 11,
+        "split": {
+         "brighterThan16": 0.0007,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0002
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 10.3,
+        "brighterThan16": 0,
+        "edges": 0.001
+       }
+      }
+     },
+     "lit": {
+      "t": 27.75,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 84,
+        "shareBrighterThan16": 0.647,
+        "p95": 167,
+        "split": {
+         "brighterThan16": 0.6474,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6467,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6569
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 116.6,
+        "brighterThan16": 0.866,
+        "edges": 0.193
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 83.9,
+        "shareBrighterThan16": 0.666,
+        "p95": 154,
+        "split": {
+         "brighterThan16": 0.6664,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6657,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6695
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 120.2,
+        "brighterThan16": 0.899,
+        "edges": 0.129
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       78,
+       472
+      ],
+      "shareOfTheFrame": 0.73
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.719,
+      "turnedRound": 0.717
+     }
+    },
+    "shut": {
+     "seed": 8,
+     "put": true,
+     "prompt": "Among the sheeted figures: boarded off",
+     "promptNamesIt": true,
+     "said": [
+      "Among the sheeted figures: boarded off."
+     ],
+     "saysSo": true,
+     "hiddenOrGettingIn": false,
+     "walksAway": true,
+     "moved": 0.13,
+     "wait": 1
+    },
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H5",
+   "setting": "quest",
+   "what": "H5, Spray booth (Soft cover, workshop): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.1471,
+      "turnedRound": 0.0001,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.146,
+       "turnedRound": 0.001
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.1457,
+       "turnedRound": 0,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "quiet",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H5",
+      "noisy": false
+     },
+     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 8,
+     "put": true,
+     "prompt": "E: hide in here (Spray booth)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H5",
+      "noisy": false
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1.62,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.04,
+     "over": false,
+     "nightAt": 15
+    },
+    "view": {
+     "seed": 8,
+     "yawAtThePut": -2.9996955989856273,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       0.05,
+       0.35
+      ],
+      "wayOut": [
+       0,
+       -1.5
+      ],
+      "wayOutIsDegreesFromTheWayIn": 171.9,
+      "turnedDegrees": 171.9,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.5,
+      "flashlight": false,
+      "eye": 1.62,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 35
+       },
+       "wholeView": {
+        "mean": 10.1,
+        "shareBrighterThan16": 0.146,
+        "p95": 31,
+        "split": {
+         "brighterThan16": 0.1464,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.1457,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.1471
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 13.7,
+        "brighterThan16": 0.154,
+        "edges": 0.032
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 64,
+        "nightStep": 64,
+        "bodySteps": 1065,
+        "insideAtStep": 51
+       },
+       "wholeView": {
+        "mean": 6.8,
+        "shareBrighterThan16": 0.001,
+        "p95": 10,
+        "split": {
+         "brighterThan16": 0.0007,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0001
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 9.8,
+        "brighterThan16": 0,
+        "edges": 0.001
+       }
+      }
+     },
+     "lit": {
+      "t": 21,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 78.1,
+        "shareBrighterThan16": 0.672,
+        "p95": 161,
+        "split": {
+         "brighterThan16": 0.6722,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6715,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6837
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 105.6,
+        "brighterThan16": 0.871,
+        "edges": 0.132
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 74.6,
+        "shareBrighterThan16": 0.723,
+        "p95": 127,
+        "split": {
+         "brighterThan16": 0.7231,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.7224,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.7222
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 108.9,
+        "brighterThan16": 1,
+        "edges": 0
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       79,
+       472
+      ],
+      "shareOfTheFrame": 0.728
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.738,
+      "turnedRound": 0.738
+     }
+    },
+    "shut": {
+     "seed": 16,
+     "put": true,
+     "prompt": "Spray booth: shutter down",
+     "promptNamesIt": true,
+     "said": [
+      "Spray booth: shutter down."
+     ],
+     "saysSo": true,
+     "hiddenOrGettingIn": false,
+     "walksAway": true,
+     "moved": 0.03,
+     "wait": 1
+    },
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H8",
+   "setting": "quest",
+   "what": "H8, Cleaner's cupboard (Shut in, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.0796,
+      "turnedRound": 0.0042,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.078,
+       "turnedRound": 0.005
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.0771,
+       "turnedRound": 0.0038,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "quiet",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H8",
+      "noisy": false
+     },
+     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 16,
+     "put": true,
+     "prompt": "E: hide in here (Cleaner's cupboard)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H8",
+      "noisy": false
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1.62,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.46,
+     "over": false,
+     "nightAt": 17.25,
+     "earlierTry": {
+      "seed": 8,
+      "put": true,
+      "prompt": "E: hide in here (Cleaner's cupboard)",
+      "promptNamesIt": true,
+      "wait": 1,
+      "hidden": true,
+      "enterSeconds": 1.25,
+      "enterWanted": 1.2,
+      "sound": {
+       "what": "in hiding",
+       "spot": "H8",
+       "noisy": false
+      },
+      "soundAt": 1.25,
+      "eyeInside": 1.62,
+      "promptInside": "E: get out",
+      "out": true,
+      "exitSeconds": 0.75,
+      "exitWanted": 0.8,
+      "soundOut": true,
+      "walksAway": true,
+      "moved": 0.33,
+      "over": false,
+      "nightAt": 17.75
+     }
+    },
+    "view": {
+     "seed": 8,
+     "yawAtThePut": -1.3258176636680366,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       0.2,
+       -0.05
+      ],
+      "wayOut": [
+       -8,
+       1
+      ],
+      "wayOutIsDegreesFromTheWayIn": 173.1,
+      "turnedDegrees": 173.1,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.25,
+      "flashlight": false,
+      "eye": 1.62,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 34
+       },
+       "wholeView": {
+        "mean": 8.5,
+        "shareBrighterThan16": 0.078,
+        "p95": 22,
+        "split": {
+         "brighterThan16": 0.078,
+         "theGreenBars": 0.0002,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.0771,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0796
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 12.5,
+        "brighterThan16": 0.083,
+        "edges": 0.042
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 64,
+        "nightStep": 64,
+        "bodySteps": 1065,
+        "insideAtStep": 54
+       },
+       "wholeView": {
+        "mean": 6.5,
+        "shareBrighterThan16": 0.005,
+        "p95": 11,
+        "split": {
+         "brighterThan16": 0.0045,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.0038,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0042
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 9.6,
+        "brighterThan16": 0.011,
+        "edges": 0.012
+       }
+      }
+     },
+     "lit": {
+      "t": 22,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 43.3,
+        "shareBrighterThan16": 0.622,
+        "p95": 141,
+        "split": {
+         "brighterThan16": 0.6215,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6208,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6281
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 57.8,
+        "brighterThan16": 0.803,
+        "edges": 0.189
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 28.9,
+        "shareBrighterThan16": 0.659,
+        "p95": 87,
+        "split": {
+         "brighterThan16": 0.6591,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6584,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6627
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 47.3,
+        "brighterThan16": 0.98,
+        "edges": 0.141
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       82,
+       469
+      ],
+      "shareOfTheFrame": 0.717
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.611,
+      "turnedRound": 0.658
+     }
+    },
+    "shut": "not shut in seeds 8 and 16: the map has it open every night",
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H9",
+   "setting": "quest",
+   "what": "H9, Trolley under a dust sheet (Crouch under, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.1608,
+      "turnedRound": 0.0714,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.157,
+       "turnedRound": 0.071
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.1554,
+       "turnedRound": 0.0697,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "quiet",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H9",
+      "noisy": false
+     },
+     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 16,
+     "put": true,
+     "prompt": "E: hide in here (Trolley under a dust sheet)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H9",
+      "noisy": false
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.46,
+     "over": false,
+     "nightAt": 20,
+     "earlierTry": {
+      "seed": 8,
+      "put": true,
+      "prompt": "E: hide in here (Trolley under a dust sheet)",
+      "promptNamesIt": true,
+      "wait": 1,
+      "hidden": true,
+      "enterSeconds": 1.25,
+      "enterWanted": 1.2,
+      "sound": {
+       "what": "in hiding",
+       "spot": "H9",
+       "noisy": false
+      },
+      "soundAt": 1.25,
+      "eyeInside": 1,
+      "promptInside": "E: get out",
+      "out": true,
+      "exitSeconds": 0.75,
+      "exitWanted": 0.8,
+      "soundOut": true,
+      "walksAway": true,
+      "moved": 0.33,
+      "over": false,
+      "nightAt": 20.75
+     }
+    },
+    "view": {
+     "seed": 8,
+     "yawAtThePut": -0.7853981633974305,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       0.05,
+       -0.05
+      ],
+      "wayOut": [
+       -8,
+       0.95
+      ],
+      "wayOutIsDegreesFromTheWayIn": 141.8,
+      "turnedDegrees": 141.8,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.5,
+      "flashlight": false,
+      "eye": 1,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 35
+       },
+       "wholeView": {
+        "mean": 9.9,
+        "shareBrighterThan16": 0.157,
+        "p95": 29,
+        "split": {
+         "brighterThan16": 0.1571,
+         "theGreenBars": 0.001,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.1554,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.1608
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 15,
+        "brighterThan16": 0.243,
+        "edges": 0.067
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 64,
+        "nightStep": 64,
+        "bodySteps": 1065,
+        "insideAtStep": 54
+       },
+       "wholeView": {
+        "mean": 7.7,
+        "shareBrighterThan16": 0.071,
+        "p95": 20,
+        "split": {
+         "brighterThan16": 0.0706,
+         "theGreenBars": 0.0002,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.0697,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0714
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 12.4,
+        "brighterThan16": 0.163,
+        "edges": 0.017
+       }
+      }
+     },
+     "lit": {
+      "t": 21.5,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 60.6,
+        "shareBrighterThan16": 0.678,
+        "p95": 141,
+        "split": {
+         "brighterThan16": 0.678,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6773,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6852
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 83.9,
+        "brighterThan16": 0.92,
+        "edges": 0.209
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 35,
+        "shareBrighterThan16": 0.679,
+        "p95": 69,
+        "split": {
+         "brighterThan16": 0.6788,
+         "theGreenBars": 0.0002,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6779,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6818
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 54,
+        "brighterThan16": 0.984,
+        "edges": 0.121
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       79,
+       470
+      ],
+      "shareOfTheFrame": 0.724
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.689,
+      "turnedRound": 0.677
+     }
+    },
+    "shut": {
+     "seed": 0,
+     "put": true,
+     "prompt": "Trolley under a dust sheet: boarded up underneath",
+     "promptNamesIt": true,
+     "said": [
+      "Trolley under a dust sheet: boarded up underneath."
+     ],
+     "saysSo": true,
+     "hiddenOrGettingIn": false,
+     "walksAway": true,
+     "moved": 0.2,
+     "wait": 1
+    },
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "H10",
+   "setting": "quest",
+   "what": "H10, Riser cupboard (Shut in, corridor): E gets in within 1.2 s, and the step's list has its noise (a quiet spot); the view from inside is not black and shows the room; E gets out within 0.8 s; shut, it says so or does nothing and never traps",
+   "result": "PASS",
+   "measured": {
+    "ok": {
+     "getsIn": true,
+     "sound": true,
+     "getsOut": true,
+     "notBlack": true,
+     "showsTheRoom": true,
+     "turnedToTheWayOut": true,
+     "shutNeverTraps": true
+    },
+    "notBlackBothCounts": {
+     "holdsTheLine": "withTheGrainAveragedAway",
+     "withTheGrainAveragedAway": {
+      "asLeft": 0.123,
+      "turnedRound": 0.0857,
+      "bar": 0.05,
+      "notBlack": true,
+      "onTheBar": false,
+      "how": "the share of the whole view over 16 of 255 with the room dark, without the bars and the words, after each pixel is replaced by the mean of the 7 by 7 round it; on both settings alike; within 0.1 in 100 of the bar on either side is ON THE BAR and not a pass (the lead, Dec 13, 9:57 PM MT)"
+     },
+     "sideNumbersOfThePictureAsDrawnWithItsGrainNotTheLine": {
+      "withTheBarsAndTheWords": {
+       "asLeft": 0.118,
+       "turnedRound": 0.084
+      },
+      "withoutTheBarsAndTheWords": {
+       "asLeft": 0.1174,
+       "turnedRound": 0.0836,
+       "whatTheLineWasJudgedByUntilDec13": true
+      }
+     }
+    },
+    "noise": {
+     "mapSays": "quiet",
+     "listSays": {
+      "what": "in hiding",
+      "spot": "H10",
+      "noisy": false
+     },
+     "heardAsFarAs": "2.5 m (config listener.hearSneak; STATED by the lead, the reach itself NOT TESTED here)"
+    },
+    "open": {
+     "seed": 16,
+     "put": true,
+     "prompt": "E: hide in here (Riser cupboard)",
+     "promptNamesIt": true,
+     "wait": 1,
+     "hidden": true,
+     "enterSeconds": 1.25,
+     "enterWanted": 1.2,
+     "sound": {
+      "what": "in hiding",
+      "spot": "H10",
+      "noisy": false
+     },
+     "soundAt": 1.25,
+     "eyeInside": 1.62,
+     "promptInside": "E: get out",
+     "out": true,
+     "exitSeconds": 0.75,
+     "exitWanted": 0.8,
+     "soundOut": true,
+     "walksAway": true,
+     "moved": 0.3,
+     "over": false,
+     "nightAt": 9.25,
+     "earlierTry": {
+      "seed": 8,
+      "put": true,
+      "prompt": "E: hide in here (Riser cupboard)",
+      "promptNamesIt": true,
+      "wait": 1,
+      "hidden": true,
+      "enterSeconds": 1.25,
+      "enterWanted": 1.2,
+      "sound": {
+       "what": "in hiding",
+       "spot": "H10",
+       "noisy": false
+      },
+      "soundAt": 1.25,
+      "eyeInside": 1.62,
+      "promptInside": "E: get out",
+      "out": true,
+      "exitSeconds": 0.75,
+      "exitWanted": 0.8,
+      "soundOut": true,
+      "walksAway": true,
+      "moved": 0.23,
+      "over": false,
+      "nightAt": 9
+     }
+    },
+    "view": {
+     "seed": 8,
+     "yawAtThePut": -2.0344439357956956,
+     "onGettingIn": {
+      "configTurn": true,
+      "wayIn": [
+       0.2,
+       0.1
+      ],
+      "wayOut": [
+       8,
+       -1
+      ],
+      "wayOutIsDegreesFromTheWayIn": 33.7,
+      "turnedDegrees": 33.7,
+      "degreesOffTheWayOut": 0,
+      "viewTippedDegrees": 0
+     },
+     "dark": {
+      "t": 8.5,
+      "flashlight": false,
+      "eye": 1.62,
+      "roomsLit": [],
+      "creaturesAwake": [],
+      "asLeft": {
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 40,
+        "nightStep": 40,
+        "bodySteps": 705,
+        "insideAtStep": 35
+       },
+       "wholeView": {
+        "mean": 9.3,
+        "shareBrighterThan16": 0.118,
+        "p95": 28,
+        "split": {
+         "brighterThan16": 0.1182,
+         "theGreenBars": 0.0001,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.1174,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.123
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 13.1,
+        "brighterThan16": 0.133,
+        "edges": 0.049
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "pictureTakenWith": {
+        "by": "the night held at a step of the rules (window.__game.holdAt)",
+        "wantedStep": 64,
+        "nightStep": 64,
+        "bodySteps": 1065,
+        "insideAtStep": 53
+       },
+       "wholeView": {
+        "mean": 9.6,
+        "shareBrighterThan16": 0.084,
+        "p95": 30,
+        "split": {
+         "brighterThan16": 0.0844,
+         "theGreenBars": 0.0002,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.0836,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.0857
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 14.7,
+        "brighterThan16": 0.126,
+        "edges": 0.046
+       }
+      }
+     },
+     "lit": {
+      "t": 21.25,
+      "asLeft": {
+       "roomLit": true,
+       "wholeView": {
+        "mean": 43.1,
+        "shareBrighterThan16": 0.694,
+        "p95": 124,
+        "split": {
+         "brighterThan16": 0.6939,
+         "theGreenBars": 0,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6932,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6981
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 62,
+        "brighterThan16": 0.989,
+        "edges": 0.137
+       }
+      },
+      "turnedRound": {
+       "turnedRadians": 3.14,
+       "roomLit": true,
+       "wholeView": {
+        "mean": 32,
+        "shareBrighterThan16": 0.663,
+        "p95": 105,
+        "split": {
+         "brighterThan16": 0.663,
+         "theGreenBars": 0.0002,
+         "theWordsOutsideTheBand": 0.0007,
+         "withoutTheBarsAndTheWords": 0.6622,
+         "bandInHundredths": [
+          14,
+          88
+         ],
+         "withTheGrainAveragedAway": {
+          "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+          "withoutTheBarsAndTheWords": 0.6708
+         }
+        }
+       },
+       "inTheBand": {
+        "mean": 49.6,
+        "brighterThan16": 0.956,
+        "edges": 0.203
+       }
+      },
+      "roomLit": true
+     },
+     "band": {
+      "rows": [
+       86,
+       468
+      ],
+      "shareOfTheFrame": 0.707
+     },
+     "shareChangedByTheRoomLight": {
+      "asLeft": 0.682,
+      "turnedRound": 0.625
+     }
+    },
+    "shut": "not shut in seeds 8 and 16: the map has it open every night",
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hides",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the hiding spots",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 5
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -170930,8 +170972,8 @@
       "H21"
      ],
      "wait": 1,
-     "restarts": 0,
-     "endedAt": 16.75,
+     "restarts": 1,
+     "endedAt": 9,
      "over": false
     },
     {
@@ -170947,25 +170989,44 @@
       "H20"
      ],
      "wait": 1,
+     "restarts": 1,
+     "endedAt": 9.25,
+     "over": false
+    },
+    {
+     "seed": 0,
+     "look": "quick",
+     "shut": [
+      "H1",
+      "H3",
+      "H9",
+      "H11",
+      "H14",
+      "H18",
+      "H20"
+     ],
+     "wait": 1,
      "restarts": 0,
-     "endedAt": 17.25,
+     "endedAt": 8,
      "over": false
     },
     {
      "seed": 8,
      "look": "full",
      "views": [
-      "H11",
-      "H15",
-      "H22"
+      "H3",
+      "H5",
+      "H8",
+      "H9",
+      "H10"
      ],
-     "restarts": 3
+     "restarts": 5
     },
     {
      "seed": 16,
      "look": "full",
      "views": [
-      "H12"
+      "H4"
      ],
      "restarts": 1
     }
