@@ -10,6 +10,11 @@
 //   --place x,up,z               for the test, the line of the fault is given the field `light` with this place (map metres), as a
 //                                room may write it: where the light would stand
 //   --bar                        the lever's rows against the hand-play checker's line are judged too (else told only)
+//   --spare n                    with --bar: the pixels over the level are n in 100 more than wanted, or more (else 0)
+//   --candela c --low l --reach r   for a trial, the light's numbers for this run in place of those of config/rules.json
+//   --sweep s1,s2,...            for a trial, beside the rows: the same measure in each half of the blink with the light at each
+//                                of these strengths (the strength in that half itself, whatever candela and low are); `s@r` is
+//                                the strength s with the reach r
 // Ends `TELL LIGHT PASS` or `TELL LIGHT FAIL`, exit 0 or 1. Record: out/telllight.json. Pictures: out/work/telllight/.
 //
 // Whether the lever can be made out by the light is the line of the hand-play checker (npm run play -- --only buttons --who J1,
@@ -29,7 +34,10 @@ import { ownThings } from '../src/game/own.js';
 
 const a = args({});
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-const rules = read('config/rules.json'), map = read('data/map.json'), PROPS = read('data/props.json'), TL = rules.stage.tellLight;
+const rules = read('config/rules.json'), map = read('data/map.json'), PROPS = read('data/props.json'), TL0 = rules.stage.tellLight;
+const num = (v) => (v === undefined || !Number.isFinite(Number(v)) ? undefined : Number(v));
+const TRIAL = ['candela', 'low', 'reach'].filter((k) => num(a[k]) !== undefined), TL = { ...TL0, ...Object.fromEntries(TRIAL.map((k) => [k, num(a[k])])) };
+const SPARE = num(a.spare) ?? 0, SWEEP = a.sweep !== undefined ? String(a.sweep).split(',').map((q) => { const [s, r] = String(q).split('@').map(Number); return [s, r === undefined ? TL.reach : r]; }).filter(([s, r]) => Number.isFinite(s) && s >= 0 && Number.isFinite(r) && r > 0) : [];
 const dir = path.join(ROOT, 'out/work/telllight');
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 const size = { width: 960, height: 540 }, T0 = Date.now();
@@ -61,7 +69,7 @@ const CODE = a.fault ?? TL.codes[0], job = map.jobs.find((j) => j.code === CODE)
 const finite = ['candela', 'low', 'reach', 'out'].every((k) => Number.isFinite(TL[k]) && TL[k] >= 0);
 say('config/rules.json stage.tellLight: every fault named is a fault of the map; candela, reach and out are numbers over nought, low is a share from 0 to 1, the colour is the bright red of the tell-tale',
   Array.isArray(TL.codes) && TL.codes.length > 0 && TL.codes.every((c) => map.jobs.some((j) => j.code === c)) && !!job && finite && TL.candela > 0 && TL.reach > 0 && TL.out > 0 && TL.low <= 1 && TL.color === BRIGHT,
-  { tellLight: Object.fromEntries(Object.entries(TL).filter(([k]) => k !== '_note')) });
+  { tellLight: Object.fromEntries(Object.entries(TL0).filter(([k]) => k !== '_note')), ...(TRIAL.length ? { forThisTrial: Object.fromEntries(TRIAL.map((k) => [k, TL[k]])) } : {}) });
 if (!job) { console.log('TELL LIGHT FAIL: no such fault'); process.exit(1); }
 const pageLine = ownThings(read('data/rooms.json'), [job.room], map, rules.stage.switchAt).by.get(CODE) ?? null;
 const WX = job.wx ?? job.x, WZ = job.wy ?? job.y;
@@ -92,6 +100,7 @@ try {
   const P = await playing(page), { G } = P;
   const until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
   for (const [p, v] of SETS) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
+  for (const k of TRIAL) if (!(await G(([p, v]) => window.__game.set(p, v), ['stage.tellLight.' + k, TL[k]]))) throw new Error('could not set the light\'s ' + k);
   const page0 = await G(() => window.__game.own());
   const light = () => G(() => window.__game.things().tellLight ?? null);
   const state = () => G(() => window.__game.night());
@@ -201,13 +210,27 @@ try {
       const l = await light(), s = await state(), mark = markOf(l) === BRIGHT ? 'bright' : 'dark';
       const off = await png(`5 ${CODE} the lever, the mark ${mark}, flashlight off`); await show(false); await pictures(3); const offOut = await png(`5 ${CODE} without the lever, the mark ${mark}, flashlight off`); await show(true); await pictures(2);
       const m = await measure([on, onOut, off, offOut]);
-      rows.push({ mark, sameHalfWithTheFlashlightOn: markOf(lOn) === markOf(l), step: s.step, flashlight: s.player.flashlight, strength: l.strength, at: l.at, ...m, madeOut: m.ownPixels > 0 && m.over12 >= m.wanted && m.by >= 16, ran: fOn && fOff && h1 && h2 });
+      const judge = (m) => ({ spare: m.wanted ? +((m.over12 - m.wanted) / m.wanted * 100).toFixed(1) : null, madeOut: m.ownPixels > 0 && m.over12 >= m.wanted * (1 + SPARE / 100) && m.by >= 16 });
+      // a trial: the same measure whole (the pair with the flashlight on too: the pixels that count as the lever's own
+      // move with the light) in the same half of the blink with the light at each strength and reach asked for (candela
+      // set to it and low to 1, so that it is the strength of this half whichever half it is), then the numbers put back
+      const sweep = [];
+      for (const [v, r] of SWEEP) {
+        await G(([v, r]) => window.__game.set('stage.tellLight.candela', v) && window.__game.set('stage.tellLight.low', 1) && window.__game.set('stage.tellLight.reach', r), [v, r]);
+        await letGo(); await flash(true); await holdNext(par); await look(); await pictures(3);
+        const oOn = await png(null); await show(false); await pictures(3); const oOnOut = await png(null); await show(true);
+        await letGo(); await flash(false); await holdNext(par); await look(); await pictures(3);
+        const ls = await light(), o = await png(null); await show(false); await pictures(3); const oOut = await png(null); await show(true); await pictures(2);
+        const ms = await measure([oOn, oOnOut, o, oOut]); sweep.push({ strength: ls.strength, reach: ls.reach, ...ms, ...judge(ms) });
+      }
+      if (SWEEP.length) { await G(([c, l, r]) => window.__game.set('stage.tellLight.candela', c) && window.__game.set('stage.tellLight.low', l) && window.__game.set('stage.tellLight.reach', r), [TL.candela, TL.low, TL.reach]); await pictures(3); }
+      rows.push({ mark, sameHalfWithTheFlashlightOn: markOf(lOn) === markOf(l), step: s.step, flashlight: s.player.flashlight, strength: l.strength, at: l.at, ...m, ...judge(m), ...(SWEEP.length ? { sweep, strengthPutBack: (await light()).strength } : {}), ran: fOn && fOff && h1 && h2 });
     }
     await letGo();
     const ran = rows.every((r) => r.ran && r.sameHalfWithTheFlashlightOn && !r.flashlight) && rows.some((r) => r.mark === 'bright') && rows.some((r) => r.mark === 'dark'), made = rows.every((r) => r.madeOut);
-    say(`the lever from 1 m by the hand-play checker's measure with the flashlight off, once with the mark bright and once dark${PLACE ? ', the light put at --place for the test' : ', the light where the page\'s line puts it'}: ${a.bar ? 'made out in both' : 'the rows are told, judged only with --bar'}${made ? '' : ' (NOT made out in both)'}`,
+    say(`the lever from 1 m by the hand-play checker's measure with the flashlight off, once with the mark bright and once dark${PLACE ? ', the light put at --place for the test' : ', the light where the page\'s line puts it'}: ${a.bar ? `made out in both${SPARE ? `, with ${SPARE} in 100 of the wanted pixels to spare` : ''}` : 'the rows are told, judged only with --bar'}${made ? '' : ' (NOT made out in both)'}`,
       ran && (!a.bar || made), { part: body, lightPutAt: PLACE ?? 'as the line has it', rows });
-    record.lever = { part: body, lightPutAt: PLACE ?? 'as the line has it', madeOutInBothHalves: made, rows };
+    record.lever = { part: body, lightPutAt: PLACE ?? 'as the line has it', spareAsked: SPARE, madeOutInBothHalves: made, rows };
     if (PLACE) { await G((l) => window.__game.own(l), { by: mine, fittings: page0.fittings }); await pictures(3); }
   } else record.lever = { notTaken: body ? 'the page has no window.__play.props.show to take the part out of the picture' : 'the line of the fault names no part that moves' };
 
@@ -231,5 +254,5 @@ finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
 fs.writeFileSync(path.join(ROOT, 'out/telllight.json'), JSON.stringify(record, null, 1));
-console.log(`TELL LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${pageLine?.tell ? 'the page\'s own record' : 'the night\'s own box'}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/telllight.json. Pictures: out/work/telllight/.`);
+console.log(`TELL LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${pageLine?.tell ? 'the page\'s own record' : 'the night\'s own box'}, ${a.tier ?? 'the page\'s own'} setting, light ${TL.candela} and ${TL.low} of it, reach ${TL.reach}${TRIAL.length ? ' (a trial)' : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: out/telllight.json. Pictures: out/work/telllight/.`);
 process.exit(pass ? 0 : 1);
