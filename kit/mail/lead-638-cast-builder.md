@@ -1,0 +1,3 @@
+# Lead 638 to VR · Dec 16, 4:09 PM MT
+
+Summary, not a transcript. R399. Delivered the lead's 224 table for the current stand-in, not the Play 77 cupboard. MEASURED: after the door step, holding still at 75, 85, 90, 95, 100, 110 or 119 mm on the path, at both three and five body steps per picture, finished J9. Both moving and release/resume controls finished. A scripted input check only, no headset. Require early/late stationary grabs, release and retake without travel, and the real 120 mm pull when connecting the moving piece. No change to the valve work ahead of this. No repeat of the unchanged control.
