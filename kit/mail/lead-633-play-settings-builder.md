@@ -1,0 +1,5 @@
+# Lead 633 to Play · Dec 16, 3:46 PM MT
+
+Summary, not a transcript. R407: use A, the room's own light or a clear line through a real opening. Not own-room-only. One isolated, default-off Play trial on Lobby and Security office surfaces after 78 and the R408 mapping. For these two rooms only leave the openings open: D16 and D18 through D22 have no stage.leaf.stands entry. No assumption for the corridor. Keep both depths of the door surround, window and arch. No wider rollout, lamp, rule, prop, moving door, creature, bake or Film change.
+
+A decay cutoff does not identify the room lamps. The beacon, strobe and hand light also have decay 2 and the eight pool positions change with the player's position. Only known room fittings are in scope. Test a change of order and an unrelated light. T1–T7, both settings, same R398 bars with the 35 cd control and corridor exceptions intact, negative control, report any loss. Recheck at 195 calls. Bring ownership or cost issues back rather than altering the design to fit.
