@@ -39,6 +39,15 @@
 //   its step, with no creature in it, and the row gives its SHA-256 (`emptyPicture`), to hold against the picture without the
 //   creature of a kept row of the same seed and step (every measured row gives the same hash of its own). The same file byte
 //   for byte is the same picture pixel for pixel: the room and its light did not change what is seen from the spot.
+// --lit on|off (R398, lead mail 521 of Dec 16, 2026): before a place or a spot is measured the player is put on the game's own
+//   standing place for the first light switch of its room, facing it; with `on` E lights the room there (read back from the
+//   night's state), with `off` nothing is pressed, so that the two runs walk the same way and differ in the room's light alone.
+//   Each row says which (`roomLight`), and what the night itself said of the room at the row's own measure
+//   (`roomLitAtTheMeasure`, `roomLightAsAsked`). A room without a switch, or in the other state at the measure, is measured as
+//   it is, the row says so and answers nothing (its answers are put aside as `measuredAnyway`), and the run ends with exit 1.
+//   Anything but on or off ends the run before it starts; so does a --set that is not path=number. A run with --lit or --set
+//   is a trial: its record is out/madeout-...-<tag>-<tier>.json (--tag, else `trial-lit-on`, `trial-set`, ...), never the
+//   record of an ordinary run.
 // Record: out/madeout-hides-<tier>.json.
 // node tools/madeout.mjs --leaves all|D3,D12 [--standing D12] [--tier ...] [--who ...] [--at 3,6] [--hold] [--tag name] [--eyeoff 0.3]
 //   behind the leaves of the fire doors of the Service corridor (ruled Dec 14, mail 208): can a stand-in be made out through a
@@ -61,10 +70,17 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { serve, launch, openGame, args, ROOT } from './lib/harness.mjs';
 import { playing } from './lib/play.mjs';
+import { litOption, setOption, asAsked } from './roomlight.mjs';
 
-const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '', eyeoff: 0 });
+const a = args({ tier: 'desktop', who: 'statue,lamp,listener', only: '', far: 5, tag: '', hides: '', at: '6,3', set: '', hold: false, place: '', only: '', empty: false, leaves: '', standing: '', eyeoff: 0, lit: '' });
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
-const sets = typeof a.set === 'string' && a.set ? a.set.split(',').map((q) => q.split('=')).map(([p, v]) => [p, Number(v)]) : [];
+// Lead mail 612 of Dec 16, 2026: a --lit that is not on or off and a --set that is not `path=number` end the run before it
+// starts; a run with --lit or --set is a trial and its record has a path of its own (--tag, else made of the options), so that
+// it never takes the place of the record of an ordinary run.
+// What the two options mean is in tools/roomlight.mjs (checked there in Node: `node tools/roomlight.mjs`).
+let sets = [];
+try { litOption(a.lit); sets = setOption(a.set); } catch (e) { console.log('MADE OUT not run: ' + e.message); process.exit(1); }
+if ((a.lit !== '' || sets.length) && (a.tag === '' || a.tag === true)) a.tag = ['trial', a.lit !== '' ? 'lit-' + a.lit : '', sets.length ? 'set' : ''].filter(Boolean).join('-');
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')), nav = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/nav.json'), 'utf8'));
 const free = fs.readFileSync(path.join(ROOT, 'data/free.u8'));
 const isFree = (x, z) => { const i = Math.floor(x / nav.res), j = Math.floor(z / nav.res); return i >= 0 && j >= 0 && i < nav.NX && j < nav.NY && free[j * nav.NX + i] === 1; };
@@ -177,10 +193,45 @@ const ids = ['statue', 'lamp', 'listener'], who = String(a.who).split(',').map((
 const made = (rows, id) => rows.filter((r) => r.who === id && r.madeOut === true).length + ' of ' + rows.filter((r) => r.who === id && typeof r.madeOut === 'boolean').length;
 const site = await serve({ dist: !!a.dist }), browser = await launch(), rows = [];
 const size = { width: 960, height: 540 }, esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// --lit: the room's light, at the room's own switch, once a room and a page
+const LIT = a.lit === 'on' || a.lit === 'off' ? a.lit : null;
+const lighter = (P, G) => { const done = new Map(); return async (room) => {
+  if (!LIT) return {};
+  if (done.has(room)) return done.get(room);
+  const sw = (await G(() => window.__game.things().switches)).find((q) => q.room === room);
+  let out;
+  if (!sw) out = { roomLight: 'the room has no switch' };
+  else if (!(await G(([x, z, fx, fz]) => window.__game.put(x, z, fx, fz), [sw.node[0], sw.node[1], sw.x, sw.z]))) out = { roomLight: 'the player could not be put at the switch' };
+  else {
+    const at = (await P.within(() => /light on/.test(window.__game.screen().prompt ?? ''), null, 8)).ok;
+    if (LIT === 'on' && at) await P.tap('KeyE');
+    if (LIT === 'on') await P.within((room) => window.__game.night().lit.includes(room), room, 16);
+    await P.pass(2);
+    // read from the night itself, for on and for off alike (lead mail 612 of Dec 16, 2026)
+    const lit = await G((room) => (window.__game.night().lit ?? []).includes(room), room);
+    out = { roomLight: !at ? `asked ${LIT}: no words for the switch at its standing place` : lit === (LIT === 'on') ? LIT : `asked ${LIT}, and the night says the room is ${lit ? 'lit' : 'not lit'}`, atSwitch: sw.i + 1, wordsAtTheSwitch: at, litAtTheSwitch: lit };
+  }
+  done.set(room, out); return out;
+}; };
+// --lit: the room's light as it really is at a row's measure, read from the night (not from what was asked, nor from what the
+// switch said earlier). A row whose room had no switch, or was in the other state at its measure, keeps its numbers and answers
+// nothing: its answers are put aside (`measuredAnyway`) and the run ends with exit code 1.
+let lightNotAsAsked = 0;
+const litNow = (G, room) => G((room) => (window.__game.night().lit ?? []).includes(room), room);
+const lightAsAsked = (row, sw) => {
+  if (!LIT || !row) return row;
+  row.roomLightAsAsked = asAsked({ asked: LIT, switchFound: sw.atSwitch !== undefined, stood: sw.atSwitch !== undefined, words: sw.wordsAtTheSwitch, atTheSwitch: sw.litAtTheSwitch, atTheMeasures: [row.roomLitAtTheMeasure] });
+  if (!row.roomLightAsAsked) {
+    lightNotAsAsked++; row.measuredAnyway = {};
+    for (const k of ['madeOut', 'madeOutSecond', 'countsForStep8']) if (k in row) { row.measuredAnyway[k] = row[k]; row[k] = null; }
+    row.notCounted = `the room's light was not as asked (${LIT}) at this row's measure`;
+  }
+  return row;
+};
 try {
   if (!a.hides) {
     const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: 1, tier: a.tier }, size);
-    const P = await playing(page), { G } = P;
+    const P = await playing(page), { G } = P, light = lighter(P, G);
     await P.click();
     if (!(await P.within(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2, null, 20)).ok) throw new Error('the night did not start');
     for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
@@ -210,6 +261,7 @@ try {
       const i = ids.indexOf(id), slug = `${a.tag ? a.tag + '-' : ''}${a.tier}-${p.name.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')}-${id}`;
       if (p.notTaken) { const { name, ...q } = p; rows.push({ place: name, who: id, ...q }); console.log(JSON.stringify(rows.at(-1))); continue; }
       await hang(p);
+      await letGo(); const roomLight = await light(p.room);
       await letGo(); await flashlight(true); const heldOn = await hold();
       const put = await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       const stood = await G(([id, c, e]) => window.__game.stand(id, c[0], c[1], e[0], e[1]), [id, p.at, p.eye]);
@@ -219,8 +271,8 @@ try {
       await letGo(); await flashlight(false); const heldOff = await hold(); if (a.hold) await G(([e, c]) => window.__game.put(e[0], e[1], c[0], c[1]), [p.eye, p.at]);
       await wait(0.3); pics.push(await shot(`${slug}.png`)); await G((i) => window.__game.leaveOut(i, true), i); pics.push(await shot(`${slug}-left-out.png`)); pics.push(await shot(null)); await G((i) => window.__game.leaveOut(i, false), i);
       const leaf = p.door ? { door: p.door, leaves: p.leaves, degrees: (await G((c) => window.__game.things().leaves.find((d) => d.code === c), p.door)).degrees, eyeIn: p.eyeIn, eyeMetresInFront: p.eyeMetresInFront, asked: p.asked, metresBehind: p.metresBehind, degreesOff: p.degreesOff, ...(p.eyeMetresEastOfTheMiddleLine ? { eyeMetresEastOfTheMiddleLine: p.eyeMetresEastOfTheMiddleLine } : {}), ...(p.placedBy ? { placedBy: p.placedBy } : {}) } : {};
-      const m = await measure(page, pics), row = { place: p.name, who: id, ...leaf, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...m };
-      rows.push(row); console.log(JSON.stringify(row));
+      const m = await measure(page, pics), row = { place: p.name, who: id, ...leaf, at: p.at, eye: p.eye, metres: r2(Math.hypot(p.at[0] - p.eye[0], p.at[1] - p.eye[1])), ...(a.hold ? { heldAt: [heldOn, heldOff] } : {}), ...roomLight, ...(LIT ? { roomLitAtTheMeasure: await litNow(G, p.room) } : {}), ...m };
+      lightAsAsked(row, roomLight); rows.push(row); console.log(JSON.stringify(row));
       await G((id) => window.__game.stand(id), id);
     }
     await letGo();
@@ -249,7 +301,7 @@ try {
     }
     for (const { seed, spots } of plan) {
       const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed, tier: a.tier }, size);
-      const P = await playing(page), { G } = P, until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
+      const P = await playing(page), { G } = P, until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok, light = lighter(P, G);
       await P.click();
       if (!(await until(() => window.__game.screen().phase === 'night' && window.__game.night().step > 2))) throw new Error('the night did not start');
       for (const [p, v] of sets) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
@@ -268,6 +320,7 @@ try {
       for (const code of spots) {
         const h = things.hides.find((q) => q.code === code), m = map.hides.find((q) => q.code === code);
         const around = [h.node, ...[0.7, 1.0, 0.45].flatMap((r) => Array.from({ length: 12 }, (_, k) => [h.x + Math.cos(k * Math.PI / 6) * r, h.z + Math.sin(k * Math.PI / 6) * r]))];
+        const roomLight = await light(roomAt(h.spot[0], h.spot[1]));
         let at = false;
         for (const p of around) {
           if (!(await G(([p, h]) => window.__game.put(p[0], p[1], h.x, h.z), [p, h]))) continue;
@@ -320,10 +373,11 @@ try {
               const { itsSquares, figure, behind, meanDifference, ...ms } = await measure(page, pics, true);
               await G((id) => window.__game.stand(id), id);
               // held, the two pictures are of one instant: if no square differs by more than 2 of 255, nothing of it is in the picture
-              return { stood, ...(a.hold ? { heldAt, seed, emptyPicture: sha(pics[3]) } : {}), ...ms, there: itsSquares, ...(a.hold && itsSquares === 0 ? { nothingOfItInThePicture: true } : {}) };
+              return { stood, ...(a.hold ? { heldAt, seed, emptyPicture: sha(pics[3]) } : {}), ...(LIT ? { roomLitAtTheMeasure: await litNow(G, roomAt(h.spot[0], h.spot[1])) } : {}), ...ms, there: itsSquares, ...(a.hold && itsSquares === 0 ? { nothingOfItInThePicture: true } : {}) };
             };
-            const row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...place, ...(await take(place.at, slug)) };
+            const row = { hide: code, name: h.name, kind: m.kind, room: roomAt(h.spot[0], h.spot[1]), who: id, metres: d, ...roomLight, ...place, ...(await take(place.at, slug)) };
             if (other) row.otherSide = other.notAsked ? other : { ...other, ...(await take(other.at, `${slug}-other-side`)) };
+            lightAsAsked(row, roomLight); if (row.otherSide && !row.otherSide.notAsked) lightAsAsked(row.otherSide, roomLight);
             rows.push(row); console.log(JSON.stringify(row));
           }
         }
@@ -338,4 +392,5 @@ try {
     fs.writeFileSync(path.join(ROOT, `out/madeout-hides-${a.tag ? a.tag + '-' : ''}${a.tier}.json`), JSON.stringify({ tier: a.tier, sets, held: !!a.hold, ...(a.empty ? { emptyOnly: true } : {}), checkersLine: 'squares >= 12 and by >= 16', secondReading: 'squares >= 12 and strongest12 >= 16', forStep8: '(madeOut and not atTheLine) or (madeOutSecond and not atTheLineSecond)', plan, ...(only ? { passedWithoutPictures: passed } : {}), rows }, null, 1) + '\n');
   }
 } finally { await browser.close(); await site.close(); }
-process.exit(0);
+if (lightNotAsAsked) console.log(`MADE OUT: --lit ${LIT} was asked and the room's light was not so at ${lightNotAsAsked} measure(s): those rows answer nothing. Exit 1.`);
+process.exit(lightNotAsAsked ? 1 : 0);
