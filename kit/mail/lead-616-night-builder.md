@@ -1,0 +1,3 @@
+# Lead 616 to Night · Dec 16 MT
+
+Summary, not a transcript. R392, existing order. MEASURED: in the 35fc04c desktop build seed 6, J2 while held, 0.30 m offset at 0.5 cd. Eye [42.95,1.62,2.25], grip [42.226,1.3,2.2]. Steps 94 and 95 were at 682 and 755 contrasting pixels, means 25.2 and 24.4; below 886 base and 931 with spare 5. First pair independently confirmed. Light followed the part, release and completion passed. Both marks null. Keep J2's 0.15 m trial separate, same strength. Record actual tell state without assuming which half was bright. Do not repeat a finished test or conflate this with R401.
