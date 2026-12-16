@@ -7791,450 +7791,6 @@
    "commit": "8956b3a"
   },
   {
-   "kind": "lean",
-   "id": "H23",
-   "setting": "desktop",
-   "what": "H23, Middle stall (rest): from inside, the room's light on, the eye moved from the spot's place towards its way out by 0 to 0.3 m in steps of 0.05 m (the lean the room's builder states as free of the hide's own faces): no picture jumps against the one before it",
-   "result": "PASS",
-   "measured": {
-    "spot": "H23",
-    "room": "rest",
-    "seed": 0,
-    "by": "the spot's place moved in the running page (the body's list of hiding spots, had through window.__game.onSounds), no file touched; the flat game itself never leans",
-    "stepMetres": 0.05,
-    "statedFreeToMetres": 0.3,
-    "band": [
-     14,
-     20,
-     82,
-     88
-    ],
-    "leans": [
-     {
-      "lean": 0,
-      "eyeAt": [
-       36.5,
-       39.1
-      ],
-      "eyeMoved": 0,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-00cm",
-      "brighterThan16OfTheView": 0.7111
-     },
-     {
-      "lean": 0.05,
-      "eyeAt": [
-       36.5,
-       39.05
-      ],
-      "eyeMoved": 0.05,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-05cm",
-      "brighterThan16OfTheView": 0.7137,
-      "changedAgainstTheLast": 0.0464,
-      "meanDifference": 32.5,
-      "box": [
-       0.017,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.1,
-      "eyeAt": [
-       36.5,
-       39
-      ],
-      "eyeMoved": 0.1,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-10cm",
-      "brighterThan16OfTheView": 0.7164,
-      "changedAgainstTheLast": 0.0458,
-      "meanDifference": 33.3,
-      "box": [
-       0.008,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.15,
-      "eyeAt": [
-       36.5,
-       38.95
-      ],
-      "eyeMoved": 0.15,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-15cm",
-      "brighterThan16OfTheView": 0.719,
-      "changedAgainstTheLast": 0.0497,
-      "meanDifference": 34,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.2,
-      "eyeAt": [
-       36.5,
-       38.9
-      ],
-      "eyeMoved": 0.2,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-20cm",
-      "brighterThan16OfTheView": 0.7216,
-      "changedAgainstTheLast": 0.0497,
-      "meanDifference": 34.1,
-      "box": [
-       0,
-       0,
-       0.979,
-       1
-      ]
-     },
-     {
-      "lean": 0.25,
-      "eyeAt": [
-       36.5,
-       38.85
-      ],
-      "eyeMoved": 0.25,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-25cm",
-      "brighterThan16OfTheView": 0.7239,
-      "changedAgainstTheLast": 0.0475,
-      "meanDifference": 37.1,
-      "box": [
-       0,
-       0,
-       0.988,
-       1
-      ]
-     },
-     {
-      "lean": 0.3,
-      "eyeAt": [
-       36.5,
-       38.8
-      ],
-      "eyeMoved": 0.3,
-      "t": 9.75,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-30cm",
-      "brighterThan16OfTheView": 0.7253,
-      "changedAgainstTheLast": 0.0537,
-      "meanDifference": 34.6,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.35,
-      "eyeAt": [
-       36.5,
-       38.75
-      ],
-      "eyeMoved": 0.35,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-35cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.0443,
-      "meanDifference": 35.5,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.4,
-      "eyeAt": [
-       36.5,
-       38.7
-      ],
-      "eyeMoved": 0.4,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-40cm",
-      "brighterThan16OfTheView": 0.7264,
-      "changedAgainstTheLast": 0.0458,
-      "meanDifference": 29,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.45,
-      "eyeAt": [
-       36.5,
-       38.65
-      ],
-      "eyeMoved": 0.45,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-45cm",
-      "brighterThan16OfTheView": 0.7264,
-      "changedAgainstTheLast": 0.0391,
-      "meanDifference": 29.9,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.5,
-      "eyeAt": [
-       36.5,
-       38.6
-      ],
-      "eyeMoved": 0.5,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-50cm",
-      "brighterThan16OfTheView": 0.7264,
-      "changedAgainstTheLast": 0.0437,
-      "meanDifference": 30.5,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.55,
-      "eyeAt": [
-       36.5,
-       38.55
-      ],
-      "eyeMoved": 0.55,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-55cm",
-      "brighterThan16OfTheView": 0.7262,
-      "changedAgainstTheLast": 0.0415,
-      "meanDifference": 31.2,
-      "box": [
-       0,
-       0,
-       0.996,
-       1
-      ]
-     },
-     {
-      "lean": 0.6,
-      "eyeAt": [
-       36.5,
-       38.5
-      ],
-      "eyeMoved": 0.6,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-60cm",
-      "brighterThan16OfTheView": 0.7264,
-      "changedAgainstTheLast": 0.0442,
-      "meanDifference": 30.7,
-      "box": [
-       0,
-       0,
-       1,
-       1
-      ]
-     },
-     {
-      "lean": 0.65,
-      "eyeAt": [
-       36.5,
-       38.45
-      ],
-      "eyeMoved": 0.65,
-      "t": 10,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-65cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.0259,
-      "meanDifference": 27,
-      "box": [
-       0.042,
-       0,
-       0.992,
-       0.807
-      ]
-     },
-     {
-      "lean": 0.7,
-      "eyeAt": [
-       36.5,
-       38.4
-      ],
-      "eyeMoved": 0.7,
-      "t": 10.25,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-70cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.0343,
-      "meanDifference": 25.8,
-      "box": [
-       0.025,
-       0,
-       1,
-       0.807
-      ]
-     },
-     {
-      "lean": 0.75,
-      "eyeAt": [
-       36.5,
-       38.35
-      ],
-      "eyeMoved": 0.75,
-      "t": 10.25,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-75cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.029,
-      "meanDifference": 26.5,
-      "box": [
-       0.013,
-       0,
-       0.879,
-       0.819
-      ]
-     },
-     {
-      "lean": 0.8,
-      "eyeAt": [
-       36.5,
-       38.3
-      ],
-      "eyeMoved": 0.8,
-      "t": 10.25,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-80cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.028,
-      "meanDifference": 27.2,
-      "box": [
-       0.004,
-       0,
-       0.887,
-       0.819
-      ]
-     },
-     {
-      "lean": 0.85,
-      "eyeAt": [
-       36.5,
-       38.25
-      ],
-      "eyeMoved": 0.85,
-      "t": 10.25,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-85cm",
-      "brighterThan16OfTheView": 0.7263,
-      "changedAgainstTheLast": 0.0287,
-      "meanDifference": 28.2,
-      "box": [
-       0.021,
-       0,
-       0.892,
-       0.831
-      ]
-     },
-     {
-      "lean": 0.9,
-      "eyeAt": [
-       36.5,
-       38.2
-      ],
-      "eyeMoved": 0.9,
-      "t": 10.25,
-      "roomLit": true,
-      "hidden": true,
-      "picture": "out/play/lean-H23-90cm",
-      "brighterThan16OfTheView": 0.7262,
-      "changedAgainstTheLast": 0.0328,
-      "meanDifference": 25.4,
-      "box": [
-       0.008,
-       0,
-       0.9,
-       0.831
-      ]
-     }
-    ],
-    "roomLit": true,
-    "litAt": 2,
-    "hidden": true,
-    "spotAt": [
-     36.5,
-     39.1
-    ],
-    "wayOutAt": [
-     36.5,
-     37.95
-    ],
-    "metresFromTheSpotToTheWayOut": 1.15,
-    "putBack": true,
-    "jumps": [],
-    "firstJumpAtLean": null,
-    "theEyeMovedAsWanted": true,
-    "hiddenInEveryPicture": true,
-    "bar": "mine, not the kit's: a jump is a step whose share of changed squares (4 px, more than 12 of 255, in the clear band) is over 0.05 and over 3 times the mean of the steps before it"
-   },
-   "commit": "34b0fa0"
-  },
-  {
-   "kind": "lean",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "34b0fa0"
-  },
-  {
    "kind": "hides",
    "id": "H6",
    "setting": "quest",
@@ -170894,6 +170450,450 @@
     "nights": 2
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "lean",
+   "id": "H23",
+   "setting": "desktop",
+   "what": "H23, Middle stall (rest): from inside, the room's light on, the eye moved from the spot's place towards its way out by 0 to 0.3 m in steps of 0.05 m (the lean the room's builder states as free of the hide's own faces): no picture jumps against the one before it",
+   "result": "PASS",
+   "measured": {
+    "spot": "H23",
+    "room": "rest",
+    "seed": 0,
+    "by": "the spot's place moved in the running page (the body's list of hiding spots, had through window.__game.onSounds), no file touched; the flat game itself never leans",
+    "stepMetres": 0.05,
+    "statedFreeToMetres": 0.3,
+    "band": [
+     14,
+     20,
+     82,
+     88
+    ],
+    "leans": [
+     {
+      "lean": 0,
+      "eyeAt": [
+       36.5,
+       39.1
+      ],
+      "eyeMoved": 0,
+      "t": 10.75,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-00cm",
+      "brighterThan16OfTheView": 0.7105
+     },
+     {
+      "lean": 0.05,
+      "eyeAt": [
+       36.5,
+       39.05
+      ],
+      "eyeMoved": 0.05,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-05cm",
+      "brighterThan16OfTheView": 0.7135,
+      "changedAgainstTheLast": 0.0457,
+      "meanDifference": 32.8,
+      "box": [
+       0.017,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.1,
+      "eyeAt": [
+       36.5,
+       39
+      ],
+      "eyeMoved": 0.1,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-10cm",
+      "brighterThan16OfTheView": 0.716,
+      "changedAgainstTheLast": 0.0465,
+      "meanDifference": 33,
+      "box": [
+       0.008,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.15,
+      "eyeAt": [
+       36.5,
+       38.95
+      ],
+      "eyeMoved": 0.15,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-15cm",
+      "brighterThan16OfTheView": 0.7188,
+      "changedAgainstTheLast": 0.0501,
+      "meanDifference": 33.9,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.2,
+      "eyeAt": [
+       36.5,
+       38.9
+      ],
+      "eyeMoved": 0.2,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-20cm",
+      "brighterThan16OfTheView": 0.7214,
+      "changedAgainstTheLast": 0.0497,
+      "meanDifference": 34.3,
+      "box": [
+       0,
+       0,
+       0.979,
+       1
+      ]
+     },
+     {
+      "lean": 0.25,
+      "eyeAt": [
+       36.5,
+       38.85
+      ],
+      "eyeMoved": 0.25,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-25cm",
+      "brighterThan16OfTheView": 0.7237,
+      "changedAgainstTheLast": 0.048,
+      "meanDifference": 36.8,
+      "box": [
+       0,
+       0,
+       0.988,
+       1
+      ]
+     },
+     {
+      "lean": 0.3,
+      "eyeAt": [
+       36.5,
+       38.8
+      ],
+      "eyeMoved": 0.3,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-30cm",
+      "brighterThan16OfTheView": 0.7251,
+      "changedAgainstTheLast": 0.0536,
+      "meanDifference": 34.6,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.35,
+      "eyeAt": [
+       36.5,
+       38.75
+      ],
+      "eyeMoved": 0.35,
+      "t": 11,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-35cm",
+      "brighterThan16OfTheView": 0.7261,
+      "changedAgainstTheLast": 0.0442,
+      "meanDifference": 35.7,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.4,
+      "eyeAt": [
+       36.5,
+       38.7
+      ],
+      "eyeMoved": 0.4,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-40cm",
+      "brighterThan16OfTheView": 0.7263,
+      "changedAgainstTheLast": 0.0461,
+      "meanDifference": 28.9,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.45,
+      "eyeAt": [
+       36.5,
+       38.65
+      ],
+      "eyeMoved": 0.45,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-45cm",
+      "brighterThan16OfTheView": 0.7264,
+      "changedAgainstTheLast": 0.0384,
+      "meanDifference": 30.1,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.5,
+      "eyeAt": [
+       36.5,
+       38.6
+      ],
+      "eyeMoved": 0.5,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-50cm",
+      "brighterThan16OfTheView": 0.7262,
+      "changedAgainstTheLast": 0.0435,
+      "meanDifference": 31,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.55,
+      "eyeAt": [
+       36.5,
+       38.55
+      ],
+      "eyeMoved": 0.55,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-55cm",
+      "brighterThan16OfTheView": 0.7261,
+      "changedAgainstTheLast": 0.041,
+      "meanDifference": 31.7,
+      "box": [
+       0,
+       0,
+       0.996,
+       1
+      ]
+     },
+     {
+      "lean": 0.6,
+      "eyeAt": [
+       36.5,
+       38.5
+      ],
+      "eyeMoved": 0.6,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-60cm",
+      "brighterThan16OfTheView": 0.7262,
+      "changedAgainstTheLast": 0.0446,
+      "meanDifference": 30.9,
+      "box": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "lean": 0.65,
+      "eyeAt": [
+       36.5,
+       38.45
+      ],
+      "eyeMoved": 0.65,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-65cm",
+      "brighterThan16OfTheView": 0.7262,
+      "changedAgainstTheLast": 0.0261,
+      "meanDifference": 27.1,
+      "box": [
+       0.042,
+       0,
+       0.992,
+       0.807
+      ]
+     },
+     {
+      "lean": 0.7,
+      "eyeAt": [
+       36.5,
+       38.4
+      ],
+      "eyeMoved": 0.7,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-70cm",
+      "brighterThan16OfTheView": 0.7263,
+      "changedAgainstTheLast": 0.0342,
+      "meanDifference": 26.7,
+      "box": [
+       0.029,
+       0,
+       1,
+       0.807
+      ]
+     },
+     {
+      "lean": 0.75,
+      "eyeAt": [
+       36.5,
+       38.35
+      ],
+      "eyeMoved": 0.75,
+      "t": 11.25,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-75cm",
+      "brighterThan16OfTheView": 0.7263,
+      "changedAgainstTheLast": 0.0292,
+      "meanDifference": 27.4,
+      "box": [
+       0.013,
+       0,
+       0.879,
+       0.819
+      ]
+     },
+     {
+      "lean": 0.8,
+      "eyeAt": [
+       36.5,
+       38.3
+      ],
+      "eyeMoved": 0.8,
+      "t": 11.5,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-80cm",
+      "brighterThan16OfTheView": 0.7263,
+      "changedAgainstTheLast": 0.0274,
+      "meanDifference": 28.4,
+      "box": [
+       0.033,
+       0,
+       0.887,
+       0.819
+      ]
+     },
+     {
+      "lean": 0.85,
+      "eyeAt": [
+       36.5,
+       38.25
+      ],
+      "eyeMoved": 0.85,
+      "t": 11.5,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-85cm",
+      "brighterThan16OfTheView": 0.7263,
+      "changedAgainstTheLast": 0.029,
+      "meanDifference": 28.9,
+      "box": [
+       0.021,
+       0,
+       0.892,
+       0.831
+      ]
+     },
+     {
+      "lean": 0.9,
+      "eyeAt": [
+       36.5,
+       38.2
+      ],
+      "eyeMoved": 0.9,
+      "t": 11.5,
+      "roomLit": true,
+      "hidden": true,
+      "picture": "out/play/lean-H23-90cm",
+      "brighterThan16OfTheView": 0.7262,
+      "changedAgainstTheLast": 0.0321,
+      "meanDifference": 26.3,
+      "box": [
+       0.008,
+       0,
+       0.9,
+       0.831
+      ]
+     }
+    ],
+    "roomLit": true,
+    "litAt": 2,
+    "hidden": true,
+    "spotAt": [
+     36.5,
+     39.1
+    ],
+    "wayOutAt": [
+     36.5,
+     37.95
+    ],
+    "metresFromTheSpotToTheWayOut": 1.15,
+    "putBack": true,
+    "jumps": [],
+    "firstJumpAtLean": null,
+    "theEyeMovedAsWanted": true,
+    "hiddenInEveryPicture": true,
+    "bar": "mine, not the kit's: a jump is a step whose share of changed squares (4 px, more than 12 of 255, in the clear band) is over 0.05 and over 3 times the mean of the steps before it"
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "lean",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -171892,10 +171892,11 @@
    "step": 0.05,
    "far": 0.9,
    "jump": 3,
-   "commit": "34b0fa0",
+   "commit": "9ba698e",
    "pass": 2,
    "fail": 0,
-   "notTested": 0
+   "notTested": 0,
+   "notCounted": 0
   },
   "lean@quest": {
    "setting": "quest",
