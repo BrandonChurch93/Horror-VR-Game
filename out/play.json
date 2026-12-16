@@ -14122,944 +14122,6 @@
   },
   {
    "kind": "hidesee",
-   "id": "H16-3m",
-   "setting": "desktop",
-   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H16",
-    "room": "hall",
-    "hiddenPlayer": [
-     38.6,
-     14
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     37.6,
-     17.8
-    ],
-    "theViewLeavesTheSpotAt": [
-     38.29,
-     15.16
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     41.45,
-     14.25
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H16",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       38.6,
-       14
-      ],
-      "viewYaw": 2.884,
-      "drawnAt": [
-       37.84,
-       16.9
-      ],
-      "drawn": true,
-      "itsRoom": "hall",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0.1,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 783,
-       "pictures": 83
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 512,
-       "share": 0.0158,
-       "meanDifferenceOfAll": 0.4,
-       "strongest12": 31.6,
-       "twelfth": 30.9,
-       "sixteenOrMore": 328,
-       "box": [
-        0.467,
-        0.2,
-        0.533,
-        0.637
-       ],
-       "meanDifference": 19.3,
-       "greatestDifference": 32.3,
-       "brightnessInFirst": 6.2,
-       "brightnessInSecond": 25.1
-      },
-      "itsBrightness": 6.2,
-      "behindIt": 25.1,
-      "fainter": {
-       "moreThan2": {
-        "squares": 948,
-        "meanDifference": 13.5,
-        "itsBrightness": 7.2,
-        "behindIt": 19.9,
-        "box": [
-         0.463,
-         0.2,
-         0.537,
-         0.859
-        ]
-       },
-       "moreThan8": {
-        "squares": 670,
-        "meanDifference": 17.1,
-        "itsBrightness": 6.3,
-        "behindIt": 23,
-        "box": [
-         0.467,
-         0.2,
-         0.533,
-         0.83
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.2625,
-       "theGreenBars": 0.0002,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.2616,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.2565
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H16-3m.png",
-       "out/play/hidesee-H16-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 31.6,
-     "twelfth": 30.9,
-     "sixteenOrMore": 328,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "2bcb3d3"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H16-6m",
-   "setting": "desktop",
-   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H16",
-    "room": "hall",
-    "hiddenPlayer": [
-     38.6,
-     14
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     37.6,
-     17.8
-    ],
-    "theViewLeavesTheSpotAt": [
-     38.29,
-     15.16
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     41.45,
-     14.25
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H16",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       38.6,
-       14
-      ],
-      "viewYaw": 2.884,
-      "drawnAt": [
-       34.76,
-       18.61
-      ],
-      "drawn": true,
-      "itsRoom": "hall",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 25,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 61
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 308,
-       "share": 0.0095,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 54.6,
-       "twelfth": 46.1,
-       "sixteenOrMore": 264,
-       "box": [
-        0.65,
-        0.333,
-        0.692,
-        0.696
-       ],
-       "meanDifference": 22.9,
-       "greatestDifference": 65,
-       "brightnessInFirst": 13.8,
-       "brightnessInSecond": 36.6
-      },
-      "itsBrightness": 13.8,
-      "behindIt": 36.6,
-      "fainter": {
-       "moreThan2": {
-        "squares": 399,
-        "meanDifference": 19.6,
-        "itsBrightness": 16.3,
-        "behindIt": 35.7,
-        "box": [
-         0.65,
-         0.333,
-         0.696,
-         0.704
-        ]
-       },
-       "moreThan8": {
-        "squares": 367,
-        "meanDifference": 20.9,
-        "itsBrightness": 15.2,
-        "behindIt": 36,
-        "box": [
-         0.65,
-         0.333,
-         0.692,
-         0.696
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.2725,
-       "theGreenBars": 0.0002,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.2716,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.2683
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H16-6m.png",
-       "out/play/hidesee-H16-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 54.6,
-     "twelfth": 46.1,
-     "sixteenOrMore": 264,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "2bcb3d3"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H16-lamplighter-3m",
-   "setting": "desktop",
-   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H16",
-    "room": "hall",
-    "hiddenPlayer": [
-     38.6,
-     14
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     37.6,
-     17.8
-    ],
-    "theViewLeavesTheSpotAt": [
-     38.29,
-     15.16
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     41.45,
-     14.25
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H16",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       38.6,
-       14
-      ],
-      "viewYaw": 2.884,
-      "drawnAt": [
-       37.84,
-       16.9
-      ],
-      "drawn": true,
-      "itsRoom": "hall",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0.1,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 785,
-       "pictures": 109
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 102,
-       "share": 0.0031,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 142.3,
-       "twelfth": 132.8,
-       "sixteenOrMore": 49,
-       "box": [
-        0.475,
-        0.496,
-        0.55,
-        0.844
-       ],
-       "meanDifference": 39.9,
-       "greatestDifference": 160.3,
-       "brightnessInFirst": 53.8,
-       "brightnessInSecond": 15.2
-      },
-      "itsBrightness": 53.8,
-      "behindIt": 15.2,
-      "fainter": {
-       "moreThan2": {
-        "squares": 590,
-        "meanDifference": 12.4,
-        "itsBrightness": 23.4,
-        "behindIt": 11.8,
-        "box": [
-         0.467,
-         0.489,
-         0.558,
-         0.859
-        ]
-       },
-       "moreThan8": {
-        "squares": 259,
-        "meanDifference": 21.8,
-        "itsBrightness": 31.8,
-        "behindIt": 10.9,
-        "box": [
-         0.467,
-         0.496,
-         0.55,
-         0.852
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.2876,
-       "theGreenBars": 0.0002,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.2866,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.2821
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H16-lamplighter-3m.png",
-       "out/play/hidesee-H16-lamplighter-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ],
-    "second": {
-     "strongest12": 142.3,
-     "twelfth": 132.8,
-     "sixteenOrMore": 49,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "2bcb3d3"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H16-listener-3m",
-   "setting": "desktop",
-   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H16",
-    "room": "hall",
-    "hiddenPlayer": [
-     38.6,
-     14
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     37.6,
-     17.8
-    ],
-    "theViewLeavesTheSpotAt": [
-     38.29,
-     15.16
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 45
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 25,
-      "place": [
-       34.76,
-       18.61
-      ],
-      "room": "hall"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "room": "hall"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     41.45,
-     14.25
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       37.84,
-       16.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H16",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       38.6,
-       14
-      ],
-      "viewYaw": 2.884,
-      "drawnAt": [
-       37.84,
-       16.9
-      ],
-      "drawn": true,
-      "itsRoom": "hall",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0.1,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 787,
-       "pictures": 135
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 147,
-       "share": 0.0045,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 78,
-       "twelfth": 73.5,
-       "sixteenOrMore": 122,
-       "box": [
-        0.463,
-        0.652,
-        0.537,
-        0.778
-       ],
-       "meanDifference": 34.9,
-       "greatestDifference": 83.5,
-       "brightnessInFirst": 42.3,
-       "brightnessInSecond": 7.3
-      },
-      "itsBrightness": 42.3,
-      "behindIt": 7.3,
-      "fainter": {
-       "moreThan2": {
-        "squares": 393,
-        "meanDifference": 17.5,
-        "itsBrightness": 24.8,
-        "behindIt": 8.3,
-        "box": [
-         0.45,
-         0.644,
-         0.546,
-         0.867
-        ]
-       },
-       "moreThan8": {
-        "squares": 235,
-        "meanDifference": 25.6,
-        "itsBrightness": 32.2,
-        "behindIt": 7.4,
-        "box": [
-         0.458,
-         0.652,
-         0.537,
-         0.815
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.2874,
-       "theGreenBars": 0.0002,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.2864,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.2826
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H16-listener-3m.png",
-       "out/play/hidesee-H16-listener-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ],
-    "second": {
-     "strongest12": 78,
-     "twelfth": 73.5,
-     "sixteenOrMore": 122,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "2bcb3d3"
-  },
-  {
-   "kind": "hidesee",
    "id": "H19-3m",
    "setting": "desktop",
    "what": "H19, Curtained drawings alcove (Soft cover, paintings): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
@@ -171058,6 +170120,944 @@
   },
   {
    "kind": "hidesee",
+   "id": "H16-3m",
+   "setting": "desktop",
+   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H16",
+    "room": "hall",
+    "hiddenPlayer": [
+     38.6,
+     14
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     37.6,
+     17.8
+    ],
+    "theViewLeavesTheSpotAt": [
+     38.29,
+     15.16
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 25,
+     "insideAt": 5.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 95
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     41.45,
+     14.25
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 5.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H16",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       38.6,
+       14
+      ],
+      "viewYaw": 2.884,
+      "drawnAt": [
+       37.84,
+       16.9
+      ],
+      "drawn": true,
+      "itsRoom": "hall",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0.1,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 783,
+       "pictures": 133
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 491,
+       "share": 0.0152,
+       "meanDifferenceOfAll": 0.4,
+       "strongest12": 31.5,
+       "twelfth": 31,
+       "sixteenOrMore": 310,
+       "box": [
+        0.467,
+        0.2,
+        0.533,
+        0.637
+       ],
+       "meanDifference": 19.4,
+       "greatestDifference": 32.6,
+       "brightnessInFirst": 6.2,
+       "brightnessInSecond": 25.1
+      },
+      "itsBrightness": 6.2,
+      "behindIt": 25.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 943,
+        "meanDifference": 13.3,
+        "itsBrightness": 7.1,
+        "behindIt": 19.6,
+        "box": [
+         0.463,
+         0.2,
+         0.537,
+         0.859
+        ]
+       },
+       "moreThan8": {
+        "squares": 665,
+        "meanDifference": 16.9,
+        "itsBrightness": 6.3,
+        "behindIt": 22.8,
+        "box": [
+         0.467,
+         0.2,
+         0.533,
+         0.83
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.2598,
+       "theGreenBars": 0.0004,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.2587,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.2526
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H16-3m.png",
+       "out/play/hidesee-H16-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 31.5,
+     "twelfth": 31,
+     "sixteenOrMore": 310,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H16-6m",
+   "setting": "desktop",
+   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H16",
+    "room": "hall",
+    "hiddenPlayer": [
+     38.6,
+     14
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     37.6,
+     17.8
+    ],
+    "theViewLeavesTheSpotAt": [
+     38.29,
+     15.16
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 25,
+     "insideAt": 5.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 95
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     41.45,
+     14.25
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 5.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H16",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       38.6,
+       14
+      ],
+      "viewYaw": 2.884,
+      "drawnAt": [
+       34.76,
+       18.61
+      ],
+      "drawn": true,
+      "itsRoom": "hall",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 25,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 111
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 339,
+       "share": 0.0105,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 67,
+       "twelfth": 52,
+       "sixteenOrMore": 294,
+       "box": [
+        0.65,
+        0.333,
+        0.696,
+        0.696
+       ],
+       "meanDifference": 25.1,
+       "greatestDifference": 106.9,
+       "brightnessInFirst": 15.5,
+       "brightnessInSecond": 40.5
+      },
+      "itsBrightness": 15.5,
+      "behindIt": 40.5,
+      "fainter": {
+       "moreThan2": {
+        "squares": 412,
+        "meanDifference": 22,
+        "itsBrightness": 18.2,
+        "behindIt": 39.9,
+        "box": [
+         0.642,
+         0.333,
+         0.696,
+         0.704
+        ]
+       },
+       "moreThan8": {
+        "squares": 378,
+        "meanDifference": 23.6,
+        "itsBrightness": 16.5,
+        "behindIt": 39.9,
+        "box": [
+         0.65,
+         0.333,
+         0.696,
+         0.696
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.2696,
+       "theGreenBars": 0.0004,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.2685,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.2649
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H16-6m.png",
+       "out/play/hidesee-H16-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 67,
+     "twelfth": 52,
+     "sixteenOrMore": 294,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H16-lamplighter-3m",
+   "setting": "desktop",
+   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H16",
+    "room": "hall",
+    "hiddenPlayer": [
+     38.6,
+     14
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     37.6,
+     17.8
+    ],
+    "theViewLeavesTheSpotAt": [
+     38.29,
+     15.16
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 25,
+     "insideAt": 5.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 95
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     41.45,
+     14.25
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 5.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H16",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       38.6,
+       14
+      ],
+      "viewYaw": 2.884,
+      "drawnAt": [
+       37.84,
+       16.9
+      ],
+      "drawn": true,
+      "itsRoom": "hall",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0.1,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 785,
+       "pictures": 160
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 107,
+       "share": 0.0033,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 141.2,
+       "twelfth": 132.8,
+       "sixteenOrMore": 55,
+       "box": [
+        0.471,
+        0.496,
+        0.55,
+        0.844
+       ],
+       "meanDifference": 38.7,
+       "greatestDifference": 153.9,
+       "brightnessInFirst": 52.4,
+       "brightnessInSecond": 14.9
+      },
+      "itsBrightness": 52.4,
+      "behindIt": 14.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 586,
+        "meanDifference": 12.6,
+        "itsBrightness": 23.5,
+        "behindIt": 11.5,
+        "box": [
+         0.467,
+         0.489,
+         0.558,
+         0.859
+        ]
+       },
+       "moreThan8": {
+        "squares": 266,
+        "meanDifference": 21.5,
+        "itsBrightness": 31.6,
+        "behindIt": 10.8,
+        "box": [
+         0.467,
+         0.496,
+         0.55,
+         0.852
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.2848,
+       "theGreenBars": 0.0004,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.2837,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.2786
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H16-lamplighter-3m.png",
+       "out/play/hidesee-H16-lamplighter-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ],
+    "second": {
+     "strongest12": 141.2,
+     "twelfth": 132.8,
+     "sixteenOrMore": 55,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H16-listener-3m",
+   "setting": "desktop",
+   "what": "H16, Inside the wolf diorama (Among the exhibits, hall): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H16",
+    "room": "hall",
+    "hiddenPlayer": [
+     38.6,
+     14
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     37.6,
+     17.8
+    ],
+    "theViewLeavesTheSpotAt": [
+     38.29,
+     15.16
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 25,
+     "insideAt": 5.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 95
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 25,
+      "place": [
+       34.76,
+       18.61
+      ],
+      "room": "hall"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "room": "hall"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     41.45,
+     14.25
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Inside the wolf diorama)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 5.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       37.84,
+       16.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H16",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       38.6,
+       14
+      ],
+      "viewYaw": 2.884,
+      "drawnAt": [
+       37.84,
+       16.9
+      ],
+      "drawn": true,
+      "itsRoom": "hall",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0.1,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 787,
+       "pictures": 186
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 147,
+       "share": 0.0045,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 78.2,
+       "twelfth": 73.7,
+       "sixteenOrMore": 122,
+       "box": [
+        0.463,
+        0.652,
+        0.537,
+        0.778
+       ],
+       "meanDifference": 35.1,
+       "greatestDifference": 83.5,
+       "brightnessInFirst": 42.3,
+       "brightnessInSecond": 7.2
+      },
+      "itsBrightness": 42.3,
+      "behindIt": 7.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 393,
+        "meanDifference": 17.6,
+        "itsBrightness": 24.8,
+        "behindIt": 8.2,
+        "box": [
+         0.45,
+         0.644,
+         0.546,
+         0.867
+        ]
+       },
+       "moreThan8": {
+        "squares": 237,
+        "meanDifference": 25.6,
+        "itsBrightness": 32.1,
+        "behindIt": 7.3,
+        "box": [
+         0.458,
+         0.652,
+         0.537,
+         0.815
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.2845,
+       "theGreenBars": 0.0004,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.2834,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.278
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H16-listener-3m.png",
+       "out/play/hidesee-H16-listener-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ],
+    "second": {
+     "strongest12": 78.2,
+     "twelfth": 73.7,
+     "sixteenOrMore": 122,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
    "id": "errors",
    "setting": "desktop",
    "what": "no page errors in the nights of this kind",
@@ -172017,8 +172017,8 @@
    "look": "full, 960 by 540",
    "nights": [
     {
-     "seed": 2,
-     "spot": "H14"
+     "seed": 0,
+     "spot": "H16"
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (12 s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead's rule for the rough pass (Dec 12) the first is cured now and the second is recorded.",
