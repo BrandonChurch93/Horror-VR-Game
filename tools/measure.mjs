@@ -77,6 +77,16 @@
 //   --probe                               the probe page (?mode=probe) on each setting, a short walk (--frames 60 a lap): its
 //                                         words as the page shows them. The times are this machine's. out/measure-probe.json
 //                                         --probe --live opens ?mode=live&probe=1 instead, the page with the headset's things.
+//   --cull                                the bound of the copies (src/world/copies.js: a kind of copy is left out of a
+//                                         picture in which none of its shown copies lies; the lead's mail 357): the same
+//                                         picture with the bound and without it, byte for byte, and the calls of each,
+//                                         at every place of the probe's walk (--frames 60), at the two stills of the
+//                                         start check, from one place turning past a copy until it has left the picture
+//                                         on either side (--edge 18.4,0.3,34.8 the copy's middle, --from 14,37.4 the place,
+//                                         --inside 2 degrees before the picture's edge to --wide 12 past it, --by 0.5 a step),
+//                                         and through each camera of the tablet in a held night; each with the
+//                                         bust whole, with it broken and with every copy shown. out/measure-cull.json
+//                                         --only walk,stills,edge,tablet: those parts alone
 //   --start, --probe, --pace wait --ready 900 seconds for a page to say it is ready (not the 90 s of the other tools: a page
 //                                         with the loading step takes 50 to 90 s here alone, more with other work beside it)
 //                                         and say a line each minute they wait; --limit 1800 is the seconds the scripted
@@ -247,7 +257,7 @@ async function openPage(browser, base, q, size, { counted = false } = {}) {
 }
 const openCounted = (browser, base, q, size) => openPage(browser, base, q, size, { counted: true });
 
-if (a.pace || a.start || a.probe) {
+if (a.pace || a.start || a.probe || a.cull) {
   const out = { ...head(), rows: [] };
   let ok = true;
   const stopped = (tier, e) => { const why = String(e?.message ?? e).split('\n')[0]; console.log(`${tier}: STOPPED: ${why}`); out.rows.push({ tier, ok: false, stopped: why }); ok = false; };
@@ -404,6 +414,212 @@ if (a.pace || a.start || a.probe) {
       console.table(out.rows.map(({ pictures, errorLines, night, jobs, stopped: why, ...r }) => Object.fromEntries(Object.entries(r).filter(([k]) => !MIRROR.includes(k)))));
       console.table(out.rows.map((r) => Object.fromEntries([['tier', r.tier], ...MIRROR.map((k) => [k, r[k]])])));
     }
+    if (a.cull) {
+      out.what = 'the bound of the copies: the same picture with it and without it, byte for byte, and the calls of each';
+      const only = a.only ? String(a.only).split(',') : ['walk', 'stills', 'edge', 'moved', 'tablet'], frames = Number(a.frames ?? 60);
+      const BUST = 'plaster_bust@N19', PIECES = 'N19/broken';
+      // the three states of the copies, one after the other: [name, the words for __play.props.say, the words for __play.copies.say]
+      const STATES = [['as the page has it, the bust whole', '', ''], ['the bust broken', `${BUST}=0`, `${PIECES}=1`], ['every copy shown', `${BUST}=0`, `all=1,${PIECES}=1`]];
+      // In the page: draw() draws one picture; the picture and its counts are read back with the bound and without it;
+      // where the two differ, with the bound once more (the control: is the picture the same twice?); and (blank) with
+      // no copy drawn at all, which says whether a copy lies in the picture.
+      const TOOL = `(() => {
+        const c = document.getElementById('view'), gl = c.getContext('webgl2'), cp = globalThis.__play.copies;
+        const read = () => { const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+        const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2] || x[i + 3] !== y[i + 3]) n++; return n; };
+        const frame = () => { const f = window.__game.info().gl.frame; return { calls: f.calls, triangles: f.triangles, shadowCalls: f.shadow.calls }; };
+        globalThis.__cull = {
+          state(things, copies) { cp.cull(true); cp.blank(false); if (things) globalThis.__play.props.say(things); cp.say(copies); return cp.kinds().map((k) => k.kind + ' ' + k.shown + ' of ' + k.copies).join(', '); },
+          three(draw, blank = false) {
+            cp.cull(true); draw();                                   // once unmeasured: a first picture also draws shadow maps that the next ones keep
+            draw(); const on = read(), fOn = frame();
+            cp.cull(false); draw(); const off = read(), fOff = frame();
+            cp.cull(true);
+            const r = { on: fOn, off: fOff, pixelsThatDiffer: differ(on, off), control: 0 };
+            if (r.pixelsThatDiffer) { draw(); r.control = differ(on, read()); }   // the control, where they differ: the picture with the bound once more
+            if (blank) { cp.blank(true); draw(); r.pixelsOfCopies = differ(on, read()); cp.blank(false); }
+            return r;
+          },
+          // the counts of a picture with no copy drawn at all
+          none(draw) { cp.blank(true); draw(); const f = frame(); cp.blank(false); return f; },
+        };
+      })()`;
+      const two = (f, eyes = 2) => f.shadowCalls + eyes * (f.calls - f.shadowCalls);   // a frame for two eyes: the view twice, the shadow maps once
+      for (const tier of tiers) { try {
+        const eyes = SHOW.tiers[tier].budget?.eyes ?? 1, row = { tier, eyes, parts: {} }; let good = true;
+        if (only.includes('walk') || only.includes('edge') || only.includes('moved')) {
+          // the probe's page with a walk of its own of four pictures; the 60 places are drawn below by the test's own call
+          const { page, errors } = await openPage(browser, site.url, { mode: 'probe', tier, warm: 0, frames: 2 }, { width: W, height: H });
+          await page.waitForFunction(() => window.__play.probe?.()?.done, null, { timeout: LIMIT_S * 1000 });
+          await page.evaluate(TOOL);
+          if (only.includes('walk')) for (const [name, things, copies] of STATES) {
+            const shown = await page.evaluate(([t, c]) => globalThis.__cull.state(t, c), [things, copies]);
+            const r = [], t0 = Date.now();
+            for (let n = frames; n < frames * 2; n++) { r.push({ at: n % frames, ...(await page.evaluate(([n, frames]) => globalThis.__cull.three(() => globalThis.__play.probeDraw(n, 0, frames)), [n, frames])) });
+              if (r.length % 20 === 0) console.log(`${tier}, the probe's walk, ${name}: ${r.length} of ${frames} places after ${Math.round((Date.now() - t0) / 1000)} s`); }
+            const worstOff = r.reduce((x, y) => (two(y.off, eyes) > two(x.off, eyes) ? y : x)), worstOn = r.reduce((x, y) => (two(y.on, eyes) > two(x.on, eyes) ? y : x));
+            const part = { state: name, shown, places: r.length, differ: r.filter((x) => x.pixelsThatDiffer).map((x) => x.at), controlDiffers: r.filter((x) => x.control).map((x) => x.at),
+              placesWithFewerCalls: r.filter((x) => x.on.calls < x.off.calls).length,
+              worstWithout: { at: worstOff.at, viewCalls: worstOff.off.calls, shadowCalls: worstOff.off.shadowCalls, frameCalls: two(worstOff.off, eyes), withTheBoundThere: two(worstOff.on, eyes) },
+              worstWith: { at: worstOn.at, viewCalls: worstOn.on.calls, shadowCalls: worstOn.on.shadowCalls, frameCalls: two(worstOn.on, eyes) }, rows: r };
+            part.ok = !part.differ.length && !part.controlDiffers.length;
+            (row.parts.walk ??= []).push(part); good &&= part.ok;
+            console.log(`${tier}, the probe's walk, ${name} (${shown}): ${part.places} places, ${part.differ.length} differ${part.differ.length ? ' (' + part.differ.join(', ') + ')' : ''}, control differs at ${part.controlDiffers.length}; fewer calls at ${part.placesWithFewerCalls}; worst place without the bound: picture ${part.worstWithout.at}, ${part.worstWithout.frameCalls} calls a frame for ${eyes} eye(s), with it there ${part.worstWithout.withTheBoundThere}; worst with it: picture ${part.worstWith.at}, ${part.worstWith.frameCalls}`);
+          }
+          if (only.includes('edge')) {
+            // one place, the eye turning so that a copy leaves the picture on its left and on its right: at every
+            // step the same bytes; the last step at which the copy still has pixels in the picture (the very edge) and
+            // the first at which the bound leaves it out
+            const mid = String(a.edge ?? '18.4,0.3,34.8').split(',').map(Number), from = String(a.from ?? '14,37.4').split(',').map(Number), cfg = CFG.probe;
+            const shown = await page.evaluate(([t, c]) => globalThis.__cull.state(t, c), [`${BUST}=0`, `all=0,${PIECES}=1`]);   // the pieces of the bust and no other copy
+            const to = Math.atan2(-(mid[0] - from[0]), -(mid[2] - from[1])), half = Math.atan(Math.tan(cfg.fov * Math.PI / 360) * W / H) * 180 / Math.PI;
+            const steps = [], wide = Number(a.wide ?? 12), inside = Number(a.inside ?? 2), by = Number(a.by ?? 0.5); for (const side of [-1, 1]) for (let d = half - inside; d <= half + wide + 0.001; d += by) steps.push({ side, degrees: +d.toFixed(2) });
+            const r = [], t0 = Date.now();
+            for (const s of steps) { r.push(await page.evaluate(([s, to, from, eye, fov]) => {
+              const v = { t: 0, pos: [from[0], eye, from[1]], yaw: to + s.side * s.degrees * Math.PI / 180, pitch: 0, fov, torch: { on: true, yaw: 0, pitch: 0 }, flags: undefined };
+              return { ...s, ...globalThis.__cull.three(() => globalThis.__play.probeDraw(v, 0), true) };
+            }, [s, to, from, cfg.eye, cfg.fov]));
+              if (r.length % 10 === 0) console.log(`${tier}, turning past a copy: ${r.length} of ${steps.length} places after ${Math.round((Date.now() - t0) / 1000)} s`); }
+            const sides = [-1, 1].map((side) => {
+              // pixels of the copy: those that change when no copy is drawn, so its shadow in the picture counts too;
+              // left out of the view: the view's own calls (all but the shadow maps') are fewer with the bound
+              const view = (f) => f.calls - f.shadowCalls;
+              const l = r.filter((x) => x.side === side), seen = l.filter((x) => x.pixelsOfCopies), cut = l.filter((x) => view(x.on) < view(x.off));
+              return { side: side < 0 ? 'the copy leaves on the right of the picture' : 'the copy leaves on the left of the picture', steps: l.length,
+                lastWithPixels: seen.length ? { degrees: seen.at(-1).degrees, pixels: seen.at(-1).pixelsOfCopies } : null, firstLeftOutOfTheView: cut.length ? cut[0].degrees : null,
+                leftOutOfTheViewWithPixelsOfIt: l.filter((x) => x.pixelsOfCopies && view(x.on) < view(x.off)).length,
+                leftOutOfAShadowMap: l.filter((x) => x.on.shadowCalls < x.off.shadowCalls).length };
+            });
+            const part = { state: 'the pieces of the broken bust and no other copy', shown, from, copyMiddle: mid, halfPictureDegrees: +half.toFixed(2), places: r.length, differ: r.filter((x) => x.pixelsThatDiffer).map((x) => `${x.side}:${x.degrees}`), controlDiffers: r.filter((x) => x.control).length, sides, rows: r };
+            part.ok = !part.differ.length && !part.controlDiffers && sides.every((s) => s.lastWithPixels && s.firstLeftOutOfTheView !== null);   // the same picture at every step, and the copy does leave the view
+            row.parts.edge = part; good &&= part.ok;
+            console.log(`${tier}, turning past a copy (${shown}): ${part.places} places, ${part.differ.length} differ, control differs at ${part.controlDiffers}; ` + sides.map((s) => `${s.side}: last pixels of it at ${s.lastWithPixels?.degrees} degrees off the middle (${s.lastWithPixels?.pixels} pixels), first left out of the view at ${s.firstLeftOutOfTheView}, left out of a shadow map at ${s.leftOutOfAShadowMap} of ${s.steps}`).join('; '));
+            // a picture of the copy at the very edge, for the eye
+            const at = r.filter((x) => x.side === 1 && x.pixelsOfCopies).at(-1);
+            if (at) { const b64 = await page.evaluate(([to, from, eye, fov, off]) => { globalThis.__play.probeDraw({ t: 0, pos: [from[0], eye, from[1]], yaw: to + off * Math.PI / 180, pitch: 0, fov, torch: { on: true, yaw: 0, pitch: 0 }, flags: undefined }, 0); return window.__game.png(); }, [to, from, cfg.eye, cfg.fov, at.degrees]);
+              fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true }); fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-edge-${tier}.png`), Buffer.from(b64, 'base64')); }
+          }
+          if (only.includes('moved')) {
+            // one place, the eye still: a copy placed elsewhere, turned and tipped, left out, shown again, and a copy of a
+            // kind with many copies brought into the picture. After every change: the same bytes with the bound and
+            // without it; the kind's sphere holds the copy's place; in the picture the kind is drawn, behind the eye it is
+            // left out of the view; left out altogether it costs no call (the counts of a picture with no copy drawn).
+            const from = [14, 37.4], mid = [18.4, 0.3, 34.8], cfg = CFG.probe, to = Math.atan2(-(mid[0] - from[0]), -(mid[2] - from[1]));
+            const shown = await page.evaluate(([t, c]) => globalThis.__cull.state(t, c), [`${BUST}=0`, `all=0,${PIECES}=1`]);
+            const many = await page.evaluate(() => { const l = globalThis.__play.copies.list(), k = globalThis.__play.copies.kinds().filter((k) => k.copies > 1 && k.kind !== 'leaf').sort((x, y) => y.copies - x.copies)[0]; return k ? { kind: k.kind, code: l.find((c) => c.kind === k.kind).code, copies: k.copies } : null; });
+            // [what is done, the words for __play.copies.say, the copy looked at, where it must be: 'in' the picture, 'behind' the eye, 'out' (not shown)]
+            const STEPS = [
+              ['the pieces of the bust at home, in the middle of the picture', `${PIECES}=home`, PIECES, 'in'],
+              ['moved behind the eye', `${PIECES}=at:11.4:0.3:39:0`, PIECES, 'behind'],
+              ['moved back into the picture at another place, turned, tipped and rolled', `${PIECES}=at:17:0.6:36:40:90:20`, PIECES, 'in'],
+              ['left out', `${PIECES}=0`, PIECES, 'out'],
+              ['shown again where it was left', `${PIECES}=1`, PIECES, 'in'],
+              ['left out again', `${PIECES}=0`, PIECES, 'out'],
+              ...(many ? [
+                [`one copy of a kind with ${many.copies} copies (${many.kind}, ${many.code}) shown and placed behind the eye, no other copy shown`, `${many.code}=1,${many.code}=at:11.4:0.3:39:0`, many.code, 'behind'],
+                ['the same copy thrown into the picture: placed there, tipped', `${many.code}=at:17.5:0.5:35.6:30:80:0`, many.code, 'in'],
+                ['a second look after it is moved a hand\'s width', `${many.code}=at:17.6:0.5:35.6:30:80:0`, many.code, 'in'],
+                ['back home and left out', `${many.code}=home,${many.code}=0`, many.code, 'out'],
+              ] : []),
+            ];
+            const r = [];
+            for (const [what, words, code, where] of STEPS) {
+              const x = await page.evaluate(([words, code, to, from, eye, fov]) => {
+                const cp = globalThis.__play.copies; cp.say(words);
+                const v = { t: 0, pos: [from[0], eye, from[1]], yaw: to, pitch: 0, fov, torch: { on: true, yaw: 0, pitch: 0 }, flags: undefined }, draw = () => globalThis.__play.probeDraw(v, 0);
+                const three = globalThis.__cull.three(draw, true), none = globalThis.__cull.none(draw), c = cp.at(code), k = cp.kinds().find((k) => k.kind === c.kind);
+                return { ...three, none, copy: { shown: c.shown, at: c.at }, kind: k.kind, shownOfTheKind: k.shown, bound: k.bound,
+                  placeInsideTheBound: k.bound ? Math.hypot(k.bound[0] - c.at[0], k.bound[1] - c.at[1], k.bound[2] - c.at[2]) <= k.bound[3] : null };
+              }, [words, code, to, from, cfg.eye, cfg.fov]);
+              const view = (f) => f.calls - f.shadowCalls;
+              x.what = what; x.where = where;
+              x.ok = !x.pixelsThatDiffer && !x.control && (where === 'in' ? x.pixelsOfCopies > 0 && view(x.on) === view(x.off) && x.placeInsideTheBound === true
+                : where === 'behind' ? x.pixelsOfCopies === 0 && view(x.on) < view(x.off) && x.placeInsideTheBound === true
+                : x.bound === null && x.on.calls === x.off.calls && x.on.calls === x.none.calls && x.pixelsOfCopies === 0);
+              r.push(x);
+              console.log(`${tier}, a copy moved, ${what}: ${x.pixelsThatDiffer} pixels differ (control ${x.control}), pixels of copies ${x.pixelsOfCopies}, calls ${x.off.calls} without the bound, ${x.on.calls} with it, ${x.none.calls} with no copy drawn; the sphere ${x.bound ? x.bound.map((n) => +n.toFixed(3)).join(' ') + (x.placeInsideTheBound ? ' holds the copy\'s place' : ' DOES NOT hold the copy\'s place') : 'none (no copy of the kind shown)'}: ${x.ok ? 'ok' : 'NOT ok'}`);
+            }
+            await page.evaluate(([t, c]) => globalThis.__cull.state(t, c), ['', `${PIECES}=home`]);
+            const part = { state: 'a copy moved, turned, left out and shown again, the eye still', shown, from, places: r.length, differ: r.filter((x) => x.pixelsThatDiffer).map((x) => x.what), controlDiffers: r.filter((x) => x.control).length, notOk: r.filter((x) => !x.ok).map((x) => x.what), rows: r };
+            part.ok = r.every((x) => x.ok);
+            row.parts.moved = part; good &&= part.ok;
+            console.log(`${tier}, a copy moved: ${part.places} changes, ${part.differ.length} differ, ${part.notOk.length} not as they must be`);
+          }
+          if (errors.length) { good = false; row.errors = errors; console.log(tier, 'errors', errors); }
+          await page.close();
+        }
+        if (only.includes('stills')) {
+          // the two stills of the start check (--start): the live page, frames 45 and 240 of the take court-sweep
+          const { page, errors } = await openPage(browser, site.url, { mode: 'live', tier, tune: 0, warm: 0 }, { width: W, height: H });
+          await page.waitForFunction(() => window.__game.clock().steps > 0);
+          await page.evaluate(TOOL);
+          for (const [name, things, copies] of STATES) {
+            const shown = await page.evaluate(([t, c]) => globalThis.__cull.state(t, c), [things, copies]);
+            const r = await page.evaluate(() => { const g = window.__game; g.loadTake('court-sweep'); return [45, 240].map((n) => ({ frame: n, ...globalThis.__cull.three(() => g.renderFrame(n), true) })); });
+            const part = { state: name, shown, places: r.length, differ: r.filter((x) => x.pixelsThatDiffer).map((x) => x.frame), controlDiffers: r.filter((x) => x.control).map((x) => x.frame), rows: r };
+            part.ok = !part.differ.length && !part.controlDiffers.length;
+            (row.parts.stills ??= []).push(part); good &&= part.ok;
+            console.log(`${tier}, the start check's stills, ${name}: ${r.map((x) => `frame ${x.frame}: ${x.pixelsThatDiffer} pixels differ (control ${x.control}), calls ${x.off.calls} without the bound, ${x.on.calls} with it (a frame for ${eyes} eye(s): ${two(x.off, eyes)}, ${two(x.on, eyes)}), pixels of copies ${x.pixelsOfCopies}`).join('; ')}`);
+          }
+          if (errors.length) { good = false; row.errors = [...(row.errors ?? []), ...errors]; console.log(tier, 'errors', errors); }
+          await page.close();
+        }
+        if (only.includes('tablet')) {
+          // through each camera of the tablet, in a held night (as tools/feed.mjs holds it): the whole window with the
+          // tablet up, with the bound, with it once more, without it, and with no copy drawn
+          const { playing } = await import('./lib/play.mjs');
+          const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed: a.seed ?? 1, tier }, { width: 960, height: 540 });
+          const P = await playing(page), { G } = P, cams = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/map.json'), 'utf8')).cams;
+          for (const k of [0, 1, 2]) await G((k) => window.__game.set('wakes.' + k, 1e6), k);
+          const pictures = async (n) => { const p = (await P.now()).pictures; await page.waitForFunction((to) => window.__game.clock().pictures >= to, p + n, { timeout: 300000 }); };
+          let at = 0;
+          const hold = async (n) => { at = n; await G((n) => window.__game.holdAt(n), n); await page.waitForFunction((n) => window.__game.screen().phase === 'night' && window.__game.night().step >= n, n, { timeout: 600000 }); await pictures(2); };
+          const again = async () => { await pictures(1); const d = await G(() => window.__game.screen().feed.drawn); if (!(await G(() => window.__game.feedAgain()))) throw new Error('the tablet is down: no camera picture to draw again');
+            await page.waitForFunction((to) => window.__game.screen().feed.drawn >= to, d + 1, { timeout: 300000 }); await pictures(1); };
+          const shot = async () => { await again(); return { png: await page.screenshot({ type: 'png', timeout: 180000 }), feed: await G(() => { const f = window.__game.screen().feed; return { calls: f.calls, triangles: f.triangles }; }) }; };
+          await G((n) => window.__game.holdAt(n), 40); await P.click(); await hold(40);
+          await P.tap('Tab'); await hold(at + 8);
+          if ((await G(() => window.__game.night().player.tablet)) !== true) throw new Error('the tablet did not come up');
+          const shown = await G(([c]) => { const cp = globalThis.__play.copies; cp.say(c); return cp.kinds().map((k) => k.kind + ' ' + k.shown + ' of ' + k.copies).join(', '); }, [STATES[2][2]]);
+          // The dust in the flashlight's beam is not drawn in this test. It is in the player's own view only (a camera's
+          // picture leaves it out), and in a held night one speck of it changed one pixel beside the tablet from picture
+          // to picture by itself (found Dec 15: 11 of 33 pictures taken with nothing switched differed from the first of their camera in
+          // one pixel; none of 18 without the specks), which made the picture with the bound differ from itself.
+          const dustOff = await G(() => { let n = 0; globalThis.__play.copies.group.parent.traverse((o) => { if (o.name === 'dust') { o.geometry.setDrawRange(0, 0); n++; } }); return n; });
+          if (dustOff !== 1) throw new Error(`the dust of the player's view was not found (${dustOff})`);
+          const r = [];
+          for (let k = 1; k <= cams.length; k++) {
+            await P.tap('Digit' + k); await hold(at + 8);
+            if ((await G(() => window.__game.night().player.cam)) !== k - 1) throw new Error(`camera ${k} did not come up`);
+            await G(() => globalThis.__play.copies.cull(true)); const on = await shot(), twice = await shot();
+            await G(() => globalThis.__play.copies.cull(false)); const off = await shot();
+            await G(() => { globalThis.__play.copies.cull(true); globalThis.__play.copies.blank(true); }); const none = await shot();
+            await G(() => globalThis.__play.copies.blank(false));
+            const one = { camera: k, name: cams[k - 1].name, same: on.png.equals(off.png), control: on.png.equals(twice.png), aCopyInThePicture: !on.png.equals(none.png), cameraCallsWith: on.feed.calls, cameraCallsWithout: off.feed.calls, cameraCallsWithNoCopy: none.feed.calls };
+            if (!one.same) {
+              // a camera whose picture differs: both pictures kept (out/work), and the kinds that
+              // make the difference (the bound taken off one kind at a time: the picture is then that without the bound)
+              fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true });
+              fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}-camera${k}-with.png`), on.png); fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}-camera${k}-without.png`), off.png);
+              one.kinds = [];
+              for (const kind of await G(() => globalThis.__play.copies.kinds().filter((q) => q.shown).map((q) => q.kind))) {
+                await G((kind) => globalThis.__play.copies.cull(false, kind), kind); const s = await shot(); await G((kind) => globalThis.__play.copies.cull(true, kind), kind);
+                if (!s.png.equals(on.png)) one.kinds.push({ kind, asWithout: s.png.equals(off.png), cameraCalls: s.feed.calls, bound: await G((kind) => globalThis.__play.copies.kinds().find((q) => q.kind === kind).bound, kind) });
+              }
+            }
+            r.push(one); console.log(`${tier}, tablet, ` + JSON.stringify(one));
+            if (k === 4) { fs.mkdirSync(path.join(ROOT, 'out/work'), { recursive: true }); fs.writeFileSync(path.join(ROOT, `out/work/measure-cull-tablet-${tier}.png`), on.png); }
+          }
+          const part = { state: STATES[2][0] + ' in a held night', shown, window: '960x540', dust: 'the specks in the flashlight beam of the player\'s own view are not drawn in this test', places: r.length, differ: r.filter((x) => !x.same).map((x) => x.camera), controlDiffers: r.filter((x) => !x.control).map((x) => x.camera), camerasWithACopyInThePicture: r.filter((x) => x.aCopyInThePicture).length, rows: r };
+          part.ok = !part.differ.length && !part.controlDiffers.length && part.camerasWithACopyInThePicture > 0;
+          row.parts.tablet = part; good &&= part.ok;
+          if (errors.length) { good = false; row.errors = [...(row.errors ?? []), ...errors]; console.log(tier, 'errors', errors); }
+          await page.close();
+        }
+        row.ok = good; out.rows.push(row); ok &&= good;
+      } catch (e) { stopped(tier, e); } }
+      console.table(out.rows.flatMap((r) => Object.entries(r.parts ?? {}).flatMap(([name, p]) => (Array.isArray(p) ? p : [p]).map((q) => ({ tier: r.tier, part: name, state: q.state, places: q.places, differ: q.differ.length, controlDiffers: Array.isArray(q.controlDiffers) ? q.controlDiffers.length : q.controlDiffers, ok: q.ok })))));
+    }
     if (a.probe) {
       out.what = 'the probe page on each setting, a short walk; the times are this machine\'s and say nothing about a Quest 3 or a gaming PC';
       for (const tier of tiers) { try {
@@ -425,7 +641,7 @@ if (a.pace || a.start || a.probe) {
       console.table(out.rows.map(({ facts, errorLines, stopped: why, ...r }) => r));
     }
   } finally { await browser.close(); await site.close(); }
-  keep(a.pace ? 'measure-pace.json' : a.start ? 'measure-start.json' : 'measure-probe.json', out);
+  keep(a.pace ? 'measure-pace.json' : a.start ? 'measure-start.json' : a.cull ? 'measure-cull.json' : 'measure-probe.json', out);
   console.log(ok ? 'PASS' : 'FAIL');
   process.exit(ok ? 0 : 1);
 }

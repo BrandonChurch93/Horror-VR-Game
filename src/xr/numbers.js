@@ -252,13 +252,22 @@ export const XR = {
           { kind: 'knob', name: 'key', rides: 0, side: -0.22, up: -0.13, r: 0.018, deep: 0.035, long: 1.8, turn: 90, start: 0, ends: 1 },
         ],
       },
-      J8: {            // "Reach up, pull it shut, drop the latch" (Paintings). The room draws the window's two leaves shut and still, with
-                       // their bolt and its lever at 1.61 m (pipeline/blender/rooms/paintings.py: "a window standing open or banging is
-                       // a state of the night"). Mine, 6 cm in front of the wall: a rail across the window at 1.78 m, which the hand
-                       // reaches up for and pulls down to 1.52 m in the fault's first 2 seconds (the night's box ends at 1.47 m); then
-                       // a latch beside the room's lever, pushed 8 cm down in the last. The room's window is a casement and a rail
-                       // that comes down is a sash: this stand-in says what the hand does, not how the window is built.
-                       // Whether a seated player reaches 1.78 m is UNKNOWN (the grip takes it from 1.66 m)
+      J8: {            // "Reach up, pull it shut, drop the latch" (Paintings). The night poses the room's own parts for this fault and
+                       // the hand takes those (R320; rooms-c-34, R377): the east leaf of the window, which stands open 50 degrees
+                       // into the room while the fault is on and turns shut about its own upright, and the latch on the other
+                       // leaf's meeting stile. The leaf's pull is an upright bar, its middle 1.70 m over the floor and 0.74 m from
+                       // the hinge: a handle, held by the grip along 0.64 m of way in the first 2 of the fault's 3 seconds (the
+                       // record's shares 2 and 1, as the night says them, R369). The latch's knob is 5.5 cm from its pin, 1.89 m
+                       // over the floor when the latch stands up and 1.84 m when it is dropped: a knob, turned 75 degrees by the
+                       // wrist in the last second. None of that is in this table: it is read from the record each time the night
+                       // first poses the parts (data/rooms.json, own_things, move). Whether a seated or a short player reaches the
+                       // latch is UNKNOWN (the grip takes it from 0.12 m: from 1.77 m up), and so is whether the open leaf, whose
+                       // pull stands 0.56 m further into the room than when shut, is in the body's way.
+                       // What follows is the plain rail and latch of mine that stand in on a page that holds no such body
+                       // (?props=0, ?rooms=0), 6 cm in front of the wall: a rail across the window at 1.78 m, which the hand
+                       // reaches up for and pulls down to 1.52 m in the fault's first 2 seconds (the night's box ends at 1.47 m);
+                       // then a latch, pushed 8 cm down in the last. A rail that comes down is a sash and the room's window is a
+                       // casement: the stand-in says what the hand does, not how the window is built.
         kind: 'moves', off: 0.06, height: 1.52,
         parts: [
           { kind: 'slide', name: 'window', a: [0, 0.26, 0], b: [0, 0, 0], size: [0.7, 0.05, 0.05], ends: 2 / 3 },
