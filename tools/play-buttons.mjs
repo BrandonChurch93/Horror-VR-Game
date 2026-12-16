@@ -62,7 +62,13 @@ const PARTS = [
   // added Dec 16 (the lead's mails 501 and 507; play-74 and xr-45b on build cc2004d): the handset of the phone at J2 (the Staff
   // room) and the reset and the dial of the control box at J3 (the Workshop), in the same form: 1 m in front of the part, and
   // from the fault's own stand beside it (the weaker angle, kept in the row)
-  { id: 'J2-handset', job: 'J2', prop: 'phone_handset', name: 'the handset of the phone' },
+  // J2-handset, `aim: 'box'` (the lead's ruling R400, mail 530 of Dec 16): the place's origin of this part is a pivot of its
+  // movement in empty air, 0.25 m in front of the wall; the handset's resting grip is the middle of its own box (0, 0.1, -0.25 in
+  // its own measure; 42.226, 1.3, 2.2 in the world after the turn of 90 degrees). The 1 m and the eyes of this part's rows go by
+  // that point, on the condition that the game is found to have the part there at rest (read in the page before each pair of
+  // pictures, to 0.02 m); where it is not, the rows fall back to the origin and say so. The same 1 m on the floor, the same
+  // height of the eyes, the same two halves of the blink, the same limits. No other part's rows are touched.
+  { id: 'J2-handset', job: 'J2', prop: 'phone_handset', name: 'the handset of the phone', aim: 'box' },
   { id: 'J3-reset', job: 'J3', prop: 'climate_reset', name: 'the reset of the control box' },
   { id: 'J3-dial', job: 'J3', prop: 'climate_dial', name: 'the dial of the control box' },
 ];
@@ -84,6 +90,13 @@ const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Pr
 }), { src: fn.toString(), arg, inc, most });
 // the body of the scene called `name` under the group `props`: is it drawn (itself and everything over it visible)?
 const body = (P, name) => P.G((name) => { for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (!o) continue; let up = true; for (let q = o.parent; q; q = q.parent) up = up && q.visible; const p = o.getWorldPosition(o.position.clone()); return { inTheScene: true, visible: o.visible, allOverItVisible: up, at: [p.x, p.y, p.z].map((v) => +v.toFixed(3)) }; } return { inTheScene: false }; }, name);
+// where the game has a body just now: the box in the world around its meshes (each mesh's own box, its eight corners moved by the
+// mesh's place in the world), and the middle of that box; null where the body is not in the scene
+const restBox = (P, name) => P.G((name) => { for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (!o) continue;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; let meshes = 0; o.updateWorldMatrix(true, true);
+  o.traverse((c) => { if (!c.isMesh || !c.geometry) return; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox, e = c.matrixWorld.elements; meshes++;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const w = [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], w[k]); hi[k] = Math.max(hi[k], w[k]); } } });
+  if (!meshes) return null; const r = (v) => +v.toFixed(3); return { meshes, box: [lo.map(r), hi.map(r)], middle: lo.map((v, k) => r((v + hi[k]) / 2)) }; } return null; }, name);
 const setVisible = (P, name, on) => P.G(([name, on]) => { let n = 0; for (const sc of window.__frames.scenes) { const o = sc.children.find((c) => c.name === 'props')?.children.find((c) => c.name === name); if (o) { o.visible = on; n++; } } return n; }, [name, on]);
 // what the night itself draws at the fault (its own box, lamp or mark): what stands under `night things` within 0.7 m of the
 // fault's wall point, by name, with whether it is drawn
@@ -247,14 +260,23 @@ export async function run(ctx, opt = {}) {
         const light = async (on) => { let n = await P.night(), taps = 0; while (n.player.flashlight !== on && taps < 3) { await P.tap('KeyF'); await C.on(0.25); await C.on(0.25); taps++; n = await P.night(); } return n.player.flashlight === on; };
         const pair = async (p, at, lit, name) => {
           const B0 = props[p.prop].place.find((q) => q.code === code), bodyName = `${p.prop}@${code}`;
-          // `--aim box` with `--to file` (a look, never a line of the record; added Dec 16 for the handset of J2, whose own box
-          // lies 0.25 m from its place's origin): the 1 m and the eyes go by the middle of the part's own box of the game's data
-          // (data/props.json: `box`, turned about the upright by the place's `rot` as src/world/props.js turns the body), not by
-          // the place's origin. The rows of the record keep the place's origin, as every part's rows before.
-          const B = opt.aim === 'box' ? boxMiddle(props[p.prop].box, B0) : B0;
+          // where the 1 m and the eyes go: the place's origin (every part but one); the middle of the part's own box of the game's
+          // data (data/props.json: `box`, turned about the upright by the place's `rot` as src/world/props.js turns the body) for
+          // a part marked `aim: 'box'` (J2-handset, the lead's R400) where the game has the part there at rest. `--aim box` and
+          // `--aim origin` with `--to file` are looks, never lines of the record: they force the one or the other for any part.
+          const wantBox = opt.aim === 'box' || (p.aim === 'box' && opt.aim !== 'origin');
+          let B = B0, aimed = null;
+          if (wantBox) {
+            const M = boxMiddle(props[p.prop].box, B0), rest = await restBox(P, bodyName);
+            const there = !!rest && [M.x, M.y, M.z].every((v, k) => Math.abs(rest.middle[k] - v) <= 0.02);
+            if (there || opt.aim === 'box') B = M;
+            aimed = { ruled: p.aim === 'box' ? "the lead's R400 (mail 530): the middle of this part's own box, not its place's origin, which is a pivot in empty air; on the condition that the game has the part there at rest" : 'a look (--aim box)',
+              theMiddleOfItsBoxByTheData: [M.x, M.y, M.z], thePlacesOrigin: [B0.x, B0.y, B0.z], theGameHasThePartAtRest: rest, foundThereTo: 0.02, foundThere: there,
+              theEyesAndThe1mGoBy: B === M ? 'the middle of its own box' : "the place's origin (the part was not found at the middle of its box)" };
+          } else if (p.aim === 'box') aimed = { ruled: 'a look (--aim origin)', thePlacesOrigin: [B0.x, B0.y, B0.z], theEyesAndThe1mGoBy: "the place's origin" };
           const stand = at === '1m' ? [round(B.x + ux / ul, 3), round(B.z + uz / ul, 3)] : [J.x, J.y];
           const A = { stand, free: isFree(stand[0], stand[1]), room: roomAt(stand[0], stand[1]) };
-          if (opt.aim === 'box') A.theEyesAndThe1mGoBy = { what: "the middle of the part's own box of the game's data, not the place's origin (a look)", theMiddleOfTheBox: [B.x, B.y, B.z], thePlacesOrigin: [B0.x, B0.y, B0.z] };
+          if (aimed) A.aimed = aimed;
           A.put = await P.G(([x, z, fx, fz, fy]) => window.__game.put(x, z, fx, fz, fy), [stand[0], stand[1], B.x, B.z, B.y]); await C.on(0.02);
           const was = await body(P, bodyName);
           A.inTheScene = !!was.inTheScene;
@@ -472,6 +494,7 @@ export async function run(ctx, opt = {}) {
       const things = (r.nightThings ?? []).map(({ matrix, ...t }) => ({ ...t, betweenTheEyesAndThePart: between({ matrix }, A.eyesAt, A.partAt) }));
       const before = things.filter((t) => t.betweenTheEyesAndThePart);
       const measured = { seed: r.seed, stoodFor: r.stoodFor, starts: r.starts, picturesAtSecondsAfterTheBreak: round(A.t - r.starts.at), flashlight: k, metres: 1, bar: BAR, picturesWaitedTimes: WAIT,
+        ...(A.aimed ? { aimed: A.aimed } : {}),
         drawnByTheGame: A.drawnByTheGame, bodyInTheScene: A.inTheScene, inTheListOfRoomsTheGameLoads: inTheList, whatTheNightDrawsAtTheFault: things,
         itsOwnPixels: own, wanted: `${Math.ceil(own / 2)} pixels or more over 12 of 255, differing by 16 or more in the mean`,
         got: `${A.pixelsOver12} pixels over 12 of 255, differing by ${A.meanDifferenceOfThose} in the mean`, madeOut,
