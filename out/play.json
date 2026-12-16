@@ -18790,375 +18790,6 @@
    "commit": "184041d"
   },
   {
-   "kind": "dawn",
-   "id": "win",
-   "setting": "quest",
-   "what": "a night that reaches six o'clock ends in the win (three faults fixed, the chain drops), and goes back to the title with one line on the night; the walking by the scripted player (?mode=bot, careful, speed 240)",
-   "result": "PASS",
-   "measured": {
-    "seed": 1,
-    "player": "the scripted player, careful",
-    "speed": 240,
-    "night": {
-     "firstStepOnRecord": 4,
-     "lastStep": 719.75,
-     "over": true,
-     "result": {
-      "win": true,
-      "reason": "dawn",
-      "caughtBy": null,
-      "endT": 719.75,
-      "jobs": [
-       "J4",
-       "J9",
-       "J7"
-      ],
-      "faultsAtEnd": [],
-      "jobsFixed": 3,
-      "hides": 4,
-      "lightsOn": 0,
-      "bumps": 0,
-      "chases": [
-       0,
-       0,
-       1
-      ],
-      "closeCalls": 0
-     },
-     "picturesDrawn": 194
-    },
-    "hours": [
-     {
-      "hour": 1,
-      "t": 120
-     },
-     {
-      "hour": 2,
-      "t": 240
-     },
-     {
-      "hour": 3,
-      "t": 360
-     },
-     {
-      "hour": 4,
-      "t": 480
-     },
-     {
-      "hour": 5,
-      "t": 600
-     }
-    ],
-    "dawnSound": [
-     {
-      "chain": true
-     }
-    ],
-    "faults": [
-     {
-      "code": "J4",
-      "brokeAt": 35.75,
-      "fixedAt": 73
-     },
-     {
-      "code": "J9",
-      "brokeAt": 283.75,
-      "fixedAt": 322.5
-     },
-     {
-      "code": "J7",
-      "brokeAt": 522,
-      "fixedAt": 559.25
-     }
-    ],
-    "looksAtTheFault": [
-     {
-      "job": "J4",
-      "stepsFixing": 24,
-      "metresFromTheThing": 1.27,
-      "degreesOffAtMost": 0,
-      "degreesOffInTheMiddle": 0,
-      "degreesOffAtTheFirstStep": 0,
-      "viewTippedDegreesInTheMiddle": 0
-     },
-     {
-      "job": "J9",
-      "stepsFixing": 7,
-      "metresFromTheThing": 1.28,
-      "degreesOffAtMost": 0,
-      "degreesOffInTheMiddle": 0,
-      "degreesOffAtTheFirstStep": 0,
-      "viewTippedDegreesInTheMiddle": 0
-     },
-     {
-      "job": "J7",
-      "stepsFixing": 11,
-      "metresFromTheThing": 1.29,
-      "degreesOffAtMost": 0,
-      "degreesOffInTheMiddle": 0,
-      "degreesOffAtTheFirstStep": 0,
-      "viewTippedDegreesInTheMiddle": 0
-     }
-    ],
-    "frames": [
-     {
-      "seconds": 0,
-      "brightness": 23.7,
-      "shareBrighterThan16": 0.183,
-      "closingWords": "",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 1.15,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 0.5,
-      "brightness": 23.7,
-      "shareBrighterThan16": 0.183,
-      "closingWords": "",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 1.15,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 1,
-      "brightness": 23.7,
-      "shareBrighterThan16": 0.183,
-      "closingWords": "",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 1.15,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 1.5,
-      "brightness": 24.1,
-      "shareBrighterThan16": 0.17,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 1.036,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 2,
-      "brightness": 24.3,
-      "shareBrighterThan16": 0.17,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.643,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 2.5,
-      "brightness": 24.2,
-      "shareBrighterThan16": 0.171,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 3,
-      "brightness": 24.2,
-      "shareBrighterThan16": 0.171,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 3.5,
-      "brightness": 24.2,
-      "shareBrighterThan16": 0.171,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 4,
-      "brightness": 7.7,
-      "shareBrighterThan16": 0.089,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0.71,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 4.5,
-      "brightness": 4.4,
-      "shareBrighterThan16": 0.075,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0.85,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 5,
-      "brightness": 4.4,
-      "shareBrighterThan16": 0.075,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0.85,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 5.5,
-      "brightness": 4.4,
-      "shareBrighterThan16": 0.075,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0.85,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     },
-     {
-      "seconds": 6,
-      "brightness": 4.4,
-      "shareBrighterThan16": 0.075,
-      "closingWords": "6 AM. The chain drops from the front doors.",
-      "blackOnTheScreen": 0.85,
-      "chain": {
-       "visible": true,
-       "x": 30,
-       "y": 0.05,
-       "z": 39.79,
-       "parts": []
-      }
-     }
-    ],
-    "titleCame": true,
-    "title": {
-     "up": true,
-     "phase": "title",
-     "lineOnTheNight": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.",
-     "readFromThePicture": true,
-     "brightness": 9.7,
-     "nights": [
-      {
-       "night": 1,
-       "seed": 1,
-       "win": true,
-       "reason": "dawn",
-       "caughtBy": null,
-       "endT": 719.75,
-       "clock": "6:00 AM",
-       "jobs": [
-        "J4",
-        "J9",
-        "J7"
-       ],
-       "jobsFixed": 3,
-       "order": [
-        "listener",
-        "statue",
-        "lamp"
-       ],
-       "shut": [
-        "H1",
-        "H4",
-        "H12",
-        "H14",
-        "H18",
-        "H19",
-        "H21"
-       ],
-       "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
-      }
-     ]
-    },
-    "chain": {
-     "atTheFirstFrame": {
-      "drawn": true,
-      "y": 1.15
-     },
-     "atTheLastFrame": {
-      "drawn": true,
-      "y": 0.05
-     },
-     "partsMoved": 0
-    },
-    "ok": {
-     "reachesSix": true,
-     "theHours": true,
-     "theChain": true,
-     "theWords": true,
-     "theTitle": true
-    },
-    "end": "dawn",
-    "nightsTriedBefore": []
-   },
-   "commit": "45f8a0b"
-  },
-  {
-   "kind": "dawn",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of the dawn",
-   "result": "PASS",
-   "measured": {
-    "errors": []
-   },
-   "commit": "45f8a0b"
-  },
-  {
    "kind": "lean",
    "id": "H23",
    "setting": "quest",
@@ -170675,6 +170306,375 @@
     "errors": []
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "dawn",
+   "id": "win",
+   "setting": "quest",
+   "what": "a night that reaches six o'clock ends in the win (three faults fixed, the chain drops), and goes back to the title with one line on the night; the walking by the scripted player (?mode=bot, careful, speed 240)",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "player": "the scripted player, careful",
+    "speed": 240,
+    "night": {
+     "firstStepOnRecord": 4,
+     "lastStep": 719.75,
+     "over": true,
+     "result": {
+      "win": true,
+      "reason": "dawn",
+      "caughtBy": null,
+      "endT": 719.75,
+      "jobs": [
+       "J4",
+       "J9",
+       "J7"
+      ],
+      "faultsAtEnd": [],
+      "jobsFixed": 3,
+      "hides": 4,
+      "lightsOn": 0,
+      "bumps": 0,
+      "chases": [
+       0,
+       0,
+       1
+      ],
+      "closeCalls": 0
+     },
+     "picturesDrawn": 198
+    },
+    "hours": [
+     {
+      "hour": 1,
+      "t": 120
+     },
+     {
+      "hour": 2,
+      "t": 240
+     },
+     {
+      "hour": 3,
+      "t": 360
+     },
+     {
+      "hour": 4,
+      "t": 480
+     },
+     {
+      "hour": 5,
+      "t": 600
+     }
+    ],
+    "dawnSound": [
+     {
+      "chain": true
+     }
+    ],
+    "faults": [
+     {
+      "code": "J4",
+      "brokeAt": 35.75,
+      "fixedAt": 73
+     },
+     {
+      "code": "J9",
+      "brokeAt": 283.75,
+      "fixedAt": 322.5
+     },
+     {
+      "code": "J7",
+      "brokeAt": 522,
+      "fixedAt": 559.25
+     }
+    ],
+    "looksAtTheFault": [
+     {
+      "job": "J4",
+      "stepsFixing": 24,
+      "metresFromTheThing": 1.27,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J9",
+      "stepsFixing": 7,
+      "metresFromTheThing": 1.28,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     },
+     {
+      "job": "J7",
+      "stepsFixing": 11,
+      "metresFromTheThing": 1.29,
+      "degreesOffAtMost": 0,
+      "degreesOffInTheMiddle": 0,
+      "degreesOffAtTheFirstStep": 0,
+      "viewTippedDegreesInTheMiddle": 0
+     }
+    ],
+    "frames": [
+     {
+      "seconds": 0,
+      "brightness": 23.6,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 0.5,
+      "brightness": 23.6,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1,
+      "brightness": 23.6,
+      "shareBrighterThan16": 0.183,
+      "closingWords": "",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.15,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 1.5,
+      "brightness": 24.1,
+      "shareBrighterThan16": 0.17,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 1.036,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2,
+      "brightness": 24.2,
+      "shareBrighterThan16": 0.17,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.643,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 2.5,
+      "brightness": 24.1,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3,
+      "brightness": 24.1,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 3.5,
+      "brightness": 24.1,
+      "shareBrighterThan16": 0.171,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4,
+      "brightness": 7.7,
+      "shareBrighterThan16": 0.089,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.71,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 4.5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 5.5,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     },
+     {
+      "seconds": 6,
+      "brightness": 4.4,
+      "shareBrighterThan16": 0.075,
+      "closingWords": "6 AM. The chain drops from the front doors.",
+      "blackOnTheScreen": 0.85,
+      "chain": {
+       "visible": true,
+       "x": 30,
+       "y": 0.05,
+       "z": 39.79,
+       "parts": []
+      }
+     }
+    ],
+    "titleCame": true,
+    "title": {
+     "up": true,
+     "phase": "title",
+     "lineOnTheNight": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors.",
+     "readFromThePicture": true,
+     "brightness": 9.7,
+     "nights": [
+      {
+       "night": 1,
+       "seed": 1,
+       "win": true,
+       "reason": "dawn",
+       "caughtBy": null,
+       "endT": 719.75,
+       "clock": "6:00 AM",
+       "jobs": [
+        "J4",
+        "J9",
+        "J7"
+       ],
+       "jobsFixed": 3,
+       "order": [
+        "listener",
+        "statue",
+        "lamp"
+       ],
+       "shut": [
+        "H1",
+        "H4",
+        "H12",
+        "H14",
+        "H18",
+        "H19",
+        "H21"
+       ],
+       "line": "Night 1: you made it to 6 AM with all 3 faults fixed. The chain dropped from the front doors."
+      }
+     ]
+    },
+    "chain": {
+     "atTheFirstFrame": {
+      "drawn": true,
+      "y": 1.15
+     },
+     "atTheLastFrame": {
+      "drawn": true,
+      "y": 0.05
+     },
+     "partsMoved": 0
+    },
+    "ok": {
+     "reachesSix": true,
+     "theHours": true,
+     "theChain": true,
+     "theWords": true,
+     "theTitle": true
+    },
+    "end": "dawn",
+    "nightsTriedBefore": []
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "dawn",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of the dawn",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -171699,10 +171699,11 @@
    ],
    "player": "careful",
    "speed": 240,
-   "commit": "45f8a0b",
+   "commit": "9ba698e",
    "pass": 2,
    "fail": 0,
-   "notTested": 0
+   "notTested": 0,
+   "notCounted": 0
   },
   "answers@quest": {
    "setting": "quest",
