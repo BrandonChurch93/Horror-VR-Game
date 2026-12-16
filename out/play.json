@@ -10497,1637 +10497,6 @@
    "commit": "ba9cc62"
   },
   {
-   "kind": "antiq",
-   "id": "statue",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Statue standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "seed": 0,
-    "wakesFirst": "statue",
-    "metresOffWanted": 5,
-    "flashlightOff": true,
-    "wokeAt": 30,
-    "how": {
-     "way": "the player is stood 5 m ahead of it, picture by picture, on a walk from the court into Antiquities; it follows by sight",
-     "walkMetres": 52.1,
-     "ok": true,
-     "pictures": 55,
-     "got": {
-      "at": [
-       46.07,
-       22.48
-      ],
-      "room": "antiq",
-      "mode": "chase",
-      "t": 43.75,
-      "set": [
-       [
-        "statue.chase",
-        true
-       ],
-       [
-        "statue.patrol",
-        true
-       ]
-      ]
-     },
-     "itsWay": [
-      [
-       30.25,
-       8.55,
-       33.95,
-       "sculpture",
-       "patrol",
-       14.3,
-       36.1,
-       2.91
-      ],
-      [
-       32.25,
-       14.75,
-       35.45,
-       "sculpture",
-       "goto",
-       18.9,
-       33.9,
-       0.65
-      ],
-      [
-       34.25,
-       20.11,
-       33.55,
-       "sculpture",
-       "goto",
-       25.1,
-       33.1,
-       0.25
-      ],
-      [
-       36.25,
-       26.25,
-       32.24,
-       "lobby",
-       "chase",
-       29.7,
-       29.7,
-       0.86
-      ],
-      [
-       38.25,
-       30.98,
-       28.12,
-       "hall",
-       "chase",
-       33.7,
-       24.3,
-       0.22
-      ],
-      [
-       40.25,
-       35.26,
-       23.4,
-       "hall",
-       "chase",
-       39.9,
-       22.9,
-       0.47
-      ],
-      [
-       42.25,
-       41.45,
-       22.55,
-       "hall",
-       "chase",
-       46.3,
-       22.3,
-       0.35
-      ],
-      [
-       43.5,
-       45.34,
-       22.17,
-       "antiq",
-       "chase",
-       50.1,
-       23.1,
-       0.14
-      ]
-     ]
-    },
-    "set": [
-     [
-      "statue.chase",
-      true
-     ],
-     [
-      "statue.patrol",
-      true
-     ]
-    ],
-    "playerAtTheLastStepOfTheRules": [
-     50.1,
-     23.1
-    ],
-    "stood": [
-     {
-      "put": true,
-      "wanted": [
-       51.01,
-       23.24
-      ],
-      "player": [
-       51.01,
-       23.24
-      ],
-      "itsPlace": [
-       46.07,
-       22.48
-      ],
-      "movedMetres": 0,
-      "mode": "chase",
-      "stepsOfTheRulesSinceThePut": 0
-     }
-    ],
-    "itStandsAt": [
-     46.07,
-     22.48
-    ],
-    "lookedFrom": {
-     "x": 51.01,
-     "z": 23.24,
-     "degreesOffTheLineToWhereThePlayerStood": 0
-    },
-    "off": {
-     "t": 43.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "pace": "still",
-     "player": [
-      51.01,
-      23.24
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      50.1,
-      23.1
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      46.07,
-      22.48
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "chase",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J4"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 11,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 15.4,
-      "shareBrighterThan16": 0.171
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 220,
-      "share": 0.0068,
-      "meanDifferenceOfAll": 0.2,
-      "strongest12": 51.4,
-      "twelfth": 43.8,
-      "sixteenOrMore": 158,
-      "box": [
-       0.483,
-       0.333,
-       0.537,
-       0.696
-      ],
-      "meanDifference": 24.4,
-      "greatestDifference": 83.1,
-      "brightnessInFirst": 11.3,
-      "brightnessInSecond": 32.7
-     },
-     "itsBrightness": 11.3,
-     "behindIt": 32.7,
-     "fainter": {
-      "moreThan2": {
-       "squares": 321,
-       "meanDifference": 18.5,
-       "itsBrightness": 13.1,
-       "behindIt": 29.2,
-       "box": [
-        0.483,
-        0.326,
-        0.537,
-        0.696
-       ]
-      },
-      "moreThan4": {
-       "squares": 285,
-       "meanDifference": 20.5,
-       "itsBrightness": 13,
-       "behindIt": 30.8,
-       "box": [
-        0.483,
-        0.326,
-        0.537,
-        0.696
-       ]
-      },
-      "moreThan8": {
-       "squares": 240,
-       "meanDifference": 23.2,
-       "itsBrightness": 12.4,
-       "behindIt": 32.7,
-       "box": [
-        0.483,
-        0.333,
-        0.537,
-        0.696
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 2690,
-      "pictures": 558
-     },
-     "exact": {
-      "player": [
-       51.01,
-       23.24,
-       1.4181469983996318
-      ],
-      "itsPlace": [
-       46.07,
-       22.48
-      ]
-     },
-     "theCountOnTheNextStepsOfTheClock": [
-      {
-       "steps": 2691,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 228,
-       "meanDifference": 24.1,
-       "moreThan2": 329,
-       "itsBrightness": 11.4,
-       "behindIt": 32.5
-      },
-      {
-       "steps": 2692,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 233,
-       "meanDifference": 24.1,
-       "moreThan2": 329,
-       "itsBrightness": 11.3,
-       "behindIt": 32.3
-      },
-      {
-       "steps": 2693,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 239,
-       "meanDifference": 24,
-       "moreThan2": 333,
-       "itsBrightness": 11.1,
-       "behindIt": 32
-      },
-      {
-       "steps": 2694,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 241,
-       "meanDifference": 24.4,
-       "moreThan2": 350,
-       "itsBrightness": 10.8,
-       "behindIt": 32.1
-      },
-      {
-       "steps": 2695,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 258,
-       "meanDifference": 23.9,
-       "moreThan2": 348,
-       "itsBrightness": 11.5,
-       "behindIt": 32.4
-      },
-      {
-       "steps": 2696,
-       "t": 43.75,
-       "itsPlace": [
-        46.07,
-        22.48
-       ],
-       "itsMode": "chase",
-       "squares": 254,
-       "meanDifference": 24.4,
-       "moreThan2": 365,
-       "itsBrightness": 11,
-       "behindIt": 32.3
-      }
-     ]
-    },
-    "on": {
-     "t": 44.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "pace": "still",
-     "player": [
-      51.01,
-      23.24
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      51.01,
-      23.24
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      46.07,
-      22.48
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "chase",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J4"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 11,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 18.2,
-      "shareBrighterThan16": 0.257
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 240,
-      "share": 0.0074,
-      "meanDifferenceOfAll": 0.2,
-      "strongest12": 51.7,
-      "twelfth": 43.8,
-      "sixteenOrMore": 199,
-      "box": [
-       0.471,
-       0.304,
-       0.533,
-       0.726
-      ],
-      "meanDifference": 25.1,
-      "greatestDifference": 60,
-      "brightnessInFirst": 38.1,
-      "brightnessInSecond": 41.1
-     },
-     "itsBrightness": 38.1,
-     "behindIt": 41.1,
-     "fainter": {
-      "moreThan2": {
-       "squares": 408,
-       "meanDifference": 17.3,
-       "itsBrightness": 34.7,
-       "behindIt": 37.2,
-       "box": [
-        0.471,
-        0.296,
-        0.537,
-        0.726
-       ]
-      },
-      "moreThan4": {
-       "squares": 362,
-       "meanDifference": 19.1,
-       "itsBrightness": 35.8,
-       "behindIt": 38.4,
-       "box": [
-        0.471,
-        0.296,
-        0.537,
-        0.726
-       ]
-      },
-      "moreThan8": {
-       "squares": 286,
-       "meanDifference": 22.6,
-       "itsBrightness": 37.4,
-       "behindIt": 39.9,
-       "box": [
-        0.471,
-        0.296,
-        0.537,
-        0.726
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 2726,
-      "pictures": 682
-     },
-     "exact": {
-      "player": [
-       51.01,
-       23.24,
-       1.4181469983996318
-      ],
-      "itsPlace": [
-       46.07,
-       22.48
-      ]
-     }
-    },
-    "pictures": [
-     "out/play/antiq-statue-quest.png",
-     "out/play/antiq-statue-without-quest.png",
-     "out/play/antiq-statue-flashlight-quest.png",
-     "out/play/antiq-statue-flashlight-without-quest.png"
-    ],
-    "second": {
-     "strongest12": 51.4,
-     "twelfth": 43.8,
-     "sixteenOrMore": 158,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "184041d"
-  },
-  {
-   "kind": "antiq",
-   "id": "lamp",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Lamplighter standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "seed": 2,
-    "wakesFirst": "lamp",
-    "metresOffWanted": 5,
-    "flashlightOff": true,
-    "wokeAt": 30,
-    "how": {
-     "way": "it hunts light: the flashlight is put on with F and the player is stood 5 m ahead of it, facing it, picture by picture, on a walk from the dock into Antiquities; then the flashlight is put out with F for the picture",
-     "walkMetres": 62,
-     "flashlightOnForTheWalk": true,
-     "ok": true,
-     "pictures": 67,
-     "got": {
-      "at": [
-       45.63,
-       21.19
-      ],
-      "room": "antiq",
-      "mode": "chase",
-      "t": 48.25,
-      "set": [
-       [
-        "lamp.chase",
-        true
-       ],
-       [
-        "lamp.patrol",
-        true
-       ]
-      ]
-     },
-     "itsWay": [
-      [
-       31.75,
-       6.47,
-       3.55,
-       "dock",
-       "patrol",
-       11.1,
-       4.7,
-       0.45
-      ],
-      [
-       33.75,
-       11.83,
-       4.73,
-       "dock",
-       "chase",
-       16.9,
-       5.1,
-       0.18
-      ],
-      [
-       35.75,
-       17.24,
-       5.62,
-       "storage",
-       "chase",
-       20.3,
-       8.7,
-       0.52
-      ],
-      [
-       37.75,
-       20.94,
-       9.53,
-       "storage",
-       "chase",
-       24.5,
-       11.7,
-       0.05
-      ],
-      [
-       39.75,
-       25.85,
-       11.47,
-       "corridor",
-       "chase",
-       29.9,
-       13.1,
-       0.24
-      ],
-      [
-       41.75,
-       30.37,
-       14.1,
-       "hall",
-       "chase",
-       32.9,
-       17.9,
-       0.47
-      ],
-      [
-       43.75,
-       33.89,
-       18.35,
-       "hall",
-       "chase",
-       38.3,
-       20.1,
-       0.4
-      ],
-      [
-       45.75,
-       38.73,
-       20.65,
-       "hall",
-       "chase",
-       43.5,
-       20.7,
-       0.55
-      ],
-      [
-       47.75,
-       44.28,
-       20.95,
-       "antiq",
-       "chase",
-       48.9,
-       21.9,
-       0.25
-      ],
-      [
-       48,
-       44.98,
-       20.95,
-       "antiq",
-       "chase",
-       49.3,
-       22.3,
-       0.26
-      ]
-     ]
-    },
-    "set": [
-     [
-      "lamp.chase",
-      true
-     ],
-     [
-      "lamp.patrol",
-      true
-     ]
-    ],
-    "playerAtTheLastStepOfTheRules": [
-     49.3,
-     22.3
-    ],
-    "stood": [
-     {
-      "put": true,
-      "wanted": [
-       50.34,
-       22.91
-      ],
-      "player": [
-       50.34,
-       22.91
-      ],
-      "itsPlace": [
-       45.64,
-       21.2
-      ],
-      "movedMetres": 0,
-      "mode": "chase",
-      "stepsOfTheRulesSinceThePut": 0
-     }
-    ],
-    "itStandsAt": [
-     45.64,
-     21.2
-    ],
-    "lookedFrom": {
-     "x": 50.34,
-     "z": 22.91,
-     "degreesRoundFromEast": 20
-    },
-    "off": {
-     "t": 48.75,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "pace": "still",
-     "player": [
-      50.34,
-      22.91
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      49.3,
-      22.3
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      45.64,
-      21.2
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "chase",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J5"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 23,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 23.6,
-      "shareBrighterThan16": 0.371
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 70,
-      "share": 0.0022,
-      "meanDifferenceOfAll": 0.1,
-      "strongest12": 110.2,
-      "twelfth": 42.2,
-      "sixteenOrMore": 41,
-      "box": [
-       0.483,
-       0.511,
-       0.529,
-       0.689
-      ],
-      "meanDifference": 33.5,
-      "greatestDifference": 208.2,
-      "brightnessInFirst": 46.2,
-      "brightnessInSecond": 25.8
-     },
-     "itsBrightness": 46.2,
-     "behindIt": 25.8,
-     "fainter": {
-      "moreThan2": {
-       "squares": 183,
-       "meanDifference": 16.8,
-       "itsBrightness": 33.1,
-       "behindIt": 23.6,
-       "box": [
-        0.479,
-        0.511,
-        0.529,
-        0.719
-       ]
-      },
-      "moreThan4": {
-       "squares": 143,
-       "meanDifference": 20.6,
-       "itsBrightness": 35.1,
-       "behindIt": 23.3,
-       "box": [
-        0.479,
-        0.511,
-        0.529,
-        0.711
-       ]
-      },
-      "moreThan8": {
-       "squares": 112,
-       "meanDifference": 24.7,
-       "itsBrightness": 37.5,
-       "behindIt": 22.3,
-       "box": [
-        0.479,
-        0.511,
-        0.529,
-        0.696
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 2989,
-      "pictures": 588
-     },
-     "exact": {
-      "player": [
-       50.34,
-       22.91,
-       1.2218544998440144
-      ],
-      "itsPlace": [
-       45.64,
-       21.2
-      ]
-     },
-     "theCountOnTheNextStepsOfTheClock": [
-      {
-       "steps": 2990,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 70,
-       "meanDifference": 33.7,
-       "moreThan2": 183,
-       "itsBrightness": 46.5,
-       "behindIt": 25.8
-      },
-      {
-       "steps": 2991,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 70,
-       "meanDifference": 33.7,
-       "moreThan2": 183,
-       "itsBrightness": 46.5,
-       "behindIt": 25.8
-      },
-      {
-       "steps": 2992,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 70,
-       "meanDifference": 33.7,
-       "moreThan2": 182,
-       "itsBrightness": 46.5,
-       "behindIt": 25.8
-      },
-      {
-       "steps": 2993,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 70,
-       "meanDifference": 33.7,
-       "moreThan2": 181,
-       "itsBrightness": 46.4,
-       "behindIt": 25.8
-      },
-      {
-       "steps": 2994,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 69,
-       "meanDifference": 33.8,
-       "moreThan2": 182,
-       "itsBrightness": 46.5,
-       "behindIt": 25.9
-      },
-      {
-       "steps": 2995,
-       "t": 48.75,
-       "itsPlace": [
-        45.64,
-        21.2
-       ],
-       "itsMode": "chase",
-       "squares": 69,
-       "meanDifference": 33.8,
-       "moreThan2": 181,
-       "itsBrightness": 46.5,
-       "behindIt": 25.9
-      }
-     ]
-    },
-    "on": {
-     "t": 49.25,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "pace": "still",
-     "player": [
-      50.34,
-      22.91
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      50.34,
-      22.91
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      45.64,
-      21.2
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "chase",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J5"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 23,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 26.6,
-      "shareBrighterThan16": 0.453
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 202,
-      "share": 0.0062,
-      "meanDifferenceOfAll": 0.6,
-      "strongest12": 184.4,
-      "twelfth": 179.4,
-      "sixteenOrMore": 191,
-      "box": [
-       0.471,
-       0.504,
-       0.525,
-       0.719
-      ],
-      "meanDifference": 95.4,
-      "greatestDifference": 190.6,
-      "brightnessInFirst": 145.9,
-      "brightnessInSecond": 51.1
-     },
-     "itsBrightness": 145.9,
-     "behindIt": 51.1,
-     "fainter": {
-      "moreThan2": {
-       "squares": 251,
-       "meanDifference": 77.7,
-       "itsBrightness": 124.4,
-       "behindIt": 48.3,
-       "box": [
-        0.467,
-        0.489,
-        0.525,
-        0.719
-       ]
-      },
-      "moreThan4": {
-       "squares": 225,
-       "meanDifference": 86.4,
-       "itsBrightness": 135.7,
-       "behindIt": 50.6,
-       "box": [
-        0.467,
-        0.496,
-        0.525,
-        0.719
-       ]
-      },
-      "moreThan8": {
-       "squares": 208,
-       "meanDifference": 93,
-       "itsBrightness": 143.1,
-       "behindIt": 50.8,
-       "box": [
-        0.471,
-        0.504,
-        0.525,
-        0.719
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 3025,
-      "pictures": 710
-     },
-     "exact": {
-      "player": [
-       50.34,
-       22.91,
-       1.2218544998440144
-      ],
-      "itsPlace": [
-       45.64,
-       21.2
-      ]
-     }
-    },
-    "pictures": [
-     "out/play/antiq-lamp-quest.png",
-     "out/play/antiq-lamp-without-quest.png",
-     "out/play/antiq-lamp-flashlight-quest.png",
-     "out/play/antiq-lamp-flashlight-without-quest.png"
-    ],
-    "second": {
-     "strongest12": 110.2,
-     "twelfth": 42.2,
-     "sixteenOrMore": 41,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "184041d"
-  },
-  {
-   "kind": "antiq",
-   "id": "listener",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Listener standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "seed": 1,
-    "wakesFirst": "listener",
-    "metresOffWanted": 5,
-    "flashlightOff": true,
-    "wokeAt": 30,
-    "how": {
-     "way": "the player walks into N22 (Amphora on a stand) in Antiquities and is stood far off in the picture of the knock",
-     "thing": [
-      44.2,
-      19.3
-     ],
-     "reach": "wing",
-     "metresFromItsWake": 25.6,
-     "walkFrom": {
-      "x": 45.36,
-      "z": 19.61,
-      "metresOff": 1.2
-     },
-     "knock": {
-      "ok": true,
-      "pictures": 2,
-      "got": {
-       "t": 30.75,
-       "knocked": {
-        "what": "knocked",
-        "thing": "N22",
-        "kind": "shatter",
-        "name": "Amphora on a stand",
-        "x": 44.2,
-        "z": 19.3
-       },
-       "sting": false,
-       "huntStarts": [
-        "listener"
-       ],
-       "listenerAt": [
-        22.94,
-        4.89
-       ],
-       "listenerRoom": "storage",
-       "listenerMode": "hunt",
-       "playerAtTheKnock": [
-        44.43,
-        19.36
-       ],
-       "metresToTheListenerInAStraightLine": 25.9,
-       "metresToTheListenerByAWalk": 37.1
-      }
-     },
-     "ok": true,
-     "pictures": 25,
-     "got": {
-      "at": [
-       43.65,
-       20.18
-      ],
-      "room": "antiq",
-      "mode": "hunt",
-      "t": 37,
-      "set": [
-       [
-        "listener.charge",
-        true
-       ],
-       [
-        "listener.investigate",
-        true
-       ],
-       [
-        "listener.patrol",
-        true
-       ],
-       [
-        "listener.searchSpeed",
-        true
-       ]
-      ]
-     },
-     "itsWay": [
-      [
-       31,
-       22.37,
-       5.98,
-       "storage",
-       "hunt"
-      ],
-      [
-       32,
-       21.61,
-       10.48,
-       "corridor",
-       "hunt"
-      ],
-      [
-       33,
-       26.4,
-       11.61,
-       "corridor",
-       "hunt"
-      ],
-      [
-       34,
-       30.54,
-       13.94,
-       "hall",
-       "hunt"
-      ],
-      [
-       35,
-       35.06,
-       15.96,
-       "hall",
-       "hunt"
-      ],
-      [
-       36,
-       39.35,
-       18.48,
-       "hall",
-       "hunt"
-      ],
-      [
-       37,
-       43.65,
-       20.18,
-       "antiq",
-       "hunt"
-      ]
-     ]
-    },
-    "set": [
-     [
-      "listener.charge",
-      true
-     ],
-     [
-      "listener.investigate",
-      true
-     ],
-     [
-      "listener.patrol",
-      true
-     ],
-     [
-      "listener.searchSpeed",
-      true
-     ]
-    ],
-    "playerAtTheLastStepOfTheRules": [
-     59.05,
-     2.75
-    ],
-    "stood": [
-     {
-      "put": true,
-      "wanted": [
-       48.65,
-       20.18
-      ],
-      "player": [
-       48.65,
-       20.18
-      ],
-      "itsPlace": [
-       43.65,
-       20.18
-      ],
-      "movedMetres": 0,
-      "mode": "hunt",
-      "stepsOfTheRulesSinceThePut": 0
-     }
-    ],
-    "itStandsAt": [
-     43.65,
-     20.18
-    ],
-    "lookedFrom": {
-     "x": 48.65,
-     "z": 20.18,
-     "degreesRoundFromEast": 0
-    },
-    "off": {
-     "t": 37,
-     "phase": "night",
-     "over": false,
-     "flashlight": false,
-     "pace": "still",
-     "player": [
-      48.65,
-      20.18
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      59.05,
-      2.75
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      43.65,
-      20.18
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "hunt",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 19,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 23.4,
-      "shareBrighterThan16": 0.402
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 78,
-      "share": 0.0024,
-      "meanDifferenceOfAll": 0.1,
-      "strongest12": 72.6,
-      "twelfth": 35.1,
-      "sixteenOrMore": 38,
-      "box": [
-       0.454,
-       0.57,
-       0.512,
-       0.689
-      ],
-      "meanDifference": 25.2,
-      "greatestDifference": 109.4,
-      "brightnessInFirst": 36.4,
-      "brightnessInSecond": 14.8
-     },
-     "itsBrightness": 36.4,
-     "behindIt": 14.8,
-     "fainter": {
-      "moreThan2": {
-       "squares": 142,
-       "meanDifference": 17.1,
-       "itsBrightness": 28.9,
-       "behindIt": 14.2,
-       "box": [
-        0.454,
-        0.563,
-        0.512,
-        0.689
-       ]
-      },
-      "moreThan4": {
-       "squares": 129,
-       "meanDifference": 18.5,
-       "itsBrightness": 30.1,
-       "behindIt": 14.2,
-       "box": [
-        0.454,
-        0.57,
-        0.512,
-        0.689
-       ]
-      },
-      "moreThan8": {
-       "squares": 104,
-       "meanDifference": 21.5,
-       "itsBrightness": 33.2,
-       "behindIt": 14.8,
-       "box": [
-        0.454,
-        0.57,
-        0.512,
-        0.689
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 2282,
-      "pictures": 530
-     },
-     "exact": {
-      "player": [
-       48.65,
-       20.18,
-       1.5707963267948966
-      ],
-      "itsPlace": [
-       43.65,
-       20.18
-      ]
-     },
-     "theCountOnTheNextStepsOfTheClock": [
-      {
-       "steps": 2283,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 68,
-       "meanDifference": 28.3,
-       "moreThan2": 132,
-       "itsBrightness": 39.5,
-       "behindIt": 16.3
-      },
-      {
-       "steps": 2284,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 56,
-       "meanDifference": 32.6,
-       "moreThan2": 112,
-       "itsBrightness": 44.2,
-       "behindIt": 16.2
-      },
-      {
-       "steps": 2285,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 53,
-       "meanDifference": 34.1,
-       "moreThan2": 105,
-       "itsBrightness": 45.7,
-       "behindIt": 15.8
-      },
-      {
-       "steps": 2286,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 61,
-       "meanDifference": 32.3,
-       "moreThan2": 117,
-       "itsBrightness": 44,
-       "behindIt": 15.1
-      },
-      {
-       "steps": 2287,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 60,
-       "meanDifference": 33.7,
-       "moreThan2": 140,
-       "itsBrightness": 45.5,
-       "behindIt": 14.1
-      },
-      {
-       "steps": 2288,
-       "t": 37,
-       "itsPlace": [
-        43.65,
-        20.18
-       ],
-       "itsMode": "hunt",
-       "squares": 58,
-       "meanDifference": 35.7,
-       "moreThan2": 129,
-       "itsBrightness": 47.4,
-       "behindIt": 13.7
-      }
-     ]
-    },
-    "on": {
-     "t": 37.5,
-     "phase": "night",
-     "over": false,
-     "flashlight": true,
-     "pace": "still",
-     "player": [
-      48.65,
-      20.18
-     ],
-     "playerAtTheLastStepOfTheRules": [
-      48.65,
-      20.18
-     ],
-     "eye": 1.62,
-     "itsPlace": [
-      43.65,
-      20.17
-     ],
-     "itsRoom": "antiq",
-     "itsMode": "hunt",
-     "awake": true,
-     "metresFromThePlayer": 5,
-     "roomLit": false,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "faultsBroken": [
-      "J7"
-     ],
-     "shownOnTheScreen": true,
-     "partsLeftOut": 19,
-     "sameInstantTwice": 0,
-     "picture": {
-      "brightness": 29,
-      "shareBrighterThan16": 0.501
-     },
-     "differs": {
-      "squares": 32400,
-      "squarePixels": 4,
-      "changed": 152,
-      "share": 0.0047,
-      "meanDifferenceOfAll": 0.3,
-      "strongest12": 161.1,
-      "twelfth": 148.1,
-      "sixteenOrMore": 147,
-      "box": [
-       0.471,
-       0.563,
-       0.537,
-       0.733
-      ],
-      "meanDifference": 71.7,
-      "greatestDifference": 172.9,
-      "brightnessInFirst": 108.3,
-      "brightnessInSecond": 52
-     },
-     "itsBrightness": 108.3,
-     "behindIt": 52,
-     "fainter": {
-      "moreThan2": {
-       "squares": 216,
-       "meanDifference": 52,
-       "itsBrightness": 92,
-       "behindIt": 52.7,
-       "box": [
-        0.467,
-        0.563,
-        0.542,
-        0.733
-       ]
-      },
-      "moreThan4": {
-       "squares": 188,
-       "meanDifference": 59.4,
-       "itsBrightness": 100.1,
-       "behindIt": 54.8,
-       "box": [
-        0.471,
-        0.563,
-        0.537,
-        0.733
-       ]
-      },
-      "moreThan8": {
-       "squares": 164,
-       "meanDifference": 67.2,
-       "itsBrightness": 105.6,
-       "behindIt": 53.7,
-       "box": [
-        0.471,
-        0.563,
-        0.537,
-        0.733
-       ]
-      }
-     },
-     "theSameViewFivePicturesOn": {
-      "moreThan1": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan2": {
-       "squares": 0,
-       "meanDifference": 0
-      },
-      "moreThan4": {
-       "squares": 0,
-       "meanDifference": 0
-      }
-     },
-     "thePairTakenTwiceMore": [],
-     "theGamesClock": {
-      "steps": 2318,
-      "pictures": 653
-     },
-     "exact": {
-      "player": [
-       48.65,
-       20.18,
-       1.5707963267948966
-      ],
-      "itsPlace": [
-       43.65,
-       20.17
-      ]
-     }
-    },
-    "pictures": [
-     "out/play/antiq-listener-quest.png",
-     "out/play/antiq-listener-without-quest.png",
-     "out/play/antiq-listener-flashlight-quest.png",
-     "out/play/antiq-listener-flashlight-without-quest.png"
-    ],
-    "second": {
-     "strongest12": 72.6,
-     "twelfth": 35.1,
-     "sixteenOrMore": 38,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "184041d"
-  },
-  {
-   "kind": "antiq",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 3
-   },
-   "commit": "184041d"
-  },
-  {
    "kind": "lean",
    "id": "H23",
    "setting": "quest",
@@ -170905,6 +169274,1637 @@
     "nights": 3
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "antiq",
+   "id": "statue",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Statue standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "seed": 0,
+    "wakesFirst": "statue",
+    "metresOffWanted": 5,
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "how": {
+     "way": "the player is stood 5 m ahead of it, picture by picture, on a walk from the court into Antiquities; it follows by sight",
+     "walkMetres": 52.1,
+     "ok": true,
+     "pictures": 55,
+     "got": {
+      "at": [
+       46.07,
+       22.48
+      ],
+      "room": "antiq",
+      "mode": "chase",
+      "t": 43.75,
+      "set": [
+       [
+        "statue.chase",
+        true
+       ],
+       [
+        "statue.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       30.25,
+       8.55,
+       33.95,
+       "sculpture",
+       "patrol",
+       14.3,
+       36.1,
+       2.91
+      ],
+      [
+       32.25,
+       14.75,
+       35.45,
+       "sculpture",
+       "goto",
+       18.9,
+       33.9,
+       0.65
+      ],
+      [
+       34.25,
+       20.11,
+       33.55,
+       "sculpture",
+       "goto",
+       25.1,
+       33.1,
+       0.25
+      ],
+      [
+       36.25,
+       26.25,
+       32.24,
+       "lobby",
+       "chase",
+       29.7,
+       29.7,
+       0.86
+      ],
+      [
+       38.25,
+       30.98,
+       28.12,
+       "hall",
+       "chase",
+       33.7,
+       24.3,
+       0.22
+      ],
+      [
+       40.25,
+       35.26,
+       23.4,
+       "hall",
+       "chase",
+       39.9,
+       22.9,
+       0.47
+      ],
+      [
+       42.25,
+       41.45,
+       22.55,
+       "hall",
+       "chase",
+       46.3,
+       22.3,
+       0.35
+      ],
+      [
+       43.5,
+       45.34,
+       22.17,
+       "antiq",
+       "chase",
+       50.1,
+       23.1,
+       0.14
+      ]
+     ]
+    },
+    "set": [
+     [
+      "statue.chase",
+      true
+     ],
+     [
+      "statue.patrol",
+      true
+     ]
+    ],
+    "playerAtTheLastStepOfTheRules": [
+     50.1,
+     23.1
+    ],
+    "stood": [
+     {
+      "put": true,
+      "wanted": [
+       51.01,
+       23.24
+      ],
+      "player": [
+       51.01,
+       23.24
+      ],
+      "itsPlace": [
+       46.07,
+       22.48
+      ],
+      "movedMetres": 0,
+      "mode": "chase",
+      "stepsOfTheRulesSinceThePut": 0
+     }
+    ],
+    "itStandsAt": [
+     46.07,
+     22.48
+    ],
+    "lookedFrom": {
+     "x": 51.01,
+     "z": 23.24,
+     "degreesOffTheLineToWhereThePlayerStood": 0
+    },
+    "off": {
+     "t": 43.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "pace": "still",
+     "player": [
+      51.01,
+      23.24
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      50.1,
+      23.1
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      46.07,
+      22.48
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "chase",
+     "awake": true,
+     "metresFromThePlayer": 5,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J4"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 11,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 13.2,
+      "shareBrighterThan16": 0.077
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 190,
+      "share": 0.0059,
+      "meanDifferenceOfAll": 0.2,
+      "strongest12": 49.5,
+      "twelfth": 39,
+      "sixteenOrMore": 127,
+      "box": [
+       0.487,
+       0.333,
+       0.537,
+       0.689
+      ],
+      "meanDifference": 23.6,
+      "greatestDifference": 81.8,
+      "brightnessInFirst": 10.5,
+      "brightnessInSecond": 30.5
+     },
+     "itsBrightness": 10.5,
+     "behindIt": 30.5,
+     "fainter": {
+      "moreThan2": {
+       "squares": 304,
+       "meanDifference": 17,
+       "itsBrightness": 12.5,
+       "behindIt": 27,
+       "box": [
+        0.487,
+        0.333,
+        0.537,
+        0.696
+       ]
+      },
+      "moreThan4": {
+       "squares": 267,
+       "meanDifference": 18.9,
+       "itsBrightness": 12.2,
+       "behindIt": 28.3,
+       "box": [
+        0.487,
+        0.333,
+        0.537,
+        0.696
+       ]
+      },
+      "moreThan8": {
+       "squares": 219,
+       "meanDifference": 21.8,
+       "itsBrightness": 11.8,
+       "behindIt": 30.3,
+       "box": [
+        0.487,
+        0.333,
+        0.537,
+        0.689
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 2688,
+      "pictures": 492
+     },
+     "exact": {
+      "player": [
+       51.01,
+       23.24,
+       1.4181469983996318
+      ],
+      "itsPlace": [
+       46.07,
+       22.48
+      ]
+     },
+     "theCountOnTheNextStepsOfTheClock": [
+      {
+       "steps": 2689,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 196,
+       "meanDifference": 23.5,
+       "moreThan2": 311,
+       "itsBrightness": 10.9,
+       "behindIt": 30.7
+      },
+      {
+       "steps": 2690,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 197,
+       "meanDifference": 23.3,
+       "moreThan2": 316,
+       "itsBrightness": 10.5,
+       "behindIt": 30.4
+      },
+      {
+       "steps": 2691,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 207,
+       "meanDifference": 22.7,
+       "moreThan2": 320,
+       "itsBrightness": 11,
+       "behindIt": 30.3
+      },
+      {
+       "steps": 2692,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 210,
+       "meanDifference": 22.5,
+       "moreThan2": 322,
+       "itsBrightness": 10.9,
+       "behindIt": 30
+      },
+      {
+       "steps": 2693,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 213,
+       "meanDifference": 22.4,
+       "moreThan2": 329,
+       "itsBrightness": 10.6,
+       "behindIt": 29.5
+      },
+      {
+       "steps": 2694,
+       "t": 43.75,
+       "itsPlace": [
+        46.07,
+        22.48
+       ],
+       "itsMode": "chase",
+       "squares": 212,
+       "meanDifference": 22.6,
+       "moreThan2": 342,
+       "itsBrightness": 10.2,
+       "behindIt": 29.3
+      }
+     ]
+    },
+    "on": {
+     "t": 44.25,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "pace": "still",
+     "player": [
+      51.01,
+      23.24
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      51.01,
+      23.24
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      46.07,
+      22.48
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "chase",
+     "awake": true,
+     "metresFromThePlayer": 5,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J4"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 11,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 16,
+      "shareBrighterThan16": 0.199
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 202,
+      "share": 0.0062,
+      "meanDifferenceOfAll": 0.2,
+      "strongest12": 51.1,
+      "twelfth": 43.7,
+      "sixteenOrMore": 154,
+      "box": [
+       0.475,
+       0.304,
+       0.533,
+       0.719
+      ],
+      "meanDifference": 23.7,
+      "greatestDifference": 59.3,
+      "brightnessInFirst": 39.4,
+      "brightnessInSecond": 36.6
+     },
+     "itsBrightness": 39.4,
+     "behindIt": 36.6,
+     "fainter": {
+      "moreThan2": {
+       "squares": 405,
+       "meanDifference": 15.1,
+       "itsBrightness": 33.6,
+       "behindIt": 33.4,
+       "box": [
+        0.471,
+        0.296,
+        0.537,
+        0.726
+       ]
+      },
+      "moreThan4": {
+       "squares": 365,
+       "meanDifference": 16.4,
+       "itsBrightness": 34.3,
+       "behindIt": 34,
+       "box": [
+        0.471,
+        0.296,
+        0.537,
+        0.726
+       ]
+      },
+      "moreThan8": {
+       "squares": 269,
+       "meanDifference": 20.2,
+       "itsBrightness": 36.9,
+       "behindIt": 35.5,
+       "box": [
+        0.471,
+        0.296,
+        0.537,
+        0.726
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 2724,
+      "pictures": 616
+     },
+     "exact": {
+      "player": [
+       51.01,
+       23.24,
+       1.4181469983996318
+      ],
+      "itsPlace": [
+       46.07,
+       22.48
+      ]
+     }
+    },
+    "pictures": [
+     "out/play/antiq-statue-quest.png",
+     "out/play/antiq-statue-without-quest.png",
+     "out/play/antiq-statue-flashlight-quest.png",
+     "out/play/antiq-statue-flashlight-without-quest.png"
+    ],
+    "second": {
+     "strongest12": 49.5,
+     "twelfth": 39,
+     "sixteenOrMore": 127,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "antiq",
+   "id": "lamp",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Lamplighter standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "seed": 2,
+    "wakesFirst": "lamp",
+    "metresOffWanted": 5,
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "how": {
+     "way": "it hunts light: the flashlight is put on with F and the player is stood 5 m ahead of it, facing it, picture by picture, on a walk from the dock into Antiquities; then the flashlight is put out with F for the picture",
+     "walkMetres": 62,
+     "flashlightOnForTheWalk": true,
+     "ok": true,
+     "pictures": 68,
+     "got": {
+      "at": [
+       46.01,
+       21.35
+      ],
+      "room": "antiq",
+      "mode": "chase",
+      "t": 48.25,
+      "set": [
+       [
+        "lamp.chase",
+        true
+       ],
+       [
+        "lamp.patrol",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31.5,
+       6.12,
+       3.55,
+       "dock",
+       "patrol",
+       10.7,
+       4.3,
+       0.45
+      ],
+      [
+       33.5,
+       11.5,
+       4.61,
+       "dock",
+       "chase",
+       16.5,
+       5.1,
+       0.29
+      ],
+      [
+       35.5,
+       16.94,
+       5.55,
+       "storage",
+       "chase",
+       19.9,
+       8.3,
+       0.45
+      ],
+      [
+       37.5,
+       20.8,
+       9.25,
+       "storage",
+       "chase",
+       24.3,
+       11.7,
+       0.11
+      ],
+      [
+       39.5,
+       25.55,
+       11.37,
+       "corridor",
+       "chase",
+       29.9,
+       12.7,
+       0.33
+      ],
+      [
+       41.5,
+       30.24,
+       13.82,
+       "hall",
+       "chase",
+       32.9,
+       17.9,
+       0.35
+      ],
+      [
+       43.5,
+       33.69,
+       18.11,
+       "hall",
+       "chase",
+       37.9,
+       20.1,
+       0.43
+      ],
+      [
+       45.5,
+       38.51,
+       20.27,
+       "hall",
+       "chase",
+       43.3,
+       20.7,
+       0.17
+      ],
+      [
+       47.5,
+       43.99,
+       20.95,
+       "antiq",
+       "chase",
+       48.7,
+       21.7,
+       0.27
+      ],
+      [
+       48,
+       45.36,
+       21.08,
+       "antiq",
+       "chase",
+       49.7,
+       22.7,
+       0.38
+      ]
+     ]
+    },
+    "set": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ],
+    "playerAtTheLastStepOfTheRules": [
+     49.7,
+     22.7
+    ],
+    "stood": [
+     {
+      "put": true,
+      "wanted": [
+       50.71,
+       23.06
+      ],
+      "player": [
+       50.71,
+       23.06
+      ],
+      "itsPlace": [
+       46.01,
+       21.35
+      ],
+      "movedMetres": 0,
+      "mode": "chase",
+      "stepsOfTheRulesSinceThePut": 0
+     }
+    ],
+    "itStandsAt": [
+     46.01,
+     21.35
+    ],
+    "lookedFrom": {
+     "x": 50.71,
+     "z": 23.06,
+     "degreesRoundFromEast": 20
+    },
+    "off": {
+     "t": 48.75,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "pace": "still",
+     "player": [
+      50.71,
+      23.06
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      49.7,
+      22.7
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      46.01,
+      21.35
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "chase",
+     "awake": true,
+     "metresFromThePlayer": 5,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J5"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 23,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 20,
+      "shareBrighterThan16": 0.261
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 84,
+      "share": 0.0026,
+      "meanDifferenceOfAll": 0.1,
+      "strongest12": 110,
+      "twelfth": 45.5,
+      "sixteenOrMore": 48,
+      "box": [
+       0.479,
+       0.511,
+       0.525,
+       0.711
+      ],
+      "meanDifference": 30.9,
+      "greatestDifference": 212.8,
+      "brightnessInFirst": 43.3,
+      "brightnessInSecond": 15.3
+     },
+     "itsBrightness": 43.3,
+     "behindIt": 15.3,
+     "fainter": {
+      "moreThan2": {
+       "squares": 212,
+       "meanDifference": 16.6,
+       "itsBrightness": 29.5,
+       "behindIt": 14.4,
+       "box": [
+        0.479,
+        0.511,
+        0.525,
+        0.719
+       ]
+      },
+      "moreThan4": {
+       "squares": 176,
+       "meanDifference": 19.4,
+       "itsBrightness": 32.2,
+       "behindIt": 14.6,
+       "box": [
+        0.479,
+        0.511,
+        0.525,
+        0.719
+       ]
+      },
+      "moreThan8": {
+       "squares": 145,
+       "meanDifference": 22.3,
+       "itsBrightness": 34.6,
+       "behindIt": 14.5,
+       "box": [
+        0.479,
+        0.511,
+        0.525,
+        0.719
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 2996,
+      "pictures": 571
+     },
+     "exact": {
+      "player": [
+       50.71,
+       23.06,
+       1.221854499844015
+      ],
+      "itsPlace": [
+       46.01,
+       21.35
+      ]
+     },
+     "theCountOnTheNextStepsOfTheClock": [
+      {
+       "steps": 2997,
+       "t": 48.75,
+       "itsPlace": [
+        46.01,
+        21.35
+       ],
+       "itsMode": "chase",
+       "squares": 84,
+       "meanDifference": 30.8,
+       "moreThan2": 211,
+       "itsBrightness": 43.2,
+       "behindIt": 15.3
+      },
+      {
+       "steps": 2998,
+       "t": 48.75,
+       "itsPlace": [
+        46.01,
+        21.35
+       ],
+       "itsMode": "chase",
+       "squares": 84,
+       "meanDifference": 30.8,
+       "moreThan2": 212,
+       "itsBrightness": 43.2,
+       "behindIt": 15.3
+      },
+      {
+       "steps": 2999,
+       "t": 48.75,
+       "itsPlace": [
+        46.01,
+        21.35
+       ],
+       "itsMode": "chase",
+       "squares": 84,
+       "meanDifference": 30.7,
+       "moreThan2": 213,
+       "itsBrightness": 43.1,
+       "behindIt": 15.3
+      },
+      {
+       "steps": 3000,
+       "t": 49,
+       "itsPlace": [
+        46.02,
+        21.35
+       ],
+       "itsMode": "goto",
+       "squares": 122,
+       "meanDifference": 32,
+       "moreThan2": 246,
+       "itsBrightness": 46.6,
+       "behindIt": 18.2
+      },
+      {
+       "steps": 3001,
+       "t": 49,
+       "itsPlace": [
+        46.02,
+        21.35
+       ],
+       "itsMode": "goto",
+       "squares": 121,
+       "meanDifference": 32,
+       "moreThan2": 245,
+       "itsBrightness": 46.7,
+       "behindIt": 18.2
+      },
+      {
+       "steps": 3002,
+       "t": 49,
+       "itsPlace": [
+        46.02,
+        21.35
+       ],
+       "itsMode": "goto",
+       "squares": 121,
+       "meanDifference": 32.2,
+       "moreThan2": 244,
+       "itsBrightness": 46.8,
+       "behindIt": 18.2
+      }
+     ]
+    },
+    "on": {
+     "t": 49.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "pace": "still",
+     "player": [
+      50.71,
+      23.06
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      50.71,
+      23.06
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      46.02,
+      21.35
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "chase",
+     "awake": true,
+     "metresFromThePlayer": 4.99,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J5"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 23,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 22.8,
+      "shareBrighterThan16": 0.349
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 201,
+      "share": 0.0062,
+      "meanDifferenceOfAll": 0.7,
+      "strongest12": 185.5,
+      "twelfth": 181,
+      "sixteenOrMore": 192,
+      "box": [
+       0.471,
+       0.504,
+       0.521,
+       0.719
+      ],
+      "meanDifference": 105.4,
+      "greatestDifference": 191.6,
+      "brightnessInFirst": 142.3,
+      "brightnessInSecond": 37.4
+     },
+     "itsBrightness": 142.3,
+     "behindIt": 37.4,
+     "fainter": {
+      "moreThan2": {
+       "squares": 248,
+       "meanDifference": 86.5,
+       "itsBrightness": 120.3,
+       "behindIt": 35,
+       "box": [
+        0.467,
+        0.489,
+        0.521,
+        0.719
+       ]
+      },
+      "moreThan4": {
+       "squares": 227,
+       "meanDifference": 94.2,
+       "itsBrightness": 129,
+       "behindIt": 35.6,
+       "box": [
+        0.471,
+        0.504,
+        0.521,
+        0.719
+       ]
+      },
+      "moreThan8": {
+       "squares": 214,
+       "meanDifference": 99.5,
+       "itsBrightness": 135.5,
+       "behindIt": 36.3,
+       "box": [
+        0.471,
+        0.504,
+        0.521,
+        0.719
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 3032,
+      "pictures": 691
+     },
+     "exact": {
+      "player": [
+       50.71,
+       23.06,
+       1.221854499844015
+      ],
+      "itsPlace": [
+       46.02,
+       21.35
+      ]
+     }
+    },
+    "pictures": [
+     "out/play/antiq-lamp-quest.png",
+     "out/play/antiq-lamp-without-quest.png",
+     "out/play/antiq-lamp-flashlight-quest.png",
+     "out/play/antiq-lamp-flashlight-without-quest.png"
+    ],
+    "second": {
+     "strongest12": 110,
+     "twelfth": 45.5,
+     "sixteenOrMore": 48,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "antiq",
+   "id": "listener",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Listener standing in Antiquities (the fourth rough room), the player 5 m from it and facing it, flashlight off: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "wakesFirst": "listener",
+    "metresOffWanted": 5,
+    "flashlightOff": true,
+    "wokeAt": 30,
+    "how": {
+     "way": "the player walks into N22 (Amphora on a stand) in Antiquities and is stood far off in the picture of the knock",
+     "thing": [
+      44.2,
+      19.3
+     ],
+     "reach": "wing",
+     "metresFromItsWake": 25.6,
+     "walkFrom": {
+      "x": 45.36,
+      "z": 19.61,
+      "metresOff": 1.2
+     },
+     "knock": {
+      "ok": true,
+      "pictures": 2,
+      "got": {
+       "t": 30.75,
+       "knocked": {
+        "what": "knocked",
+        "thing": "N22",
+        "kind": "shatter",
+        "name": "Amphora on a stand",
+        "x": 44.2,
+        "z": 19.3
+       },
+       "sting": false,
+       "huntStarts": [
+        "listener"
+       ],
+       "listenerAt": [
+        22.94,
+        4.89
+       ],
+       "listenerRoom": "storage",
+       "listenerMode": "hunt",
+       "playerAtTheKnock": [
+        44.43,
+        19.36
+       ],
+       "metresToTheListenerInAStraightLine": 25.9,
+       "metresToTheListenerByAWalk": 37.1
+      }
+     },
+     "ok": true,
+     "pictures": 25,
+     "got": {
+      "at": [
+       43.65,
+       20.18
+      ],
+      "room": "antiq",
+      "mode": "hunt",
+      "t": 37,
+      "set": [
+       [
+        "listener.charge",
+        true
+       ],
+       [
+        "listener.investigate",
+        true
+       ],
+       [
+        "listener.patrol",
+        true
+       ],
+       [
+        "listener.searchSpeed",
+        true
+       ]
+      ]
+     },
+     "itsWay": [
+      [
+       31,
+       22.37,
+       5.98,
+       "storage",
+       "hunt"
+      ],
+      [
+       32,
+       21.61,
+       10.48,
+       "corridor",
+       "hunt"
+      ],
+      [
+       33,
+       26.4,
+       11.61,
+       "corridor",
+       "hunt"
+      ],
+      [
+       34,
+       30.54,
+       13.94,
+       "hall",
+       "hunt"
+      ],
+      [
+       35,
+       35.06,
+       15.96,
+       "hall",
+       "hunt"
+      ],
+      [
+       36,
+       39.35,
+       18.48,
+       "hall",
+       "hunt"
+      ],
+      [
+       37,
+       43.65,
+       20.18,
+       "antiq",
+       "hunt"
+      ]
+     ]
+    },
+    "set": [
+     [
+      "listener.charge",
+      true
+     ],
+     [
+      "listener.investigate",
+      true
+     ],
+     [
+      "listener.patrol",
+      true
+     ],
+     [
+      "listener.searchSpeed",
+      true
+     ]
+    ],
+    "playerAtTheLastStepOfTheRules": [
+     59.05,
+     2.75
+    ],
+    "stood": [
+     {
+      "put": true,
+      "wanted": [
+       48.65,
+       20.18
+      ],
+      "player": [
+       48.65,
+       20.18
+      ],
+      "itsPlace": [
+       43.65,
+       20.18
+      ],
+      "movedMetres": 0,
+      "mode": "hunt",
+      "stepsOfTheRulesSinceThePut": 0
+     }
+    ],
+    "itStandsAt": [
+     43.65,
+     20.18
+    ],
+    "lookedFrom": {
+     "x": 48.65,
+     "z": 20.18,
+     "degreesRoundFromEast": 0
+    },
+    "off": {
+     "t": 37,
+     "phase": "night",
+     "over": false,
+     "flashlight": false,
+     "pace": "still",
+     "player": [
+      48.65,
+      20.18
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      59.05,
+      2.75
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      43.65,
+      20.18
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "hunt",
+     "awake": true,
+     "metresFromThePlayer": 5,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 19,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 17.4,
+      "shareBrighterThan16": 0.24
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 77,
+      "share": 0.0024,
+      "meanDifferenceOfAll": 0.1,
+      "strongest12": 72.8,
+      "twelfth": 35,
+      "sixteenOrMore": 39,
+      "box": [
+       0.454,
+       0.57,
+       0.512,
+       0.689
+      ],
+      "meanDifference": 25.5,
+      "greatestDifference": 109.2,
+      "brightnessInFirst": 36.6,
+      "brightnessInSecond": 14.8
+     },
+     "itsBrightness": 36.6,
+     "behindIt": 14.8,
+     "fainter": {
+      "moreThan2": {
+       "squares": 144,
+       "meanDifference": 16.9,
+       "itsBrightness": 28.3,
+       "behindIt": 13.8,
+       "box": [
+        0.454,
+        0.57,
+        0.512,
+        0.696
+       ]
+      },
+      "moreThan4": {
+       "squares": 130,
+       "meanDifference": 18.4,
+       "itsBrightness": 29.9,
+       "behindIt": 14,
+       "box": [
+        0.454,
+        0.57,
+        0.512,
+        0.696
+       ]
+      },
+      "moreThan8": {
+       "squares": 103,
+       "meanDifference": 21.7,
+       "itsBrightness": 33.2,
+       "behindIt": 14.6,
+       "box": [
+        0.454,
+        0.57,
+        0.512,
+        0.689
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 2282,
+      "pictures": 490
+     },
+     "exact": {
+      "player": [
+       48.65,
+       20.18,
+       1.5707963267948966
+      ],
+      "itsPlace": [
+       43.65,
+       20.18
+      ]
+     },
+     "theCountOnTheNextStepsOfTheClock": [
+      {
+       "steps": 2283,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 71,
+       "meanDifference": 27.7,
+       "moreThan2": 133,
+       "itsBrightness": 38.9,
+       "behindIt": 16.4
+      },
+      {
+       "steps": 2284,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 57,
+       "meanDifference": 32.2,
+       "moreThan2": 114,
+       "itsBrightness": 43.9,
+       "behindIt": 16.2
+      },
+      {
+       "steps": 2285,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 55,
+       "meanDifference": 33.5,
+       "moreThan2": 106,
+       "itsBrightness": 45,
+       "behindIt": 15.6
+      },
+      {
+       "steps": 2286,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 62,
+       "meanDifference": 32.2,
+       "moreThan2": 119,
+       "itsBrightness": 43.6,
+       "behindIt": 14.8
+      },
+      {
+       "steps": 2287,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 62,
+       "meanDifference": 33.4,
+       "moreThan2": 141,
+       "itsBrightness": 44.9,
+       "behindIt": 13.8
+      },
+      {
+       "steps": 2288,
+       "t": 37,
+       "itsPlace": [
+        43.65,
+        20.18
+       ],
+       "itsMode": "hunt",
+       "squares": 64,
+       "meanDifference": 33.8,
+       "moreThan2": 136,
+       "itsBrightness": 45.4,
+       "behindIt": 13.4
+      }
+     ]
+    },
+    "on": {
+     "t": 37.5,
+     "phase": "night",
+     "over": false,
+     "flashlight": true,
+     "pace": "still",
+     "player": [
+      48.65,
+      20.18
+     ],
+     "playerAtTheLastStepOfTheRules": [
+      48.65,
+      20.18
+     ],
+     "eye": 1.62,
+     "itsPlace": [
+      43.65,
+      20.17
+     ],
+     "itsRoom": "antiq",
+     "itsMode": "hunt",
+     "awake": true,
+     "metresFromThePlayer": 5,
+     "roomLit": false,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "faultsBroken": [
+      "J7"
+     ],
+     "shownOnTheScreen": true,
+     "partsLeftOut": 19,
+     "sameInstantTwice": 0,
+     "picture": {
+      "brightness": 22.9,
+      "shareBrighterThan16": 0.363
+     },
+     "differs": {
+      "squares": 32400,
+      "squarePixels": 4,
+      "changed": 158,
+      "share": 0.0049,
+      "meanDifferenceOfAll": 0.4,
+      "strongest12": 161.8,
+      "twelfth": 148.6,
+      "sixteenOrMore": 152,
+      "box": [
+       0.471,
+       0.563,
+       0.537,
+       0.733
+      ],
+      "meanDifference": 72.3,
+      "greatestDifference": 173.2,
+      "brightnessInFirst": 105.2,
+      "brightnessInSecond": 47.9
+     },
+     "itsBrightness": 105.2,
+     "behindIt": 47.9,
+     "fainter": {
+      "moreThan2": {
+       "squares": 215,
+       "meanDifference": 54.5,
+       "itsBrightness": 91.1,
+       "behindIt": 49.4,
+       "box": [
+        0.467,
+        0.563,
+        0.542,
+        0.733
+       ]
+      },
+      "moreThan4": {
+       "squares": 189,
+       "meanDifference": 61.6,
+       "itsBrightness": 97.9,
+       "behindIt": 50.3,
+       "box": [
+        0.467,
+        0.563,
+        0.537,
+        0.733
+       ]
+      },
+      "moreThan8": {
+       "squares": 168,
+       "meanDifference": 68.5,
+       "itsBrightness": 102.1,
+       "behindIt": 48.3,
+       "box": [
+        0.471,
+        0.563,
+        0.537,
+        0.733
+       ]
+      }
+     },
+     "theSameViewFivePicturesOn": {
+      "moreThan1": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan2": {
+       "squares": 0,
+       "meanDifference": 0
+      },
+      "moreThan4": {
+       "squares": 0,
+       "meanDifference": 0
+      }
+     },
+     "thePairTakenTwiceMore": [],
+     "theGamesClock": {
+      "steps": 2318,
+      "pictures": 613
+     },
+     "exact": {
+      "player": [
+       48.65,
+       20.18,
+       1.5707963267948966
+      ],
+      "itsPlace": [
+       43.65,
+       20.17
+      ]
+     }
+    },
+    "pictures": [
+     "out/play/antiq-listener-quest.png",
+     "out/play/antiq-listener-without-quest.png",
+     "out/play/antiq-listener-flashlight-quest.png",
+     "out/play/antiq-listener-flashlight-without-quest.png"
+    ],
+    "second": {
+     "strongest12": 72.8,
+     "twelfth": 35,
+     "sixteenOrMore": 39,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "antiq",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 3
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -171795,10 +171795,11 @@
     }
    ],
    "measure": "mine, not the kit's, the same as in the kind standins: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. The squares that differ by more than 2, 4 and 8 are given beside it and held to nothing. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more.",
-   "commit": "184041d",
+   "commit": "9ba698e",
    "pass": 4,
    "fail": 0,
-   "notTested": 0
+   "notTested": 0,
+   "notCounted": 0
   },
   "dock@quest": {
    "setting": "quest",
