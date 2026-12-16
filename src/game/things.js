@@ -60,6 +60,8 @@ function boxes(count, name, shadows) {
       mesh.setMatrixAt(k, frame ? M.multiplyMatrices(frame, L) : L); mesh.instanceMatrix.needsUpdate = true;
     },
     tint(k, color) { mesh.setColorAt(k, C.set(color)); mesh.instanceColor.needsUpdate = true; },
+    // for tests: the colour copy k has in the drawing now, read back from the mesh itself
+    colourOf(k) { mesh.getColorAt(k, C); return '#' + C.getHexString(); },
     glow(k, g) { if (glow.array[k] !== g) { glow.array[k] = g; glow.needsUpdate = true; } },
     get used() { return n; },
   };
@@ -178,7 +180,11 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     else if (tellCode !== null) tellOff();
   }
   function tellOff() { tellCode = null; tellHand = null; tellLamp.intensity = 0; tellLamp.distance = TL.reach; tellLamp.position.set(0, -50, 0); }
-  const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, hand: tellHand, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) });
+  const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, hand: tellHand, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) ,
+    // for tests (lead mails 616 and 621 of Dec 16, 2026): the colour of the tell-tale of EVERY fault as it is in the drawing now,
+    // read back from the mesh (bright red in one half of the blink, dark red in the other, while broken), also of a fault
+    // that has no light of its own (not in `marks`). A reading only: nothing is lit or drawn by it.
+    tells: faults.map((f) => ({ code: f.code, colour: B.colourOf(f.tell), set: f.was })) });
   // R292 (mails 225 and 230 of Dec 14): the dome of the roller door alarm is a body of the Loading dock's (beacon_dome@J5, a thing of
   // the night, so it starts left out). The night shows it and makes it glow in step with the light of the fault (J5); with no fault
   // it is as built. The glow is set on the dock's own material object, found through the body and its mesh and never by the
