@@ -27,6 +27,24 @@
 // with light, 4.7 of 255 over 6.05): it says how much `dim` takes off in the edges, not what the edges let through. Those
 // numbers stay in the record as `theSetInTheEdges`; they are no part of the line.
 // The measures (to 0.02; under 2 of 255) are mine, not the kit's.
+// Dec 16 (the lead's mail 501): `--slow <where>[:<spot>]`, a look only (with --to; never a line of the record), is the slow
+// machine made on purpose, by the game's own record and not by a clock: at one place of the order the check waits until the
+// record shows the room's light out, and goes on.
+//   --slow read     after the picture "back" is taken and before the state is read (the case the rule of Dec 16 was made for)
+//   --slow back     before the picture "back" is taken: that picture is of the dark room
+//   --slow asitis   inside, before the picture "as it is": every picture is of the dark room
+// With `:H4` only that spot is slowed. `insideAt` and `clearRowsMean` (each picture's mean brightness in the clear rows, of
+// 255) are written for every run, so that a spot counted by the picture shows what the picture held.
+// MEASURED with it on the desktop setting, game of build 507d42a, Dec 16, 11:11 to 11:24 AM MT (three looks, not in the record):
+//   read            H4 and H3: the state read after "back" says the light is out (at 28 s), "back" is "as it is" to 0.2 and 0.26 of
+//                   255, the clear rows 116.1 and 116.1 (H4), 87.5 and 87.5 (H3) as in the record's run; both counted at try 1,
+//                   share 0.749; dim PASS, band PASS.
+//   back:H4         "as it is" lit (116.1), "back" dark (10.8), they differ by 133.2: not counted in any of three tries; H3, not
+//                   slowed, counted; dim FAIL, band FAIL.
+//   asitis (H4)     every picture dark (10.8; 14.6 without the dark), "back" is "as it is" to 0.36, but the state read after
+//                   "as it is" says the light is out: not counted in any of three tries; dim NOT TESTED, band NOT TESTED.
+// So a spot is counted by the picture only when the state read after "as it is" still named the room lit and the player inside;
+// a picture of the dark room gives FAIL beside a spot that counts and NOT TESTED where none counts, never PASS.
 import fs from 'node:fs';
 import { openPage, makeLines, round, rules, stepsFor, say } from './play-lib.mjs';
 
@@ -62,6 +80,7 @@ export async function run(ctx, opt = {}) {
     const earlier = [];
     for (let k = 0; k < 3; k++) {
     const P = await openPage(ctx, opt.seed ?? s.seed, 'full', { tune: 'hidden' }), o = { spot: s.code, seed: opt.seed ?? s.seed };
+    const [slowAt, slowWho] = String(opt.slow ?? '').split(':'), SLOW = slowAt && (!slowWho || slowWho === s.code) ? slowAt : null;
     try {
       await P.start();
       const T = await P.things(), shut = (await P.night()).hides.shut, g = T.hides.find((q) => q.code === s.code), room = LIST.find((q) => q.code === s.code).room, sw = T.switches.find((q) => q.room === room);
@@ -82,6 +101,9 @@ export async function run(ctx, opt = {}) {
       o.hidden = !!(await P.until((e, c) => e.player.hidden === c && !e.player.gettingIn, s.code, stepsFor(ENTER) + 16, s0));
       const still = (n, c) => n.player.hidden === c && !n.player.gettingIn;
       await P.settle(still, s.code, 3, 40);
+      // the slow machine made on purpose (a look, `--slow`): the wait is until the record shows the room's light out, at most 240 steps of the rules
+      const lightOut = async (where) => { const e = await P.until((e, room) => !e.lit.includes(room), room, 240); o.slowCase = { where, waitedUntil: 'the record showed the room\'s light out', lightOutAt: e?.t ?? null, had: !!e }; if (where !== 'read') await P.settle(still, s.code, 2, 40); };
+      if (SLOW === 'asitis') await lightOut('asitis');
       const a = await P.png(`hideview-${s.code}-as-it-is`), na = await P.last();
       // third witness, the one that can be had: the dark itself left out of one picture, from the test, the way a creature is
       // left out of a frame of the catch. The game lays the dark over the view as one layer of the page (the first layer under
@@ -92,13 +114,16 @@ export async function run(ctx, opt = {}) {
       const d = await P.png(`hideview-${s.code}-dark-left-out`), nd = await P.last();
       await P.G(() => { if (window.__theDark) window.__theDark.style.visibility = ''; });
       await P.settle(still, s.code, 2, 40);
-      const c = await P.png(`hideview-${s.code}-back`), nc = await P.last();
+      if (SLOW === 'back') await lightOut('back');
+      const c = await P.png(`hideview-${s.code}-back`); if (SLOW === 'read') await lightOut('read');
+      const nc = await P.last();
       o.setTo0 = await P.G(() => { try { return window.__game.set('stage.hide.dim', 0); } catch (e) { return 'error: ' + e.message; } });
       await P.settle(still, s.code, 2, 40);
       const b = await P.png(`hideview-${s.code}-dim-off`), nb = await P.last();
       o.setBack = await P.G((v) => { try { return window.__game.set('stage.hide.dim', v); } catch (e) { return 'error: ' + e.message; } }, H.dim);
       const litAt = (n) => !n.over && n.player.hidden === s.code && n.lit.includes(room);
       o.t = { lit: lit?.t ?? null, lightHolds: rules.lights?.hold ?? null, before: nz.t, asItIs: na.t, darkLeftOut: nd.t, back: nc.t, dimOff: nb.t }; o.litAndInsideAt = { asItIs: litAt(na), darkLeftOut: litAt(nd), back: litAt(nc), dimOff: litAt(nb) };
+      const inAt = (n) => !n.over && n.player.hidden === s.code; o.insideAt = { asItIs: inAt(na), darkLeftOut: inAt(nd), back: inAt(nc), dimOff: inAt(nb) };
       o.creaturesAwake = nc.creatures.filter((q) => q.awake).map((q) => q.id);
       o.theEye = { before: { x: round(nz.x, 3), z: round(nz.z, 3), height: nz.eye, yaw: round(nz.yaw, 4), pitch: round(nz.pitch, 4) }, inside: { x: round(na.x, 3), z: round(na.z, 3), height: na.eye, yaw: round(na.yaw, 4), pitch: round(na.pitch, 4) } };
       o.theEye.moved = ['x', 'z', 'height', 'yaw', 'pitch'].some((k) => Math.abs(o.theEye.before[k] - o.theEye.inside[k]) > 0.002);
@@ -110,7 +135,9 @@ export async function run(ctx, opt = {}) {
       // Dec 16: whether the light was still on at the picture "back" is taken from the picture where the state read after it says it was out: the state is
       // read after the picture is taken, and on a slow machine the light's seconds can end between the two (then the line's answer hung on the clock).
       // "back" the same as "as it is" to 1 of 255 in every row's mean is what each witness asks of it anyway.
-      o.stillLitBy = o.litAndInsideAt.back ? 'the state read after the picture "back"' : o.backIsTheSecondAgain <= 1 ? 'the picture "back" itself, the same as "as it is" to 1 of 255 (the state read after it says the light is out)' : null;
+      // Dec 16 (mail 501): the picture stands for the light alone; that the player was still inside at "back" is taken from the state, as before.
+      o.clearRowsMean = { asItIs: round(mean(ra.slice(b1 + 1, b2 - 1)), 1), darkLeftOut: round(mean(rd.slice(b1 + 1, b2 - 1)), 1), back: round(mean(rc.slice(b1 + 1, b2 - 1)), 1), dimOff: round(mean(rb.slice(b1 + 1, b2 - 1)), 1) };
+      o.stillLitBy = o.litAndInsideAt.back ? 'the state read after the picture "back"' : o.insideAt.back && o.backIsTheSecondAgain <= 1 ? 'the picture "back" itself, the same as "as it is" to 1 of 255 (the state read after it says the light is out)' : null;
       o.stillLitAndInside = o.litAndInsideAt.asItIs && nz.lit.includes(room) && o.stillLitBy !== null;
       const witness = (other) => {
         const share = ra.map((v, i) => (other[i] > 4 ? v / other[i] : null)), clear = share.slice(b1 + 1, b2 - 1).filter((v) => v !== null);
