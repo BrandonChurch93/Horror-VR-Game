@@ -45991,153 +45991,6 @@
   },
   {
    "kind": "faults",
-   "id": "J1",
-   "setting": "desktop",
-   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
-   "result": "PASS",
-   "measured": {
-    "seed": 7,
-    "stoodFor": "the start desk",
-    "wait": 1,
-    "nightSaid": 3,
-    "putAtSecond": 3,
-    "theChecksClockFrom": 4.25,
-    "starts": {
-     "fault": "J1",
-     "at": 48.5,
-     "searchSaid": 48.5,
-     "sound": [
-      "J1"
-     ],
-     "room": "plant",
-     "holdSeconds": 3,
-     "loud": false
-    },
-    "effect": {
-     "wanted": {
-      "dark": true
-     },
-     "state": {
-      "dark": true,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "listedBroken": true,
-     "soundsEachStep": true
-    },
-    "sheetOpen": {
-     "words": "eS 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trios (Plant room)",
-     "namesIt": true,
-     "t": 49,
-     "theNightStillRan": true,
-     "stepsToLift": 1,
-     "stepsToLower": 1,
-     "loweredAt": 49.25
-    },
-    "putAtTheFault": true,
-    "thePut": {
-     "setStep": "the put falls after the step 1 s after the break",
-     "onTheSetStep": true,
-     "lastStepBefore": 49.5,
-     "secondsAfterTheBreak": 1,
-     "overBeforeThePut": false,
-     "playerBefore": [
-      23,
-      37.4
-     ],
-     "flashlightBefore": true,
-     "stepBefore": 199,
-     "firstStepAfter": 49.75,
-     "playerAfter": [
-      59.05,
-      2.75
-     ],
-     "flashlightAfter": true,
-     "overAtTheFirstStepAfter": false
-    },
-    "prompt": "E, held: Open the panel and throw the big lever back up (3.0 s)",
-    "pictureAtTheFault": {
-     "t": 49.5,
-     "look": "quick"
-    },
-    "feet": {
-     "workedOnFrom": 49.75,
-     "stoppedAt": 50,
-     "pace": "walk",
-     "stillBroken": true,
-     "moved": 0.4,
-     "workedSecondsKept": 0.25
-    },
-    "fix": {
-     "fixed": true,
-     "fixedAt": 53.25,
-     "heldSeconds": 2.5,
-     "wantedSeconds": 3,
-     "feetStill": true,
-     "sound": [
-      "J1"
-     ],
-     "soundWhileWorking": 10,
-     "effectsAfter": {
-      "dark": false,
-      "haze": false,
-      "camerasOut": false,
-      "pa": false,
-      "mask": false,
-      "strobe": false,
-      "fireDoors": false,
-      "water": [],
-      "pull": []
-     },
-     "over": false,
-     "result": null
-    },
-    "kept": {
-     "workedBeforeTheFeetMoved": 0.25,
-     "heldAfter": 2.5,
-     "theStepItIsFixedIn": 0.25,
-     "together": 3,
-     "theFaultsSeconds": 3
-    },
-    "sheetDone": {
-     "words": "RR = eR RR ie STs tar, 2 Ce a ee, 12:26 AM Camera 1 of 9: Lobby Nothina broken richt now.",
-     "wordsRead": true,
-     "theNightStillRan": true,
-     "tabletUp": true,
-     "stillNamesIt": false,
-     "t": 53.75
-    },
-    "creatures": [
-     {
-      "id": "lamp",
-      "mode": "patrol",
-      "room": "workshop",
-      "far": 44.29
-     }
-    ],
-    "parts": {
-     "starts": true,
-     "effect": true,
-     "sheetOpen": true,
-     "putOnTheSetStep": true,
-     "feetBreakTheHold": true,
-     "fix": true,
-     "brokenHoldKeepsItsSeconds": true,
-     "effectGone": true,
-     "sheetDone": true
-    },
-    "tries": 1
-   },
-   "commit": "2fe0816"
-  },
-  {
-   "kind": "faults",
    "id": "J2",
    "setting": "desktop",
    "what": "J2, The phone keeps ringing (Staff room): starts when the night says; its effect is in the state; E held 4 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the state names what it pulls; the player is put at the fault after the step 1 s after the break",
@@ -51174,17 +51027,6 @@
      "sheetDone": true
     },
     "tries": 1
-   },
-   "commit": "2fe0816"
-  },
-  {
-   "kind": "faults",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of the faults",
-   "result": "PASS",
-   "measured": {
-    "errors": []
    },
    "commit": "2fe0816"
   },
@@ -170675,6 +170517,176 @@
     "nights": 5
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "faults",
+   "id": "J1",
+   "setting": "desktop",
+   "what": "J1, The breaker trips (Plant room): starts when the night says; its effect is in the state; E held 3 s with the feet still ends it; moving the feet breaks the hold, and the seconds already worked are kept; the job sheet shows it open and then done; the player is put at the fault after the step 1 s after the break",
+   "result": "PASS",
+   "measured": {
+    "seed": 7,
+    "stoodFor": "the start desk",
+    "wait": 1,
+    "nightSaid": 3,
+    "putAtSecond": 5,
+    "theChecksClockFrom": 6,
+    "starts": {
+     "fault": "J1",
+     "at": 48.5,
+     "searchSaid": 48.5,
+     "sound": [
+      "J1"
+     ],
+     "room": "plant",
+     "holdSeconds": 3,
+     "loud": false
+    },
+    "effect": {
+     "wanted": {
+      "dark": true
+     },
+     "state": {
+      "dark": true,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "listedBroken": true,
+     "soundsEachStep": true
+    },
+    "sheetOpen": {
+     "words": "bel 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)",
+     "namesIt": true,
+     "namedInTheReading": "brightened 4 times",
+     "readings": {
+      "brightened 4 times": "bel 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)",
+      "brightened 2 times": "et eee a. a 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trios (Plant room)",
+      "brightened 1 times": "wt ee - Sa 12:24 AM Camera 1 of 9: Lobby Broken: The breaker trips (Plant room)"
+     },
+     "t": 49,
+     "theNightStillRan": true,
+     "stepsToLift": 1,
+     "stepsToLower": 1,
+     "loweredAt": 49.25
+    },
+    "putAtTheFault": true,
+    "thePut": {
+     "setStep": "the put falls after the step 1 s after the break",
+     "onTheSetStep": true,
+     "lastStepBefore": 49.5,
+     "secondsAfterTheBreak": 1,
+     "overBeforeThePut": false,
+     "playerBefore": [
+      23,
+      37.4
+     ],
+     "flashlightBefore": true,
+     "stepBefore": 199,
+     "firstStepAfter": 49.75,
+     "playerAfter": [
+      59.05,
+      2.75
+     ],
+     "flashlightAfter": true,
+     "overAtTheFirstStepAfter": false
+    },
+    "prompt": "E, held: Open the panel and throw the big lever back up (3.0 s)",
+    "pictureAtTheFault": {
+     "t": 49.5,
+     "look": "quick"
+    },
+    "feet": {
+     "workedOnFrom": 49.75,
+     "stoppedAt": 50,
+     "pace": "walk",
+     "stillBroken": true,
+     "moved": 0.4,
+     "workedSecondsKept": 0.25
+    },
+    "fix": {
+     "fixed": true,
+     "fixedAt": 53.25,
+     "heldSeconds": 2.5,
+     "wantedSeconds": 3,
+     "feetStill": true,
+     "sound": [
+      "J1"
+     ],
+     "soundWhileWorking": 10,
+     "effectsAfter": {
+      "dark": false,
+      "haze": false,
+      "camerasOut": false,
+      "pa": false,
+      "mask": false,
+      "strobe": false,
+      "fireDoors": false,
+      "water": [],
+      "pull": []
+     },
+     "over": false,
+     "result": null
+    },
+    "kept": {
+     "workedBeforeTheFeetMoved": 0.25,
+     "heldAfter": 2.5,
+     "theStepItIsFixedIn": 0.25,
+     "together": 3,
+     "theFaultsSeconds": 3
+    },
+    "sheetDone": {
+     "words": "Y= = 12:26 AM Camera 1 of 9: Lobby Mothina broken riacht now.",
+     "wordsRead": true,
+     "theNightStillRan": true,
+     "tabletUp": true,
+     "stillNamesIt": false,
+     "namedInTheReading": null,
+     "readings": {
+      "brightened 4 times": "Y= = 12:26 AM Camera 1 of 9: Lobby Mothina broken riacht now.",
+      "brightened 2 times": "(oo treaties _ (Aaa EE 12:26 AM Camera 1 of 9: Lobby Nothina broken right now.",
+      "brightened 1 times": "Jo sate as = SR 12:26 AM Camera 1 of 9: Lobby Nothing broken richt now."
+     },
+     "t": 53.75
+    },
+    "creatures": [
+     {
+      "id": "lamp",
+      "mode": "patrol",
+      "room": "workshop",
+      "far": 44.29
+     }
+    ],
+    "parts": {
+     "starts": true,
+     "effect": true,
+     "sheetOpen": true,
+     "putOnTheSetStep": true,
+     "feetBreakTheHold": true,
+     "fix": true,
+     "brokenHoldKeepsItsSeconds": true,
+     "effectGone": true,
+     "sheetDone": true
+    },
+    "tries": 1
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "faults",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of the faults",
+   "result": "PASS",
+   "measured": {
+    "errors": []
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -170830,10 +170842,11 @@
     "J11": 5,
     "J12": 33
    },
-   "commit": "2fe0816",
+   "commit": "9ba698e",
    "pass": 14,
    "fail": 0,
    "notTested": 0,
+   "notCounted": 0,
    "inPart": true
   },
   "faults@quest": {
