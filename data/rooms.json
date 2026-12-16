@@ -663,7 +663,7 @@
  },
  "dock": {
   "air": {
-   "bytes": 19993,
+   "bytes": 20010,
    "cells": [
     12,
     5,
@@ -675,8 +675,8 @@
     0
    ],
    "one": "rooms/dock_air.exr",
-   "room_sha256": "7fc9b3fc959c3257646200fa231d9612610ea174c8843da9296da1d42fdea3f7",
-   "sha256": "203aa4e04ddeaf0bd8ddd2c0b7aeb2ccec6f06f90d646559a65ab51d5cc8e56a",
+   "room_sha256": "d4627b971562c6d54c2234c2abe939b7329fbfd87179a691abe9a50a656d8123",
+   "sha256": "d355450db151a7d4d3035aa8d3a24b9409af9b3a7be99d3972fa22534c8d95b9",
    "size": [
     12,
     5,
@@ -693,7 +693,7 @@
    "pallets",
    "van"
   ],
-  "bytes": 369320,
+  "bytes": 374652,
   "cover": 0.3,
   "file": "rooms/dock.glb",
   "lamps": [
@@ -727,18 +727,29 @@
     "fitting": false,
     "kind": "night",
     "outside": false
+   },
+   {
+    "at": [
+     10.65,
+     2.4,
+     9.69
+    ],
+    "fitting": true,
+    "kind": "night",
+    "outside": false
    }
   ],
   "light": {
-   "bytes": 866198,
+   "bytes": 871690,
    "one": "rooms/dock_light.exr",
-   "room_sha256": "7fc9b3fc959c3257646200fa231d9612610ea174c8843da9296da1d42fdea3f7",
+   "room_sha256": "d4627b971562c6d54c2234c2abe939b7329fbfd87179a691abe9a50a656d8123",
    "samples": 64,
-   "sha256": "0d83ce2b577005679be0050ac305874821dacb9a0a456d74f938810f17eb9ff9",
+   "sha256": "e9c064916bb05c74bd8d15b450affffa5dcf48535c455ce900d17680a6307fad",
    "size": 512
   },
   "own": {
    "beacon_bracket_J5": "rough",
+   "bench_light_hood": "rough",
    "crates": "rough",
    "delivery_van": "rough",
    "hoist_buttons_J5": "rough",
@@ -810,7 +821,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "7fc9b3fc959c3257646200fa231d9612610ea174c8843da9296da1d42fdea3f7",
+  "sha256": "d4627b971562c6d54c2234c2abe939b7329fbfd87179a691abe9a50a656d8123",
   "shape": {
    "box": [
     0.15,
@@ -2121,7 +2132,7 @@
  },
  "workshop": {
   "air": {
-   "bytes": 16157,
+   "bytes": 16160,
    "cells": [
     12,
     4,
@@ -2133,8 +2144,8 @@
     0
    ],
    "one": "rooms/workshop_air.exr",
-   "room_sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
-   "sha256": "dc774b40f4ebb26815dd28f325c1e3037ed9a5f6009dc2307109991de2dfe480",
+   "room_sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
+   "sha256": "445faee2265145dd65e0372e33d3cb405d9a7ec3dd3a07510789b2aa5577b736",
    "size": [
     12,
     4.13333,
@@ -2150,7 +2161,7 @@
    "work_sheeted",
    "work_table"
   ],
-  "bytes": 167776,
+  "bytes": 168636,
   "cover": 0.3,
   "file": "rooms/workshop.glb",
   "lamps": [
@@ -2187,11 +2198,11 @@
    }
   ],
   "light": {
-   "bytes": 863647,
+   "bytes": 865785,
    "one": "rooms/workshop_light.exr",
-   "room_sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
+   "room_sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
    "samples": 64,
-   "sha256": "6b357df0d3f1631c5e295a2345978255f30d34e71e789262fb7f795b4d9b48e8",
+   "sha256": "1474fb5689bc47a8eef354b818d725032f045ea39cc662e0659d9d65467e74d9",
    "size": 512
   },
   "own": {
@@ -2205,6 +2216,48 @@
    "work_figure",
    "work_sheeted",
    "work_table"
+  ],
+  "own_things": [
+   {
+    "code": "J3",
+    "face": [
+     0,
+     1
+    ],
+    "move": [
+     {
+      "axis": "z",
+      "body": "climate_reset",
+      "from": 0,
+      "grip": [
+       0,
+       0,
+       0.03
+      ],
+      "kind": "slide",
+      "share": 3,
+      "to": -0.01
+     },
+     {
+      "axis": "z",
+      "body": "climate_dial",
+      "from": -90,
+      "grip": [
+       0,
+       0,
+       0.03
+      ],
+      "kind": "turn",
+      "share": 2,
+      "to": 0
+     }
+    ],
+    "tell": [
+     40.2,
+     1.37,
+     0.32
+    ]
+   }
   ],
   "parts": [
    "floor",
@@ -2224,7 +2277,7 @@
    "tool": "Blender 4.5.3 LTS"
   },
   "rough": true,
-  "sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
+  "sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
   "shape": {
    "box": [
     30.15,
