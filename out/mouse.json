@@ -1,0 +1,1278 @@
+{
+ "cases": {
+  "allowed": {
+   "kind": "allowed",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": true,
+     "dragging": false
+    },
+    "asks": 1
+   },
+   "noButton": {
+    "yaw": -0.0022,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "",
+   "mouseAtTheFirstPress": {
+    "free": false,
+    "can": true,
+    "had": true,
+    "refused": 0,
+    "locked": true,
+    "dragging": false
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0.0022,
+     "pitch": 0.132
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "givenBack": {
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    },
+    "turnedWhileFree": 0,
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "takenAgain": true,
+    "mouseThen": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": true,
+     "dragging": false
+    },
+    "yaw": -0.0022,
+    "helpThen": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": true,
+     "dragging": false
+    },
+    "asks": 2,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this, and frees the mouse; click the view to look around again)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [],
+   "refuses": false
+  },
+  "frame": {
+   "kind": "frame",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 1,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 1
+   },
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "Hold the left mouse button and drag to look around.",
+   "mouseAtTheFirstPress": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 2,
+    "locked": false,
+    "dragging": true
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "afterADrag": null,
+   "promptAfterADrag": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 2,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 2,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [
+    "error: Blocked pointer lock on an element because the element's frame is sandboxed and the 'allow-pointer-lock' permission is not set.",
+    "error: Blocked pointer lock on an element because the element's frame is sandboxed and the 'allow-pointer-lock' permission is not set."
+   ],
+   "refuses": true
+  },
+  "refused": {
+   "kind": "refused",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 1,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 1
+   },
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "Hold the left mouse button and drag to look around.",
+   "mouseAtTheFirstPress": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 2,
+    "locked": false,
+    "dragging": true
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "afterADrag": null,
+   "promptAfterADrag": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 2,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 2,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [],
+   "refuses": true
+  },
+  "throws": {
+   "kind": "throws",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 1,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 1
+   },
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "Hold the left mouse button and drag to look around.",
+   "mouseAtTheFirstPress": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 2,
+    "locked": false,
+    "dragging": true
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "afterADrag": null,
+   "promptAfterADrag": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 2,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 2,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [],
+   "refuses": true
+  },
+  "old": {
+   "kind": "old",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 1,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 1
+   },
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "Hold the left mouse button and drag to look around.",
+   "mouseAtTheFirstPress": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 2,
+    "locked": false,
+    "dragging": true
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "afterADrag": null,
+   "promptAfterADrag": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": true,
+     "can": true,
+     "had": false,
+     "refused": 2,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 2,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [],
+   "refuses": true
+  },
+  "none": {
+   "kind": "none",
+   "title": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "start": "Click to start the night",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": false,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    }
+   },
+   "started": true,
+   "night": {
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "said": "",
+    "settings": "Settings",
+    "mouse": {
+     "free": true,
+     "can": false,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 0
+   },
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "saidAtTheFirstPress": "Hold the left mouse button and drag to look around.",
+   "mouseAtTheFirstPress": {
+    "free": true,
+    "can": false,
+    "had": false,
+    "refused": 0,
+    "locked": false,
+    "dragging": true
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "promptAtTheThing": "Click: pick up bottles (Crate of empty bottles)",
+   "afterADrag": null,
+   "promptAfterADrag": "Click: pick up bottles (Crate of empty bottles)",
+   "pickedUp": true,
+   "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
+   "thrown": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   },
+   "end": {
+    "mouse": {
+     "free": true,
+     "can": false,
+     "had": false,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    },
+    "asks": 0,
+    "unheard": [],
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "tune": "Tuning (` hides and shows this)"
+   },
+   "pageErrors": [],
+   "linesOfThePage": [],
+   "refuses": true
+  }
+ },
+ "checks": [
+  {
+   "check": "every page was played to the end of its list",
+   "ok": true,
+   "failed": []
+  },
+  {
+   "check": "allowed: the title has the keyboard's own lines; the click on Start takes the mouse; the page is not free, said no line and asked once",
+   "ok": true,
+   "title": {
+    "free": false,
+    "can": true,
+    "had": false,
+    "refused": 0,
+    "locked": false,
+    "dragging": false
+   },
+   "night": {
+    "free": false,
+    "can": true,
+    "had": true,
+    "refused": 0,
+    "locked": true,
+    "dragging": false
+   },
+   "asks": 1,
+   "help": "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight."
+  },
+  {
+   "check": "allowed: the mouse turns the view with no button held, to the right and down, and held down too, by the same angle a pixel; no line is said at a press",
+   "ok": true,
+   "noButton": {
+    "yaw": -0.0022,
+    "pitch": 0
+   },
+   "heldDown": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0.0022,
+     "pitch": 0.132
+    }
+   },
+   "said": ""
+  },
+  {
+   "check": "allowed: a click picks the thing up and the next one throws it; W walks, F and Tab switch",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "pickedUp": true,
+   "thrown": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "allowed: the mouse given back as Esc gives it back: the page is not free and nothing turns; a click on the view takes it again and it turns as before; the lines never named the drag",
+   "ok": true,
+   "givenBack": {
+    "mouse": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": false,
+     "dragging": false
+    },
+    "turnedWhileFree": 0,
+    "help": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ],
+    "takenAgain": true,
+    "mouseThen": {
+     "free": false,
+     "can": true,
+     "had": true,
+     "refused": 0,
+     "locked": true,
+     "dragging": false
+    },
+    "yaw": -0.0022,
+    "helpThen": [
+     "You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.",
+     "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+     "E: use, and hold E to fix (stand still; you can look away).  Click: pick up, then throw.  Tab: tablet.  1 to 9: cameras.",
+     "Grey-box stand-ins: nothing here is final."
+    ]
+   }
+  },
+  {
+   "check": "allowed: no error of the page, no promise failed unheard, no line of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": [],
+   "lines": []
+  },
+  {
+   "check": "frame: the click on Start starts the night and throws nothing; no promise failed unheard; no error of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": []
+  },
+  {
+   "check": "frame: the first title has the keyboard's own lines (the page has not been refused yet); in the night the page is free, and the help that the next title shows names the drag; the line of the settings stays",
+   "ok": true,
+   "title": "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "night": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "tune": "Tuning (` hides and shows this)",
+   "mouse": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 1,
+    "locked": false,
+    "dragging": false
+   },
+   "settings": [
+    "Settings",
+    "Settings"
+   ]
+  },
+  {
+   "check": "frame: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down, by the same angle a pixel as on the page that gives the mouse; let go, it turns nothing again",
+   "ok": true,
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "onAllowed": {
+    "yaw": -0.0022,
+    "pitch": -0.0022
+   }
+  },
+  {
+   "check": "frame: the first press on the view says the line",
+   "ok": true,
+   "said": "Hold the left mouse button and drag to look around."
+  },
+  {
+   "check": "frame: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "afterADrag": null,
+   "pickedUp": true,
+   "thrown": true,
+   "prompts": [
+    "Click: pick up bottles (Crate of empty bottles)",
+    "Click: throw bottles (Crate of empty bottles)"
+   ]
+  },
+  {
+   "check": "frame: W walks, F switches the flashlight, Tab the tablet",
+   "ok": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "frame: the page asked for the mouse twice at most (at the start and at the first press) and not again; the page wrote no line of its own (the browser's own lines about the mouse are told, and are no more than the askings)",
+   "ok": true,
+   "asks": 2,
+   "refused": 2,
+   "linesOfThePage": [
+    "error: Blocked pointer lock on an element because the element's frame is sandboxed and the 'allow-pointer-lock' permission is not set.",
+    "error: Blocked pointer lock on an element because the element's frame is sandboxed and the 'allow-pointer-lock' permission is not set."
+   ]
+  },
+  {
+   "check": "refused: the click on Start starts the night and throws nothing; no promise failed unheard; no error of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": []
+  },
+  {
+   "check": "refused: the first title has the keyboard's own lines (the page has not been refused yet); in the night the page is free, and the help that the next title shows names the drag; the line of the settings stays",
+   "ok": true,
+   "title": "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "night": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "tune": "Tuning (` hides and shows this)",
+   "mouse": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 1,
+    "locked": false,
+    "dragging": false
+   },
+   "settings": [
+    "Settings",
+    "Settings"
+   ]
+  },
+  {
+   "check": "refused: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down, by the same angle a pixel as on the page that gives the mouse; let go, it turns nothing again",
+   "ok": true,
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "onAllowed": {
+    "yaw": -0.0022,
+    "pitch": -0.0022
+   }
+  },
+  {
+   "check": "refused: the first press on the view says the line",
+   "ok": true,
+   "said": "Hold the left mouse button and drag to look around."
+  },
+  {
+   "check": "refused: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "afterADrag": null,
+   "pickedUp": true,
+   "thrown": true,
+   "prompts": [
+    "Click: pick up bottles (Crate of empty bottles)",
+    "Click: throw bottles (Crate of empty bottles)"
+   ]
+  },
+  {
+   "check": "refused: W walks, F switches the flashlight, Tab the tablet",
+   "ok": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "refused: the page asked for the mouse twice at most (at the start and at the first press) and not again; the page wrote no line of its own (the browser's own lines about the mouse are told, and are no more than the askings)",
+   "ok": true,
+   "asks": 2,
+   "refused": 2,
+   "linesOfThePage": []
+  },
+  {
+   "check": "throws: the click on Start starts the night and throws nothing; no promise failed unheard; no error of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": []
+  },
+  {
+   "check": "throws: the first title has the keyboard's own lines (the page has not been refused yet); in the night the page is free, and the help that the next title shows names the drag; the line of the settings stays",
+   "ok": true,
+   "title": "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "night": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "tune": "Tuning (` hides and shows this)",
+   "mouse": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 1,
+    "locked": false,
+    "dragging": false
+   },
+   "settings": [
+    "Settings",
+    "Settings"
+   ]
+  },
+  {
+   "check": "throws: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down, by the same angle a pixel as on the page that gives the mouse; let go, it turns nothing again",
+   "ok": true,
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "onAllowed": {
+    "yaw": -0.0022,
+    "pitch": -0.0022
+   }
+  },
+  {
+   "check": "throws: the first press on the view says the line",
+   "ok": true,
+   "said": "Hold the left mouse button and drag to look around."
+  },
+  {
+   "check": "throws: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "afterADrag": null,
+   "pickedUp": true,
+   "thrown": true,
+   "prompts": [
+    "Click: pick up bottles (Crate of empty bottles)",
+    "Click: throw bottles (Crate of empty bottles)"
+   ]
+  },
+  {
+   "check": "throws: W walks, F switches the flashlight, Tab the tablet",
+   "ok": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "throws: the page asked for the mouse twice at most (at the start and at the first press) and not again; the page wrote no line of its own (the browser's own lines about the mouse are told, and are no more than the askings)",
+   "ok": true,
+   "asks": 2,
+   "refused": 2,
+   "linesOfThePage": []
+  },
+  {
+   "check": "old: the click on Start starts the night and throws nothing; no promise failed unheard; no error of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": []
+  },
+  {
+   "check": "old: the first title has the keyboard's own lines (the page has not been refused yet); in the night the page is free, and the help that the next title shows names the drag; the line of the settings stays",
+   "ok": true,
+   "title": "Mouse: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "night": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "tune": "Tuning (` hides and shows this)",
+   "mouse": {
+    "free": true,
+    "can": true,
+    "had": false,
+    "refused": 1,
+    "locked": false,
+    "dragging": false
+   },
+   "settings": [
+    "Settings",
+    "Settings"
+   ]
+  },
+  {
+   "check": "old: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down, by the same angle a pixel as on the page that gives the mouse; let go, it turns nothing again",
+   "ok": true,
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "onAllowed": {
+    "yaw": -0.0022,
+    "pitch": -0.0022
+   }
+  },
+  {
+   "check": "old: the first press on the view says the line",
+   "ok": true,
+   "said": "Hold the left mouse button and drag to look around."
+  },
+  {
+   "check": "old: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "afterADrag": null,
+   "pickedUp": true,
+   "thrown": true,
+   "prompts": [
+    "Click: pick up bottles (Crate of empty bottles)",
+    "Click: throw bottles (Crate of empty bottles)"
+   ]
+  },
+  {
+   "check": "old: W walks, F switches the flashlight, Tab the tablet",
+   "ok": true,
+   "keys": {
+    "walked": 1.26,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "old: the page asked for the mouse twice at most (at the start and at the first press) and not again; the page wrote no line of its own (the browser's own lines about the mouse are told, and are no more than the askings)",
+   "ok": true,
+   "asks": 2,
+   "refused": 2,
+   "linesOfThePage": []
+  },
+  {
+   "check": "none: the click on Start starts the night and throws nothing; no promise failed unheard; no error of the page",
+   "ok": true,
+   "pageErrors": [],
+   "unheard": []
+  },
+  {
+   "check": "none: the first title names the drag already; in the night the page is free, and the help that the next title shows names the drag; the line of the settings stays",
+   "ok": true,
+   "title": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "night": "Drag with the left mouse button: look.  W A S D: walk.  Shift: run.  Ctrl: sneak.  C: crouch.  F: flashlight.",
+   "tune": "Tuning (` hides and shows this)",
+   "mouse": {
+    "free": true,
+    "can": false,
+    "had": false,
+    "refused": 0,
+    "locked": false,
+    "dragging": false
+   },
+   "settings": [
+    "Settings",
+    "Settings"
+   ]
+  },
+  {
+   "check": "none: the mouse moved with no button held turns nothing; held down and dragged it turns the view to the right and down, by the same angle a pixel as on the page that gives the mouse; let go, it turns nothing again",
+   "ok": true,
+   "noButton": {
+    "yaw": 0,
+    "pitch": 0
+   },
+   "dragged": {
+    "yaw": -0.0022,
+    "pitch": -0.0022,
+    "afterTheButtonCameUp": {
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   "onAllowed": {
+    "yaw": -0.0022,
+    "pitch": -0.0022
+   }
+  },
+  {
+   "check": "none: the first press on the view says the line",
+   "ok": true,
+   "said": "Hold the left mouse button and drag to look around."
+  },
+  {
+   "check": "none: at a thing that can be thrown a drag takes nothing, a click without a drag picks it up, the next one throws it",
+   "ok": true,
+   "thing": {
+    "code": "N3",
+    "name": "Crate of empty bottles",
+    "at": [
+     10.52,
+     8.82
+    ]
+   },
+   "afterADrag": null,
+   "pickedUp": true,
+   "thrown": true,
+   "prompts": [
+    "Click: pick up bottles (Crate of empty bottles)",
+    "Click: throw bottles (Crate of empty bottles)"
+   ]
+  },
+  {
+   "check": "none: W walks, F switches the flashlight, Tab the tablet",
+   "ok": true,
+   "keys": {
+    "walked": 1.83,
+    "flashlight": [
+     true,
+     false
+    ],
+    "tablet": [
+     false,
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "check": "none: the page asked for the mouse never; the page wrote no line of its own (the browser's own lines about the mouse are told, and are no more than the askings)",
+   "ok": true,
+   "asks": 0,
+   "refused": 0,
+   "linesOfThePage": []
+  }
+ ],
+ "pass": true
+}
