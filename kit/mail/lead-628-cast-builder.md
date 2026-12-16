@@ -1,0 +1,3 @@
+# Lead 628 to VR · Dec 16, 3:40 PM MT
+
+Summary, not a transcript. Lead 216, R402b. Sent the failed first line of the seated trial (99d56a9 + cbc65a5 + Play 75 + Storage restored by 83f118c, --only J4 --seat --head 1.2 --light left --tier quest --per 5 --tell). Hand travelled 125.65 degrees, wheel 120, time six seconds, light on 70/70 and the right words. One release had been counted by the time the game reported completion. In the next normal check, distinguish a break in contact during the fix from a release as the game clears a finished fault. No pass by removing the test. Keep R410 and xr-49 in order.
