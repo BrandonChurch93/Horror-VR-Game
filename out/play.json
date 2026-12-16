@@ -64137,944 +64137,6 @@
    "commit": "7a02dae"
   },
   {
-   "kind": "hidesee",
-   "id": "H10-3m",
-   "setting": "quest",
-   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H10",
-    "room": "corridor",
-    "hiddenPlayer": [
-     48.95,
-     12.5
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     56.95,
-     11.5
-    ],
-    "theViewLeavesTheSpotAt": [
-     49.74,
-     12.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 19,
-     "insideAt": 7,
-     "clock": {
-      "steps": 780,
-      "pictures": 53
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     48.75,
-     11.55
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H10",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       48.95,
-       12.5
-      ],
-      "viewYaw": -1.446,
-      "drawnAt": [
-       51.93,
-       12.13
-      ],
-      "drawn": true,
-      "itsRoom": "corridor",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 783,
-       "pictures": 92
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 145,
-       "share": 0.0045,
-       "meanDifferenceOfAll": 0.4,
-       "strongest12": 77.8,
-       "twelfth": 77.8,
-       "sixteenOrMore": 138,
-       "box": [
-        0.479,
-        0.43,
-        0.533,
-        0.533
-       ],
-       "meanDifference": 62.8,
-       "greatestDifference": 77.8,
-       "brightnessInFirst": 5.1,
-       "brightnessInSecond": 67.9
-      },
-      "itsBrightness": 5.1,
-      "behindIt": 67.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 785,
-        "meanDifference": 15.2,
-        "itsBrightness": 5.3,
-        "behindIt": 19,
-        "box": [
-         0.463,
-         0.215,
-         0.537,
-         0.844
-        ]
-       },
-       "moreThan8": {
-        "squares": 161,
-        "meanDifference": 57.5,
-        "itsBrightness": 5,
-        "behindIt": 62.4,
-        "box": [
-         0.471,
-         0.341,
-         0.533,
-         0.533
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0037,
-       "theGreenBars": 0.0001,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0029,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.0034
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H10-3m-quest.png",
-       "out/play/hidesee-H10-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 77.8,
-     "twelfth": 77.8,
-     "sixteenOrMore": 138,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H10-6m",
-   "setting": "quest",
-   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H10",
-    "room": "corridor",
-    "hiddenPlayer": [
-     48.95,
-     12.5
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     56.95,
-     11.5
-    ],
-    "theViewLeavesTheSpotAt": [
-     49.74,
-     12.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 19,
-     "insideAt": 7,
-     "clock": {
-      "steps": 780,
-      "pictures": 53
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     48.75,
-     11.55
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H10",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       48.95,
-       12.5
-      ],
-      "viewYaw": -1.446,
-      "drawnAt": [
-       54.9,
-       11.76
-      ],
-      "drawn": true,
-      "itsRoom": "corridor",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 70
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 95,
-       "share": 0.0029,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 77.7,
-       "twelfth": 77.7,
-       "sixteenOrMore": 90,
-       "box": [
-        0.483,
-        0.348,
-        0.521,
-        0.533
-       ],
-       "meanDifference": 59.3,
-       "greatestDifference": 77.8,
-       "brightnessInFirst": 10.4,
-       "brightnessInSecond": 67.7
-      },
-      "itsBrightness": 10.4,
-      "behindIt": 67.7,
-      "fainter": {
-       "moreThan2": {
-        "squares": 228,
-        "meanDifference": 27.7,
-        "itsBrightness": 8,
-        "behindIt": 33.7,
-        "box": [
-         0.479,
-         0.348,
-         0.521,
-         0.674
-        ]
-       },
-       "moreThan8": {
-        "squares": 110,
-        "meanDifference": 52.5,
-        "itsBrightness": 10,
-        "behindIt": 60.1,
-        "box": [
-         0.483,
-         0.348,
-         0.521,
-         0.541
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0053,
-       "theGreenBars": 0.0001,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0046,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.0054
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H10-6m-quest.png",
-       "out/play/hidesee-H10-6m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 77.7,
-     "twelfth": 77.7,
-     "sixteenOrMore": 90,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H10-lamplighter-3m",
-   "setting": "quest",
-   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H10",
-    "room": "corridor",
-    "hiddenPlayer": [
-     48.95,
-     12.5
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     56.95,
-     11.5
-    ],
-    "theViewLeavesTheSpotAt": [
-     49.74,
-     12.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 19,
-     "insideAt": 7,
-     "clock": {
-      "steps": 780,
-      "pictures": 53
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     48.75,
-     11.55
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H10",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       48.95,
-       12.5
-      ],
-      "viewYaw": -1.446,
-      "drawnAt": [
-       51.93,
-       12.13
-      ],
-      "drawn": true,
-      "itsRoom": "corridor",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 785,
-       "pictures": 118
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 191,
-       "share": 0.0059,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 162.2,
-       "twelfth": 141.5,
-       "sixteenOrMore": 88,
-       "box": [
-        0.475,
-        0.489,
-        0.554,
-        0.852
-       ],
-       "meanDifference": 33,
-       "greatestDifference": 164.7,
-       "brightnessInFirst": 37.6,
-       "brightnessInSecond": 23
-      },
-      "itsBrightness": 37.6,
-      "behindIt": 23,
-      "fainter": {
-       "moreThan2": {
-        "squares": 595,
-        "meanDifference": 16,
-        "itsBrightness": 23.4,
-        "behindIt": 13.5,
-        "box": [
-         0.467,
-         0.481,
-         0.554,
-         0.859
-        ]
-       },
-       "moreThan8": {
-        "squares": 423,
-        "meanDifference": 20.2,
-        "itsBrightness": 26.8,
-        "behindIt": 15.2,
-        "box": [
-         0.471,
-         0.481,
-         0.554,
-         0.852
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0268,
-       "theGreenBars": 0.0001,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0261,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.0255
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H10-lamplighter-3m-quest.png",
-       "out/play/hidesee-H10-lamplighter-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ],
-    "second": {
-     "strongest12": 162.2,
-     "twelfth": 141.5,
-     "sixteenOrMore": 88,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "b35e903"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H10-listener-3m",
-   "setting": "quest",
-   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H10",
-    "room": "corridor",
-    "hiddenPlayer": [
-     48.95,
-     12.5
-    ],
-    "middleOfTheView": "the look point",
-    "towards": [
-     56.95,
-     11.5
-    ],
-    "theViewLeavesTheSpotAt": [
-     49.74,
-     12.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 19,
-     "insideAt": 7,
-     "clock": {
-      "steps": 780,
-      "pictures": 53
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       54.9,
-       11.76
-      ],
-      "room": "corridor"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "room": "corridor"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     48.75,
-     11.55
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 6,
-     "got": {
-      "t": 7,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       51.93,
-       12.13
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H10",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       48.95,
-       12.5
-      ],
-      "viewYaw": -1.446,
-      "drawnAt": [
-       51.93,
-       12.13
-      ],
-      "drawn": true,
-      "itsRoom": "corridor",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 787,
-       "pictures": 145
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 222,
-       "share": 0.0069,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 85.2,
-       "twelfth": 80.2,
-       "sixteenOrMore": 141,
-       "box": [
-        0.458,
-        0.652,
-        0.546,
-        0.822
-       ],
-       "meanDifference": 31.9,
-       "greatestDifference": 90.2,
-       "brightnessInFirst": 38.8,
-       "brightnessInSecond": 6.9
-      },
-      "itsBrightness": 38.8,
-      "behindIt": 6.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 398,
-        "meanDifference": 21.1,
-        "itsBrightness": 27.6,
-        "behindIt": 6.6,
-        "box": [
-         0.45,
-         0.644,
-         0.55,
-         0.874
-        ]
-       },
-       "moreThan8": {
-        "squares": 317,
-        "meanDifference": 25.3,
-        "itsBrightness": 32.2,
-        "behindIt": 6.9,
-        "box": [
-         0.454,
-         0.652,
-         0.546,
-         0.844
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.0164,
-       "theGreenBars": 0.0001,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.0156,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.0164
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H10-listener-3m-quest.png",
-       "out/play/hidesee-H10-listener-3m-without-quest.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m"
-    ],
-    "second": {
-     "strongest12": 85.2,
-     "twelfth": 80.2,
-     "sixteenOrMore": 141,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "b35e903"
-  },
-  {
    "kind": "hides",
    "id": "H8",
    "setting": "desktop",
@@ -170624,6 +169686,944 @@
   },
   {
    "kind": "hidesee",
+   "id": "H10-3m",
+   "setting": "quest",
+   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H10",
+    "room": "corridor",
+    "hiddenPlayer": [
+     48.95,
+     12.5
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     56.95,
+     11.5
+    ],
+    "theViewLeavesTheSpotAt": [
+     49.74,
+     12.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     48.75,
+     11.55
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H10",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       48.95,
+       12.5
+      ],
+      "viewYaw": -1.446,
+      "drawnAt": [
+       51.93,
+       12.13
+      ],
+      "drawn": true,
+      "itsRoom": "corridor",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 783,
+       "pictures": 102
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 360,
+       "share": 0.0111,
+       "meanDifferenceOfAll": 0.5,
+       "strongest12": 77.8,
+       "twelfth": 77.8,
+       "sixteenOrMore": 333,
+       "box": [
+        0.467,
+        0.407,
+        0.533,
+        0.852
+       ],
+       "meanDifference": 39.4,
+       "greatestDifference": 77.8,
+       "brightnessInFirst": 4.7,
+       "brightnessInSecond": 44.1
+      },
+      "itsBrightness": 4.7,
+      "behindIt": 44.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 920,
+        "meanDifference": 18.9,
+        "itsBrightness": 7.2,
+        "behindIt": 25.6,
+        "box": [
+         0.463,
+         0.215,
+         0.537,
+         0.859
+        ]
+       },
+       "moreThan8": {
+        "squares": 450,
+        "meanDifference": 33.4,
+        "itsBrightness": 5.3,
+        "behindIt": 38.7,
+        "box": [
+         0.463,
+         0.341,
+         0.533,
+         0.859
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1065,
+       "theGreenBars": 0.0001,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1057,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1107
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H10-3m-quest.png",
+       "out/play/hidesee-H10-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 77.8,
+     "twelfth": 77.8,
+     "sixteenOrMore": 333,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H10-6m",
+   "setting": "quest",
+   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H10",
+    "room": "corridor",
+    "hiddenPlayer": [
+     48.95,
+     12.5
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     56.95,
+     11.5
+    ],
+    "theViewLeavesTheSpotAt": [
+     49.74,
+     12.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     48.75,
+     11.55
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H10",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       48.95,
+       12.5
+      ],
+      "viewYaw": -1.446,
+      "drawnAt": [
+       54.9,
+       11.76
+      ],
+      "drawn": true,
+      "itsRoom": "corridor",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 80
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 122,
+       "share": 0.0038,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 77.7,
+       "twelfth": 77.7,
+       "sixteenOrMore": 104,
+       "box": [
+        0.483,
+        0.348,
+        0.521,
+        0.674
+       ],
+       "meanDifference": 49.9,
+       "greatestDifference": 77.8,
+       "brightnessInFirst": 9.4,
+       "brightnessInSecond": 57.8
+      },
+      "itsBrightness": 9.4,
+      "behindIt": 57.8,
+      "fainter": {
+       "moreThan2": {
+        "squares": 254,
+        "meanDifference": 26.9,
+        "itsBrightness": 8.7,
+        "behindIt": 34.3,
+        "box": [
+         0.479,
+         0.348,
+         0.521,
+         0.681
+        ]
+       },
+       "moreThan8": {
+        "squares": 148,
+        "meanDifference": 42.9,
+        "itsBrightness": 9.5,
+        "behindIt": 50.7,
+        "box": [
+         0.483,
+         0.348,
+         0.521,
+         0.681
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1151,
+       "theGreenBars": 0.0001,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1143,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1196
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H10-6m-quest.png",
+       "out/play/hidesee-H10-6m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 77.7,
+     "twelfth": 77.7,
+     "sixteenOrMore": 104,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H10-lamplighter-3m",
+   "setting": "quest",
+   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H10",
+    "room": "corridor",
+    "hiddenPlayer": [
+     48.95,
+     12.5
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     56.95,
+     11.5
+    ],
+    "theViewLeavesTheSpotAt": [
+     49.74,
+     12.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     48.75,
+     11.55
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H10",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       48.95,
+       12.5
+      ],
+      "viewYaw": -1.446,
+      "drawnAt": [
+       51.93,
+       12.13
+      ],
+      "drawn": true,
+      "itsRoom": "corridor",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 785,
+       "pictures": 128
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 149,
+       "share": 0.0046,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 151.9,
+       "twelfth": 130,
+       "sixteenOrMore": 72,
+       "box": [
+        0.471,
+        0.489,
+        0.554,
+        0.807
+       ],
+       "meanDifference": 37,
+       "greatestDifference": 156.7,
+       "brightnessInFirst": 41.6,
+       "brightnessInSecond": 37.6
+      },
+      "itsBrightness": 41.6,
+      "behindIt": 37.6,
+      "fainter": {
+       "moreThan2": {
+        "squares": 531,
+        "meanDifference": 15.3,
+        "itsBrightness": 26.4,
+        "behindIt": 26.9,
+        "box": [
+         0.467,
+         0.481,
+         0.554,
+         0.837
+        ]
+       },
+       "moreThan8": {
+        "squares": 281,
+        "meanDifference": 24.2,
+        "itsBrightness": 32.1,
+        "behindIt": 31.3,
+        "box": [
+         0.471,
+         0.481,
+         0.554,
+         0.822
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1303,
+       "theGreenBars": 0.0001,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1295,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1346
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H10-lamplighter-3m-quest.png",
+       "out/play/hidesee-H10-lamplighter-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ],
+    "second": {
+     "strongest12": 151.9,
+     "twelfth": 130,
+     "sixteenOrMore": 72,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H10-listener-3m",
+   "setting": "quest",
+   "what": "H10, Riser cupboard (Shut in, corridor): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H10",
+    "room": "corridor",
+    "hiddenPlayer": [
+     48.95,
+     12.5
+    ],
+    "middleOfTheView": "the look point",
+    "towards": [
+     56.95,
+     11.5
+    ],
+    "theViewLeavesTheSpotAt": [
+     49.74,
+     12.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 19,
+     "insideAt": 7,
+     "clock": {
+      "steps": 780,
+      "pictures": 63
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       54.9,
+       11.76
+      ],
+      "room": "corridor"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "room": "corridor"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     48.75,
+     11.55
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Riser cupboard)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 6,
+     "got": {
+      "t": 7,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       51.93,
+       12.13
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H10",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       48.95,
+       12.5
+      ],
+      "viewYaw": -1.446,
+      "drawnAt": [
+       51.93,
+       12.13
+      ],
+      "drawn": true,
+      "itsRoom": "corridor",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 787,
+       "pictures": 155
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 209,
+       "share": 0.0065,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 61.6,
+       "twelfth": 57.4,
+       "sixteenOrMore": 133,
+       "box": [
+        0.458,
+        0.659,
+        0.546,
+        0.837
+       ],
+       "meanDifference": 23.8,
+       "greatestDifference": 67.7,
+       "brightnessInFirst": 35,
+       "brightnessInSecond": 31.7
+      },
+      "itsBrightness": 35,
+      "behindIt": 31.7,
+      "fainter": {
+       "moreThan2": {
+        "squares": 392,
+        "meanDifference": 16,
+        "itsBrightness": 29,
+        "behindIt": 29.3,
+        "box": [
+         0.454,
+         0.644,
+         0.55,
+         0.867
+        ]
+       },
+       "moreThan8": {
+        "squares": 291,
+        "meanDifference": 19.9,
+        "itsBrightness": 31.8,
+        "behindIt": 31,
+        "box": [
+         0.458,
+         0.652,
+         0.546,
+         0.844
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.116,
+       "theGreenBars": 0.0001,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1153,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1213
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H10-listener-3m-quest.png",
+       "out/play/hidesee-H10-listener-3m-without-quest.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m"
+    ],
+    "second": {
+     "strongest12": 61.6,
+     "twelfth": 57.4,
+     "sixteenOrMore": 133,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
    "id": "errors",
    "setting": "quest",
    "what": "no page errors in the nights of this kind",
@@ -171559,8 +171559,8 @@
    "look": "full, 960 by 540",
    "nights": [
     {
-     "seed": 1,
-     "spot": "H9"
+     "seed": 0,
+     "spot": "H10"
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (12 s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead's rule for the rough pass (Dec 12) the first is cured now and the second is recorded.",
