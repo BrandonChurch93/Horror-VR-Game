@@ -66,6 +66,10 @@ const PARTS = [
   { id: 'J3-reset', job: 'J3', prop: 'climate_reset', name: 'the reset of the control box' },
   { id: 'J3-dial', job: 'J3', prop: 'climate_dial', name: 'the dial of the control box' },
 ];
+// the middle of a part's own box of the game's data in the world: the box's middle turned about the upright by the place's rot
+// (three.js, a turn about y: x' = x cos + z sin, z' = z cos - x sin) and moved to the place
+const boxMiddle = (box, at) => { const c = [0, 1, 2].map((k) => (box[0][k] + box[1][k]) / 2), th = (at.rot ?? 0) * Math.PI / 180;
+  return { ...at, x: round(at.x + c[0] * Math.cos(th) + c[2] * Math.sin(th), 3), y: round(at.y + c[1], 3), z: round(at.z + c[2] * Math.cos(th) - c[0] * Math.sin(th), 3) }; };
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
   const f = (0, eval)('(' + src + ')'), F = window.__frames; let n = 0; F.inc = inc;
@@ -242,9 +246,15 @@ export async function run(ctx, opt = {}) {
         const ux = J.x - J.wx, uz = J.y - J.wy, ul = Math.hypot(ux, uz);
         const light = async (on) => { let n = await P.night(), taps = 0; while (n.player.flashlight !== on && taps < 3) { await P.tap('KeyF'); await C.on(0.25); await C.on(0.25); taps++; n = await P.night(); } return n.player.flashlight === on; };
         const pair = async (p, at, lit, name) => {
-          const B = props[p.prop].place.find((q) => q.code === code), bodyName = `${p.prop}@${code}`;
+          const B0 = props[p.prop].place.find((q) => q.code === code), bodyName = `${p.prop}@${code}`;
+          // `--aim box` with `--to file` (a look, never a line of the record; added Dec 16 for the handset of J2, whose own box
+          // lies 0.25 m from its place's origin): the 1 m and the eyes go by the middle of the part's own box of the game's data
+          // (data/props.json: `box`, turned about the upright by the place's `rot` as src/world/props.js turns the body), not by
+          // the place's origin. The rows of the record keep the place's origin, as every part's rows before.
+          const B = opt.aim === 'box' ? boxMiddle(props[p.prop].box, B0) : B0;
           const stand = at === '1m' ? [round(B.x + ux / ul, 3), round(B.z + uz / ul, 3)] : [J.x, J.y];
           const A = { stand, free: isFree(stand[0], stand[1]), room: roomAt(stand[0], stand[1]) };
+          if (opt.aim === 'box') A.theEyesAndThe1mGoBy = { what: "the middle of the part's own box of the game's data, not the place's origin (a look)", theMiddleOfTheBox: [B.x, B.y, B.z], thePlacesOrigin: [B0.x, B0.y, B0.z] };
           A.put = await P.G(([x, z, fx, fz, fy]) => window.__game.put(x, z, fx, fz, fy), [stand[0], stand[1], B.x, B.z, B.y]); await C.on(0.02);
           const was = await body(P, bodyName);
           A.inTheScene = !!was.inTheScene;
