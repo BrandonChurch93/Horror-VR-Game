@@ -1,6 +1,6 @@
 {
  "air": {
-  "bytes": 16157,
+  "bytes": 16160,
   "cells": [
    12,
    4,
@@ -12,8 +12,8 @@
    0
   ],
   "one": "rooms/workshop_air.exr",
-  "room_sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
-  "sha256": "dc774b40f4ebb26815dd28f325c1e3037ed9a5f6009dc2307109991de2dfe480",
+  "room_sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
+  "sha256": "445faee2265145dd65e0372e33d3cb405d9a7ec3dd3a07510789b2aa5577b736",
   "size": [
    12,
    4.13333,
@@ -29,7 +29,7 @@
   "work_sheeted",
   "work_table"
  ],
- "bytes": 167776,
+ "bytes": 168636,
  "cover": 0.3,
  "file": "rooms/workshop.glb",
  "lamps": [
@@ -66,11 +66,11 @@
   }
  ],
  "light": {
-  "bytes": 863647,
+  "bytes": 865785,
   "one": "rooms/workshop_light.exr",
-  "room_sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
+  "room_sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
   "samples": 64,
-  "sha256": "6b357df0d3f1631c5e295a2345978255f30d34e71e789262fb7f795b4d9b48e8",
+  "sha256": "1474fb5689bc47a8eef354b818d725032f045ea39cc662e0659d9d65467e74d9",
   "size": 512
  },
  "own": {
@@ -84,6 +84,48 @@
   "work_figure",
   "work_sheeted",
   "work_table"
+ ],
+ "own_things": [
+  {
+   "code": "J3",
+   "face": [
+    0,
+    1
+   ],
+   "move": [
+    {
+     "axis": "z",
+     "body": "climate_reset",
+     "from": 0.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.03
+     ],
+     "kind": "slide",
+     "share": 3,
+     "to": -0.01
+    },
+    {
+     "axis": "z",
+     "body": "climate_dial",
+     "from": -90.0,
+     "grip": [
+      0.0,
+      0.0,
+      0.03
+     ],
+     "kind": "turn",
+     "share": 2,
+     "to": 0.0
+    }
+   ],
+   "tell": [
+    40.2,
+    1.37,
+    0.32
+   ]
+  }
  ],
  "parts": [
   "floor",
@@ -103,7 +145,7 @@
   "tool": "Blender 4.5.3 LTS"
  },
  "rough": true,
- "sha256": "e49874488d23eadc6d87d5d97dcdc2889044f115f15fc8846b09146323dcfa74",
+ "sha256": "6dbf544c5ac8109081eb27293de62ba9c0e2c69fcff530c4c5e9a6cb6c226e03",
  "shape": {
   "box": [
    30.15,
