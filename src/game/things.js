@@ -5,6 +5,7 @@ import STATUES from '../../data/statues.json';
 import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copies.js';
 import { showProp, propBody } from '../world/props.js';
 import { showShape, shapes } from '../world/rooms.js';
+import { RULES_DT } from '../core/time.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -518,8 +519,14 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // shows it and poses it from the work on the fault:
   //   turn, slide   at `from` while the fault is on and nothing is done, at `to` when it is fixed and while it is not on; between
   //                 the two as far as the work on the fault has come (the rules' own seconds, night.jobs: prog of secs). The work
-  //                 is the rules' and goes on in quarter seconds; the part follows it at the pace of the work itself, so it does
-  //                 not move in jerks, and falls back to `from` in stage.move.trip seconds when the fault starts.
+  //                 is the rules' and goes on in quarter seconds; a part moves with it, not in those steps and not behind them
+  //                 (mail 491 of Dec 15): it starts with the step that counts the first quarter second, goes evenly through
+  //                 each quarter second that is counted (session.work: a picture between two steps of the rules has the work
+  //                 between the two counts), and is at `to` with the step that has the fault fixed. So the way is gone in the
+  //                 fix's seconds less one step of the rules, and a part that is let go stands at the count over that length:
+  //                 where the work left it, up to a twentieth of the way further than the count's own share of a 5 s fix, and
+  //                 it goes on from there with no jump when the work is taken up again. It falls back to `from` in
+  //                 stage.move.trip seconds when the fault starts. Whose turn it is (inTurn) is told by the count itself.
   //                 Two kinds and no other (mail 303 of Dec 14): a button that is pressed is a slide.
   // A picture only: no rule reads a part, and the fix is the rules' as before. grips() tells where the hand takes each part, in
   // the world (map metres, y up), as it is posed in this picture: the grip is given in the part's own space with the part at
@@ -553,19 +560,26 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     if (b.parent) { b.parent.updateWorldMatrix(true, false); _mg.applyMatrix4(b.parent.matrixWorld); }
     m.out.at[0] = _mg.x; m.out.at[1] = _mg.y; m.out.at[2] = _mg.z; m.out.value = v; m.out.progress = k;
   }
-  // night: the rules' night, or null before one (every part at `to`: nothing is broken). now: the game's own seconds
-  function moveParts(night, now) {
+  // s: the session, or null before a night (every part at `to`: nothing is broken). now: the game's own seconds. alpha: how far
+  // the picture is through the current body step (none: the count as it stands)
+  function moveParts(s, now, alpha) {
     if (!moved.length) return;
+    const night = s?.night ?? null;
     const jump = night !== moveNight || moveT === null || now === undefined || now < moveT, dt = jump ? 0 : now - moveT;
     if (now !== undefined) { moveT = now; moveNight = night; }
     for (const m of moved) {
-      const j = night?.jobs.find((q) => q.code === m.code && q.fixedAt < 0), work = j ? Math.min(1, j.prog / j.secs) : 1;
+      const j = night?.jobs.find((q) => q.code === m.code && q.fixedAt < 0), count = j ? Math.min(1, j.prog / j.secs) : 1;
+      // the work as this picture has it, 0 to 1 (see the head of this part): the way is gone in the fix's seconds less one step
+      const way = j ? j.secs - RULES_DT : 0, work = !j ? 1 : way > 0 ? Math.min(1, s.work(j, alpha) / way) : j.prog > 0 ? 1 : 0;
+      m.out.inTurn = !!j && count >= m.lo && count < m.hi;    // R369: the count of the broken fault is in this part's share now
       // a part that goes back by itself (a button, a key) is in only while the hand is at the work and the work is in its share
-      m.out.inTurn = !!j && work >= m.lo && work < m.hi;      // R369: the count of the broken fault is in this part's share now
       const in_ = !m.back || (!!j && night.P.fixing === j.idx && work < m.hi);
       const want = in_ ? Math.max(0, Math.min(1, (work - m.lo) / (m.hi - m.lo))) : 0;
-      const rate = m.back || want < (m.k ?? want) ? 1 / MV.trip : 1 / ((j?.secs ?? MV.trip) * (m.hi - m.lo));
-      pose(m, m.k === null || jump ? want : m.k + Math.max(-rate * dt, Math.min(rate * dt, want - m.k)));
+      // A part that stays where the work leaves it is where the work of the picture is: that goes on evenly by itself, so
+      // nothing is smoothed. Any other way takes stage.move.trip for the whole way: a part falls back when the fault starts,
+      // and a part that goes back by itself goes in and comes out.
+      const most = dt / MV.trip;
+      pose(m, m.k === null || jump || (!m.back && want >= m.k) ? want : m.k + Math.max(-most, Math.min(most, want - m.k)));
     }
   }
   const grips = () => moved.filter((m) => m.body).map((m) => m.out);
@@ -628,8 +642,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
 
   // The state of the night onto the stand-ins. s: the session; t: seconds of the night; drop: 0 to 1, how far the chain has fallen.
   // walkers: [{ id, x, z }], everybody who walks now (the player and the creatures that are awake): for the leaves of the fire doors. now: the game's own seconds, for their swing.
+  // alpha: how far this picture is through the current body step, for the parts a fix moves (none: the count as it stands).
   // A box is written again only when what it shows has changed.
-  function show(s, t, drop = 0, walkers = [], now = undefined) {
+  function show(s, t, drop = 0, walkers = [], now = undefined, alpha = undefined) {
     const night = s.night, F = night.F, R = s.R;
     const blink = (t * 2) % 1 < 0.5;
     for (const w of switches) { const r = R[w.room], on = night.roomLitEff(r), rest = !night.roomLit[r] && t < night.coolUntil[r], col = on ? '#fff2c0' : F.dark ? '#301010' : rest ? '#ff8a20' : '#3dff7a'; if (w.was !== col) { w.was = col; B.tint(w.dot, col); } }
@@ -648,7 +663,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     hides.forEach((h, i) => { const open = night.hideOpen[i] === 1, inside = b.phase === 'hidden' && b.hidden === i; if (h.open !== open || h.inside !== inside) { h.open = open; h.inside = inside; h.set(open, inside); } });
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
-    moveParts(night, now);
+    moveParts(s, now, alpha);
     tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);
     let wrote = false;
