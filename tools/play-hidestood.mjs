@@ -69,6 +69,24 @@ const THEM = [
   { id: 'listener', name: 'the Listener', tag: '-listener' },
 ];
 
+// A place at 6 m chosen by hand, for a spot whose place by the rule below stands behind the wall beside a doorway (the lead's
+// mail 487 of Dec 15, 2026, 6:16 PM MT, piece 487-1: "a place 6 m from the eye on free floor that the doorway shows whole";
+// the rule itself is kept for every other spot). H22, the Office locker: the rule's place, 40 degrees left of the middle at
+// 17.34, 34.9 in the Sculpture court, shows a strip of the stand-in 2 squares wide at the left edge of doorway D20. Chosen by
+// the picture, not by the map (the map's free floor is for walking and does not say what is seen): the Statue was stood 6 m off
+// at 24 to 40 degrees left by twos (a look, `--at`, desktop setting, game of build 8e52e6b) and its box read, the squares that
+// differ by more than 2 of 255 from the same instant without it. The opening lies from 0.212 to 0.313 of the picture across
+// (the box stops there at 36 to 40 and at 26 to 30 degrees). Only at 32 and at 34 degrees left does the box touch neither edge
+// and have its full width, 0.050 of the picture; of the two, 32 lies nearer the middle of the opening (its box 0.246 to 0.296,
+// the opening's middle 0.2625). The floor there is free by the map (isFree). The straight walk from the spot's way out to it is
+// not clear (the wall), which the rule asks of its own places and is not asked of this one. All three stand-ins are stood at
+// such a place, whatever the Statue's answer there. `old`: the rule's place and the last numbers measured there, kept in the row.
+const SIX = { H22: { degrees: -32,
+  how: 'chosen by hand (the lead\'s mail 487 of Dec 15, 2026, piece 487-1): 6 m from the eye, 32 degrees left of the middle of the view, on free floor by the map; of the places looked at from 24 to 40 degrees left by twos (desktop setting, game of build 8e52e6b), the stand-in\'s box touches neither edge of the opening of doorway D20 (0.212 and 0.313 of the picture across) and has its full width (0.050) at 32 and 34 only, and 32 lies nearer the middle of the opening',
+  old: { place: [17.34, 34.9], degreesFromTheMiddle: -40, why: 'the place by the tool\'s rule (the first of 0, 5, -5, 10 ... degrees with free floor and a clear straight walk from the spot\'s way out): the wall beside doorway D20 covers the stand-in but for a strip at the left edge of the opening (0.212 to 0.221 of the picture across)',
+    desktop: { game: 'build 624d9f7', statue: 'FAIL: 1 square over 12, greatest difference 12', lamp: 'PASS: 13 squares by 79.7', listener: 'FAIL: 3 squares by 15.1, greatest difference 15.9' },
+    quest: { game: 'build 8e52e6b', statue: 'FAIL: 9 squares by 12.8, greatest difference 13.1', lamp: 'PASS: 13 squares by 74.1', listener: 'FAIL: 3 squares by 19, greatest difference 21.4' } } } };
+
 // where a creature can be stood in the view of the spot `m` (data/map.json), from the map alone
 export function placesFor(m, posts = [], given = null) {
   const look = Array.isArray(m.look) ? m.look : [m.ex, m.ey];
@@ -90,7 +108,10 @@ export function placesFor(m, posts = [], given = null) {
   if (given) return { middle: Array.isArray(m.look) ? 'the look point' : 'the way out', look: look.map((v) => round(v)), leaves: org ? org.map((v) => round(v)) : null,
     places: given.map(([d, deg]) => ({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)), key: `${d}m@${deg}`, given: true, clearWalk: ok(at(deg, d)), ...(behind(deg, d) ? { behindAPost: true } : {}) })).filter((p) => isFree(p.place[0], p.place[1])) };
   const out = [];
-  for (const d of AT) { const deg = DEGS.find((g) => ok(at(g, d)) && !behind(g, d)); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)) }); }
+  for (const d of AT) {
+    const six = d === 6 ? SIX[m.code] : null;                                 // a place at 6 m chosen by hand: see SIX
+    if (six && isFree(...at(six.degrees, 6))) { out.push({ metres: 6, degrees: six.degrees, place: at(six.degrees, 6).map((v) => round(v)), byHand: true, ...(behind(six.degrees, 6) ? { behindAPost: true } : {}) }); continue; }
+    const deg = DEGS.find((g) => ok(at(g, d)) && !behind(g, d)); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)) }); }
   if (!out.length) { const n = far(true); if (n) out.push(n); }
   if (!out.length) for (const d of AT) { const deg = DEGS.find((g) => ok(at(g, d))); if (deg !== undefined) out.push({ metres: d, degrees: deg, place: at(deg, d).map((v) => round(v)), behindAPost: true }); }
   if (!out.length) { const n = far(false); if (n) out.push(n); }
@@ -131,7 +152,7 @@ export async function runStood(ctx, opt = {}) {
 
   for (const h of LIST) {
     const m = map.hides.find((q) => q.code === h.code); let V = placesFor(m, [], GIVEN);
-    const placesOf = (V) => V.places.map((p) => ({ metres: p.metres, degreesFromTheMiddle: p.degrees, place: p.place, room: roomAt(p.place[0], p.place[1]), ...(p.nearerThan3 ? { nearerThan3: true } : {}), ...(p.behindAPost ? { behindAPost: true } : {}), ...(p.given ? { givenByHand: true, clearWalkFromWhereTheViewLeavesTheSpot: p.clearWalk } : {}) }));
+    const placesOf = (V) => V.places.map((p) => ({ metres: p.metres, degreesFromTheMiddle: p.degrees, place: p.place, room: roomAt(p.place[0], p.place[1]), ...(p.nearerThan3 ? { nearerThan3: true } : {}), ...(p.behindAPost ? { behindAPost: true } : {}), ...(p.byHand ? { chosenByHand: true } : {}), ...(p.given ? { givenByHand: true, clearWalkFromWhereTheViewLeavesTheSpot: p.clearWalk } : {}) }));
     const base = { stoodBy: 'window.__game.stand', spot: h.code, room: h.room, hiddenPlayer: [round(m.x), round(m.y)], middleOfTheView: V.middle, towards: V.look, theViewLeavesTheSpotAt: V.leaves,
       places: placesOf(V), ...(LEANS[h.code] ? { leansOn: LEANS[h.code] } : {}) };
     if (!V.places.length) {
@@ -188,12 +209,13 @@ export async function runStood(ctx, opt = {}) {
           // stand-in can fail where the Statue's passes); at the place at 6 m only where the Statue cannot be made out at one
           // of its places (the ruling of Dec 12, 8:17 AM MT, kept for that place).
           const near = V.places.reduce((x, y) => (y.metres < x.metres ? y : x));
-          const PL = C.id === 'statue' || res.statue?.result === 'FAIL' ? V.places : [near];
+          const PL = C.id === 'statue' || res.statue?.result === 'FAIL' || V.places.some((p) => p.byHand) ? V.places : [near];   // (a place by hand: all three, see SIX)
           const ID = C.id, code = h.code + C.tag;
           const o = { ...base, creature: ID, seed, wayIn: [round(g.node[0]), round(g.node[1])], flashlightOff: off, promptAtTheWayIn: prompt, gotIn: inn, at: {} };
           let why = null;
           for (const pl of PL) {
-            const key = pl.key ?? pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place, behindAPost: !!pl.behindAPost });
+            const key = pl.key ?? pl.metres + 'm', A = (o.at[key] = { wanted: pl.metres, degreesFromTheMiddle: pl.degrees, place: pl.place, behindAPost: !!pl.behindAPost,
+              ...(pl.byHand ? { thePlace: SIX[h.code].how, theOldPlace: { place: SIX[h.code].old.place, degreesFromTheMiddle: SIX[h.code].old.degreesFromTheMiddle, why: SIX[h.code].old.why, lastMeasuredThere: SIX[h.code].old[SETTING]?.[ID] ?? null, onTheGameOf: SIX[h.code].old[SETTING]?.game ?? null } } : {}) });
             A.stood = await P.G(([id, x, z, fx, fz]) => window.__game.stand(id, x, z, fx, fz), [ID, pl.place[0], pl.place[1], m.x, m.y]);
             if (A.stood !== true) { why = `the game did not stand ${C.name} (stand gave ${JSON.stringify(A.stood)})`; break; }
             await F.on(BODY); await F.wait(2);
@@ -241,7 +263,7 @@ export async function runStood(ctx, opt = {}) {
       const keys = Object.keys(r.o.at).sort((x, y) => r.o.at[x].wanted - r.o.at[y].wanted);
       if (!keys.length) { skip(r.code + '-3m', whatOf(h, C), r.why ?? 'no place was tried'); L.lines[L.lines.length - 1].measured = r.o; continue; }
       keys.forEach((key, i) => {
-        const A = r.o.at[key], id = r.code + (GIVEN ? '-at-' + key : i === 0 ? '-3m' : '-' + key), what = GIVEN ? whatOf(h, C, A.wanted) + ` (a look, not a line of the rule: a place given by hand, ${A.degreesFromTheMiddle} degrees from the middle of the view)` : whatOf(h, C, A.wanted, i > 0, V.places.length === 1), o = { ...r.o, at: { [key]: A }, placesTriedInThisNight: keys, ...(A.differs ? { second: second(A) } : {}) };
+        const A = r.o.at[key], id = r.code + (GIVEN ? '-at-' + key : i === 0 ? '-3m' : '-' + key), what = GIVEN ? whatOf(h, C, A.wanted) + ` (a look, not a line of the rule: a place given by hand, ${A.degreesFromTheMiddle} degrees from the middle of the view)` : whatOf(h, C, A.wanted, i > 0, V.places.length === 1) + (A.thePlace ? ' (at a place chosen by hand that the doorway shows whole; the place by the rule stands behind the wall beside the doorway)' : ''), o = { ...r.o, at: { [key]: A }, placesTriedInThisNight: keys, ...(A.differs ? { second: second(A) } : {}) };
         if (A.differs && A.fair) return line(id, what, A.madeOut === true, o);
         skip(id, what, !A.differs ? (r.why ?? 'no picture was taken at this place') : `not a fair pair: ${JSON.stringify({ metres: A.metresFromThePlayer, degreesOff: A.degreesOffTheMiddleOfTheView, fromWhereItWasStood: A.metresFromWhereItWasStood, hiddenIn: A.hiddenIn, flashlight: A.flashlight, roomLit: A.roomLit, itsRoomLit: A.itsRoomLit, effects: A.effects, faultsBroken: A.faultsBroken, over: A.over, partsLeftOut: A.partsLeftOut, drawn: A.drawn, theRulesHaveItAwake: A.theRulesHaveItAwake, behindAPostOfTheSpotsOwnFrame: A.behindAPost })}`);
         L.lines[L.lines.length - 1].measured = o;
