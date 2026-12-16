@@ -125,9 +125,12 @@ const seed = a.seed !== undefined ? Number(a.seed) : await seedOf();
 record.seed = seed;
 
 const site = await serve({ dist: !!a.dist }), browser = await launch();
+let anew = 0;
 try {
   const { page, errors } = await openGame(browser, site.url, { mode: 'live', seed, ...(a.tier ? { tier: a.tier } : {}) }, size);
   const P = await playing(page), { G } = P;
+  // told with an error, to find its cause: how often the page was loaded anew after the check opened it (it should never be)
+  page.on('framenavigated', (f) => { if (f === page.mainFrame()) anew++; });
   const until = async (fn, arg, seconds = 20) => (await P.within(fn, arg, seconds)).ok;
   for (const [p, v] of SETS) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
   const page0 = await G(() => window.__game.own());
@@ -145,11 +148,20 @@ try {
   // between them (rate: of the whole way a second; one body step more for the part of a step a picture is drawn at). The test
   // browser draws few pictures a second, so a step from one picture to the next is as large as the time between them.
   const watch = () => G(() => {
-    const w = window.__watch = { rows: [], on: true };
-    const tick = () => { if (!w.on) return; const g = window.__mine(); if (g[0] && w.rows.length < 4000) w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]); requestAnimationFrame(tick); };
+    const w = window.__watch = { rows: [], work: [], on: true };
+    const tick = () => {
+      if (!w.on) return; const g = window.__mine();
+      if (g[0] && w.rows.length < 4000) {
+        w.rows.push([window.__game.clock().steps, ...g.map((q) => q.progress)]);
+        // beside each row: how far the fix of this fault has come (0 to 1) and whether a hand is at it, at that picture
+        const n = window.__game.night(), f = n?.faults.find((q) => q.code === g[0].code); w.work.push(f ? [f.worked / f.secs, n.player.fixing === f.code] : [null, false]);
+      }
+      requestAnimationFrame(tick);
+    };
     tick(); return true;
   });
   const watched = () => G(() => { const w = window.__watch; w.on = false; return w.rows; });
+  const workOf = () => G(() => window.__watch.work);
   const pace = (rows, rate) => {
     const o = { pictures: rows.length, least: Infinity, most: -Infinity, mostOn: 0, mostBack: 0, overThePace: 0, moved: 0 };
     rows.forEach(([n, k], i) => {
@@ -209,8 +221,22 @@ try {
   const secs = s2.faults[0].secs;
   await watch();
   await P.down('KeyE');
-  const half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
-  await P.up('KeyE');
+  // A fault with parts that go back by themselves is led step by step of the rules (`holdAt`, R199): held, one step on, held
+  // again, with pictures drawn at each. So every share the work comes into has pictures of its own, however few the test
+  // browser draws a second, and the check below does not hang on the luck of a picture falling into a share of one second.
+  let half = false;
+  if (anyBack) {
+    for (let k = 0; k < (secs + 3) / rules.dt && !half; k++) {
+      const to = (await state()).step + 1; await G((n) => window.__game.holdAt(n), to);
+      if (!(await page.waitForFunction((n) => window.__game.night().step >= n, to, { timeout: WALL }).then(() => true, () => false))) break;
+      await pictures(2);
+      half = await G(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs]);
+    }
+    await P.up('KeyE'); await G(() => window.__game.holdAt());
+  } else {
+    half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
+    await P.up('KeyE');
+  }
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
   await P.pass(0.5);
@@ -221,9 +247,12 @@ try {
   if (anyBack) {
     // what was seen while the key was held: the most each part was in, and the most that were in at once (more than half their way)
     const most = parts.map((p, i) => Math.max(0, ...rows3.map((r) => r[1 + i]))), atOnce = Math.max(0, ...rows3.map((r) => parts.filter((p, i) => p.back && r[1 + i] > 0.5).length));
-    const turn = parts.every((p, i) => !p.back || (p.lo < worked3 - 0.1 ? most[i] > 0 : p.lo >= worked3 ? most[i] === 0 : true));
-    say('while the key was held each part that goes back by itself went in when the work came to its share, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once',
-      rows3.length >= 3 && turn && atOnce <= 1 && most.some((m, i) => parts[i].back && m > 0), { secondsOfTheFix: secs, pictures: rows3.length, mostIn: most.map((m) => +m.toFixed(3)), shares: parts.map((p) => [p.lo, p.hi]), mostInAtOnce: atOnce });
+    // judged by the pictures that fell in a part's share while the hand was at the work (the test browser draws few pictures a
+    // second, so a share of one second may have none: then nothing is said of that part, and its count is told as 0)
+    const work3 = await workOf(), inShare = parts.map((p) => rows3.map((r, k) => k).filter((k) => work3[k] && work3[k][1] && work3[k][0] > p.lo + 1e-9 && work3[k][0] < p.hi));
+    const turn = parts.every((p, i) => !p.back || (inShare[i].every((k) => rows3[k][1 + i] > 0) && (p.lo >= worked3 ? most[i] === 0 : true)));
+    say('while the key was held each part that goes back by itself was in at every picture that fell in its share of the work, in the order of the list; one whose share the work had not reached stayed out, and no two were in at once',
+      rows3.length >= 3 && work3.length === rows3.length && turn && atOnce <= 1 && parts.some((p, i) => p.back && inShare[i].length > 0 && most[i] > 0), { secondsOfTheFix: secs, pictures: rows3.length, picturesInItsShare: inShare.map((q) => q.length), mostIn: most.map((m) => +m.toFixed(3)), shares: parts.map((p) => [p.lo, p.hi]), mostInAtOnce: atOnce });
   } else say('while the key was held the first part went on from picture to picture, never back and never faster than the work itself goes (its whole way in its share of the seconds of the fix)',
     w3.moved >= 2 && w3.mostBack === 0 && w3.mostOn > 0 && w3.overThePace === 0, { secondsOfTheFix: secs, watched: w3 });
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`3 ${CODE} half fixed, the part half way`); }
@@ -271,7 +300,7 @@ try {
   if (stoodAt) { await put(stoodAt[0], stoodAt[1], look[0], look[1], 1.25); await pictures(3); await shot(`5 ${CODE} with the record taken off, the night's box`); }
   record.page = { leftToTheRoomsAsThePageWasMade: page0.things };
   say('the page gave no error', errors.length === 0, { errors: errors.slice(0, 5) });
-} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e) }); }
+} catch (e) { say('the check ran to its end', false, { error: String(e.message ?? e), pageLoadedAnew: anew }); }
 finally { await browser.close(); await site.close(); }
 
 record.checks = checks; record.pass = pass;
