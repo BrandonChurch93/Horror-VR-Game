@@ -43036,1416 +43036,6 @@
   },
   {
    "kind": "hidesee",
-   "id": "H5-3m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       5.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 783,
-       "pictures": 85
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 162,
-       "share": 0.005,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 39.7,
-       "twelfth": 36.3,
-       "sixteenOrMore": 148,
-       "box": [
-        0.483,
-        0.2,
-        0.517,
-        0.859
-       ],
-       "meanDifference": 25.1,
-       "greatestDifference": 46.5,
-       "brightnessInFirst": 9.1,
-       "brightnessInSecond": 25.9
-      },
-      "itsBrightness": 9.1,
-      "behindIt": 25.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 1014,
-        "meanDifference": 8.4,
-        "itsBrightness": 8.1,
-        "behindIt": 13.8,
-        "box": [
-         0.463,
-         0.2,
-         0.537,
-         0.859
-        ]
-       },
-       "moreThan8": {
-        "squares": 174,
-        "meanDifference": 24.1,
-        "itsBrightness": 9.4,
-        "behindIt": 24.9,
-        "box": [
-         0.483,
-         0.2,
-         0.517,
-         0.859
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1229,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1222,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.1205
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H5-3m.png",
-       "out/play/hidesee-H5-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 39.7,
-     "twelfth": 36.3,
-     "sixteenOrMore": 148,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H5-6m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "FAIL",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "statue",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       2.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       8.55,
-       34.55
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 11,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 782,
-       "pictures": 63
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 7,
-       "share": 0.0002,
-       "meanDifferenceOfAll": 0,
-       "strongest12": 17.3,
-       "twelfth": 7.3,
-       "sixteenOrMore": 6,
-       "box": [
-        0.496,
-        0.348,
-        0.508,
-        0.37
-       ],
-       "meanDifference": 24.1,
-       "greatestDifference": 34.5,
-       "brightnessInFirst": 35,
-       "brightnessInSecond": 10.9
-      },
-      "itsBrightness": 35,
-      "behindIt": 10.9,
-      "fainter": {
-       "moreThan2": {
-        "squares": 210,
-        "meanDifference": 5.7,
-        "itsBrightness": 7,
-        "behindIt": 10.5,
-        "box": [
-         0.479,
-         0.348,
-         0.517,
-         0.674
-        ]
-       },
-       "moreThan8": {
-        "squares": 8,
-        "meanDifference": 22.1,
-        "itsBrightness": 32.9,
-        "behindIt": 10.8,
-        "box": [
-         0.496,
-         0.348,
-         0.508,
-         0.37
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1269,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1262,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.125
-       }
-      },
-      "madeOut": false,
-      "madeOutBySecond": false,
-      "pictures": [
-       "out/play/hidesee-H5-6m.png",
-       "out/play/hidesee-H5-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 17.3,
-     "twelfth": 7.3,
-     "sixteenOrMore": 6,
-     "answer": "FAIL",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H5-lamplighter-3m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       5.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 786,
-       "pictures": 133
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 144,
-       "share": 0.0044,
-       "meanDifferenceOfAll": 0.3,
-       "strongest12": 162.8,
-       "twelfth": 148,
-       "sixteenOrMore": 93,
-       "box": [
-        0.475,
-        0.489,
-        0.554,
-        0.822
-       ],
-       "meanDifference": 40.1,
-       "greatestDifference": 165.2,
-       "brightnessInFirst": 47.6,
-       "brightnessInSecond": 14.2
-      },
-      "itsBrightness": 47.6,
-      "behindIt": 14.2,
-      "fainter": {
-       "moreThan2": {
-        "squares": 599,
-        "meanDifference": 15,
-        "itsBrightness": 25.1,
-        "behindIt": 14.8,
-        "box": [
-         0.467,
-         0.481,
-         0.563,
-         0.859
-        ]
-       },
-       "moreThan8": {
-        "squares": 354,
-        "meanDifference": 22,
-        "itsBrightness": 30.3,
-        "behindIt": 13.3,
-        "box": [
-         0.467,
-         0.489,
-         0.554,
-         0.837
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.151,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1503,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.1487
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H5-lamplighter-3m.png",
-       "out/play/hidesee-H5-lamplighter-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 162.8,
-     "twelfth": 148,
-     "sixteenOrMore": 93,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H5-lamplighter-6m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "lamp",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       2.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       3.75,
-       3.15
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 23,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 785,
-       "pictures": 111
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 29,
-       "share": 0.0009,
-       "meanDifferenceOfAll": 0.1,
-       "strongest12": 65.4,
-       "twelfth": 24.9,
-       "sixteenOrMore": 19,
-       "box": [
-        0.492,
-        0.496,
-        0.521,
-        0.674
-       ],
-       "meanDifference": 36.4,
-       "greatestDifference": 159.5,
-       "brightnessInFirst": 46.5,
-       "brightnessInSecond": 10.1
-      },
-      "itsBrightness": 46.5,
-      "behindIt": 10.1,
-      "fainter": {
-       "moreThan2": {
-        "squares": 172,
-        "meanDifference": 10.8,
-        "itsBrightness": 20.8,
-        "behindIt": 10,
-        "box": [
-         0.483,
-         0.489,
-         0.525,
-         0.681
-        ]
-       },
-       "moreThan8": {
-        "squares": 56,
-        "meanDifference": 23.8,
-        "itsBrightness": 33.2,
-        "behindIt": 9.4,
-        "box": [
-         0.483,
-         0.496,
-         0.525,
-         0.681
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1533,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1527,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.1505
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H5-lamplighter-6m.png",
-       "out/play/hidesee-H5-lamplighter-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 65.4,
-     "twelfth": 24.9,
-     "sixteenOrMore": 19,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H5-listener-3m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "3m": {
-      "wanted": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       5.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 3,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 789,
-       "pictures": 181
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 203,
-       "share": 0.0063,
-       "meanDifferenceOfAll": 0.2,
-       "strongest12": 62,
-       "twelfth": 60.3,
-       "sixteenOrMore": 146,
-       "box": [
-        0.454,
-        0.674,
-        0.546,
-        0.844
-       ],
-       "meanDifference": 27.4,
-       "greatestDifference": 64.5,
-       "brightnessInFirst": 35.5,
-       "brightnessInSecond": 31.6
-      },
-      "itsBrightness": 35.5,
-      "behindIt": 31.6,
-      "fainter": {
-       "moreThan2": {
-        "squares": 399,
-        "meanDifference": 17.4,
-        "itsBrightness": 27.8,
-        "behindIt": 26.3,
-        "box": [
-         0.45,
-         0.644,
-         0.55,
-         0.874
-        ]
-       },
-       "moreThan8": {
-        "squares": 281,
-        "meanDifference": 22.6,
-        "itsBrightness": 31.3,
-        "behindIt": 28.7,
-        "box": [
-         0.454,
-         0.652,
-         0.546,
-         0.852
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1252,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1245,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.1236
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H5-listener-3m.png",
-       "out/play/hidesee-H5-listener-3m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 62,
-     "twelfth": 60.3,
-     "sixteenOrMore": 146,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
-   "id": "H5-listener-6m",
-   "setting": "desktop",
-   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
-   "result": "PASS",
-   "measured": {
-    "stoodBy": "window.__game.stand",
-    "spot": "H5",
-    "room": "workshop",
-    "hiddenPlayer": [
-     31.3,
-     8.9
-    ],
-    "middleOfTheView": "the way out",
-    "towards": [
-     31.3,
-     7.4
-    ],
-    "theViewLeavesTheSpotAt": [
-     31.3,
-     7.4
-    ],
-    "places": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "theNightsTimeIsHeldAt": {
-     "wanted": 12,
-     "t": 12,
-     "pictures": 21,
-     "insideAt": 6.5,
-     "clock": {
-      "steps": 780,
-      "pictures": 47
-     }
-    },
-    "thePostsOfItsFrame": [],
-    "placesByTheMapAlone": [
-     {
-      "metres": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "room": "workshop"
-     },
-     {
-      "metres": 3,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       5.9
-      ],
-      "room": "workshop"
-     }
-    ],
-    "creature": "listener",
-    "seed": 0,
-    "wayIn": [
-     31.25,
-     7.05
-    ],
-    "flashlightOff": true,
-    "promptAtTheWayIn": "E: hide in here (Spray booth)",
-    "gotIn": {
-     "ok": true,
-     "pictures": 7,
-     "got": {
-      "t": 6.5,
-      "flashlight": false
-     }
-    },
-    "at": {
-     "6m": {
-      "wanted": 6,
-      "degreesFromTheMiddle": 0,
-      "place": [
-       31.3,
-       2.9
-      ],
-      "behindAPost": false,
-      "stood": true,
-      "t": 12,
-      "phase": "night",
-      "over": false,
-      "hiddenIn": "H5",
-      "flashlight": false,
-      "roomLit": false,
-      "itsRoomLit": false,
-      "effects": {
-       "dark": false,
-       "haze": false,
-       "strobe": false
-      },
-      "faultsBroken": [],
-      "player": [
-       31.3,
-       8.9
-      ],
-      "viewYaw": 0,
-      "drawnAt": [
-       31.3,
-       2.9
-      ],
-      "drawn": true,
-      "itsRoom": "workshop",
-      "theRulesHaveItAwake": false,
-      "theRulesHaveItAt": [
-       24.65,
-       2.95
-      ],
-      "metresFromThePlayer": 6,
-      "metresFromWhereItWasStood": 0,
-      "degreesOffTheMiddleOfTheView": 0,
-      "partsLeftOut": 19,
-      "leftOutBy": "the drawing (layers)",
-      "theGamesClock": {
-       "steps": 788,
-       "pictures": 159
-      },
-      "differs": {
-       "squares": 32400,
-       "squarePixels": 4,
-       "changed": 23,
-       "share": 0.0007,
-       "meanDifferenceOfAll": 0,
-       "strongest12": 50.7,
-       "twelfth": 26.9,
-       "sixteenOrMore": 18,
-       "box": [
-        0.483,
-        0.593,
-        0.517,
-        0.622
-       ],
-       "meanDifference": 34.8,
-       "greatestDifference": 73.1,
-       "brightnessInFirst": 42.7,
-       "brightnessInSecond": 8
-      },
-      "itsBrightness": 42.7,
-      "behindIt": 8,
-      "fainter": {
-       "moreThan2": {
-        "squares": 82,
-        "meanDifference": 14.4,
-        "itsBrightness": 22.5,
-        "behindIt": 8.2,
-        "box": [
-         0.475,
-         0.57,
-         0.525,
-         0.689
-        ]
-       },
-       "moreThan8": {
-        "squares": 40,
-        "meanDifference": 24.6,
-        "itsBrightness": 32.2,
-        "behindIt": 7.7,
-        "box": [
-         0.479,
-         0.593,
-         0.521,
-         0.667
-        ]
-       }
-      },
-      "theSameInstantDrawnTwiceDiffers": {
-       "moreThan2": {
-        "squares": 0,
-        "meanDifference": 0
-       },
-       "moreThan12": {
-        "squares": 0,
-        "meanDifference": 0
-       }
-      },
-      "nothingOfItInThePicture": false,
-      "pictureShare": {
-       "brighterThan16": 0.1282,
-       "theGreenBars": 0,
-       "theWordsOutsideTheBand": 0.0007,
-       "withoutTheBarsAndTheWords": 0.1275,
-       "bandInHundredths": [
-        14,
-        88
-       ],
-       "withTheGrainAveragedAway": {
-        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
-        "withoutTheBarsAndTheWords": 0.1257
-       }
-      },
-      "madeOut": true,
-      "madeOutBySecond": true,
-      "pictures": [
-       "out/play/hidesee-H5-listener-6m.png",
-       "out/play/hidesee-H5-listener-6m-without.png"
-      ],
-      "fair": true
-     }
-    },
-    "letGo": true,
-    "placesTriedInThisNight": [
-     "3m",
-     "6m"
-    ],
-    "second": {
-     "strongest12": 50.7,
-     "twelfth": 26.9,
-     "sixteenOrMore": 18,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    }
-   },
-   "commit": "d76849b"
-  },
-  {
-   "kind": "hidesee",
    "id": "H1-3m",
    "setting": "desktop",
    "what": "H1, Crate with a loose side (Shut in, dock): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
@@ -170459,6 +169049,1416 @@
   },
   {
    "kind": "hidesee",
+   "id": "H5-3m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Statue stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       5.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 783,
+       "pictures": 84
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 162,
+       "share": 0.005,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 39.9,
+       "twelfth": 36.5,
+       "sixteenOrMore": 148,
+       "box": [
+        0.483,
+        0.2,
+        0.517,
+        0.859
+       ],
+       "meanDifference": 25.3,
+       "greatestDifference": 46.4,
+       "brightnessInFirst": 9.1,
+       "brightnessInSecond": 26.2
+      },
+      "itsBrightness": 9.1,
+      "behindIt": 26.2,
+      "fainter": {
+       "moreThan2": {
+        "squares": 1015,
+        "meanDifference": 8.4,
+        "itsBrightness": 8.1,
+        "behindIt": 13.9,
+        "box": [
+         0.463,
+         0.2,
+         0.537,
+         0.859
+        ]
+       },
+       "moreThan8": {
+        "squares": 175,
+        "meanDifference": 24.1,
+        "itsBrightness": 9.5,
+        "behindIt": 25.2,
+        "box": [
+         0.479,
+         0.2,
+         0.517,
+         0.859
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1264,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1257,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1248
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H5-3m.png",
+       "out/play/hidesee-H5-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 39.9,
+     "twelfth": 36.5,
+     "sixteenOrMore": 148,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5-6m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Statue stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "FAIL",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "statue",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       2.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       8.55,
+       34.55
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 11,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 782,
+       "pictures": 61
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 7,
+       "share": 0.0002,
+       "meanDifferenceOfAll": 0,
+       "strongest12": 17.3,
+       "twelfth": 7.3,
+       "sixteenOrMore": 6,
+       "box": [
+        0.496,
+        0.348,
+        0.508,
+        0.37
+       ],
+       "meanDifference": 24.1,
+       "greatestDifference": 34.5,
+       "brightnessInFirst": 35,
+       "brightnessInSecond": 10.9
+      },
+      "itsBrightness": 35,
+      "behindIt": 10.9,
+      "fainter": {
+       "moreThan2": {
+        "squares": 210,
+        "meanDifference": 5.7,
+        "itsBrightness": 7,
+        "behindIt": 10.5,
+        "box": [
+         0.479,
+         0.348,
+         0.517,
+         0.674
+        ]
+       },
+       "moreThan8": {
+        "squares": 8,
+        "meanDifference": 22.1,
+        "itsBrightness": 32.9,
+        "behindIt": 10.8,
+        "box": [
+         0.496,
+         0.348,
+         0.508,
+         0.37
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1303,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1296,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1294
+       }
+      },
+      "madeOut": false,
+      "madeOutBySecond": false,
+      "pictures": [
+       "out/play/hidesee-H5-6m.png",
+       "out/play/hidesee-H5-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 17.3,
+     "twelfth": 7.3,
+     "sixteenOrMore": 6,
+     "answer": "FAIL",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5-lamplighter-3m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       5.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 786,
+       "pictures": 132
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 144,
+       "share": 0.0044,
+       "meanDifferenceOfAll": 0.3,
+       "strongest12": 162.8,
+       "twelfth": 148,
+       "sixteenOrMore": 93,
+       "box": [
+        0.475,
+        0.489,
+        0.554,
+        0.822
+       ],
+       "meanDifference": 40.2,
+       "greatestDifference": 165.2,
+       "brightnessInFirst": 47.6,
+       "brightnessInSecond": 14.3
+      },
+      "itsBrightness": 47.6,
+      "behindIt": 14.3,
+      "fainter": {
+       "moreThan2": {
+        "squares": 600,
+        "meanDifference": 15,
+        "itsBrightness": 25.1,
+        "behindIt": 14.9,
+        "box": [
+         0.467,
+         0.481,
+         0.563,
+         0.859
+        ]
+       },
+       "moreThan8": {
+        "squares": 356,
+        "meanDifference": 22,
+        "itsBrightness": 30.3,
+        "behindIt": 13.5,
+        "box": [
+         0.467,
+         0.489,
+         0.554,
+         0.837
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1541,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1534,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1519
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H5-lamplighter-3m.png",
+       "out/play/hidesee-H5-lamplighter-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 162.8,
+     "twelfth": 148,
+     "sixteenOrMore": 93,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5-lamplighter-6m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Lamplighter stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "lamp",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       2.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       3.75,
+       3.15
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 23,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 785,
+       "pictures": 110
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 29,
+       "share": 0.0009,
+       "meanDifferenceOfAll": 0.1,
+       "strongest12": 65.4,
+       "twelfth": 24.9,
+       "sixteenOrMore": 19,
+       "box": [
+        0.492,
+        0.496,
+        0.521,
+        0.674
+       ],
+       "meanDifference": 36.4,
+       "greatestDifference": 159.5,
+       "brightnessInFirst": 46.5,
+       "brightnessInSecond": 10.1
+      },
+      "itsBrightness": 46.5,
+      "behindIt": 10.1,
+      "fainter": {
+       "moreThan2": {
+        "squares": 171,
+        "meanDifference": 10.8,
+        "itsBrightness": 20.8,
+        "behindIt": 10,
+        "box": [
+         0.483,
+         0.489,
+         0.525,
+         0.681
+        ]
+       },
+       "moreThan8": {
+        "squares": 56,
+        "meanDifference": 23.8,
+        "itsBrightness": 33.2,
+        "behindIt": 9.5,
+        "box": [
+         0.483,
+         0.496,
+         0.525,
+         0.681
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1556,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1549,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1527
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H5-lamplighter-6m.png",
+       "out/play/hidesee-H5-lamplighter-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 65.4,
+     "twelfth": 24.9,
+     "sixteenOrMore": 19,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5-listener-3m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Listener stood in the view at 3 m, facing the spot: it can be made out",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "3m": {
+      "wanted": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       5.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 3,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 789,
+       "pictures": 180
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 204,
+       "share": 0.0063,
+       "meanDifferenceOfAll": 0.2,
+       "strongest12": 61.8,
+       "twelfth": 60.3,
+       "sixteenOrMore": 149,
+       "box": [
+        0.454,
+        0.674,
+        0.546,
+        0.844
+       ],
+       "meanDifference": 27.5,
+       "greatestDifference": 63.8,
+       "brightnessInFirst": 35.2,
+       "brightnessInSecond": 32
+      },
+      "itsBrightness": 35.2,
+      "behindIt": 32,
+      "fainter": {
+       "moreThan2": {
+        "squares": 398,
+        "meanDifference": 17.5,
+        "itsBrightness": 27.7,
+        "behindIt": 26.5,
+        "box": [
+         0.45,
+         0.644,
+         0.55,
+         0.874
+        ]
+       },
+       "moreThan8": {
+        "squares": 279,
+        "meanDifference": 22.8,
+        "itsBrightness": 31.3,
+        "behindIt": 29.1,
+        "box": [
+         0.454,
+         0.652,
+         0.546,
+         0.852
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1287,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.128,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1278
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H5-listener-3m.png",
+       "out/play/hidesee-H5-listener-3m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 61.8,
+     "twelfth": 60.3,
+     "sixteenOrMore": 149,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
+   "id": "H5-listener-6m",
+   "setting": "desktop",
+   "what": "H5, Spray booth (Soft cover, workshop): from inside, flashlight off, the room dark, the Listener stood in the view at 6 m, facing the spot: it can be made out (recorded, not cured in the rough pass)",
+   "result": "PASS",
+   "measured": {
+    "stoodBy": "window.__game.stand",
+    "spot": "H5",
+    "room": "workshop",
+    "hiddenPlayer": [
+     31.3,
+     8.9
+    ],
+    "middleOfTheView": "the way out",
+    "towards": [
+     31.3,
+     7.4
+    ],
+    "theViewLeavesTheSpotAt": [
+     31.3,
+     7.4
+    ],
+    "places": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "theNightsTimeIsHeldAt": {
+     "wanted": 12,
+     "t": 12,
+     "pictures": 21,
+     "insideAt": 6.5,
+     "clock": {
+      "steps": 780,
+      "pictures": 45
+     }
+    },
+    "thePostsOfItsFrame": [],
+    "placesByTheMapAlone": [
+     {
+      "metres": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "room": "workshop"
+     },
+     {
+      "metres": 3,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       5.9
+      ],
+      "room": "workshop"
+     }
+    ],
+    "creature": "listener",
+    "seed": 0,
+    "wayIn": [
+     31.25,
+     7.05
+    ],
+    "flashlightOff": true,
+    "promptAtTheWayIn": "E: hide in here (Spray booth)",
+    "gotIn": {
+     "ok": true,
+     "pictures": 7,
+     "got": {
+      "t": 6.5,
+      "flashlight": false
+     }
+    },
+    "at": {
+     "6m": {
+      "wanted": 6,
+      "degreesFromTheMiddle": 0,
+      "place": [
+       31.3,
+       2.9
+      ],
+      "behindAPost": false,
+      "stood": true,
+      "t": 12,
+      "phase": "night",
+      "over": false,
+      "hiddenIn": "H5",
+      "flashlight": false,
+      "roomLit": false,
+      "itsRoomLit": false,
+      "effects": {
+       "dark": false,
+       "haze": false,
+       "strobe": false
+      },
+      "faultsBroken": [],
+      "player": [
+       31.3,
+       8.9
+      ],
+      "viewYaw": 0,
+      "drawnAt": [
+       31.3,
+       2.9
+      ],
+      "drawn": true,
+      "itsRoom": "workshop",
+      "theRulesHaveItAwake": false,
+      "theRulesHaveItAt": [
+       24.65,
+       2.95
+      ],
+      "metresFromThePlayer": 6,
+      "metresFromWhereItWasStood": 0,
+      "degreesOffTheMiddleOfTheView": 0,
+      "partsLeftOut": 19,
+      "leftOutBy": "the drawing (layers)",
+      "theGamesClock": {
+       "steps": 788,
+       "pictures": 158
+      },
+      "differs": {
+       "squares": 32400,
+       "squarePixels": 4,
+       "changed": 23,
+       "share": 0.0007,
+       "meanDifferenceOfAll": 0,
+       "strongest12": 50.7,
+       "twelfth": 26.9,
+       "sixteenOrMore": 18,
+       "box": [
+        0.483,
+        0.593,
+        0.517,
+        0.622
+       ],
+       "meanDifference": 34.8,
+       "greatestDifference": 73.1,
+       "brightnessInFirst": 42.7,
+       "brightnessInSecond": 8
+      },
+      "itsBrightness": 42.7,
+      "behindIt": 8,
+      "fainter": {
+       "moreThan2": {
+        "squares": 82,
+        "meanDifference": 14.4,
+        "itsBrightness": 22.5,
+        "behindIt": 8.2,
+        "box": [
+         0.475,
+         0.57,
+         0.525,
+         0.689
+        ]
+       },
+       "moreThan8": {
+        "squares": 40,
+        "meanDifference": 24.6,
+        "itsBrightness": 32.2,
+        "behindIt": 7.7,
+        "box": [
+         0.479,
+         0.593,
+         0.521,
+         0.667
+        ]
+       }
+      },
+      "theSameInstantDrawnTwiceDiffers": {
+       "moreThan2": {
+        "squares": 0,
+        "meanDifference": 0
+       },
+       "moreThan12": {
+        "squares": 0,
+        "meanDifference": 0
+       }
+      },
+      "nothingOfItInThePicture": false,
+      "pictureShare": {
+       "brighterThan16": 0.1318,
+       "theGreenBars": 0,
+       "theWordsOutsideTheBand": 0.0007,
+       "withoutTheBarsAndTheWords": 0.1311,
+       "bandInHundredths": [
+        14,
+        88
+       ],
+       "withTheGrainAveragedAway": {
+        "how": "of the pixels inside the band and not green, those whose mean brightness with the like pixels in the 7 by 7 round them is over 16 of 255, as a share of the whole view",
+        "withoutTheBarsAndTheWords": 0.1297
+       }
+      },
+      "madeOut": true,
+      "madeOutBySecond": true,
+      "pictures": [
+       "out/play/hidesee-H5-listener-6m.png",
+       "out/play/hidesee-H5-listener-6m-without.png"
+      ],
+      "fair": true
+     }
+    },
+    "letGo": true,
+    "placesTriedInThisNight": [
+     "3m",
+     "6m"
+    ],
+    "second": {
+     "strongest12": 50.7,
+     "twelfth": 26.9,
+     "sixteenOrMore": 18,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    }
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hidesee",
    "id": "errors",
    "setting": "desktop",
    "what": "no page errors in the nights of this kind",
@@ -171378,7 +171378,7 @@
    "nights": [
     {
      "seed": 0,
-     "spot": "H4"
+     "spot": "H5"
     }
    ],
    "measure": "mine, not the kit's, the same as in the kinds standins, dock, armour and antiq: the picture as drawn and the same instant with the creature left out are compared in squares of 4 pixels by brightness (Rec. 709 weights); a square counts when it differs by more than 12 of 255; made out means twelve squares or more, by 16 of 255 or more on average. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more. The creature is stood with the game's test-only stand (R111, night-11) at 6 m and at 3 m from the hidden player in the spot's view (the middle of the view, or the nearest line to it, in steps of 5 degrees as far as 45, that holds free floor with a clear line), facing the player; the player is hidden in the spot with the flashlight off and the clock is stopped at the same time of the night in every run (12 s; one step of the body, 1/60 s, goes by at each stand). The Lamplighter and the Listener are stood at the nearest place in every spot (since Dec 12, 10:59 PM MT), and at the place at 6 m where the Statue cannot be made out at one of its places. Two lines a creature: `-3m` is the nearest place tried (3 m, or the one place the view holds), `-6m` the place at 6 m; by the lead's rule for the rough pass (Dec 12) the first is cured now and the second is recorded.",
