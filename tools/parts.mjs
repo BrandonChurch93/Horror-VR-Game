@@ -228,6 +228,11 @@ try {
   }
   const secs = s2.faults[0].secs; SECS = secs;
   await watch();
+  const step0 = (await state()).step;
+  // A fault whose parts all stay runs as a player has it up to the step at which the work can first have come to a half, and
+  // is held there (`holdAt`, R199; set before the key goes down), so the hand is let go at the half however slowly the test
+  // browser answers: a short fix (J12, 2 s) ran on to seven eighths in some runs, and the hold of step 5 had one step left.
+  if (!anyBack) await G((n) => window.__game.holdAt(n), step0 + Math.round(secs / 2 / rules.dt));
   await P.down('KeyE');
   // A fault with parts that go back by themselves is led step by step of the rules (`holdAt`, R199): held, one step on, held
   // again, with pictures drawn at each. So every share the work comes into has pictures of its own, however few the test
@@ -242,8 +247,15 @@ try {
     }
     await P.up('KeyE'); await G(() => window.__game.holdAt());
   } else {
-    half = await until(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs], secs + 3);
-    await P.up('KeyE');
+    // from the held step on, one step at a time until the work has come to a half
+    let to = step0 + Math.round(secs / 2 / rules.dt);
+    for (let k = 0; k < (secs + 3) / rules.dt && !half; k++) {
+      if (!(await page.waitForFunction((n) => window.__game.night().step >= n, to, { timeout: WALL }).then(() => true, () => false))) break;
+      await pictures(2);
+      half = await G(([c, s]) => window.__game.night().faults.find((q) => q.code === c).worked >= s / 2, [CODE, secs]);
+      if (!half) { to++; await G((n) => window.__game.holdAt(n), to); }
+    }
+    await P.up('KeyE'); await G(() => window.__game.holdAt());
   }
   await P.pass(0.6);
   const s3 = await state(), all3 = await grips(), g3 = all3[0], worked3 = s3.faults[0].worked / secs;
