@@ -1,7 +1,7 @@
 // The words and plain screens of the game, built here so the page itself stays as it is: the title, the line under the view that
 // says what the hand can do, the black of a catch, the dark of a hiding spot, and the closing words at dawn.
 // Nothing here is made in capture mode.
-import { WORDS } from './input.js';
+import { WORDS, isKeys } from './input.js';
 
 // hideView (config/rules.json, stage.hide): what the eyes get inside a hiding spot. dim: how much black lies over the open band
 // (0 none, 1 all); band: the band's four heights in hundredths of the view's height, from the top: black down to, clear from,
@@ -51,7 +51,7 @@ export function buildScreens(projectName, hideView, settings = null) {
   const start = el('div', 'font-size:20px;margin-bottom:26px');
   const help = el('div', 'max-width:76ch;color:#9a958a;font-size:14px;white-space:pre-line');
   // the start line and the help name the keys or buttons of whatever the player holds (input.js, WORDS)
-  const source = (w) => { setFor = w === WORDS.keys; setDraw(); start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
+  const source = (w) => { setFor = isKeys(w); setDraw(); start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
   title.append(name, last, start, help);
   // R308: the settings of a player at a keyboard and mouse, reached from the title: one line at the foot of the title, clear of
   // the lines in its middle, which opens a short list above it. A click on the line or in the list does not start the night.

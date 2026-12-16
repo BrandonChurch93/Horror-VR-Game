@@ -65,6 +65,17 @@ export const WORDS = {
   headset: headsetWords('Left', 'Right', 'X', 'Y'),
   'headset, flashlight left': headsetWords('Right', 'Left', 'A', 'B'),
 };
+// R393 (lead mail 497 of Dec 16, 2026): the keyboard's lines for a page that may not take the mouse (the browser said no, or
+// it cannot be asked: a page shown inside another one). The view is then turned by a drag with the left button, and a click
+// without a drag picks up and throws. Every other line is the keyboard's own. look: said once in the night when it begins.
+WORDS['keys, drag'] = {
+  ...WORDS.keys,
+  help: ['Drag with the left mouse button: look.  ' + WORDS.keys.help[0].slice(WORDS.keys.help[0].indexOf('W A S D')), WORDS.keys.help[1]],
+  tune: 'Tuning (` hides and shows this)',
+  look: 'Hold the left mouse button and drag to look around.',
+};
+// whether a table of words is one of the keyboard's two (the player's own settings are for a keyboard and mouse: screens.js)
+export const isKeys = (w) => w === WORDS.keys || w === WORDS['keys, drag'];
 // uses: the hand that uses, takes and fixes ('Left' or 'Right'); light: the hand of the flashlight; tablet, board: the buttons
 // of the tablet and of the settings board, which are on the controller of the hand that uses
 function headsetWords(uses, light, tablet, board) {
@@ -118,7 +129,15 @@ export function blankIntent() {
 // would. Not at the start of getting in: the rules' own test of who saw the getting-in is made with the flashlight as the player had
 // it. F switches it on again inside, at the player's own risk, and getting out leaves it as it is.
 // set(): the player's own settings (settings.js, R308): { mouse (a share of the look speed), swap (up and down swapped) }, or nothing
-export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null, set = null } = {}) {
+// R393: where the page may not take the mouse (the browser refuses the lock, or has none to give: a page inside another page
+// that does not allow it), the view is turned while the left button is held down on the view and the mouse moves, at the same
+// speed and with the same settings; a press let go again within `still` pixels is the click that picks up and throws. Such a
+// page is `free`. A page that is given the mouse is as it always was: a free page asks again at a press on the view (while it
+// has held the mouse before, or has been refused fewer than `asks` times: a page that is never given it is not asked for ever,
+// so that the browser's own line about it is not written at every press), and is free no longer once it has the mouse.
+// changed(): called when the page becomes free or stops being so, so that the title and the prompts can say which (words).
+// hint(): called at the first press on the view in a night on a free page that has never held the mouse: the game says the line `look`.
+export function makeKeyboardMouse(canvas, { look = 0.0022, still = 4, asks = 2, hide = null, set = null, changed = null, hint = null } = {}) {
   const keys = new Set(), fresh = new Set();     // fresh: pressed since the last read, so a tap between two slow pictures is not lost
   // held: every key that is down, night or not. A night starts with the walking keys that are down already (W held through the
   // click on Start walks at once); the keys that switch something (F, Tab, C, E, 1 to 9) count only from a press in the night.
@@ -140,20 +159,48 @@ export function makeKeyboardMouse(canvas, { look = 0.0022, hide = null, set = nu
     const d = /^Digit([1-9])$/.exec(e.code); if (d) { cam = Number(d[1]) - 1; tablet = true; }
   };
   const up = (e) => { keys.delete(e.code); held.delete(e.code); };
-  const move = (e) => { if (on && document.pointerLockElement === canvas) { const s = set?.(), k = look * (s?.mouse ?? 1); yaw -= e.movementX * k; pitch -= e.movementY * k * (s?.swap ? -1 : 1); } };
+  const can = typeof canvas.requestPointerLock === 'function', locked = () => document.pointerLockElement === canvas;
+  let free = !can, had = false, noes = 0, told = false, drag = null;     // drag: { moved } while the left button is down on the view of a free page
+  let asked = false;                             // an asking is out: its refusal is counted once, though the browser may tell it twice (the promise and the event)
+  const setFree = (v) => { if (free === v) return; free = v; drag = null; try { changed?.(v); } catch { /* the words are not worth a night */ } };
+  const no = () => { if (locked()) return; if (asked) { asked = false; noes++; } setFree(true); };
+  // the one place the mouse is asked for. A refusal comes back as a promise that fails, as the page's own event, or (an old
+  // browser, a page that may not) as a throw: each is caught here, so that a click on Start never throws
+  const ask = () => {
+    if (!can || locked()) return;
+    if (free && !had && noes >= asks) return;
+    asked = true;
+    try { const p = canvas.requestPointerLock(); if (p && typeof p.catch === 'function') p.catch(no); } catch { no(); }
+  };
+  const turned = (e) => { const s = set?.(), k = look * (s?.mouse ?? 1); yaw -= e.movementX * k; pitch -= e.movementY * k * (s?.swap ? -1 : 1); };
+  const move = (e) => {
+    if (!on) return;
+    if (locked()) { turned(e); return; }
+    if (!free || !drag) return;
+    if (!(e.buttons & 1)) { drag = null; return; }          // let go where the page did not hear it
+    drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY); turned(e);
+  };
   const press = (e) => {
     if (!on) return;
-    if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.(); return; }
-    if (e.button === 0) click = true;
+    if (locked()) { if (e.button === 0) click = true; return; }
+    ask();
+    if (free && e.button === 0) { drag = { moved: 0 }; if (!had && !told) { told = true; try { hint?.(); } catch { /* as above */ } } }
   };
-  addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', () => { keys.clear(); held.clear(); });
-  addEventListener('mousemove', move); canvas.addEventListener('mousedown', press);
+  const release = (e) => { if (e.button !== 0 || !drag) return; if (on && free && drag.moved <= still) click = true; drag = null; };
+  addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', () => { keys.clear(); held.clear(); drag = null; });
+  addEventListener('mousemove', move); canvas.addEventListener('mousedown', press); addEventListener('mouseup', release);
+  if (can) {
+    document.addEventListener('pointerlockchange', () => { if (locked()) { had = true; noes = 0; asked = false; setFree(false); } });
+    document.addEventListener('pointerlockerror', no);
+  }
 
   return {
-    name: 'keyboard and mouse', words: 'keys',
+    name: 'keyboard and mouse', get words() { return free ? 'keys, drag' : 'keys'; },
+    // for tests: is the page free (R393), has it held the mouse, how often it was refused in a row
+    get mouse() { return { free, can, had, refused: noes, locked: locked(), dragging: !!drag }; },
     // a night starts with the flashlight on, the tablet down, standing
-    start() { on = true; try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* no mouse to take: the next click asks again */ } keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; phaseWas = 'free'; },
-    stop() { on = false; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
+    start() { on = true; drag = null; told = false; ask(); keys.clear(); fresh.clear(); for (const k of held) if (WALKING.test(k)) keys.add(k); yaw = pitch = 0; flashlight = true; tablet = false; crouch = false; cam = -1; click = false; phaseWas = 'free'; },
+    stop() { on = false; drag = null; keys.clear(); if (document.pointerLockElement === canvas) document.exitPointerLock?.(); },
     read(body) {
       const i = blankIntent();
       const has = (...c) => c.some((k) => keys.has(k) || fresh.has(k));
