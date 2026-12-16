@@ -10662,290 +10662,6 @@
    "commit": "25e0a0a"
   },
   {
-   "kind": "hideview",
-   "id": "dim",
-   "setting": "desktop",
-   "what": "from the config: inside a hiding spot the clear part of the band (20 to 82 hundredths of the height) lets through 0.75 of the picture (1 - `stage.hide.dim` 0.25)",
-   "result": "PASS",
-   "measured": {
-    "wanted": 0.75,
-    "spots": [
-     {
-      "spot": "H4",
-      "seed": 16,
-      "room": "storage",
-      "roomLit": true,
-      "hidden": true,
-      "darkLeftOut": true,
-      "setTo0": true,
-      "setBack": true,
-      "t": {
-       "lit": 3,
-       "lightHolds": 25,
-       "before": 5.75,
-       "asItIs": 15.75,
-       "darkLeftOut": 20.25,
-       "back": 25,
-       "dimOff": 31
-      },
-      "litAndInsideAt": {
-       "asItIs": true,
-       "darkLeftOut": true,
-       "back": true,
-       "dimOff": false
-      },
-      "stillLitAndInside": true,
-      "creaturesAwake": [],
-      "theEye": {
-       "before": {
-        "x": 28.35,
-        "z": 2.95,
-        "height": 1.62,
-        "yaw": -0.245,
-        "pitch": 0
-       },
-       "inside": {
-        "x": 28.4,
-        "z": 1.5,
-        "height": 1.62,
-        "yaw": -3.1416,
-        "pitch": 0
-       },
-       "moved": true
-      },
-      "rows": {
-       "of": 540,
-       "blackDownTo": 76,
-       "clearFrom": 108,
-       "clearTo": 443,
-       "blackFrom": 475
-      },
-      "backIsTheSecondAgain": 0.19,
-      "theSetChangedThePicture": 128.52,
-      "leavingTheDarkOutChangedThePicture": 198.68,
-      "byTheSet": "not to be had: the room's light was out when the picture with the number set to 0 was taken",
-      "byLeavingTheDarkOut": {
-       "clear": {
-        "rows": 333,
-        "meanAsItIs": 116.1,
-        "meanOfTheOther": 154.9,
-        "share": 0.749,
-        "least": 0.748,
-        "most": 0.75
-       },
-       "softEdges": {
-        "rowsWithLight": 60,
-        "least": 0.039,
-        "most": 0.713
-       }
-      },
-      "byBeforeE": "not taken: the config turns the eye on getting in (`stage.hide.turn`), so the picture before E is not the same view",
-      "black": {
-       "above": 0,
-       "below": 0,
-       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
-       "belowWithTheWordsForE": 0.8
-      },
-      "theLight": {
-       "firstRow": 76,
-       "lastRow": 474,
-       "asHundredths": [
-        14.1,
-        88
-       ]
-      }
-     },
-     {
-      "spot": "H3",
-      "seed": 8,
-      "room": "storage",
-      "roomLit": true,
-      "hidden": true,
-      "darkLeftOut": true,
-      "setTo0": true,
-      "setBack": true,
-      "t": {
-       "lit": 3,
-       "lightHolds": 25,
-       "before": 5.75,
-       "asItIs": 15.75,
-       "darkLeftOut": 21.75,
-       "back": 27.75,
-       "dimOff": 34.75
-      },
-      "litAndInsideAt": {
-       "asItIs": true,
-       "darkLeftOut": true,
-       "back": true,
-       "dimOff": false
-      },
-      "stillLitAndInside": true,
-      "creaturesAwake": [],
-      "theEye": {
-       "before": {
-        "x": 13.85,
-        "z": 7.75,
-        "height": 1.62,
-        "yaw": 0.588,
-        "pitch": 0
-       },
-       "inside": {
-        "x": 12.7,
-        "z": 7.6,
-        "height": 1.62,
-        "yaw": -1.5708,
-        "pitch": 0
-       },
-       "moved": true
-      },
-      "rows": {
-       "of": 540,
-       "blackDownTo": 76,
-       "clearFrom": 108,
-       "clearTo": 443,
-       "blackFrom": 475
-      },
-      "backIsTheSecondAgain": 0.41,
-      "theSetChangedThePicture": 127.75,
-      "leavingTheDarkOutChangedThePicture": 196.21,
-      "byTheSet": "not to be had: the room's light was out when the picture with the number set to 0 was taken",
-      "byLeavingTheDarkOut": {
-       "clear": {
-        "rows": 333,
-        "meanAsItIs": 87.5,
-        "meanOfTheOther": 116.8,
-        "share": 0.749,
-        "least": 0.745,
-        "most": 0.752
-       },
-       "softEdges": {
-        "rowsWithLight": 60,
-        "least": 0.039,
-        "most": 0.714
-       }
-      },
-      "byBeforeE": "not taken: the config turns the eye on getting in (`stage.hide.turn`), so the picture before E is not the same view",
-      "black": {
-       "above": 0,
-       "below": 0,
-       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
-       "belowWithTheWordsForE": 0.8
-      },
-      "theLight": {
-       "firstRow": 76,
-       "lastRow": 473,
-       "asHundredths": [
-        14.1,
-        87.8
-       ]
-      }
-     }
-    ],
-    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
-    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
-    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average"
-   },
-   "commit": "25e0a0a"
-  },
-  {
-   "kind": "hideview",
-   "id": "band",
-   "setting": "desktop",
-   "what": "from the config: the dark of a hiding spot is black down to 14 and from 88 hundredths of the height, and its soft edges let through no more than the clear part",
-   "result": "PASS",
-   "measured": {
-    "spots": [
-     {
-      "spot": "H4",
-      "rows": {
-       "of": 540,
-       "blackDownTo": 76,
-       "clearFrom": 108,
-       "clearTo": 443,
-       "blackFrom": 475
-      },
-      "black": {
-       "above": 0,
-       "below": 0,
-       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
-       "belowWithTheWordsForE": 0.8
-      },
-      "theLight": {
-       "firstRow": 76,
-       "lastRow": 474,
-       "asHundredths": [
-        14.1,
-        88
-       ]
-      },
-      "softEdges": [
-       {
-        "rowsWithLight": 60,
-        "least": 0.039,
-        "most": 0.713
-       }
-      ],
-      "softEdgesJudgedBy": [
-       "the dark left out"
-      ],
-      "theSetInTheEdges": null
-     },
-     {
-      "spot": "H3",
-      "rows": {
-       "of": 540,
-       "blackDownTo": 76,
-       "clearFrom": 108,
-       "clearTo": 443,
-       "blackFrom": 475
-      },
-      "black": {
-       "above": 0,
-       "below": 0,
-       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
-       "belowWithTheWordsForE": 0.8
-      },
-      "theLight": {
-       "firstRow": 76,
-       "lastRow": 473,
-       "asHundredths": [
-        14.1,
-        87.8
-       ]
-      },
-      "softEdges": [
-       {
-        "rowsWithLight": 60,
-        "least": 0.039,
-        "most": 0.714
-       }
-      ],
-      "softEdgesJudgedBy": [
-       "the dark left out"
-      ],
-      "theSetInTheEdges": null
-     }
-    ],
-    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
-    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
-    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average",
-    "softEdgesHow": "judged only against a picture without the band (the dark left out; before E). `theSetInTheEdges` is as it is over the picture with `dim` set to 0, which has the band's edges too: about 1 - dim in every row, no part of the line"
-   },
-   "commit": "25e0a0a"
-  },
-  {
-   "kind": "hideview",
-   "id": "errors",
-   "setting": "desktop",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 2
-   },
-   "commit": "25e0a0a"
-  },
-  {
    "kind": "hides",
    "id": "H1",
    "setting": "quest",
@@ -170912,6 +170628,290 @@
     "errors": []
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "hideview",
+   "id": "dim",
+   "setting": "desktop",
+   "what": "from the config: inside a hiding spot the clear part of the band (20 to 82 hundredths of the height) lets through 0.75 of the picture (1 - `stage.hide.dim` 0.25)",
+   "result": "FAIL",
+   "measured": {
+    "wanted": 0.75,
+    "spots": [
+     {
+      "spot": "H4",
+      "seed": 16,
+      "room": "storage",
+      "roomLit": true,
+      "hidden": true,
+      "darkLeftOut": true,
+      "setTo0": true,
+      "setBack": true,
+      "t": {
+       "lit": 3,
+       "lightHolds": 25,
+       "before": 6.75,
+       "asItIs": 17.5,
+       "darkLeftOut": 23.25,
+       "back": 29.25,
+       "dimOff": 35.25
+      },
+      "litAndInsideAt": {
+       "asItIs": true,
+       "darkLeftOut": true,
+       "back": false,
+       "dimOff": false
+      },
+      "stillLitAndInside": false,
+      "creaturesAwake": [],
+      "theEye": {
+       "before": {
+        "x": 28.35,
+        "z": 2.95,
+        "height": 1.62,
+        "yaw": -0.245,
+        "pitch": 0
+       },
+       "inside": {
+        "x": 28.4,
+        "z": 1.5,
+        "height": 1.62,
+        "yaw": -3.1416,
+        "pitch": 0
+       },
+       "moved": true
+      },
+      "rows": {
+       "of": 540,
+       "blackDownTo": 76,
+       "clearFrom": 108,
+       "clearTo": 443,
+       "blackFrom": 475
+      },
+      "backIsTheSecondAgain": 0.2,
+      "theSetChangedThePicture": 128.64,
+      "leavingTheDarkOutChangedThePicture": 198.61,
+      "byTheSet": "not to be had: the room's light was out when the picture with the number set to 0 was taken",
+      "byLeavingTheDarkOut": {
+       "clear": {
+        "rows": 333,
+        "meanAsItIs": 116.1,
+        "meanOfTheOther": 154.9,
+        "share": 0.749,
+        "least": 0.748,
+        "most": 0.75
+       },
+       "softEdges": {
+        "rowsWithLight": 60,
+        "least": 0.039,
+        "most": 0.713
+       }
+      },
+      "byBeforeE": "not taken: the config turns the eye on getting in (`stage.hide.turn`), so the picture before E is not the same view",
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
+       "belowWithTheWordsForE": 0.8
+      },
+      "theLight": {
+       "firstRow": 76,
+       "lastRow": 474,
+       "asHundredths": [
+        14.1,
+        88
+       ]
+      }
+     },
+     {
+      "spot": "H3",
+      "seed": 8,
+      "room": "storage",
+      "roomLit": true,
+      "hidden": true,
+      "darkLeftOut": true,
+      "setTo0": true,
+      "setBack": true,
+      "t": {
+       "lit": 3,
+       "lightHolds": 25,
+       "before": 5.75,
+       "asItIs": 15.75,
+       "darkLeftOut": 20.75,
+       "back": 26.75,
+       "dimOff": 32.75
+      },
+      "litAndInsideAt": {
+       "asItIs": true,
+       "darkLeftOut": true,
+       "back": true,
+       "dimOff": false
+      },
+      "stillLitAndInside": true,
+      "creaturesAwake": [],
+      "theEye": {
+       "before": {
+        "x": 13.85,
+        "z": 7.75,
+        "height": 1.62,
+        "yaw": 0.588,
+        "pitch": 0
+       },
+       "inside": {
+        "x": 12.7,
+        "z": 7.6,
+        "height": 1.62,
+        "yaw": -1.5708,
+        "pitch": 0
+       },
+       "moved": true
+      },
+      "rows": {
+       "of": 540,
+       "blackDownTo": 76,
+       "clearFrom": 108,
+       "clearTo": 443,
+       "blackFrom": 475
+      },
+      "backIsTheSecondAgain": 0.31,
+      "theSetChangedThePicture": 127.7,
+      "leavingTheDarkOutChangedThePicture": 196.32,
+      "byTheSet": "not to be had: the room's light was out when the picture with the number set to 0 was taken",
+      "byLeavingTheDarkOut": {
+       "clear": {
+        "rows": 333,
+        "meanAsItIs": 87.5,
+        "meanOfTheOther": 116.9,
+        "share": 0.749,
+        "least": 0.746,
+        "most": 0.751
+       },
+       "softEdges": {
+        "rowsWithLight": 60,
+        "least": 0.039,
+        "most": 0.713
+       }
+      },
+      "byBeforeE": "not taken: the config turns the eye on getting in (`stage.hide.turn`), so the picture before E is not the same view",
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
+       "belowWithTheWordsForE": 0.8
+      },
+      "theLight": {
+       "firstRow": 76,
+       "lastRow": 473,
+       "asHundredths": [
+        14.1,
+        87.8
+       ]
+      }
+     }
+    ],
+    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
+    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
+    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average"
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hideview",
+   "id": "band",
+   "setting": "desktop",
+   "what": "from the config: the dark of a hiding spot is black down to 14 and from 88 hundredths of the height, and its soft edges let through no more than the clear part",
+   "result": "FAIL",
+   "measured": {
+    "spots": [
+     {
+      "spot": "H4",
+      "rows": {
+       "of": 540,
+       "blackDownTo": 76,
+       "clearFrom": 108,
+       "clearTo": 443,
+       "blackFrom": 475
+      },
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
+       "belowWithTheWordsForE": 0.8
+      },
+      "theLight": {
+       "firstRow": 76,
+       "lastRow": 474,
+       "asHundredths": [
+        14.1,
+        88
+       ]
+      },
+      "softEdges": [
+       {
+        "rowsWithLight": 60,
+        "least": 0.039,
+        "most": 0.713
+       }
+      ],
+      "softEdgesJudgedBy": [
+       "the dark left out"
+      ],
+      "theSetInTheEdges": null
+     },
+     {
+      "spot": "H3",
+      "rows": {
+       "of": 540,
+       "blackDownTo": 76,
+       "clearFrom": 108,
+       "clearTo": 443,
+       "blackFrom": 475
+      },
+      "black": {
+       "above": 0,
+       "below": 0,
+       "belowHow": "the rows under the band to the bottom of the picture, each read over its left and right three tenths",
+       "belowWithTheWordsForE": 0.8
+      },
+      "theLight": {
+       "firstRow": 76,
+       "lastRow": 473,
+       "asHundredths": [
+        14.1,
+        87.8
+       ]
+      },
+      "softEdges": [
+       {
+        "rowsWithLight": 60,
+        "least": 0.039,
+        "most": 0.713
+       }
+      ],
+      "softEdgesJudgedBy": [
+       "the dark left out"
+      ],
+      "theSetInTheEdges": null
+     }
+    ],
+    "witnesses": "three, each used only if it can be had: `byLeavingTheDarkOut` (the layer of the dark not drawn for one picture, from the test: the same instant with and without it); `byTheSet` (below); `byBeforeE` (the picture before E, only if getting in does not move the eye)",
+    "setting": "test-only, for the one witness `byTheSet`: the page opened with ?tune=hidden, `window.__game.set('stage.hide.dim', 0)` and back, inside the spot, nothing else touched",
+    "measure": "mine, not the kit's: to 0.02; black is under 2 of 255 on a row's average",
+    "softEdgesHow": "judged only against a picture without the band (the dark left out; before E). `theSetInTheEdges` is as it is over the picture with `dim` set to 0, which has the band's edges too: about 1 - dim in every row, no part of the line"
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "hideview",
+   "id": "errors",
+   "setting": "desktop",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 2
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -171696,10 +171696,11 @@
      }
     }
    },
-   "commit": "25e0a0a",
-   "pass": 3,
-   "fail": 0,
-   "notTested": 0
+   "commit": "9ba698e",
+   "pass": 1,
+   "fail": 2,
+   "notTested": 0,
+   "notCounted": 0
   },
   "dawn": {
    "setting": "desktop",
