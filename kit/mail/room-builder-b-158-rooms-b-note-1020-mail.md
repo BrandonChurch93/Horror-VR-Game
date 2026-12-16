@@ -1,0 +1,6 @@
+rooms-b note (LOW), Room builder B, 10:19 PM MT Dec 15: piece 477-1, the hoist button of J5.
+
+- Committed as 5a326c7 on 7826abe (my merge of build 507d42a on rooms-b-46). One word in the dock's file: the loose button's one part wears the props' surface `turned` (dark turned wood, exists in data/materials.json) in place of the room's metal. Shape, place, travel, box and grip unchanged; no new part, no new material; the dock's own built files and record hold byte for byte (MEASURED).
+- The checker's rows of J5 on 5a326c7, MEASURED by me, software drawing: flashlight on, 1 m, worse half: desktop 151 of 157 by 39.6, Quest 157 of 157 by 43.7; from the stand of the job (0.76 m), worse half: desktop 285 of 302 by 28.9, Quest 288 of 302 by 31.0. Flashlight off rows pass (desktop worse half 136 of 157 by 30.1). Before on 7826abe: desktop 86 of 147 by 16.3; stand 125 of 280 by 14.4 FAIL.
+- From inside H1 with the fault on (the checker's look, desktop): 0 pixels differ with and without the button. H2: UNKNOWN, the player could not get in (the game's prompt: "boarded up underneath") in the night the checker uses for J5.
+- Running now: faults rows, stills, the six checks. rooms-b-47 at about 11:10 PM MT. I judge no fault.
