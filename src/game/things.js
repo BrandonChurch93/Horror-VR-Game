@@ -152,15 +152,29 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // the night's own box stands, as far above its band; where the room's line names a place for it (`light`), there. A fault whose
   // room shows its state itself (no `tell`) and names no place has none.
   const TL = st.tellLight, tellLamp = new THREE.PointLight(TL.color, 0, TL.reach, 2); tellLamp.position.set(0, -50, 0); group.add(tellLamp);
-  let tellCode = null;
+  // R368 (mail 432 of Dec 15, the first way): while a hand is at the fix of a fault whose parts move (R300), the same lamp is at
+  // the part whose turn it is (grips(): inTurn): `hand.out` metres from its grip towards the player's eyes, steady at
+  // `hand.candela`, for the faults named in `hand.codes` (mail 446 of Dec 15: a fault whose parts are made out without it stays
+  // dark). It goes before the tell-tale's use; with no part in turn, or at a fault not named, the lamp is as R356 has it.
+  const HL = TL.hand;
+  let tellCode = null, tellHand = null;
   const tellPlace = (f) => { const l = left.by.get(f.code); return !l ? [f.x, 1.37 + TL.out, f.z] : l.light ? l.light : l.tell ? [l.tell[0] + l.face[0] * TL.out, l.tell[1], l.tell[2] + l.face[1] * TL.out] : null; };
-  function tellGlows(broken, blink, b) {
+  function tellGlows(night, broken, blink, b) {
+    const j = night.P.fixing >= 0 ? night.jobs.find((q) => q.idx === night.P.fixing && q.fixedAt < 0) : null;
+    const m = j && HL.codes.includes(j.code) ? moved.find((q) => q.code === j.code && q.body && q.out.inTurn) : null;
+    if (m) {
+      const g = m.out.at, dx = b.x - g[0], dy = b.eye - g[1], dz = b.z - g[2], d = Math.hypot(dx, dy, dz), k = d > 0 ? Math.min(HL.out, d) / d : 0;
+      tellCode = m.code; tellHand = m.name; tellLamp.position.set(g[0] + dx * k, g[1] + dy * k, g[2] + dz * k); tellLamp.intensity = HL.candela; tellLamp.distance = HL.reach;
+      return;
+    }
+    tellHand = null;
     let best = null;
     for (const f of faults) if (TL.codes.includes(f.code) && broken.has(f.code)) { const p = tellPlace(f); if (!p) continue; const d = Math.hypot(p[0] - b.x, p[2] - b.z); if (!best || d < best.d) best = { code: f.code, p, d }; }
-    if (best) { tellCode = best.code; tellLamp.position.set(best.p[0], best.p[1], best.p[2]); tellLamp.intensity = TL.candela * (blink ? 1 : TL.low); }
-    else if (tellCode !== null) { tellCode = null; tellLamp.intensity = 0; tellLamp.position.set(0, -50, 0); }
+    if (best) { tellCode = best.code; tellLamp.position.set(best.p[0], best.p[1], best.p[2]); tellLamp.intensity = TL.candela * (blink ? 1 : TL.low); tellLamp.distance = TL.reach; }
+    else if (tellCode !== null) tellOff();
   }
-  const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) });
+  function tellOff() { tellCode = null; tellHand = null; tellLamp.intensity = 0; tellLamp.distance = TL.reach; tellLamp.position.set(0, -50, 0); }
+  const tellNow = () => ({ code: tellCode, at: tellLamp.position.toArray().map((v) => +v.toFixed(4)), strength: +tellLamp.intensity.toFixed(5), colour: '#' + tellLamp.color.getHexString(), reach: tellLamp.distance, hand: tellHand, marks: faults.filter((f) => TL.codes.includes(f.code)).map((f) => ({ code: f.code, colour: f.was })) });
   // R292 (mails 225 and 230 of Dec 14): the dome of the roller door alarm is a body of the Loading dock's (beacon_dome@J5, a thing of
   // the night, so it starts left out). The night shows it and makes it glow in step with the light of the fault (J5); with no fault
   // it is as built. The glow is set on the dock's own material object, found through the body and its mesh and never by the
@@ -603,6 +617,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     crateAs(false);
     moveParts(null, undefined);
+    tellOff();
     bootGlows(null, 0);
     makers.forEach((v, i) => { if (v.was === '') { put(v, i, v.st ?? STANDING(v)); v.was = 'settled'; } });
     K.mesh.visible = makers.some((v) => v.box);
@@ -627,7 +642,6 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     for (const f of fittings) { const on = !!night.roomLitEff(R[f.room]); if (f.on !== on) { f.on = on; B.tint(f.k, on ? '#ffe9c4' : '#3a3835'); B.glow(f.k, on ? 1 : 0); } }
     const broken = new Set(night.jobs.filter((j) => j.fixedAt < 0).map((j) => j.code)), fixed = new Set(night.jobs.filter((j) => j.fixedAt >= 0).map((j) => j.code));
     for (const f of faults) { const col = broken.has(f.code) ? (blink ? '#ff2a1a' : '#400000') : fixed.has(f.code) ? '#30d060' : '#200000'; if (f.was !== col) { f.was = col; B.tint(f.tell, col); } }
-    tellGlows(broken, blink, b);
     { const pulse = broken.has('J5') ? 0.55 + 0.45 * Math.sin(t * 6.3) : 0; beacon.intensity = 10 * pulse; domeGlow(pulse); }      // the dome glows in step with its light (R292)
     strobe.intensity = F.strobe && (t % 1.2) < 0.6 ? 90 : 0;         // the rules light the Armour hall for the same 0.6 s of every 1.2
     for (const r of map.rooms) water[r.id].visible = !!(F.water && F.water.includes(R[r.id]));
@@ -635,6 +649,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     fit();
     crateAs(!!night.C.find((c) => c.id === 'listener')?.awake);
     moveParts(night, now);
+    tellGlows(night, broken, blink, b);          // after the parts are posed: a hand at the fix has the lamp at the grip of the part in turn (R368)
     bootGlows(night, t);
     let wrote = false;
     body.makers.forEach((m, i) => {
