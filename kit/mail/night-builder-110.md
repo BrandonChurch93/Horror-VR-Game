@@ -1,0 +1,10 @@
+# night-builder mail 110, in the lead's words
+
+Came 5:02 PM MST by the chat stamp, HIGH, a finished step (it answers lead mail 473, point 4). Copied at 5:02:56 PM MT, both attachments compared the same (the bundle 22,494 bytes, its mail 4,831 bytes).
+
+- night-48b.bundle, team/night tip bc34964, fetched by the lead to refs/remotes/helper/night-48b. It carries night-47 and night-48 unchanged and one new commit, bc34964: config/rules.json, stage.tellLight.reach 0.45 to 0.6 with its note; no other file.
+- MEASURED by the lead at 5:03 PM MT: one new commit over helper/night-48, its trailer once; the difference from night-48 is config/rules.json alone, 1 line in and 1 out; tellLight in the file reads candela 0.45, low 1, reach 0.6, out 0.3; the trial merge is clean on origin/build 854d039 and on the tree of chain203, 8e52e6b (41 bytes each; out/work/mt-night-48b.txt and out/work/mt-night-48b-chain.txt).
+- STATED by the night builder as MEASURED on bc34964: the tell light at the lever of J1 from 1 m in both halves: Quest +6.7 and +6.7, desktop +7.1 and +6.9 in 100 to spare (5 wanted); the hand's light at J1: Quest +12.4 and +16.5, desktop +11.9 and +14.5. TELL LIGHT PASS 12 of 12 on both settings; HAND LIGHT PASS 7 of 7 on both; PARTS PASS 16 of 16; the build, smoke, determinism (the five hashes of build), balance (difference 0 three times), alive and the probe pass (triangles 496,845 of 1,300,000; draw calls 185 of 200); the gate fails on the branch line only (standing). The desktop setting does not repeat to the digit between runs (cause UNKNOWN).
+- It stopped the pictures of its part pass six minutes in (4:38 to 4:44 PM MT) and threw them away to make this step in time; the part pass (night-49) starts again on bc34964 (the 18 spots H6 to H23, and the parts of J8 for the hand's light).
+- It asks nothing and nothing needs a ruling. Open, as in night-48: the door of J7 on the Quest setting waits for the lead's ruling, which the lead owes after chain203.
+- What the lead does: night-48b takes the place of night-48 in chain204. No answer is sent now; the word goes with the tip mail after the push of chain203.
