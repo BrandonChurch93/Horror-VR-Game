@@ -187,8 +187,23 @@ const KINDS = {
   unlit: {
     fits: (m) => m.isMeshBasicMaterial && !m.envMap && !Object.hasOwn(m, 'onBeforeCompile'),
     key: unlitKey,
-    material: (first) => new THREE.MeshBasicMaterial({ vertexColors: true, opacity: first.opacity, transparent: first.transparent, depthWrite: first.depthWrite, depthTest: first.depthTest, side: first.side,
-      fog: first.fog, toneMapped: first.toneMapped }),
+    material(first) {
+      const m = new THREE.MeshBasicMaterial({ vertexColors: true, opacity: first.opacity, transparent: first.transparent, depthWrite: first.depthWrite, depthTest: first.depthTest, side: first.side,
+        fog: first.fog, toneMapped: first.toneMapped });
+      // The colour is the same at all three corners of a triangle, so it is handed on whole (flat) and not worked out
+      // again between them: worked out between them it came back a last bit off the number that went in, and with the
+      // dither of the Quest setting one pixel in some thousands of a bright patch then fell a step of 255 to the other
+      // side (MEASURED Dec 15 at four places, 1 to 3 pixels each). Flat, the patch is the same byte for byte as the
+      // parts drawn each by itself.
+      m.onBeforeCompile = (shader) => {
+        for (const [k, pars] of [['vertexShader', '#include <color_pars_vertex>'], ['fragmentShader', '#include <color_pars_fragment>']]) {
+          if (!shader[k].includes(pars)) throw new Error(`world/joined.js: three.js's basic material no longer reads ${pars}`);
+          shader[k] = shader[k].replace(pars, 'flat varying vec4 vColor;');
+        }
+      };
+      m.customProgramCacheKey = () => 'playUnlitFlat';
+      return m;
+    },
     each: { color: [3, (m) => [m.color.r, m.color.g, m.color.b]] },
     keep: ['position'],
     before: false,
