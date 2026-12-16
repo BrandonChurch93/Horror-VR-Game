@@ -55,6 +55,10 @@ const PARTS = [
   { id: 'J7-door', job: 'J7', prop: 'case_door', name: 'the door of the open case' },
   { id: 'J7-key', job: 'J7', prop: 'case_key', name: 'the key of the case door' },
   { id: 'J12-handle', job: 'J12', prop: 'tap_handle', name: 'the handle of the tap' },
+  // added Dec 15 (rooms-c-34 and the fold play-70 on build 624d9f7; the lead's mails 454 and 458): the east leaf of the window
+  // that bangs in the Paintings gallery and its latch at J8, in the form of J7 and J12
+  { id: 'J8-leaf', job: 'J8', prop: 'window_leaf', name: 'the east leaf of the window' },
+  { id: 'J8-latch', job: 'J8', prop: 'window_latch', name: 'the latch of the window' },
 ];
 // in the page, picture by picture, with the check's clock at `inc` seconds a picture, until fn gives back something true
 const drive = (P, fn, arg, inc, most) => P.G(({ src, arg, inc, most }) => new Promise((done) => {
@@ -196,7 +200,7 @@ export async function run(ctx, opt = {}) {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/play.json'), 'utf8'));
   const FIRST = { ...all.seeds.firstFault, J5: { ...all.seeds.firstFault.J5, seed: 9, breaksAt: 26.5, stand: 'the start desk' } };
   const TAG = SETTING === 'desktop' ? '' : '-' + SETTING;
-  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11', 'J7', 'J12'];
+  const want = opt.who ? opt.who.split(',') : ['J1', 'J5', 'J10', 'J6', 'J11', 'J7', 'J12', 'J8'];
   const jobs = [...new Set(PARTS.filter((p) => want.includes(p.job) || want.includes(p.id)).map((p) => p.job))];
   const FC = framesCtx(ctx), errors = [];
   // `--wait 2` or `--wait 4`: the pictures waited before each picture are that many times more (the clock stands still while

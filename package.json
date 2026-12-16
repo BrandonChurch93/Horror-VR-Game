@@ -37,6 +37,7 @@
     "leaves": "node tools/leaves.mjs",
     "dome": "node tools/dome.mjs",
     "telllight": "node tools/telllight.mjs",
+    "handlight": "node tools/handlight.mjs",
     "parts": "node tools/parts.mjs",
     "settings": "node tools/settings.mjs",
     "tiles": "node tools/tiles.mjs",
