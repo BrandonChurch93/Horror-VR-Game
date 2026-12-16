@@ -8,7 +8,8 @@
 //                                who waits at the map's start)
 //   --tier quest | desktop       the setting (else the page's own)
 //   --dist                       the built game in dist/ (else the dev server)
-//   --candela n --reach n --out n   for a trial, the light's numbers (else those of config/rules.json stage.tellLight.hand)
+//   --candela n --reach n --out n   for a trial, the light's numbers (else those of config/rules.json stage.tellLight.hand;
+//                                --out is for every part of the fault tried, a part named in hand.outFor too)
 //   --bar                        each part's row is judged too: made out with the flashlight off, by the hand-play checker's measure
 //   --spare n                    with --bar: the pixels over the level are n in 100 more than wanted, or more (else 0)
 //   --sweep 0.25,0.5,1           the measure is taken at each of these strengths too, in the same held instant (the light's
@@ -52,6 +53,8 @@ const num = (v) => (v === undefined ? undefined : Number(v));
 const HL = { candela: num(a.candela) ?? HL0.candela, reach: num(a.reach) ?? HL0.reach, out: num(a.out) ?? HL0.out };
 const LIT = (HL0.codes ?? []).includes(CODE);          // is the fault one of those the hand's light is for (stage.tellLight.hand.codes)
 const TRIAL = ['candela', 'reach', 'out'].filter((k) => a[k] !== undefined), SPARE = num(a.spare) ?? 0;
+// R392 (lead mail 497 of Dec 16, 2026): a part named in stage.tellLight.hand.outFor has its own distance from its grip
+const OUT_FOR = HL0.outFor ?? {}, outOf = (name) => num(a.out) ?? OUT_FOR[name] ?? HL0.out;
 const SWEEP = a.sweep !== undefined ? String(a.sweep).split(',').map(Number).filter((v) => Number.isFinite(v) && v >= 0) : [];
 // Parts whose row is recorded and not counted: the row gives its numbers, and the check does not fail by it alone.
 // case_door@J7 (ruled, lead mail 484 of Dec 15, 2026): the leaf is more than a quarter of the view from where the fix is worked,
@@ -67,13 +70,13 @@ const END = (why) => { console.log(`HAND LIGHT FAIL: ${why}`); process.exit(1); 
 // ---- the numbers and the line, in Node
 if (!job) END('no such fault');
 const pageLine = ownThings(read('data/rooms.json'), [job.room], map, rules.stage.switchAt).by.get(CODE) ?? null, parts = pageLine?.move ?? [];
-say('config/rules.json stage.tellLight.hand: every fault named in codes is a fault of the map; candela, reach and out are numbers over nought; the fault tried has parts that move in the page\'s own record, each with its share of the fix',
-  Array.isArray(HL0.codes) && HL0.codes.every((c) => map.jobs.some((j) => j.code === c)) && ['candela', 'reach', 'out'].every((k) => Number.isFinite(HL0[k]) && HL0[k] > 0 && Number.isFinite(HL[k]) && HL[k] > 0) && parts.length > 0 && parts.every((p) => p.lo >= 0 && p.hi > p.lo && p.hi <= 1),
+say('config/rules.json stage.tellLight.hand: every fault named in codes is a fault of the map; candela, reach and out are numbers over nought; a part named in outFor is a part of a fault named in codes (of the fault tried: one of its parts that move) and its distance a number over nought; the fault tried has parts that move in the page\'s own record, each with its share of the fix',
+  Array.isArray(HL0.codes) && HL0.codes.every((c) => map.jobs.some((j) => j.code === c)) && ['candela', 'reach', 'out'].every((k) => Number.isFinite(HL0[k]) && HL0[k] > 0 && Number.isFinite(HL[k]) && HL[k] > 0) && Object.entries(OUT_FOR).every(([n, v]) => Number.isFinite(v) && v > 0 && HL0.codes.includes(n.split('@')[1]) && (n.split('@')[1] !== CODE || parts.some((p) => p.name === n))) && parts.length > 0 && parts.every((p) => p.lo >= 0 && p.hi > p.lo && p.hi <= 1),
   { hand: Object.fromEntries(Object.entries(HL0).filter(([k]) => k !== '_note')), theFaultTriedHasTheLight: LIT, ...(TRIAL.length ? { forThisTrial: HL } : {}), parts: parts.map((p) => [p.name, p.kind, p.lo, p.hi]) });
 if (!parts.length) END('the fault has no part that moves in data/rooms.json');
 const WX = job.wx ?? job.x, WZ = job.wy ?? job.y;
 const atMark = !TL.codes.includes(CODE) ? null : pageLine.light ? pageLine.light : pageLine.tell ? [pageLine.tell[0] + pageLine.face[0] * TL.out, pageLine.tell[1], pageLine.tell[2] + pageLine.face[1] * TL.out] : null;
-const record = { fault: CODE, hand: HL, trial: TRIAL, parts: parts.map((p) => ({ name: p.name, kind: p.kind, back: !!p.back, lo: p.lo, hi: p.hi })), rows: [] };
+const record = { fault: CODE, hand: { ...HL, ...(Object.keys(OUT_FOR).length ? { outFor: OUT_FOR } : {}) }, trial: TRIAL, parts: parts.map((p) => ({ name: p.name, kind: p.kind, back: !!p.back, lo: p.lo, hi: p.hi })), rows: [] };
 
 async function seedOf() {
   const { createSim } = await import('../src/sim/night.js');
@@ -99,6 +102,7 @@ try {
   const wall = (fn, arg) => page.waitForFunction(fn, arg, { timeout: WALL }).then(() => true, () => false);       // a wait a held night does not end
   for (const [p, v] of SETS) if (!(await G(([p, v]) => window.__game.set(p, v), [p, v]))) throw new Error('could not set ' + p);
   for (const k of TRIAL) if (!(await G(([p, v]) => window.__game.set(p, v), ['stage.tellLight.hand.' + k, HL[k]]))) throw new Error('could not set the light\'s ' + k);
+  if (a.out !== undefined) for (const p of parts) if (OUT_FOR[p.name] !== undefined && !(await G(([q, v]) => window.__game.set(q, v), ['stage.tellLight.hand.outFor.' + p.name, HL.out]))) throw new Error('could not set the light\'s out for ' + p.name);
   const light = () => G(() => window.__game.things().tellLight ?? null);
   const state = () => G(() => window.__game.night());
   const grips = () => G((c) => window.__game.things().grips.filter((g) => g.code === c), CODE);
@@ -172,9 +176,9 @@ try {
     row.held = t.mine;
     if (!row.held) { row.notTaken = t.gone ? 'the turn of the part had gone by' : 'the hand did not come to the fix'; continue; }
     const l = await light(), s = t.s, g = t.g, f = t.f;
-    const eye = [s.player.x, s.player.eye, s.player.z], d = Math.hypot(eye[0] - g.at[0], eye[1] - g.at[1], eye[2] - g.at[2]), k = Math.min(HL.out, d) / d, want = g.at.map((v, j) => v + (eye[j] - v) * k);
+    const eye = [s.player.x, s.player.eye, s.player.z], d = Math.hypot(eye[0] - g.at[0], eye[1] - g.at[1], eye[2] - g.at[2]), k = Math.min(outOf(p.name), d) / d, want = g.at.map((v, j) => v + (eye[j] - v) * k);
     const offPic = await png(`2 ${CODE} ${p.name} in turn, key held, flashlight off`), offPic2 = await png(null);
-    Object.assign(row, { step: s.step, worked: +(f.worked / f.secs).toFixed(3), fixing: s.player.fixing, flashlight: s.player.flashlight, light: { hand: l.hand, code: l.code, strength: l.strength, reach: l.reach, at: r3(l.at) }, grip: r3(g.at), eye: r3(eye), wantedAt: r3(want),
+    Object.assign(row, { out: outOf(p.name), step: s.step, worked: +(f.worked / f.secs).toFixed(3), fixing: s.player.fixing, flashlight: s.player.flashlight, light: { hand: l.hand, code: l.code, strength: l.strength, reach: l.reach, at: r3(l.at) }, grip: r3(g.at), eye: r3(eye), wantedAt: r3(want),
       lampOk: (LIT ? l.hand === p.name && l.code === CODE && l.strength === HL.candela && l.reach === HL.reach && near(l.at, want, 3e-3) : asR356(l)) && s.player.fixing === CODE && !s.player.flashlight, twoPicturesTheSame: offPic.equals(offPic2) });
     if (canHide) {
       // the two halves of the blink: this step and the next one, each with the part and without it, the flashlight off; at each
@@ -227,7 +231,7 @@ try {
   }
   await letGo();
   const lamps = rows.filter((r) => r.held), measured = rows.filter((r) => r.madeOut !== undefined);
-  say(`the key of the fix held: at ${parts.length === 1 ? 'the part' : `each of the ${parts.length} parts`} in its turn the night was held, and ${LIT ? 'the lamp is at that part: its name told, stage.tellLight.hand.out from its grip towards the player\'s eyes, steady at stage.tellLight.hand.candela with its reach' : 'the fault not being one of stage.tellLight.hand.codes, the lamp is at no part and as R356 has it'}; two pictures of the held instant are the same`,
+  say(`the key of the fix held: at ${parts.length === 1 ? 'the part' : `each of the ${parts.length} parts`} in its turn the night was held, and ${LIT ? 'the lamp is at that part: its name told, stage.tellLight.hand.out (or the part\'s own distance, hand.outFor) from its grip towards the player\'s eyes, steady at stage.tellLight.hand.candela with its reach' : 'the fault not being one of stage.tellLight.hand.codes, the lamp is at no part and as R356 has it'}; two pictures of the held instant are the same`,
     rows.length === parts.length && rows.every((r) => r.held && r.lampOk && r.twoPicturesTheSame), { secondsOfTheFix: secs, rows: rows.map((r) => ({ part: r.part, held: r.held, step: r.step, worked: r.worked, light: r.light, grip: r.grip, wantedAt: r.wantedAt, twoPicturesTheSame: r.twoPicturesTheSame, ...(r.notTaken ? { notTaken: r.notTaken } : {}) })) });
   const aside = measured.filter((r) => NOT_COUNTED[r.part]);
   const made = measured.length === parts.length && measured.every((r) => r.madeOut || NOT_COUNTED[r.part]);
@@ -250,5 +254,5 @@ finally { await browser.close(); await site.close(); }
 record.checks = checks; record.pass = pass;
 const out = CODE === 'J1' ? 'out/handlight.json' : `out/handlight-${CODE}.json`;
 fs.writeFileSync(path.join(ROOT, out), JSON.stringify(record, null, 1));
-console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${HL.out} m, reach ${HL.reach}${TRIAL.length ? ' (a trial)' : ''}${(record.notCounted ?? []).length ? `, recorded and not counted: ${record.notCounted.join(', ')}` : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: out/work/handlight/.`);
+console.log(`HAND LIGHT ${pass ? 'PASS' : 'FAIL'}: ${checks.filter((c) => c.ok).length} of ${checks.length} checks, seed ${seed}, fault ${CODE}, ${a.tier ?? 'the page\'s own'} setting, light ${HL.candela} at ${[...new Set(parts.map((p) => outOf(p.name)))].join(' and ')} m, reach ${HL.reach}${TRIAL.length ? ' (a trial)' : ''}${(record.notCounted ?? []).length ? `, recorded and not counted: ${record.notCounted.join(', ')}` : ''}, ${((Date.now() - T0) / 60000).toFixed(1)} min. Record: ${out}. Pictures: out/work/handlight/.`);
 process.exit(pass ? 0 : 1);

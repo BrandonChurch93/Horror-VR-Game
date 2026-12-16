@@ -157,6 +157,9 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   // the part whose turn it is (grips(): inTurn): `hand.out` metres from its grip towards the player's eyes, steady at
   // `hand.candela`, for the faults named in `hand.codes` (mail 446 of Dec 15: a fault whose parts are made out without it stays
   // dark). It goes before the tell-tale's use; with no part in turn, or at a fault not named, the lamp is as R356 has it.
+  // R392 (lead mail 497 of Dec 16): a part named in `hand.outFor` has its own distance from its grip instead of `hand.out` (the
+  // handset of the wall phone, J2: at 0.3 m the light fell on the handset and the body of the phone alike); every other part
+  // and every other number of the light is as it was.
   const HL = TL.hand;
   let tellCode = null, tellHand = null;
   const tellPlace = (f) => { const l = left.by.get(f.code); return !l ? [f.x, 1.37 + TL.out, f.z] : l.light ? l.light : l.tell ? [l.tell[0] + l.face[0] * TL.out, l.tell[1], l.tell[2] + l.face[1] * TL.out] : null; };
@@ -164,7 +167,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     const j = night.P.fixing >= 0 ? night.jobs.find((q) => q.idx === night.P.fixing && q.fixedAt < 0) : null;
     const m = j && HL.codes.includes(j.code) ? moved.find((q) => q.code === j.code && q.body && q.out.inTurn) : null;
     if (m) {
-      const g = m.out.at, dx = b.x - g[0], dy = b.eye - g[1], dz = b.z - g[2], d = Math.hypot(dx, dy, dz), k = d > 0 ? Math.min(HL.out, d) / d : 0;
+      const g = m.out.at, dx = b.x - g[0], dy = b.eye - g[1], dz = b.z - g[2], d = Math.hypot(dx, dy, dz), k = d > 0 ? Math.min(HL.outFor?.[m.name] ?? HL.out, d) / d : 0;
       tellCode = m.code; tellHand = m.name; tellLamp.position.set(g[0] + dx * k, g[1] + dy * k, g[2] + dz * k); tellLamp.intensity = HL.candela; tellLamp.distance = HL.reach;
       return;
     }
