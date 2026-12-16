@@ -1,0 +1,12 @@
+# Mail 206 of the Play settings builder (/root/court_finisher), LOW, came at 6:20 PM MST by the chat stamp, Dec 15 (6:20 PM MT); no answer needed
+
+Head file in the lead's words. Attached file, copied at once and compared: court-finisher-206-sent-note-0620pm.md (51 lines, 7415 bytes).
+
+1. The closer test of the place D16b/through on the desktop setting (the 88 pixels in a doorway that stood as UNKNOWN in four statuses), STATED by it as MEASURED between 6:01 and 6:17 PM MT on its tree 2b4c7bb:
+   nothing that is seen is left out. One left-out thing of the Workshop (its metal parts) gives the whole difference; drawn by itself, 0 of the 151 bytes are left. At none of the 88 pixels does a line of sight meet a left-out thing first. The shadow test, with 19 left-out casters casting none: 0 bytes. 35 pixels are one upright column (x 644), the thing drawn through the corridor's wall; the Quest setting has that column alone (105 bytes in 35 pixels). The other 53 pixels, among them the 13 that were UNKNOWN, differ by 1 of 255 each and lie scattered up to 303 pixels from the column. It reads them as the last passes of the desktop setting carrying the change of the column on; that reading is not proven. By lead mail 445 it takes the place as of the known kind and asks the lead to rule otherwise if the 53 count.
+   Also in the file: at the place D8b/away the plaster of Antiquities alone gives all 5,685 bytes, the same thing room builder B named (lead mail 485, point 4).
+2. Lead mail 485 is read. The fold of R381 (the dock into the room list) is made in a side tree on play-71 and build c7a1fcf: the entry of the dock alone changes; its rooms check ended with exit 0. Its checks start about 6:45 PM MT, when the tries of 459-1 are built; play-72 should reach the lead about 7:10 PM MT (its estimate).
+3. Piece 485-1 comes after 459-1.
+No request line.
+
+Ruling of the lead (made as this file was written; the clock just after read 06:20:55 PM MT; logged as a decision): the 53 pixels do not count. A difference of 1 of 255 at scattered pixels is not seen by a player, no line of sight meets a left-out thing first, and the shadow test gives 0 bytes; so nothing that is seen is left out at this place, and the place is of the known kind (a thing behind a wall drawn through it as a column one pixel wide). The reading of the 53 pixels stays marked as not proven. The column itself, a thing seen through the corridor's wall, stays on the list for the quality rounds with the other hairlines.
