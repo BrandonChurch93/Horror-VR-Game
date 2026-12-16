@@ -13973,555 +13973,6 @@
    "commit": "fc994ca"
   },
   {
-   "kind": "standins",
-   "id": "statue-dark",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Statue, from 6 m, flashlight off, the room dark: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 0,
-    "stoodAt": [
-     15.58,
-     35.92
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "there": {
-     "t": 12.5,
-     "at": [
-      8.55,
-      34.55
-     ],
-     "room": "sculpture",
-     "awake": false,
-     "roomLit": false,
-     "metresFromThePlayer": 7.16
-    },
-    "gone": {
-     "t": 88.75,
-     "room": "hall",
-     "awake": true,
-     "roomLit": false,
-     "over": false
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 148,
-     "share": 0.0046,
-     "meanDifferenceOfAll": 0.1,
-     "strongest12": 38.8,
-     "twelfth": 28.8,
-     "sixteenOrMore": 109,
-     "box": [
-      0.483,
-      0.296,
-      0.517,
-      0.622
-     ],
-     "meanDifference": 19.8,
-     "greatestDifference": 60.5,
-     "brightnessInFirst": 11.2,
-     "brightnessInSecond": 25.9
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 38.8,
-     "twelfth": 28.8,
-     "sixteenOrMore": 109,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-statue-dark-there-quest.png",
-     "out/play/standin-statue-dark-gone-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "statue-lit",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Statue, from 6 m, flashlight off, the room lit: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 0,
-    "stoodAt": [
-     15.58,
-     35.92
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "there": {
-     "t": 21.75,
-     "room": "sculpture",
-     "awake": false,
-     "roomLit": true
-    },
-    "gone": {
-     "t": 98.75,
-     "room": "armour",
-     "awake": true,
-     "roomLit": true,
-     "over": false
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 267,
-     "share": 0.0082,
-     "meanDifferenceOfAll": 0.8,
-     "strongest12": 155.8,
-     "twelfth": 152.5,
-     "sixteenOrMore": 263,
-     "box": [
-      0.483,
-      0.296,
-      0.517,
-      0.63
-     ],
-     "meanDifference": 98,
-     "greatestDifference": 165.3,
-     "brightnessInFirst": 73.6,
-     "brightnessInSecond": 166.6
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 155.8,
-     "twelfth": 152.5,
-     "sixteenOrMore": 263,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-statue-dark-there-lit-quest.png",
-     "out/play/standin-statue-dark-gone-lit-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "lamp-dark",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Lamplighter, from 6 m, flashlight off, the room dark: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 2,
-    "stoodAt": [
-     9.5,
-     3.1
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "before": {
-     "t": 27.25,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "shownOnTheScreen": false,
-     "awake": false,
-     "roomLit": false
-    },
-    "set": [
-     [
-      "lamp.chase",
-      true
-     ],
-     [
-      "lamp.patrol",
-      true
-     ]
-    ],
-    "wokeAt": 30,
-    "there": {
-     "t": 36.25,
-     "at": [
-      3.81,
-      3.17
-     ],
-     "room": "dock",
-     "awake": true,
-     "mode": "patrol",
-     "shownOnTheScreen": true,
-     "drawnAt": [
-      3.81,
-      0,
-      3.17
-     ],
-     "roomLit": false,
-     "metresFromThePlayer": 5.69,
-     "over": false,
-     "phase": "night",
-     "faultsBroken": [],
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     }
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 3049,
-     "share": 0.0941,
-     "meanDifferenceOfAll": 3.6,
-     "strongest12": 118.4,
-     "twelfth": 107,
-     "sixteenOrMore": 2320,
-     "box": [
-      0.263,
-      0.489,
-      0.646,
-      1
-     ],
-     "meanDifference": 31.6,
-     "greatestDifference": 203.2,
-     "brightnessInFirst": 8.6,
-     "brightnessInSecond": 40.2
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 118.4,
-     "twelfth": 107,
-     "sixteenOrMore": 2320,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-lamp-dark-before-quest.png",
-     "out/play/standin-lamp-dark-there-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "lamp-lit",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Lamplighter, from 6 m, flashlight off, the room lit: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 2,
-    "stoodAt": [
-     9.5,
-     3.1
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "lightOn": true,
-    "before": {
-     "t": 27.25,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "shownOnTheScreen": false,
-     "awake": false,
-     "roomLit": true
-    },
-    "set": [
-     [
-      "lamp.chase",
-      true
-     ],
-     [
-      "lamp.patrol",
-      true
-     ]
-    ],
-    "wokeAt": 30,
-    "there": {
-     "t": 35.25,
-     "at": [
-      3.81,
-      3.15
-     ],
-     "room": "dock",
-     "awake": true,
-     "mode": "chase",
-     "shownOnTheScreen": true,
-     "drawnAt": [
-      3.81,
-      0,
-      3.15
-     ],
-     "roomLit": true,
-     "metresFromThePlayer": 5.69,
-     "over": false,
-     "phase": "night",
-     "faultsBroken": [],
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     }
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 430,
-     "share": 0.0133,
-     "meanDifferenceOfAll": 0.7,
-     "strongest12": 138,
-     "twelfth": 106.9,
-     "sixteenOrMore": 299,
-     "box": [
-      0.404,
-      0.519,
-      0.537,
-      0.815
-     ],
-     "meanDifference": 31.6,
-     "greatestDifference": 159.2,
-     "brightnessInFirst": 125.1,
-     "brightnessInSecond": 137.6
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 138,
-     "twelfth": 106.9,
-     "sixteenOrMore": 299,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-lamp-lit-before-quest.png",
-     "out/play/standin-lamp-lit-there-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "listener-dark",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Listener, from 6 m, flashlight off, the room dark: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 1,
-    "stoodAt": [
-     27.34,
-     8.04
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "before": {
-     "t": 28,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "shownOnTheScreen": false,
-     "awake": false,
-     "roomLit": false
-    },
-    "set": [
-     [
-      "listener.charge",
-      true
-     ],
-     [
-      "listener.investigate",
-      true
-     ],
-     [
-      "listener.patrol",
-      true
-     ],
-     [
-      "listener.searchSpeed",
-      true
-     ]
-    ],
-    "wokeAt": 30,
-    "there": {
-     "t": 35.25,
-     "at": [
-      24.62,
-      2.99
-     ],
-     "room": "storage",
-     "awake": true,
-     "mode": "patrol",
-     "shownOnTheScreen": true,
-     "drawnAt": [
-      24.62,
-      0,
-      2.99
-     ],
-     "roomLit": false,
-     "metresFromThePlayer": 5.74,
-     "over": false,
-     "phase": "night",
-     "faultsBroken": [],
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     }
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 108,
-     "share": 0.0033,
-     "meanDifferenceOfAll": 0.1,
-     "strongest12": 86.3,
-     "twelfth": 50.6,
-     "sixteenOrMore": 81,
-     "box": [
-      0.438,
-      0.578,
-      0.508,
-      0.704
-     ],
-     "meanDifference": 27.9,
-     "greatestDifference": 118.1,
-     "brightnessInFirst": 6.6,
-     "brightnessInSecond": 34.5
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 86.3,
-     "twelfth": 50.6,
-     "sixteenOrMore": 81,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-listener-dark-before-quest.png",
-     "out/play/standin-listener-dark-there-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "listener-lit",
-   "setting": "quest",
-   "what": "extra, asked by the lead: the Listener, from 6 m, flashlight off, the room lit: it can be told from the room",
-   "result": "PASS",
-   "measured": {
-    "seed": 1,
-    "stoodAt": [
-     27.34,
-     8.04
-    ],
-    "metresOff": 6,
-    "flashlightOff": true,
-    "lightOn": true,
-    "before": {
-     "t": 27.75,
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     },
-     "shownOnTheScreen": false,
-     "awake": false,
-     "roomLit": true
-    },
-    "set": [
-     [
-      "listener.charge",
-      true
-     ],
-     [
-      "listener.investigate",
-      true
-     ],
-     [
-      "listener.patrol",
-      true
-     ],
-     [
-      "listener.searchSpeed",
-      true
-     ]
-    ],
-    "wokeAt": 30,
-    "there": {
-     "t": 35.75,
-     "at": [
-      24.61,
-      3
-     ],
-     "room": "storage",
-     "awake": true,
-     "mode": "patrol",
-     "shownOnTheScreen": true,
-     "drawnAt": [
-      24.62,
-      0,
-      3
-     ],
-     "roomLit": true,
-     "metresFromThePlayer": 5.73,
-     "over": false,
-     "phase": "night",
-     "faultsBroken": [
-      "J7"
-     ],
-     "effects": {
-      "dark": false,
-      "haze": false,
-      "strobe": false
-     }
-    },
-    "differs": {
-     "squares": 32400,
-     "squarePixels": 4,
-     "changed": 156,
-     "share": 0.0048,
-     "meanDifferenceOfAll": 0.5,
-     "strongest12": 203.4,
-     "twelfth": 198.8,
-     "sixteenOrMore": 150,
-     "box": [
-      0.433,
-      0.57,
-      0.512,
-      0.704
-     ],
-     "meanDifference": 105.6,
-     "greatestDifference": 209.2,
-     "brightnessInFirst": 82.5,
-     "brightnessInSecond": 188.1
-    },
-    "fairPair": true,
-    "second": {
-     "strongest12": 203.4,
-     "twelfth": 198.8,
-     "sixteenOrMore": 150,
-     "answer": "PASS",
-     "differsFromTheLine": false
-    },
-    "pictures": [
-     "out/play/standin-listener-lit-before-quest.png",
-     "out/play/standin-listener-lit-there-quest.png"
-    ]
-   },
-   "commit": "fc994ca"
-  },
-  {
-   "kind": "standins",
-   "id": "errors",
-   "setting": "quest",
-   "what": "no page errors in the nights of this kind",
-   "result": "PASS",
-   "measured": {
-    "errors": [],
-    "nights": 5
-   },
-   "commit": "fc994ca"
-  },
-  {
    "kind": "armour",
    "id": "statue",
    "setting": "desktop",
@@ -170687,6 +170138,557 @@
     "nights": 5
    },
    "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "statue-dark",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Statue, from 6 m, flashlight off, the room dark: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 0,
+    "stoodAt": [
+     15.58,
+     35.92
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "there": {
+     "t": 11.5,
+     "at": [
+      8.55,
+      34.55
+     ],
+     "room": "sculpture",
+     "awake": false,
+     "roomLit": false,
+     "metresFromThePlayer": 7.16
+    },
+    "gone": {
+     "t": 88.75,
+     "room": "hall",
+     "awake": true,
+     "roomLit": false,
+     "over": false
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 148,
+     "share": 0.0046,
+     "meanDifferenceOfAll": 0.1,
+     "strongest12": 38.8,
+     "twelfth": 28.8,
+     "sixteenOrMore": 108,
+     "box": [
+      0.483,
+      0.296,
+      0.517,
+      0.622
+     ],
+     "meanDifference": 19.8,
+     "greatestDifference": 60.5,
+     "brightnessInFirst": 11.2,
+     "brightnessInSecond": 25.9
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 38.8,
+     "twelfth": 28.8,
+     "sixteenOrMore": 108,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-statue-dark-there-quest.png",
+     "out/play/standin-statue-dark-gone-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "statue-lit",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Statue, from 6 m, flashlight off, the room lit: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 0,
+    "stoodAt": [
+     15.58,
+     35.92
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "there": {
+     "t": 21,
+     "room": "sculpture",
+     "awake": false,
+     "roomLit": true
+    },
+    "gone": {
+     "t": 99.25,
+     "room": "armour",
+     "awake": true,
+     "roomLit": true,
+     "over": false
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 267,
+     "share": 0.0082,
+     "meanDifferenceOfAll": 0.8,
+     "strongest12": 155.8,
+     "twelfth": 152.5,
+     "sixteenOrMore": 263,
+     "box": [
+      0.483,
+      0.296,
+      0.517,
+      0.63
+     ],
+     "meanDifference": 98,
+     "greatestDifference": 165.3,
+     "brightnessInFirst": 73.6,
+     "brightnessInSecond": 166.7
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 155.8,
+     "twelfth": 152.5,
+     "sixteenOrMore": 263,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-statue-dark-there-lit-quest.png",
+     "out/play/standin-statue-dark-gone-lit-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "lamp-dark",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Lamplighter, from 6 m, flashlight off, the room dark: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 2,
+    "stoodAt": [
+     9.5,
+     3.1
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "before": {
+     "t": 27.75,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "shownOnTheScreen": false,
+     "awake": false,
+     "roomLit": false
+    },
+    "set": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ],
+    "wokeAt": 30,
+    "there": {
+     "t": 35.75,
+     "at": [
+      3.81,
+      3.17
+     ],
+     "room": "dock",
+     "awake": true,
+     "mode": "patrol",
+     "shownOnTheScreen": true,
+     "drawnAt": [
+      3.8,
+      0,
+      3.17
+     ],
+     "roomLit": false,
+     "metresFromThePlayer": 5.69,
+     "over": false,
+     "phase": "night",
+     "faultsBroken": [],
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     }
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 2885,
+     "share": 0.089,
+     "meanDifferenceOfAll": 3.4,
+     "strongest12": 122.6,
+     "twelfth": 104.4,
+     "sixteenOrMore": 2134,
+     "box": [
+      0.267,
+      0.489,
+      0.646,
+      1
+     ],
+     "meanDifference": 31.1,
+     "greatestDifference": 199.9,
+     "brightnessInFirst": 8.6,
+     "brightnessInSecond": 39.6
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 122.6,
+     "twelfth": 104.4,
+     "sixteenOrMore": 2134,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-lamp-dark-before-quest.png",
+     "out/play/standin-lamp-dark-there-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "lamp-lit",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Lamplighter, from 6 m, flashlight off, the room lit: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 2,
+    "stoodAt": [
+     9.5,
+     3.1
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "lightOn": true,
+    "before": {
+     "t": 27.25,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "shownOnTheScreen": false,
+     "awake": false,
+     "roomLit": true
+    },
+    "set": [
+     [
+      "lamp.chase",
+      true
+     ],
+     [
+      "lamp.patrol",
+      true
+     ]
+    ],
+    "wokeAt": 30,
+    "there": {
+     "t": 35.5,
+     "at": [
+      3.81,
+      3.15
+     ],
+     "room": "dock",
+     "awake": true,
+     "mode": "chase",
+     "shownOnTheScreen": true,
+     "drawnAt": [
+      3.81,
+      0,
+      3.15
+     ],
+     "roomLit": true,
+     "metresFromThePlayer": 5.69,
+     "over": false,
+     "phase": "night",
+     "faultsBroken": [],
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     }
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 443,
+     "share": 0.0137,
+     "meanDifferenceOfAll": 0.7,
+     "strongest12": 129.1,
+     "twelfth": 95.2,
+     "sixteenOrMore": 319,
+     "box": [
+      0.404,
+      0.511,
+      0.542,
+      0.815
+     ],
+     "meanDifference": 31.1,
+     "greatestDifference": 159.6,
+     "brightnessInFirst": 117.9,
+     "brightnessInSecond": 133.7
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 129.1,
+     "twelfth": 95.2,
+     "sixteenOrMore": 319,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-lamp-lit-before-quest.png",
+     "out/play/standin-lamp-lit-there-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "listener-dark",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Listener, from 6 m, flashlight off, the room dark: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "stoodAt": [
+     27.34,
+     8.04
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "before": {
+     "t": 29.5,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "shownOnTheScreen": false,
+     "awake": false,
+     "roomLit": false
+    },
+    "set": [
+     [
+      "listener.charge",
+      true
+     ],
+     [
+      "listener.investigate",
+      true
+     ],
+     [
+      "listener.patrol",
+      true
+     ],
+     [
+      "listener.searchSpeed",
+      true
+     ]
+    ],
+    "wokeAt": 30,
+    "there": {
+     "t": 36.75,
+     "at": [
+      24.61,
+      3.01
+     ],
+     "room": "storage",
+     "awake": true,
+     "mode": "patrol",
+     "shownOnTheScreen": true,
+     "drawnAt": [
+      24.61,
+      0,
+      3
+     ],
+     "roomLit": false,
+     "metresFromThePlayer": 5.72,
+     "over": false,
+     "phase": "night",
+     "faultsBroken": [
+      "J7"
+     ],
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     }
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 106,
+     "share": 0.0033,
+     "meanDifferenceOfAll": 0.1,
+     "strongest12": 83.4,
+     "twelfth": 45.6,
+     "sixteenOrMore": 84,
+     "box": [
+      0.433,
+      0.57,
+      0.508,
+      0.696
+     ],
+     "meanDifference": 27.3,
+     "greatestDifference": 117.6,
+     "brightnessInFirst": 6.2,
+     "brightnessInSecond": 33.5
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 83.4,
+     "twelfth": 45.6,
+     "sixteenOrMore": 84,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-listener-dark-before-quest.png",
+     "out/play/standin-listener-dark-there-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "listener-lit",
+   "setting": "quest",
+   "what": "extra, asked by the lead: the Listener, from 6 m, flashlight off, the room lit: it can be told from the room",
+   "result": "PASS",
+   "measured": {
+    "seed": 1,
+    "stoodAt": [
+     27.34,
+     8.04
+    ],
+    "metresOff": 6,
+    "flashlightOff": true,
+    "lightOn": true,
+    "before": {
+     "t": 28.5,
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     },
+     "shownOnTheScreen": false,
+     "awake": false,
+     "roomLit": true
+    },
+    "set": [
+     [
+      "listener.charge",
+      true
+     ],
+     [
+      "listener.investigate",
+      true
+     ],
+     [
+      "listener.patrol",
+      true
+     ],
+     [
+      "listener.searchSpeed",
+      true
+     ]
+    ],
+    "wokeAt": 30,
+    "there": {
+     "t": 36,
+     "at": [
+      24.61,
+      3
+     ],
+     "room": "storage",
+     "awake": true,
+     "mode": "patrol",
+     "shownOnTheScreen": true,
+     "drawnAt": [
+      24.61,
+      0,
+      3
+     ],
+     "roomLit": true,
+     "metresFromThePlayer": 5.73,
+     "over": false,
+     "phase": "night",
+     "faultsBroken": [
+      "J7"
+     ],
+     "effects": {
+      "dark": false,
+      "haze": false,
+      "strobe": false
+     }
+    },
+    "differs": {
+     "squares": 32400,
+     "squarePixels": 4,
+     "changed": 178,
+     "share": 0.0055,
+     "meanDifferenceOfAll": 0.5,
+     "strongest12": 203.9,
+     "twelfth": 201.4,
+     "sixteenOrMore": 160,
+     "box": [
+      0.433,
+      0.563,
+      0.512,
+      0.704
+     ],
+     "meanDifference": 97.1,
+     "greatestDifference": 209.5,
+     "brightnessInFirst": 88.2,
+     "brightnessInSecond": 182.3
+    },
+    "fairPair": true,
+    "second": {
+     "strongest12": 203.9,
+     "twelfth": 201.4,
+     "sixteenOrMore": 160,
+     "answer": "PASS",
+     "differsFromTheLine": false
+    },
+    "pictures": [
+     "out/play/standin-listener-lit-before-quest.png",
+     "out/play/standin-listener-lit-there-quest.png"
+    ]
+   },
+   "commit": "9ba698e"
+  },
+  {
+   "kind": "standins",
+   "id": "errors",
+   "setting": "quest",
+   "what": "no page errors in the nights of this kind",
+   "result": "PASS",
+   "measured": {
+    "errors": [],
+    "nights": 5
+   },
+   "commit": "9ba698e"
   }
  ],
  "run": {
@@ -170821,10 +170823,11 @@
     }
    ],
    "measure": "mine, not the kit's: the two pictures of a pair are compared in squares of 4 pixels; a square counts when it differs by more than 12 of 255; seen means twelve squares or more, by 16 of 255 or more on average. Beside each line, not changing it, a second answer (`second`, the lead's ruling of Dec 14, 1:38 AM MT): twelve squares or more over 12, and the 12 squares that differ most (`strongest12`, with the `twelfth`) differ by 16 or more in the mean; `sixteenOrMore` is how many squares differ by 16 or more.",
-   "commit": "fc994ca",
+   "commit": "9ba698e",
    "pass": 7,
    "fail": 0,
-   "notTested": 0
+   "notTested": 0,
+   "notCounted": 0
   },
   "faults": {
    "setting": "desktop",
