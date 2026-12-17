@@ -48,6 +48,23 @@ export function loadingScreen(on, words = 'Loading') {
     if (note) note.style.zIndex = noteWas ?? '';
   }
 }
+// R415, the follow-up (the lead's mail 728): the graphics were truly lost while the page loaded (start.js). The word on
+// the loading screen is stale then, nothing is loading any more: it is taken off, the screen stays as the dark ground.
+// The page's own line (#note, where src/main.js writes "Could not start: ... Reload the page to try again.") is the one
+// instruction, and it is shown as one: in the middle, large, on a ground of its own (so it reads over whatever is under
+// it, with or without the loading screen), and wrapped inside a narrow window (never wider than the window less 16 px a
+// side; the letters shrink with the window down to 16 px). The words stay the page's own and are written once, there:
+// a wrapper that reads #note reads what it read before. Nothing reloads by itself. Any other start is left as it is.
+export function loadingLost() {
+  if (screen) screen.textContent = '';
+  const note = document.getElementById('note');
+  if (!note) return;
+  Object.assign(note.style, { left: '50%', top: '50%', bottom: 'auto', transform: 'translate(-50%, -50%)', boxSizing: 'border-box',
+    width: 'min(36ch, calc(100vw - 32px))', maxWidth: 'none', padding: '1.1em 1.2em', textAlign: 'center', overflowWrap: 'break-word',
+    font: '600 clamp(16px, 4.6vw, 22px)/1.45 system-ui, sans-serif', color: '#e9edf8', background: '#020308', border: '1px solid #6f7fa8',
+    borderRadius: '6px', textShadow: 'none', zIndex: '1001' });
+  note.setAttribute('role', 'alert');
+}
 const nextPicture = () => new Promise((done) => requestAnimationFrame((ms) => done(ms)));
 
 // How long the display itself takes between pictures, in ms: the middle of `pictures` gaps between the times the
