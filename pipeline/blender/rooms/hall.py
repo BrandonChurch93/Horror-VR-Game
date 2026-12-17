@@ -88,6 +88,18 @@ OWN = {'wolves': 'stand-in', 'camera_bracket': 'rough', 'dais_ropes': 'rough', '
 # stand-in in the south aisle had only its head to be made out by; this lights the floor of the aisle behind its legs at
 # 3 m and at 6 m. The builder shapes the fitting and sets the strength from the height; nothing of it is tuned here.
 LAMPS = [{'kind': 'night', 'at': (26.6, 3.0, 29.69)}]
+# What the hand takes to get into hiding spot H16 (request R302 of the VR builder, kit/REQUESTS.md; the lead's mail
+# 694 of Dec 16, 2026): one point, the field `grip`: [x, up, z] in map metres, in the spot's line of OWN_THINGS
+# (README, OWN_THINGS; src/game/own.js). The room gives the place only: nothing is built for it, no piece changes
+# and no built file changes. What the hand does there is the VR builder's. Here: the middle of the outer face of
+# the pull on the keeper's door, the door sunk into the east end of the wolves' diorama (dioramas()). The door does
+# not open and nothing of it moves: the point says where the hand takes hold, and no more than that.
+GRIP_H16 = (40.548, 1.02, 14.26)
+OWN_THINGS = ({'code': 'H16', 'grip': list(GRIP_H16)},)
+
+
+def grip_is(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-9 for p, q in zip(a, b))
 
 
 def pieces(R):
@@ -686,6 +698,8 @@ def dioramas(R):
         R['S'].box('case', x0 + wall, base, z1 - 0.03, x1 - east, h - rail, z1 - 0.02, 'xXyYz')       # the glass: the front only
         if door:                                            # a pull on the door, 8 mm proud of it, inside the outline
             solid(R, 'wood', 'keeper door', (x1 - sunk + 0.004, 1.02, zb - 0.09), (1.0, 0.0, 0.0), UP, (0.0, 0.0, 1.0), 0.004, 0.07, 0.012, 'x', keep)
+            assert way[0]['code'] == 'H16' and grip_is(GRIP_H16, (x1 - sunk + 0.008, 1.02, zb - 0.09)), \
+                'the grip of H16 (OWN_THINGS) is the middle of the outer face of the pull on the keeper\'s door'
 
 
 # what lies in each case, west to east: (what, how large against the usual)

@@ -26,7 +26,10 @@ import ROOMS from '../../data/rooms.json';
 // standing where the map puts the face of the piece (below), and inside a bar in front of the player, drawn over the
 // spot's dark. They are stand-ins. The room's own door or cloth, and the place and height of what a hand takes at each
 // spot, are asked for (R302). Where the room's record gives the place (`grip`, R354, below) the edge stands there, and
-// the plain leaf or cloth hangs from it. Until a record gives it the edge stands:
+// the plain leaf or cloth hangs from it. A thing one hides AMONG and only takes hold of (no leaf, no cloth) has, where the
+// record gives the place, the room's own upright pull there (H16, the keeper's door of the wolves' diorama: a pull 140 mm
+// tall and 24 mm wide, room builder C): the bar then stands UPRIGHT on that pull, one handle in the picture and not a bar
+// laid across it (R427). Every other thing that is only taken keeps the bar laid across. Until a record gives it the edge stands:
 //   outside   on the line from the spot's way in to the spot, `way.in` m from the way in (MEASURED on data/map.json,
 //             Dec 14: at 21 of the 23 spots the face of the piece the spot is in is 0.5 m from the way in along that
 //             line; the two others are in round pieces), `way.high` m over the floor, and for a spot one gets under
@@ -90,7 +93,8 @@ export function makeWay({ scene, game, lookOut }) {
         // (within `way.onLine`) it lies to the side away from the hand that uses, as the stand-in's does
         const off = (g[0] - px) * lx + (g[2] - pz) * lz, on = Math.abs(off) <= W.onLine, sd = on ? s : kind === 'soft' ? -Math.sign(off) : Math.sign(off), rest = [g[0], g[1], g[2]];
         const mid = kind === 'shut' ? [g[0] - lx * sd * W.aside, g[1], g[2] - lz * sd * W.aside] : kind === 'soft' ? [g[0] + lx * sd * W.aside, g[1], g[2] + lz * sd * W.aside] : rest;
-        return { kind, rest, way: kind === 'shut' ? [ox, 0, oz] : kind === 'soft' ? [lx * sd, 0, lz * sd] : null, need: kind === 'take' ? 0 : W.pull, mid, out2: [ox, oz], left2: [lx * sd, lz * sd], given: true };
+        return { kind, rest, way: kind === 'shut' ? [ox, 0, oz] : kind === 'soft' ? [lx * sd, 0, lz * sd] : null, need: kind === 'take' ? 0 : W.pull, mid, out2: [ox, oz], left2: [lx * sd, lz * sd], given: true,
+          upright: kind === 'take' && h.kind === 'among' };      // (R427) the room's own pull on a thing one hides among: the bar stands on it
       }
       const y = kind === 'take' && h.posture !== 'stand' ? Math.max(W.least, Math.min(W.high, (h.roof ?? h.eye - W.hem))) : W.high;
       if (kind === 'shut') return { kind, rest: [px + lx * s * W.aside, y, pz + lz * s * W.aside], way: [ox, 0, oz], need: W.pull, mid: [px, y, pz], out2: [ox, oz], left2: [lx * s, lz * s] };
@@ -179,8 +183,11 @@ export function makeWay({ scene, game, lookOut }) {
     bar.visible = true; tint(bar.material, color, glow);
     bar.position.set(p[0], p[1], p[2]); bar.rotation.set(0, 0, 0);
     const across = Math.atan2(-c.left2[1], c.left2[0]);                       // the turn that lays a box's x along the player's left
-    if (c.kind === 'take') { bar.scale.set(W.bar.long, W.bar.thick, W.bar.thick); bar.rotation.y = across; return; }
+    // only taken: the bar lies across, as the rim or hem of what is taken does; on the room's own upright pull (R427, edgeOf)
+    // it stands, the same bar at the same place, so that the picture has one handle and not a bar across a pull
+    if (c.kind === 'take' && !c.upright) { bar.scale.set(W.bar.long, W.bar.thick, W.bar.thick); bar.rotation.y = across; return; }
     bar.scale.set(W.bar.thick, W.bar.long, W.bar.thick);
+    if (c.kind === 'take') return;
     panel.visible = true;
     if (c.kind === 'shut') {
       // a leaf on an upright hinge at the other side of the middle line: its free edge comes out with the hand
@@ -202,7 +209,7 @@ export function makeWay({ scene, game, lookOut }) {
   const atEdge = (code) => !!W.on && gb.hides.some((h) => h.code === code);
 
   // for the check: the edge in play (or the one drawn), where its handle is now, and what was last done
-  const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, given: !!c.given, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
+  const tell = (c) => (c ? { code: c.code, mode: c.mode, kind: c.kind, open: c.open, given: !!c.given, upright: !!c.upright, rest: [...c.rest], way: c.way ? [...c.way] : null, need: c.need, d: c.d, handle: at(c), held: c.held, spent: c.spent } : null);
   // grips: the spots whose place for the hand is the room's (R354): code -> [x, up, z]; refused: lines left out, and why
   const grips = () => ({ given: Object.fromEntries(gb.hides.filter((h) => gripOf(h)).map((h) => [h.code, [...gripOf(h)]])),
     refused: [...REFUSED, ...gb.hides.filter((h) => GRIPS.has(h.code) && !gripOf(h)).map((h) => ({ room: GRIPS.get(h.code).room, code: h.code, why: `further than ${W.far} m from the line between the spot and its way in` }))] });

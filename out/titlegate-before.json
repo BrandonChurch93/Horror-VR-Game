@@ -1,0 +1,1256 @@
+{
+ "tool": "tools/titlegate.mjs",
+ "before": true,
+ "only": [
+  "held",
+  "cover",
+  "caught"
+ ],
+ "dist": false,
+ "seconds": 1014,
+ "pass": false,
+ "passed": 18,
+ "of": 42,
+ "pages": {
+  "held Enter, tapped Space": {
+   "query": {
+    "mode": "live",
+    "seed": 5,
+    "warm": 1
+   },
+   "view": {
+    "width": 1280,
+    "height": 720
+   },
+   "errors": []
+  },
+  "held Space, tapped Enter": {
+   "query": {
+    "mode": "live",
+    "seed": 5,
+    "warm": 1
+   },
+   "view": {
+    "width": 1280,
+    "height": 720
+   },
+   "errors": []
+  },
+  "cover": {
+   "query": {
+    "mode": "live",
+    "seed": 5
+   },
+   "view": {
+    "width": 1280,
+    "height": 720
+   },
+   "errors": []
+  },
+  "caught, Enter held": {
+   "query": {
+    "mode": "live",
+    "seed": 5
+   },
+   "view": {
+    "width": 480,
+    "height": 270
+   },
+   "errors": []
+  },
+  "caught, Space held": {
+   "query": {
+    "mode": "live",
+    "seed": 5
+   },
+   "view": {
+    "width": 480,
+    "height": 270
+   },
+   "errors": []
+  }
+ },
+ "checks": [
+  {
+   "page": "held Enter, tapped Space",
+   "check": "Enter goes down before the game and its title exist, behind the loading screen, and is held",
+   "ok": true,
+   "before": {
+    "game": false,
+    "phase": null,
+    "title": null,
+    "starts": null,
+    "settingsOpen": null,
+    "night": null,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": false,
+    "phase": null,
+    "title": null,
+    "starts": null,
+    "settingsOpen": null,
+    "night": null,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "Space is tapped while the page loads: the title is built, the loading screen is over it, the page is not ready, no picture is drawn",
+   "ok": true,
+   "before": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 0,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "no night starts on it",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "wasBefore": "title"
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "the page is ready and has drawn 4 pictures: the title is up, no night was started behind the loading screen, and the title now takes a key",
+   "ok": false,
+   "at": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 5,
+    "pictures": 4,
+    "steps": 61,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "atReady": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "the held Enter repeats at the title, in view: a real repeat, and no night starts",
+   "ok": false,
+   "event": {
+    "repeat": true,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 5,
+     "pictures": 4,
+     "steps": 61,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 16,
+    "pictures": 7,
+    "steps": 239,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "let go: the title stands, nothing was kept from the early presses",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "a fresh press of Enter at the title starts the night",
+   "ok": false,
+   "before": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "in the night the keyboard is as it was: W held for 90 body steps walks the player",
+   "ok": true,
+   "from": [
+    23,
+    37.4
+   ],
+   "to": [
+    19.036,
+    37.532
+   ]
+  },
+  {
+   "page": "held Enter, tapped Space",
+   "check": "no error on the page",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "Space goes down before the game and its title exist, behind the loading screen, and is held",
+   "ok": true,
+   "before": {
+    "game": false,
+    "phase": null,
+    "title": null,
+    "starts": null,
+    "settingsOpen": null,
+    "night": null,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": false,
+    "phase": null,
+    "title": null,
+    "starts": null,
+    "settingsOpen": null,
+    "night": null,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "Enter is tapped while the page loads: the title is built, the loading screen is over it, the page is not ready, no picture is drawn",
+   "ok": true,
+   "before": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 0,
+    "step": null,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "no night starts on it",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": false,
+    "loading": true,
+    "cover": false,
+    "note": ""
+   },
+   "wasBefore": "title"
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "the page is ready and has drawn 4 pictures: the title is up, no night was started behind the loading screen, and the title now takes a key",
+   "ok": false,
+   "at": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 5,
+    "pictures": 4,
+    "steps": 61,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "atReady": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 0,
+    "pictures": 0,
+    "steps": 0,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "the held Space repeats at the title, in view: a real repeat, and no night starts",
+   "ok": false,
+   "event": {
+    "repeat": true,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 5,
+     "pictures": 4,
+     "steps": 61,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 16,
+    "pictures": 7,
+    "steps": 239,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "let go: the title stands, nothing was kept from the early presses",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "a fresh press of Space at the title starts the night",
+   "ok": false,
+   "before": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 9,
+    "steps": 358,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "in the night the keyboard is as it was: W held for 90 body steps walks the player",
+   "ok": true,
+   "from": [
+    23,
+    37.4
+   ],
+   "to": [
+    19.036,
+    37.532
+   ]
+  },
+  {
+   "page": "held Space, tapped Enter",
+   "check": "no error on the page",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "page": "cover",
+   "check": "ready, 6 pictures drawn under the piece: the title is up and takes no key (a click it would take: none can reach it)",
+   "ok": false,
+   "at": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 0,
+    "step": null,
+    "pictures": 6,
+    "steps": 130,
+    "ready": true,
+    "loading": false,
+    "cover": true,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "Enter and Space, fresh, under the piece: no night starts",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 9,
+    "pictures": 12,
+    "steps": 258,
+    "ready": true,
+    "loading": false,
+    "cover": true,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "a real click lands on the piece, not on the title: no night starts",
+   "ok": false,
+   "on": "view",
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 13,
+    "pictures": 15,
+    "steps": 325,
+    "ready": true,
+    "loading": false,
+    "cover": true,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "the piece is taken off and a key comes in the same turn, before the bare title has been shown (a made-up key): no night starts",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 13,
+    "pictures": 15,
+    "steps": 325,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "the title takes a key once two pictures of it have been drawn bare, not sooner",
+   "ok": false,
+   "picturesSinceThePieceCameOff": 0,
+   "at": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 13,
+    "pictures": 15,
+    "steps": 325,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "the piece is put back over the title: a fresh Enter under it starts no night",
+   "ok": false,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 20,
+    "pictures": 17,
+    "steps": 416,
+    "ready": true,
+    "loading": false,
+    "cover": true,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "the piece is off again and three pictures on: a fresh Space starts the night",
+   "ok": true,
+   "before": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 20,
+    "steps": 480,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 24,
+    "pictures": 20,
+    "steps": 480,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "cover",
+   "check": "no error on the page",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "a real night, started by a real click, ends in a real catch (the three were woken at once; the player stood still)",
+   "ok": true,
+   "night": {
+    "reason": "caught",
+    "caughtBy": "statue",
+    "endT": 216.25
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "Enter goes down while the catch is on the screen: a real first press, and it is held",
+   "ok": true,
+   "event": {
+    "repeat": false,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "caught",
+     "title": false,
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 865,
+     "pictures": 226,
+     "steps": 13129,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "caught",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 226,
+    "steps": 13129,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "the title comes back with the line of that night; the key, still down, has started nothing; this title takes a key anew after its own pictures",
+   "ok": false,
+   "atTheTitle": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 231,
+    "steps": 13232,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 234,
+    "steps": 13322,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "the held Enter repeats at that title, in view: a real repeat, and no night starts",
+   "ok": false,
+   "event": {
+    "repeat": true,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "title",
+     "title": true,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 865,
+     "pictures": 234,
+     "steps": 13322,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    },
+    "after": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 0,
+     "pictures": 234,
+     "steps": 13322,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 4,
+    "pictures": 237,
+    "steps": 13374,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "the key is let go: that alone starts nothing",
+   "ok": false,
+   "event": {
+    "name": "keyup",
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 4,
+     "pictures": 237,
+     "steps": 13374,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    },
+    "after": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 4,
+     "pictures": 237,
+     "steps": 13374,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 16,
+    "pictures": 240,
+    "steps": 13553,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "the next fresh press of Enter starts the second night",
+   "ok": false,
+   "event": {
+    "repeat": false,
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 16,
+     "pictures": 240,
+     "steps": 13553,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 16,
+    "pictures": 240,
+    "steps": 13553,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "exactly once: held on with two more repeats and then let go, it is still the second night, running on, and one night has ended, not two",
+   "ok": true,
+   "repeats": 2,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 36,
+    "pictures": 245,
+    "steps": 13850,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "nightsEnded": [
+    1
+   ]
+  },
+  {
+   "page": "caught, Enter held",
+   "check": "no error on the page",
+   "ok": true,
+   "errors": []
+  },
+  {
+   "page": "caught, Space held",
+   "check": "a real night, started by a real click, ends in a real catch (the three were woken at once; the player stood still)",
+   "ok": true,
+   "night": {
+    "reason": "caught",
+    "caughtBy": "statue",
+    "endT": 216.25
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "Space goes down while the catch is on the screen: a real first press, and it is held",
+   "ok": true,
+   "event": {
+    "repeat": false,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "caught",
+     "title": false,
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 865,
+     "pictures": 226,
+     "steps": 13110,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "caught",
+    "title": false,
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 226,
+    "steps": 13110,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "the title comes back with the line of that night; the key, still down, has started nothing; this title takes a key anew after its own pictures",
+   "ok": false,
+   "atTheTitle": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 229,
+    "steps": 13241,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "title",
+    "title": true,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 1,
+    "step": 865,
+    "pictures": 232,
+    "steps": 13325,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "the held Space repeats at that title, in view: a real repeat, and no night starts",
+   "ok": false,
+   "event": {
+    "repeat": true,
+    "trusted": true,
+    "before": {
+     "game": true,
+     "phase": "title",
+     "title": true,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 1,
+     "step": 865,
+     "pictures": 232,
+     "steps": 13325,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    },
+    "after": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 0,
+     "pictures": 232,
+     "steps": 13325,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 4,
+    "pictures": 235,
+    "steps": 13376,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "the key is let go: that alone starts nothing",
+   "ok": false,
+   "event": {
+    "name": "keyup",
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 4,
+     "pictures": 235,
+     "steps": 13376,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    },
+    "after": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 4,
+     "pictures": 235,
+     "steps": 13376,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "threePicturesOn": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 16,
+    "pictures": 238,
+    "steps": 13554,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "the next fresh press of Space starts the second night",
+   "ok": false,
+   "event": {
+    "repeat": false,
+    "before": {
+     "game": true,
+     "phase": "night",
+     "title": false,
+     "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+     "starts": null,
+     "settingsOpen": false,
+     "night": 2,
+     "step": 16,
+     "pictures": 238,
+     "steps": 13554,
+     "ready": true,
+     "loading": false,
+     "cover": false,
+     "note": ""
+    }
+   },
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 16,
+    "pictures": 238,
+    "steps": 13554,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   }
+  },
+  {
+   "page": "caught, Space held",
+   "check": "exactly once: held on with two more repeats and then let go, it is still the second night, running on, and one night has ended, not two",
+   "ok": true,
+   "repeats": 2,
+   "after": {
+    "game": true,
+    "phase": "night",
+    "title": false,
+    "last": "Night 1: The Statue caught you at 1:48 AM, with 0 of 3 faults fixed.",
+    "starts": null,
+    "settingsOpen": false,
+    "night": 2,
+    "step": 36,
+    "pictures": 243,
+    "steps": 13852,
+    "ready": true,
+    "loading": false,
+    "cover": false,
+    "note": ""
+   },
+   "nightsEnded": [
+    1
+   ]
+  },
+  {
+   "page": "caught, Space held",
+   "check": "no error on the page",
+   "ok": true,
+   "errors": []
+  }
+ ]
+}

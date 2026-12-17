@@ -30,6 +30,8 @@ import { unseenFacts } from '../world/visible.js';
 // Then everything is put back as it was found, and every shadow map that is drawn once and kept (the moon's) is asked
 // for again, because the one drawn here had things in it that are not shown in play.
 // No clock, nothing random; it draws no frame a recording keeps.
+// What it found is kept for a test to read (__play.loaded()): ran is false and lost is true where the graphics context
+// was lost at any time up to the end of the step (R415); the page is then not started (start.js).
 let screen = null, noteWas = null;
 export function loadingScreen(on, words = 'Loading') {
   const note = document.getElementById('note');
@@ -112,7 +114,9 @@ export async function warmUp({ renderer, scene, camera, drawView, view, tier }) 
   }
   drawView(view, 0);                               // the view as it should be, under the loading screen
   const ended = await nextPicture();               // how long the step took, by the times the browser hands out (no clock is read)
-  Object.assign(facts, { ran: true, ms: Math.round(ended - began), passes, lightsThatComeAndGo: comers.length, cases: cases.length, programsBefore: before.programs, programs: renderer.info.programs?.length ?? 0,
+  // R415: a step during which the graphics context was lost has built nothing that is still there: it does not say it ran
+  const lost = renderer.getContext().isContextLost() || (renderer.contextLosses ?? 0) > 0;
+  Object.assign(facts, { ran: !lost, lost, ms: Math.round(ended - began), passes, lightsThatComeAndGo: comers.length, cases: cases.length, programsBefore: before.programs, programs: renderer.info.programs?.length ?? 0,
     texturesBefore: before.textures, textures: renderer.info.memory.textures, geometriesBefore: before.geometries, geometries: renderer.info.memory.geometries });
   return facts;                                    // the caller takes the loading screen down (start.js)
 }

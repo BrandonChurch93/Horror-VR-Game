@@ -164,6 +164,7 @@ export async function makeGame(o) {
     const t = secs(steps) + alpha * BODY_DT, b = body.state;
     let v = body.view(alpha, t);
     if (phase === 'title') {
+      screens.pictured();                                    // R421: a picture of the title is drawn (screens.js: when a key starts a night)
       v = { t, pos: [map.start.x, live.hand.eye, map.start.y], yaw: Math.PI + Math.sin(t * 0.1) * 0.5, pitch: 0, fov: live.hand.fov, torch: { on: true, yaw: 0, pitch: 0 } };
       creatures.place(at); if (session) things.show(session, session.night.t, 0); else things.before();
       return v;

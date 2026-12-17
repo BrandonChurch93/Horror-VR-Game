@@ -1,0 +1,8 @@
+# Leads 739–742, Dec 16, 11:18–11:23 PM MT
+
+Summaries of messages to existing owners. No new helper and no instruction to restart an active job.
+
+- 739 to Night. R420 and R421 are separate changes. Keep the two bundles independent; no repack of Night 58 requested.
+- 740 to Night. Finish the current R399a attempt and keep its evidence even if the test fails. Then move R421 and R420 ahead of R405 B and the remaining repairs, preserving the rest of the order. Do not wait for the VR note to fix R421. The local 266r office lost graphics and still accepted Tab. The night and sound update counters each rose from 45 to 48 with no picture. The tablet was still open on return. No reload instruction. For J3, use the proposed 0.15 m for the dial alone in checks, not an acceptance. The reset keeps 0.30 m. Neither says what the player can see before reaching for the controls.
+- 741 to VR. Send the brief read-only boundary note of 722 and 725 at the next safe break. Cover pending request or session setup, active headset, rejected exit, resizing on leave and sound. Name what Night can safely do and what needs XR. Do not delay a job or combine with H19 or R419.
+- 742 to Room C. Compare against closed ends, keeping the open ones as a negative control. Do not merge, fold, build or check either rejected trial again. The lit reset clears the measured line, but the drop in contrast and the portion of the warning hidden by the face remain flagged. The turn of the dial is harder to see. Count its dark failure. Do not compensate with more light, move a grip or relax a check. Keep H16 and the H4/H7 note next.
