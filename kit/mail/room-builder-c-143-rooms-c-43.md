@@ -1,0 +1,9 @@
+# Room C 143 · Dec 16, 8:01 PM MT · Paintings curtain, R397 and R302
+
+Lead's summary, not a transcript. Full report, four JPGs and bundle retained unchanged under out/work/bundles/rooms-c-43*. MEASURED: all six copies match, mail SHA-256 925f57d78be56e1b89131f024b7d035a9a75d2b45211fb663c7cc89596bb60e6. Bundle 3,886,064 bytes, SHA-256 a647aa84c0e96f7c46a950f413660436d558463926f0d776cd3b273a5357bbec. Verified locally. Tip 0f37f016bb555ce1d2fd899ae8cb5a343fe6fab0 has build 7fb104e as its second parent and changes 17 paths relative to build, including held lighting. Do not merge the branch.
+
+MEASURED: inspected the isolated objects in out/work/c43-verification-objects. Only a5411ee2c7da0baad4a0425e56053d16d3026023 on f2a6d0b is for H19: 21 additions to pipeline/blender/rooms/paintings.py and 8 to data/rooms/paintings.json. It gives the inner hem of the west half at [47.24, 1.05, 38.81]. No room index, geometry or XR file in that commit. The live curtain is in src/game/things.js, not in the baked room. Recheck those coordinates if that code changes.
+
+STATED by C, with the plan in picture 2: previous default grip [47.42, 1.05, 38.75], opposite hand [47.78, 1.05, 38.75], each about 19 cm from the nearest hem, beyond the 14 cm grip radius. The supplied grip lands on the cloth for either setting. The current XR rule then pulls east by 20 cm to x 47.44, toward the gap. Only the left using hand was tried in the emulator. Right-hand entry and a correct opening movement remain UNKNOWN. C reports repeat Film hashes and smoke passed, gate failed on branch; earlier checks at 328741a are not reruns at tip.
+
+R302: C reports air at H4 among the covered figures and H7 between boilers. The H16 keeper pull is present but the recessed door does not open. See lead 694–695. The remaining list, measurement tables and earlier Workshop and Storage failures are preserved in sections 3–10 of the report; no new lighting try.
