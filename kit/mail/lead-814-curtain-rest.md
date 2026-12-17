@@ -1,0 +1,7 @@
+# Lead 814 · Dec 17 · First grip and next grip
+
+Directions to the existing VR owner, not a transcript. R425 only. Keep R413 separate and finish its current bounded chunk. Preserve the two six-metre Statue failures. Nothing to publish.
+
+MEASURED on the three unpromoted heads in one trial. Seed 3, H19, either working controller. Close at the recorded west hem, draw it 100 mm, let go and place the hand back on the rest point. With 12 open body steps, the mesh is back at x = 47.24 to five decimals. The remaining value is 1.4398204850607499e-15 m. Close afresh, then move 50 mm: nothing. With 13 open steps, or with a pull of 99.999 mm and 12 steps, the same close and travel work. A genuinely early squeeze at 11 steps must remain ineffective, including if held through rest. The earlier 200 mm trace was during entry and did not prove this. The lead sent the joint observer for reference.
+
+First, on the isolated hand branch only, settle floating-point residue at rest without shortening a real return. Test the controls in both hands and send independently. Then propose the treatment of first contact, before implementing. A squeeze at an unmoving hand 139 mm out advances the hem that far immediately. At 139.999 mm too it takes; at the nominal 140 and at 141 it does not on this path. Protect against free travel without detaching bar from cloth, extending reach, changing the night or penalizing a natural 20 cm stroke. Cover off-axis grips and the exact boundary. No extra graphics-loss or trigger-start run. One heavy job at once.

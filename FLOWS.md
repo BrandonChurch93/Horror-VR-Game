@@ -165,6 +165,24 @@ node tools/lib/preview-start-check.mjs original-back 7fb104e restored --before
 - In the old packet a missing reading and actual loss both leave the refresh message up while the counter advances. A quick restoration can report ready. The old cases must reproduce those behaviours. An exit of zero with `--before` is evidence of the defect, not a fix.
 - For a corrected packet repeat with its own short revision and new names, without `--before`. A missing diagnostic alone must not block the office. A loss during loading, even if restored early, must not claim readiness or start the night with incomplete graphics. Expect a clear retry message. Inspect the player-facing screen itself.
 
+### Read the reload instruction before a night starts · R415
+
+Use separate, unchanged production builds. The control is a build with the startup guard but without the new notice, such as 89ff414. The earlier 7fb104e build does not have that guard. Use the actual short revision from each compiled entry. Run from the project root, with fresh output names. Paths point to real directories under `out/work` or the current `dist`, never to a hosted game. Set OLD and NEW to the respective revisions, BEFORE and AFTER to their dist directories, PACKET to a separate local packet of NEW made with committed controls.
+
+```sh
+node tools/lib/loading-notice-check.mjs corner "$OLD" desktop "$BEFORE" --before
+node tools/lib/loading-notice-check.mjs warm "$NEW" desktop "$AFTER"
+node tools/lib/loading-notice-check.mjs returned "$NEW" quest "$AFTER" --narrow --restore
+node tools/lib/loading-notice-check.mjs grid "$NEW" desktop "$AFTER" --early
+node tools/lib/loading-notice-check.mjs retry "$NEW" desktop "$AFTER" --reload
+node tools/lib/loading-notice-check.mjs framed "$NEW" desktop "$PACKET" --embedded
+```
+
+- Read the report and PNGs under `out/work/notice-<name>/`. The browser loses its real WebGL context before the game says it is ready. The default intervenes during warm-up. For the first guard, hold the navigation grid request after the device check, wait for the loss event, then release the same request unmodified. Assert that warm-up did not begin. This is not a test of every startup failure.
+- Before the change the centred word “Loading” stays up and the small retry line is at the foot. Afterward require one alert, the same exact instruction written once, and no stale word. Check the actual pixels, not only the computed layout: every word has ink within the window, including after each resize. A trailing space that wraps by itself is not a visible line. Inspect the six images at full size. Quest here is a graphics setting, not an XR session.
+- Even when the browser returns the graphics on the next requested frame, neither click nor Enter should start a broken game. Both game counters stay at zero and there is no automatic reload. Expect one deliberate diagnostic for the loss, no uncaught errors or failed requests. In a sandboxed frame the opening photograph has its own refresh instruction in front of the game. Inspect the picture a player actually gets; the note underneath is not the visible instruction.
+- On the plain desktop page, reload once. Require the same build, a functioning title and no old notice. Open and close Settings. Press Enter once, inspect the office image and aiming dot, raise the tablet with Tab, press 4 and verify the chosen tile, caption and live picture. Press Tab again. Wait for the mesh and text to leave, not only for the key to change the player's state. Check the office pixels again. At 1280 × 720 the start lettering can cross the exact centre. Use the actual title with Settings open as the unobscured centre comparison. Also require more distinct colours across the office doorway outside the dot than across either title, both before and after using the tablet. Use the separate same-frame test for the embedded version.
+
 ### Reload the same page after an interrupted start
 
 Use `node tools/lib/preview-reload-check.mjs reload-missing 5ed8471c --missing` on that revision's local packet, substituting its real short revision if different. The first visit must lose graphics during loading and show the refresh instruction, with no game frames or claimed readiness. Reload that same embedded document once. Only this second visit gets a missing maximum viewport reading. Omit `--missing` for a normal second visit. Check the new navigation, title and first clicked view in `out/work/reload-<name>/`. Verify the version, requests, loss events, click, empty hands and absence of a second failure. Never deploy for this test.
@@ -267,6 +285,44 @@ Use the ordinary night, the actual hand and grip groups and the two instanced cu
 The hem is 360 mm off the approach line and the proximity cue reaches only 350 mm. Absence of a vibration request there proves nothing about a missing curtain. After a partial pull and return, move the unpressed hand onto the centre line for two pictures. Expect exactly one request to the working controller while the curtain is available and none on the missing night. This checks the request, not a physical vibration.
 
 A successful `--stationary` run means the defect was reproduced: the yellow grip moves while the west hem remains at x = 47.24 m. The untouched half and outside support must not move. Inspect `out/work/curtain-motion-<label>.json` for the pose, grip, bounds, timings and uses. In the eventual paired build with the grip record present, omit both revision flags and `--stationary`. Require the inside edge to follow the grip on every displayed pull and return step. Test the real entry point, controller loss, loss of focus, leaving XR, a new night, the ordinary keyboard path and both eye pictures separately. Scripted poses cannot prove real reach, comfort or visibility.
+
+### Where does a pull start and when can the player take the grip again?
+
+Use a separate, inspected checkout containing the H19 room index, the hand reader and the matching night drawer. In that checkout use the current observer in `tools/lib` with that checkout's imports. Do not combine trials on the branch players get. Use a different tag each time and run one command at a time.
+
+    node tools/lib/curtain-motion-check.mjs hem-control --stationary
+    node tools/lib/curtain-motion-check.mjs hem-motion
+    node tools/lib/curtain-motion-check.mjs hem-return --edges
+    node tools/lib/curtain-motion-check.mjs hem-travel --offsets
+    node tools/lib/curtain-motion-check.mjs hem-marker --clearance
+
+The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the last three runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
+
+- Release at 100 mm. Try a new squeeze after 11, 12 or 13 open body steps. Refuse an early grab even if kept closed. At rest a fresh grab should work. Check 99.999 mm after 12 steps too. A zero at five decimal places is not proof the next grab worked. Record the unrounded remainder and the next 50 mm of travel.
+- Check loss, a turn, returning to the edge, pictures with zero and two body steps, a fresh start, stops and the exit from inside. Do not treat a vibration request as a felt vibration.
+- Close at the grip, 139 mm either way, above it, in depth and diagonally. Hold the hand still at first. Measure the first use from the **squeeze**, not from the unmoved curtain. Check a millimetre short as well. Verify the real hide input and the change to entering. The two out-of-range attempts should do nothing.
+
+### Is the grip passing through the room or the green marker? · R428
+
+The clearance run separates the static gallery from the open marker that the night draws. Check the gallery file hash, the triangle count, `roomGeometry.crossings` and the west wall at grip height. The swept box bounds the controller point on straight pulls, not the glove, arm or a person's reach. The gap on that ray is not a distance to every surface.
+
+For each hand inspect the 21 samples from rest to 200 mm, 10 mm apart. Compare the world bounds of the real bar with the green post at each step. Positive overlap on all three axes is a failure even when the hand point is outside. In the first joint trial the entire bar fell inside the post at 30, 40 and 50 mm. Those are sampled positions, not a continuous collision test or proof of which pixels are hidden. The observer expects the original upright: if a proposal moves or replaces it, explicitly check the new cue, both eyes and the unavailable cases. A missing sample never passes.
+
+### Does it work in both eyes and with the keyboard?
+
+Use the production output of the same inspected joint checkout, with matching inputs and no server edits during a run. The commands here run from the checkout with the observers. Set JOINT and BASE to the compiled trial and the compiled last good game. The command saves the revision and the loaded script digest. See `out/work/curtain-live-<tag>/report.json` or `out/work/curtain-key-<tag>/report.json`.
+
+    node tools/lib/curtain-live-check.mjs open-l left --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs open-r right --root="$JOINT"
+    node tools/lib/curtain-live-check.mjs absent-l left --root="$JOINT" --absent=open-l
+    node tools/lib/curtain-live-check.mjs absent-r right --root="$JOINT" --absent=open-r
+    node tools/lib/curtain-live-check.mjs walk-r right --root="$JOINT" --walk
+    node tools/lib/curtain-key-check.mjs flat-original --root="$BASE"
+    node tools/lib/curtain-key-check.mjs flat-paired --root="$JOINT" --compare=flat-original
+
+The emulated headset uses the other controller for the flashlight. Check the glove, both real mesh transforms, player, grip and the stereo image on the same step. Count calibration separately. At the first turn confirm the old input orientation, new drawing orientation, a fully black image with nothing active, and agreement again on the next step. On the missing night both previously identified slots should be hidden and a single warning should remain. Exit 2 means a valid recording **showed a gameplay error**. Exit 1 needs inspection, not a waiver.
+
+In the walk test only the starting location is set. Walk up with the left stick, stop, squeeze off-centre and draw the edge aside. After exiting, wait facing away and walk on. Check the hint, body focus and active grip separately from a nearby marker still being drawn. No second entry or action should occur. On desktop start with Enter, press E to enter and again to exit. On the night without a curtain try E once. Compare the ordered body records separately from the four image digests. These checks cannot settle comfort, physical reach or whether a creature is visible in the dark.
 
 ## Does the result wait for a new press? · R421
 
