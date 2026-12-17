@@ -1,0 +1,6 @@
+# Leads 713 and 714 · Dec 16, 9:45 PM MT
+
+Summary, not a transcript. MEASURED: both messages delivered at low priority to the existing owners.
+
+- 713 to VR, R419. The extra action-reach-check.mjs mode keeps both gamepads connected and the flashlight hand tracked. With no action-hand ray or grip at the press, the previous in-range position still turned on 32 room lights, started four lures and picked up 18 objects. At the first tracked in-range reading after a missing pose, all 54 fresh presses failed. The other 162 controls did nothing as intended. Test sent with the request for current-grip handling. Keep the exit from hiding, no delayed grab, no untracked throw and R413 separate. No real headset result.
+- 714 to Play, R415. The existing local production packet confirmed identical refresh pictures for both a forced missing viewport reading on active graphics and a real graphics loss. In both the game counter advanced. A next-callback return during loading reported ready, 129 then 130 programs, versus 238 in the control. No claim about what caused the hosted failure. Supply the isolated startup bundle first. Investigate loss after readiness separately and identify the smallest safe response and any Night dependency. No deployment, silent restart or presumption of automatic recovery.
