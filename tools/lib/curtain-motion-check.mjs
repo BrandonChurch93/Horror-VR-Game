@@ -1,10 +1,11 @@
 // Lead R425, H19. Scripted poses, real night and Three instance transforms, no pixels or headset.
-// node tools/lib/curtain-motion-check.mjs <unused-tag> [--xr=<full-hash>] [--room=<full-hash>] [--stationary|--edges|--offsets|--stroke|--cadence|--clearance]
+// node tools/lib/curtain-motion-check.mjs <unused-tag> [--xr=<full-hash>] [--room=<full-hash>] [--stationary|--edges|--offsets|--stroke|--cadence|--take|--clearance]
 // --stationary is a negative control: REQUIRE a gap between the moving grip and a fixed hem.
 // --edges uses the joint build. Do not replace its live input with a generated trajectory.
 // --offsets measures hand travel AFTER the squeeze, separately from movement of the mesh.
 // --stroke checks 199, 200 and 201 mm as independent endpoints from a fixed start.
 // --cadence separates the squeeze picture from the first body step that consumes it.
+// --take checks hand changes and a first stride, then observes a held grip in floor space.
 // --clearance separates static room surfaces from the night's open marker at hand height.
 // --room reads only a single trial grip line from that commit. No trial file is checked out.
 import assert from 'node:assert/strict';
@@ -23,13 +24,14 @@ import {createSim} from '../../src/sim/night.js';
 import {BODY_DT, BODY_PER_RULE} from '../../src/core/time.js';
 import {loadWorld} from './world-node.mjs';
 
-const {values:{xr,room,stationary,edges:edgeRun,offsets,clearance,stroke,cadence},positionals}=parseArgs({
+const {values:{xr,room,stationary,edges:edgeRun,offsets,clearance,stroke,cadence,take:takeRun},positionals}=parseArgs({
   options:{xr:{type:'string'},room:{type:'string'},stationary:{type:'boolean',default:false},
     stroke:{type:'boolean',default:false},cadence:{type:'boolean',default:false},
+    take:{type:'boolean',default:false},
     edges:{type:'boolean',default:false},offsets:{type:'boolean',default:false},clearance:{type:'boolean',default:false}},allowPositionals:true
 });
-assert([edgeRun,offsets,clearance,stroke,cadence].filter(Boolean).length<=1);
-const edges=edgeRun||offsets||clearance||stroke||cadence;
+assert([edgeRun,offsets,clearance,stroke,cadence,takeRun].filter(Boolean).length<=1);
+const edges=edgeRun||offsets||clearance||stroke||cadence||takeRun;
 assert(!edges||(!xr&&!room&&!stationary),'Run the extra cases on the joined tree only');
 if(!stationary)assert.equal(typeof io.pullOf,'function','A moving test needs the night reader');
 assert.equal(positionals.length,1);
@@ -65,6 +67,7 @@ const server=await createServer({configFile:false,publicDir:false,appType:'custo
     if(room&&p==='data/rooms.json'){replaced.add(p);return JSON.stringify(locations);}
   }}]});
 const report={base,xr:xr??base,room:room??base,stationary,edges:edgeRun,offsets,stroke,cadence,rows:[],findings:[]};
+if(takeRun)report.take=true;
 const rounded=x=>+x.toFixed(5);
 const same=(x,y)=>Math.abs(x-y)<.00002;
 const xyz=v=>v.toArray().map(rounded);
@@ -199,8 +202,10 @@ try{
         hapticActuators:[{pulse: () => {feedback.push(handedness); return Promise.resolve(true);}}]
       }};
     });
-    const controller = controllers.find(c => c.handedness === hand);
-    function step(dx, pressed, {seen=true,target,steps=1}={}) {
+    let controller = controllers.find(c => c.handedness === hand);
+    function step(dx, pressed, {seen=true,target,steps=1,strafe=0}={}) {
+      const rigAt=()=>[r.state.rx,r.state.ry,r.state.rz,r.state.yaw],before=takeRun?rigAt():null;
+      if(takeRun)controllers[0].gamepad.axes[2]=strafe;
       const point = target ?? [grip[0]-dx, grip[1], grip[2]];
       controller.gripSpace.transform.position.copy(rig.worldToLocal(new Vector3(...point)));
       const key = controller.gamepad.buttons[1];
@@ -231,7 +236,10 @@ try{
       // left controller. Match the role to the physical pad and the visible group.
       assert.equal(hands.shapes.left.visible,seen);
       const tracked=seen?hands.shapes.left.getWorldPosition(new Vector3()).toArray():null;
-      if(seen&&b.phase==='free'&&b.focus?.o.code===h.code)assert(tracked.every((v,i)=>same(v,point[i])),'hand transform does not match scripted pose');
+      // The input is in the rig at the start of the step (asserted above). The
+      // rendered hand is in the rig AFTER this step's translation. Check both.
+      const shownPoint=strafe?controller.gripSpace.transform.position.clone().applyMatrix4(rig.matrixWorld).toArray():point;
+      if(seen&&b.phase==='free'&&b.focus?.o.code===h.code)assert(tracked.every((v,i)=>same(v,shownPoint[i])),'hand transform does not match scripted pose');
       const halves=bounds(),s=way.state(),shown=s.drawn?.code===h.code;
       const bar=shown&&s.drawn.mode==='in'&&edge.visible?edge.getWorldPosition(new Vector3()).toArray().map(rounded):null;
       const pull=source.pull?.(h.code)??null;
@@ -239,6 +247,8 @@ try{
         focus:b.focus?.o?.code??null,inner:s.inner,marker:s.drawn?.mode??null,uses,
         pulses:s.pulses,feedback:feedback.length,near:!!hands.state.near,
         distance:rounded(hands.focusFar(b)),held:way.holds(),bar,halves};
+      if(takeRun)Object.assign(row,{before,after:rigAt(),pad:controller.handedness,strafe,
+        floor:controller.gripSpace.transform.position.toArray(),atStep:steps?[...source.last.hand]:null});
       if(open&&!stationary){
         assert.equal(reader(h.code),pull);
         assert(body.hides.filter(v=>v.i!==h.i).every(v=>reader(v.code)===null));
@@ -349,6 +359,59 @@ try{
         const inputs=session.inputs.filter(i=>i.hide>=0||i.leave).map(i=>[i.hide,i.leave]);
         report.rows.push({hand,mode,endpoint,seed,along,up,deep,within,uses,inputs,phase:b.phase,samples,frames});
         console.log(hand,mode,endpoint,'in reach',within,'uses',uses,'end',b.phase,'faults',failures.length);return;
+      }
+      if(takeRun){
+        const spare=controllers.find(c=>c!==controller);
+        if(mode==='swap'){
+          // The second pad is already held before it becomes the working hand.
+          // No button on that controller is pressed anew by changing roles.
+          spare.gamepad.buttons[1]={pressed:true,value:1};
+          spare.gripSpace.transform.position.copy(rig.worldToLocal(new Vector3(grip[0]-.05,grip[1]+.08,grip[2])));
+        }
+        const open=step(0,false),squeeze=step(0,true,{steps:0});
+        assert(open.step===squeeze.step&&!squeeze.held&&!squeeze.use);
+        assert.deepEqual(open.floor,squeeze.floor);assert.deepEqual(squeeze.before,squeeze.after);
+        if(mode==='swap'){
+          XR.hands.light=hand;controller=spare;
+          const other=(d,on,steps=1)=>step(d,on,{target:[grip[0]-d,grip[1]+.08,grip[2]],steps});
+          const changed=other(.05,true,0),read=other(.07,true);
+          assert.notEqual(changed.pad,squeeze.pad);assert.equal(changed.pad,read.pad);
+          assert.equal(changed.step,squeeze.step);assert.equal(read.step,changed.step+1);
+          assert(!changed.use&&!read.use&&!read.pulses);
+          assert.deepEqual(read.after,squeeze.before);
+          if(!same(read.pull,0))report.findings.push({hand,mode,reason:'old or reassigned squeeze position used',pull:read.pull});
+          const release=other(.07,false);
+          if(!same(read.pull,0)){save({heldOnChange:read.held,borrowed:read.pull});return;}
+          assert(!release.held&&!release.use&&same(release.pull,0));
+          const press=other(.07,true,0),fresh=other(.09,true);
+          assert(!press.use&&!fresh.use&&fresh.held&&fresh.pulses===0);
+          if(!same(fresh.pull,.02))report.findings.push({hand,mode,reason:'new hand lost a fresh squeeze',pull:fresh.pull});
+          save({heldOnChange:read.held,borrowed:read.pull,fresh:fresh.pull});return;
+        }
+        // Both physical pads keep their stick role when the torch changes hands.
+        const d=endpoint,read=step(d,true,{strafe:1});
+        assert.deepEqual(squeeze.after,read.before);assert(read.held&&!read.use&&!read.pulses);
+        const stride=read.before[0]-read.after[0];
+        assert(stride>0);assert(same(new Vector3(...read.floor).distanceTo(new Vector3(...squeeze.floor)),d));
+        assert(same(grip[0]-read.atStep[0],d));
+        if(!same(read.pull,d))report.findings.push({hand,mode,d,reason:'wrong travel on first stride',pull:read.pull});
+        if(d){save({d,stride,first:read.pull});return;}
+        // A different question from the first step: can a continued walk supply
+        // the stroke? Keep the physical controller fixed relative to the player.
+        const fixed=new Vector3(...squeeze.floor);
+        const budget=Math.ceil(W.pull/stride)+3;
+        assert(budget<=60);
+        let later=read;
+        for(let i=0;i<budget&&!later.use&&later.held;i++){
+          const target=fixed.clone().applyMatrix4(rig.matrixWorld).toArray();
+          later=step(0,true,{target,strafe:1});
+          assert(fixed.distanceTo(new Vector3(...later.floor))<1e-9);
+        }
+        const used=frames.filter(v=>v.use);
+        assert(used.length<=1);
+        const moved=read.before[0]-later.before[0];
+        if(used.length)report.findings.push({hand,mode,reason:'stick travel alone requested entry after take',moved,step:later.step});
+        save({d,stride,first:read.pull,moved,last:later.pull,uses:used.length});return;
       }
       if(cadence){
         // No artificial latch: send a separate tracked pose between body steps.
@@ -557,6 +620,7 @@ try{
     if(clearance)run(openSeed,hand,'clearance');
     else if(stroke)for(const mode of Object.keys(approaches))for(const distance of [W.pull-.001,W.pull,W.pull+.001])run(openSeed,hand,mode,distance);
     else if(cadence)for(const at of ['with-step','between-steps'])for(const d of [0,.02,.05])run(openSeed,hand,at,d);
+    else if(takeRun){run(openSeed,hand,'swap');for(const d of [0,.02])run(openSeed,hand,'first-stride',d);}
     else if(offsets)for(const mode of Object.keys(approaches))run(openSeed,hand,mode);
     else if(edges)for(const mode of ['snap','early','regrip','smaller','wait','loss','turn','return','pace','reset','stop','disconnect','leave'])run(openSeed,hand,mode);
     else{run(openSeed,hand,'release');run(openSeed,hand,'enter');run(closedSeed,hand,'closed');}

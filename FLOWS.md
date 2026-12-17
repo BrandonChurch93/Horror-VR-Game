@@ -296,9 +296,12 @@ Use a separate, inspected checkout containing the H19 room index, the hand reade
     node tools/lib/curtain-motion-check.mjs hem-travel --offsets
     node tools/lib/curtain-motion-check.mjs hem-distance --stroke
     node tools/lib/curtain-motion-check.mjs hem-sampling --cadence
+    node tools/lib/curtain-motion-check.mjs hem-controller --take
     node tools/lib/curtain-motion-check.mjs hem-marker --clearance
 
 The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the remaining runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
+
+For the controller comparison, run --take on the joined gallery with the actual input, curtain and room. This is a scripted controller and mesh check, not a browser or hardware result. Try both assignments of the flashlight. Swap working hands between the squeeze picture and the next step, then open the second hand and take the cloth again. Distinguish inherited distance from whether the grip was taken at all. On a first stick push, compare a stationary hand and a hand moved 20 mm. The reported hand in the step is taken before the rig moves, while the drawn glove moves with the rig. Then continue walking sideways with the grip fixed in headset floor space. Report any request to hide, including the body travel at the step and the hand held still. Do not shorten the stroke or change the walk speed.
 
 - Release at 100 mm. Try a new squeeze after 11, 12 or 13 open body steps. Refuse an early grab even if kept closed. At rest a fresh grab should work. Check 99.999 mm after 12 steps too. A zero at five decimal places is not proof the next grab worked. Record the unrounded remainder and the next 50 mm of travel.
 - Check loss, a turn, returning to the edge, pictures with zero and two body steps, a fresh start, stops and the exit from inside. Do not treat a vibration request as a felt vibration.
@@ -466,3 +469,25 @@ Press and release the trigger on consecutive headset pictures as well as consecu
     node tools/lib/cover-pair-check.mjs old-l new-l old-r new-r
 
 Run this on the four successful recordings, not on the JPEG sheets. It verifies the original hashes and the hand, light, prompt, pose and step. Compare the full 640 × 640 image in each eye before reaching and on squeeze. The missing covers should change pixels only inside the fixed close-up (320 × 207 from x 160, y 220 within each eye). The nailed crate must match everywhere. Inspect the logged bounds of any difference. This compares these exact views, not every possible pose.
+
+## Does the second part of a repair wait for the player? · R405
+
+The reset comes before the dial in the Workshop. The case door comes before the key in Antiquities. The window comes before the latch in Paintings. Release E at the exact instant the first action has counted in full. Leave it up for a second and then finish. The second part should be ready to use but still in its starting position. It should not turn early. A reset button may spring back when let go.
+
+First check the recorded sums. Use the commit with all 14 reports, not just the code change. This recounts the supplied evidence; it does not launch the game. The old J7 example should fail the original handoff check for the recorded reason; do not discard it or relax the tolerance.
+
+    node tools/lib/repair-report-check.mjs <revision-with-reports>
+
+For an independent desktop check, prepare two clean checkouts with their own compiled games, unchanged map and room data, navigation data, Playwright and Chromium. Use production builds. Keep the test tools in the checkout running the commands, and point --root to each game's own folder. Use two fresh tags in place of prior and trial. Each test writes a new directory under out/work. Run one page at a time.
+
+    for code in J3 J7 J8; do
+      node tools/lib/repair-key-check.mjs prior "$code" --root=/path/to/old --old || break
+      node tools/lib/repair-key-check.mjs trial "$code" --root=/path/to/new --compare=prior || break
+    done
+    node tools/lib/repair-view-check.mjs prior trial
+
+The page starts with Enter. The observer places a stationary guard at the job, sets a single early fault and defers the creatures. It sends actual E presses and releases. At each rules step it reads the two mesh transforms relative to their room mounts, then compares them to the earned work, grip report, prompt and known positions. It checks that one second of rest adds no work and that the final pose, credited time and key events match the control. This is a controlled input test, not a full night, a walk from the office or a measurement on a headset.
+
+The last command uses ImageMagick 7. Keep the original PNGs, including the bad case, and the two JSON traces for each room. The check compares all the RGB pixels in the first picture and after the pause, and measures the second part's angle again from its world matrix. It reports the bounding box of the changed pixels, including how many lie outside an inspection window around the projected pivot. Exit 2 means the change is absent or extends beyond that window; inspect it. Pixel differences alone cannot tell whether the player will notice the movement. Look at the full view as well as matching enlargements. A clean desktop result still needs a separate check of release, regrip and completion with the VR hand on the actual part.
+
+For every pixel that differs, take the largest absolute difference in its three 8-bit channels. The report gives the peak inside the window and a histogram of those differences outside it. For example, a count under 1 in that histogram is a one-level change, not one degree. The window is strictly less than 80 pixels either side of the pivot and 60 above or below. Do not expand it, discard a one-level difference, or treat matching at the pivot as a whole-frame pass.
