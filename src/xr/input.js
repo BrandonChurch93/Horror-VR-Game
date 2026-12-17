@@ -50,7 +50,11 @@ export function makeInput() {
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
-    fresh: { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then; take: that closing may take up a thing (below, `armed`)
+    fresh: { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then; take: that closing may take up a thing (below, `armed`)
+    // (A TRIAL, the lead's mails 874/875; R432) the ORDER of what happened since the game last asked, which the flags above
+    // do not say: fresh.last: the left grip's last change, 'closed' or 'opened' (null: none); fresh.pull: `use` began (the
+    // trigger was pulled, as told below), pullAt: where the left grip was at the last such picture (null: no place);
+    // fresh.let: `use` ended. They are cleared with the others.
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
@@ -77,11 +81,15 @@ export function makeInput() {
   // until that trigger has been SEEN up from a controller that is there (one picture is enough) and is pulled after that.
   // And a press that waits for its body step (`fresh.use`) is dropped at the picture the controller is gone: the step that
   // comes has no hand to judge it by, and the plain use of the trigger would be told at the place the press was made.
-  // armedU: that trigger has been seen up since the controller was last gone. It starts true and `reset` sets it true: the
-  // start of a session is NOT this rule's (R432, not in this trial). A controller that is there with its place not told is
-  // not gone. The thing in the hand is the grip's and is not touched; the flashlight's trigger, the panel's, the title's
-  // (`wish.trigger`) and the keys are as they were.
-  let armedU = true;
+  // armedU: that trigger has been seen up since the controller was last gone. A controller that is there with its place not
+  // told is not gone. The thing in the hand is the grip's and is not touched; the flashlight's trigger, the panel's, the
+  // title's (`wish.trigger`) and the keys are as they were.
+  // (A TRIAL, the lead's mails 874/875; R432) The start of a session and the start of a night are as a controller that has
+  // been gone: armedU starts false, `reset` sets it false (index.js, on 'enter') and so does `stale` (the source, when the
+  // game starts it: a night's start, and the game giving it the body in a night). So a trigger that is down at the first
+  // picture, or that started the night at the title and is still down, is an old pull: one picture up is enough, and a
+  // trigger that is up at the first picture is armed at that picture (no delay).
+  let armedU = false;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -162,12 +170,14 @@ export function makeInput() {
     // gone disarms. So a grip kept closed through a loss is no squeeze when the hand is back (no closing is read at all), and
     // one that was let go meanwhile opens then and must close again to take anything up.
     const level = pressed(L, 1), grab = wish.grab && (!L || !hl) ? true : level, trig = pressed(L, 0);
-    if (!L) { if (there) { armed = false; wish.fresh.take = false; armedU = false; wish.fresh.use = false; wish.fresh.useAt = null; } }
+    if (!L) { if (there) { armed = false; wish.fresh.take = false; armedU = false; wish.fresh.use = false; wish.fresh.useAt = null; wish.fresh.pull = false; wish.fresh.pullAt = null; } }
     else { there = true; if (!level) armed = true; if (!trig) armedU = true; }
     const use = !P.on && trig && armedU;
-    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; }
-    if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
+    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; wish.fresh.last = 'closed'; }
+    if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; wish.fresh.last = 'opened'; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
+    if (use && !wish.use) { wish.fresh.pull = true; wish.fresh.pullAt = hl ? hl.grip : null; }
+    if (!use && wish.use) wish.fresh.let = true;
     wish.grab = grab; wish.use = use;
     { const grabR = pressed(R, 1); if (grabR && !wish.grabR) wish.fresh.closedR = true; wish.grabR = grabR; }
     if (edge('tablet', pressed(L, 4))) wish.tablet = !wish.tablet;
@@ -179,19 +189,21 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; armed = false; there = false; armedU = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    running = false; snapArmed = true; armed = false; there = false; armedU = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
-    Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
+    Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false });
     trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];
   }
   // a picture at which the controllers are not read (the headset is off, or its own menu is up): whatever the hand does
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
   function away() { trail.length = 0; }
+  // (R432, a trial) the game starts the source: a trigger that is down now is an old pull (see armedU, above)
+  function stale() { armedU = false; wish.use = false; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
   // armedUse (R433, a trial): for the checks; nothing in the page asks it
-  return { wish, read, reset, away, get armed() { return armed; }, get armedUse() { return armedU; } };
+  return { wish, read, reset, away, stale, get armed() { return armed; }, get armedUse() { return armedU; } };
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
@@ -209,7 +221,17 @@ function tipOf(h, v) {
 export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) {
   const wish = input.wish;
   let asked = 0, last = null, thrown = null, owed = null;
-  let hung = false;                              // (R413) a thing was to be let go at a step the left hand was not in: it is let fall when the hand is back and open
+  // (R413) a thing was to be let go at a step the left hand was not in: it is let fall when the hand is back and open.
+  // (A TRIAL, the lead's mails 874/875; R432) It is kept as { thing, steps }: the thing the body held then (its number) and
+  // the body's count of steps at which this source is asked next. It is good only for THAT thing at THAT count: the read
+  // below drops it where the body holds another thing or none, or has made a step this source was not asked for (the keys
+  // had the body meanwhile: they may have thrown the thing and taken it up anew, which the body's state does not say). So
+  // it lives across the end of a session and the start of the next only where no body step fell between, and never across
+  // a night (`start`, by the night's seed; the body's count starts anew as well).
+  let hung = null;
+  let seen = null;                               // the game's body state as last read (the game's own object: it says what the body holds now)
+  let night = null;                              // the seed the game started this source with last
+  const stepsOf = (b) => (Number.isFinite(b?.steps) ? b.steps : null);
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
@@ -224,10 +246,24 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { phaseWas = 'free'; owed = null; hung = false; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
+    // (R432, a trial) The game calls this at a night's start and also when it gives this source the body in a night that is
+    // on (src/game/game.js, setSource: the first picture of a session). A letting-go that waits (`hung`) is dropped with a
+    // new night and kept in the same one; a trigger that is down now is an old pull (input.stale).
+    start(seed) { phaseWas = 'free'; owed = null; if (seed !== night) hung = null; night = seed; input.stale?.(); wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null, last: null, pull: false, pullAt: null, let: false }); onStart?.(seed); },
     stop() {},
-    // (R413, the lead's mail 685) the headset comes on or goes off: no swing and no letting-go is owed from before
-    reset() { owed = null; hung = false; },
+    // (R413, the lead's mail 685) the headset comes on or goes off: no swing is owed from before.
+    // (A TRIAL, the lead's mails 874/875; R432) A letting-go that was still due when the session ended is not forgotten and
+    // is not made here: the hand opened with a thing in it at a picture whose step never came (`fresh.opened`), or the hand
+    // closed and opened between two steps and the body took the thing up at that step (`owed`). It waits as `hung`, for the
+    // thing the body holds now, and falls once, still, when the hand is back open at the very next body step; back closed,
+    // the thing is kept (the lead's mail 817). index.js calls this at the end of a session and again at the start of the
+    // next: one that waits already is kept as it was written.
+    reset() {
+      const held = seen && seen.holding >= 0 ? seen.holding : -1, steps = stepsOf(seen);
+      if (hung) { if (hung.thing !== held) hung = null; }
+      else if (held >= 0 && steps !== null && (owed || wish.fresh.opened)) hung = { thing: held, steps };
+      owed = null;
+    },
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
       // Once the body is in a hiding spot the flashlight is switched off, as a person hiding would, and as the keys do
@@ -235,6 +271,9 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // who saw the getting-in is made with the flashlight as the player had it. The right trigger puts it on again inside.
       if (b.phase === 'hidden' && phaseWas === 'entering' && lightOff?.()) wish.flashlight = false;
       phaseWas = b.phase;
+      // (R432, a trial) a letting-go that waits is good for the thing it was written for, at the step it was written for
+      seen = b;
+      { const n = stepsOf(b); if (hung && (b.holding !== hung.thing || n === null || n !== hung.steps)) hung = null; }
       const f = wish.fresh, a = body.ask(wish, b);
       // the left hand acts only on what it is near; in a hiding spot the trigger alone gets out
       // the headset's floor space to the world (map metres, y up): a place, and a way
@@ -264,9 +303,29 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // the same state that keeps it from taking up a thing). The grip's level is told as it is, so a hold that was never
       // ended (the controller gone and back between two steps) goes on. With a thing in the hand it is the trigger that
       // takes the edge, as before; the right grip (the wheel) is as before.
-      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.use : wish.grab, fresh: full || input.armed }) : null;
+      // (A TRIAL, the lead's mails 874/875; R432) THE EDGE IS TOLD WHAT HAPPENED, IN ITS ORDER, and no longer works it out
+      // from the level at two steps. grab: the level now (the grip's; with a thing in the hand the trigger's, or a pull
+      // since the last step, so that a tap between two steps is a press as before). closed: a closing since the last step
+      // that may take the edge (the grip's `fresh.closed` of a grip seen open, mail 827; the trigger's `fresh.pull`).
+      // opened: an opening since the last step (it ends a hold that was on; a closing after it may start another).
+      // at: where the hand was at the picture of that closing, in the world (null: it had no place). So a key that came to
+      // the edge down, went up and came down again between two steps takes it; one that went up at the picture of the step
+      // has let go; a level left from a session that ended closed is nothing; and a closing made out of reach takes
+      // nothing when the hand is at the edge by the step.
+      const pullAt = f.pullAt ? place(f.pullAt) : null;
+      const full = b.holding >= 0, byWay = way ? way.step(b, L ? hs : null, { grab: full ? wish.use || f.pull : wish.grab, closed: full ? f.pull : f.closed && f.take, opened: full ? f.let : f.opened, at: full ? pullAt : closedAt }) : null;
+      // Where the edge has no say (way.step: null), the trigger, as before, but for these (R432, a trial):
+      //   the body outside, an OPEN hiding spot in front of it that the hand gets into at its edge, no left hand at this
+      //   step: nothing. A trigger pulled while the hand had its place is not a way in once the place is lost (it was
+      //   judged, before this trial, where the hand had been). A spot shut for the night is left as it was (the game says
+      //   its own line), and so is everything that is not a hiding spot (a switch's tap is judged where it was made).
+      //   the body not outside (hidden with no left hand in the picture; on its way in or out): a pull of the trigger since
+      //   the last step, told for that one step, and with no left hand only a pull made while the hand had no place. A
+      //   level is never told: a trigger held since before the place was lost gets the body out of nothing.
+      const edge = !L && way && b.phase === 'free' ? way.claims(b) : null;
+      const plain = b.phase !== 'free' ? f.pull && (!!L || !f.pullAt) : edge?.open ? false : (wish.use || f.use) && hands.nearFocus(b, useAt);
       const use = byHand ? fix.step(b, hs, { closed: f.closed && f.take, grab: wish.grab, full, closedR: f.closedR, grabR: wish.grabR })
-        : (fix?.step(b, hs, {}), byWay !== null ? byWay : (wish.use || f.use) && (b.phase !== 'free' || hands.nearFocus(b, useAt)));
+        : (fix?.step(b, hs, {}), byWay !== null ? byWay : plain);
       const i = {
         move: a.move, turn: a.turn, pace: a.pace, crouch: a.crouch, flashlight: wish.flashlight,
         // (R419, the lead's mail 723) a thing is taken up only into a hand that is in the picture at the step that takes it:
@@ -293,8 +352,11 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // The throw is the hand's own swing (R26): the thing leaves the way the hand was moving and as fast (times `swing.gain`),
       // and the game cuts the speed to the rules' own most (hand.throwMax). A hand that opens without moving lets the thing fall.
       // (a hand that closed and opened again between two steps of the game: the thing is taken in this step and let go in the next)
+      // (A TRIAL, the lead's mails 874/875; R432) and only that: the letting-go is owed where the hand's LAST change since the
+      // last step was its opening. A hand that opened and then closed (the empty hand's ordinary squeeze, seen from a level
+      // that was closed before; or closed, opened, closed) has the thing and keeps it.
       const still = { v: [0, 0, 0], far: 0, over: 0 }, open = owed ?? (f.opened ? f.swing ?? still : null);
-      owed = f.opened && i.grab ? f.swing ?? still : null;
+      owed = i.grab && f.last === 'opened' ? f.swing ?? still : null;
       const taking = i.grab ? hands.offered(closedAt) : -1;
       // (R413, a TRIAL for the lead's mail 852; the night's contract of mails 816 and 846) `want`: with its grab the hand says
       // which thing it was offered where it closed: that thing's number in the body's makers, from 0 (hands.offered, the
@@ -308,15 +370,16 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // (R413, the lead's mail 685) With no left hand at this step nothing is thrown or let fall: the thing stays with the body
       // (the rules hold it beside the body), the swing is forgotten, and no place is told. When the hand is back: closed, the
       // thing is kept; open, it is let fall once, still, from where it hangs then.
-      if (!at) { if ((open || hung) && full) hung = true; owed = null; }
-      else if (hung && full) { if (!wish.grab) i.throw = { dir: [0, -1, 0], speed: 0 }; hung = false; if (i.throw) thrown = { ...i.throw, from: i.hand, foot: i.held, far: 0, over: 0, thing: b.holding }; }
+      const next = stepsOf(b) === null ? null : b.steps + 1;      // the body's count when this source is asked next
+      if (!at) { if ((open || hung) && full) hung = { thing: b.holding, steps: next }; owed = null; }
+      else if (hung && full) { if (!wish.grab) i.throw = { dir: [0, -1, 0], speed: 0 }; hung = null; if (i.throw) thrown = { ...i.throw, from: i.hand, foot: i.held, far: 0, over: 0, thing: b.holding }; }
       else if (open && full) {
         const w = open, speed = Math.hypot(w.v[0], w.v[1], w.v[2]) * XR.swing.gain;
         i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
         thrown = { ...i.throw, from: i.hand, foot: i.held, far: w.far, over: w.over, thing: b.holding };
       }
-      if (!full) hung = false;
-      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = false; f.swing = f.useAt = f.closedAt = null;
+      if (!full) hung = null;
+      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = f.pull = f.let = false; f.swing = f.useAt = f.closedAt = f.pullAt = f.last = null;
       asked++; last = i;
       return i;
     },
