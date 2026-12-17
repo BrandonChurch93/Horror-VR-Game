@@ -250,7 +250,7 @@ export async function makeGame(o) {
     // for tests: where every thing the hand can use is, and a way to stand the player in front of one (body.put)
     places: () => ({
       switches: body.switches.map((o) => ({ i: o.i, room: o.room, x: o.x, z: o.z, node: [nav.x[o.node], nav.y[o.node]] })),
-      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, roof: o.roof, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
+      hides: body.hides.map((o) => ({ i: o.i, code: nav.hides[o.i].code, name: o.name, posture: o.posture, eye: o.eye, roof: o.roof, cover: o.cover, coverGoneWhenShut: o.coverGoneWhenShut, x: o.ex, z: o.ez, spot: [o.x, o.z], look: [o.lx, o.lz], node: [nav.x[o.node], nav.y[o.node]] })),
       faults: body.jobs.map((o) => ({ code: o.code, what: o.what, fix: o.fix, room: o.room, x: o.wx, z: o.wz, node: [nav.x[o.node], nav.y[o.node]] })),
       // from: a place to start a straight walk at the thing from, that ends near enough to knock it (null if there is none)
       // drawn: how it is drawn now ('standing', 'fallen' once knocked (R69), 'broken', 'in the hand', 'where it landed')
@@ -258,6 +258,8 @@ export async function makeGame(o) {
       // on, shardsOn: how high it stands at home and how high its pieces lie there once broken (R232: the map's `on` and `shards`, else its furniture's top)
       // as: what stands for it on this page ('copy', 'body', 'shape', 'room' or 'box': things.js). hand: null, or where the thing in the hand is and the copy it carries
       hand: things.hand(),
+      // covers (R396): of each hiding spot whose covering is the night's own: [{ code, cover, pieces, drawn: [[x, y, z], ...] as the mesh has them now }]
+      covers: things.covers(),
       // leaves: the leaves of the fire doors as drawn now: [{ code, shown, x, z, push, degrees: [west, east] }]
       leaves: things.leaves(),
       // grips: R300, the parts of the faults that the fix moves: [{ code, body, kind, at: [x, y, z], value, progress, back, lo, hi, inTurn }] (back: the part goes out again by itself; lo, hi: its share of the fault's count; inTurn: the count is in its share now, R369)
