@@ -50,11 +50,20 @@ export function makeInput() {
     curl: { left: { index: 0, rest: 0 }, right: { index: 0, rest: 0 } },   // how far the trigger and the grip are pulled, 0..1 (the drawn fingers follow)
     swing: { v: [0, 0, 0], speed: 0, far: 0, over: 0 },   // the left hand's swing now: m/s in the headset's floor space, over `far` m in `over` s
     // what happened since the game last asked (a body step may come after several pictures, or several steps after one):
-    fresh: { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then
+    fresh: { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null },   // swing: the left hand's swing at the picture it opened; closedR: the right grip closed; useAt, closedAt (R419): where the left grip was (floor space) at the picture the trigger was last down and at the picture the grip closed, null with no left hand then; take: that closing may take up a thing (below, `armed`)
     pictures: 0,               // how many times the controllers were read
   };
   const was = {};              // last frame's buttons, to find the moment of a press
   let running = false, snapArmed = true, now = 0, modeWas = XR.turn.mode, lightWas = XR.hands.light;
+  // (the lead's mails 817, 823) THE TAKING UP OF A THING ONLY. A controller that was there and is wholly gone (no gamepad of
+  // the hand that uses: no button is told) says nothing of its grip, and its coming back closed is not a new squeeze: no
+  // thing is taken up by that hand until its grip has been SEEN open from a controller that is there, and has closed after
+  // that. armed: that open grip has been seen since the controller was last gone. there: the controller has been read since
+  // the last reset (a controller not yet seen at all, the start of a session, has not gone: as it was). `fresh.take` is the
+  // closing edge that may take a thing up; a controller gone at any picture, with a body step or between two, unsets one
+  // that waits. `fresh.closed`, what the pieces of a fault are told (fix.js), the edges (way.js), the trigger, a thing
+  // already held and the keys are as they were.
+  let armed = true, there = false;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -127,7 +136,8 @@ export function makeInput() {
     if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
     const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
-    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; }
+    if (!L) { if (there) { armed = false; wish.fresh.take = false; } } else { there = true; if (!grab) armed = true; }
+    if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
     wish.grab = grab; wish.use = use;
@@ -141,10 +151,10 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    running = false; snapArmed = true; armed = true; there = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
-    Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
+    Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
     trail.length = 0; wish.pads.left = wish.pads.right = null;
     for (const k in was) delete was[k];
   }
@@ -183,7 +193,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
     stop() {},
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
@@ -223,7 +233,8 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         // (R419, the lead's mail 723) a thing is taken up only into a hand that is in the picture at the step that takes it:
         // a grip that closed in reach and whose hand is gone by this step is dropped with the press (cleared below), and takes
         // nothing when the hand comes back still closed. A thing already held is not let go by that. A fresh press works.
-        use, grab: f.closed && b.holding < 0 && !!L && hands.nearThrowable(closedAt) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
+        // (mails 817, 823) nor by the grip of a controller that was wholly gone and came back closed (`fresh.take`, above)
+        use, grab: f.closed && f.take && b.holding < 0 && !!L && hands.nearThrowable(closedAt) && !(byHand && fix.holds(b)) && !way?.holds(), throw: false,
         tablet: wish.tablet, cam: f.cam && wish.tablet ? (b.cam + 1) % hands.cameras : -1,
         // the left hand: a thing held is drawn there and leaves from there (R26). With no left hand: beside the body, as on keys
         // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
@@ -243,7 +254,7 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
         thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
       }
-      f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = f.useAt = f.closedAt = null;
+      f.use = f.closed = f.take = f.opened = f.cam = f.closedR = false; f.swing = f.useAt = f.closedAt = null;
       asked++; last = i;
       return i;
     },
