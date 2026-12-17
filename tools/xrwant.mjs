@@ -212,7 +212,7 @@ try {
       }
       const at2 = seq.findIndex((q) => q === seq.filter((v) => /feet step$|feet still$|as the feet step$/.test(v.tag) && !/^closed, feet still$/.test(v.tag))[0]), S2 = seq[at2];
       const farB = (p, body2) => Math.hypot(p[0] - body2[0], p[1] - body2[1]);
-      X.push({ kind, hand, feet, pace: cnd.pace, where, pair: [A.code, B.code], from: FO.code, to: SO.code, fresh, nightSteps: s.nightSteps, lie: { [FO.code]: r6(fp), [SO.code]: r6(sp) }, 
+      X.push({ kind, hand, feet, pace: cnd.pace, where, pair: [A.code, B.code], from: FO.code, to: SO.code, fresh, nightSteps: s.nightSteps, lie: { [FO.code]: r6(fp), [SO.code]: r6(sp) },
         bodyFrom: r6(p2.before.body), bodyTo: r6(p2.after.body), wentCm: cm(farB(p2.before.body, p2.after.body)), hand3: r6(H), handFarCm: { [FO.code]: cm(hf), [SO.code]: cm(hsd) }, handReachCm: { [FO.code]: cm(rf), [SO.code]: cm(rs) },
         offered: S2.offeredBefore, sentGrab: S2.grab, sentWant: S2.want, took: S2.holding,
         // the body's choice after its feet: as FOUND at the search (the feet put there, the two lying in these very places), and as the body says it after the
