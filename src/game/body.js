@@ -273,7 +273,12 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     return true;
   }
-  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
+  // R413 (lead mail 686): the thing a grab would take up from where the body stands NOW, as its number in `makers`, or -1. It is
+  // nearestThrowable() itself, asked again at every call: nothing is kept and nothing is changed. It says what is in reach, not
+  // whether the body is free to take it (a hand that is full, a body in a hiding spot: state.holding, state.phase), and the body
+  // makes its own choice at a grab AFTER the feet of that step have moved (tools/handanchor.mjs counts where the two differ).
+  const takeable = () => nearestThrowable()?.i ?? -1;
+  return { state: s, start, step, human, view, put, switches, hides, jobs, makers, takeable, clearLine, walkable, ok, say, words(w, hand = null, edge = null) { W = w ?? WORDS.keys; byHand = typeof hand === 'function' ? hand : null; atEdge = typeof edge === 'function' ? edge : null; },
     // for tests only (R245, R251): a hiding spot's own eye height for this page; null gives it back to the data's
     hideEye(code, metres) { const h = hides.find((q) => q.code === code); if (!h) return false; h.own = metres === null ? (typeof mapHide[code]?.eye === 'number' ? mapHide[code].eye : null) : metres; return true; } };
 }

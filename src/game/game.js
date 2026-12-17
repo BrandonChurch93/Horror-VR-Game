@@ -275,7 +275,7 @@ export async function makeGame(o) {
       crate: things.crate(),
       // cameras: the red light of each camera (R202): [{ code, on, as ('the night\'s light under its box' or 'a flat mark on the room\'s own camera'), at: [x, y, z], size }]
       cameras: things.cameras(),
-      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), tall: o.tall, air: o.air, drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards, pieces: things.pieces(o.i) })),
+      makers: body.makers.map((o) => ({ i: o.i, code: nav.noise[o.i].code, kind: o.kind, name: o.name, takes: o.takes, x: o.x, z: o.z, y: o.y, canThrow: !!o.canThrow, knock: o.knock, take: o.take, from: walkUp(o), tall: o.tall, air: o.air, drawn: things.drawn(o.i), as: things.as(o.i), on: things.on(o.i).stands, shardsOn: things.on(o.i).shards, pieces: things.pieces(o.i) })),
     }),
     // for tests only: one rules number, set as the tuning panel sets it (and written in its log). A night made this way is not a balanced night.
     // for tests only. One rules number; or `hide.H2.eye`: a hiding spot's own eye height (R251), which is the map's and not a rules number
