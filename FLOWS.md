@@ -564,3 +564,87 @@ The game body starts at (25.70, 34.55) facing east. The left hand is 1 cm from t
 Optional: add --receipt followed by the original VR 203 xranchor-pair.json.gz path to either command. The observer verifies the uncompressed hash. It reconstructs the drop position from the destination's navigation point, then the placement grid and direction from the original loop in tools/xranchor.mjs on 745785e2. Starting at the printed decimal positions alone changes some tie breaks. The positions must print exactly as in the recording; every unnamed choice must match the original, with no skipped rows. Otherwise there is no full-set result.
 
 Only then compare the numbered grab to the original and to the same movement without grabbing. Include both objects, the held offset and bumps. The receipt has 768 grabs that should stay, 768 moving substitutions that should be refused, and 768 steps with no grab. These were deliberately chosen tests, not a probability of failure. The observer supplies the recorded number itself: it cannot prove that the current hand sends that number, that a closed grip will not send another, that an item looks right, or that a physical controller vibrated.
+
+### Broken objects and neighbours · R413
+
+Use the same BEFORE tree as above. The first command reconstructs the pairs from the map, including the drop. No browser, controller or owner test code. Wakes are deferred for this isolated check. Use a new filename for each recording.
+
+    node tools/lib/grab-neighbour-check.mjs "$BEFORE" --save out/work/attempts-NEW.json.gz
+    git show f6f4becc:out/handanchor.json | node tools/lib/grab-neighbour-check.mjs "$BEFORE" --record /dev/stdin
+
+The optional second command needs the local Night 154 bundle, not just build. It checks the original pair counts, the broken-object choices, examples, the positive control and all eleven switches. It also rejects seven altered copies. In the independent positive control, temporarily treat the broken item as intact. This is not a claim that an actual player can pick up a broken item.
+
+For pairs that start intact, compare two procedures. In the original one, take a step without grabbing and put the feet back before the grab attempt. In the second, repeat the whole drop and start fresh. A bump can break the bottles on the first step and affect the next attempt. MEASURED on d5bd4c10: 1,062 combinations, 36 different offers, 32 different outcomes. Eleven switches with the first procedure, fifteen with the second. These are different initial states, not a change to the game.
+
+## Does a click take what was on the screen? · R431
+
+Run from the checkout containing the observers. GAME is an absolute path to a separate clean checkout with its own installed dependencies, built with npm run build on the revision to test. Keep the source, the public folder and the built page from that same checkout. Use a new tag each time. Each command uses one browser, one page at a time. All GET requests must stay local. The page checks the served game script against the file on disk.
+
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-full --cases still,run --photos
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-order --cases first,later --small
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-pace --cases walk,sneak --small
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-close --cases near,break --small
+
+On each fresh page, use controlled feet and gaze to find the Workshop tins, pick them up, throw them at the Loading dock, wait for the real landing and face the bottles. No direct inventory change, new input source or item placement. Check the visible prompt at the click, the next body step and the held state afterwards. Compare game data, the object's assignment to the hand, what the prompt says and, with --photos, the actual screen. The small viewport is 640 by 360, not the 1280 by 720 of the full pair.
+
+Still versus run: no key or Shift+A before the click. First: mouse first, keys before the same body step. Later: move one step, release the keys, read the new prompt and then click. Walk and sneak use A alone and Control+A. Near and break start closer to the bottles, without movement or with Shift+A+W. Record breakage separately from a simple change of nearest object.
+
+### Check that the crossing is reachable on foot
+
+    node tools/lib/grab-route-plan.mjs "$GAME"
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-route --through --cases run --small --photos
+
+The first command is a Node plan, not a browser result. From the normal spawn, run through the Lobby and Great Hall into the Service corridor. Fetch the tins in the Workshop. Return through the corridor to the Loading dock. Throw them beside the bottles. Find a whole number of running steps and mouse pixels to approach just on the bottles' side of the line. Both objects must remain within reach before and after stepping left. This is a deliberately chosen test case, not a typical route or an estimate of how often players are affected.
+
+With --through the browser uses no position or gaze setter. It receives Enter, key presses and releases, relative mouse travel and three clicks. It uses the normal night with a stepped frame clock. Check the actual clock, feet, gaze, held item, object positions and prompts against the plan. Compare each rules tick as well as the ends of the movements. Keep the offer, result and thirty more body steps. An ordinary game with a steady frame rate, a full night, a person playing and a headset are separate checks.
+
+The report is out/work/grab-desktop-TAG/trace.json. A completed comparison with a substitution exits 2. Matched choices exit 0. An incomplete trace, a refused selection on this baseline or a failed input check is not a pass. Read the actual result and compare any changed behaviour to the intended rule before using these checks on a fix.
+
+### Can a click made with no offer take the first object in reach?
+
+    node tools/lib/grab-route-plan.mjs "$GAME" --entry
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-entry --through --cases short,edge --small --photos
+
+The first command is a plan only. The second walks from the office twice by keyboard and mouse on separate pages. Check the button events against the prompt at that instant, not the words after the body moves. Compare the feet and gaze at each stop and the 48 clock readings per walk to the plan. Check the four original frames from each page and the item still held at body step 715. Times here are body steps from the start of the night, not absolute browser ticks.
+
+MEASURED, 280y on 713e0d46, seed 1. The Workshop tins have a 1.30 m reach. Neither page offered a pickup at 682 (1.428532 m) or 683 (1.364038 m). In short, clicking at 682 left the hand empty through 684 (1.299764 m), when the pickup prompt appeared. Clicking again at 684 took N7 at 685. In edge the only press and release were at 683, both with no prompt. At 684 the tins were in hand and the prompt already said to throw them. Both pages still held N7 at 715. The completed trace has no substitutions but lists edge under unoffered and exits 2. A missing offer is different from the two-object switch in the dock. Neither case measures how often it happens.
+
+### Press versus release in the preserved desktop preview
+
+    node tools/lib/grab-desktop-check.mjs "$GAME" NEW-drag --preview259 --cases still,run,release --small --photos
+
+The optional local packet is out/work/play-preview, not a live address. The adapter in tools/lib/grab-preview-frame.mjs checks all 131 files, the digest of the served script and the restricted frame. It requires the original 7fb104e game and the unchanged clock and browser harness. Use that game's own title and initial click, not the newer starts.key flag. Click on the offered object, repeat with a running step, then hold the button while moving and release after the new prompt. Drag 30 pixels after each pickup. Check what is still in the hand as well as the change of direction. Do not deploy anything.
+
+MEASURED, 280n: press and release on bottles before moving gave tins on the running step. Pressing on bottles but releasing on the new tins prompt gave tins as offered at release. The drags turned the view by −0.066 radians, without a throw. This is evidence about the saved files, not a test of the online host.
+
+### December 17 desktop evidence
+
+MEASURED, seed 1, local 713e0d46, built script SHA-256 968e12afaff017e64cf615f594231eec2eaa1ceb24b23e5107965a367d83368d. In the first two runs the offer JPEG matched byte for byte. The player held the jar for N3 or the tray for N7; these are stand-ins, not the proposed R408 shapes. One step is 1/60 of a simulated second, not one frame on a measured device.
+
+| Run | What happens between the offer and the next step | Result |
+| --- | --- | --- |
+| 280h | Still or run left 6.67 cm | N3 or N7. Both intact. |
+| 280j | Office to Workshop, then dock. Press and release on N3 at 1407, run left. | N7 at 1408, still held at 1438. Both intact. |
+| 280k | Click before keys, or click only after the changed offer. | N7 in both. Wrong in the first case only. |
+| 280r | Walk left 3.33 cm or sneak left 1.67 cm. | N3 both times. |
+| 280s | Closer, still or run diagonally. | N3 intact when still. On the diagonal N3 breaks and N7 is held. |
+
+The office route used 26 commands over 1,438 body steps. The browser recorded 80 trusted button or key events, 20 mouse moves and 96 rules boundaries matching the planned steps. At 1407 the distances to N3 and N7 were 1.107 and 1.116 m. At 1408 the distances to the same ground positions were 1.109 and 1.100 m. Both are within reach. The hand had already moved the model, so do not take its position in the result picture for the original target position.
+
+Pictures 554 and 555 use the two 1280 by 720 offer and result frames per case from 280h. The strips are 426x42+427+569 crops enlarged three times. Picture 556 uses the 640 by 360 office, hall, find-tins, take-tins, west, land, offer and result frames from 280j in reading order. The last two strips are 388x40+126+268 crops resized to 640 by 66. All are ImageMagick Triangle resizes, with DejaVu Sans captions outside the frames, unchanged exposure, JPEG 4:4:4 at the configured quality. The four-times brighter and phone copies are for inspection only.
+
+## Does the repair count what the hand did? · R417 and R410
+
+Keep the Night and XR trials out of the working game. The exact ancestry, including the order of both merges, is in kit/mail/vr-builder-219-pair-history.md. The local comparison requires the six original compressed records, not a build checkout alone:
+
+    node tools/lib/repair-turn-receipt.mjs out/work/incoming280/vr-218 --controls
+
+Check every uncompressed size and SHA-256 against section 13 of kit/mail/vr-builder-218-r417-pair.md. Require exactly one row for each combination of repair, motion, start and steps per picture. The pose run is the count pair with six XR files from the pose pair. The two absent-tap controls and the trial without the reader are distinct. A rerun includes its own elapsed time and is not an original receipt.
+
+The rules run before the current body step. Do not count the squeeze itself. At every later rules boundary use the preceding step's focus and use bit, stop after completion and compare the whole award sequence. Independently check held intervals, grip edges, missed boundaries, count, finish and the recorded stop position. The 13 damaged-record controls have to fail. A zero exit authenticates and checks the records. It is not a pass for the trial.
+
+MEASURED, 280u: 4,620 rows. Of the 150 following motions per main variant, pose, count and glide dropped use while held in 0, 120 and 6. Delayed finishes: 0, 7 and 1. Missed rules boundaries: 0, 13 and 3. The delays here are all on the gallery latch, not every repair. In contrast, a still or retaken grip at start 0 on the tap and Workshop dial earns two counts rather than one on pose with five body steps per picture. Neither result justifies a merge.
+
+For the latch at five body steps per picture, start 0, glide lost use on steps 24, 29, 54, 59, 84 and 89. Only the losses just before 30, 60 and 90 cost a count. The four credits arrived in the pattern 1010101 instead of 1111. Completion moved from 60 to 105, a 0.75 second difference in simulated time. Five other starts lost use without missing a count.
+
+These are Node tests of a simulated single hand. Empty bodies stand in for room models. Earlier parts of multi-part jobs are pre-counted. No moving player, creature, rendered contact, physical headset, two-hand motion or fresh full-night test. Following the drawing is not identical to replaying a fixed controller path independently of that drawing.
