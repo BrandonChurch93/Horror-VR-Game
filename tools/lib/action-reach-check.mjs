@@ -4,7 +4,10 @@
 // --tracking: replace the crossings with temporary loss and return of poses
 // while the gamepad remains connected. No duplicate or delayed press allowed.
 // --tracking --between --previous: measure a press halfway to the next
-// body step. A buffered tap is a different case, not a new acceptance rule.
+// body step on the old game. On the correction omit --previous. A tap counts at
+// press time, a grip additionally requires a hand at consumption. Releasing an
+// ignored grip must not throw anything. A fresh valid grip must work once.
+// --between without --tracking tests moving across reach between the two reads.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
@@ -24,13 +27,12 @@ const {values:{previous,tracking,between},positionals} = parseArgs({
   allowPositionals:true
 });
 assert(positionals.length === 1 && /^[a-zA-Z0-9-]+$/.test(positionals[0]));
-assert(!between || tracking && previous,'Use --tracking --previous for the between-step diagnostic');
 const git = (...args) => execFileSync('git',args,{encoding:'utf8'}).trimEnd();
 assert(!git('status','--porcelain','--','src','config','data'), 'Use clean game inputs');
 const report = {build:git('rev-parse','HEAD'), seed:1, previous, tracking, rows:[]};
 const actions = tracking ? ['dropNear','dropFar','absent','backNear','backFar'] :
   ['inside','outside','enter','leave'];
-if (between) { report.between = true; actions.push('inside','outside'); }
+if (between) { report.between = true; if (tracking) actions.push('inside','outside'); }
 const within = (reading,radius) => reading.distance !== null && reading.distance <= radius;
 const read = p => JSON.parse(readFileSync(p,'utf8'));
 const map = read('data/map.json'), rules = read('config/rules.json');
@@ -115,6 +117,7 @@ try {
         return {tracked,distance:p ? Math.hypot(p[0]-o.x,p[2]-o.z) : null,
           pending:pickup ? wish.fresh.closed : wish.fresh.use,steps:n};
       }
+      assert(!source.last.throw && !source.thrown, 'Unexpected throw during reach test');
       const pos = source.last.hand;
       for (const p of [pos,hands.state.hand]) {
         if (tracked) assert(new Vector3(...p).distanceTo(new Vector3(...point)) < 1e-8);
@@ -166,10 +169,30 @@ try {
     for (const x of [ready,press]) {
       if (x.distance !== null) assert(Math.abs(Math.abs(x.distance-radius)-.001) < 1e-8);
     }
+    const result={sw:intent.sw,lures:intent.lures,lit,sounds,holding:b.holding};
+    const was=within(ready,radius),now=within(press,radius);
+    const wanted=between ? within(edge,radius) && (!pickup || isTracked) : now;
+    const after={};
+    if (between && pickup) {
+      if (!accepted) {
+        // The held return above did not grab. Release empty-handed. The next
+        // deliberate close, with the hand in reach on both reads, must work.
+        const release=frame(inside,false);
+        assert(!release.use && !release.grab && release.holding<0);
+        after.retry=frame(inside,true);
+        assert(after.retry.grab && !after.retry.use && after.retry.holding===o.i);
+      }
+      // A lost pose must not drop an already held object or manufacture a throw.
+      after.lost=frame(inside,true,false);
+      after.back=frame(inside,true);
+      for (const x of [after.lost,after.back]) {
+        assert(!x.use && !x.grab);assert.equal(x.holding,o.i);
+      }
+      assert.equal(after.lost.distance,null);assert(within(after.back,radius));
+      assert(session.inputs.every(s=>!s.throws.length));
+    }
     return {code:o.code,kind:o.kind,hand,action,radius,ready,press,accepted,
-      ...(between ? {edge} : {}),
-      was:within(ready,radius),now:within(press,radius),
-      result:{sw:intent.sw,lures:intent.lures,lit,sounds,holding:b.holding}};
+      ...(between ? {edge,after} : {}),was,now,wanted,result};
   }
   for (const o of targets) for (const hand of ['left','right']) {
     for (const action of actions) {
@@ -187,10 +210,22 @@ try {
   console.log(between ? 'Buffered press and consumption pose differ:' : 'Current pose mismatches:',misses.length,'of',crossed.length,
     tracking ? 'reach changes from tracking;' : 'crossings;',report.rows.length-crossed.length,
     'unchanged-reach controls. No headset, graphics or audio output tested.');
-  if (between) console.log('Original buffered behaviour only. A valid earlier tap and an untracked pickup need separate review.');
+  if (between) {
+    const n=report.rows.filter(r=>r.wanted!==r.accepted).length;
+    const pickups=report.rows.filter(r=>r.kind==='pickup');
+    assert.equal(pickups.filter(r=>r.after.retry).length,pickups.filter(r=>!r.accepted).length);
+    console.log('Press-time rule mismatches:',n,'of',report.rows.length,
+      'rows. Fresh pickups:',pickups.filter(r=>r.after.retry).length,
+      'holds across loss and return:',pickups.length);
+    if (tracking && previous) {
+      const mismatches=report.rows.filter(r=>r.wanted!==r.accepted);
+      assert.equal(mismatches.length,counts.pickup*2);
+      assert(mismatches.every(r=>r.kind==='pickup' && r.action==='dropNear' && r.accepted));
+    }
+  }
   mkdirSync('out/work',{recursive:true});
   writeFileSync('out/work/action-reach-'+positionals[0]+'.json',JSON.stringify(report)+'\n',{flag:'wx'});
   assert.equal(crossed.length,targets.length*4);
-  assert.equal(report.rows.filter(r => r.accepted !== (previous ? r.was : r.now)).length,0,
-    previous ? 'Did not reproduce the previous-pose fault' : 'An action disagrees with the current pose');
+  assert.equal(report.rows.filter(r => r.accepted !== (previous ? r.was : r.wanted)).length,0,
+    previous ? 'Did not reproduce the original pose behaviour' : 'An action disagrees with its press or lacks a pickup hand');
 } finally { await server.close(); }

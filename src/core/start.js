@@ -29,7 +29,16 @@ const tier0 = SHOW.tiers[params0.get('tier')] ?? SHOW.tiers.desktop;
 const wanted = (tier, params) => !!tier?.draw?.warm && params.get('warm') !== '0' && (params.get('warm') === '1' || !globalThis.navigator?.webdriver);
 if (globalThis.document && mode0 !== 'capture' && mode0 !== 'autopilot' && wanted(tier0, params0)) loadingScreen(true);
 
+// R415: a graphics context that was lost while the page loaded is not started on, whether or not it has come back:
+// what was drawn once and kept, and everything the loading step built, went with it. The page's own start then says
+// "Could not start: ..." with these words (src/main.js), the loading screen stays up under them, no picture of the game
+// is drawn and the page never says it is ready. MEASURED before this: the page went on, said "Could not start" under a
+// running game with a cryptic line, or, when the context came back inside the loading step, said it was ready.
+const LOST = 'the graphics were lost while the game was loading. Reload the page to try again.';
+const lostSince = (renderer) => renderer.getContext().isContextLost() || (renderer.contextLosses ?? 0) > 0;
+
 async function load({ renderer, scene, camera, app, params, drawView }) {
+  if (lostSince(renderer)) throw new Error(LOST);
   // what is built on the graphics card now: for a test to read at the start and again after a night
   (globalThis.__play ??= {}).built = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
   const tier = SHOW.tiers[app.info().tier];
@@ -42,6 +51,7 @@ async function load({ renderer, scene, camera, app, params, drawView }) {
 
 export async function startPlay(o) {
   const { tier, display, loaded } = await load(o);
+  if (lostSince(o.renderer)) throw new Error(LOST);
   if (!probing(o.params)) {
     holdPace({ renderer: o.renderer, scene: o.scene, params: o.params, display });
     loadingScreen(false);

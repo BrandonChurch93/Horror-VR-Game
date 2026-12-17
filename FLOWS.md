@@ -145,7 +145,9 @@ Repeat as `node tools/lib/action-reach-check.mjs old-tracking --tracking --previ
 
 For the old game's input between body steps, use `node tools/lib/action-reach-check.mjs old-half --tracking --between --previous`. Each controller read lasts half of BODY_DT. The first latches a press with zero simulation steps, the second runs exactly one step. Release a trigger between the two, but keep a grip closed. Both reads with a pose and both without are the controls. Track the hand at the press separately from the hand when the game consumes it.
 
-Do not let the new game claim something solely because tracking returned after an untracked press. A valid short tap already made while tracked is different from a pickup which leaves an object in an absent hand. Keep this as a measurement of the old behaviour only. Do not add it to the one-step failure totals.
+Acceptance on a corrected tree: repeat with `--tracking --between` and a fresh name, without `--previous`. A short trigger tap made in reach still counts. A new grip must have been made in reach and the hand must still be tracked when the step takes it. A grip made with no pose must never take something on return. For each refusal, return still holding the grip, check there was no delayed pickup, release empty-handed and close again in range. Only that fresh close should take the object. Then lose and recover the pose with the item already held: no new grab, loss or throw.
+
+Use `--between` alone for an ordinary press on the half-step with the hand moving across the reach boundary. Keep tracking on throughout. A press in reach then movement away should count, and the reverse should not. Even the original game can get this case right. Do not add the two-read cases to the one-step crossing totals.
 
 ## Can the desktop night open after a graphics interruption? · R415
 
@@ -163,6 +165,14 @@ node tools/lib/preview-start-check.mjs original-back 7fb104e restored --before
 - In the old packet a missing reading and actual loss both leave the refresh message up while the counter advances. A quick restoration can report ready. The old cases must reproduce those behaviours. An exit of zero with `--before` is evidence of the defect, not a fix.
 - For a corrected packet repeat with its own short revision and new names, without `--before`. A missing diagnostic alone must not block the office. A loss during loading, even if restored early, must not claim readiness or start the night with incomplete graphics. Expect a clear retry message. Inspect the player-facing screen itself.
 
+### Reload the same page after an interrupted start
+
+Use `node tools/lib/preview-reload-check.mjs reload-missing 5ed8471c --missing` on that revision's local packet, substituting its real short revision if different. The first visit must lose graphics during loading and show the refresh instruction, with no game frames or claimed readiness. Reload that same embedded document once. Only this second visit gets a missing maximum viewport reading. Omit `--missing` for a normal second visit. Check the new navigation, title and first clicked view in `out/work/reload-<name>/`. Verify the version, requests, loss events, click, empty hands and absence of a second failure. Never deploy for this test.
+
+Wait for both the game and its containing page to present the shot. Different hashes cannot establish a change of scene: the view can pan behind a still-visible title. Reject a missing centre dot and also a dot on an otherwise black frame. Inspect both full images. A reload starts a fresh game, not a recovered saved night.
+
+### Interrupt an already running game
+
 To distinguish startup from a loss during a night, use the old packet and a fresh name:
 
 ```sh
@@ -174,3 +184,48 @@ node tools/lib/preview-start-check.mjs original-night 7fb104e runtime --before
 - This diagnostic exits zero only when the old picture changes after restoration despite unchanged player state. It cannot prove recovery, why a hosted start failed, or what happens on a real headset. Do not run this mode as an acceptance test for the startup repair.
 
 For the separate running-night check (R420), use `node tools/lib/preview-start-check.mjs original-running 7fb104e running --before`. Do not hold the clock. Click into the office, request loss without restoration and wait until the picture has gone. Sample the body, rules and sound counters after that picture, then again after 60 browser animation callbacks. Capture the second lost picture. Check the pixels agree, the game stayed visible to the browser, and the graphics stayed lost. The old game must keep stepping for the reproduction to succeed. The sound counters show scheduling, not what a player heard. Do not equate browser callbacks with elapsed seconds.
+
+### Press a title key while the loading picture is still up
+
+Run `node tools/lib/preview-early-input-check.mjs early-enter 7fb104e Enter --before` against a local copy, without requesting graphics loss. Focus the embedded page with one real click on the loading image. Confirm exactly where the trusted key went, whether the cover still obscured the page at the keydown, and which screen and clocks the game reported before and after readiness. Inspect `out/work/early-<name>/`. A timeout before the key, an event sent to the wrong page or a late press proves nothing.
+
+The old-behaviour check looks specifically for the night advancing under an unchanged loading picture. It is not a passing startup test. On a corrected packet omit `--before`. Require the title to become visible, stay up until another deliberate input and then open the office. Check `Space` and `click` separately using fresh tags. Do not use an early key to explain a graphics fault.
+
+### Keep a title key down through startup · R421
+
+Use a fresh tag and the actual short revision in the local embedded packet:
+
+    node tools/lib/preview-early-input-check.mjs held-enter 5ed8471c Enter --repeat --before
+
+Start holding the key on the loading image before the title even exists. Check the recipient, focus and trusted down. Require the visible title to persist through two screenshots at least twelve game pictures apart, with no intervening release. Only then send another down without an up. It must arrive as a trusted repeat. The old-behaviour switch requires this repeat alone to open the office. It does not assert that a physical keyboard repeats at any particular rate.
+
+For acceptance omit `--before`: neither the repeat nor the release may start the night. A new deliberate press must then reach the office with the picture present, no loading cover and no held object. Repeat separately with Space. A first down that arrived after the title existed is inconclusive. Keep this case apart from a fresh press during warm-up and a click on the visible title.
+
+## Does the game stop if graphics fail after startup? · R420
+
+### Check automatic drawing size separately
+
+Run `node tools/lib/pace-loss-check.mjs pace-before --before` on a revision with R415 but no R420. Use a new tag each time. Eight rows use the real renderer, canvas, WebGL 2 loss and restoration. The test supplies slow and fast picture times, controls only the sizing callback queue and records calls to a substitute compositor. It is not a game run, a speed measurement or a headset test.
+
+On both desktop and Quest settings, first require real resizing through the direct feed, the headset's time entry and a window callback, then resize the renderer normally. Interrupt before delivery of the loss event, after it, and with a return before the next sizing callback. In a fourth case simulate the presenting flag only. Let the browser dispatch the entire loss event before requesting a return. The test feed does not go through the headset entry.
+
+The baseline requires the defect: a change in the size share and another queued callback. Omit `--before` for the repair. After interruption the share, facts, pixel ratio, canvas dimensions and compositor must all stay put, and a queued callback must not request another. Use `out/work/pace-loss-<tag>/report.json` to distinguish attempts, state changes and actual resizing calls. A ratio change may call the renderer's size setter internally; those calls are not distinct user-visible resizes.
+
+### Interrupt the actual game at handoff and in play
+
+Use two fresh tags against one unchanged local embedded packet. Supply its short revision. These are defect reproductions, not passing runs:
+
+    node tools/lib/preview-interrupt-check.mjs first-loss 5ed8471c ready --before
+    node tools/lib/preview-interrupt-check.mjs office-loss 5ed8471c office --before
+
+In the first case, lose the real WebGL 2 context as soon as the ready promise resolves. The opening still must be in front and the game must have drawn zero pictures. In the second, wait for the visible title, click into the office with nothing in hand, verify the picture and running sound, then lose graphics. The browser dispatches the events. No paused game steps, simulated time or edits to the packet.
+
+Resize the interrupted window from 1280 × 720 to 375 × 520, press Enter at handoff or Tab in play, sample again, then let graphics return. Resize back and press Space. Examine the reports and every screenshot in `out/work/interrupt-<tag>/`. Compare the clock counters at the samples, not timings inferred from screenshots. A live sound context and a rising step count are not a listening test. Canvas attribute writes are not a count of visible resizes.
+
+For the repair, omit `--before` on both runs. From the loss through the return, the night, body, picture count, hands, room, sound steps, drawing share and canvas size must not advance. No new size writes, no tablet, no new night or sound on a keypress. Require the audio context closed or never started. Look for a single, readable reload instruction in front of everything, also at the narrow size. A line in the document behind the opening still does not count. There is no automatic resume. Separately check a deliberate reload to a fresh title. These are local desktop checks, not evidence of the cause of a hosted failure or of a working headset exit.
+
+### Tell a visible office from a blank page
+
+The aiming dot is a page overlay. It survives both a black canvas and a white replacement with a small browser icon. Checking for nonblack pixels outside the dot let the second case through. Keep the title and the first actual office screenshot at the same even dimensions. In addition to the centre and the area outside the dot, `tools/lib/preview-office-pixels.mjs` now samples the row across the doorway, leaving four pixels clear either side of centre. A single colour there fails. This rejects these specific false positives; it does not establish that an arbitrary image is an office. Look at the pictures, confirm the game state and test a fresh start.
+
+Local results on the R415 packet: early Space started the clock behind the loading image. An Enter repeat with the key already down started play at the title. Two clicks on the loading picture alone did not. At handoff Enter could start the game with no visible room (night and sound updates 7 to 10). In the office Tab could open the tablet unseen (45 to 48). Graphics returned in both cases without a fresh start. These are failures still to be fixed, not a reason to advance the hosted preview.
