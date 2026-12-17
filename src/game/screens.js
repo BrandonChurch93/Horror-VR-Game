@@ -45,14 +45,60 @@ export function buildScreens(projectName, hideView, settings = null) {
   // the black that closes the night, not under it (R81 b): they are at full strength from when they come until the title
   const words = el('div', GROUND.replace('display:none', 'display:block') + ';bottom:20%;font-size:26px;opacity:0');
   const dot = el('div', 'position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:2px;background:rgba(216,210,196,.55);opacity:0');
-  const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center');
+  // R394 (lead mails 502 and 511 of Dec 16, 2026): on a narrow view (375 wide) the lines of the title stood flush to its two
+  // edges and the open list of the settings was wider than the view (from -18 to 393). The title keeps a margin at its sides,
+  // and the list is as wide as it was wherever there is room and no wider than the view lets it be where there is not (44ch
+  // and its own edges are the 44ch + 34px here). The lines themselves are as they were. On a view of 660 wide or more nothing
+  // stands anywhere else than it did (tools/titlefit.mjs lays the two beside each other).
+  const title = el('div', 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.82);pointer-events:auto;cursor:pointer;text-align:center;box-sizing:border-box;padding-left:16px;padding-right:16px');
   const name = el('div', 'font:600 56px/1.1 Georgia,serif;letter-spacing:.04em;margin-bottom:18px', projectName);
   const last = el('div', 'max-width:70ch;min-height:1.5em;color:#e6c79a;margin-bottom:26px');
   const start = el('div', 'font-size:20px;margin-bottom:26px');
   const help = el('div', 'max-width:76ch;color:#9a958a;font-size:14px;white-space:pre-line');
   // the start line and the help name the keys or buttons of whatever the player holds (input.js, WORDS)
-  const source = (w) => { setFor = isKeys(w); setDraw(); start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); };
+  const source = (w) => { setFor = isKeys(w); setDraw(); start.textContent = w.start; help.textContent = ['You are the night guard. Fix what breaks, stay away from what wakes, and be here at 6 AM.', ...w.help, 'Grey-box stand-ins: nothing here is final.'].join('\n'); fit(); };
   title.append(name, last, start, help);
+  // R394b (lead mail 569 of Dec 16, 2026): a title taller than its view. Before, the column was squeezed: its pieces were made
+  // lower than their own words, and the words of one lay on the next (at 375 by 667 with a long line of the night before and
+  // the settings open: the name a pixel over the top, that line a pixel into Start). No piece is squeezed now. Where the column
+  // as built does not fit, the gaps between its pieces are the short ones (GAPS: as built, short); where it still does not, the
+  // title is laid from its top and can be scrolled, the line of the settings last in it, so the first and the last piece are
+  // both reached. Where the column fits as built (every view that was wide and high enough before) nothing stands elsewhere
+  // than it did: the three ways are tried in order and the first that fits is kept. No size of words or of a button changes.
+  for (const e of [name, last, start, help]) e.style.flexShrink = '0';
+  const GAPS = [[name, 'marginBottom', 18, 10], [last, 'marginBottom', 26, 14], [start, 'marginBottom', 26, 14]];
+  const FOOT = 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;', FOOT_LAST = 'position:static;transform:none;flex-shrink:0;margin-top:14px;';
+  const lay = (short, scroll) => {
+    for (const [e, k, built, less] of GAPS) e.style[k] = (short ? less : built) + 'px';
+    const open = !!settings && setFor && setOpen, s = title.style;
+    s.justifyContent = scroll ? 'flex-start' : 'center'; s.overflowY = scroll ? 'auto' : ''; s.paddingTop = scroll ? '12px' : '';
+    // the open list holds the column clear of the line at the foot (11vh); scrolled, that line is in the column itself
+    s.paddingBottom = scroll ? '16px' : open ? '11vh' : '';
+    if (setLine) setLine.style.cssText = (scroll ? FOOT_LAST : FOOT) + 'padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline;display:' + (setFor ? 'block' : 'none');
+    if (setList) setList.style.marginTop = (short ? 10 : 16) + 'px';
+    title.dataset.fit = scroll ? 'scrolled' : short ? 'short gaps' : 'as built';
+  };
+  // does the column stand whole in its room: from the top of its first piece to the bottom of its last, against the height of
+  // the title less what is kept free under it
+  // Lead mails 637 and 639 of Dec 16, 2026: and clear of the line at the foot. That line is not of the column; with the list shut
+  // nothing held the column off it, and on a low view the last help lines lay under it. The column must end CLEAR pixels or more
+  // over the line's box, the list shut or open; else the next way is taken. (Scrolled, the line is the column's last piece.)
+  const CLEAR = 8;
+  const fits = () => {
+    const flow = [name, last, start, help, setList].filter((e) => e && e.style.display !== 'none');
+    const c = getComputedStyle(title), room = title.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
+    const end = flow.at(-1).getBoundingClientRect().bottom;
+    if (end - flow[0].getBoundingClientRect().top > room + 0.5) return false;
+    return !(setLine && setFor) || end + CLEAR <= setLine.getBoundingClientRect().top + 0.5;
+  };
+  // top: the title is shown anew, from its top. Else a scrolled title stays where it was scrolled to (as far as it still goes).
+  // Said outright each time: the browser keeps the place of a scrolled piece through a turn in which it is not scrolled.
+  const fit = (top) => {
+    if (title.style.display === 'none') return;
+    const at = top || title.dataset.fit !== 'scrolled' ? 0 : title.scrollTop;
+    lay(false, false); if (fits()) return; lay(true, false); if (fits()) return; lay(true, true); title.scrollTop = at;
+  };
+  addEventListener('resize', () => fit());
   // R308: the settings of a player at a keyboard and mouse, reached from the title: one line at the foot of the title, clear of
   // the lines in its middle, which opens a short list above it. A click on the line or in the list does not start the night.
   let setLine = null, setList = null, setOpen = false, setFor = true;
@@ -63,7 +109,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     // the open list stands in the column of the title, under the help lines, so that it covers none of them; the column is then
     // held clear of the line at the foot. Shut, the title is as it was before the list was ever opened.
     title.style.paddingBottom = setFor && setOpen ? '11vh' : '';
-    if (!setOpen) return;
+    if (!setOpen) { fit(); return; }
     setList.replaceChildren(...settings.rows().map((r) => {
       const row = el('div', 'display:flex;gap:14px;justify-content:space-between;align-items:center;padding:3px 0');
       const btn = (text, dir) => { const b = el('span', 'cursor:pointer;padding:1px 10px;border:1px solid #6a665c;border-radius:4px;color:#d8d2c4', text); b.dataset.row = r.name; b.dataset.dir = dir; b.addEventListener('click', (e) => { e.stopPropagation(); settings.step(r.name, dir); setDraw(); }); return b; };
@@ -72,10 +118,11 @@ export function buildScreens(projectName, hideView, settings = null) {
       row.append(el('span', '', r.words), steps);
       return row;
     }));
+    fit();
   };
   if (settings) {
     setLine = el('div', 'position:absolute;left:50%;transform:translateX(-50%);bottom:5%;padding:2px 14px;cursor:pointer;color:#9a958a;font-size:14px;text-decoration:underline');
-    setList = el('div', 'margin-top:16px;min-width:44ch;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
+    setList = el('div', 'margin-top:16px;flex-shrink:0;min-width:min(44ch + 34px,100%);max-width:100%;box-sizing:border-box;padding:10px 16px;border-radius:6px;background:#0a0a0a;border:1px solid #3a3835;text-align:left;font-size:15px;cursor:default;display:none');
     setLine.id = 'settings-line'; setList.id = 'settings-list';
     setLine.addEventListener('click', (e) => { e.stopPropagation(); setOpen = !setOpen; setDraw(); });
     setList.addEventListener('click', (e) => e.stopPropagation());
@@ -85,14 +132,17 @@ export function buildScreens(projectName, hideView, settings = null) {
   root.append(hide, dot, said, prompt, black, words, title);
   document.body.append(root);
   let onStart = null;
-  title.addEventListener('click', () => onStart?.());
+  // a press that moved the scrolled title, or that lies on its scroll bar, does not start the night
+  let pressedAt = null;
+  title.addEventListener('pointerdown', () => { pressedAt = title.scrollTop; });
+  title.addEventListener('click', (e) => { const p = pressedAt; pressedAt = null; if ((p !== null && title.scrollTop !== p) || (e.target === title && e.offsetX >= title.clientWidth)) return; onStart?.(); });
   addEventListener('keydown', (e) => { if (title.style.display !== 'none' && (e.code === 'Enter' || e.code === 'Space')) onStart?.(); });
   const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   return {
     root, source,
     // for tests and for whoever opens the list without a click: settingsOpen(true | false); answers whether it is open now
     settingsOpen(on) { if (settings && setFor && on !== undefined) { setOpen = !!on; setDraw(); } return !!settings && setFor && setOpen; },
-    title(line, fn) { onStart = fn; setOpen = false; setDraw(); set(last, line ?? ''); title.style.display = 'flex'; show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
+    title(line, fn) { onStart = fn; setOpen = false; setDraw(); set(last, line ?? ''); title.style.display = 'flex'; fit(true); show(prompt, ''); show(said, ''); words.style.opacity = 0; hide.style.opacity = 0; dot.style.opacity = 0; },
     night() { title.style.display = 'none'; black.style.opacity = 0; dot.style.opacity = 1; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
