@@ -143,6 +143,8 @@ export function makeHands({ rig, game }) {
     hand: null,                 // the left hand on the map [x, y, z], or null when there is no left controller
     near: null,                 // what the left hand is near: { kind, i, far } (the game's thing in front), or null
     canTake: false,             // the left hand is near a thing that can be thrown
+    offer: -1,                  // (R413) which one: its number in the body's `makers` (the one the body would take up), or -1
+    heldFootAt: null,           // (R413) where the foot of the thing held is drawn [x, y, z] (footAt), or null
     holding: -1,
     heldAt: null,               // where the top of the thing held is drawn [x, y, z]: at the left hand, which carries it from above
     heldFoot: 0,                // m from its middle to its top
@@ -195,7 +197,33 @@ export function makeHands({ rig, game }) {
   const nearFocus = (b, h = s.hand) => focusFar(b, h) <= XR.hand.reach;
   // a thing in the middle of a wide piece of furniture is taken from the furniture's edge, as the rules let the body (numbers.js, handReach)
   const use = game.live.hand.use;
-  const nearThrowable = (h = s.hand) => body.makers.some((m) => m.canThrow && !m.broken && far(m.x, m.z, h) <= handReach(m.take, use));
+  // (R413, the lead's mails 685 and 808) Which thing the left hand is offered, as its number in the body's `makers`, or -1. Where
+  // the night's body says what a grab would take up from where it stands now (`body.takeable()`: the one thing, the nearest
+  // that is whole, on the floor or its table and behind no wall) it is that thing and no other, and only with the hand within
+  // reach of it, with nothing in the hand and the body free (in a hiding spot the body takes nothing up). So the light, the
+  // buzz and the grip all speak of the one thing the body would take, and of none in the air (`air`). The body still makes its
+  // own choice at the step of the grip, after the feet of that step have moved: nothing here decides for it.
+  // On a build whose body has no such reader the hand is offered what it was: any whole thing it is in reach of.
+  const paired = typeof body.takeable === 'function';
+  function offered(h = s.hand) {
+    if (!h) return -1;
+    if (!paired) return body.makers.find((m) => m.canThrow && !m.broken && far(m.x, m.z, h) <= handReach(m.take, use))?.i ?? -1;
+    const b = body.state; if (b.holding >= 0 || b.phase !== 'free') return -1;
+    const i = body.takeable(), m = i >= 0 ? body.makers[i] : null;
+    return m && !m.air && far(m.x, m.z, h) <= handReach(m.take, use) ? i : -1;
+  }
+  const nearThrowable = (h = s.hand) => offered(h) >= 0;
+  // (R413, the lead's mails 678 and 689) Where the FOOT of thing i is while it hangs from a left hand at h (the world, metres):
+  // straight under the hand by the thing's own height as the night says it at this step (`makers[i].tall`: the shape the page
+  // shows now, the night's box where it shows none), and not under the floor: the game's (0), or the height a resting hand is
+  // kept over it in a spot that lowered the rig (`hide.handFloor`). One place for the source (what it tells the body at every
+  // step a thing is held and at the step it is let go: input.js) and for the picture (frame(), below). null: no hand, no such
+  // thing, or a body that tells no height (then all is as it was: the thing is stood on the hand by the rules).
+  function footAt(h, i) {
+    const tall = body.makers[i]?.tall;
+    if (!h || !Number.isFinite(tall)) return null;
+    return [h[0], Math.max(h[1] - tall, s.floor !== null ? XR.hide.handFloor : 0), h[2]];
+  }
 
   // ---- the gloves (R336) ----
   // Where the right glove stands in the right hand's frame (which starts where the pointing ray does): the torch's foot point
@@ -272,7 +300,8 @@ export function makeHands({ rig, game }) {
     } else s.hand = null;
     const f = b.focus, d = focusFar(b);
     s.near = f && d <= XR.hand.reach && !noThing(f) ? { kind: f.kind, i: f.i, far: d } : null;      // (R396) a thing that is away tonight is no thing a hand is near: no buzz, no light
-    s.canTake = b.holding < 0 && nearThrowable();
+    s.offer = b.holding < 0 ? offered() : -1;      // (R413) which thing: the one the body would take, or -1
+    s.canTake = s.offer >= 0;
     s.holding = b.holding;
     leftSkin.emissiveIntensity = s.near || s.canTake ? 0.35 : 0.03;      // the stand-in lights a little when it can take or use something (a glove does not: wear(), above)
     // (R336) Both gloves are in the first picture of the headset they are there for, so that the program of each is made then and
@@ -316,10 +345,15 @@ export function makeHands({ rig, game }) {
       // The game stands the thing on the hand it was told of at the last step (its foot at the hand). Here it hangs from the
       // hand as it is now, its top at the hand, as a crate is carried: stood on the hand it is a block 0.3 m high between the
       // eyes and the floor ahead whenever the hand is in front of the body.
-      const foot = mesh?.visible ? mesh.position.y - body.makers[b.holding].y : 0;
-      if (mesh?.visible) mesh.position.set(s.hand[0], Math.max(s.hand[1] - foot, s.floor !== null ? XR.hide.handFloor + foot : -1e9), s.hand[2]);      // (in a spot that lowered the rig it stands on the floor)
+      // (R413) With a body that tells how tall the thing is, its foot is where the source tells the body it is (footAt): the
+      // same rule from the hand of this picture, so that it is let go from where it is seen, and it stands on the floor
+      // where the hand is lower than the thing is tall. foot: how far the game draws the mesh's own middle over the foot.
+      const foot = mesh?.visible ? mesh.position.y - body.makers[b.holding].y : 0, at = footAt(s.hand, b.holding);
+      if (mesh?.visible && at) mesh.position.set(at[0], at[1] + foot, at[2]);
+      else if (mesh?.visible) mesh.position.set(s.hand[0], Math.max(s.hand[1] - foot, s.floor !== null ? XR.hide.handFloor + foot : -1e9), s.hand[2]);      // (in a spot that lowered the rig it stands on the floor)
       s.heldAt = mesh?.visible ? [s.hand[0], mesh.position.y + foot, s.hand[2]] : null; s.heldFoot = foot;
-    } else s.heldAt = null;
+      s.heldFootAt = mesh?.visible ? at : null;
+    } else s.heldAt = s.heldFootAt = null;
   }
   // (R325) The model of the flashlight in the right hand: the copy 'torch' stands upright on its tail cap and its lens looks
   // along -z, as the right hand's own frame does, so it is turned as the controller is (and as the rig is turned in the world)
@@ -339,8 +373,8 @@ export function makeHands({ rig, game }) {
     } else { if (s.torch) showCopy('torch', false); s.torch = null; }
     head.visible = grip.visible = !real;
   }
-  function reset() { torch(null); s.hand = s.near = s.heldAt = null; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
-  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
+  function reset() { torch(null); s.hand = s.near = s.heldAt = s.heldFootAt = null; s.offer = -1; s.floor = null; s.rest.left = s.rest.right = 0; s.canTake = false; inReach = false; left.visible = right.visible = false; if (tablet.parent !== tabletHome) tabletHome.add(tablet); }
+  return { state: s, frame, rest, under, reset, load, tip, drawnAt, leaveOut: (on) => { noShapes = !!on; }, noThingAt: (fn) => { noThing = fn; }, nearFocus, nearThrowable, offered, footAt, focusFar, cameras: 9,          // the tablet's nine cameras (src/game/input.js: cam 0 to 8)
     shapes: { left, right, holder },
     // how far the first finger and the three under it are closed, of each hand as it is drawn (0 open to 1 a fist), for the check
     curls: () => { const of = (h) => [h.state.index, h.state.rest]; return { left: of(gloves ? gloves.left : leftHand), right: of(gloves ? gloves.right : rightHand) }; } };

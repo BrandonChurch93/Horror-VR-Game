@@ -126,7 +126,11 @@ export function makeInput() {
     } else wish.turn = tx;
     if (edge('crouch', pressed(SR, 3))) wish.crouch = !wish.crouch;
     if (edge('flashlight', pressed(R, 0))) wish.flashlight = !wish.flashlight;
-    const grab = pressed(L, 1), use = !P.on && pressed(L, 0);
+    // (R413, the lead's mail 685) A left hand that is not in this picture (no controller for it, or no place of it) does not
+    // open: a grip that was closed stays closed until the hand is back, and is then what the controller says. So no opening is
+    // read from a hand that is lost, and none with the swing it had before (the trail above starts anew with the hand). A grip
+    // that closes while the hand is lost is read as it was (R419: it takes nothing up, now or when the hand is back).
+    const grab = wish.grab && (!L || !hl) ? true : pressed(L, 1), use = !P.on && pressed(L, 0);
     if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
@@ -169,6 +173,7 @@ function tipOf(h, v) {
 export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) {
   const wish = input.wish;
   let asked = 0, last = null, thrown = null, owed = null;
+  let hung = false;                              // (R413) a thing was to be let go at a step the left hand was not in: it is let fall when the hand is back and open
   let phaseWas = 'free';                         // the body's phase at the last read (R86)
   return {
     name: 'VR sticks and hands',
@@ -183,8 +188,10 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
     // prompt for it is then the map's own fix words and the seconds left
     byHand: fix ? (code) => fix.byHand(code) : undefined,
     // a night starts with the flashlight on, the tablet down, standing (as on the keyboard)
-    start(seed) { phaseWas = 'free'; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
+    start(seed) { phaseWas = 'free'; owed = null; hung = false; wish.flashlight = true; wish.tablet = false; wish.crouch = false; Object.assign(wish.fresh, { use: false, closed: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null }); onStart?.(seed); },
     stop() {},
+    // (R413, the lead's mail 685) the headset comes on or goes off: no swing and no letting-go is owed from before
+    reset() { owed = null; hung = false; },
     // b: the game's body state (x, z, yaw, pitch, phase, holding, focus, cam). Asked once every body step.
     read(b) {
       // Once the body is in a hiding spot the flashlight is switched off, as a person hiding would, and as the keys do
@@ -229,6 +236,13 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
         // (R305, the night's: this hand and the place the beam is held from are two more that push the leaves of the fire doors
         // as a walker does, and no more. A leaf is the night's (src/game/things.js); nothing here turns one)
         hand: at,
+        // (R413, the lead's mails 678 and 689) `held`: where the FOOT of the thing in the hand is at this step (hands.footAt):
+        // under the hand of this step by the thing's own height as the night says it, and not under the floor. Told at every
+        // step a thing is held, at the step it is let go and at the step of the grip (of the thing the hand is offered: if
+        // the body takes up another, or finds the place farther from the hand than its thing is tall, it uses none and stands
+        // the thing on the hand as before: the body's own test). Never a place kept from an earlier step; none without a hand
+        // or where the body tells no height. `hand` stays the hand itself.
+        held: null,
         // The flashlight is in the right hand: the beam goes where that hand points, from where it is held, and the rules test
         // the Statue against that and not against the way the body faces (R27). With no right hand: the way the view looks
         beam: R ? { dir: wayOf(R.aim), from: place(R.pos) } : null,
@@ -238,11 +252,19 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       // (a hand that closed and opened again between two steps of the game: the thing is taken in this step and let go in the next)
       const still = { v: [0, 0, 0], far: 0, over: 0 }, open = owed ?? (f.opened ? f.swing ?? still : null);
       owed = f.opened && i.grab ? f.swing ?? still : null;
-      if (open && b.holding >= 0) {
+      const taking = i.grab ? hands.offered(closedAt) : -1;
+      if (at && (full || taking >= 0)) i.held = hands.footAt(at, full ? b.holding : taking);
+      // (R413, the lead's mail 685) With no left hand at this step nothing is thrown or let fall: the thing stays with the body
+      // (the rules hold it beside the body), the swing is forgotten, and no place is told. When the hand is back: closed, the
+      // thing is kept; open, it is let fall once, still, from where it hangs then.
+      if (!at) { if ((open || hung) && full) hung = true; owed = null; }
+      else if (hung && full) { if (!wish.grab) i.throw = { dir: [0, -1, 0], speed: 0 }; hung = false; if (i.throw) thrown = { ...i.throw, from: i.hand, foot: i.held, far: 0, over: 0, thing: b.holding }; }
+      else if (open && full) {
         const w = open, speed = Math.hypot(w.v[0], w.v[1], w.v[2]) * XR.swing.gain;
         i.throw = speed > 1e-3 ? { dir: wayOf(w.v), speed } : { dir: [0, -1, 0], speed: 0 };
-        thrown = { ...i.throw, from: i.hand, far: w.far, over: w.over, thing: b.holding };
+        thrown = { ...i.throw, from: i.hand, foot: i.held, far: w.far, over: w.over, thing: b.holding };
       }
+      if (!full) hung = false;
       f.use = f.closed = f.opened = f.cam = f.closedR = false; f.swing = f.useAt = f.closedAt = null;
       asked++; last = i;
       return i;
