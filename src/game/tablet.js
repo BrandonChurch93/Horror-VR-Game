@@ -69,6 +69,37 @@ export function buildTablet({ map, rules, renderer, camera }) {
   const face = () => ({ slab: part(slab), picture: part(screen), strip: part(bar), tiles: row ? part(row) : null });
   [slab, screen, bar, blank, ...(row ? [row] : [])].forEach((m, k) => { m.material.depthFunc = THREE.AlwaysDepth; m.renderOrder = 1000 + (m === slab ? 0 : m === blank ? 2 : 1); });
   camera.add(group);
+  // R435 (lead mails 884 and 895 of Dec 17, 2026): on a flat page too narrow for it the whole tablet is drawn smaller, by one
+  // scale for all its parts, so that when it is held up no part of the slab is past an edge of the page. The scale is the
+  // largest, and never over 1, at which each of the slab's eight corners (its front face is the nearer) is inside the view
+  // with the tablet at rest in front of the eyes (LOW under their line, AWAY in front, not tilted), worked out from the view
+  // camera's projection as it stands (its two scales and its two offsets), with no margin. It is 1, and so every matrix is
+  // what it was, wherever the slab fits (a page of 1280 by 720, a capture frame), on anything but the view's camera (a
+  // headset holds the tablet on a hand: src/xr/hands.js) and while a headset presents. It is one number for the whole of
+  // the raise and the lowering: the tilt of the way up does not change it. Nothing is kept: it is worked out again wherever
+  // three.js composes the group's matrix (every picture, and every reader of the tablet's place), so a page that changes its
+  // size, a picture drawn before any body step, and the first picture after a headset is taken off all have it. No rule,
+  // lens, distance or part of the face is changed; tiles(), tileAt() and face() are in the group's own space as before.
+  const LOW = 0.02, slabAt = (() => { const q = slab.geometry.parameters, out = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) out.push([sx * q.width / 2, slab.position.y + sy * q.height / 2, slab.position.z + sz * q.depth / 2]);
+    return out; })();
+  function fit() {
+    let s = 1;
+    const e = camera.projectionMatrix.elements;
+    // a plain perspective lens only (three.js: x' = e0 x + e8 z, y' = e5 y + e9 z, w' = -z); any other is left as it is
+    if (group.parent === camera && !renderer.xr?.isPresenting && e[11] === -1 && !e[1] && !e[3] && !e[4] && !e[7] && !e[12] && !e[13] && !e[15]) {
+      for (const [x, y, z] of slabAt) for (const side of [-1, 1]) {
+        // a corner at scale s stands at (s x, -LOW + s y, -AWAY + s z) before the eyes; inside the view's side `side` where
+        // side * x' <= w', which is s * a <= b in each of the two directions
+        const ax = side * (e[0] * x + e[8] * z) + z, bx = AWAY * (1 + side * e[8]);
+        const ay = side * (e[5] * y + e[9] * z) + z, by = AWAY * (1 + side * e[9]) + side * e[5] * LOW;
+        if (ax > 0 && bx > 0 && bx / ax < s) s = bx / ax;
+        if (ay > 0 && by > 0 && by / ay < s) s = by / ay;
+      }
+    }
+    if (group.scale.x !== s || group.scale.y !== s || group.scale.z !== s) group.scale.setScalar(s);
+  }
+  const compose = group.updateMatrix; group.updateMatrix = function () { fit(); compose.call(this); };
   // made now, not at the first picture in the middle of a night
   renderer.initRenderTarget?.(target); renderer.initTexture?.(strip.t); renderer.initTexture?.(card.t); if (row) renderer.initTexture?.(tilesCanvas.t);
 
@@ -138,7 +169,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   function step({ on, cam, session }) {
     up += ((on ? 1 : 0) - up) * 0.25; if (up < 0.01 && !on) up = 0;
     group.visible = up > 0;
-    group.position.set(0, -0.02 - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
+    group.position.set(0, -LOW - (1 - up) * 0.3, -AWAY); group.rotation.x = -(1 - up) * 0.9;
     if (!on) { since = 1e9; due = false; shown = -1; said = null; return; }
     drawTiles(cam);
     const night = session.night, F = night.F, c = map.cams[cam];
@@ -193,6 +224,7 @@ export function buildTablet({ map, rules, renderer, camera }) {
   const corner = new THREE.Vector3(), held = new THREE.Matrix4();
   function top() {
     if (!group.visible) return null;
+    fit();                                                 // R435: the scale this picture will be drawn with
     held.compose(group.position, group.quaternion, group.scale);
     const p = slab.geometry.parameters; let hi = -Infinity;
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
