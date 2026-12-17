@@ -85,7 +85,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   })();
   const s = {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
-    holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false,
+    holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false,
     held: null,
   };
   let acc = null, useWas = false, hideFrom = null, hideT = 0, hideN = 0, flying = [];
@@ -93,14 +93,16 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
-      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false, held: null });
+      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidAbout: '', saidUntil: -1, steps: 0, caught: false, held: null });
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; hideN = 0; flying = [];
   }
   start();
 
   const fwd = () => [-Math.sin(s.yaw), -Math.cos(s.yaw)], tall = map.creatures.map((c) => c.tall);
-  function say(text) { s.said = text; s.saidUntil = s.steps + 150; }
+  // R426: `about` is what the timed line is about, kept beside it as saidAbout: 'shut spot' for the reason a hiding spot is shut,
+  // '' for every other line. The picture reads it (screens.js, leftOut); no rule does, and the line and its time are as they were.
+  function say(text, about = '') { s.said = text; s.saidAbout = about; s.saidUntil = s.steps + 150; }
 
   // the thing in front of the hand: near enough, in view, and with a clear line to its point of the walking grid (what the rules ask for)
   let held = -1, keeping = false;              // the fault the use key holds (its index in jobs), or -1; keeping: the intent keeps a hold (see the top)
@@ -200,7 +202,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     held = i.use && f?.kind === 'job' && s.pace === 'still' ? f.i : -1;
     if (press && f) {
       if (f.kind === 'switch') acc.sw = f.i;
-      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(`${f.o.name}: ${f.o.shut}.`); }
+      else if (f.kind === 'hide') { if (f.open) acc.hide = f.i; else say(`${f.o.name}: ${f.o.shut}.`, 'shut spot'); }
       else if (f.kind === 'lure') acc.lures.push(f.i);
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
