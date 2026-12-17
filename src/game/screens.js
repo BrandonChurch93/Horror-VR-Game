@@ -40,11 +40,23 @@ export function buildScreens(projectName, hideView, settings = null) {
   // band's own numbers (the black from, the black down to), so a change of the band moves the lines with it. Where a spot's look
   // has no black below or above (a gap down the view, or no black at all: stage.hide.byKind), that line stays where it stands
   // outside a spot.
+  // R416: on a flat page the tablet, held up, stands over the lower part of the view, and the timed line lay over the end of its
+  // job line. clearOf(top): the top of the tablet's slab in the picture now drawn, in hundredths of the view's height from the top
+  // of the view (tablet.top()), or null where there is nothing to stand clear of (the tablet down, a headset). Where the timed
+  // line has its ordinary place it then stands with its foot OVER hundredths (one) over that edge, and never lower than its ordinary
+  // place: it rides up on the tablet's top edge as the tablet comes up and comes down with it. Its words, its size and how long
+  // it stays are untouched. A line that a hiding spot's black has placed (R234, below) stays where that put it.
+  const OVER = 1;
+  let saidMid = null, tabletTop = null, saidIs = 'null 22';
+  const placeSaid = () => {
+    const home = saidMid === null && tabletTop !== null ? Math.max(22, +(100 - tabletTop + OVER).toFixed(2)) : 22, key = saidMid + ' ' + home;
+    if (key !== saidIs) { saidIs = key; lineAt(said, saidMid, home); }
+  };
   let linesAre = '';
   const lineAt = (e, mid, home) => { const s = e.style; if (mid === null) { s.top = 'auto'; s.bottom = home + '%'; s.transform = 'translateX(-50%)'; } else { s.top = mid + '%'; s.bottom = 'auto'; s.transform = 'translate(-50%,-50%)'; } };
   const lines = (k, V) => {
     const in_ = k > 0 && !V.upright, under = in_ && V.band[3] < 100 ? (V.band[3] + 100) / 2 : null, over = in_ && V.band[0] > 0 ? V.band[0] / 2 : null, key = under + ' ' + over;
-    if (key !== linesAre) { linesAre = key; lineAt(prompt, under, 16); lineAt(said, over, 22); }
+    if (key !== linesAre) { linesAre = key; lineAt(prompt, under, 16); saidMid = over; placeSaid(); }
   };
   // where a line stands: its top and its bottom in hundredths of the view's height from the top (null while it is not shown; for tests)
   const span = (e) => { if (e.style.display === 'none') return null; const r = e.getBoundingClientRect(), h = root.getBoundingClientRect().height || 1; return [+(r.top / h * 100).toFixed(1), +(r.bottom / h * 100).toFixed(1)]; };
@@ -188,6 +200,7 @@ export function buildScreens(projectName, hideView, settings = null) {
     pictured() { if (armed || !on || !up()) return; clear = covered() ? 0 : clear + 1; if (clear >= 2) armed = true; },
     get titleUp() { return title.style.display !== 'none'; },
     prompt(text) { show(prompt, text); }, say(text) { show(said, text); },
+    clearOf(top) { const t = Number.isFinite(top) ? top : null; if (t !== tabletTop) { tabletTop = t; placeSaid(); } },
     black(k) { black.style.opacity = k; }, dot(k) { dot.style.opacity = k; }, hidden(k, kind) { lines(k, hideLook(kind)); hide.style.opacity = k; },
     words(text, k) { set(words, text); words.style.opacity = k; },
     // what is on the screen in words. title: is the title up; name, last, start, help: its four lines (last is the line on the
