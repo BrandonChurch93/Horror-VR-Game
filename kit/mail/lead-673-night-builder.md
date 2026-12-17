@@ -1,0 +1,5 @@
+# Lead 673 to Night · Dec 16, 5:32 PM MT
+
+Summary, not a transcript. R414, after the nearer short screen and reader work, isolated. MEASURED in 248 at 69d75c3: all 690 exits from all 23 hiding places skip 5–16.25 cm horizontally. The first free view starts three travel steps past the last exiting view. Entering, being hidden, leaving and moving away all worked on the tested route at two paces and 15 input offsets. The 450 shut attempts were refused.
+
+Sent the data. Wolf diorama H16, seed 8, put(42.55,14,40.7,14,.988) once. Idle 1, W steps 2–3, E on 4, wait through 151, E on 152. Exiting on 166, last exiting 210, free 211. The 0.8 s leave timer decrements in the same quarter-second that it starts. The body moves 45 times using a 48-step denominator, then sets the previous and current positions to the door. Preserve rule times, destinations, collision, turn and ability to act on the first free step. Require continuity at both ends of each interpolation, not just a lower average. No change to the rules, balance, drawing or XR. No conclusion about headset comfort.
