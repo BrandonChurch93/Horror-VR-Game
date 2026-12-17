@@ -74,7 +74,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -217,7 +217,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -330,7 +330,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -440,7 +440,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.83,
     "flashlight": [
      true,
      false
@@ -550,7 +550,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.83,
     "flashlight": [
      true,
      false
@@ -660,7 +660,7 @@
    "promptInTheHand": "Click: throw bottles (Crate of empty bottles)",
    "thrown": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.26,
     "flashlight": [
      true,
      false
@@ -754,7 +754,7 @@
    "pickedUp": true,
    "thrown": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -883,7 +883,7 @@
    "check": "frame: W walks, F switches the flashlight, Tab the tablet",
    "ok": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -978,7 +978,7 @@
    "check": "refused: W walks, F switches the flashlight, Tab the tablet",
    "ok": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.27,
     "flashlight": [
      true,
      false
@@ -1070,7 +1070,7 @@
    "check": "throws: W walks, F switches the flashlight, Tab the tablet",
    "ok": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.83,
     "flashlight": [
      true,
      false
@@ -1162,7 +1162,7 @@
    "check": "old: W walks, F switches the flashlight, Tab the tablet",
    "ok": true,
    "keys": {
-    "walked": 1.26,
+    "walked": 1.83,
     "flashlight": [
      true,
      false
@@ -1254,7 +1254,7 @@
    "check": "none: W walks, F switches the flashlight, Tab the tablet",
    "ok": true,
    "keys": {
-    "walked": 1.83,
+    "walked": 1.26,
     "flashlight": [
      true,
      false
