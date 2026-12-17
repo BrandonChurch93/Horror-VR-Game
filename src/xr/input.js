@@ -71,6 +71,17 @@ export function makeInput() {
   // `!L` below arms nothing). A grip that is open at the first picture is armed at that picture: no delay. A thing really
   // in the hand is the game's own: no flag here is asked for it, and the grip opening lets it go, as before.
   let armed = false, there = false;
+  // (A TRIAL, the lead's mails 866 and 868; R433) THE TRIGGER OF THE HAND THAT USES, after its controller was wholly gone.
+  // A trigger that is down when the controller is back is an old pull, not a press: it is not told as `use` (so it takes no
+  // edge of a hiding spot for a hand that carries a thing, asks no use and gets the body neither into a spot nor out of one)
+  // until that trigger has been SEEN up from a controller that is there (one picture is enough) and is pulled after that.
+  // And a press that waits for its body step (`fresh.use`) is dropped at the picture the controller is gone: the step that
+  // comes has no hand to judge it by, and the plain use of the trigger would be told at the place the press was made.
+  // armedU: that trigger has been seen up since the controller was last gone. It starts true and `reset` sets it true: the
+  // start of a session is NOT this rule's (R432, not in this trial). A controller that is there with its place not told is
+  // not gone. The thing in the hand is the grip's and is not touched; the flashlight's trigger, the panel's, the title's
+  // (`wish.trigger`) and the keys are as they were.
+  let armedU = true;
   const trail = [];            // the left hand's last places: { t, p } (seconds of pictures, the headset's floor space)
   const pressed = (pad, i) => !!pad?.buttons[i]?.pressed;
   const edge = (name, now) => { const hit = now && !was[name]; was[name] = now; return hit; };
@@ -150,8 +161,10 @@ export function makeInput() {
     // was: a controller that is there and says open is an open sample, whether its place is told or not; one that is wholly
     // gone disarms. So a grip kept closed through a loss is no squeeze when the hand is back (no closing is read at all), and
     // one that was let go meanwhile opens then and must close again to take anything up.
-    const level = pressed(L, 1), grab = wish.grab && (!L || !hl) ? true : level, use = !P.on && pressed(L, 0);
-    if (!L) { if (there) { armed = false; wish.fresh.take = false; } } else { there = true; if (!level) armed = true; }
+    const level = pressed(L, 1), grab = wish.grab && (!L || !hl) ? true : level, trig = pressed(L, 0);
+    if (!L) { if (there) { armed = false; wish.fresh.take = false; armedU = false; wish.fresh.use = false; wish.fresh.useAt = null; } }
+    else { there = true; if (!level) armed = true; if (!trig) armedU = true; }
+    const use = !P.on && trig && armedU;
     if (grab && !wish.grab) { wish.fresh.closed = true; wish.fresh.closedAt = hl ? hl.grip : null; wish.fresh.take = armed; }
     if (!grab && wish.grab) { wish.fresh.opened = true; wish.fresh.swing = { v: [...S.v], far: S.far, over: S.over }; }
     if (use) { wish.fresh.use = true; wish.fresh.useAt = hl ? hl.grip : null; }
@@ -166,7 +179,7 @@ export function makeInput() {
     return wish;
   }
   function reset() {
-    running = false; snapArmed = true; armed = false; there = false; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
+    running = false; snapArmed = true; armed = false; there = false; armedU = true; wish.move.x = wish.move.y = 0; wish.pace = 'still'; wish.turn = 0; wish.snaps = 0;
     wish.crouch = false; wish.grab = wish.grabR = wish.use = wish.tablet = wish.tune = wish.trigger = wish.settings = false;
     Object.assign(wish.panel, { on: false, x: 0, y: 0, press: false, any: false });
     Object.assign(wish.fresh, { use: false, closed: false, take: false, opened: false, cam: false, swing: null, closedR: false, useAt: null, closedAt: null });
@@ -177,7 +190,8 @@ export function makeInput() {
   // meanwhile is not a swing, so the trail starts anew at the next picture that is read (R83)
   function away() { trail.length = 0; }
   // armed (the lead's mail 827): told to the source for the edge of a hiding spot and the pieces of a fault, below
-  return { wish, read, reset, away, get armed() { return armed; } };
+  // armedUse (R433, a trial): for the checks; nothing in the page asks it
+  return { wish, read, reset, away, get armed() { return armed; }, get armedUse() { return armedU; } };
 }
 
 // VR's source for the game. body: the fit of the head onto the game's body (body.js); hands: hands.js.
