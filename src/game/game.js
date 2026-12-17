@@ -8,7 +8,7 @@ import { buildCreatures } from '../creatures/standins.js';
 import { buildThings } from './things.js';
 import { ownThings } from './own.js';
 import { buildTablet } from './tablet.js';
-import { buildScreens, sameNotice } from './screens.js';
+import { buildScreens, sameNotice, leftOut } from './screens.js';
 import { makeSettings } from './settings.js';
 import { buildTuning } from './tune.js';
 
@@ -182,7 +182,9 @@ export async function makeGame(o) {
     // The hand still does what it did: the rules let a tablet be up while a switch is pressed. In a headset the tablet covers nothing.
     // R396 B: the timed line is left out of the picture while the prompt shown in it says the same (screens.js, sameNotice). The
     // body's own prompt, said and saidUntil are as they were; with no prompt shown the timed line shows alone.
-    const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil ? b.said : '';
+    // R426: with the tablet up in a headset the reason a hiding spot is shut is left out, as prompt and as timed line (screens.js, leftOut)
+    const gone = leftOut({ headset: renderer.xr.isPresenting, tablet: b.tablet, focus: b.focus, saidAbout: b.saidAbout });
+    const promptShown = phase === 'night' && !(b.tablet && !renderer.xr.isPresenting) && !gone.prompt ? b.prompt : '', saidNow = phase === 'night' && b.steps < b.saidUntil && !gone.said ? b.said : '';
     screens.prompt(promptShown); screens.say(sameNotice(saidNow, promptShown) ? '' : saidNow);
     screens.hidden(phase === 'night' && b.phase === 'hidden' ? 1 : phase === 'night' && b.phase !== 'free' ? 0.6 : 0, b.phase !== 'free' ? body.hides[b.hidden]?.kind : undefined);
     if (phase === 'caught') {

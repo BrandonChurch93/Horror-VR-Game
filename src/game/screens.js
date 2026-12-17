@@ -10,6 +10,18 @@ import { WORDS, isKeys } from './input.js';
 // the body says and until when is not changed; with no prompt shown (looked away, the tablet up) the timed line shows alone.
 export const sameNotice = (said, prompt) => typeof said === 'string' && typeof prompt === 'string' && prompt !== '' && (said === prompt || said === prompt + '.' || prompt === said + '.');
 
+// R426 (lead mails 771 and 883 of Dec 17, 2026): in a headset the tablet covers nothing, so the hand's words are shown with it up
+// (R51), and the reason a hiding spot is shut lay over the tablet in both eyes. While the tablet is up in a headset that one
+// reason is left out of the picture, in both its shapes: the prompt of a shut spot that is looked at (`prompt`), and the timed
+// line the body says at a use of it (`said`, the body's saidAbout 'shut spot'). Nothing is kept from one picture to the next and
+// no time is touched: the timed line runs on behind the tablet, so with the tablet down again there is what there would be
+// anyway: the prompt if the spot is still looked at, else the timed line for what is left of its time, else nothing.
+// Every other prompt and timed line, a flat page, and the tablet down are not asked about here: both answers are false.
+export const leftOut = ({ headset, tablet, focus, saidAbout }) => {
+  const up = !!headset && !!tablet;
+  return { prompt: up && focus?.kind === 'hide' && !focus.open, said: up && saidAbout === 'shut spot' };
+};
+
 // hideView (config/rules.json, stage.hide): what the eyes get inside a hiding spot. dim: how much black lies over the open band
 // (0 none, 1 all); band: the band's four heights in hundredths of the view's height, from the top: black down to, clear from,
 // clear to, black from. The headset reads the same numbers.
