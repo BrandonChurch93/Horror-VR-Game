@@ -1,0 +1,6 @@
+# Leads 821–822 · Dec 17, 5:51 AM MT · Keep the open marker clear of the grip
+
+Summary of the two low-priority messages. No change to the order of work or permission to ship.
+
+- 821 to Night, R428. Proposal only, after B without R399a, R417 and R413. MEASURED on the isolated joint tree 97e0ca65, seed 3: the west green post at H19 (slot 232 in this tree, x 47.17–47.23 m, z 38.77–38.83 m) intersects the 35 × 240 × 35 mm exterior grip at all nine samples from 0 to 80 mm in 10 mm steps, both hands. The whole bar is inside at 30, 40 and 50 mm. Ask how to clear the hand and grip without losing the visible indication of an available hiding spot. Explain the local scope and proof first. No change to other hides, desktop, reach, stroke, rooms, light, blocked or missing cases. No blanket removal of posts. No edits or test suite requested yet.
+- 822 to VR, R425. MEASURED: no static room triangle crossed the envelope of the controller point on the straight stroke. The west wall is 40 cm past its outer edge on the grip-height ray. That does not establish clearance of a moving glove or actual reach in a headset. Night has the separate marker proposal. Continue only the fixed-start trial of 820 and retain visible gaps and failures. No added grip, hand, reach, light or marker change. No extra suite on the old inputs.
