@@ -12,6 +12,11 @@ import { WORDS, FIX_BY_HAND, AT_EDGE } from './input.js';
 // is in the hand and not tied to the view) holds a fault only while the view is on it, as before. No rule is in this: the rules
 // are told "this fault is being fixed" (human().fix) in both ways, and ask for reach and a clear line themselves.
 // anyFace is a what-if of tools/bot.mjs (--anyface); it does not ship.
+// R413: the height of the night's box, the stand-in for a thing the page has no shape for (things.js draws it this high): a
+// stand-in's size, not a number of the kit. NEAR: two places that are one, in metres (a rounding, not a reach).
+export const BOX_TALL = 0.3;
+const NEAR = 1e-6;
+
 export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const NX = nav.NX, NY = nav.NY, res = nav.res, pl = rules.player, hand = rules.hand, R = hand.body;
   const order = { still: 0, sneak: 1, walk: 2, run: 3 };
@@ -50,10 +55,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     // where what its `view` names is not at the way in; else the way in. The way out stays ex, ez. No rule reads it.
     lx: mapHide[h.code]?.look?.[0] ?? h.ex, lz: mapHide[h.code]?.look?.[1] ?? h.ey }));
   const jobs = nav.jobs.map((j, i) => ({ i, code: j.code, x: j.x, z: j.y, wx: mapJob[j.code]?.wx ?? j.x, wz: mapJob[j.code]?.wy ?? j.y, node: j.node, room: j.room, secs: j.secs, what: mapJob[j.code]?.what ?? j.what, fix: mapJob[j.code]?.fix ?? 'Fix it' }));
+  // R413 (lead mail 677): tall: how high what is drawn for the thing stands, in metres (things.js writes it for the shape the
+  // page shows now; until it has, the night's box). air: is the thing in the air now: the list of flights itself, asked, and
+  // no second count (a thing in the air cannot be taken up: nearestThrowable).
   const makers = nav.noise.map((m, i) => {
     const off = standOff(m.x, m.y);
     // takes: what the hand takes from it, in the map's own words (R68): spray bottles from the cleaning cart, a gauntlet from the table of helmets
     return { i, code: m.code, name: m.name, takes: typeof mapNoise[m.code]?.throw === 'string' ? mapNoise[m.code].throw : '', kind: m.kind, canThrow: !!m.throw, x: m.x, z: m.y, y: 0, node: m.node, moved: false, broken: false,
+      tall: BOX_TALL, get air() { return flying.some((f) => f.i === i); },
       knock: m.kind === 'auto' ? hand.auto : Math.max(hand.bump, off + hand.brush),
       // how near the body must be to take it up: a thing in the middle of a wide table is taken by leaning over from the table's edge
       take: Math.max(hand.use, off + hand.lean) };
@@ -68,13 +77,14 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   const s = {
     x: 0, z: 0, px: 0, pz: 0, yaw: Math.PI, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0, crouch: false,
     holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false,
+    held: null,
   };
   let acc = null, useWas = false, hideFrom = null, hideT = 0, flying = [];
   const freshAcc = () => ({ pace: 'still', sw: -1, hide: -1, leave: false, fix: -1, bumps: [], throws: [], lures: [] });
 
   function start() {
     Object.assign(s, { x: map.start.x, z: map.start.y, px: map.start.x, pz: map.start.y, yaw: startYaw, pitch: 0, eye: hand.eye, peye: hand.eye, torch: true, tablet: false, cam: 0,
-      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false });
+      crouch: false, holding: -1, hidden: -1, phase: 'free', pace: 'still', focus: null, prompt: '', said: '', saidUntil: -1, steps: 0, caught: false, held: null });
     for (const m of makers) { const n = nav.noise[m.i]; m.x = n.x; m.z = n.y; m.y = 0; m.moved = false; m.broken = false; }
     acc = freshAcc(); useWas = false; hideFrom = null; hideT = 0; flying = [];
   }
@@ -136,7 +146,7 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
   function step(i, night) {
     s.steps++; s.px = s.x; s.pz = s.z; s.peye = s.eye;
     s.yaw += i.turn[0]; s.pitch = Math.max(-1.45, Math.min(1.45, s.pitch + i.turn[1]));
-    s.beam = null; s.beamFrom = null; s.hand = i.hand ?? null;
+    s.beam = null; s.beamFrom = null; s.hand = i.hand ?? null; s.held = null;
     if (i.beam) { const d = i.beam.dir ?? i.beam, l = Math.hypot(d[0], d[1], d[2]); if (l > 1e-6) { s.beam = [d[0] / l, d[1] / l, d[2] / l]; s.beamFrom = i.beam.from ?? null; } }
     s.torch = !!i.flashlight; s.tablet = !!i.tablet; if (i.cam >= 0) s.cam = i.cam; s.crouch = !!i.crouch;
     const P = night.P, press = i.use && !useWas; useWas = !!i.use;
@@ -181,16 +191,30 @@ export function makeBody({ nav, map, free, sight, rules, anyFace = false }) {
     }
     acc.fix = i.use && f?.kind === 'job' && s.pace === 'still' ? f.job : -1;
     if (i.grab && s.holding < 0) { const m = nearestThrowable(); if (m) { s.holding = m.i; m.moved = true; } }
+    // R413: a source may say where the FOOT of the thing in its hand is at this step (`held`: [x, y, z] in the world), and the
+    // thing is then there and a throw starts there, so that what hangs from a hand is let go from where it hangs. It is taken
+    // only at a step it is given, with a thing held and with the real hand given at the same step, as three numbers, and no
+    // farther from that hand than the thing is tall (what hangs from a hand cannot be); else it is not used and all is as it is
+    // without one. It is never under the floor the hand itself is kept over (0). `hand` stays the real hand; a source that
+    // gives no `held` (keys and mouse, the players of the balance, the film) runs the lines it ran before.
+    const anchor = () => {
+      const a = i.held, h = s.hand, m = makers[s.holding];
+      if (!m || !h || !Array.isArray(a) || a.length !== 3 || !a.every(Number.isFinite) || !h.every(Number.isFinite)) return null;
+      if (Math.hypot(a[0] - h[0], a[1] - h[1], a[2] - h[2]) > m.tall + NEAR) return null;
+      return [a[0], Math.max(0, a[1]), a[2]];
+    };
+    s.held = anchor();
     if (i.throw && s.holding >= 0) {
       const cp = Math.cos(s.pitch), d = [-sin * cp, Math.sin(s.pitch), -cos * cp];
-      const from = s.hand ?? [s.x + d[0] * 0.3, s.eye - 0.15, s.z + d[2] * 0.3], w = i.throw.dir, wl = w ? Math.hypot(w[0], w[1], w[2]) : 0;
+      const from = s.held ?? s.hand ?? [s.x + d[0] * 0.3, s.eye - 0.15, s.z + d[2] * 0.3], w = i.throw.dir, wl = w ? Math.hypot(w[0], w[1], w[2]) : 0;
       if (wl > 1e-6) { const v = Math.min(hand.throwMax, Math.max(0, i.throw.speed ?? hand.throw)) / wl; flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: w[0] * v, vy: w[1] * v, vz: w[2] * v }); }   // the hand's own swing
       else flying.push({ i: s.holding, x: from[0], y: from[1], z: from[2], vx: d[0] * hand.throw, vy: d[1] * hand.throw + 1.5, vz: d[2] * hand.throw });
       s.holding = -1;
     }
     if (s.holding >= 0) {
       const m = makers[s.holding];
-      if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
+      if (s.held) { m.x = s.held[0]; m.y = s.held[1]; m.z = s.held[2]; }                                    // where the source says its foot is (R413)
+      else if (s.hand) { m.x = s.hand[0]; m.y = Math.max(0, s.hand[1]); m.z = s.hand[2]; }                        // in the hand the source tells of
       else { m.x = s.x - cos * 0.25 - sin * 0.4; m.z = s.z + sin * 0.25 - cos * 0.4; m.y = s.eye - 0.45; }   // in the left hand
     }
     // things in the air: a fixed-step arc; whatever blocks sight (a wall, a tall cabinet) stops them and they drop

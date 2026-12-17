@@ -6,6 +6,7 @@ import { showCopy, placeCopy, turnCopy, swingCopy, copyAt } from '../world/copie
 import { showProp, propBody } from '../world/props.js';
 import { showShape, shapes } from '../world/rooms.js';
 import { RULES_DT } from '../core/time.js';
+import { BOX_TALL } from './body.js';
 
 // Grey-box stand-ins for everything the night's rules name that the plain rooms do not draw: the 16 light switches and the room
 // lights, the 12 faults, the 23 hiding spots (the shut ones boarded), the 33 noise makers, the 9 cameras, and the chain on the
@@ -239,7 +240,8 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
   const tint = { shatter: '#b9d4e6', clang: '#8c949c', clatter: '#8a6a48', lure: '#d8c040', auto: '#5a6068' };
   const makers = body.makers.map((m) => {
     const q = map.noise.find((n) => n.code === nav.noise[m.i].code) ?? {};
-    const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, 0.3, 0.26];
+    const base = q.on ?? topAt(m.x, m.z), low = q.shards ?? base, size = m.kind === 'auto' ? [0.7, 0.04, 0.7] : m.kind === 'lure' ? [0.26, 0.2, 0.18] : [0.26, BOX_TALL, 0.26];
+    m.tall = size[1];                          // R413: how high what is drawn for it stands; fit() says it again when the page's shape for it changes
     const k = K.add(size, tint[m.kind], 0.06), shards = B.add([0.5, 0.03, 0.5], tint[m.kind], 0.04);
     // what the build has for it: a copy of a kind, or bodies by name (those marked `night` start left out and are the night's to show)
     const kind = Object.values(PROPS).find((p) => p.copies && p.place.some((at) => at.code === q.code));
@@ -247,7 +249,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
     const bodies = Object.entries({ ...PROPS, ...STATUES }).flatMap(([id, p]) => (p.copies ? [] : p.place ?? []).filter((at) => at.code === q.code).map((at) => ({ name: `${id}@${q.code}`, night: !!p.night, side: Math.max(-p.box[0][0], p.box[1][0]), up: at.y ?? 0, tall: p.box[1][1], home: null })));
     // of a thing that breaks, the body that breaks is the one that stands highest (the bust, not its pedestal)
     const top = bodies.filter((b) => !b.night).sort((a, b) => b.up - a.up)[0] ?? null;
-    return { k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
+    return { i: m.i, k, shards, base, low, half: size[1] / 2, size, color: tint[m.kind], was: '', drawn: 'standing', code: q.code, canThrow: !!m.canThrow, x: m.x, z: m.z, rooms: false,
       kind: m.kind, room: q.room, as: 'box', st: null, bodies, top, copy: kind ? { side: Math.max(-kind.box[0][0], kind.box[1][0]), half: kind.box[1][1] / 2, rot: 0 } : null };
   });
   // mail 225, 3: at these two the night shows the Service corridor's own shape, never the copy of the kind. R293: the piece of
@@ -293,6 +295,7 @@ export function buildThings({ map, nav, rules, body, own = null, finished: drawn
         v.as = as;
       }
       if (as === 'copy') v.copy.rot = copyAt(v.code).home.rot;
+      body.makers[v.i].tall = as === 'copy' ? v.copy.half * 2 : v.size[1];       // R413: the copy's height, else the night's box's (what the hand takes is the box)
       v.was = '';
     }
   }
