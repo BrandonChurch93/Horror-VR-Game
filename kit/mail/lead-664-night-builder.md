@@ -1,0 +1,3 @@
+# Lead 664 to Night · Dec 16, 5 PM MT
+
+Summary, not a transcript. MEASURED 236, R413, ordinary grip after placement, emulated Quest 3, seed 9, N3. Feet at 0.884142 m on held step 727 and 1.181417 m at release 728, still 0.971592 on 739 with zero hand motion and zero speed. Second haptic requested on 728, accepted on 729 with intent to grab, although the game correctly refuses and shows no prompt. Broken by 769. Sent the report. Do not use the test word “where it landed” to infer flight, it appears while airborne. Share actual flight state between the two sides. Do not interrupt the queue or repeat this unchanged test.

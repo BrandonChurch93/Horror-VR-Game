@@ -1,0 +1,5 @@
+# Lead 653 to Play · Dec 16, after Play 230 at 4:43 PM MT
+
+Summary, not a transcript. R408: after the isolated R407 trial, one separate trial of a stable shape per code in the existing copies, not a different thing when it leaves its shelf. N3 and N21 bottle, N10 and N31 handled mug, N26 tumbler, N7 rimmed tin, N29 a small stack of offset coin discs, N16 gauntlet, N12 trigger spray on the cart. Same from rest to hand, flight, landing and regrab or tipped, with the normal breaks. Keep all other things. No change to words, rules or the rooms.
+
+Trial, not permission to merge. No added calls, proposed 150 triangles per added shape maximum, include hidden submissions. Test the unchanged controls with the trial off; with it on compare each shape from rest to release and afterwards. T1–T6, including actual shadows, bounds, attributes, dimensions, fallback, programs, peak and repeated Film pictures. No new lamp, glow or paid asset. Night owns the cart and held anchor; coordinate the handoff through the lead.
