@@ -253,6 +253,14 @@ export function makeSource({ input, body, hands, fix, way, onStart, lightOff }) 
       const still = { v: [0, 0, 0], far: 0, over: 0 }, open = owed ?? (f.opened ? f.swing ?? still : null);
       owed = f.opened && i.grab ? f.swing ?? still : null;
       const taking = i.grab ? hands.offered(closedAt) : -1;
+      // (R413, a TRIAL for the lead's mail 852; the night's contract of mails 816 and 846) `want`: with its grab the hand says
+      // which thing it was offered where it closed: that thing's number in the body's makers, from 0 (hands.offered, the
+      // same question the grab itself was asked a few lines up). The body, its feet moved, still makes its own choice;
+      // `want` can only refuse it: where the body's choice is no longer that very thing, nothing is taken at this step, and
+      // nothing later either (the grab is the closing itself, told once: a grip kept closed asks nothing again). Nothing
+      // here picks a thing or changes the body's choice. With no grab the intent has no `want` at all (left out, not
+      // undefined). A grab is never told without an offer, so the number is never one the hand was not offered.
+      if (i.grab) i.want = taking;
       if (at && (full || taking >= 0)) i.held = hands.footAt(at, full ? b.holding : taking);
       // (R413, the lead's mail 685) With no left hand at this step nothing is thrown or let fall: the thing stays with the body
       // (the rules hold it beside the body), the swing is forgotten, and no place is told. When the hand is back: closed, the
