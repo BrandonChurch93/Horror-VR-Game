@@ -1,8 +1,10 @@
 // Lead R425, H19. Scripted poses, real night and Three instance transforms, no pixels or headset.
-// node tools/lib/curtain-motion-check.mjs <unused-tag> [--xr=<full-hash>] [--room=<full-hash>] [--stationary|--edges|--offsets|--clearance]
+// node tools/lib/curtain-motion-check.mjs <unused-tag> [--xr=<full-hash>] [--room=<full-hash>] [--stationary|--edges|--offsets|--stroke|--cadence|--clearance]
 // --stationary is a negative control: REQUIRE a gap between the moving grip and a fixed hem.
 // --edges uses the joint build. Do not replace its live input with a generated trajectory.
 // --offsets measures hand travel AFTER the squeeze, separately from movement of the mesh.
+// --stroke checks 199, 200 and 201 mm as independent endpoints from a fixed start.
+// --cadence separates the squeeze picture from the first body step that consumes it.
 // --clearance separates static room surfaces from the night's open marker at hand height.
 // --room reads only a single trial grip line from that commit. No trial file is checked out.
 import assert from 'node:assert/strict';
@@ -21,12 +23,13 @@ import {createSim} from '../../src/sim/night.js';
 import {BODY_DT, BODY_PER_RULE} from '../../src/core/time.js';
 import {loadWorld} from './world-node.mjs';
 
-const {values:{xr,room,stationary,edges:edgeRun,offsets,clearance},positionals}=parseArgs({
+const {values:{xr,room,stationary,edges:edgeRun,offsets,clearance,stroke,cadence},positionals}=parseArgs({
   options:{xr:{type:'string'},room:{type:'string'},stationary:{type:'boolean',default:false},
+    stroke:{type:'boolean',default:false},cadence:{type:'boolean',default:false},
     edges:{type:'boolean',default:false},offsets:{type:'boolean',default:false},clearance:{type:'boolean',default:false}},allowPositionals:true
 });
-assert([edgeRun,offsets,clearance].filter(Boolean).length<=1);
-const edges=edgeRun||offsets||clearance;
+assert([edgeRun,offsets,clearance,stroke,cadence].filter(Boolean).length<=1);
+const edges=edgeRun||offsets||clearance||stroke||cadence;
 assert(!edges||(!xr&&!room&&!stationary),'Run the extra cases on the joined tree only');
 if(!stationary)assert.equal(typeof io.pullOf,'function','A moving test needs the night reader');
 assert.equal(positionals.length,1);
@@ -61,7 +64,7 @@ const server=await createServer({configFile:false,publicDir:false,appType:'custo
     if(xr&&modules.includes(p)){replaced.add(p);return git('show',xr+':'+p);}
     if(room&&p==='data/rooms.json'){replaced.add(p);return JSON.stringify(locations);}
   }}]});
-const report={base,xr:xr??base,room:room??base,stationary,edges:edgeRun,offsets,rows:[],findings:[]};
+const report={base,xr:xr??base,room:room??base,stationary,edges:edgeRun,offsets,stroke,cadence,rows:[],findings:[]};
 const rounded=x=>+x.toFixed(5);
 const same=(x,y)=>Math.abs(x-y)<.00002;
 const xyz=v=>v.toArray().map(rounded);
@@ -136,7 +139,7 @@ try{
   // Find the actual instances once from the cover readback. Then use both the scale
   // and translation as drawn. A centre-only comparison misses stretching in place.
   const ids=[];
-  function run(seed,hand,mode){
+  function run(seed,hand,mode,endpoint){
     XR.hands.light = hand === 'right' ? 'left' : 'right';
     const scene = new Scene(), rig = new Group(), tablet = {group: new Group()};
     scene.add(rig, tablet.group);
@@ -303,6 +306,67 @@ try{
         if(hit.length)report.findings.push({hand,mode,reason:'green marker and handle overlap',
           strokes:hit.map(t=>t.pull),pointAlsoInside:hit.filter(t=>t.pointInside).map(t=>t.pull)});
         save({samples});return;
+      }
+      if(stroke){
+        // Each endpoint gets a different night session. Never cross the stop at
+        // 200 then count the next 201 sample as an independent threshold test.
+        const [along,up,deep]=approaches[mode],within=Math.hypot(along,up,deep)<W.grip;
+        const at=(d,pressed,steps=1)=>step(0,pressed,{target:[grip[0]-along-d,grip[1]+up,grip[2]+deep],steps});
+        const start=at(0,false),closed=at(0,true);
+        assert.deepEqual(start.hand,closed.hand);assert.equal(closed.held,within);
+        const samples=[],failures=[];
+        const record=(r,d)=>{
+          const travelled=rounded(closed.hand[0]-r.hand[0]);
+          const wanted=within?Math.min(W.pull,Math.max(0,d)):0;
+          const gap=rounded(Math.hypot(...r.hand.map((v,i)=>v-r.bar[i])));
+          const jump=rounded(start.halves[0][1]-r.halves[0][1]);
+          const expectedUse=within&&d>=W.pull;
+          assert(same(travelled,d)&&r.hand[1]===closed.hand[1]&&r.hand[2]===closed.hand[2]);
+          if(!same(r.pull,wanted)||!same(jump,wanted)||r.use!==expectedUse||r.held!==within)
+            failures.push({travelled,wanted,jump,held:r.held,expectedUse,use:r.use});
+          samples.push({travelled,cloth:jump,pointToBar:gap,held:r.held,use:r.use});
+        };
+        record(closed,0);
+        // Don't award travel on a stationary frame, a reversal, or a return
+        // through the squeeze point. A miss must stay a miss when passing over it.
+        for(const [d,ticks] of [[0,0],[0,2],[.075,1],[.035,1],[-.035,1],[0,1],[.110,1],[.198,1],[endpoint,1]])
+          record(at(d,true,ticks),d);
+        const mustEnter=within&&endpoint>=W.pull;
+        const uses=frames.filter(f=>f.use).length;
+        if(uses!==Number(mustEnter))failures.push({uses,mustEnter});
+        if(uses){
+          for(let k=0;k<3*BODY_PER_RULE&&b.phase==='free';k++)assert(!at(endpoint,true).use);
+          assert.equal(b.phase,'entering');
+          assert.deepEqual(session.inputs.filter(x=>x.hide>=0||x.leave).map(x=>[x.hide,x.leave]),[[h.i,false]]);
+        }else{
+          const still=at(endpoint,true);assert(!still.use);
+          const release=all(Math.ceil(W.back/BODY_DT)+1,()=>at(endpoint,false));
+          assert(release.every(f=>!f.held&&!f.use)&&release.at(-1).pull===0);
+          assert.deepEqual(release.at(-1).halves,start.halves);
+          assert.equal(b.phase,'free');assert(!session.inputs.some(x=>x.hide>=0||x.leave));
+        }
+        if(failures.length)report.findings.push({hand,mode,endpoint,reason:'stroke or reversal differs from hand travel',failures});
+        const inputs=session.inputs.filter(i=>i.hide>=0||i.leave).map(i=>[i.hide,i.leave]);
+        report.rows.push({hand,mode,endpoint,seed,along,up,deep,within,uses,inputs,phase:b.phase,samples,frames});
+        console.log(hand,mode,endpoint,'in reach',within,'uses',uses,'end',b.phase,'faults',failures.length);return;
+      }
+      if(cadence){
+        // No artificial latch: send a separate tracked pose between body steps.
+        // Compare with one otherwise identical run where the squeeze gets a step.
+        const noStep=mode.startsWith('between'),d=endpoint;
+        const start=step(0,false),pressed=step(0,true,{steps:noStep?0:1});
+        assert.deepEqual(start.hand,pressed.hand);
+        assert.equal(pressed.step-start.step,noStep?0:1);
+        const read=step(d,true);
+        const short=step(W.pull-.001,true),end=step(W.pull,true);
+        assert(!start.use&&!pressed.use&&!read.use&&!short.use);
+        const got=end.use?W.pull:null;
+        let extra=null;
+        if(!end.use&&d!==0)extra=step(W.pull+d,true);
+        if(!end.use||!same(read.pull,d))report.findings.push({hand,mode,d,reason:'onset picture differs from body-step start',
+          firstPull:read.pull,atRequired:got,needed:extra?.use?W.pull+d:null});
+        save({d,zeroStep:noStep,firstPull:read.pull,short:short.pull,atRequired:got,needed:extra?.use?W.pull+d:got});
+        return;
       }
       if(offsets){
         const [along,up,deep]=approaches[mode];
@@ -491,13 +555,15 @@ try{
   }
   for(const hand of ['left','right']){
     if(clearance)run(openSeed,hand,'clearance');
+    else if(stroke)for(const mode of Object.keys(approaches))for(const distance of [W.pull-.001,W.pull,W.pull+.001])run(openSeed,hand,mode,distance);
+    else if(cadence)for(const at of ['with-step','between-steps'])for(const d of [0,.02,.05])run(openSeed,hand,at,d);
     else if(offsets)for(const mode of Object.keys(approaches))run(openSeed,hand,mode);
     else if(edges)for(const mode of ['snap','early','regrip','smaller','wait','loss','turn','return','pace','reset','stop','disconnect','leave'])run(openSeed,hand,mode);
     else{run(openSeed,hand,'release');run(openSeed,hand,'enter');run(closedSeed,hand,'closed');}
   }
   assert.equal(git('rev-parse','HEAD'),base);
   mkdirSync('out/work',{recursive:true});
-  writeFileSync('out/work/curtain-motion-'+positionals[0]+'.json',JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+  writeFileSync('out/work/curtain-motion-'+positionals[0]+'.json',JSON.stringify(report,null,stroke?0:2)+'\n',{flag:'wx'});
   console.log(stationary?'STATIONARY NEGATIVE CONTROL reproduced. Not a curtain pass.':'H19 moving edge followed the bar.');
   console.log('Scripted hands and mesh matrices. No GPU image or hardware result.');
   if(report.findings.length){console.error('Interaction failures:',report.findings);process.exitCode=1;}

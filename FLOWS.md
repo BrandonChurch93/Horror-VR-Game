@@ -294,13 +294,17 @@ Use a separate, inspected checkout containing the H19 room index, the hand reade
     node tools/lib/curtain-motion-check.mjs hem-motion
     node tools/lib/curtain-motion-check.mjs hem-return --edges
     node tools/lib/curtain-motion-check.mjs hem-travel --offsets
+    node tools/lib/curtain-motion-check.mjs hem-distance --stroke
+    node tools/lib/curtain-motion-check.mjs hem-sampling --cadence
     node tools/lib/curtain-motion-check.mjs hem-marker --clearance
 
-The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the last three runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
+The first run deliberately omits only the seventh argument to the drawer. Prove a 200 mm error at full travel. The second passes the normal pull reader to the drawer. Compare grip, inner hem, fixed support and opposite curtain, including on release. In the remaining runs a completed trace can contain failures: check the exit code and the findings, not just the line about the moving edge.
 
 - Release at 100 mm. Try a new squeeze after 11, 12 or 13 open body steps. Refuse an early grab even if kept closed. At rest a fresh grab should work. Check 99.999 mm after 12 steps too. A zero at five decimal places is not proof the next grab worked. Record the unrounded remainder and the next 50 mm of travel.
 - Check loss, a turn, returning to the edge, pictures with zero and two body steps, a fresh start, stops and the exit from inside. Do not treat a vibration request as a felt vibration.
 - Close at the grip, 139 mm either way, above it, in depth and diagonally. Hold the hand still at first. Measure the first use from the **squeeze**, not from the unmoved curtain. Check a millimetre short as well. Verify the real hide input and the change to entering. The two out-of-range attempts should do nothing.
+- For each hand and each starting point, take the 199, 200 and 201 mm strokes in separate fresh nights. Stop, pull back, cross the starting point in reverse, then pull again. A valid squeeze should use the net forward travel. Require one entry at or past 200 mm, none just before or from either invalid start, even when the hand later crosses the grip. Count the body's hide input as well as the edge pulse. On a short pull check that release restores the same geometry.
+- Compare two sequences: give the initial squeeze one simulation step or give it a picture but no step. In each, move 0, 20 or 50 mm on the next picture. A first motion made while still squeezed should not disappear at the first simulation step. Compare the 199 and 200 mm readings and record the next successful distance if the edge did not fire. The scripted trial is not browser or headset proof.
 
 ### Is the grip passing through the room or the green marker? · R428
 
@@ -316,13 +320,29 @@ Use the production output of the same inspected joint checkout, with matching in
     node tools/lib/curtain-live-check.mjs open-r right --root="$JOINT"
     node tools/lib/curtain-live-check.mjs absent-l left --root="$JOINT" --absent=open-l
     node tools/lib/curtain-live-check.mjs absent-r right --root="$JOINT" --absent=open-r
+    node tools/lib/curtain-live-check.mjs walk-l left --root="$JOINT" --walk
     node tools/lib/curtain-live-check.mjs walk-r right --root="$JOINT" --walk
+    node tools/lib/curtain-live-check.mjs face-l left --root="$JOINT" --walk --sight=walk-l
+    node tools/lib/curtain-live-check.mjs face-r right --root="$JOINT" --walk --sight=walk-r
+    node tools/lib/curtain-view-check.mjs "$JOINT/out/work/curtain-motion-hem-marker.json" walk-l walk-r face-l face-r
+    node tools/lib/curtain-live-check.mjs first-l left --root="$JOINT" --cadence=20
+    node tools/lib/curtain-live-check.mjs first-r right --root="$JOINT" --cadence=50
     node tools/lib/curtain-key-check.mjs flat-original --root="$BASE"
     node tools/lib/curtain-key-check.mjs flat-paired --root="$JOINT" --compare=flat-original
 
 The emulated headset uses the other controller for the flashlight. Check the glove, both real mesh transforms, player, grip and the stereo image on the same step. Count calibration separately. At the first turn confirm the old input orientation, new drawing orientation, a fully black image with nothing active, and agreement again on the next step. On the missing night both previously identified slots should be hidden and a single warning should remain. Exit 2 means a valid recording **showed a gameplay error**. Exit 1 needs inspection, not a waiver.
 
 In the walk test only the starting location is set. Walk up with the left stick, stop, squeeze off-centre and draw the edge aside. After exiting, wait facing away and walk on. Check the hint, body focus and active grip separately from a nearby marker still being drawn. No second entry or action should occur. On desktop start with Enter, press E to enter and again to exit. On the night without a curtain try E once. Compare the ordered body records separately from the four image digests. These checks cannot settle comfort, physical reach or whether a creature is visible in the dark.
+
+For the sight comparison, keep the straight walk, including any failures. After stopping, turn just the headset horizontally toward the midpoint of the measured hand path. Match pitch, rig, step, picture, working glove, curtain geometry and first use to the original. Stop at that first input: this is not a second exit check. A hand inside both viewports can still miss the bar or be hidden by another object. A better view never cancels an earlier clipping or contact failure.
+
+The walk starts 139 mm along the edge from the handle. The targets in `pull199`, `pull200`, `pull201`, `pull338`, `pull339` and `pull340` are millimetres from the resting handle, not distances pulled. Stop at the first use. Subtract the measured squeeze pose and keep the unrounded value. In the cadence test, instead start exactly on the grip. First take an ordinary short pull and let it return. Then put a single picture with the squeeze down between two body steps. Move the specified distance on the next picture. Keep stepping until the first edge pulse; this probe does not claim the guard actually entered.
+
+`tools/lib/curtain-contact.mjs` listens to Three's observation events before load. During the exposed grip samples it reads the visible working glove (the mirrored left mesh when the light moves to the left hand), bar, west curtain instance and both camera matrices without changing them. Check each `*-mesh.json.gz` digest against the trace. Compare the world origin to the controller and the two solids to the game readback. Check all skin triangles against each solid separately. A positive gap between world bounding boxes is a lower bound, the nearest skin vertex gives an upper bound. Overlapping bounds alone do not prove contact. The two horizontal gaps in pixels are between projected rectangles before occlusion. Inspect the corresponding images: these are not pixel masks. A hand can intersect fabric without touching the handle. A missing cover should have neither a visible bar nor nonzero curtain scale. Keep all discrepancies, including any part outside an eye's frame.
+
+The offline view check needs the clearance file and the four walks from exactly the same game revision. For each eye it compares distances along rays through pixel centres to the stationary green post and the moving grip. A zero clear count with a positive hit count means the post comes first on every sampled line of sight to the grip. Zero hits is different: there was no grip sample in that viewport. Exit 2 retains either obstruction or lack of a sample.
+
+Independently, at the same coordinates in the matching JPEG, count strong amber and mint pixels. Amber means red at least 210, green at least 160, blue at most 130, red minus blue at least 100 and green minus blue at least 60. Mint means green at least 220, red at most 180, blue at least 120 and green minus red at least 60. These counts describe the recorded colour only. They are not a pass threshold or a silhouette: light, other objects and compression can affect them. Inspect the actual images. No changed settings, new render, blanket visibility claim or hardware inference.
 
 ## Does the result wait for a new press? · R421
 
