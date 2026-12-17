@@ -206,7 +206,7 @@ const HAND_Y = 1.1;
 // ---- 3. the feet move in the grab's own step, round each thing where the map has it: the number read BEFORE the step is given
 // (what a source that asks takeable() and then closes its hand does), and the number of the body's choice after the feet
 {
-  const rec = record.moving = { trials: 0, theStepItselfKnockedTheThingOverAfterTheTake: 0, byPace: {}, kinds: { same: 0, intoReach: 0, outOfReach: 0, otherThing: 0, nothingBoth: 0 }, bad: [], legacyBad: 0, examples: {} };
+  const rec = record.moving = { trials: 0, theStepItselfKnockedTheThingOverAfterTheTake: 0, byPace: {}, kinds: { same: 0, intoReach: 0, outOfReach: 0, otherThing: 0, nothingBoth: 0 }, bad: [], badAfter: [], legacyBad: 0, examples: {} };
   for (const m of things) for (const p of net(...HOME(m), m.take + 0.4, 0.2)) for (const pace of PACES) for (const w of WAYS) {
     const t = trial(NOW, { p, face: HOME(m) }, { move: w, pace }, [['the number read before the step', (q) => q.pre], ['the number of the choice after the feet', (q) => q.own]]);
     if (!t) continue;
@@ -218,14 +218,16 @@ const HAND_Y = 1.1;
     if (t.knockedAfter) rec.theStepItselfKnockedTheThingOverAfterTheTake++;
     // read before: taken only where the feet did not change the choice; the choice after: taken wherever there is one
     const [x1, x2] = t.rows, want1 = kind === 'same' ? own : -1;
-    if (!x1.ok || x1.took !== want1 || !x2.ok || x2.took !== own) rec.bad.push({ code: m.code, at: p.map(r2), pace, way: w, pre, own, took: [x1.took, x2.took] });
+    // each of the two has its own list, so that the line of the one is not failed by the other (the control must fail the first and not the second)
+    if (!x1.ok || x1.took !== want1) rec.bad.push({ code: m.code, at: p.map(r2), pace, way: w, pre, own, took: x1.took });
+    if (!x2.ok || x2.took !== own) rec.badAfter.push({ code: m.code, at: p.map(r2), pace, way: w, pre, own, took: x2.took });
     if (kind !== 'same' && kind !== 'nothingBoth' && !rec.examples[kind]) rec.examples[kind] = { thing: m.code, from: t.N.from.map(r4), to: t.N.to.map(r4), pace, way: w, wentCm: r2(Math.hypot(t.N.to[0] - t.N.from[0], t.N.to[1] - t.N.from[1]) * 100), choiceBeforeTheStep: codeOf(pre), choiceAfterTheFeet: codeOf(own), withNoWantTook: codeOf(t.L.took), withTheNumberReadBeforeTook: codeOf(x1.took) };
   }
   const k = rec.kinds;
   say(`the feet moving in the grab's own step (8 ways; sneak ${stepCm('sneak')} cm, walk ${stepCm('walk')} cm, run ${stepCm('run')} cm a step), round the nine things where the map has them, ${rec.trials} trials: with no want the body takes its choice from where the feet end (asked apart, in a night stood at that place), as before (${rec.legacyBad} otherwise); in ${rec.theStepItselfKnockedTheThingOverAfterTheTake} of them the feet of that same step knocked the thing over after the line that takes it up`, rec.trials > 0 && rec.legacyBad === 0, {});
   say(`the same ${rec.trials} trials with the number read BEFORE the step: taken where the feet did not change the choice (${k.same}); nothing taken where the feet left the reach (${k.outOfReach}), where they came into it (${k.intoReach}: the number read was -1) and where the choice became another thing (${k.otherThing}); each of those as the same step with no grab`,
     rec.bad.length === 0 && k.same > 0 && k.outOfReach > 0 && k.intoReach > 0, { kinds: k, byPace: rec.byPace, bad: rec.bad.slice(0, 6), examples: rec.examples });
-  say(`the same trials with the number of the body's choice after the feet: taken wherever the body has a choice (${k.same + k.intoReach + k.otherThing}), as with no want`, rec.bad.length === 0, {});
+  say(`the same trials with the number of the body's choice after the feet: taken wherever the body has a choice (${k.same + k.intoReach + k.otherThing}), as with no want`, rec.badAfter.length === 0 && k.same + k.intoReach + k.otherThing > 0, { bad: rec.badAfter.slice(0, 6) });
 }
 
 // ---- 4. the number 0 (MADE UP: the map's list of things put in another order, so that a thing that can be thrown is first)
