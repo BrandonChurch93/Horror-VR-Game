@@ -648,3 +648,51 @@ MEASURED, 280u: 4,620 rows. Of the 150 following motions per main variant, pose,
 For the latch at five body steps per picture, start 0, glide lost use on steps 24, 29, 54, 59, 84 and 89. Only the losses just before 30, 60 and 90 cost a count. The four credits arrived in the pattern 1010101 instead of 1111. Completion moved from 60 to 105, a 0.75 second difference in simulated time. Five other starts lost use without missing a count.
 
 These are Node tests of a simulated single hand. Empty bodies stand in for room models. Earlier parts of multi-part jobs are pre-counted. No moving player, creature, rendered contact, physical headset, two-hand motion or fresh full-night test. Following the drawing is not identical to replaying a fixed controller path independently of that drawing.
+
+## A closed grip at entry, a missing controller, and two very quick squeezes
+
+MEASURED Dec 17, job 281. The player should be able to enter VR with a fist already closed, or reconnect a controller that way, without taking anything. With an empty hand, seeing an actual open grip once is enough to accept the next squeeze. An absent controller is not that open reading. Keep possession and intentional actions of a hand already full.
+
+### Recorded controller tests
+
+The paired originals are the two xrenter gzip records in the VR 220 packet, not the logs of the controller-removal suites. The input on the earlier side is be5bfd53, which already contains the controller return change. Run `node tools/lib/xr-session-receipt.mjs <folder-with-original-gz-files>`. Check the two file hashes against the originals before interpreting the results. On fresh game inputs run `node tools/xrenter.mjs`, `node tools/xrback.mjs` and `node tools/xrgone.mjs` separately. Give each new recording its own path; it is not one of the originals.
+
+The independent reader uses the samples, not the reported verdict or a rendered prompt. It checks 2,110 cases with 37,014 controller samples on each side, 95 groups, 12 damaged records rejected. Old totals: 22 of 59 scored checks passed and 37 failed, not 22 failures as the note says. New: 59 of 59. There are also 49 unscored lines. In 840 starts with the grip already closed, counts of premature actions on objects, hiding places and repairs went from 216, 460 and 72 to zero. Successful later closes went from 92 to 840. Normal controls included 420 closes, 90 carries, 18 swings, 46 trigger actions with a full hand and six ordinary repairs.
+
+On the five-file integration, the rerun matched every field of VR 220's new record except the two revision labels. Controller return: 22/22 (984 cases) and 12/12 (428 cases). The unscored observations matter: both versions still have 54 early releases and 92 missed pulls. These counts describe scripted inputs, not an estimate of how often players see the fault.
+
+### A real session boundary in the emulator
+
+Use Chromium with the pinned IWER package, a compiled clean checkout and tracked public files. `node tools/lib/xr-session-grip-live.mjs <checkout> <unused-tag> <left-or-right> <comma-separated-cases> <photos-or-trace>` saves a report under out/work/xr-session-<tag>. Each case uses a fresh page, starts at the title, puts the player at the flat test stand, enters with two eyes and advances controlled body steps. Do not move the player a second time or inject a desired action. Read the actual served script hash, grip position, connected state, source, step, number of reads, possession, request and release. A charge in the rules, a use request and a line of text are not interchangeable.
+
+Use the exact comparison builds: 713e0d46 for the earlier game and local rehearsal 04c27322 for the change. They are pinned by tree and compiled script. The latter has the same tree as 96495afd; its compiled game differs only by the embedded revision and the script filename. The earlier game does not yet have either grip fix. This is a different baseline from the isolated VR 220 module test. Do not silently repin a historical result.
+
+- Earlier: left entry (photos); right fast,over,carry,entry,loss (trace); left door,before,loss (trace).
+- Rehearsal: left entry (photos); right carry and separately fast,over (photos); left door (photos); right entry,loss (trace); left before,loss (trace).
+- `node tools/lib/xr-session-pairs.mjs out/work/xr-session-281{l1,n,o,p,q,s,t,u,v}` for the kept directories, or supply the new directories in any order. Require nine complete pairs and the 12 failing corruption controls. A live run exits 2 on a game failure and 1 on an instrument error. The paired reader returns zero only if it finds the documented successes AND the failures. Once the failure is fixed, add a different expectation rather than overwriting this comparison.
+
+With either hand, hold the grip from the start over the Loading dock bottles (N3, seed 1, currently drawn as one jar). Before: take at 1, drop at 23, attempted pickup with no object in hand at 24. After: still empty at 22, opening at 23 drops nothing, close at 24 takes N3. Disconnect and return closed: the same actions shift two steps later. Ordinary carry in the right hand: take at 22, end XR, check keyboard and mouse before entering another session, still holding it on return, intentional release at 45. No throw from the previous session.
+
+R432, still failing on both builds:
+
+- With the right grip closed, open, then closed again before the first body step, the jar is taken at 1 and dropped at zero speed at 2 while the hand remains closed. The same happens with an XR session end and restart between those two steps.
+- At the wolf diorama (H16, seed 8), close the left hand away from the handle on 22, leave, come back open at the handle and squeeze before 23. Still in reach but no use through 43. Opening at 44 and squeezing at 45 works; inside at 145. End the first session open instead: the first new squeeze works at 23.
+- The original photo run stopped in the successful control's intentional fade at 43, after completing the failed case. Exclude that partial control, check its available states against the separate full trace and never count it twice. The photo check now skips that obscured frame when a pulse was already sent. This changes no game action.
+
+No claim of normal frame rate, comfort, frequency on a headset, or a night played by hand. Session entry is independent of matching the pickup number to the correct object while moving.
+
+## The gallery curtain: what moved after the hand stopped?
+
+MEASURED Dec 17, job 281y and 281y2. Keep this separate from the merged controller fix. Original paired VR 221 files only: `node tools/lib/xr-curtain-travel-receipt.mjs <folder-with-xrown-m840-files>`. The charge for a hiding request is not the number of samples with the trigger down. Count the request in the free state only, before entering. When a player already carries something, a held trigger can give a true level on five more readings after the request. There were 20 such readings in the earlier recording; they were not 20 more attempts to hide.
+
+The reader checks the original decoded hashes, groups, hand, holding state, input sequence, motion, grip, pulse and pull history, and challenges ten altered copies. Compare 3dc76879 with 41808666, not two releases of the game. 160 matched pairs, 3,304 readings on each side, 25 scored lines and ten other observations. Before 12/25, after 20/25. Of 38 changed histories, 32 changed actions. The 72 paired runs away from H19 had no changed responses. The hand-only threshold remained: 199 mm no request, 200 and 201 mm one request. The same boundary held for an actual step represented by moving both headset and controller in the simulation.
+
+To see why the trial stays out, pull 200 mm while using the stick to move the other way by the same amount. Now freeze the controller in tracking space and walk back with the stick. Compare the hand to the rig from the preceding step: the recorded rig has already moved. The hem advances from 0 to 200 mm and gives one request at step 28 with no new movement of the controller. The gap, late reading and small smooth turn variants also give a false request. Retrace 100 mm with the arm before walking back and the hem still advances 100 mm, without a request. A slow real pull during a simulated walk and a pull during a smooth turn instead lose contact. These are recorded inputs, not footage of a player in a real room.
+
+## Does the far post block the handle where the player can use it?
+
+MEASURED Dec 17, 281y5–y6, R428. Different trial from the controller work. With the original Night 157 bundle available in git at b9e0631c, run `node tools/lib/hem-post-lines.mjs` from the repo root. This only reads git objects. It checks the three record identities, their input files and verdict counts: 30/66 on control 4f8e8ef8, 66/67 on 16ca8195, 39/39 on the separate pull control at a7c11fd9. No combined game or new browser measurement.
+
+Read the marker and hem from the recorded pictures at the ten distances. Cast rays with Three.js against the remaining east box, from 720 free foot positions at seven eye heights, two head directions and two eye offsets, to 27 points on the handle. Count foot positions separately from rays. For the use test measure from the feet to the entrance in the navigation data, not to the handle, as in `src/game/body.js`. At rest 2,394 straight and 2,226 turned rays hit the east post. All ten sets of counts match both records for that post. Across the stroke 11 foot positions had intersections. The nearest to the entrance was 1.5182 m. None was inside the 1.30 m use radius.
+
+The side view still fails. This does not mean the handle is invisible from every angle or that all in-range views are clear. The arithmetic centres the head above the feet and cannot show lean, the cloth, the glove or a change between pictures. The four supplied flat pictures show a green top bar with a free end and no VR handle. On a joined build check both eyes at the first picture, first step, on approach, on contact, during the pull, on release, at catch and after reset. Keep hand-off, keyboard, shut, inside and other-spot controls.
