@@ -281,3 +281,18 @@ Exercise another stop, rest, input, visibility and step. Count exactly one close
 The negative control is the separately received xr-55 session module, not an assertion that this version is on build. For the new module use another label, its checkout root (defaults to the repository root) and no `--before`. Create `out/work/` first. The test imports the module, records its blob, uses real three.js scene and camera objects and controls only the permission and end responses. It is not an emulated or physical headset test.
 
 A normal exit releases the camera. Concurrent Leave clicks share one request. After a refusal, a later deliberate Leave may try again on a live page. A permanent stop never retries a refused or unanswered request. Check both a stop requesting an end and a stop joining a pending Leave. In either case, before supplying any answer, the camera must already belong to the ordinary scene and the local leave must be complete once. The headset has not yet ended. Then supply a late rejection or an end event. Require no new entry, duplicate cleanup or unhandled rejection. See `out/work/xr-end-<label>.json`. Test the renderer, input, settings, notice and physical device separately.
+
+## Is the wolf diorama grip on its actual handle? · R302 and R419
+
+    node tools/lib/hall-grip-check.mjs hall-l left --pickup
+    node tools/lib/hall-grip-check.mjs hall-r right --pickup
+
+Run one at a time from the repository root, using new labels for new runs. The named hand operates the grip. The other holds the flashlight. Use `mesh` instead of a hand to check only the record and model. To reproduce the old behaviour, set `--root=<checkout of e90f28b>` and `--before`. That checkout needs the runtime dependencies and the generated game inputs too. The negative control is expected to reproduce the air grip, not to pass as the repair.
+
+The game uses the room index. Compare it with the separate Great Hall record and the checksum of the shipped room model. Measure both points against every triangle in that model, then check that the target is the centre of the outward face of the keeper's pull. The face is 140 by 24 mm. Merely finding wood nearby is not enough.
+
+In the emulated headset, enter the real night on seed 8. At the mapped entry, aim the flashlight at the pull. Try the other point first, then the intended one. Require the marker and the tracked and drawn hand to agree, one entry, H16 in the night rules, one exit and a return to the entry with no accidental pickup. This is a static handle. No swinging door is claimed.
+
+With `--pickup`, put the guard by the bottles in the Loading dock. In separate headset pictures with no body step between them, press outside reach and move inside, then do the reverse. The next body step must reject the first and accept the second. Check the held object, then the release. The placement helper sets the test starts and moves the emulated controller, not the rule result. These checks say nothing about the comfort of the reach, real tracking or headset speed.
+
+The JSON and original stereo pictures go to `out/work/hall-<label>/`. Inspect the pictures as well: a correct centre can still leave an oversized marker, a hand through the surface or a prop that does not look like its name.

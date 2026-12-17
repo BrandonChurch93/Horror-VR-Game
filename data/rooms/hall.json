@@ -102,6 +102,16 @@
   "pier7",
   "trunk"
  ],
+ "own_things": [
+  {
+   "code": "H16",
+   "grip": [
+    40.548,
+    1.02,
+    14.26
+   ]
+  }
+ ],
  "parts": [
   "case",
   "floor",

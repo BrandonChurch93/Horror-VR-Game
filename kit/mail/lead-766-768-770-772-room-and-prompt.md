@@ -1,0 +1,13 @@
+# Lead 766–768 and 770–772 · Great Hall, tablet and alcove
+
+Dec 17, 2026, Mountain Time. Build work, not a quality round. These are the lead's instructions to existing owners. No new decision or permission from Brandon.
+
+- 766 to Play. Supply only the fold of the standalone Great Hall record d8ebece into the room list that the browser uses. No C43, other rooms, new props, lighting or other held work. Keep R408 and R418 separate. Do not work on the room builder's files.
+- 767 to Night. H16 is a location for the grip on an existing static pull, not a moving door. Keep the higher-priority work in order. R408 needs a check of the actual shape's height in the hand and side at rest after tipping. In the first trial the N12 spray is hidden by its stand-in. No duplicate prop and no invisible playable item.
+- 768 to VR. Read the proposed H16 placement for conflicts with the hand and cue. The lead tests it on the two hand settings. No change to reach, route, timing or hiding rule.
+
+VR 191 reports a failed prompt test. The lead saw words over the tablet on the lower pair of its sheet. The field used by the game says an XR tablet covers nothing; do not assume that is true of a held board. The lead confirmed a merge-tree conflict in tools/xrshut.mjs between the new test 361b258 and the separate stationary-hem trial 599faf4. Neither comes into build.
+
+- 770 to VR. R426: preserve the failed case. The blocked-spot warning stays off both surfaces in both eyes while reading the tablet. One warning returns when lowered if eligible, not a stale or doubled one. No loss of an unrelated prompt, the actual refusal, or the timed message's lifetime. The owner of the game supplies the display rule, VR checks what is drawn. R425: accept optional pull(code), a value in metres, with the fall in VR 192. No use, new grip or body action while returning. No product change before agreement.
+- 771 to Night. Keep R399a then deliberate start R421 and safe stop R420 ahead. R425: review the optional field and the one moving west half; the hem and the grip agree in the same picture. Normal release, success, controller loss and turning away clear by falling at 0.5 m/s. Reset, absent curtain or leaving the headset clears at once. No wall clock. R426 is separate from flat R416. The prompt and its timed copy both count. Send the proposed reader before pairing.
+- 772 to Rooms C. Prepare the separate H19 recipe and generated room record on clean build, not the trial mixture. Only the west hem at [47.24, 1.05, 38.81]. Check all other fields and built assets against the base. Stop on unrelated changes. No index, Staff, Workshop, lighting, H4, H7 or further H16 work. The earlier H19 fold made by hand in an experiment is not an acceptable room record.
