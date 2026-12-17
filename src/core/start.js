@@ -1,6 +1,6 @@
 import SHOW from '../../config/showcase.json';
 import MEASURE from '../../config/measure.json';
-import { warmUp, loadingScreen, displayMs } from './loading.js';
+import { warmUp, loadingScreen, loadingLost, displayMs } from './loading.js';
 import { holdPace } from './pace.js';
 import { runProbe, probeView } from './probe.js';
 
@@ -36,9 +36,12 @@ if (globalThis.document && mode0 !== 'capture' && mode0 !== 'autopilot' && wante
 // running game with a cryptic line, or, when the context came back inside the loading step, said it was ready.
 const LOST = 'the graphics were lost while the game was loading. Reload the page to try again.';
 const lostSince = (renderer) => renderer.getContext().isContextLost() || (renderer.contextLosses ?? 0) > 0;
+// the follow-up (the lead's mail 728): before the page is told, the stale "Loading" is taken off and the page's line
+// is made the main instruction (loading.js, loadingLost); the words are still written by the page, once
+const lost = () => { loadingLost(); return new Error(LOST); };
 
 async function load({ renderer, scene, camera, app, params, drawView }) {
-  if (lostSince(renderer)) throw new Error(LOST);
+  if (lostSince(renderer)) throw lost();
   // what is built on the graphics card now: for a test to read at the start and again after a night
   (globalThis.__play ??= {}).built = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
   const tier = SHOW.tiers[app.info().tier];
@@ -51,7 +54,7 @@ async function load({ renderer, scene, camera, app, params, drawView }) {
 
 export async function startPlay(o) {
   const { tier, display, loaded } = await load(o);
-  if (lostSince(o.renderer)) throw new Error(LOST);
+  if (lostSince(o.renderer)) throw lost();
   if (!probing(o.params)) {
     holdPace({ renderer: o.renderer, scene: o.scene, params: o.params, display });
     loadingScreen(false);
